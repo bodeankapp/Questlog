@@ -1,7 +1,7 @@
 /* Life Questlog - level curve, bosses, fight sim. Plain ES5, no DOM. Global: BOSS */
 var BOSS = (function () {
   var MAX_LEVEL = 99, MAX_ROUNDS = 30;
-  var C1 = 80.6, C2 = 7.705;           // cumXp(L) = round5(C1*x + C2*x^2), x = L-1
+  var C1 = 33.45, C2 = 1.283;          // cumXp(L) = round5(C1*x + C2*x^2), x = L-1. Level 99 = 15,600 XP = 52 weeks at 300 XP/week
   var SKILL_FACTOR = 0.5;              // skill curve needs half the XP
 
   var CUM = [0, 0];

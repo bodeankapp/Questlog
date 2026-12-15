@@ -9,7 +9,7 @@ var PER={daily:'day',weekly:'week',monthly:'month',yearly:'year'};
 var UNIT={daily:10,weekly:30,monthly:80,yearly:300,side:20,main:100};
 var EFFORT=[[1,'Easy'],[2,'Medium'],[3,'Hard'],[5,'Epic']];
 var KINDS=[['daily','Daily habit'],['weekly','Weekly goal'],['monthly','Monthly goal'],['yearly','Yearly goal'],['main','Main quest'],['side','Side quest']];
-var SUB_XP=5,MAXBAG=40,SLOTS=LOOT.SLOTS;
+var SUB_XP=5,MAXBAG=60,SLOTS=LOOT.SLOTS;
 var SLOTNAME={weapon:'Weapon',helm:'Helm',chest:'Chest',legs:'Legs',boots:'Boots',trinket:'Trinket'};
 var SK=['atk','spd','def','hp','crit','luck'],SKL={atk:'ATK',spd:'SPD',def:'DEF',hp:'HP',crit:'CRIT',luck:'LUCK'};
 var MYTHIC_COLOR=MYTHIC.COLOR;
@@ -136,14 +136,15 @@ function bagAdd(ref){state.inventory.push(ref);
 function itemId(r){return r.mythic||r.id;}
 function findBag(id){for(var i=0;i<state.inventory.length;i++)if(itemId(state.inventory[i])===id)return i;return -1;}
 function equip(id){var i=findBag(id);if(i<0)return;var ref=state.inventory[i],sl=slotOf(ref),cur=state.equipped[sl];
-  state.inventory.splice(i,1);if(cur)state.inventory.push(cur);state.equipped[sl]=ref;ui.modal=null;commit();}
+  state.inventory.splice(i,1);if(cur)state.inventory.push(cur);state.equipped[sl]=ref;if(!ui.modal||ui.modal.type!=='loot')ui.modal=null;commit();}
 function unequip(sl){var cur=state.equipped[sl];if(!cur)return;delete state.equipped[sl];state.inventory.push(cur);commit();}
 function salvage(id){var i=findBag(id);if(i<0)return;var r=state.inventory[i];if(r.mythic)return;state.gold+=salvageValue(r);state.inventory.splice(i,1);toast('Salvaged for '+salvageValue(r)+' gold');commit();}
 function rollOne(){var it=LOOT.rollChest(lvl(),heroStats().luck,null,state.pity);
   state.pity.chestsSinceRare=(it.rarity==='common'||it.rarity==='uncommon')?state.pity.chestsSinceRare+1:0;
   if(it.rarity==='legendary')state.legendaryFound=true;state.chestsOpened++;return it;}
 function openWeekChest(wk){var st=FEAT.chestStatus(state,wk,today());if(!st.eligible)return;
-  var it=rollOne();state=FEAT.openChestMark(state,wk,Date.now());bagAdd(it);ui.modal={type:'loot',id:itemId(it)};commit();}
+  var items=[rollOne(),rollOne(),rollOne()];state=FEAT.openChestMark(state,wk,Date.now());
+  items.forEach(function(it){bagAdd(it);});ui.modal={type:'loot',ids:items.map(itemId)};commit();}
 
 /* ---------- item html ---------- */
 function itemHtml(ref,opt){opt=opt||{};var L=lvl(),it=resolveItem(ref,L);if(!it)return '';
@@ -236,7 +237,7 @@ function dungeonView(){var L=lvl(),next=BOSS.nextBoss(state.bossesDefeated),h=he
 function heroView(){var L=lvl(),g=gearMap(),st=heroStats(),ci=FEAT.chestStatus(state,monday(),today()),lastM=FEAT.addDays(monday(),-7),cl=FEAT.chestStatus(state,lastM,today());
   var eqHtml=SLOTS.map(function(sl){var it=g[sl];return it?'<div class="slotbtn has" style="--rc:'+rc(it.rarity)+'"><span class="s">'+SLOTNAME[sl]+'</span><span class="n">'+esc(it.name)+'</span><span class="small muted">'+SK.filter(function(k){return it.stats[k];}).slice(0,3).map(function(k){return SKL[k]+' '+fmtS(k,it.stats[k]).replace('+','');}).join(' · ')+'</span><button class="btn sm ghost" data-act="unequip" data-id="'+sl+'" style="justify-self:start;margin-top:4px">Unequip</button></div>':'<div class="slotbtn"><span class="s">'+SLOTNAME[sl]+'</span><span class="n muted">Empty</span></div>';}).join('');
   var bag=state.inventory.slice().sort(function(a,b){return SLOTS.indexOf(slotOf(a))-SLOTS.indexOf(slotOf(b))||LOOT.itemScore(resolveItem(b,L))-LOOT.itemScore(resolveItem(a,L));});
-  function chestCard(title,s,wk){var ready=s.eligible;return '<div class="card chest'+(ready?' ready':'')+'" style="margin-top:12px;color:var(--accent-text)">'+ic('chest')+'<div class="cap">'+title+'</div><div style="color:var(--fg);font-weight:600">'+(ready?'A chest is ready':s.opened?'Opened':'Locked')+'</div><div class="small muted">'+esc(s.reason||'')+'</div>'+
+  function chestCard(title,s,wk){var ready=s.eligible;return '<div class="card chest'+(ready?' ready':'')+'" style="margin-top:12px;color:var(--accent-text)">'+ic('chest')+'<div class="cap">'+title+'</div><div style="color:var(--fg);font-weight:600">'+(ready?'A chest is ready: 3 items':s.opened?'Opened':'Locked')+'</div><div class="small muted">'+esc(s.reason||'')+'</div>'+
      '<div class="small muted num">Weekly goals '+s.weekliesDone+'/'+s.weekliesTotal+' · perfect-dailies days '+s.dailyDaysFull+'/5</div>'+(ready?'<button class="btn pri" data-act="open-chest" data-id="'+wk+'">Open chest</button>':'')+'</div>';}
   var chests=chestCard('This week\'s chest',ci,monday())+((cl.eligible)?chestCard('Last week\'s chest',cl,lastM):'');
   return '<div class="stage" style="min-height:300px"><div style="width:72%">'+heroSvg()+'</div><div style="position:absolute;right:10px;bottom:6px;width:84px">'+COMP.render(state.companion)+'</div></div>'+
@@ -310,8 +311,9 @@ function settingsView(){return backBar('Settings')+'<div class="card"><span clas
 
 /* ---------- modal ---------- */
 function modalView(){var m=ui.modal;if(!m)return '';var body='';
-  if(m.type==='loot'){var i=findBag(m.id),ref=i>=0?state.inventory[i]:null;
-    body='<div class="cap" style="text-align:center;margin-bottom:10px">You found</div><div class="reveal">'+(ref?itemHtml(ref,{vs:true,actions:'<div class="row" style="margin-top:10px"><button class="btn pri" data-act="equip" data-id="'+m.id+'">Equip</button><button class="btn" data-act="close">Keep in bag</button></div>'}):'<p>Item moved to your bag.</p><button class="btn" data-act="close">Close</button>')+'</div>';}
+  if(m.type==='loot'){
+    body='<div class="cap" style="text-align:center;margin-bottom:10px">Chest opened: '+m.ids.length+' items</div><div class="stack">'+m.ids.map(function(id,k){var i=findBag(id),ref=i>=0?state.inventory[i]:null;
+      return '<div class="reveal" style="animation-delay:'+(k*0.25)+'s">'+(ref?itemHtml(ref,{vs:true,actions:'<div class="row" style="margin-top:10px"><button class="btn sm pri" data-act="equip" data-id="'+id+'">Equip</button></div>'}):'<p class="small muted">Already moved or equipped.</p>')+'</div>';}).join('')+'</div><button class="btn full" data-act="close" style="margin-top:12px">Keep all in bag</button>';}
   else if(m.type==='fight'){var b=BOSS.BOSSES[m.i],r=m.res,d=0;
     body='<div class="cap">'+(r.win?'Victory':'Defeat')+' · '+r.rounds+' rounds</div><div class="bn">'+esc(b.name)+'</div><div class="flog">'+r.log.map(function(l,k){return '<p style="animation:pop .25s both;animation-delay:'+(k*0.28).toFixed(2)+'s">'+esc(l)+'</p>';}).join('')+'</div>'+
      '<div style="animation:pop .4s both;animation-delay:'+(r.log.length*0.28+0.2).toFixed(2)+'s;margin-top:12px">'+
