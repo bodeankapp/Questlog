@@ -160,3 +160,8 @@ label.f{display:grid;gap:4px}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .tip{font-size:13px;color:var(--muted);display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:12px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.skillpick input{position:absolute;opacity:0;width:1px;height:1px}
+.skillpick span{display:inline-block;padding:8px 14px;border-radius:999px;border:1px solid var(--line);color:var(--muted);font:600 12px var(--ui);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;min-height:36px;line-height:1.5}
+.skillpick input:checked+span{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.skillpick input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}

@@ -1,5 +1,5 @@
-const V='questlog-v3';
-const CORE=['./','./index.html','./style.css?v=3','./loot.js?v=3','./mythic.js?v=3','./boss.js?v=3','./hero.js?v=3','./features.js?v=3','./companions.js?v=3','./suggest.js?v=3','./app.js?v=3','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const V='questlog-v4';
+const CORE=['./','./index.html','./style.css?v=4','./loot.js?v=4','./mythic.js?v=4','./boss.js?v=4','./hero.js?v=4','./features.js?v=4','./companions.js?v=4','./suggest.js?v=4','./app.js?v=4','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{
