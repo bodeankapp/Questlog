@@ -1,0 +1,552 @@
+/* Life Questlog - FEATURE LOGIC module. Pure data + functions, no DOM, ES5.
+ * Global: var FEAT.
+ *
+ * AMBIGUITIES / DECISIONS
+ *  - NOTHING mutates its input. Even apply* functions and recordDay return NEW state copies
+ *    ({state,...} for applyAchievements/applyFocusSession/applyJournalXp). UI must swap in the copy.
+ *  - All "date keys" are LOCAL 'YYYY-MM-DD'. Week = Monday..Sunday (local).
+ *  - Journal XP: pure journalXp() returns {xp:10,stat:'mind'} if that day has at least one entry
+ *    with >=20 chars (trimmed) AND the day is not in state.journalXpDays. Using applyJournalXp()
+ *    (adds XP, writes journalXpDays[date]=true, adds log line) prevents double award even if
+ *    entries are deleted/re-added. If the first entry is short and a later one is long, the long one earns it.
+ *  - Focus XP: floor(minutes) XP, x1.25 (rounded) when minutes>=45, daily cap 120 across all focus.
+ *    todaySessionsMinutes may be a number (minutes, no bonus assumed) or an array of minutes
+ *    (each gets its own bonus). Sessions <1 min give 0.
+ *  - Focus session stored as {t,minutes,stat,label,xp}; "t" = END time (ms) of the session.
+ *  - remaining(): pausedMs = TOTAL paused time so far, incl. a pause still running (caller adds now-pausedAt).
+ *    Or use the timer* helpers which do that bookkeeping.
+ *  - Achievements: counts the log can't give (log holds 60 rows) are ESTIMATED from state:
+ *    completions = max(ctx.totalCompleted, state.totalCompleted, sum(history dailiesDone) /
+ *    daily quests with lastDone, + non-daily quests with lastDone/done). Prefer passing ctx.totalCompleted.
+ *    Streak = max(quest.streak, state.bestStreak, ctx.bestStreak). XP awarded also bumps the stat (and state.xp).
+ *    Awarding XP may raise level; call check again next tick with fresh ctx (we do not loop).
+ *  - Analytics weekStats: dailyDone from state.history (missing day = 0). xpPerDay from state.log
+ *    (positive amounts only; log is capped at 60 so old weeks may be partial). completionPct uses only days
+ *    that have history (done/total). bestDay = index 0..6 (null when nothing done).
+ *  - overall(state, nowKey?) definitions (last 30 days ending nowKey):
+ *      discipline = sum(dailiesDone)/sum(dailiesTotal) over history days, %.
+ *      habits     = % of daily/weekly/monthly quests with streak>=3.
+ *      mindset    = days with a journal entry OR focus session, out of a 20-day target (cap 100).
+ *      health     = body XP share of all skill XP; 25% share = 100 (share*4, cap 100).
+ *  - Roadmap unlocks (level AND best streak): S2 L5+7d, S3 L15+21d, S4 L40+60d. pct = progress toward next
+ *    stage measured from the current stage's thresholds (avg of level and streak fractions); stage 4 -> level/99.
+ *  - Chest: weekly goals done = quests kind 'weekly' with lastDone === weekMondayKey (OR the snapshot in
+ *    state.weekly[weekKey] written by recordDay, so past weeks stay provable after rollover; best of both).
+ *    Daily-full day = history[day].dailiesTotal>0 && dailiesDone>=dailiesTotal; missing history = not full.
+ *    eligible = can be opened NOW (false once opened). Needs >=1 weekly, all done, >=5 full days.
+ *    Days after todayKey are ignored. Unopened chests of past weeks stay eligible (no expiry).
+ *  - recordDay(state, dateKey) derives counts from quests' lastDone===dateKey: call it for TODAY only,
+ *    after every daily/weekly toggle.
+ *
+ * STATE FIELDS ADDED (all optional): journal, journalXpDays, focus.sessions, savedQuotes, achievements,
+ *   history, weekly, chests, bestStreak, totalCompleted.
+ */
+var FEAT = (function () {
+  'use strict';
+  var F = {};
+
+  /* ---------- helpers ---------- */
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function keyOfDate(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function dateKey(ms) { return keyOfDate(new Date(ms)); }
+  function parseKey(k) { var p = String(k).split('-'); return new Date(+p[0], +p[1] - 1, +p[2], 12, 0, 0); }
+  function addDays(k, n) { var d = parseKey(k); d.setDate(d.getDate() + n); return keyOfDate(d); }
+  function mondayOf(k) { var d = parseKey(k); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return keyOfDate(d); }
+  function dayNum(k) { var d = parseKey(k); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); }
+  function clone(o) { return JSON.parse(JSON.stringify(o || {})); }
+  function arr(x) { return Object.prototype.toString.call(x) === '[object Array]' ? x : []; }
+  function weekDays(m) { var o = [], i; for (i = 0; i < 7; i++) o.push(addDays(m, i)); return o; }
+  function nowKeyDefault() { return dateKey(Date.now()); }
+  function levelOf(ctx) { return (ctx && ctx.level) || 1; }
+  F.dateKey = dateKey; F.addDays = addDays; F.mondayOf = mondayOf; F.parseKey = parseKey;
+
+  function addXp(st, amount, stat, text, now) {
+    st.xp = (st.xp || 0) + amount;
+    st.stats = st.stats || {};
+    st.stats[stat] = (st.stats[stat] || 0) + amount;
+    st.log = arr(st.log);
+    st.log.unshift({ t: now, text: text, amount: amount, stat: stat });
+    if (st.log.length > 60) st.log.length = 60;
+  }
+
+  /* ---------- 1. JOURNAL ---------- */
+  F.JOURNAL_PROMPTS = [
+    'What is one thing you did today that your future self will thank you for?',
+    'Which moment today made you feel most alive?',
+    'What drained your energy today, and how could you protect it tomorrow?',
+    'Name three small things you are grateful for right now.',
+    'What did you avoid today, and what is it asking of you?',
+    'Describe a win from today, however small.',
+    'What is one belief that is holding you back?',
+    'Who made your day better, and have you told them?',
+    'What would a perfect ordinary day look like for you?',
+    'What lesson did a recent mistake teach you?',
+    'What are you proud of from this week?',
+    'If you could change one habit tomorrow, which would it be and why?',
+    'What does your body need more of right now?',
+    'What is something you are looking forward to?',
+    'Write about a challenge you handled better than you would have a year ago.',
+    'What do you want to remember about today in ten years?',
+    'Which task, if finished, would make everything else easier?',
+    'What are you tolerating that you should stop tolerating?',
+    'How did you take care of yourself today?',
+    'What is a fear you could take one tiny step toward?',
+    'What would you do today if nobody were watching?',
+    'Describe the kind of person you are becoming.',
+    'What is distracting you most, and what is underneath it?',
+    'Which relationship deserves more of your attention?',
+    'What did you learn today?',
+    'What is one thing you can let go of?',
+    'When did you feel calm today, and what helped?',
+    'What are your top three priorities for tomorrow?',
+    'What does success look like for you this month?',
+    'Write a note of encouragement to yourself.',
+    'What is something you have been postponing, and what is the smallest first step?',
+    'What brought you joy that cost nothing?',
+    'How do you want to feel at the end of this week?',
+    'What strength did you use today?',
+    'Where did you say yes when you meant no?',
+    'What do you need to forgive yourself for?',
+    'What conversation are you avoiding?',
+    'Describe a place where you feel at peace.',
+    'What would you tell a friend in your exact situation?',
+    'What is one promise you will keep to yourself tomorrow?'
+  ];
+  F.journalPrompt = function (dk) {
+    var n = F.JOURNAL_PROMPTS.length, i = ((dayNum(dk) % n) + n) % n;
+    return F.JOURNAL_PROMPTS[i];
+  };
+  function cleanTags(t) {
+    var out = [], i, s;
+    t = arr(t);
+    for (i = 0; i < t.length; i++) { s = String(t[i]).replace(/^#/, '').trim(); if (s && out.indexOf(s) < 0) out.push(s); }
+    return out;
+  }
+  function clampMood(m) { m = Math.round(+m); if (!(m >= 1)) m = 3; return m > 5 ? 5 : m; }
+  F.journalAdd = function (state, text, mood, tags, now) {
+    var st = clone(state), t = now == null ? Date.now() : now, n;
+    st.journal = arr(st.journal);
+    n = st.journal.length;
+    var id = 'j' + t + '_' + n;
+    while (st.journal.some(function (e) { return e.id === id; })) { n++; id = 'j' + t + '_' + n; }
+    st.journal.push({ id: id, date: dateKey(t), t: t, text: String(text || '').trim(), mood: clampMood(mood), tags: cleanTags(tags) });
+    return st;
+  };
+  F.journalEdit = function (state, id, patch) {
+    var st = clone(state), i;
+    patch = patch || {};
+    arr(st.journal).forEach(function (e) {
+      if (e.id !== id) return;
+      if (patch.text != null) e.text = String(patch.text).trim();
+      if (patch.mood != null) e.mood = clampMood(patch.mood);
+      if (patch.tags != null) e.tags = cleanTags(patch.tags);
+    });
+    return st;
+  };
+  F.journalDelete = function (state, id) {
+    var st = clone(state);
+    st.journal = arr(st.journal).filter(function (e) { return e.id !== id; });
+    return st;
+  };
+  F.journalOn = function (state, dk) {
+    return arr(state && state.journal).filter(function (e) { return e.date === dk; })
+      .sort(function (a, b) { return a.t - b.t; });
+  };
+  F.journalXp = function (state, dk) {
+    if (state && state.journalXpDays && state.journalXpDays[dk]) return null;
+    var es = F.journalOn(state, dk), i;
+    for (i = 0; i < es.length; i++) if (String(es[i].text || '').trim().length >= 20) return { xp: 10, stat: 'mind' };
+    return null;
+  };
+  F.applyJournalXp = function (state, dk, now) {
+    var st = clone(state), aw = F.journalXp(state, dk);
+    if (!aw) return { state: st, award: null };
+    st.journalXpDays = st.journalXpDays || {};
+    st.journalXpDays[dk] = true;
+    addXp(st, aw.xp, aw.stat, 'Journal entry', now == null ? Date.now() : now);
+    return { state: st, award: aw };
+  };
+  // -> {current, best, todayDone}; today without entry does not break a streak that ended yesterday
+  F.journalStreak = function (state, nowKey) {
+    var set = {}, keys = [], cur = 0, k, i, best = 0, run = 0;
+    arr(state && state.journal).forEach(function (e) { if (!set[e.date]) { set[e.date] = 1; keys.push(e.date); } });
+    nowKey = nowKey || nowKeyDefault();
+    k = set[nowKey] ? nowKey : addDays(nowKey, -1);
+    while (set[k]) { cur++; k = addDays(k, -1); }
+    keys.sort();
+    for (i = 0; i < keys.length; i++) {
+      run = (i > 0 && dayNum(keys[i]) - dayNum(keys[i - 1]) === 1) ? run + 1 : 1;
+      if (run > best) best = run;
+    }
+    return { current: cur, best: best, todayDone: !!set[nowKey] };
+  };
+  // -> {count, avg|null, perDay:[7 avg|null], best:dayIdx|null, topTags:[{tag,n}]}
+  F.weekMoodSummary = function (state, mondayKey) {
+    var days = weekDays(mondayKey), sums = [0, 0, 0, 0, 0, 0, 0], cnt = [0, 0, 0, 0, 0, 0, 0], tags = {}, total = 0, n = 0, i;
+    arr(state && state.journal).forEach(function (e) {
+      var ix = days.indexOf(e.date);
+      if (ix < 0) return;
+      sums[ix] += e.mood; cnt[ix]++; total += e.mood; n++;
+      arr(e.tags).forEach(function (t) { tags[t] = (tags[t] || 0) + 1; });
+    });
+    var per = [], best = null;
+    for (i = 0; i < 7; i++) {
+      per.push(cnt[i] ? Math.round(sums[i] / cnt[i] * 10) / 10 : null);
+      if (per[i] !== null && (best === null || per[i] > per[best])) best = i;
+    }
+    var top = Object.keys(tags).map(function (t) { return { tag: t, n: tags[t] }; })
+      .sort(function (a, b) { return b.n - a.n || (a.tag < b.tag ? -1 : 1); }).slice(0, 3);
+    return { count: n, avg: n ? Math.round(total / n * 10) / 10 : null, perDay: per, best: best, topTags: top };
+  };
+
+  /* ---------- 2. FOCUS ---------- */
+  F.focusConfig = [
+    { id: 'pomodoro', work: 25, rest: 5 },
+    { id: 'deep', work: 50, rest: 10 },
+    { id: 'sprint', work: 15, rest: 3 }
+  ];
+  F.FOCUS_DAILY_CAP = 120;
+  function oneFocusXp(min) {
+    min = Math.floor(+min || 0);
+    if (min < 1) return 0;
+    return min >= 45 ? Math.round(min * 1.25) : min;
+  }
+  F.focusXp = function (minutes, stat, todaySessionsMinutes) {
+    var prior = 0, raw = oneFocusXp(minutes), left, xp;
+    if (typeof todaySessionsMinutes === 'number') prior = Math.floor(todaySessionsMinutes);
+    else arr(todaySessionsMinutes).forEach(function (m) { prior += oneFocusXp(m); });
+    left = Math.max(0, F.FOCUS_DAILY_CAP - prior);
+    xp = Math.min(raw, left);
+    return { xp: xp, capped: xp < raw || (left === 0 && raw > 0), raw: raw, stat: stat || 'mind', remainingToday: left - xp };
+  };
+  F.focusTotals = function (state, nowMs) {
+    var now = nowMs == null ? Date.now() : nowMs, today = dateKey(now), mon = mondayOf(today), end = addDays(mon, 6);
+    var tot = 0, td = 0, wk = 0, ss = arr(state && state.focus && state.focus.sessions);
+    ss.forEach(function (s) {
+      var m = +s.minutes || 0, k = dateKey(s.t);
+      tot += m; if (k === today) td += m; if (k >= mon && k <= end) wk += m;
+    });
+    return { totalMinutes: tot, todayMinutes: td, weekMinutes: wk, sessions: ss.length };
+  };
+  F.focusTodayMinutesList = function (state, nowMs) {
+    var today = dateKey(nowMs == null ? Date.now() : nowMs);
+    return arr(state && state.focus && state.focus.sessions).filter(function (s) { return dateKey(s.t) === today; })
+      .map(function (s) { return s.minutes; });
+  };
+  F.applyFocusSession = function (state, session, now) {
+    var st = clone(state), t = now == null ? Date.now() : now, prior = F.focusTodayMinutesList(state, t);
+    var r = F.focusXp(session.minutes, session.stat, prior), stat = session.stat || 'mind';
+    st.focus = st.focus || {}; st.focus.sessions = arr(st.focus.sessions);
+    st.focus.sessions.push({ t: t, minutes: session.minutes, stat: stat, label: session.label || '', xp: r.xp });
+    if (r.xp > 0) addXp(st, r.xp, stat, 'Focus: ' + (session.label || session.minutes + ' min'), t);
+    return { state: st, xp: r.xp, capped: r.capped };
+  };
+  // ms left. Timestamp based: unaffected by sleeping/throttled ticks.
+  F.remaining = function (startMs, minutes, nowMs, pausedMs) {
+    var total = minutes * 60000, end = startMs + total + (pausedMs || 0), r = end - nowMs;
+    if (r < 0) r = 0; if (r > total) r = total;
+    return r;
+  };
+  F.timerStart = function (now, minutes) { return { start: now, minutes: minutes, paused: 0, pausedAt: null }; };
+  F.timerPause = function (t, now) { var o = clone(t); if (o.pausedAt == null) o.pausedAt = now; return o; };
+  F.timerResume = function (t, now) { var o = clone(t); if (o.pausedAt != null) { o.paused += Math.max(0, now - o.pausedAt); o.pausedAt = null; } return o; };
+  F.timerRemaining = function (t, now) {
+    var extra = t.pausedAt != null ? Math.max(0, now - t.pausedAt) : 0;
+    return F.remaining(t.start, t.minutes, now, (t.paused || 0) + extra);
+  };
+  F.fmtClock = function (ms) { var s = Math.ceil(ms / 1000), m = Math.floor(s / 60); return pad(m) + ':' + pad(s % 60); };
+
+  /* ---------- 3. QUOTES ---------- */
+  (function () {
+    var src = {
+      discipline: [
+        'Show up on the day it feels pointless; that is the day it counts double.',
+        'A plan is only a wish until you give it a time.',
+        'Small reps, repeated without drama, build the strongest habits.',
+        'Do the next small thing, then the one after it.',
+        'Motivation starts the engine; routine drives the car.',
+        'Your future self is watching what you do at 7 a.m. today.',
+        'Skip the debate; the easiest decision is the one you made last night.',
+        'Consistency is boring on purpose, and that is why it works.',
+        'Finish the ugly first draft of today.',
+        'Ten honest minutes beat an hour of waiting to feel ready.',
+        'Discipline is kindness to the person you will be on Friday.',
+        'Make it easy to start and hard to quit.',
+        'Keep the promise you made to yourself, even when nobody checks.',
+        'Progress hides inside the days that look the same.',
+        'Do not negotiate with the alarm clock.'],
+      success: [
+        'Success is a pile of ordinary days stacked with intent.',
+        'Aim at a target you can name, then walk toward it daily.',
+        'Wins are rented; skills are owned.',
+        'Measure the work you control and the results will follow in time.',
+        'Every expert once hovered over the same first step.',
+        'Build something useful and let the applause arrive late.',
+        'Raise your standard before you raise your goal.',
+        'Ambition needs a calendar to become a result.',
+        'The finish line moves; the habits you built travel with you.',
+        'Get a little better at the thing that matters most, again and again.',
+        'Luck visits those already in motion.',
+        'Stop comparing chapters; write your own next page.',
+        'Learn out loud, fail early, and keep the notes.',
+        'A clear goal makes a hard day easier to read.',
+        'Fall in love with the work, not just the outcome.'],
+      mindset: [
+        'You cannot control the weather, but you can pack for it.',
+        'Calm is a skill, and it trains like any other.',
+        'Treat a setback as data, not as a verdict.',
+        'Thoughts are visitors; you choose which ones stay for dinner.',
+        'Curiosity turns obstacles into puzzles.',
+        'Be a beginner on purpose and grow faster.',
+        'Talk to yourself like someone you are training to win.',
+        'Fear shrinks when you walk toward it one step at a time.',
+        'Rest is part of the work, not a break from it.',
+        'Doubt is loud, but it has never carried a single box.',
+        'Swap the question "why me" for "what now".',
+        'Patience is effort that does not look busy.',
+        'Focus on the next inch and the mile takes care of itself.',
+        'A bad day is a chapter, not the whole book.',
+        'Choose the response you will be proud of tomorrow.'],
+      life: [
+        'Call the people you keep meaning to call.',
+        'A good life is mostly good mornings in a row.',
+        'Spend your time like the one currency that never refunds.',
+        'Plant the tree whose shade you may never sit in.',
+        'Be generous with attention; it is rarer than money.',
+        'Let your home, your habits, and your friends all point the same way.',
+        'Eat well, move daily, sleep deeply, and laugh often.',
+        'Gratitude turns enough into plenty.',
+        'Leave every room a little better than you found it.',
+        'The people at your table shape the person you become.',
+        'Slow down enough to notice the ordinary miracles.',
+        'Say thank you before you are asked.',
+        'Tend your health now so your future has room to dream.',
+        'Memories are built from presence, not from plans.',
+        'Walk outside; most problems look smaller from a hill.']
+    };
+    var out = [], n = 0;
+    ['discipline', 'success', 'mindset', 'life'].forEach(function (c) {
+      src[c].forEach(function (t) { n++; out.push({ id: 'q' + (n < 10 ? '0' + n : n), text: t, cat: c }); });
+    });
+    F.QUOTES = out;
+  })();
+  F.quoteOfDay = function (dk) {
+    var n = F.QUOTES.length;
+    return F.QUOTES[((dayNum(dk) % n) + n) % n];
+  };
+  F.toggleSaveQuote = function (state, id) {
+    var st = clone(state), i;
+    st.savedQuotes = arr(st.savedQuotes);
+    i = st.savedQuotes.indexOf(id);
+    if (i >= 0) st.savedQuotes.splice(i, 1); else if (F.QUOTES.some(function (q) { return q.id === id; })) st.savedQuotes.push(id);
+    return st;
+  };
+
+  /* ---------- metrics shared by achievements / analytics ---------- */
+  function questsOf(state, kinds) {
+    return arr(state && state.quests).filter(function (q) { return !kinds || kinds.indexOf(q.kind) >= 0; });
+  }
+  function metrics(state, ctx) {
+    ctx = ctx || {}; state = state || {};
+    var hist = state.history || {}, hDone = 0, full = 0, dk;
+    for (dk in hist) if (hist.hasOwnProperty(dk)) {
+      hDone += hist[dk].dailiesDone || 0;
+      if (hist[dk].dailiesTotal > 0 && hist[dk].dailiesDone >= hist[dk].dailiesTotal) full++;
+    }
+    var dailiesLd = questsOf(state, ['daily']).filter(function (q) { return q.lastDone; }).length;
+    var other = questsOf(state, ['weekly', 'monthly', 'yearly', 'main', 'side']).filter(function (q) { return q.done || q.lastDone; }).length;
+    var est = Math.max(hDone, dailiesLd) + other;
+    var comp = Math.max(ctx.totalCompleted || 0, state.totalCompleted || 0, est);
+    var bs = Math.max(ctx.bestStreak || 0, state.bestStreak || 0);
+    questsOf(state).forEach(function (q) { if ((q.streak || 0) > bs) bs = q.streak; });
+    var sessions = arr(state.focus && state.focus.sessions), fm = 0, longest = 0;
+    sessions.forEach(function (s) { fm += +s.minutes || 0; if (s.minutes > longest) longest = +s.minutes; });
+    var sl = ctx.skillLevels || {}, maxSkill = 0, minSkill = 999, cnt = 0, k;
+    ['body', 'mind', 'craft', 'career', 'spirit'].forEach(function (s) {
+      var v = sl[s] || 0; if (v > maxSkill) maxSkill = v; if (v < minSkill) minSkill = v; cnt++;
+    });
+    for (k in sl) if (sl.hasOwnProperty(k) && sl[k] > maxSkill) maxSkill = sl[k];
+    var subs = 0;
+    questsOf(state).forEach(function (q) { arr(q.subs).forEach(function (s) { if (s.done) subs++; }); });
+    var stx = state.stats || {}, statsUsed = 0;
+    ['body', 'mind', 'craft', 'career', 'spirit'].forEach(function (s) { if ((stx[s] || 0) > 0) statsUsed++; });
+    var weeklies = questsOf(state, ['weekly']), wk = mondayOf(nowKeyDefault());
+    var wkDone = weeklies.filter(function (q) { return q.lastDone === wk; }).length;
+    return {
+      comp: comp, bestStreak: bs, fullDays: full, journal: arr(state.journal).length,
+      focusMin: fm, longestFocus: longest, level: levelOf(ctx), maxSkill: maxSkill, minSkill: minSkill,
+      chests: Math.max(ctx.chestsOpened || 0, Object.keys(state.chests || {}).filter(function (w) { return state.chests[w].opened; }).length),
+      bosses: ctx.bossesDefeated || 0, legendary: !!ctx.legendaryFound, saved: arr(state.savedQuotes).length,
+      subs: subs, statsUsed: statsUsed, mainDone: questsOf(state, ['main']).some(function (q) { return q.done; }),
+      weeklyEver: weeklies.some(function (q) { return q.lastDone; }),
+      weekCleared: weeklies.length > 0 && wkDone === weeklies.length,
+      jStreak: F.journalStreak(state).best
+    };
+  }
+  F._metrics = metrics;
+
+  /* ---------- 4. ACHIEVEMENTS ---------- */
+  function A(id, name, desc, icon, xp, stat, fn) { return { id: id, name: name, desc: desc, icon: icon, xp: xp, stat: stat, test: fn }; }
+  F.ACHIEVEMENTS = [
+    A('first_quest', 'First Blood', 'Complete your first quest.', 'sword', 10, 'spirit', function (s, c) { return metrics(s, c).comp >= 1; }),
+    A('quests_10', 'Apprentice', 'Complete 10 quests.', 'scroll', 20, 'career', function (s, c) { return metrics(s, c).comp >= 10; }),
+    A('quests_50', 'Adventurer', 'Complete 50 quests.', 'scroll', 40, 'career', function (s, c) { return metrics(s, c).comp >= 50; }),
+    A('quests_100', 'Veteran', 'Complete 100 quests.', 'shield', 70, 'career', function (s, c) { return metrics(s, c).comp >= 100; }),
+    A('quests_500', 'Warlord', 'Complete 500 quests.', 'crown', 150, 'career', function (s, c) { return metrics(s, c).comp >= 500; }),
+    A('streak_3', 'Spark', 'Reach a 3-day streak.', 'flame', 10, 'spirit', function (s, c) { return metrics(s, c).bestStreak >= 3; }),
+    A('streak_7', 'Burning Week', 'Reach a 7-day streak.', 'flame', 25, 'spirit', function (s, c) { return metrics(s, c).bestStreak >= 7; }),
+    A('streak_30', 'Unbroken Month', 'Reach a 30-day streak.', 'flame', 80, 'spirit', function (s, c) { return metrics(s, c).bestStreak >= 30; }),
+    A('streak_100', 'Century Flame', 'Reach a 100-day streak.', 'flame', 150, 'spirit', function (s, c) { return metrics(s, c).bestStreak >= 100; }),
+    A('streak_365', 'Eternal Flame', 'Reach a 365-day streak.', 'crown', 200, 'spirit', function (s, c) { return metrics(s, c).bestStreak >= 365; }),
+    A('perfect_day', 'Clean Sweep', 'Finish every daily quest in one day.', 'star', 15, 'spirit', function (s, c) { return metrics(s, c).fullDays >= 1; }),
+    A('perfect_days_7', 'Perfect Seven', 'Have 7 perfect daily days.', 'star', 40, 'spirit', function (s, c) { return metrics(s, c).fullDays >= 7; }),
+    A('perfect_days_30', 'Flawless Month', 'Have 30 perfect daily days.', 'star', 120, 'spirit', function (s, c) { return metrics(s, c).fullDays >= 30; }),
+    A('first_weekly', 'Weekly Warrior', 'Complete a weekly goal.', 'banner', 15, 'spirit', function (s, c) { return metrics(s, c).weeklyEver; }),
+    A('week_cleared', 'Week Cleared', 'Complete all weekly goals in the current week.', 'banner', 30, 'spirit', function (s, c) { return metrics(s, c).weekCleared; }),
+    A('chests_1', 'Treasure Hunter', 'Open your first weekly chest.', 'chest', 25, 'spirit', function (s, c) { return metrics(s, c).chests >= 1; }),
+    A('chests_5', 'Loot Goblin', 'Open 5 chests.', 'chest', 60, 'spirit', function (s, c) { return metrics(s, c).chests >= 5; }),
+    A('chests_25', 'Dragon Hoard', 'Open 25 chests.', 'chest', 150, 'spirit', function (s, c) { return metrics(s, c).chests >= 25; }),
+    A('journal_1', 'Dear Diary', 'Write your first journal entry.', 'book', 10, 'mind', function (s, c) { return metrics(s, c).journal >= 1; }),
+    A('journal_10', 'Chronicler', 'Write 10 journal entries.', 'book', 30, 'mind', function (s, c) { return metrics(s, c).journal >= 10; }),
+    A('journal_50', 'Archivist', 'Write 50 journal entries.', 'book', 100, 'mind', function (s, c) { return metrics(s, c).journal >= 50; }),
+    A('journal_streak_7', 'Reflective Week', 'Journal 7 days in a row.', 'quill', 40, 'mind', function (s, c) { return metrics(s, c).jStreak >= 7; }),
+    A('focus_1h', 'Getting Focused', 'Focus for 1 hour in total.', 'hourglass', 10, 'mind', function (s, c) { return metrics(s, c).focusMin >= 60; }),
+    A('focus_10h', 'Deep Worker', 'Focus for 10 hours in total.', 'hourglass', 50, 'mind', function (s, c) { return metrics(s, c).focusMin >= 600; }),
+    A('focus_100h', 'Monk Mode', 'Focus for 100 hours in total.', 'hourglass', 200, 'mind', function (s, c) { return metrics(s, c).focusMin >= 6000; }),
+    A('level_5', 'Rising Hero', 'Reach level 5.', 'medal', 15, 'spirit', function (s, c) { return metrics(s, c).level >= 5; }),
+    A('level_10', 'Seasoned Hero', 'Reach level 10.', 'medal', 30, 'spirit', function (s, c) { return metrics(s, c).level >= 10; }),
+    A('level_25', 'Champion', 'Reach level 25.', 'medal', 60, 'spirit', function (s, c) { return metrics(s, c).level >= 25; }),
+    A('level_50', 'Legend', 'Reach level 50.', 'crown', 100, 'spirit', function (s, c) { return metrics(s, c).level >= 50; }),
+    A('level_75', 'Mythic', 'Reach level 75.', 'crown', 150, 'spirit', function (s, c) { return metrics(s, c).level >= 75; }),
+    A('level_99', 'Ascended', 'Reach level 99.', 'crown', 200, 'spirit', function (s, c) { return metrics(s, c).level >= 99; }),
+    A('skill_10', 'Skilled', 'Get any skill to level 10.', 'gem', 20, 'spirit', function (s, c) { return metrics(s, c).maxSkill >= 10; }),
+    A('skill_25', 'Expert', 'Get any skill to level 25.', 'gem', 60, 'spirit', function (s, c) { return metrics(s, c).maxSkill >= 25; }),
+    A('skill_50', 'Master', 'Get any skill to level 50.', 'gem', 120, 'spirit', function (s, c) { return metrics(s, c).maxSkill >= 50; }),
+    A('all_skills_10', 'Well Rounded', 'Get all five skills to level 10.', 'gem', 80, 'spirit', function (s, c) { return metrics(s, c).minSkill >= 10; }),
+    A('boss_1', 'Giant Slayer', 'Defeat your first boss.', 'skull', 25, 'spirit', function (s, c) { return metrics(s, c).bosses >= 1; }),
+    A('boss_3', 'Boss Hunter', 'Defeat 3 bosses.', 'skull', 50, 'spirit', function (s, c) { return metrics(s, c).bosses >= 3; }),
+    A('boss_5', 'Dungeon Crawler', 'Defeat 5 bosses.', 'skull', 90, 'spirit', function (s, c) { return metrics(s, c).bosses >= 5; }),
+    A('boss_9', 'Bane of Titans', 'Defeat all 9 bosses.', 'skull', 200, 'spirit', function (s, c) { return metrics(s, c).bosses >= 9; }),
+    A('legendary', 'Legendary Find', 'Discover a legendary item.', 'relic', 100, 'spirit', function (s, c) { return metrics(s, c).legendary; }),
+    A('quote_saver', 'Wise Words', 'Save 5 quotes.', 'quote', 15, 'mind', function (s, c) { return metrics(s, c).saved >= 5; }),
+    A('well_rounded', 'All Trades', 'Earn XP in all five skills.', 'compass', 40, 'spirit', function (s, c) { return metrics(s, c).statsUsed >= 5; }),
+    A('deep_dive', 'Deep Dive', 'Complete a single focus session of 45+ minutes.', 'hourglass', 30, 'mind', function (s, c) { return metrics(s, c).longestFocus >= 45; }),
+    A('main_event', 'Main Event', 'Complete a main quest.', 'sword', 60, 'career', function (s, c) { return metrics(s, c).mainDone; }),
+    A('taskmaster', 'Taskmaster', 'Tick off 10 sub-tasks.', 'checklist', 25, 'craft', function (s, c) { return metrics(s, c).subs >= 10; })
+  ];
+  F.checkAchievements = function (state, ctx) {
+    var have = (state && state.achievements) || {}, out = [];
+    F.ACHIEVEMENTS.forEach(function (a) {
+      if (have[a.id]) return;
+      try { if (a.test(state || {}, ctx || {})) out.push(a.id); } catch (e) { /* ignore */ }
+    });
+    return out;
+  };
+  F.applyAchievements = function (state, ctx, now) {
+    var ids = F.checkAchievements(state, ctx), st = clone(state), t = now == null ? Date.now() : now, ne = [];
+    st.achievements = st.achievements || {};
+    ids.forEach(function (id) {
+      var a = F.ACHIEVEMENTS.filter(function (x) { return x.id === id; })[0];
+      st.achievements[id] = t;
+      addXp(st, a.xp, a.stat, 'Achievement: ' + a.name, t);
+      ne.push({ id: a.id, name: a.name, xp: a.xp, stat: a.stat });
+    });
+    return { state: st, newlyEarned: ne };
+  };
+
+  /* ---------- 5. ANALYTICS ---------- */
+  F.weekStats = function (state, mondayKey) {
+    var days = weekDays(mondayKey), hist = (state && state.history) || {}, done = [], tot = [], xp = [0, 0, 0, 0, 0, 0, 0];
+    var sd = 0, st = 0, best = null, i;
+    days.forEach(function (d, ix) {
+      var h = hist[d] || {}; done.push(h.dailiesDone || 0); tot.push(h.dailiesTotal || 0);
+      if (h.dailiesTotal) { sd += h.dailiesDone || 0; st += h.dailiesTotal; }
+      if (done[ix] > 0 && (best === null || done[ix] > done[best])) best = ix;
+    });
+    arr(state && state.log).forEach(function (e) {
+      var ix = days.indexOf(dateKey(e.t));
+      if (ix >= 0 && e.amount > 0) xp[ix] += e.amount;
+    });
+    return { days: days, dailyDone: done, dailyTotal: tot, xpPerDay: xp, completionPct: st ? Math.round(sd / st * 100) : 0, bestDay: best };
+  };
+  F.overall = function (state, nowKey) {
+    state = state || {}; nowKey = nowKey || nowKeyDefault();
+    var days = [], i, hist = state.history || {}, d = 0, t = 0, active = {}, n = 0;
+    for (i = 0; i < 30; i++) days.push(addDays(nowKey, -i));
+    days.forEach(function (k) { var h = hist[k]; if (h && h.dailiesTotal) { d += h.dailiesDone || 0; t += h.dailiesTotal; } });
+    arr(state.journal).forEach(function (e) { if (days.indexOf(e.date) >= 0) active[e.date] = 1; });
+    arr(state.focus && state.focus.sessions).forEach(function (s) { var k = dateKey(s.t); if (days.indexOf(k) >= 0) active[k] = 1; });
+    for (i in active) if (active.hasOwnProperty(i)) n++;
+    var hq = questsOf(state, ['daily', 'weekly', 'monthly']), good = hq.filter(function (q) { return (q.streak || 0) >= 3; }).length;
+    var stx = state.stats || {}, sum = 0;
+    ['body', 'mind', 'craft', 'career', 'spirit'].forEach(function (s) { sum += stx[s] || 0; });
+    var share = sum ? (stx.body || 0) / sum : 0;
+    function cl(x) { return Math.max(0, Math.min(100, Math.round(x))); }
+    return {
+      discipline: cl(t ? d / t * 100 : 0),
+      habits: cl(hq.length ? good / hq.length * 100 : 0),
+      mindset: cl(n / 20 * 100),
+      health: cl(share * 400)
+    };
+  };
+
+  /* ---------- 6. ROADMAP ---------- */
+  F.ROADMAP = [
+    { stage: 1, name: 'Discipline Foundation', level: 1, streak: 0, desc: 'Build the daily habit of showing up.' },
+    { stage: 2, name: 'Consistency Builder', level: 5, streak: 7, desc: 'Make your habits stick.' },
+    { stage: 3, name: 'Mindset Upgrade', level: 15, streak: 21, desc: 'Train focus, reflection, and resilience.' },
+    { stage: 4, name: 'Legacy Creator', level: 40, streak: 60, desc: 'Build something that outlasts you.' }
+  ];
+  F.missionProgress = function (state, ctx) {
+    var lv = levelOf(ctx), bs = metrics(state, ctx).bestStreak, stage = 1, i, R = F.ROADMAP;
+    for (i = 0; i < R.length; i++) if (lv >= R[i].level && bs >= R[i].streak) stage = R[i].stage;
+    function cl(x) { return Math.max(0, Math.min(100, Math.round(x))); }
+    if (stage === 4) {
+      return { stage: 4, pct: cl(lv / 99 * 100), next: lv >= 99 ? 'Legacy complete. You reached level 99.' : 'Reach level 99 to complete Legacy Creator.' };
+    }
+    var cur = R[stage - 1], nx = R[stage];
+    var fl = (lv - cur.level) / (nx.level - cur.level), fs = (bs - cur.streak) / (nx.streak - cur.streak);
+    fl = Math.max(0, Math.min(1, fl)); fs = Math.max(0, Math.min(1, fs));
+    return { stage: stage, pct: cl((fl + fs) / 2 * 100), next: 'Reach level ' + nx.level + ' and a ' + nx.streak + '-day streak to unlock ' + nx.name + '.' };
+  };
+
+  /* ---------- 7. CHEST ---------- */
+  F.recordDay = function (state, dk) {
+    var st = clone(state), dq = questsOf(st, ['daily']), wq = questsOf(st, ['weekly']), mon = mondayOf(dk);
+    st.history = st.history || {}; st.weekly = st.weekly || {};
+    st.history[dk] = { dailiesDone: dq.filter(function (q) { return q.lastDone === dk; }).length, dailiesTotal: dq.length };
+    st.weekly[mon] = { done: wq.filter(function (q) { return q.lastDone === mon; }).length, total: wq.length };
+    return st;
+  };
+  F.chestStatus = function (state, weekMondayKey, todayKey) {
+    state = state || {};
+    var days = weekDays(weekMondayKey), hist = state.history || {}, full = 0;
+    days.forEach(function (d) {
+      if (todayKey && d > todayKey) return;
+      var h = hist[d];
+      if (h && h.dailiesTotal > 0 && h.dailiesDone >= h.dailiesTotal) full++;
+    });
+    var wq = questsOf(state, ['weekly']), liveDone = wq.filter(function (q) { return q.lastDone === weekMondayKey; }).length;
+    var snap = (state.weekly && state.weekly[weekMondayKey]) || null;
+    var total = wq.length, done = liveDone;
+    if (snap) { done = Math.max(liveDone, snap.done || 0); total = Math.max(wq.length, snap.total || 0); if (done > total) total = done; }
+    var opened = !!(state.chests && state.chests[weekMondayKey] && state.chests[weekMondayKey].opened);
+    var allWeekly = total >= 1 && done === total, ok = allWeekly && full >= 5;
+    var reason;
+    if (opened) reason = 'Chest already opened this week.';
+    else if (total < 1) reason = 'Add at least one weekly goal.';
+    else if (!allWeekly) reason = 'Finish all weekly goals (' + done + '/' + total + ').';
+    else if (full < 5) reason = 'Fully complete all dailies on ' + (5 - full) + ' more day' + (5 - full === 1 ? '' : 's') + ' (' + full + '/5).';
+    else reason = 'Ready to open!';
+    return { eligible: ok && !opened, opened: opened, weekliesDone: done, weekliesTotal: total, dailyDaysFull: full, reason: reason };
+  };
+  F.openChestMark = function (state, weekKey, now) {
+    var st = clone(state);
+    st.chests = st.chests || {};
+    if (!st.chests[weekKey] || !st.chests[weekKey].opened) st.chests[weekKey] = { opened: true, t: now == null ? Date.now() : now };
+    return st;
+  };
+
+  return F;
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = FEAT;

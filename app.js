@@ -1,0 +1,415 @@
+/* Life Questlog app: wires loot, mythic, boss, hero, features, companions and suggest into the UI. */
+(function(){
+'use strict';
+var KEY='life-questlog-v1',TKEY='ql-timer-v1';
+var STATS=[['body','Body'],['mind','Mind'],['craft','Craft'],['career','Career'],['spirit','Spirit']];
+var CADENCE=[['daily','Daily'],['weekly','Weekly'],['monthly','Monthly'],['yearly','Yearly']];
+var CAD={daily:1,weekly:1,monthly:1,yearly:1};
+var PER={daily:'day',weekly:'week',monthly:'month',yearly:'year'};
+var UNIT={daily:10,weekly:30,monthly:80,yearly:300,side:20,main:100};
+var EFFORT=[[1,'Easy'],[2,'Medium'],[3,'Hard'],[5,'Epic']];
+var KINDS=[['daily','Daily habit'],['weekly','Weekly goal'],['monthly','Monthly goal'],['yearly','Yearly goal'],['main','Main quest'],['side','Side quest']];
+var SUB_XP=5,MAXBAG=40,SLOTS=LOOT.SLOTS;
+var SLOTNAME={weapon:'Weapon',helm:'Helm',chest:'Chest',legs:'Legs',boots:'Boots',trinket:'Trinket'};
+var SK=['atk','spd','def','hp','crit','luck'],SKL={atk:'ATK',spd:'SPD',def:'DEF',hp:'HP',crit:'CRIT',luck:'LUCK'};
+var MYTHIC_COLOR=MYTHIC.COLOR;
+var ICONS={
+ home:'M3 11l9-8 9 8v10H3z',quests:'M5 4h14v16H5zM9 10l2 2 4-4M9 16h6',dungeon:'M12 2l8 10-8 10-8-10zM12 8l3 4-3 4-3-4z',
+ hero:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6',more:'M4 6h16M4 12h16M4 18h16',
+ journal:'M5 4h12a2 2 0 012 2v14H7a2 2 0 01-2-2zM9 8h6',focus:'M12 21a8 8 0 100-16 8 8 0 000 16zM12 9v4l3 2',
+ trophy:'M7 4h10v5a5 5 0 01-10 0zM5 5H3v2a3 3 0 003 3M19 5h2v2a3 3 0 01-3 3M10 15h4v4h-4zM8 21h8',
+ paw:'M12 15c-3 0-5 2-5 4 0 1.5 1.5 2 3 2h4c1.5 0 3-.5 3-2 0-2-2-4-5-4zM6 11a1.5 2 0 100-4 1.5 2 0 000 4zM18 11a1.5 2 0 100-4 1.5 2 0 000 4zM10 8a1.5 2 0 100-4 1.5 2 0 000 4zM14 8a1.5 2 0 100-4 1.5 2 0 000 4z',
+ quote:'M7 7h4v4H8c0 2 1 3 3 3M15 7h4v4h-3c0 2 1 3 3 3',chart:'M4 20V10M10 20V4M16 20v-7M22 20H2',
+ gear:'M12 15a3 3 0 100-6 3 3 0 000 6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',
+ bulb:'M9 18h6M10 21h4M12 3a6 6 0 00-4 10c1 1 1 2 1 3h6c0-1 0-2 1-3a6 6 0 00-4-10z',chest:'M3 10h18v9H3zM3 10a9 6 0 0118 0M12 10v4',
+ check:'M4 10.5l4 4 8-9',chev:'M9 6l6 6-6 6'};
+function ic(n){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+ICONS[n]+'"/></svg>';}
+
+var state=null,ui={tab:'home',sub:null,qtab:'goals',form:false,editId:null,menuId:null,confirmId:null,modal:null,cq:'all',jDate:null,jEdit:null,jDraft:'',jMood:3,jTags:'',fPreset:'pomodoro',fStat:'mind',fLabel:'',importMsg:'',report:'',flash:false,openDone:false};
+var checking=false,toastTimer=null,tick=null,winCache={};
+
+function $(s){return document.querySelector(s);}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function rid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function today(){return FEAT.dateKey(Date.now());}
+function monday(){return FEAT.mondayOf(today());}
+function byId(id){return state.quests.filter(function(q){return q.id===id;})[0];}
+function statName(k){return (STATS.filter(function(s){return s[0]===k;})[0]||[0,k])[1];}
+function unit(q){return UNIT[q.kind]*q.effort;}
+function pad(n){return String(n).padStart(2,'0');}
+function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function keyFor(kind,d){d=d||new Date();
+  if(kind==='daily')return ymd(d);
+  if(kind==='weekly'){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return ymd(x);}
+  if(kind==='monthly')return d.getFullYear()+'-'+pad(d.getMonth()+1);
+  return String(d.getFullYear());}
+function prevKey(kind){var d=new Date();
+  if(kind==='daily')return ymd(new Date(d.getFullYear(),d.getMonth(),d.getDate()-1));
+  if(kind==='weekly')return keyFor('weekly',new Date(d.getFullYear(),d.getMonth(),d.getDate()-7));
+  if(kind==='monthly')return keyFor('monthly',new Date(d.getFullYear(),d.getMonth()-1,1));
+  return String(d.getFullYear()-1);}
+function isDone(q){return q.lastDone===keyFor(q.kind);}
+function liveStreak(q){return (q.lastDone===keyFor(q.kind)||q.lastDone===prevKey(q.kind))?q.streak:0;}
+
+/* ---------- state ---------- */
+function mk(kind,title,stat,effort){return {id:rid(),kind:kind,title:title,stat:stat,effort:effort,due:'',created:Date.now(),lastDone:null,streak:0,lastXp:0,subs:[],done:false,doneAt:null,awarded:0};}
+function seed(){var promo=mk('main','Earn the promotion at work','career',5);
+  promo.subs=[{id:rid(),title:'Map out the steps with Claude',done:false}];
+  return {v:2,updatedAt:0,name:'Dean',xp:0,quests:[mk('daily','Read 10 pages of Atomic Habits','mind',1),mk('daily','Practice guitar for 15 minutes','craft',1),mk('weekly','Weekly review: plan the next week','mind',2),promo]};}
+function normalize(r){var s=JSON.parse(JSON.stringify(r));
+  s.stats=Object.assign({body:0,mind:0,craft:0,career:0,spirit:0},s.stats||{});
+  ['quests','log','inventory','bossesDefeated','savedQuotes','dismissedSuggestions','acceptedSuggestions'].forEach(function(k){if(!Array.isArray(s[k]))s[k]=[];});
+  s.quests.forEach(function(q){q.subs=Array.isArray(q.subs)?q.subs:[];q.effort=+q.effort||1;});
+  s.equipped=s.equipped||{};s.gold=+s.gold||0;s.pity=s.pity||{chestsSinceRare:0};s.chestsOpened=+s.chestsOpened||0;
+  s.totalCompleted=+s.totalCompleted||0;s.xp=+s.xp||0;s.name=s.name||'Hero';s.updatedAt=+s.updatedAt||0;
+  if(!Object.keys(s.equipped).length&&!s.inventory.length&&!s.chestsOpened){
+    ['weapon','helm','chest','legs','boots'].forEach(function(sl){var it=LOOT.makeItem(sl,'common',5,function(){return 0.5;});it.flavour='Your starting kit. Better gear comes from weekly chests and bosses.';s.equipped[sl]=it;});}
+  s.companion=s.companion||'chick';s.skin=s.skin||COMP.SKINS[0].id;s.theme=s.theme||'system';
+  return s;}
+function load(){try{var t=localStorage.getItem(KEY);return t?normalize(JSON.parse(t)):null;}catch(e){return null;}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function commit(){checkAch();state.updatedAt=Date.now();save();render();}
+
+/* ---------- derived hero ---------- */
+function lvl(){return BOSS.levelFor(state.xp);}
+function skillLv(k){return BOSS.skillLevelFor(state.stats[k]||0);}
+function skillLevels(){var o={};STATS.forEach(function(s){o[s[0]]=skillLv(s[0]);});return o;}
+function resolveItem(r,L){return r&&r.mythic?MYTHIC.resolve(r,L):r;}
+function slotOf(r){return r.mythic?MYTHIC.byId(r.mythic).slot:r.slot;}
+function gearMap(){var L=lvl(),m={};SLOTS.forEach(function(sl){m[sl]=resolveItem(state.equipped[sl],L)||null;});return m;}
+function heroStats(){var b=BOSS.baseStats(lvl()),g=LOOT.totalStats(gearMap()),t={};SK.forEach(function(k){t[k]=(b[k]||0)+(g[k]||0);});return t;}
+function heroObj(){return {level:lvl(),stats:heroStats(),skillLevels:skillLevels()};}
+function achCount(){return Object.keys(state.achievements||{}).length;}
+function makeCtx(){var best=state.bestStreak||0;state.quests.forEach(function(q){best=Math.max(best,q.streak||0);});
+  return {level:lvl(),skillLevels:skillLevels(),chestsOpened:state.chestsOpened,bossesDefeated:state.bossesDefeated.length,legendaryFound:!!state.legendaryFound,totalCompleted:state.totalCompleted,bestStreak:best};}
+
+/* ---------- theme ---------- */
+var skinKeys=[];
+function themeName(){return document.documentElement.getAttribute('data-theme')==='light'?'light':'dark';}
+function applyTheme(){var p=state?state.theme:'system',light=p==='light'||(p==='system'&&window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);
+  document.documentElement.setAttribute('data-theme',light?'light':'dark');
+  var mc=document.querySelector('meta[name=theme-color]');if(mc)mc.setAttribute('content',light?'#edf0f9':'#0a0a0d');
+  skinKeys.forEach(function(k){document.documentElement.style.removeProperty(k);});skinKeys=[];
+  if(state){var v=COMP.skinVars(state.skin,themeName())||{};Object.keys(v).forEach(function(k){document.documentElement.style.setProperty(k,v[k]);skinKeys.push(k);});}}
+if(window.matchMedia)matchMedia('(prefers-color-scheme: light)').addEventListener('change',function(){applyTheme();if(state)render();});
+
+/* ---------- toast, log, xp ---------- */
+function toast(msg,big){var t=$('#toast');t.textContent=msg;t.className='toast show';clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.className='toast';},big?4200:2200);}
+function logPush(text,amount,stat){state.log.unshift({t:Date.now(),text:text,amount:amount,stat:stat});if(state.log.length>60)state.log.length=60;}
+function award(stat,amount,text){var bL=lvl(),bS=skillLv(stat);
+  state.xp=Math.max(0,state.xp+amount);state.stats[stat]=Math.max(0,(state.stats[stat]||0)+amount);logPush(text,amount,stat);
+  var aL=lvl(),aS=skillLv(stat),sn=statName(stat);
+  if(amount>0){if(aL>bL){ui.flash=true;toast('Level up! You are Lv '+aL,true);}else toast('+'+amount+' XP · '+sn+(aS>bS?' · '+sn+' Lv '+aS:''));}
+  else if(amount<0)toast(amount+' XP');}
+function afterApply(oldXp,oldLv,text,amount,stat){if(amount>0)logPush(text,amount,stat);if(lvl()>oldLv){ui.flash=true;toast('Level up! You are Lv '+lvl(),true);}else if(amount>0)toast('+'+amount+' XP · '+text);}
+function checkAch(){if(checking||!state)return;checking=true;
+  try{var bL=lvl(),bc=COMP.unlocked(achCount()).length,bs=COMP.unlockedSkins(achCount()).length;
+    var r=FEAT.applyAchievements(state,makeCtx(),Date.now());state=r.state;
+    if(r.newlyEarned.length){var sum=0;r.newlyEarned.forEach(function(a){sum+=a.xp;logPush('Achievement: '+a.name,a.xp,a.stat||'spirit');});
+      var extra='',n=achCount(),nc=COMP.unlocked(n),ns=COMP.unlockedSkins(n);
+      if(nc.length>bc){var c=COMP.LIST.filter(function(x){return x.id===nc[nc.length-1];})[0];extra+=' · New companion: '+(c?c.name:'');}
+      if(ns.length>bs)extra+=' · New armor skin';
+      if(lvl()>bL){ui.flash=true;extra+=' · Level up!';}
+      toast('Achievement: '+r.newlyEarned.map(function(a){return a.name;}).join(', ')+' (+'+sum+' XP)'+extra,true);}
+  }finally{checking=false;}}
+
+/* ---------- quest actions ---------- */
+function toggleRec(id){var q=byId(id);if(!q)return;
+  if(isDone(q)){award(q.stat,-q.lastXp,'Undid: '+q.title);q.streak=Math.max(0,q.streak-1);q.lastDone=q.streak>0?prevKey(q.kind):null;q.lastXp=0;state.totalCompleted=Math.max(0,state.totalCompleted-1);}
+  else{var ns=(q.lastDone===prevKey(q.kind)?q.streak:0)+1,xp=Math.round(unit(q)*(1+Math.min(ns-1,5)*0.1));
+    q.streak=ns;q.lastDone=keyFor(q.kind);q.lastXp=xp;state.totalCompleted++;state.bestStreak=Math.max(state.bestStreak||0,ns);award(q.stat,xp,q.title);}
+  state=FEAT.recordDay(state,today());commit();}
+function toggleSub(id,sid,on){var q=byId(id);if(!q)return;var s=q.subs.filter(function(x){return x.id===sid;})[0];if(!s)return;
+  s.done=!!on;award(q.stat,s.done?SUB_XP:-SUB_XP,(s.done?'Step: ':'Undid step: ')+s.title);commit();}
+function claim(id){var q=byId(id);if(!q||q.done||q.subs.some(function(s){return !s.done;}))return;
+  q.done=true;q.doneAt=Date.now();q.awarded=unit(q);state.totalCompleted++;award(q.stat,q.awarded,'Quest complete: '+q.title);commit();}
+function reopen(id){var q=byId(id);if(!q||!q.done)return;award(q.stat,-q.awarded,'Reopened: '+q.title);q.done=false;q.doneAt=null;q.awarded=0;state.totalCompleted=Math.max(0,state.totalCompleted-1);commit();}
+
+/* ---------- loot ---------- */
+function rc(r){return r==='mythic'?MYTHIC_COLOR:'var(--rarity-'+r+')';}
+function rlabel(r){if(r==='mythic')return 'Mythic';var x=LOOT.RARITIES.filter(function(a){return a.id===r;})[0];return x?x.label:r;}
+function fmtS(k,v){return k==='spd'?'+'+Number(v).toFixed(2):(k==='crit'||k==='luck')?'+'+Number(v).toFixed(1)+'%':'+'+Math.round(v);}
+function salvageValue(it){return Math.max(1,Math.round(LOOT.itemScore(it)*0.6));}
+function bagAdd(ref){state.inventory.push(ref);
+  while(state.inventory.length>MAXBAG){var worst=-1,ws=1e9;state.inventory.forEach(function(r,i){if(r.mythic)return;var s=LOOT.itemScore(r);if(s<ws){ws=s;worst=i;}});
+    if(worst<0)break;state.gold+=salvageValue(state.inventory[worst]);state.inventory.splice(worst,1);}}
+function itemId(r){return r.mythic||r.id;}
+function findBag(id){for(var i=0;i<state.inventory.length;i++)if(itemId(state.inventory[i])===id)return i;return -1;}
+function equip(id){var i=findBag(id);if(i<0)return;var ref=state.inventory[i],sl=slotOf(ref),cur=state.equipped[sl];
+  state.inventory.splice(i,1);if(cur)state.inventory.push(cur);state.equipped[sl]=ref;ui.modal=null;commit();}
+function unequip(sl){var cur=state.equipped[sl];if(!cur)return;delete state.equipped[sl];state.inventory.push(cur);commit();}
+function salvage(id){var i=findBag(id);if(i<0)return;var r=state.inventory[i];if(r.mythic)return;state.gold+=salvageValue(r);state.inventory.splice(i,1);toast('Salvaged for '+salvageValue(r)+' gold');commit();}
+function rollOne(){var it=LOOT.rollChest(lvl(),heroStats().luck,null,state.pity);
+  state.pity.chestsSinceRare=(it.rarity==='common'||it.rarity==='uncommon')?state.pity.chestsSinceRare+1:0;
+  if(it.rarity==='legendary')state.legendaryFound=true;state.chestsOpened++;return it;}
+function openWeekChest(wk){var st=FEAT.chestStatus(state,wk,today());if(!st.eligible)return;
+  var it=rollOne();state=FEAT.openChestMark(state,wk,Date.now());bagAdd(it);ui.modal={type:'loot',id:itemId(it)};commit();}
+
+/* ---------- item html ---------- */
+function itemHtml(ref,opt){opt=opt||{};var L=lvl(),it=resolveItem(ref,L);if(!it)return '';
+  var st=SK.filter(function(k){return it.stats[k];}).map(function(k){return '<span>'+SKL[k]+' <b>'+fmtS(k,it.stats[k]).replace('+','')+'</b></span>';}).join('');
+  var cur=opt.vs?resolveItem(state.equipped[slotOf(ref)],L):null,cmp='';
+  if(opt.vs){var base=cur?cur.stats:{};cmp='<div class="stt">'+SK.filter(function(k){return (it.stats[k]||0)!==(base[k]||0);}).map(function(k){var d=(it.stats[k]||0)-(base[k]||0);return '<span class="'+(d>0?'up':'dn')+'">'+SKL[k]+' '+(d>0?'▲':'▼')+' '+(k==='spd'?Math.abs(d).toFixed(2):Math.abs(Math.round(d*10)/10))+'</span>';}).join('')+(cur?'':'<span class="muted">Empty slot</span>')+'</div>';}
+  var perks=it.perks.map(function(p){return '<div class="perk"><b>'+esc(p.name)+'</b> '+fmtS(p.stat,p.value)+' · '+esc(p.desc)+'</div>';}).join('');
+  var leg=(it.rarity==='legendary'||it.rarity==='mythic')?' leg':'';
+  return '<div class="item'+leg+'" style="--rc:'+rc(it.rarity)+'"><div class="row sp"><span class="rar">'+rlabel(it.rarity)+' · '+SLOTNAME[it.slot]+'</span><span class="small muted num">'+(it.mythic?'scales with you':'ilvl '+it.ilvl)+'</span></div>'+
+    '<div class="iname">'+esc(it.name)+'</div><div class="stt">'+st+'</div>'+cmp+perks+(it.flavour?'<div class="perk"><i>“'+esc(it.flavour)+'”</i></div>':'')+(opt.actions||'')+'</div>';}
+
+/* ---------- boss ---------- */
+function winFor(i){var h=heroObj(),k=JSON.stringify([h.level,h.stats,h.skillLevels,i]);if(!winCache[k]){winCache={};}return winCache[k]||(winCache[k]=BOSS.winChance(h,i));}
+function fightBoss(i){var b=BOSS.BOSSES[i],hero=heroObj(),res=BOSS.fight(hero,i,null),first=state.bossesDefeated.indexOf(i)<0,rew=null,drop=null,extra=null;
+  if(res.win&&first){rew=b.reward;state.bossesDefeated.push(i);award(b.weakness,rew.xp,'Defeated '+b.name);state.gold+=rew.gold;
+    var m=MYTHIC.forBoss(i);if(m){drop={mythic:m.id};bagAdd(drop);}
+    if(rew.extraChest){var it=rollOne();bagAdd(it);extra=it;}}
+  ui.modal={type:'fight',i:i,res:res,first:first,rew:rew,drop:drop,extra:extra?itemId(extra):null,extraRef:extra};commit();}
+
+/* ---------- views ---------- */
+function quoteHtml(q,withBtn){var w=q.text.trim().split(' '),last=w.pop();
+  return '<div class="quote"><p>'+esc(w.join(' '))+' <em>'+esc(last)+'</em></p><span class="tag">'+esc(q.cat)+' · keep building</span>'+(withBtn?'<div style="margin-top:14px"><button class="btn pri" data-act="go" data-id="focus">Enter focus mode</button></div>':'')+'</div>';}
+function heroSvg(){var g={};SLOTS.forEach(function(s){var r=state.equipped[s];g[s]=r?(r.mythic?'legendary':r.rarity):null;});return HERO.render({tier:HERO.tierForLevel(lvl()),equipped:g,glow:true});}
+function recCard(q){var d=isDone(q),st=liveStreak(q);
+  return '<div class="stack"><article class="q'+(d?' done':'')+'"><button class="check" data-act="toggle" data-id="'+q.id+'" aria-pressed="'+d+'" aria-label="Mark done: '+esc(q.title)+'">'+ic('check')+'</button>'+
+   '<div><div class="qt">'+esc(q.title)+'</div><div class="qm"><span><i class="dot" style="--c:var(--'+q.stat+')"></i> '+statName(q.stat)+'</span><span>+'+unit(q)+' XP</span>'+(st>=2?'<span>'+st+'-'+PER[q.kind]+' streak</span>':'')+'</div></div>'+
+   '<button class="more" data-act="menu" data-id="'+q.id+'" aria-label="Options">⋯</button></article>'+menuHtml(q)+'</div>';}
+function menuHtml(q){if(ui.menuId!==q.id)return '';
+  if(ui.confirmId===q.id)return '<div class="row" style="padding:6px 2px"><span class="small muted">Delete this quest?</span><button class="btn sm dng" data-act="del" data-id="'+q.id+'">Delete</button><button class="btn sm" data-act="keep">Keep</button></div>';
+  return '<div class="row" style="padding:6px 2px"><button class="btn sm" data-act="edit" data-id="'+q.id+'">Edit</button><button class="btn sm dng" data-act="ask-del" data-id="'+q.id+'">Delete</button></div>';}
+function dueChip(q){if(!q.due)return '';var d=new Date(q.due+'T00:00:00'),t=new Date(),n=Math.round((d-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5);if(isNaN(n))return '';
+  return n<0?'<span class="late">'+(-n)+'d overdue</span>':n===0?'<span>due today</span>':'<span>'+n+'d left</span>';}
+function questCard(q){var tot=q.subs.length,dn=q.subs.filter(function(s){return s.done;}).length,ready=dn===tot,xp=unit(q);
+  var subs=q.subs.map(function(s){return '<li class="sub"><label><input type="checkbox" data-act="sub" data-id="'+q.id+'" data-sid="'+s.id+'"'+(s.done?' checked':'')+'><span>'+esc(s.title)+'</span></label><button class="x" data-act="del-sub" data-id="'+q.id+'" data-sid="'+s.id+'" aria-label="Remove step">×</button></li>';}).join('');
+  return '<div class="stack"><article class="q big"><div class="row sp" style="align-items:flex-start"><div><div class="qt">'+esc(q.title)+'</div><div class="qm"><span><i class="dot" style="--c:var(--'+q.stat+')"></i> '+statName(q.stat)+'</span><span>+'+xp+' XP</span>'+dueChip(q)+(tot?'<span>'+dn+'/'+tot+' steps</span>':'')+'</div></div><button class="more" data-act="menu" data-id="'+q.id+'" aria-label="Options">⋯</button></div>'+
+   (tot?'<div class="bar"><i style="width:'+(dn/tot*100)+'%"></i></div><ul>'+subs+'</ul>':'')+
+   '<form class="row" data-form="addsub" data-qid="'+q.id+'"><input type="text" name="sub" maxlength="80" autocomplete="off" placeholder="Add a step" aria-label="Add a step"><button class="btn" type="submit">Add</button></form>'+
+   '<button class="btn pri full" data-act="claim" data-id="'+q.id+'"'+(ready?'':' disabled')+'>'+(ready?'Claim reward +'+xp+' XP':'Finish all steps to claim +'+xp+' XP')+'</button></article>'+menuHtml(q)+'</div>';}
+function emptyBox(t,l){return '<div class="empty"><p>'+t+'</p><button class="btn pri" data-act="new">'+l+'</button></div>';}
+
+function homeView(){var L=lvl(),p=BOSS.progress(state.xp),ov=FEAT.overall(state),avg=Math.round((ov.discipline+ov.habits+ov.mindset+ov.health)/4),tot=FEAT.focusTotals(state),
+  days=Object.keys(state.history||{}).length,dl=state.quests.filter(function(q){return q.kind==='daily';}),mp=FEAT.missionProgress(state,makeCtx()),best=0;
+  state.quests.forEach(function(q){best=Math.max(best,liveStreak(q));});
+  var road=FEAT.ROADMAP.map(function(r,i){return '<div class="rs'+(i+1<=mp.stage?' on':'')+(i+1===mp.stage?' cur':'')+'"><i>'+(i+1)+'</i><span>'+esc(r.name)+'</span></div>';}).join('');
+  var sug=SUGGEST.suggest(state,Date.now(),1)[0];
+  return '<section class="homehero"><div style="position:relative"><div class="halo">'+heroSvg()+'</div><div class="pet" style="position:absolute;right:-46px;bottom:-4px;width:70px">'+COMP.render(state.companion)+'</div></div>'+
+   '<div class="hname">'+esc(state.name)+'</div><div class="tag">Focus · Discipline · Freedom</div><span class="pill">Level '+L+'</span>'+
+   '<div class="stat3" style="width:100%"><div><span class="cap">Days</span><b>'+days+'</b></div><div><span class="cap">Habits</span><b>'+dl.length+'</b></div><div><span class="cap">Focus hrs</span><b>'+(tot.totalMinutes/60).toFixed(1)+'</b></div></div>'+
+   '<div style="width:100%"><div class="row sp small muted num"><span>XP</span><span>'+p.into+' / '+(p.need||'max')+'</span></div><div class="bar"><i style="width:'+p.pct+'%"></i></div></div></section>'+
+   '<div class="card row" style="gap:16px;margin-top:14px"><div class="ring" style="--p:'+avg+'"><div><div><b>'+avg+'%</b><div class="cap">complete</div></div></div></div><ul class="legend" style="flex:1">'+
+   [['Discipline',ov.discipline],['Habits',ov.habits],['Mindset',ov.mindset],['Health',ov.health]].map(function(r){return '<li><span><i class="dot" style="background:var(--accent)"></i> '+r[0]+'</span><b class="num">'+r[1]+'%</b></li>';}).join('')+'</ul></div>'+
+   '<div class="card"><div class="row sp"><span class="cap">Today\'s schedule</span><button class="btn sm ghost" data-act="tab" data-id="quests">View all</button></div><div class="stack" style="margin-top:10px">'+
+   (dl.length?dl.map(recCard).join(''):emptyBox('No daily habits yet.','Add a habit'))+'</div></div>'+
+   (sug?'<div class="card"><div class="row sp"><span class="cap">Suggested for you</span><button class="btn sm ghost" data-act="go" data-id="suggest">More</button></div><p style="margin-top:8px;font-weight:600">'+esc(sug.title)+'</p><p class="small muted" style="margin:4px 0 10px">'+esc(sug.why)+'</p><button class="btn sm pri" data-act="add-sug" data-id="'+sug.id+'">Add quest</button></div>':'')+
+   '<div class="card"><div class="row sp"><div><span class="cap">Best streak right now</span><div class="disp" style="font-size:44px;line-height:1.1">'+best+' <span class="muted" style="font-size:16px">days</span></div></div><div style="width:84px">'+COMP.render(state.companion)+'</div></div></div>'+
+   '<div class="card"><span class="cap">Current mission</span><div class="disp" style="font-size:26px;margin:4px 0 8px">'+esc(FEAT.ROADMAP[mp.stage-1].name)+'</div><div class="bar"><i style="width:'+mp.pct+'%"></i></div><div class="road">'+road+'</div><p class="small muted">'+esc(mp.next)+'</p></div>'+
+   quoteHtml(FEAT.quoteOfDay(today()),true)+menuList();}
+function menuList(){var rows=[['journal','journal','Journal'],['focus','focus','Focus mode'],['suggest','bulb','Quest suggestions'],['ach','trophy','Achievements'],['coll','paw','Companions and skins'],['quotes','quote','Quotes'],['stats','chart','Analytics'],['settings','gear','Settings']];
+  return '<div class="card" style="margin-top:12px"><ul class="menu">'+rows.map(function(r){return '<li><button class="mrow" data-act="go" data-id="'+r[0]+'">'+ic(r[1])+'<span>'+r[2]+'</span><span class="chev">'+ic('chev')+'</span></button></li>';}).join('')+'</ul></div>';}
+
+function questsView(){
+  var tabs=[['goals','Goals'],['main','Main'],['side','Side'],['log','Log']];
+  var head='<div class="row sp" style="margin-bottom:12px"><div class="chips">'+tabs.map(function(t){return '<button class="chip" data-act="qtab" data-id="'+t[0]+'" aria-pressed="'+(ui.qtab===t[0])+'">'+t[1]+'</button>';}).join('')+'</div><button class="btn pri sm" data-act="new">New</button></div>';
+  var form=ui.form?formHtml():'',body='';
+  if(ui.qtab==='goals'){var rec=state.quests.filter(function(q){return CAD[q.kind];});
+    var sg=SUGGEST.suggest(state,Date.now(),2);
+    body=(sg.length?'<div class="card" style="margin-bottom:12px"><div class="row sp"><span class="cap">Suggested for you</span><button class="btn sm ghost" data-act="go" data-id="suggest">More</button></div>'+sg.map(function(s){return '<div style="margin-top:10px"><div style="font-weight:600">'+esc(s.title)+'</div><div class="small muted">'+esc(s.why)+'</div><div class="row" style="margin-top:6px"><button class="btn sm pri" data-act="add-sug" data-id="'+s.id+'">Add</button><button class="btn sm ghost" data-act="dis-sug" data-id="'+s.id+'">Not for me</button></div></div>';}).join('')+'</div>':'');
+    body+=rec.length?CADENCE.map(function(c){var l=rec.filter(function(q){return q.kind===c[0];});if(!l.length)return '';return '<div class="sech"><span class="cap">'+c[1]+'</span><span class="cap">'+l.filter(isDone).length+'/'+l.length+' done</span></div><div class="stack">'+l.map(recCard).join('')+'</div>';}).join(''):emptyBox('No goals yet. Daily, weekly, monthly and yearly goals reset each period.','Add a goal');
+  }else if(ui.qtab==='log'){body=state.log.length?'<ul>'+state.log.slice(0,40).map(function(e){return '<li class="row sp" style="padding:10px 0;border-bottom:1px solid var(--line)"><span style="min-width:0;overflow-wrap:anywhere">'+esc(e.text)+'<br><span class="small muted">'+new Date(e.t).toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' · '+statName(e.stat)+'</span></span><b class="num '+(e.amount>=0?'up':'dn')+'">'+(e.amount>=0?'+':'')+e.amount+'</b></li>';}).join('')+'</ul>':'<div class="empty"><p>Nothing yet. Tick a goal to earn XP.</p></div>';}
+  else{var kind=ui.qtab,all=state.quests.filter(function(q){return q.kind===kind;}),act=all.filter(function(q){return !q.done;}),dn=all.filter(function(q){return q.done;});
+    body=act.length?'<div class="stack">'+act.map(questCard).join('')+'</div>':emptyBox(kind==='main'?'A main quest is one big goal with steps, like a promotion or a course.':'A side quest is a one-off task.',kind==='main'?'Add a main quest':'Add a side quest');
+    if(dn.length)body+='<div class="sech"><span class="cap">Completed ('+dn.length+')</span></div><div class="stack">'+dn.map(function(q){return '<div class="card row sp"><span class="muted" style="overflow-wrap:anywhere">'+esc(q.title)+'</span><span class="row"><span class="small num">+'+q.awarded+'</span><button class="btn sm" data-act="reopen" data-id="'+q.id+'">Reopen</button><button class="btn sm dng" data-act="del" data-id="'+q.id+'">Delete</button></span></div>';}).join('')+'</div>';}
+  return head+form+body;}
+function selO(l,v){return l.map(function(o){return '<option value="'+o[0]+'"'+(String(o[0])===String(v)?' selected':'')+'>'+o[1]+'</option>';}).join('');}
+function formHtml(){var q=ui.editId?byId(ui.editId):null,kind=q?q.kind:(ui.qtab==='main'||ui.qtab==='side'?ui.qtab:'daily');
+  return '<form class="card" data-form="quest" style="margin-bottom:12px"><label class="f"><span class="cap">Quest name</span><input type="text" id="f-title" name="title" maxlength="80" autocomplete="off" placeholder="Read 10 pages" value="'+(q?esc(q.title):'')+'"></label>'+
+   '<div class="grid2" style="margin:12px 0"><label class="f"><span class="cap">Type</span><select name="kind" id="f-kind"'+(q?' disabled':'')+'>'+selO(KINDS,kind)+'</select></label><label class="f"><span class="cap">Skill</span><select name="stat">'+selO(STATS,q?q.stat:'mind')+'</select></label>'+
+   '<label class="f"><span class="cap">Effort</span><select name="effort" id="f-effort">'+selO(EFFORT,q?q.effort:1)+'</select></label><label class="f" id="due-wrap"'+(CAD[kind]?' hidden':'')+'><span class="cap">Deadline</span><input type="date" name="due" value="'+(q?esc(q.due||''):'')+'"></label></div>'+
+   '<p class="small muted" id="f-prev" style="margin-bottom:12px"></p><div class="row"><button class="btn pri" type="submit">'+(q?'Save':'Add quest')+'</button><button class="btn" type="button" data-act="cancel-form">Cancel</button></div></form>';}
+
+function dungeonView(){var L=lvl(),next=BOSS.nextBoss(state.bossesDefeated),h=heroObj(),pw=Math.round(BOSS.power(h.stats));
+  return '<div class="card"><span class="cap">Dungeon</span><div class="disp" style="font-size:30px;margin:2px 0">'+(next<0?'All bosses defeated':'Next: '+esc(BOSS.BOSSES[next].name))+'</div><p class="small muted">Your power <b class="num">'+pw+'</b> · Level '+L+'. You can challenge any boss, any time. A loss costs nothing. Rewards drop on the first win.</p></div>'+
+   '<div class="stack" style="margin-top:12px">'+BOSS.BOSSES.map(function(b,i){var dead=state.bossesDefeated.indexOf(i)>=0,wc=winFor(i),hint=BOSS.canFightHint(wc),m=MYTHIC.forBoss(i);
+     return '<article class="boss'+(i===next?' next':'')+(dead?' dead':'')+'"><div class="row sp"><span class="cap">Boss '+(i+1)+' · Lv '+b.recLevel+'</span><span class="hint" style="color:'+(dead?'var(--good)':hint.color)+'">'+(dead?'Defeated':hint.label)+'</span></div>'+
+      '<div class="bn">'+esc(b.name)+'</div><div class="small muted">'+esc(b.title)+'</div><p class="small" style="margin:8px 0">'+esc(b.lore)+'</p>'+
+      '<div class="small muted">'+b.mechanics.map(function(x){return esc(x.name);}).join(' · ')+'</div>'+
+      (m?'<div class="small" style="margin:6px 0;color:'+MYTHIC_COLOR+'">Drops mythic: '+esc(m.name)+'</div>':'')+
+      '<button class="btn '+(i===next?'pri':'')+' full" data-act="fight" data-id="'+i+'" style="margin-top:8px">'+(dead?'Fight again':'Fight')+'</button></article>';}).join('')+'</div>';}
+
+function heroView(){var L=lvl(),g=gearMap(),st=heroStats(),ci=FEAT.chestStatus(state,monday(),today()),lastM=FEAT.addDays(monday(),-7),cl=FEAT.chestStatus(state,lastM,today());
+  var eqHtml=SLOTS.map(function(sl){var it=g[sl];return it?'<div class="slotbtn has" style="--rc:'+rc(it.rarity)+'"><span class="s">'+SLOTNAME[sl]+'</span><span class="n">'+esc(it.name)+'</span><span class="small muted">'+SK.filter(function(k){return it.stats[k];}).slice(0,3).map(function(k){return SKL[k]+' '+fmtS(k,it.stats[k]).replace('+','');}).join(' · ')+'</span><button class="btn sm ghost" data-act="unequip" data-id="'+sl+'" style="justify-self:start;margin-top:4px">Unequip</button></div>':'<div class="slotbtn"><span class="s">'+SLOTNAME[sl]+'</span><span class="n muted">Empty</span></div>';}).join('');
+  var bag=state.inventory.slice().sort(function(a,b){return SLOTS.indexOf(slotOf(a))-SLOTS.indexOf(slotOf(b))||LOOT.itemScore(resolveItem(b,L))-LOOT.itemScore(resolveItem(a,L));});
+  function chestCard(title,s,wk){var ready=s.eligible;return '<div class="card chest'+(ready?' ready':'')+'" style="margin-top:12px;color:var(--accent-text)">'+ic('chest')+'<div class="cap">'+title+'</div><div style="color:var(--fg);font-weight:600">'+(ready?'A chest is ready':s.opened?'Opened':'Locked')+'</div><div class="small muted">'+esc(s.reason||'')+'</div>'+
+     '<div class="small muted num">Weekly goals '+s.weekliesDone+'/'+s.weekliesTotal+' · perfect-dailies days '+s.dailyDaysFull+'/5</div>'+(ready?'<button class="btn pri" data-act="open-chest" data-id="'+wk+'">Open chest</button>':'')+'</div>';}
+  var chests=chestCard('This week\'s chest',ci,monday())+((cl.eligible)?chestCard('Last week\'s chest',cl,lastM):'');
+  return '<div class="stage" style="min-height:300px"><div style="width:72%">'+heroSvg()+'</div><div style="position:absolute;right:10px;bottom:6px;width:84px">'+COMP.render(state.companion)+'</div></div>'+
+   '<div class="row sp" style="margin:12px 0"><div><div class="hname" style="font-size:20px;padding:0">'+esc(state.name)+'</div><span class="small muted">Level '+L+' · '+state.gold+' gold</span></div><span class="pill">'+HERO_TITLES[HERO.tierForLevel(L)]+'</span></div>'+
+   '<div class="card"><span class="cap">Combat stats</span><div class="grid2" style="margin-top:8px">'+SK.map(function(k){return '<div class="row sp"><span class="muted">'+SKL[k]+'</span><b class="num">'+(k==='spd'?st[k].toFixed(2):k==='crit'||k==='luck'?st[k].toFixed(1)+'%':Math.round(st[k]))+'</b></div>';}).join('')+'</div></div>'+
+   '<div class="card" style="margin-top:12px"><span class="cap">Skills</span><div class="stack" style="margin-top:8px">'+STATS.map(function(s){var xp=state.stats[s[0]]||0,sl=skillLv(s[0]);var a=BOSS.cumXp?0:0;return '<div><div class="row sp"><span><i class="dot" style="--c:var(--'+s[0]+')"></i> '+s[1]+'</span><span class="small muted num">Lv '+sl+' · '+xp+' XP</span></div><div class="bar" style="--c:var(--'+s[0]+');margin-top:4px"><i style="width:'+skillPct(xp)+'%"></i></div></div>';}).join('')+'</div></div>'+
+   chests+
+   '<div class="sech"><span class="cap">Equipment</span></div><div class="grid2">'+eqHtml+'</div>'+
+   '<div class="sech"><span class="cap">Bag ('+bag.length+'/'+MAXBAG+')</span></div>'+(bag.length?'<div class="stack">'+bag.map(function(r){var id=itemId(r);return itemHtml(r,{vs:true,actions:'<div class="row" style="margin-top:8px"><button class="btn sm pri" data-act="equip" data-id="'+id+'">Equip</button>'+(r.mythic?'<span class="small muted">Mythic items cannot be salvaged</span>':'<button class="btn sm" data-act="salvage" data-id="'+id+'">Salvage +'+salvageValue(r)+'g</button>')+'</div>'});}).join('')+'</div>':'<div class="empty"><p>The bag is empty. Complete your weekly goals and perfect dailies to earn a chest, or defeat a boss.</p></div>');}
+var HERO_TITLES=['Novice','Apprentice','Adventurer','Knight','Champion'];
+function skillPct(xp){var L=BOSS.skillLevelFor(xp),lo=0,hi=0,i;
+  /* find xp range of the current skill level by scanning the main curve at half XP */
+  var a=BOSS.cumXp(L)/2,b=BOSS.cumXp(Math.min(99,L+1))/2;if(L>=99||b<=a)return 100;return Math.max(0,Math.min(100,(xp-a)/(b-a)*100));}
+
+function moreView(){return '<div class="top"><h1>More</h1></div>'+menuList();}
+function backBar(t){return '<div class="row" style="margin-bottom:14px"><button class="btn sm" data-act="go" data-id="">‹ Back</button><h2 class="disp" style="font-size:26px">'+t+'</h2></div>';}
+
+function journalView(){var t=today();ui.jDate=ui.jDate||t;var mon=FEAT.mondayOf(ui.jDate),days=[];for(var i=0;i<7;i++)days.push(FEAT.addDays(mon,i));
+  var DN=['MON','TUE','WED','THU','FRI','SAT','SUN'],st=FEAT.journalStreak(state,t),ent=FEAT.journalOn(state,ui.jDate),ed=ui.jEdit?state.journal.filter(function(e){return e.id===ui.jEdit;})[0]:null;
+  var week=days.map(function(d,i){var has=FEAT.journalOn(state,d).length>0;return '<button class="wd'+(has?' has':'')+'" data-act="jdate" data-id="'+d+'" aria-pressed="'+(d===ui.jDate)+'"><span>'+DN[i]+'</span><b>'+Number(d.slice(8))+'</b></button>';}).join('');
+  var canWrite=ui.jDate<=t;
+  return backBar('Journal')+'<div class="card"><div class="row sp"><button class="btn sm" data-act="jweek" data-id="-7" aria-label="Previous week">‹</button><span class="cap">'+new Date(mon+'T12:00:00').toLocaleDateString(undefined,{month:'long',year:'numeric'})+'</span><button class="btn sm" data-act="jweek" data-id="7" aria-label="Next week">›</button></div><div class="week" style="margin-top:10px">'+week+'</div></div>'+
+   '<div class="card" style="margin-top:12px"><div class="row sp"><span class="cap">'+(ui.jDate===t?'Today\'s entry':ui.jDate)+'</span><span class="small muted">Streak '+st.current+' · best '+st.best+'</span></div>'+
+   (canWrite?'<p class="small" style="margin:8px 0;color:var(--accent-text)">'+esc(FEAT.journalPrompt(ui.jDate))+'</p><form data-form="journal"><textarea id="j-text" name="text" placeholder="Write freely. 20+ characters on the first entry of the day earns 10 XP." aria-label="Journal entry">'+esc(ed?ed.text:ui.jDraft)+'</textarea>'+
+   '<div class="mood" style="margin:10px 0" role="group" aria-label="Mood">'+['😞','😕','😐','🙂','😄'].map(function(m,i){return '<button type="button" data-act="mood" data-id="'+(i+1)+'" aria-pressed="'+((ed?ed.mood:ui.jMood)===i+1)+'" aria-label="Mood '+(i+1)+'">'+m+'</button>';}).join('')+'</div>'+
+   '<input type="text" id="j-tags" name="tags" placeholder="Tags, comma separated (guitar, work, family)" value="'+esc(ed?(ed.tags||[]).join(', '):ui.jTags)+'" aria-label="Tags"><div class="row" style="margin-top:10px"><button class="btn pri" type="submit">'+(ed?'Save changes':'Save entry')+'</button>'+(ed?'<button class="btn" type="button" data-act="jcancel">Cancel</button>':'')+'</div></form>':'<p class="small muted" style="margin-top:8px">You cannot write in the future.</p>')+'</div>'+
+   (ent.length?'<div class="stack" style="margin-top:12px">'+ent.map(function(e){return '<div class="card"><div class="row sp"><span class="small muted">'+new Date(e.t).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})+' · mood '+e.mood+'/5'+((e.tags&&e.tags.length)?' · '+esc(e.tags.join(', ')):'')+'</span><span class="row"><button class="btn sm" data-act="jedit" data-id="'+e.id+'">Edit</button><button class="btn sm dng" data-act="jdel" data-id="'+e.id+'">Delete</button></span></div><p style="margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere">'+esc(e.text)+'</p></div>';}).join('')+'</div>':'');}
+
+function readTimer(){try{var t=localStorage.getItem(TKEY);return t?JSON.parse(t):null;}catch(e){return null;}}
+function writeTimer(t){try{if(t)localStorage.setItem(TKEY,JSON.stringify(t));else localStorage.removeItem(TKEY);}catch(e){}}
+function pausedMs(t,now){return (t.paused||0)+(t.pausedAt?now-t.pausedAt:0);}
+function focusView(){var tm=readTimer(),tot=FEAT.focusTotals(state),cfg=FEAT.focusConfig,pre=cfg.filter(function(p){return p.id===ui.fPreset;})[0]||cfg[0];
+  var stats='<div class="stat3" style="margin-bottom:12px"><div><span class="cap">Today</span><b>'+tot.todayMinutes+'m</b></div><div><span class="cap">This week</span><b>'+tot.weekMinutes+'m</b></div><div><span class="cap">Sessions</span><b>'+tot.sessions+'</b></div></div>';
+  if(tm){var now=Date.now(),rem=FEAT.remaining(tm.start,tm.minutes,now,pausedMs(tm,now));
+    return backBar('Focus mode')+'<div class="card" style="text-align:center"><span class="cap">'+esc(tm.label||statName(tm.stat))+' · '+tm.minutes+' min</span><div class="timer" id="clock" style="margin:14px 0">'+FEAT.fmtClock(rem)+'</div><div class="row" style="justify-content:center">'+
+     (tm.pausedAt?'<button class="btn pri" data-act="f-resume">Resume</button>':'<button class="btn" data-act="f-pause">Pause</button>')+'<button class="btn" data-act="f-finish">Finish early</button><button class="btn dng" data-act="f-cancel">Cancel</button></div><p class="small muted" style="margin-top:12px">The timer keeps counting while the phone sleeps. Under 5 minutes earns no XP.</p></div>';}
+  return backBar('Focus mode')+stats+'<div class="card"><span class="cap">Preset</span><div class="chips" style="margin:8px 0 12px">'+cfg.map(function(p){return '<button class="chip" data-act="fpre" data-id="'+p.id+'" aria-pressed="'+(ui.fPreset===p.id)+'">'+p.work+' min</button>';}).join('')+'</div>'+
+   '<div class="grid2"><label class="f"><span class="cap">Skill</span><select id="f-stat">'+selO(STATS,ui.fStat)+'</select></label><label class="f"><span class="cap">Label</span><input type="text" id="f-label" maxlength="40" placeholder="Deep work" value="'+esc(ui.fLabel)+'"></label></div>'+
+   '<button class="btn pri full" data-act="f-start" style="margin-top:14px">Start '+pre.work+' minutes</button><p class="small muted" style="margin-top:10px">1 XP per minute, +25% on sessions of 45+ minutes, capped at '+FEAT.FOCUS_DAILY_CAP+' XP a day.</p></div>';}
+function fStart(){var pre=FEAT.focusConfig.filter(function(p){return p.id===ui.fPreset;})[0]||FEAT.focusConfig[0];
+  writeTimer({start:Date.now(),minutes:pre.work,paused:0,pausedAt:null,stat:ui.fStat,label:ui.fLabel.trim()});render();}
+function fFinish(full){var tm=readTimer();if(!tm)return;var now=Date.now(),m=full?tm.minutes:Math.floor((now-tm.start-pausedMs(tm,now))/60000);m=Math.min(m,tm.minutes);writeTimer(null);
+  if(m<5){toast('Under 5 minutes: no XP');render();return;}
+  var oL=lvl(),oX=state.xp,r=FEAT.applyFocusSession(state,{minutes:m,stat:tm.stat,label:tm.label||'Focus'},now);state=r.state;
+  afterApply(oX,oL,m+' min focus'+(r.capped?' (daily cap)':''),r.xp,tm.stat);commit();}
+
+function achView(){var got=state.achievements||{},n=achCount();
+  return backBar('Achievements')+'<div class="card row sp"><span class="cap">Earned</span><b class="disp" style="font-size:30px">'+n+' / '+FEAT.ACHIEVEMENTS.length+'</b></div><div class="bar" style="margin:10px 0 14px"><i style="width:'+(n/FEAT.ACHIEVEMENTS.length*100)+'%"></i></div>'+
+   '<p class="small muted" style="margin-bottom:12px">Achievements give XP and unlock companions and armor skins.</p><div class="stack">'+FEAT.ACHIEVEMENTS.slice().sort(function(a,b){return (got[b.id]?1:0)-(got[a.id]?1:0);}).map(function(a){return '<div class="ach'+(got[a.id]?'':' lock')+'">'+ic('trophy')+'<div><div style="font-weight:600">'+esc(a.name)+'</div><div class="small muted">'+esc(a.desc)+'</div><div class="small num" style="color:var(--accent-text)">+'+a.xp+' XP'+(got[a.id]?' · earned '+new Date(got[a.id]).toLocaleDateString():'')+'</div></div></div>';}).join('')+'</div>';}
+function collView(){var n=achCount(),un=COMP.unlocked(n),us=COMP.unlockedSkins(n).map(function(s){return s.id||s;});
+  return backBar('Companions')+'<p class="small muted" style="margin-bottom:12px">Earn achievements to unlock companions and armor skins. '+n+' earned so far.</p>'+
+   '<div class="grid2">'+COMP.LIST.map(function(c){var ok=un.indexOf(c.id)>=0;return '<button class="card" data-act="pet" data-id="'+c.id+'" '+(ok?'':'disabled')+' style="text-align:center;cursor:'+(ok?'pointer':'default')+';border-color:'+(state.companion===c.id?'var(--accent)':'var(--line)')+'"><div style="width:96px;margin:0 auto;'+(ok?'':'filter:grayscale(1) brightness(.5);opacity:.6')+'">'+COMP.render(c.id)+'</div><div style="font-weight:700;margin-top:6px">'+(ok?esc(c.name):'???')+'</div><div class="small muted">'+(ok?esc(c.title):esc(c.hint))+'</div></button>';}).join('')+'</div>'+
+   '<div class="sech"><span class="cap">Armor skins</span></div><div class="grid2">'+COMP.SKINS.map(function(s){var ok=us.indexOf(s.id)>=0||s.unlockAt<=n;return '<button class="card" data-act="skin" data-id="'+s.id+'" '+(ok?'':'disabled')+' style="text-align:left;border-color:'+(state.skin===s.id?'var(--accent)':'var(--line)')+';opacity:'+(ok?1:.5)+'"><div class="row"><span style="width:22px;height:22px;border-radius:50%;background:'+(s[themeName()]||s.dark)['--hero-accent']+';flex:none"></span><b>'+esc(s.name)+'</b></div><div class="small muted" style="margin-top:4px">'+(ok?'Unlocked':esc(s.hint))+'</div></button>';}).join('')+'</div>';}
+function quotesView(){var cats=['all','discipline','success','mindset','life'],saved=state.savedQuotes;
+  var list=FEAT.QUOTES.filter(function(q){return ui.cq==='all'||q.cat===ui.cq||(ui.cq==='saved'&&saved.indexOf(q.id)>=0);});
+  return backBar('Quotes')+'<div class="chips" style="margin-bottom:12px">'+cats.concat(['saved']).map(function(c){return '<button class="chip" data-act="cq" data-id="'+c+'" aria-pressed="'+(ui.cq===c)+'">'+c+'</button>';}).join('')+'</div><div class="stack">'+
+   (list.length?list.map(function(q){var on=saved.indexOf(q.id)>=0;return '<div class="card row sp"><div><div class="cap">'+esc(q.cat)+'</div><p style="margin-top:4px;font-weight:600">'+esc(q.text)+'</p></div><button class="save" data-act="saveq" data-id="'+q.id+'" aria-pressed="'+on+'" aria-label="Save quote">'+(on?'★':'☆')+'</button></div>';}).join(''):'<div class="empty"><p>Nothing saved yet.</p></div>')+'</div>';}
+function statsView(){var w=FEAT.weekStats(state,monday()),mood=FEAT.weekMoodSummary(state,monday()),ov=FEAT.overall(state),DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  var bars=w.days.map(function(d,i){var tot=Array.isArray(w.dailyTotal)?w.dailyTotal[i]:w.dailyTotal,dn=w.dailyDone[i],h=tot?Math.round(dn/tot*100):0;return '<div style="display:grid;gap:4px;justify-items:center"><div style="height:90px;width:100%;display:flex;align-items:flex-end"><div style="width:100%;height:'+Math.max(h,3)+'%;background:var(--accent);border-radius:6px;opacity:'+(tot?1:.25)+'"></div></div><span class="small muted">'+DN[i]+'</span></div>';}).join('');
+  return backBar('Analytics')+'<div class="card"><div class="row sp"><span class="cap">Daily goals this week</span><b class="num">'+w.completionPct+'%</b></div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:12px">'+bars+'</div></div>'+
+   '<div class="card" style="margin-top:12px"><span class="cap">Overall</span><div class="stack" style="margin-top:8px">'+[['Discipline',ov.discipline],['Habits',ov.habits],['Mindset',ov.mindset],['Health',ov.health]].map(function(r){return '<div><div class="row sp"><span>'+r[0]+'</span><b class="num">'+r[1]+'%</b></div><div class="bar" style="margin-top:4px"><i style="width:'+r[1]+'%"></i></div></div>';}).join('')+'</div></div>'+
+   '<div class="card" style="margin-top:12px"><span class="cap">Mood this week</span><p style="margin-top:6px">'+(mood.count?'Average '+Number(mood.avg).toFixed(1)+'/5 over '+mood.count+' entries.'+((mood.topTags&&mood.topTags.length)?' Top tags: '+esc(mood.topTags.map(function(t){return t.tag||t;}).join(', ')):''):'No journal entries yet this week.')+'</p></div>'+
+   '<div class="card" style="margin-top:12px"><span class="cap">All time</span><div class="stat3"><div><span class="cap">Quests done</span><b>'+state.totalCompleted+'</b></div><div><span class="cap">Chests</span><b>'+state.chestsOpened+'</b></div><div><span class="cap">Bosses</span><b>'+state.bossesDefeated.length+'/9</b></div></div></div>';}
+function sugView(){var list=SUGGEST.suggest(state,Date.now(),6),an=SUGGEST.analyze(state,Date.now());
+  return backBar('Suggestions')+'<p class="small muted" style="margin-bottom:12px">Based on the quests you keep and the skills you neglect. Suggestions refresh daily.</p>'+(list.note?'<div class="tip">'+esc(list.note)+'</div>':'')+
+   '<div class="stack">'+(list.length?list.map(function(s){return '<div class="card"><div class="row sp"><span class="cap">'+KINDS.filter(function(k){return k[0]===s.kind;})[0][1]+' · '+statName(s.stat)+'</span><span class="small muted">+'+UNIT[s.kind]*s.effort+' XP</span></div><div style="font-weight:700;margin-top:4px">'+esc(s.title)+'</div><p class="small muted" style="margin:4px 0 10px">'+esc(s.why)+'</p><div class="row"><button class="btn sm pri" data-act="add-sug" data-id="'+s.id+'">Add quest</button><button class="btn sm ghost" data-act="dis-sug" data-id="'+s.id+'">Not for me</button></div></div>';}).join(''):'<div class="empty"><p>No new suggestions right now. Keep going and check back tomorrow.</p></div>')+'</div>'+
+   '<div class="card" style="margin-top:14px"><span class="cap">Get deeper advice from Claude</span><p class="small muted" style="margin:6px 0 10px">The app suggests from rules and a library. For advice that really understands you, copy your progress report and paste it into a chat with Claude.</p><button class="btn full" data-act="report">Copy progress report</button>'+(ui.report?'<textarea readonly id="rep" style="margin-top:10px;min-height:160px">'+esc(ui.report)+'</textarea>':'')+'</div>';}
+function settingsView(){return backBar('Settings')+'<div class="card"><span class="cap">Theme</span><div class="chips" style="margin-top:8px">'+[['system','System'],['dark','Dark gold'],['light','Light violet']].map(function(t){return '<button class="chip" data-act="theme" data-id="'+t[0]+'" aria-pressed="'+(state.theme===t[0])+'">'+t[1]+'</button>';}).join('')+'</div></div>'+
+   '<div class="card" style="margin-top:12px"><label class="f"><span class="cap">Hero name</span><input type="text" id="s-name" maxlength="16" value="'+esc(state.name)+'"></label></div>'+
+   '<div class="card" style="margin-top:12px"><span class="cap">Backup</span><p class="small muted" style="margin:6px 0 10px">Your progress lives on this phone only. Export a backup now and then.</p><div class="row"><button class="btn" data-act="export">Export backup</button><label class="btn" for="bk-in" style="cursor:pointer">Import backup</label><input id="bk-in" type="file" accept="application/json,.json" hidden></div><p class="small" role="status" style="margin-top:8px">'+esc(ui.importMsg)+'</p></div>';}
+
+/* ---------- modal ---------- */
+function modalView(){var m=ui.modal;if(!m)return '';var body='';
+  if(m.type==='loot'){var i=findBag(m.id),ref=i>=0?state.inventory[i]:null;
+    body='<div class="cap" style="text-align:center;margin-bottom:10px">You found</div><div class="reveal">'+(ref?itemHtml(ref,{vs:true,actions:'<div class="row" style="margin-top:10px"><button class="btn pri" data-act="equip" data-id="'+m.id+'">Equip</button><button class="btn" data-act="close">Keep in bag</button></div>'}):'<p>Item moved to your bag.</p><button class="btn" data-act="close">Close</button>')+'</div>';}
+  else if(m.type==='fight'){var b=BOSS.BOSSES[m.i],r=m.res,d=0;
+    body='<div class="cap">'+(r.win?'Victory':'Defeat')+' · '+r.rounds+' rounds</div><div class="bn">'+esc(b.name)+'</div><div class="flog">'+r.log.map(function(l,k){return '<p style="animation:pop .25s both;animation-delay:'+(k*0.28).toFixed(2)+'s">'+esc(l)+'</p>';}).join('')+'</div>'+
+     '<div style="animation:pop .4s both;animation-delay:'+(r.log.length*0.28+0.2).toFixed(2)+'s;margin-top:12px">'+
+     (r.win?(m.first?'<div class="card"><b>First victory rewards</b><div class="small muted">+'+m.rew.xp+' XP · +'+m.rew.gold+' gold'+(m.rew.extraChest?' · bonus chest':'')+'</div></div>'+
+       (m.drop?'<div style="margin-top:10px"><div class="cap" style="color:'+MYTHIC_COLOR+'">Mythic drop</div>'+itemHtml(m.drop,{vs:true,actions:'<div class="row" style="margin-top:10px"><button class="btn pri" data-act="equip" data-id="'+m.drop.mythic+'">Equip</button></div>'})+'</div>':'')+
+       (m.extraRef?'<div style="margin-top:10px"><div class="cap">Bonus chest</div>'+itemHtml(m.extraRef,{vs:true,actions:'<div class="row" style="margin-top:10px"><button class="btn" data-act="equip" data-id="'+m.extra+'">Equip</button></div>'})+'</div>':''):'<p class="small muted">Already defeated: no new rewards.</p>'):'<p class="small muted">It was too strong this time. Level up, earn better gear, and come back.</p>')+
+     '<button class="btn full" data-act="close" style="margin-top:12px">Close</button></div>';}
+  return '<div class="modal" data-act="close-bg"><div role="dialog" aria-modal="true">'+body+'</div></div>';}
+
+/* ---------- render ---------- */
+function render(){
+  if(!state){$('#app').innerHTML='<p class="muted">Loading your hero...</p>';return;}
+  var t=ui.tab,sub=ui.sub,html='';
+  if(t==='more'&&sub){html={journal:journalView,focus:focusView,ach:achView,coll:collView,quotes:quotesView,stats:statsView,suggest:sugView,settings:settingsView}[sub]();}
+  else html={home:homeView,quests:questsView,dungeon:dungeonView,hero:heroView,more:moreView}[t]();
+  var navs=[['home','Home'],['quests','Quests'],['dungeon','Dungeon'],['hero','Hero'],['more','More']];
+  $('#app').innerHTML='<div class="top"><h1>Life Questlog</h1><span class="small muted num">Lv '+lvl()+' · '+state.gold+' gold</span></div>'+html+
+   '<nav class="nav" aria-label="Main"><div>'+navs.map(function(n){var mid=n[0]==='dungeon';return '<button class="nb'+(mid?' mid':'')+'" data-act="tab" data-id="'+n[0]+'"'+(ui.tab===n[0]?' aria-current="page"':'')+' aria-label="'+n[1]+'">'+ic(n[0])+(mid?'':'<span>'+n[1]+'</span>')+'</button>';}).join('')+'</div></nav>'+modalView();
+  ui.flash=false;
+  if(ui.form){var f=$('#f-title');if(f&&!f.dataset.focused){f.focus();f.dataset.focused=1;}updatePrev();}
+  clearInterval(tick);var tm=(sub==='focus'&&t==='more')?readTimer():null;
+  if(tm)tick=setInterval(function(){var now=Date.now(),x=readTimer();if(!x){clearInterval(tick);return;}var rem=FEAT.remaining(x.start,x.minutes,now,pausedMs(x,now)),c=$('#clock');if(c)c.textContent=FEAT.fmtClock(rem);if(rem<=0&&!x.pausedAt){clearInterval(tick);fFinish(true);}},1000);
+}
+function updatePrev(){var f=$('[data-form=quest]');if(!f)return;var kind=f.elements.kind.value,xp=UNIT[kind]*(+f.elements.effort.value),p=$('#f-prev');
+  if(p)p.textContent=CAD[kind]?'Reward: '+xp+' XP each '+PER[kind]+', up to +50% with a streak.':'Reward: '+xp+' XP when you claim it, plus '+SUB_XP+' XP per step.';
+  var dw=$('#due-wrap');if(dw)dw.hidden=!!CAD[kind];}
+
+/* ---------- events ---------- */
+document.addEventListener('click',function(e){
+  var b=e.target.closest('[data-act]');if(!b||!state||b.tagName==='INPUT')return;
+  var a=b.dataset.act,id=b.dataset.id,q;
+  if(a==='close-bg'){if(e.target!==b)return;ui.modal=null;render();return;}
+  if(a==='tab'){ui.tab=id;ui.sub=null;ui.menuId=null;ui.confirmId=null;ui.form=false;window.scrollTo(0,0);render();}
+  else if(a==='go'){if(id===''){ui.sub=null;ui.tab='more';}else{ui.tab='more';ui.sub=id;}window.scrollTo(0,0);render();}
+  else if(a==='qtab'){ui.qtab=id;ui.form=false;ui.menuId=null;render();}
+  else if(a==='new'){if(ui.tab!=='quests'){ui.tab='quests';ui.sub=null;}ui.form=true;ui.editId=null;render();}
+  else if(a==='cancel-form'){ui.form=false;ui.editId=null;render();}
+  else if(a==='toggle')toggleRec(id);
+  else if(a==='claim')claim(id);
+  else if(a==='reopen')reopen(id);
+  else if(a==='menu'){ui.menuId=ui.menuId===id?null:id;ui.confirmId=null;render();}
+  else if(a==='edit'){ui.menuId=null;ui.form=true;ui.editId=id;if(ui.tab!=='quests'){ui.tab='quests';}render();}
+  else if(a==='ask-del'){ui.confirmId=id;render();}
+  else if(a==='keep'){ui.confirmId=null;ui.menuId=null;render();}
+  else if(a==='del'){state.quests=state.quests.filter(function(x){return x.id!==id;});ui.menuId=null;ui.confirmId=null;commit();}
+  else if(a==='del-sub'){q=byId(id);if(q){q.subs=q.subs.filter(function(s){return s.id!==b.dataset.sid;});commit();}}
+  else if(a==='add-sug'){var s=SUGGEST.suggest(state,Date.now(),12).filter(function(x){return x.id===id;})[0];if(s){state.quests.push(mk(s.kind,s.title,s.stat,s.effort));state=SUGGEST.accept(state,id);toast('Quest added');commit();}}
+  else if(a==='dis-sug'){state=SUGGEST.dismiss(state,id);commit();}
+  else if(a==='report'){ui.report=SUGGEST.report(state,Date.now());if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(ui.report).then(function(){toast('Report copied');},function(){});render();}
+  else if(a==='open-chest')openWeekChest(id);
+  else if(a==='equip')equip(id);
+  else if(a==='unequip')unequip(id);
+  else if(a==='salvage')salvage(id);
+  else if(a==='close'){ui.modal=null;render();}
+  else if(a==='fight')fightBoss(+id);
+  else if(a==='pet'){state.companion=id;commit();}
+  else if(a==='skin'){state.skin=id;applyTheme();commit();}
+  else if(a==='cq'){ui.cq=id;render();}
+  else if(a==='saveq'){state=FEAT.toggleSaveQuote(state,id);commit();}
+  else if(a==='theme'){state.theme=id;applyTheme();commit();}
+  else if(a==='jdate'){ui.jDate=id;ui.jEdit=null;ui.jDraft='';render();}
+  else if(a==='jweek'){ui.jDate=FEAT.addDays(ui.jDate||today(),+id);ui.jEdit=null;render();}
+  else if(a==='mood'){ui.jMood=+id;var ta=$('#j-text'),tg=$('#j-tags');if(ta)ui.jDraft=ta.value;if(tg)ui.jTags=tg.value;if(ui.jEdit){var en=state.journal.filter(function(x){return x.id===ui.jEdit;})[0];if(en)en.mood=+id;}render();}
+  else if(a==='jedit'){ui.jEdit=id;render();}
+  else if(a==='jcancel'){ui.jEdit=null;render();}
+  else if(a==='jdel'){state=FEAT.journalDelete(state,id);ui.jEdit=null;commit();}
+  else if(a==='fpre'){ui.fPreset=id;render();}
+  else if(a==='f-start')fStart();
+  else if(a==='f-pause'){var t=readTimer();if(t&&!t.pausedAt){t.pausedAt=Date.now();writeTimer(t);render();}}
+  else if(a==='f-resume'){var t2=readTimer();if(t2&&t2.pausedAt){t2.paused=(t2.paused||0)+(Date.now()-t2.pausedAt);t2.pausedAt=null;writeTimer(t2);render();}}
+  else if(a==='f-finish')fFinish(false);
+  else if(a==='f-cancel'){writeTimer(null);render();}
+  else if(a==='export'){var raw=JSON.stringify(state),el=document.createElement('a');el.href=URL.createObjectURL(new Blob([raw],{type:'application/json'}));el.download='questlog-backup-'+today()+'.json';document.body.appendChild(el);el.click();el.remove();ui.importMsg='Backup saved to your downloads.';render();}
+});
+document.addEventListener('change',function(e){var t=e.target;if(!state)return;
+  if(t.id==='s-name'){state.name=t.value.trim().slice(0,16)||'Hero';commit();}
+  else if(t.matches('input[data-act="sub"]'))toggleSub(t.dataset.id,t.dataset.sid,t.checked);
+  else if(t.id==='f-kind'||t.id==='f-effort')updatePrev();
+  else if(t.id==='f-stat')ui.fStat=t.value;
+  else if(t.id==='bk-in'){var f=t.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);if(!o||!Array.isArray(o.quests))throw 0;state=normalize(o);state.updatedAt=Date.now();save();applyTheme();ui.importMsg='Backup restored.';render();}catch(x){ui.importMsg='That file is not a Questlog backup.';render();}};r.readAsText(f);}});
+document.addEventListener('input',function(e){var t=e.target;if(t.id==='f-label')ui.fLabel=t.value;if(t.id==='j-text')ui.jDraft=t.value;if(t.id==='j-tags')ui.jTags=t.value;});
+document.addEventListener('submit',function(e){var f=e.target;e.preventDefault();if(!state)return;var kind=f.dataset.form;
+  if(kind==='quest'){var title=f.elements.title.value.trim();if(!title){f.elements.title.focus();return;}
+    var k=f.elements.kind.value,stat=f.elements.stat.value,eff=+f.elements.effort.value,due=CAD[k]?'':f.elements.due.value;
+    if(ui.editId){var q=byId(ui.editId);if(q){q.title=title;q.stat=stat;q.effort=eff;q.due=due;}}
+    else{var n=mk(k,title,stat,eff);n.due=due;state.quests.push(n);ui.qtab=CAD[k]?'goals':k;}
+    ui.form=false;ui.editId=null;commit();}
+  else if(kind==='addsub'){var qq=byId(f.dataset.qid),v=f.elements.sub.value.trim();if(!qq||!v)return;qq.subs.push({id:rid(),title:v.slice(0,80),done:false});commit();}
+  else if(kind==='journal'){var text=f.elements.text.value.trim();if(!text){f.elements.text.focus();return;}
+    var tags=f.elements.tags.value.split(',').map(function(s){return s.trim();}).filter(Boolean),dk=ui.jDate||today(),mood=ui.jEdit?((state.journal.filter(function(x){return x.id===ui.jEdit;})[0]||{}).mood||ui.jMood):ui.jMood;
+    if(ui.jEdit){state=FEAT.journalEdit(state,ui.jEdit,{text:text,mood:mood,tags:tags});ui.jEdit=null;}
+    else{var at=dk===today()?Date.now():new Date(dk+'T12:00:00').getTime();state=FEAT.journalAdd(state,text,mood,tags,at);
+      var oL=lvl(),oX=state.xp,r=FEAT.applyJournalXp(state,dk,Date.now());state=r.state;if(r.award)afterApply(oX,oL,'Journal entry',r.award.xp,r.award.stat);ui.jDraft='';ui.jTags='';}
+    commit();}});
+
+/* ---------- boot ---------- */
+state=load();if(!state)state=normalize(seed());
+applyTheme();render();
+if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});
+window.__ql={get state(){return state;},set state(v){state=v;},render:render,commit:commit};
+})();
