@@ -75,7 +75,7 @@ function normalize(r){var s=JSON.parse(JSON.stringify(r));
     ['weapon','helm','chest','legs','boots'].forEach(function(sl){var it=LOOT.makeItem(sl,'common',5,function(){return 0.5;});it.flavour='Your starting kit. Better gear comes from weekly chests and bosses.';s.equipped[sl]=it;});}
   s.companion=s.companion||'chick';s.skin=s.skin||COMP.SKINS[0].id;
   if(typeof s.lightShown!=='number')s.lightShown=Array.isArray(s.bossesDefeated)?s.bossesDefeated.length:0;
-  if(!Array.isArray(s.events))s.events=[];s.events=s.events.filter(function(e){return e&&e.title&&/^\d{4}-\d{2}-\d{2}$/.test(e.date||'');}).map(function(e){return {id:e.id||rid(),title:String(e.title),date:e.date,time:/^\d{2}:\d{2}$/.test(e.time||'')?e.time:'',done:!!e.done,note:e.note||'',uid:e.uid||''};});
+  if(!Array.isArray(s.events))s.events=[];s.events=s.events.filter(function(e){return e&&e.title&&/^\d{4}-\d{2}-\d{2}$/.test(e.date||'');}).map(function(e){return {id:e.id||rid(),title:String(e.title),date:e.date,time:/^\d{2}:\d{2}$/.test(e.time||'')?e.time:'',done:!!e.done,note:e.note||'',uid:e.uid||'',src:e.src==='google'?'google':''};});
   s.tasks=(Array.isArray(s.tasks)?s.tasks:[]).filter(function(t){return t&&t.title&&/^\d{4}-\d{2}-\d{2}$/.test(t.date||'');}).map(function(t){return {id:t.id||rid(),title:String(t.title).slice(0,120),date:t.date,done:!!t.done};});
   s.ui=UISTYLES.some(function(u){return u[0]===s.ui;})?s.ui:'classic';s.themeChosen=!!s.themeChosen;if(!s.theme||(s.theme==='system'&&!s.themeChosen))s.theme='light';
   return s;}
@@ -306,7 +306,7 @@ function segToday(){var t=today(),ag=agenda(t);
   var tl=ag.timed.map(function(it){return '<div class="tl"><span class="tlt num">'+esc(it.time)+'</span><div>'+(it.t==='h'?recCard(it.q):evCard(it.e))+'</div></div>';}).join('');
   var any=ag.any.length?'<div class="sech"><span class="cap">Anytime</span></div><div class="stack">'+ag.any.map(function(it){return it.t==='h'?recCard(it.q):evCard(it.e);}).join('')+'</div>':'';
   return '<div class="card">'+notepad()+'</div><div class="card" style="margin-top:12px"><div class="row sp"><div><div class="cap">'+dayLabel(t)+'</div><div class="disp" style="font-size:26px">Today</div></div><span class="small num"><b>'+ag.done+'</b> of '+ag.total+' done</span></div><div class="bar" style="margin-top:10px"><i style="width:'+(ag.total?ag.done/ag.total*100:0)+'%"></i></div></div>'+
-   '<div class="sech"><span class="cap">Agenda</span></div>'+(ag.total?'<div class="stack">'+tl+'</div>'+any:'<div class="empty"><p>Nothing planned today. Add a daily habit or an event.</p></div>')+
+   gcBar()+'<div class="sech"><span class="cap">Agenda</span></div>'+(ag.total?'<div class="stack">'+tl+'</div>'+any:'<div class="empty"><p>Nothing planned today. Add a daily habit or an event.</p></div>')+
    (function(){var o=state.quests.filter(function(q){return q.kind==='daily'&&!dueToday(q);});return o.length?'<div class="sech"><span class="cap">Other days</span><span class="cap">not due today</span></div><div class="stack">'+o.map(recCard).join('')+'</div>':'';})();}
 function segGoals(){var rec=state.quests.filter(function(q){return CAD[q.kind];});
   return rec.length?CADENCE.map(function(c){var l=rec.filter(function(q){return q.kind===c[0];});if(!l.length)return '';var lt=l.filter(dueToday);return '<div class="sech"><span class="cap">'+c[1]+'</span><span class="cap">'+lt.filter(isDone).length+'/'+lt.length+' done</span></div><div class="stack">'+l.map(recCard).join('')+'</div>';}).join(''):emptyBox('No goals yet. Daily, weekly, monthly and yearly goals reset each period.','Add a goal');}
@@ -451,7 +451,7 @@ function sugView(){var list=SUGGEST.suggest(state,Date.now(),6),an=SUGGEST.analy
 function settingsView(){return backBar('Settings')+'<div class="card"><span class="cap">Theme</span><div class="chips" style="margin-top:8px">'+[['system','System'],['dark','Dark gold'],['light','Light violet']].map(function(t){return '<button class="chip" data-act="theme" data-id="'+t[0]+'" aria-pressed="'+(state.theme===t[0])+'">'+t[1]+'</button>';}).join('')+'</div></div>'+
    '<div class="card" style="margin-top:12px"><span class="cap">Interface style</span><div class="uigrid" style="margin-top:8px">'+UISTYLES.map(function(u){return '<button class="uichoice" data-act="uistyle" data-id="'+u[0]+'" aria-pressed="'+(state.ui===u[0])+'"><b>'+u[1]+'</b><span class="small muted">'+u[2]+'</span></button>';}).join('')+'</div></div>'+
    '<div class="card" style="margin-top:12px"><label class="f"><span class="cap">Hero name</span><input type="text" id="s-name" maxlength="16" value="'+esc(state.name)+'"></label></div>'+
-   '<div class="card" style="margin-top:12px"><span class="cap">Calendar</span><p class="small muted" style="margin:6px 0 10px">A web app cannot read your phone calendar directly. Export your calendar as an .ics file (Google Calendar: Settings, Import and export, Export) and import it here. Use Export to take your events the other way.</p><div class="row"><label class="btn" for="ics-in" style="cursor:pointer">Import .ics</label><input id="ics-in" type="file" accept=".ics,text/calendar" hidden><button class="btn" data-act="ics-export">Export events</button></div><p class="small" role="status" style="margin-top:8px">'+esc(ui.icsMsg||'')+'</p></div>'+
+   gcCard()+'<div class="card" style="margin-top:12px"><span class="cap">Calendar file (.ics)</span><p class="small muted" style="margin:6px 0 10px">A web app cannot read your phone calendar directly. Export your calendar as an .ics file (Google Calendar: Settings, Import and export, Export) and import it here. Use Export to take your events the other way.</p><div class="row"><label class="btn" for="ics-in" style="cursor:pointer">Import .ics</label><input id="ics-in" type="file" accept=".ics,text/calendar" hidden><button class="btn" data-act="ics-export">Export events</button></div><p class="small" role="status" style="margin-top:8px">'+esc(ui.icsMsg||'')+'</p></div>'+
    '<div class="card" style="margin-top:12px"><span class="cap">Backup</span><p class="small muted" style="margin:6px 0 10px">Your progress lives on this phone only. Export a backup now and then.</p><div class="row"><button class="btn" data-act="export">Export backup</button><label class="btn" for="bk-in" style="cursor:pointer">Import backup</label><input id="bk-in" type="file" accept="application/json,.json" hidden></div><p class="small" role="status" style="margin-top:8px">'+esc(ui.importMsg)+'</p></div>';}
 
 /* ---------- modal ---------- */
@@ -564,6 +564,8 @@ document.addEventListener('click',function(e){
   else if(a==='task-toggle'){var tk=state.tasks.filter(function(x){return x.id===id;})[0];if(tk){tk.done=!tk.done;commit();}}
   else if(a==='task-del'){state.tasks=state.tasks.filter(function(x){return x.id!==id;});commit();}
   else if(a==='task-clear'){state.tasks=state.tasks.filter(function(x){return !x.done;});commit();}
+  else if(a==='gc-sync'){if(!/\.apps\.googleusercontent\.com$/.test(GC.cid)){ui.gMsg='Paste your Google client ID first.';render();return;}gcSync(true);}
+  else if(a==='gc-off'){gcOff();}
   else if(a==='ics-export'){var el2=document.createElement('a');el2.href=URL.createObjectURL(new Blob([icsExport()],{type:'text/calendar'}));el2.download='questlog-events.ics';document.body.appendChild(el2);el2.click();el2.remove();ui.icsMsg='Calendar file saved to your downloads.';render();}
   else if(a==='hgoal'){ui.hGoal=id;ui.menuId=null;ui.confirmId=null;render();}
   else if(a==='v-reset'){if(V.inst&&V.inst.resetView)V.inst.resetView();ui.vRot=true;var vr=$('#v-rot');if(vr)vr.setAttribute('aria-pressed','true');}
@@ -616,7 +618,7 @@ document.addEventListener('change',function(e){var t=e.target;if(!state)return;
   else if(t.id==='s-lang'){try{localStorage.setItem('ql-speech-lang',t.value);}catch(x){}if(DICT.on){var tg=DICT.target;dictStop();dictToggle(tg);}}
   else if(t.id==='ics-in'){var f2=t.files[0];if(!f2)return;var r2=new FileReader();r2.onload=function(){try{ui.icsMsg=icsImport(String(r2.result));commit();}catch(x){ui.icsMsg='That file could not be read as a calendar.';render();}};r2.readAsText(f2);}
   else if(t.id==='bk-in'){var f=t.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);if(!o||!Array.isArray(o.quests))throw 0;state=normalize(o);state.updatedAt=Date.now();save();applyTheme();ui.importMsg='Backup restored.';render();}catch(x){ui.importMsg='That file is not a Questlog backup.';render();}};r.readAsText(f);}});
-document.addEventListener('input',function(e){var t=e.target;if(t.id==='f-label')ui.fLabel=t.value;if(t.id==='j-text'){ui.jDraft=t.value;if(DICT.on&&DICT.target==='j-text')DICT.base=t.value;}if(t.id==='j-tags')ui.jTags=t.value;});
+document.addEventListener('input',function(e){var t=e.target;if(t.id==='gcid'){GC.cid=t.value.trim();try{localStorage.setItem('ql-gcid',GC.cid);}catch(x){}}if(t.id==='f-label')ui.fLabel=t.value;if(t.id==='j-text'){ui.jDraft=t.value;if(DICT.on&&DICT.target==='j-text')DICT.base=t.value;}if(t.id==='j-tags')ui.jTags=t.value;});
 document.addEventListener('submit',function(e){var f=e.target;e.preventDefault();if(!state)return;var kind=f.dataset.form;
   if(kind==='quest'){var title=f.elements.title.value.trim();if(!title){f.elements.title.focus();return;}
     var picked=[].slice.call(f.querySelectorAll('input[name=stats]:checked')).map(function(i){return i.value;});if(!picked.length){toast('Pick at least one skill');return;}
@@ -638,9 +640,54 @@ document.addEventListener('submit',function(e){var f=e.target;e.preventDefault()
     commit();}});
 
 document.addEventListener('visibilitychange',function(){if(!V.inst)return;try{if(document.hidden){if(V.inst.pause)V.inst.pause();}else if(V.inst.resume)V.inst.resume();}catch(e){}});
+
+/* ---------- Google Calendar sync (read-only, token stays on this device) ---------- */
+var GC={cid:'',tok:null,exp:0,busy:false,last:0};
+function gcLoad(){try{GC.cid=localStorage.getItem('ql-gcid')||'';var t=JSON.parse(localStorage.getItem('ql-gtok')||'null');if(t&&t.exp>Date.now()){GC.tok=t.tok;GC.exp=t.exp;}}catch(e){}}
+function gcDropTok(){GC.tok=null;GC.exp=0;try{localStorage.removeItem('ql-gtok');}catch(e){}}
+function gcScript(cb){if(window.google&&google.accounts&&google.accounts.oauth2)return cb(true);var s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=function(){cb(true);};s.onerror=function(){cb(false);};document.head.appendChild(s);}
+function softRender(){var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;render();}
+function gcAuth(cb){gcScript(function(ok){if(!ok)return cb(false,'Could not load Google sign-in. Check your connection.');
+  try{var c=google.accounts.oauth2.initTokenClient({client_id:GC.cid,scope:'https://www.googleapis.com/auth/calendar.readonly',
+    callback:function(r){if(r&&r.access_token){GC.tok=r.access_token;GC.exp=Date.now()+((+r.expires_in||3600)-60)*1000;try{localStorage.setItem('ql-gtok',JSON.stringify({tok:GC.tok,exp:GC.exp}));}catch(e){}cb(true);}else cb(false,'Sign-in failed'+(r&&r.error?': '+r.error:'')+'.');},
+    error_callback:function(){cb(false,'Sign-in was cancelled or the pop-up was blocked.');}});
+   c.requestAccessToken({prompt:''});}catch(e){cb(false,'Google sign-in failed.');}});}
+function gcSync(interactive){if(!GC.cid||GC.busy||!state)return;
+  if(GC.tok&&GC.exp>Date.now())return gcFetch();
+  if(!interactive){ui.gMsg='Google sign-in expired. Tap Sync to reconnect.';softRender();return;}
+  GC.busy=true;ui.gMsg='Opening Google sign-in…';render();
+  gcAuth(function(ok,err){GC.busy=false;if(ok)gcFetch();else{ui.gMsg=err;render();}});}
+function gcFetch(){GC.busy=true;ui.gMsg='Syncing…';softRender();var t=today(),min=new Date(FEAT.addDays(t,-7)+'T00:00:00').toISOString(),max=new Date(FEAT.addDays(t,181)+'T00:00:00').toISOString(),all=[];
+  function page(pt){var u='https://www.googleapis.com/calendar/v3/calendars/primary/events?singleEvents=true&orderBy=startTime&maxResults=250&timeMin='+encodeURIComponent(min)+'&timeMax='+encodeURIComponent(max)+(pt?'&pageToken='+encodeURIComponent(pt):'');
+    fetch(u,{headers:{Authorization:'Bearer '+GC.tok}}).then(function(r){if(r.status===401||r.status===403){gcDropTok();throw new Error('auth'+r.status);}if(!r.ok)throw new Error('http');return r.json();})
+    .then(function(j){all=all.concat(j.items||[]);if(j.nextPageToken&&all.length<2500)page(j.nextPageToken);else gcApply(all);})
+    .catch(function(e){GC.busy=false;ui.gMsg=/^auth401/.test(e.message)?'Google sign-in expired. Tap Sync to reconnect.':/^auth403/.test(e.message)?'Google refused access. Check that the Calendar API is enabled and your account is a test user.':'Could not reach Google Calendar. It will retry.';softRender();});}
+  page();}
+function gcApply(items){var prev={},from=FEAT.addDays(today(),-7),out=[];state.events.forEach(function(e){if(e.src==='google')prev[e.uid]=e;});
+  function ev(it,title,d,time){var uid='g:'+it.id+'@'+d,old=prev[uid];return {id:old?old.id:rid(),title:title,date:d,time:time,done:old?old.done:false,note:old?old.note:'',uid:uid,src:'google'};}
+  items.forEach(function(it){if(it.status==='cancelled')return;var title=(it.summary||'(No title)').slice(0,80),s=it.start||{},e=it.end||{};
+    if(s.date){var d=s.date,end=e.date||FEAT.addDays(d,1),n=0;while(d<end&&n<14){out.push(ev(it,title,d,''));d=FEAT.addDays(d,1);n++;}}
+    else if(s.dateTime){var dt=new Date(s.dateTime);out.push(ev(it,title,ymd(dt),pad(dt.getHours())+':'+pad(dt.getMinutes())));}});
+  var key=function(e){return e.date+'|'+e.time+'|'+e.title;},gk={};out.forEach(function(e){gk[key(e)]=1;});
+  state.events=state.events.filter(function(e){if(e.src==='google')return e.date<from;return !(e.uid&&e.date>=from&&gk[key(e)]);}).concat(out);
+  GC.busy=false;GC.last=Date.now();state.updatedAt=Date.now();save();var d2=new Date();ui.gMsg='Synced '+out.length+' event'+(out.length===1?'':'s')+' at '+pad(d2.getHours())+':'+pad(d2.getMinutes())+'.';softRender();}
+function gcOff(){try{if(GC.tok&&window.google&&google.accounts&&google.accounts.oauth2)google.accounts.oauth2.revoke(GC.tok,function(){});}catch(e){}
+  gcDropTok();state.events=state.events.filter(function(e){return e.src!=='google';});ui.gMsg='Disconnected. Synced events were removed.';commit();}
+function gcCard(){var n=state.events.filter(function(e){return e.src==='google';}).length,on=GC.tok&&GC.exp>Date.now();
+  return '<div class="card" style="margin-top:12px"><div class="row sp"><span class="cap">Google Calendar sync</span><span class="small muted">'+(on?'connected':GC.cid?'needs sign-in':'not set up')+'</span></div>'+
+   '<p class="small muted" style="margin:6px 0 10px">Reads your primary calendar (read-only) every time you open the app and every few minutes while it is open. Your calendar goes straight from Google to this device. Changes to events in this app are overwritten by the next sync.</p>'+
+   '<label class="f"><span class="cap">Google client ID</span><input type="text" id="gcid" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="123456-abc.apps.googleusercontent.com" value="'+esc(GC.cid)+'"></label>'+
+   '<div class="row" style="margin-top:10px"><button class="btn pri" data-act="gc-sync">'+(on?'Sync now':'Connect and sync')+'</button>'+((GC.cid||n)?'<button class="btn" data-act="gc-off">Disconnect</button>':'')+'</div>'+
+   '<p class="small" role="status" style="margin-top:8px">'+esc(ui.gMsg||(n?n+' synced events':''))+'</p>'+
+   '<details style="margin-top:6px"><summary class="small">How to get a client ID (about 10 minutes, once)</summary><ol class="small muted" style="padding-left:18px;margin:8px 0;display:grid;gap:6px">'+
+   '<li>Open console.cloud.google.com and create a project.</li><li>APIs and Services, Library: enable <b>Google Calendar API</b>.</li><li>OAuth consent screen (Google Auth Platform): type External. Add your own Google account as a test user. Add the scope <b>calendar.readonly</b>.</li><li>Credentials, Create credentials, OAuth client ID, type <b>Web application</b>.</li><li>Under Authorized JavaScript origins add <b>https://bodeankapp.github.io</b> (no slash at the end).</li><li>Copy the client ID, paste it above and tap Connect. Pick your account and allow read-only access.</li></ol></details></div>';}
+function gcBar(){if(!GC.cid)return '';var on=GC.tok&&GC.exp>Date.now();
+  return '<div class="row sp" style="margin:4px 0 8px"><span class="small muted">Google Calendar '+(on?(GC.last?'synced '+pad(new Date(GC.last).getHours())+':'+pad(new Date(GC.last).getMinutes()):'connected'):'needs sign-in')+'</span><button class="btn sm" data-act="gc-sync">'+(on?'Sync':'Reconnect')+'</button></div>';}
+gcLoad();
 /* ---------- boot ---------- */
 state=load();if(!state)state=normalize(seed());
 applyTheme();render();
+if(GC.cid){gcScript(function(){});gcSync(false);setInterval(function(){if(!document.hidden)gcSync(false);},300000);document.addEventListener('visibilitychange',function(){if(!document.hidden&&Date.now()-GC.last>60000)gcSync(false);});}
 if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});
 window.__ql={get state(){return state;},set state(v){state=v;},render:render,commit:commit};
 })();
