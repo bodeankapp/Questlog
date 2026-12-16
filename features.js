@@ -523,6 +523,8 @@ var FEAT = (function () {
   /* ---------- 7. CHEST ---------- */
   function onDay(q, dk) { var d = q && q.days; if (!d || !d.length || d.length >= 7) return true; return d.indexOf(parseKey(dk).getDay()) >= 0; }
   F.onDay = onDay;
+  var MIN_PERFECT = 3;
+  F.MIN_PERFECT = MIN_PERFECT;
   F.recordDay = function (state, dk) {
     var st = clone(state), dq = questsOf(st, ['daily']).filter(function (q) { return onDay(q, dk) || q.lastDone === dk; }), wq = questsOf(st, ['weekly']), mon = mondayOf(dk);
     st.history = st.history || {}; st.weekly = st.weekly || {};
@@ -536,7 +538,7 @@ var FEAT = (function () {
     days.forEach(function (d) {
       if (todayKey && d > todayKey) return;
       var h = hist[d];
-      if (h && h.dailiesTotal > 0 && h.dailiesDone >= h.dailiesTotal) full++;
+      if (h && h.dailiesTotal >= MIN_PERFECT && h.dailiesDone >= h.dailiesTotal) full++;
     });
     var wq = questsOf(state, ['weekly']), liveDone = wq.filter(function (q) { return q.lastDone === weekMondayKey; }).length;
     var snap = (state.weekly && state.weekly[weekMondayKey]) || null;
@@ -548,7 +550,7 @@ var FEAT = (function () {
     if (opened) reason = 'Chest already opened this week.';
     else if (total < 1) reason = 'Add at least one weekly goal.';
     else if (!allWeekly) reason = 'Finish all weekly goals (' + done + '/' + total + ').';
-    else if (full < 5) reason = 'Fully complete all dailies on ' + (5 - full) + ' more day' + (5 - full === 1 ? '' : 's') + ' (' + full + '/5).';
+    else if (full < 5) reason = 'Fully complete at least ' + MIN_PERFECT + ' dailies on ' + (5 - full) + ' more day' + (5 - full === 1 ? '' : 's') + ' (' + full + '/5).';
     else reason = 'Ready to open!';
     return { eligible: ok && !opened, opened: opened, weekliesDone: done, weekliesTotal: total, dailyDaysFull: full, reason: reason };
   };
