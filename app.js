@@ -69,8 +69,9 @@ function normalize(r){var s=JSON.parse(JSON.stringify(r));
     ['weapon','helm','chest','legs','boots'].forEach(function(sl){var it=LOOT.makeItem(sl,'common',5,function(){return 0.5;});it.flavour='Your starting kit. Better gear comes from weekly chests and bosses.';s.equipped[sl]=it;});}
   s.companion=s.companion||'chick';s.skin=s.skin||COMP.SKINS[0].id;
   if(typeof s.lightShown!=='number')s.lightShown=Array.isArray(s.bossesDefeated)?s.bossesDefeated.length:0;
-  if(!Array.isArray(s.events))s.events=[];s.events=s.events.filter(function(e){return e&&e.title&&/^\d{4}-\d{2}-\d{2}$/.test(e.date||'');}).map(function(e){return {id:e.id||rid(),title:String(e.title),date:e.date,time:/^\d{2}:\d{2}$/.test(e.time||'')?e.time:'',done:!!e.done,note:e.note||''};});
-  s.themeChosen=!!s.themeChosen;if(!s.theme||(s.theme==='system'&&!s.themeChosen))s.theme='light';
+  if(!Array.isArray(s.events))s.events=[];s.events=s.events.filter(function(e){return e&&e.title&&/^\d{4}-\d{2}-\d{2}$/.test(e.date||'');}).map(function(e){return {id:e.id||rid(),title:String(e.title),date:e.date,time:/^\d{2}:\d{2}$/.test(e.time||'')?e.time:'',done:!!e.done,note:e.note||'',uid:e.uid||''};});
+  s.tasks=(Array.isArray(s.tasks)?s.tasks:[]).filter(function(t){return t&&t.title&&/^\d{4}-\d{2}-\d{2}$/.test(t.date||'');}).map(function(t){return {id:t.id||rid(),title:String(t.title).slice(0,120),date:t.date,done:!!t.done};});
+  s.ui=UISTYLES.some(function(u){return u[0]===s.ui;})?s.ui:'classic';s.themeChosen=!!s.themeChosen;if(!s.theme||(s.theme==='system'&&!s.themeChosen))s.theme='light';
   return s;}
 function load(){try{var t=localStorage.getItem(KEY);return t?normalize(JSON.parse(t)):null;}catch(e){return null;}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
@@ -92,8 +93,10 @@ function makeCtx(){var best=state.bestStreak||0;state.quests.forEach(function(q)
 /* ---------- theme ---------- */
 var skinKeys=[];
 function themeName(){return document.documentElement.getAttribute('data-theme')==='light'?'light':'dark';}
+var UISTYLES=[['classic','Classic','Soft cards, bottom bar'],['arcade','Arcade','Pixel 8-bit game menu'],['zen','Zen','Calm, minimal, lots of air'],['system','System','Cold HUD, like a hunter terminal'],['tavern','Tavern','Parchment and wood RPG']];
 function applyTheme(){var p=state?state.theme:'light',light=p==='light'||(p==='system'&&window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);
   document.documentElement.setAttribute('data-theme',light?'light':'dark');
+  document.documentElement.setAttribute('data-ui',(state&&UISTYLES.some(function(u){return u[0]===state.ui;}))?state.ui:'classic');
   var mc=document.querySelector('meta[name=theme-color]');if(mc)mc.setAttribute('content',light?'#f3f2fb':'#0a0a0d');
   skinKeys.forEach(function(k){document.documentElement.style.removeProperty(k);});skinKeys=[];
   if(state){var v=COMP.skinVars(state.skin,themeName())||{};Object.keys(v).forEach(function(k){document.documentElement.style.setProperty(k,v[k]);skinKeys.push(k);});}}
@@ -207,10 +210,10 @@ function todoRow(it){var h=it.t==='h',id=h?it.q.id:it.e.id,meta=h?'+'+unit(it.q)
 function planBtn(){return '<button class="btn sm" data-act="tab" data-id="plan">Open plan</button>';}
 var GNAMES={daily:'Day',weekly:'Week',monthly:'Month',yearly:'Year'};
 function goalsCard(ag,t){var k=ui.hGoal||'daily';
-  var tabs='<div class="seg2" role="group" aria-label="Goal period">'+CADENCE.map(function(c){var key=c[0],l=state.quests.filter(function(q){return q.kind===key;}),dn=key==='daily'?ag.done:l.filter(isDone).length,tt=key==='daily'?ag.total:l.length;
+  var tabs='<div class="seg2" role="group" aria-label="Goal period">'+CADENCE.map(function(c){var key=c[0],l=state.quests.filter(function(q){return q.kind===key;}),dn=key==='daily'?ag.done+tasksToday().filter(function(x){return x.done;}).length:l.filter(isDone).length,tt=key==='daily'?ag.total+tasksToday().length:l.length;
     return '<button class="sg2" data-act="hgoal" data-id="'+key+'" aria-pressed="'+(k===key)+'"><span>'+GNAMES[key]+'</span><b class="num">'+dn+'/'+tt+'</b></button>';}).join('')+'</div>',body;
   if(k==='daily'){
-    body='<div class="row sp"><span class="cap">Today</span><span class="small num"><b>'+ag.done+'</b> of '+ag.total+' done</span></div><div class="bar" style="margin:8px 0 6px"><i style="width:'+(ag.total?ag.done/ag.total*100:0)+'%"></i></div>'+
+    body=notepad()+'<div class="sech" style="margin:18px 0 8px"><span class="cap">Habits and events</span><span class="small num"><b>'+ag.done+'</b> of '+ag.total+' done</span></div><div class="bar" style="margin:8px 0 6px"><i style="width:'+(ag.total?ag.done/ag.total*100:0)+'%"></i></div>'+
     (ag.total?'<ul class="todos">'+ag.timed.map(todoRow).join('')+(ag.timed.length&&ag.any.length?'<li class="tsep"><span class="cap">Anytime</span></li>':'')+ag.any.map(todoRow).join('')+'</ul>':'<p class="small muted" style="margin:10px 0">Nothing planned today. Add a daily habit or an event.</p>')+
     '<div class="row" style="margin-top:8px"><button class="btn sm pri" data-act="new" data-kind="daily">+ Habit</button><button class="btn sm" data-act="ev-new" data-date="'+t+'">+ Event</button></div>';
   }else{
@@ -240,6 +243,44 @@ function homeView(){var L=lvl(),p=BOSS.progress(state.xp),ov=FEAT.overall(state)
 function menuList(){var rows=[['journal','journal','Journal'],['focus','focus','Focus mode'],['suggest','bulb','Quest suggestions'],['ach','trophy','Achievements'],['coll','paw','Companions and skins'],['quotes','quote','Quotes'],['stats','chart','Analytics'],['settings','gear','Settings']];
   return '<div class="card" style="margin-top:12px"><ul class="menu">'+rows.map(function(r){return '<li><button class="mrow" data-act="go" data-id="'+r[0]+'">'+ic(r[1])+'<span>'+r[2]+'</span><span class="chev">'+ic('chev')+'</span></button></li>';}).join('')+'</ul></div>';}
 
+/* ---------- notepad (one-off tasks for the day) ---------- */
+function tasksToday(){var t=today();return state.tasks.filter(function(x){return x.date===t||(!x.done&&x.date<t);});}
+function taskRow(x){var carried=x.date<today();
+  return '<li class="todo'+(x.done?' done':'')+'"><button class="check" data-act="task-toggle" data-id="'+x.id+'" aria-pressed="'+x.done+'" aria-label="Mark done: '+esc(x.title)+'">'+ic('check')+'</button><div class="tt"><div class="qt">'+esc(x.title)+'</div>'+(carried?'<div class="qm"><span class="late">from '+dayLabel(x.date)+'</span></div>':'')+'</div><button class="x" data-act="task-del" data-id="'+x.id+'" aria-label="Delete task">×</button></li>';}
+function notepad(){var l=tasksToday(),dn=l.filter(function(x){return x.done;}).length;
+  return '<div class="notepad"><div class="row sp"><span class="cap">Notepad: to do today</span><span class="small num"><b>'+dn+'</b> of '+l.length+'</span></div>'+
+   (l.length?'<ul class="todos">'+l.map(taskRow).join('')+'</ul>':'<p class="small muted" style="margin:8px 0">Nothing on the list. Add what has to get done today so you do not forget it.</p>')+
+   '<form class="row" data-form="task" style="margin-top:8px"><input type="text" name="title" maxlength="120" autocomplete="off" placeholder="Add a task for today" aria-label="New task"><button class="btn pri" type="submit">Add</button></form>'+
+   (dn?'<div style="margin-top:8px"><button class="btn sm ghost" data-act="task-clear">Clear done</button></div>':'')+'<p class="small muted" style="margin-top:8px">Unfinished tasks carry over to the next day.</p></div>';}
+
+/* ---------- calendar import / export (.ics) ---------- */
+function icsDate(v){var m=/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?$/.exec(v);if(!m)return null;
+  if(!m[4])return {date:m[1]+'-'+m[2]+'-'+m[3],time:''};
+  if(m[7]){var d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5]));return {date:d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),time:pad(d.getHours())+':'+pad(d.getMinutes())};}
+  return {date:m[1]+'-'+m[2]+'-'+m[3],time:m[4]+':'+m[5]};}
+function icsParse(txt){var out=[],cur=null;
+  txt.replace(/\r?\n[ \t]/g,'').split(/\r?\n/).forEach(function(l){
+    if(l==='BEGIN:VEVENT')cur={};
+    else if(l==='END:VEVENT'){if(cur&&cur.start&&cur.title)out.push(cur);cur=null;}
+    else if(cur){var i=l.indexOf(':');if(i<0)return;var key=l.slice(0,i).split(';')[0].toUpperCase(),val=l.slice(i+1);
+      if(key==='SUMMARY')cur.title=val.replace(/\\n/gi,' ').replace(/\\,/g,',').replace(/\;/g,';').replace(/\\\\/g,'\\').trim();
+      else if(key==='DTSTART')cur.start=icsDate(val.trim());
+      else if(key==='UID')cur.uid=val.trim();
+      else if(key==='RRULE')cur.rec=true;}});
+  return out;}
+function icsImport(txt){var list=icsParse(txt),t=today(),from=FEAT.addDays(t,-7),to=FEAT.addDays(t,366),added=0,dup=0,out=0,rec=0;
+  list.forEach(function(e){var d=e.start.date;if(d<from||d>to){out++;return;}
+    var uid=(e.uid||e.title)+'@'+d;if(state.events.some(function(x){return x.uid===uid;})){dup++;return;}
+    state.events.push({id:rid(),title:e.title.slice(0,80),date:d,time:e.start.time,done:false,note:'',uid:uid});added++;if(e.rec)rec++;});
+  return 'Imported '+added+' event'+(added===1?'':'s')+(dup?', '+dup+' already there':'')+(out?', '+out+' outside the next year skipped':'')+(rec?'. '+rec+' repeating: only the first date was imported':'')+'.';}
+function icsEsc(v){return String(v).replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');}
+function icsExport(){var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Life Questlog//EN'];
+  state.events.forEach(function(e){var d=e.date.replace(/-/g,'');L.push('BEGIN:VEVENT','UID:'+(e.uid||e.id+'@questlog'),'SUMMARY:'+icsEsc(e.title));
+    if(e.time){var hh=+e.time.slice(0,2),mm=e.time.slice(3,5),eh=Math.min(23,hh+1);L.push('DTSTART:'+d+'T'+e.time.replace(':','')+'00','DTEND:'+d+'T'+pad(eh)+mm+'00');}
+    else{L.push('DTSTART;VALUE=DATE:'+d);}
+    L.push('END:VEVENT');});
+  L.push('END:VCALENDAR');return L.join('\r\n');}
+
 /* ---------- plan ---------- */
 var SEGS=[['today','Agenda'],['week','Week'],['month','Month'],['year','Year'],['quests','Quests']];
 function evMenuHtml(e){if(ui.evMenu!==e.id)return '';
@@ -258,7 +299,7 @@ function navRow(label,act,step){return '<div class="row sp"><button class="btn s
 function segToday(){var t=today(),ag=agenda(t);
   var tl=ag.timed.map(function(it){return '<div class="tl"><span class="tlt num">'+esc(it.time)+'</span><div>'+(it.t==='h'?recCard(it.q):evCard(it.e))+'</div></div>';}).join('');
   var any=ag.any.length?'<div class="sech"><span class="cap">Anytime</span></div><div class="stack">'+ag.any.map(function(it){return it.t==='h'?recCard(it.q):evCard(it.e);}).join('')+'</div>':'';
-  return '<div class="card"><div class="row sp"><div><div class="cap">'+dayLabel(t)+'</div><div class="disp" style="font-size:26px">Today</div></div><span class="small num"><b>'+ag.done+'</b> of '+ag.total+' done</span></div><div class="bar" style="margin-top:10px"><i style="width:'+(ag.total?ag.done/ag.total*100:0)+'%"></i></div></div>'+
+  return '<div class="card">'+notepad()+'</div><div class="card" style="margin-top:12px"><div class="row sp"><div><div class="cap">'+dayLabel(t)+'</div><div class="disp" style="font-size:26px">Today</div></div><span class="small num"><b>'+ag.done+'</b> of '+ag.total+' done</span></div><div class="bar" style="margin-top:10px"><i style="width:'+(ag.total?ag.done/ag.total*100:0)+'%"></i></div></div>'+
    '<div class="sech"><span class="cap">Agenda</span></div>'+(ag.total?'<div class="stack">'+tl+'</div>'+any:'<div class="empty"><p>Nothing planned today. Add a daily habit or an event.</p></div>')+
    '';}
 function segGoals(){var rec=state.quests.filter(function(q){return CAD[q.kind];});
@@ -401,7 +442,9 @@ function sugView(){var list=SUGGEST.suggest(state,Date.now(),6),an=SUGGEST.analy
    '<div class="stack">'+(list.length?list.map(function(s){return '<div class="card sugc"><div class="row sp"><span class="cap">'+KINDS.filter(function(k){return k[0]===s.kind;})[0][1]+' · '+statName(s.stat)+'</span><span class="small muted">+'+UNIT[s.kind]*s.effort+' XP</span></div><div class="clamp1" style="font-weight:700;margin-top:2px">'+esc(s.title)+'</div><p class="small muted clamp2" style="margin:2px 0 8px">'+esc(s.why)+'</p><div class="row"><button class="btn sm pri" data-act="add-sug" data-id="'+s.id+'">Add quest</button><button class="btn sm ghost" data-act="dis-sug" data-id="'+s.id+'">Not for me</button></div></div>';}).join(''):'<div class="empty"><p>No new suggestions right now. Keep going and check back tomorrow.</p></div>')+'</div>'+
    '<div class="card" style="margin-top:14px"><span class="cap">Get deeper advice from Claude</span><p class="small muted" style="margin:6px 0 10px">The app suggests from rules and a library. For advice that really understands you, copy your progress report and paste it into a chat with Claude.</p><button class="btn full" data-act="report">Copy progress report</button>'+(ui.report?'<textarea readonly id="rep" style="margin-top:10px;min-height:160px">'+esc(ui.report)+'</textarea>':'')+'</div>';}
 function settingsView(){return backBar('Settings')+'<div class="card"><span class="cap">Theme</span><div class="chips" style="margin-top:8px">'+[['system','System'],['dark','Dark gold'],['light','Light violet']].map(function(t){return '<button class="chip" data-act="theme" data-id="'+t[0]+'" aria-pressed="'+(state.theme===t[0])+'">'+t[1]+'</button>';}).join('')+'</div></div>'+
+   '<div class="card" style="margin-top:12px"><span class="cap">Interface style</span><div class="uigrid" style="margin-top:8px">'+UISTYLES.map(function(u){return '<button class="uichoice" data-act="uistyle" data-id="'+u[0]+'" aria-pressed="'+(state.ui===u[0])+'"><b>'+u[1]+'</b><span class="small muted">'+u[2]+'</span></button>';}).join('')+'</div></div>'+
    '<div class="card" style="margin-top:12px"><label class="f"><span class="cap">Hero name</span><input type="text" id="s-name" maxlength="16" value="'+esc(state.name)+'"></label></div>'+
+   '<div class="card" style="margin-top:12px"><span class="cap">Calendar</span><p class="small muted" style="margin:6px 0 10px">A web app cannot read your phone calendar directly. Export your calendar as an .ics file (Google Calendar: Settings, Import and export, Export) and import it here. Use Export to take your events the other way.</p><div class="row"><label class="btn" for="ics-in" style="cursor:pointer">Import .ics</label><input id="ics-in" type="file" accept=".ics,text/calendar" hidden><button class="btn" data-act="ics-export">Export events</button></div><p class="small" role="status" style="margin-top:8px">'+esc(ui.icsMsg||'')+'</p></div>'+
    '<div class="card" style="margin-top:12px"><span class="cap">Backup</span><p class="small muted" style="margin:6px 0 10px">Your progress lives on this phone only. Export a backup now and then.</p><div class="row"><button class="btn" data-act="export">Export backup</button><label class="btn" for="bk-in" style="cursor:pointer">Import backup</label><input id="bk-in" type="file" accept="application/json,.json" hidden></div><p class="small" role="status" style="margin-top:8px">'+esc(ui.importMsg)+'</p></div>';}
 
 /* ---------- modal ---------- */
@@ -470,6 +513,7 @@ function render(){
   $('#app').innerHTML=html+
    '<nav class="nav" aria-label="Main"><div>'+navs.map(function(n){var mid=n[0]==='home';return '<button class="nb'+(mid?' mid':'')+'" data-act="tab" data-id="'+n[0]+'"'+(ui.tab===n[0]?' aria-current="page"':'')+' aria-label="'+n[1]+'">'+ic(n[0])+(mid?'':'<span>'+n[1]+'</span>')+'</button>';}).join('')+'</div></nav>'+modalView();
   ui.flash=false;
+  if(ui.focusTask){var ti=document.querySelector('[data-form=task] input');if(ti)ti.focus();ui.focusTask=false;}
   if(ui.tab==='dungeon'&&!ui.sub){if(ui.arena!=null)DUNGEON.paint($('#arena-bg'),ui.arena);else towerAnim();}
   if(DICT.on){if(!$('#'+DICT.target))dictStop();else dictSync();}
   if((ui.tab==='hero'||ui.tab==='home')&&!ui.sub)viewerSync();else viewerDestroy();
@@ -510,6 +554,10 @@ document.addEventListener('click',function(e){
   else if(a==='pyear'){ui.pYear=(ui.pYear||+today().slice(0,4))+(+id);render();}
   else if(a==='pgoto'){ui.seg='month';ui.pMonth=id;ui.pDate=id===today().slice(0,7)?today():id+'-01';render();}
   else if(a==='dict'){dictToggle(id);}
+  else if(a==='task-toggle'){var tk=state.tasks.filter(function(x){return x.id===id;})[0];if(tk){tk.done=!tk.done;commit();}}
+  else if(a==='task-del'){state.tasks=state.tasks.filter(function(x){return x.id!==id;});commit();}
+  else if(a==='task-clear'){state.tasks=state.tasks.filter(function(x){return !x.done;});commit();}
+  else if(a==='ics-export'){var el2=document.createElement('a');el2.href=URL.createObjectURL(new Blob([icsExport()],{type:'text/calendar'}));el2.download='questlog-events.ics';document.body.appendChild(el2);el2.click();el2.remove();ui.icsMsg='Calendar file saved to your downloads.';render();}
   else if(a==='hgoal'){ui.hGoal=id;ui.menuId=null;ui.confirmId=null;render();}
   else if(a==='v-reset'){if(V.inst&&V.inst.resetView)V.inst.resetView();ui.vRot=true;var vr=$('#v-rot');if(vr)vr.setAttribute('aria-pressed','true');}
   else if(a==='v-rot'){ui.vRot=!ui.vRot;if(V.inst&&V.inst.setAutoRotate)V.inst.setAutoRotate(ui.vRot);b.setAttribute('aria-pressed',String(ui.vRot));}
@@ -537,6 +585,7 @@ document.addEventListener('click',function(e){
   else if(a==='skin'){state.skin=id;applyTheme();commit();}
   else if(a==='cq'){ui.cq=id;render();}
   else if(a==='saveq'){state=FEAT.toggleSaveQuote(state,id);commit();}
+  else if(a==='uistyle'){state.ui=id;applyTheme();commit();}
   else if(a==='theme'){state.theme=id;state.themeChosen=true;applyTheme();commit();}
   else if(a==='jdate'){ui.jDate=id;ui.jEdit=null;ui.jDraft='';render();}
   else if(a==='jweek'){ui.jDate=FEAT.addDays(ui.jDate||today(),+id);ui.jEdit=null;render();}
@@ -558,6 +607,7 @@ document.addEventListener('change',function(e){var t=e.target;if(!state)return;
   else if(t.id==='f-kind'||t.id==='f-effort')updatePrev();
   else if(t.id==='f-stat')ui.fStat=t.value;
   else if(t.id==='s-lang'){try{localStorage.setItem('ql-speech-lang',t.value);}catch(x){}if(DICT.on){var tg=DICT.target;dictStop();dictToggle(tg);}}
+  else if(t.id==='ics-in'){var f2=t.files[0];if(!f2)return;var r2=new FileReader();r2.onload=function(){try{ui.icsMsg=icsImport(String(r2.result));commit();}catch(x){ui.icsMsg='That file could not be read as a calendar.';render();}};r2.readAsText(f2);}
   else if(t.id==='bk-in'){var f=t.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);if(!o||!Array.isArray(o.quests))throw 0;state=normalize(o);state.updatedAt=Date.now();save();applyTheme();ui.importMsg='Backup restored.';render();}catch(x){ui.importMsg='That file is not a Questlog backup.';render();}};r.readAsText(f);}});
 document.addEventListener('input',function(e){var t=e.target;if(t.id==='f-label')ui.fLabel=t.value;if(t.id==='j-text'){ui.jDraft=t.value;if(DICT.on&&DICT.target==='j-text')DICT.base=t.value;}if(t.id==='j-tags')ui.jTags=t.value;});
 document.addEventListener('submit',function(e){var f=e.target;e.preventDefault();if(!state)return;var kind=f.dataset.form;
@@ -571,6 +621,7 @@ document.addEventListener('submit',function(e){var f=e.target;e.preventDefault()
     var etm=f.elements.time.value||'',ef=ui.evForm&&ui.evForm.id?evById(ui.evForm.id):null;
     if(ef){ef.title=et;ef.date=ed;ef.time=etm;}else state.events.push({id:rid(),title:et,date:ed,time:etm,done:false,note:''});
     ui.pDate=ed;ui.pMonth=ed.slice(0,7);ui.evForm=null;commit();}
+  else if(kind==='task'){var tt0=(f.elements.title.value||'').trim();if(!tt0){f.elements.title.focus();return;}state.tasks.push({id:rid(),title:tt0.slice(0,120),date:today(),done:false});ui.focusTask=true;commit();}
   else if(kind==='addsub'){var qq=byId(f.dataset.qid),v=f.elements.sub.value.trim();if(!qq||!v)return;qq.subs.push({id:rid(),title:v.slice(0,80),done:false});commit();}
   else if(kind==='journal'){var text=f.elements.text.value.trim();if(!text){f.elements.text.focus();return;}
     var tags=f.elements.tags.value.split(',').map(function(s){return s.trim();}).filter(Boolean),dk=ui.jDate||today(),mood=ui.jEdit?((state.journal.filter(function(x){return x.id===ui.jEdit;})[0]||{}).mood||ui.jMood):ui.jMood;

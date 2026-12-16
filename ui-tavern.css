@@ -1,0 +1,194 @@
+/* tavern interface style: every rule must start with :root[data-ui="tavern"] */
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=IM+Fell+English&display=swap');
+
+:root[data-ui="tavern"]{
+  --disp:'Cinzel','IM Fell English',Georgia,'Times New Roman',serif;
+  --ui:Georgia,'Iowan Old Style','Palatino Linotype',Palatino,'Times New Roman',serif;
+  --brass:#c99a3b;--brass-hi:#f0d28a;--brass-lo:#6e4b14;
+  --wood:linear-gradient(180deg,#4a2f1b 0%,#2f1c10 55%,#241509 100%);
+  --noise:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .22  0 0 0 0 .08  0 0 0 .5 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
+  --grain:repeating-linear-gradient(90deg,rgba(0,0,0,.0) 0 5px,rgba(0,0,0,.14) 5px 6px,rgba(255,220,160,.04) 6px 11px,rgba(0,0,0,.08) 11px 12px);
+  --r:10px;
+}
+/* light = bright parchment, brown ink */
+:root[data-ui="tavern"][data-theme="light"]{
+  --bg:#e6d3a8;--panel:#f8edd2;--panel2:#efdcb1;--line:#c4a468;--line2:#a88547;--fg:#33200f;--muted:#6a4f2e;
+  --accent:#7d2a22;--accent-ink:#fdf2d8;--accent-text:#7d2a22;--danger:#a42a1c;--good:#2f6b2a;--track:#d9c391;
+  --shadow:0 2px 0 rgba(120,80,30,.25),0 6px 14px rgba(80,50,15,.18);--shadow-lg:0 10px 28px rgba(60,35,10,.35);
+  --hero-accent:#7d2a22;
+}
+/* dark = candle-lit wood, cream text */
+:root[data-ui="tavern"][data-theme="dark"],:root[data-ui="tavern"]:not([data-theme]){
+  --bg:#150d07;--panel:#2b1c11;--panel2:#38251a;--line:#5e4125;--line2:#82592f;--fg:#f3e5c6;--muted:#bda583;
+  --accent:#d9a441;--accent-ink:#1e1206;--accent-text:#eebb55;--danger:#ff8a74;--good:#8fd07a;--track:#170e07;
+  --shadow:0 2px 0 rgba(0,0,0,.5),0 8px 18px rgba(0,0,0,.45);--shadow-lg:0 12px 30px rgba(0,0,0,.65);
+  --hero-accent:#d9a441;
+}
+:root[data-ui="tavern"] html,:root[data-ui="tavern"] body{background:var(--bg)}
+:root[data-ui="tavern"] body{
+  background:
+    radial-gradient(120% 70% at 50% 0%,rgba(255,235,180,.35),transparent 70%),
+    var(--noise),var(--bg);
+  font:16px/1.5 var(--ui);
+}
+:root[data-ui="tavern"][data-theme="dark"] body{
+  background:radial-gradient(90% 50% at 50% 0%,rgba(255,170,60,.16),transparent 70%),var(--noise),var(--bg);
+}
+:root[data-ui="tavern"] #app{padding:14px 14px 122px}
+:root[data-ui="tavern"] .top h1,:root[data-ui="tavern"] .cap{font-family:var(--disp);font-weight:600;letter-spacing:.14em;color:var(--muted)}
+:root[data-ui="tavern"] .top h1{font-size:14px;color:var(--accent-text)}
+:root[data-ui="tavern"] .phead h2,:root[data-ui="tavern"] h2,:root[data-ui="tavern"] h3{font-family:var(--disp);letter-spacing:.06em;font-weight:700}
+:root[data-ui="tavern"] .disp{font-family:var(--disp);text-transform:none;letter-spacing:.04em;font-weight:700}
+
+/* parchment cards: double-line gold border */
+:root[data-ui="tavern"] .card,
+:root[data-ui="tavern"] .tip,
+:root[data-ui="tavern"] .boss,
+:root[data-ui="tavern"] .ach,
+:root[data-ui="tavern"] .mo,
+:root[data-ui="tavern"] .q{
+  position:relative;border-radius:var(--r);
+  background:var(--noise),linear-gradient(170deg,var(--panel),var(--panel2));
+  border:2px solid var(--brass);
+  box-shadow:inset 0 0 0 3px var(--panel),inset 0 0 0 4px color-mix(in srgb,var(--brass) 70%,transparent),inset 0 0 26px rgba(120,70,20,.12),var(--shadow);
+}
+:root[data-ui="tavern"] .card{padding:20px 18px}
+:root[data-ui="tavern"] .q{padding:10px 10px 10px 8px}
+:root[data-ui="tavern"] .q.big{padding:16px}
+:root[data-ui="tavern"] .tip{padding:12px 14px}
+:root[data-ui="tavern"] .boss.next{border-color:var(--accent-text)}
+/* ornamental dividers */
+:root[data-ui="tavern"] .sech{margin:26px 0 12px;position:relative}
+:root[data-ui="tavern"] .sech::after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:1px;background:linear-gradient(90deg,var(--brass),transparent)}
+:root[data-ui="tavern"] .sech .cap{font-size:12px;color:var(--accent-text)}
+:root[data-ui="tavern"] .sech .cap:first-child::before{content:"\2766  ";color:var(--brass)}
+:root[data-ui="tavern"] .todo+.todo,:root[data-ui="tavern"] .menu li+li,:root[data-ui="tavern"] .tsep{border-top:1px dotted var(--line2)}
+:root[data-ui="tavern"] .stat3>div+div{border-left:1px dotted var(--line2)}
+
+/* raised brass buttons */
+:root[data-ui="tavern"] .btn{
+  border-radius:8px;border:2px solid var(--brass-lo);font-family:var(--disp);font-weight:700;letter-spacing:.05em;
+  background:linear-gradient(180deg,var(--panel),var(--panel2));color:var(--fg);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 0 var(--brass-lo),0 5px 8px rgba(0,0,0,.25);
+  transition:transform .08s,box-shadow .08s;
+}
+:root[data-ui="tavern"] .btn:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 0 var(--brass-lo)}
+:root[data-ui="tavern"] .btn.pri{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 80%,#fff),var(--accent));border-color:var(--brass-lo);color:var(--accent-ink);text-shadow:0 1px 0 rgba(0,0,0,.25)}
+:root[data-ui="tavern"][data-theme="dark"] .btn.pri{text-shadow:0 1px 0 rgba(255,255,255,.25)}
+:root[data-ui="tavern"] .btn.ghost{background:transparent;box-shadow:none;border-style:dashed;border-color:var(--line2)}
+:root[data-ui="tavern"] .btn.dng{color:var(--danger)}
+:root[data-ui="tavern"] .btn[disabled]{box-shadow:none}
+:root[data-ui="tavern"] .linkb{font-family:var(--ui)}
+
+/* wax seal pills */
+:root[data-ui="tavern"] .pill{
+  border:0;border-radius:999px;padding:3px 14px;color:#fdf2d8;font-family:var(--disp);font-weight:700;letter-spacing:.12em;
+  background:radial-gradient(circle at 35% 30%,#c0453a,#7d1f18 70%);
+  box-shadow:inset 0 -2px 3px rgba(0,0,0,.4),0 1px 3px rgba(0,0,0,.5);
+}
+:root[data-ui="tavern"] .tm,:root[data-ui="tavern"] .tchip{border:1px solid var(--brass);border-radius:999px;background:color-mix(in srgb,var(--brass) 18%,transparent);color:var(--accent-text)}
+:root[data-ui="tavern"] .bc-flag{border-radius:999px}
+
+/* chips and segments: brass tokens */
+:root[data-ui="tavern"] .chip,:root[data-ui="tavern"] .sg,:root[data-ui="tavern"] .sg2,:root[data-ui="tavern"] .skillpick span,:root[data-ui="tavern"] .uichoice{
+  border:2px solid var(--line2);border-radius:8px;background:var(--panel2);color:var(--fg);font-family:var(--disp);font-weight:600;letter-spacing:.04em;text-transform:none;box-shadow:0 2px 0 var(--line2)
+}
+:root[data-ui="tavern"] .chip[aria-pressed="true"],:root[data-ui="tavern"] .sg[aria-pressed="true"],:root[data-ui="tavern"] .sg2[aria-pressed="true"],:root[data-ui="tavern"] .skillpick input:checked+span{
+  background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 80%,#fff),var(--accent));border-color:var(--brass-lo);color:var(--accent-ink);box-shadow:0 2px 0 var(--brass-lo)
+}
+:root[data-ui="tavern"] .uichoice[aria-pressed="true"]{border-color:var(--accent-text);box-shadow:0 0 0 2px var(--accent-text)}
+:root[data-ui="tavern"] .skillpick span{min-height:44px;padding:10px 14px}
+:root[data-ui="tavern"] .seg{margin-top:2px}
+:root[data-ui="tavern"] .wd[aria-pressed="true"],:root[data-ui="tavern"] .md[aria-pressed="true"],:root[data-ui="tavern"] .mood button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-radius:8px}
+:root[data-ui="tavern"] .mood button,:root[data-ui="tavern"] .md.tod,:root[data-ui="tavern"] .mo{border-radius:8px}
+
+/* inputs */
+:root[data-ui="tavern"] input[type=text],:root[data-ui="tavern"] input[type=date],:root[data-ui="tavern"] input[type=time],:root[data-ui="tavern"] select,:root[data-ui="tavern"] textarea{
+  border-radius:6px;border:2px solid var(--line2);background:color-mix(in srgb,var(--panel) 70%,#fff 10%);font-family:var(--ui);color:var(--fg);box-shadow:inset 0 2px 4px rgba(80,50,15,.18)
+}
+:root[data-ui="tavern"][data-theme="dark"] input[type=text],:root[data-ui="tavern"][data-theme="dark"] input[type=date],:root[data-ui="tavern"][data-theme="dark"] input[type=time],:root[data-ui="tavern"][data-theme="dark"] select,:root[data-ui="tavern"][data-theme="dark"] textarea{background:#1c120a}
+:root[data-ui="tavern"] .check::before{border-radius:50%;border:2px solid var(--brass-lo);background:var(--panel2);box-shadow:inset 0 2px 3px rgba(0,0,0,.25)}
+:root[data-ui="tavern"] .check[aria-pressed="true"]::before{background:radial-gradient(circle at 35% 30%,#c0453a,#7d1f18 75%);border-color:var(--brass-lo)}
+:root[data-ui="tavern"] .check[aria-pressed="true"]{color:#fdf2d8}
+
+/* bars: potion-style, gilded */
+:root[data-ui="tavern"] .bar{height:12px;border-radius:6px;border:2px solid var(--brass-lo);background:var(--track);box-shadow:inset 0 2px 3px rgba(0,0,0,.35)}
+:root[data-ui="tavern"] .bar i{border-radius:3px;background:linear-gradient(180deg,color-mix(in srgb,var(--c,var(--accent)) 70%,#fff),var(--c,var(--accent)) 60%)}
+:root[data-ui="tavern"] .ring{box-shadow:0 0 0 3px var(--brass),0 0 0 5px var(--panel),0 0 0 6px var(--brass-lo)}
+:root[data-ui="tavern"] .ring>div{background:var(--panel)}
+:root[data-ui="tavern"] .ring b,:root[data-ui="tavern"] .stat3 b,:root[data-ui="tavern"] .timer,:root[data-ui="tavern"] .md,:root[data-ui="tavern"] .wd b,:root[data-ui="tavern"] .mo b{font-family:var(--disp);font-weight:700}
+:root[data-ui="tavern"] .timer{font-size:60px}
+:root[data-ui="tavern"] .hname{font-family:var(--disp);letter-spacing:.2em}
+:root[data-ui="tavern"] .halo{border:3px double var(--brass)}
+:root[data-ui="tavern"] .banner{border:2px solid var(--brass);border-radius:var(--r);background:linear-gradient(180deg,color-mix(in srgb,var(--brass) 28%,var(--panel)),var(--panel2));box-shadow:0 3px 0 var(--brass-lo),var(--shadow)}
+:root[data-ui="tavern"] .quote{border:2px solid var(--brass);border-radius:var(--r);background:var(--noise),linear-gradient(160deg,var(--panel2),var(--panel));box-shadow:inset 0 0 0 4px var(--panel),inset 0 0 0 5px var(--brass),var(--shadow);padding:30px 24px 24px;text-align:center}
+:root[data-ui="tavern"] .quote p{font:700 22px/1.3 var(--disp);text-transform:none;letter-spacing:.02em}
+:root[data-ui="tavern"] .quote.long p{font-size:19px}
+:root[data-ui="tavern"] .quote::before{content:"\2766";display:block;color:var(--brass);font-size:20px;margin-bottom:8px}
+:root[data-ui="tavern"] .item{border-radius:var(--r);border-width:2px}
+:root[data-ui="tavern"] .slotbtn,:root[data-ui="tavern"] .empty,:root[data-ui="tavern"] .cq{border-radius:8px;border-width:2px;border-color:var(--line2)}
+:root[data-ui="tavern"] .bub{border-radius:10px}
+:root[data-ui="tavern"] .cm.ai .bub{border:2px solid var(--brass);background:var(--panel)}
+:root[data-ui="tavern"] .rs i{border-radius:50%;border-color:var(--line2)}
+:root[data-ui="tavern"] .idea{border-radius:8px;border:2px solid var(--brass);font-family:var(--disp)}
+:root[data-ui="tavern"] .mrow{font-family:var(--disp);font-weight:600;font-size:16px;letter-spacing:.03em}
+:root[data-ui="tavern"] .mrow svg{color:var(--accent-text)}
+
+/* fixed dark art stays untouched inside; only frame is gilded */
+:root[data-ui="tavern"] .stage3d{border:3px double var(--brass);border-radius:var(--r);box-shadow:var(--shadow-lg)}
+:root[data-ui="tavern"] .stage3d.home3d{border-radius:var(--r)}
+:root[data-ui="tavern"] .towercard{border:3px double var(--brass);border-radius:var(--r)}
+:root[data-ui="tavern"] .bcard{border:3px double var(--brass);border-radius:var(--r)}
+:root[data-ui="tavern"] .bcard.next{box-shadow:0 0 22px color-mix(in srgb,var(--brass) 55%,transparent)}
+:root[data-ui="tavern"] .arena{border:3px double var(--brass);border-radius:var(--r)}
+:root[data-ui="tavern"] .tinfo{background:linear-gradient(180deg,var(--panel),var(--panel2));border-top:2px solid var(--brass)}
+:root[data-ui="tavern"] .bc-t,:root[data-ui="tavern"] .a-name b,:root[data-ui="tavern"] .bn{font-family:var(--disp);text-transform:none;font-weight:700;letter-spacing:.02em}
+:root[data-ui="tavern"] .bc-t{font-size:30px}
+:root[data-ui="tavern"] .bc-go{border-radius:6px;font-family:var(--disp)}
+:root[data-ui="tavern"] .hud .hname{color:#f4e6c6}
+
+/* nav: dark wood plank with brass trim, medallion in centre */
+:root[data-ui="tavern"] .nav{padding:0;z-index:30}
+:root[data-ui="tavern"] .nav>div{
+  max-width:none;width:100%;border-radius:0;border:0;border-top:3px solid var(--brass);
+  padding:8px max(8px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px));
+  background:var(--grain),var(--noise),var(--wood);backdrop-filter:none;
+  box-shadow:0 -2px 0 var(--brass-lo),0 -8px 20px rgba(0,0,0,.45),inset 0 3px 6px rgba(255,200,120,.18);
+  position:relative;align-items:end;
+}
+:root[data-ui="tavern"] .nb{
+  color:#e8d3a6;font-family:var(--disp);font-weight:700;font-size:10px;letter-spacing:.06em;text-transform:uppercase;
+  min-height:52px;padding:6px 0;border-radius:8px;gap:3px;
+}
+:root[data-ui="tavern"] .nb svg{width:22px;height:22px;filter:drop-shadow(0 1px 0 rgba(0,0,0,.6))}
+:root[data-ui="tavern"] .nb[aria-current="page"]{
+  color:#2a1706;background:linear-gradient(180deg,var(--brass-hi),var(--brass));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 2px 0 var(--brass-lo),0 3px 6px rgba(0,0,0,.5);
+}
+:root[data-ui="tavern"] .nb[aria-current="page"] svg{filter:none}
+:root[data-ui="tavern"] .nb.mid{
+  width:62px;height:62px;margin:-26px auto 0;border-radius:50%;color:#2a1706;
+  border:3px solid var(--brass-lo);
+  background:radial-gradient(circle at 35% 28%,#fff0b8,var(--brass) 55%,#8a5f1b);
+  box-shadow:0 0 0 3px var(--brass-hi),0 0 0 5px #2f1c10,0 6px 12px rgba(0,0,0,.6);
+}
+:root[data-ui="tavern"] .nb.mid[aria-current="page"]{background:radial-gradient(circle at 35% 28%,#fffbe0,var(--brass-hi) 50%,var(--brass));box-shadow:0 0 0 3px #fff3c4,0 0 0 5px #2f1c10,0 0 18px rgba(255,200,90,.7),0 6px 12px rgba(0,0,0,.6)}
+:root[data-ui="tavern"] .nb.mid svg{width:30px;height:30px;filter:none}
+
+/* modal and toast */
+:root[data-ui="tavern"] .modal{background:rgba(20,10,4,.75);z-index:50}
+:root[data-ui="tavern"] .modal>div{border:3px double var(--brass);border-radius:var(--r);background:var(--noise),linear-gradient(170deg,var(--panel),var(--panel2));color:var(--fg);box-shadow:var(--shadow-lg)}
+:root[data-ui="tavern"] .toast{z-index:60;bottom:calc(100px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,var(--brass-hi),var(--brass));color:#2a1706;border:2px solid var(--brass-lo);border-radius:8px;font-family:var(--disp)}
+
+@media (max-width:380px){
+  :root[data-ui="tavern"] #app{padding-left:10px;padding-right:10px}
+  :root[data-ui="tavern"] .card{padding:16px 14px}
+  :root[data-ui="tavern"] .nb{font-size:9px;letter-spacing:.03em}
+}
+@media (prefers-reduced-motion:reduce){:root[data-ui="tavern"] *{animation:none!important;transition:none!important}}
+:root[data-ui="tavern"] .seg{margin-left:-14px;margin-right:-14px;padding-left:14px;padding-right:14px}
+:root[data-ui="tavern"] .cchips{margin-left:-14px;margin-right:-14px;padding-left:14px;padding-right:14px}
+@media (max-width:380px){:root[data-ui="tavern"] .seg,:root[data-ui="tavern"] .cchips{margin-left:-10px;margin-right:-10px;padding-left:10px;padding-right:10px}}
+:root[data-ui="tavern"] .a-name{max-width:56%;right:auto}
+:root[data-ui="tavern"] .a-name b{font-size:17px;line-height:1.1;white-space:normal;overflow-wrap:anywhere}
+:root[data-ui="tavern"] .fightbtn{min-width:96px}

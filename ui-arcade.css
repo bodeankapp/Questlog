@@ -1,0 +1,233 @@
+/* arcade interface style: every rule must start with :root[data-ui="arcade"] */
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
+
+:root[data-ui="arcade"]{
+  --disp:'Press Start 2P','VT323',ui-monospace,Menlo,Consolas,monospace;
+  --ui:'VT323','Press Start 2P',ui-monospace,Menlo,Consolas,monospace;
+  --pix:'Press Start 2P','VT323',ui-monospace,Menlo,Consolas,monospace;
+  --px:3px;
+  --bg:#0b0b2a;--panel:#14144a;--panel2:#1d1d63;--line:#5b5bd6;--line2:#8a8aff;--fg:#f4f4ff;--muted:#a9b0ee;
+  --accent:#ffd400;--accent-ink:#1a1200;--accent-text:#ffd400;--danger:#ff6b6b;--good:#3dff8a;--track:#05051a;
+  --body:#ff7a45;--mind:#4cc2ff;--craft:#3dff8a;--career:#c58cff;--spirit:#ff7ac6;
+  --hero-accent:#ffd400;--hero-bg-glow:rgba(255,212,0,.3);
+  --hero-stage:radial-gradient(120% 90% at 50% 20%,#23236e 0%,#080822 70%);
+  --shadow:4px 4px 0 #000;--shadow-lg:6px 6px 0 #000;
+  --edge:#000;
+  --scan:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);
+  color-scheme:dark;
+}
+:root[data-ui="arcade"][data-theme="dark"]{
+  --bg:#0b0b2a;--panel:#14144a;--panel2:#1d1d63;--line:#5b5bd6;--line2:#8a8aff;--fg:#f4f4ff;--muted:#a9b0ee;
+  --accent:#ffd400;--accent-ink:#1a1200;--accent-text:#ffd400;--danger:#ff6b6b;--good:#3dff8a;--track:#05051a;
+  --edge:#000;color-scheme:dark;
+}
+:root[data-ui="arcade"][data-theme="light"]{
+  --bg:#f3e7c4;--panel:#fff8e1;--panel2:#f0dfae;--line:#2b1d4d;--line2:#5a4690;--fg:#1f1538;--muted:#5b4a7a;
+  --accent:#d6204e;--accent-ink:#fff;--accent-text:#b3123b;--danger:#b3123b;--good:#0b7a3a;--track:#d9c58d;
+  --body:#c4441a;--mind:#1a62b8;--craft:#0b7a5c;--career:#6a3fc0;--spirit:#b3236f;
+  --hero-accent:#d6204e;--hero-bg-glow:rgba(214,32,78,.25);
+  --hero-stage:radial-gradient(120% 90% at 50% 20%,#ffffff 0%,#ead9a4 78%);
+  --shadow:4px 4px 0 #2b1d4d;--shadow-lg:6px 6px 0 #2b1d4d;--edge:#2b1d4d;
+  --scan:repeating-linear-gradient(0deg,rgba(43,29,77,.06) 0 1px,transparent 1px 3px);
+  color-scheme:light;
+}
+
+/* base */
+:root[data-ui="arcade"] body{font:22px/1.2 var(--ui);letter-spacing:.01em;background:var(--bg);image-rendering:pixelated}
+:root[data-ui="arcade"] body::before{content:"";position:fixed;inset:0;z-index:100;pointer-events:none;background:var(--scan);opacity:.55}
+:root[data-ui="arcade"] #app{padding:14px 14px 128px;max-width:480px;overflow-x:hidden}
+:root[data-ui="arcade"] .top h1{font:400 11px/1.4 var(--pix);letter-spacing:.08em;color:var(--accent-text)}
+:root[data-ui="arcade"] .cap{font:400 9px/1.5 var(--pix);letter-spacing:.04em;color:var(--muted)}
+:root[data-ui="arcade"] .disp{font-family:var(--pix);letter-spacing:0;line-height:1.3}
+:root[data-ui="arcade"] .small{font-size:19px}
+:root[data-ui="arcade"] .muted{color:var(--muted)}
+:root[data-ui="arcade"] :focus-visible{outline:3px dashed var(--accent);outline-offset:2px}
+:root[data-ui="arcade"] h2.disp,:root[data-ui="arcade"] .phead h2{font-size:17px!important;line-height:1.4}
+:root[data-ui="arcade"] .phead h2{font-size:17px}
+
+/* panels: stepped pixel corners */
+:root[data-ui="arcade"] .card,
+:root[data-ui="arcade"] .boss,
+:root[data-ui="arcade"] .ach,
+:root[data-ui="arcade"] .q,
+:root[data-ui="arcade"] .item,
+:root[data-ui="arcade"] .mo,
+:root[data-ui="arcade"] .tip,
+:root[data-ui="arcade"] .tinfo{
+  border-radius:0;border:var(--px) solid var(--line);background-color:var(--panel);
+  box-shadow:0 calc(-1*var(--px)) 0 0 var(--panel),0 var(--px) 0 0 var(--panel),calc(-1*var(--px)) 0 0 0 var(--panel),var(--px) 0 0 0 var(--panel),5px 5px 0 var(--edge);
+  background-image:var(--scan)
+}
+:root[data-ui="arcade"] .card{padding:14px;margin-left:var(--px);margin-right:var(--px)}
+:root[data-ui="arcade"] .card+.card,:root[data-ui="arcade"] .stack>*+*{margin-top:18px}
+:root[data-ui="arcade"] .q{padding:6px 8px 6px 4px;margin-left:var(--px);margin-right:var(--px)}
+:root[data-ui="arcade"] .q.done{opacity:.7}
+:root[data-ui="arcade"] .tip{margin-left:var(--px);margin-right:var(--px);font-size:19px;box-shadow:4px 4px 0 var(--edge)}
+:root[data-ui="arcade"] .empty{border:var(--px) dashed var(--line);border-radius:0;font-size:20px}
+:root[data-ui="arcade"] .qt{font:400 20px/1.15 var(--ui);letter-spacing:.02em}
+:root[data-ui="arcade"] .qm{font-size:18px}
+:root[data-ui="arcade"] .stat3 b{font:400 16px/1.4 var(--pix)}
+:root[data-ui="arcade"] .stat3>div+div{border-left:var(--px) solid var(--line)}
+:root[data-ui="arcade"] .sech{margin:26px 0 12px}
+:root[data-ui="arcade"] .menu li+li,:root[data-ui="arcade"] .todo+.todo,:root[data-ui="arcade"] .tsep{border-top:2px dashed var(--line)}
+
+/* buttons: pressable */
+:root[data-ui="arcade"] .btn{border-radius:0;border:var(--px) solid var(--edge);background:var(--panel2);color:var(--fg);font:400 10px/1.4 var(--pix);letter-spacing:.02em;text-transform:uppercase;box-shadow:inset 0 3px 0 rgba(255,255,255,.22),inset 0 -3px 0 rgba(0,0,0,.3),4px 4px 0 var(--edge);min-height:48px;padding:10px 14px;transition:none}
+:root[data-ui="arcade"] .btn:hover{border-color:var(--edge);filter:brightness(1.1)}
+:root[data-ui="arcade"] .btn:active,:root[data-ui="arcade"] .chip:active,:root[data-ui="arcade"] .sg:active,:root[data-ui="arcade"] .sg2:active,:root[data-ui="arcade"] .bc-go:active{transform:translate(4px,4px);box-shadow:inset 0 3px 0 rgba(0,0,0,.25),0 0 0 var(--edge)}
+:root[data-ui="arcade"] .btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--edge)}
+:root[data-ui="arcade"] .btn.ghost{background:transparent;box-shadow:none;border-color:var(--line)}
+:root[data-ui="arcade"] .btn.ghost:active{transform:none}
+:root[data-ui="arcade"] .btn.dng{color:var(--danger)}
+:root[data-ui="arcade"] .btn.sm{font-size:9px;padding:6px 12px}
+:root[data-ui="arcade"] .btn svg{width:18px;height:18px}
+:root[data-ui="arcade"] .pill{border-radius:0;border:2px solid var(--accent);font:400 8px/1.6 var(--pix);letter-spacing:.04em;padding:3px 8px;background:color-mix(in srgb,var(--accent) 14%,transparent)}
+:root[data-ui="arcade"] .chip,:root[data-ui="arcade"] .sg,:root[data-ui="arcade"] .sg2{border-radius:0;border:var(--px) solid var(--edge);background:var(--panel2);color:var(--fg);font:400 9px/1.4 var(--pix);letter-spacing:0;text-transform:uppercase;box-shadow:inset 0 3px 0 rgba(255,255,255,.18),3px 3px 0 var(--edge);min-height:44px}
+:root[data-ui="arcade"] .sg2 b{font:400 8px var(--pix)}
+:root[data-ui="arcade"] .chip[aria-pressed="true"],:root[data-ui="arcade"] .sg[aria-pressed="true"],:root[data-ui="arcade"] .sg2[aria-pressed="true"],:root[data-ui="arcade"] .skillpick input:checked+span,:root[data-ui="arcade"] .mood button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--edge)}
+:root[data-ui="arcade"] .chips{padding:2px 6px 8px 2px;gap:10px}
+:root[data-ui="arcade"] .seg{gap:10px;padding:2px 16px 8px}
+:root[data-ui="arcade"] .seg2{gap:8px}
+:root[data-ui="arcade"] .skillpick span{border-radius:0;border:var(--px) solid var(--edge);background:var(--panel2);color:var(--fg);font:400 9px var(--pix);min-height:44px;display:inline-flex;align-items:center;letter-spacing:0;text-transform:uppercase}
+:root[data-ui="arcade"] .linkb{font:400 9px var(--pix);color:var(--accent-text)}
+:root[data-ui="arcade"] .more,:root[data-ui="arcade"] .x,:root[data-ui="arcade"] .save{color:var(--fg)}
+
+/* inputs */
+:root[data-ui="arcade"] input[type=text],:root[data-ui="arcade"] input[type=date],:root[data-ui="arcade"] input[type=time],:root[data-ui="arcade"] select,:root[data-ui="arcade"] textarea{border-radius:0;border:var(--px) solid var(--line);background:var(--track);color:var(--fg);font:22px/1.2 var(--ui);box-shadow:inset 3px 3px 0 rgba(0,0,0,.35)}
+:root[data-ui="arcade"][data-theme="light"] input[type=text],:root[data-ui="arcade"][data-theme="light"] input[type=date],:root[data-ui="arcade"][data-theme="light"] input[type=time],:root[data-ui="arcade"][data-theme="light"] select,:root[data-ui="arcade"][data-theme="light"] textarea{background:#fffdf3;box-shadow:inset 3px 3px 0 rgba(43,29,77,.15)}
+:root[data-ui="arcade"] label.f .cap,:root[data-ui="arcade"] label.f span{font-size:9px}
+:root[data-ui="arcade"] input[type=checkbox]{width:24px;height:24px;border-radius:0}
+:root[data-ui="arcade"] .check::before{border-radius:0;border:var(--px) solid var(--fg);width:26px;height:26px;background:var(--track)}
+:root[data-ui="arcade"] .check[aria-pressed="true"]::before{background:var(--good);border-color:var(--edge);box-shadow:inset 0 0 0 3px var(--accent)}
+:root[data-ui="arcade"] .check[aria-pressed="true"]{color:#000}
+:root[data-ui="arcade"] .mood button{border-radius:0;border:var(--px) solid var(--edge);background:var(--panel2);box-shadow:3px 3px 0 var(--edge)}
+:root[data-ui="arcade"] .dot{border-radius:0;width:10px;height:10px}
+
+/* segmented XP / progress bars */
+:root[data-ui="arcade"] .bar{position:relative;height:18px;border-radius:0;border:var(--px) solid var(--edge);background:var(--track);overflow:hidden}
+:root[data-ui="arcade"] .bar i{border-radius:0;transition:none;background:var(--c,var(--accent));box-shadow:inset 0 4px 0 rgba(255,255,255,.35),inset 0 -4px 0 rgba(0,0,0,.25)}
+:root[data-ui="arcade"] .bar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 10px,var(--track) 10px 12px);pointer-events:none}
+:root[data-ui="arcade"] .ring{border-radius:0;clip-path:polygon(15% 0,85% 0,100% 15%,100% 85%,85% 100%,15% 100%,0 85%,0 15%)}
+:root[data-ui="arcade"] .ring>div{border-radius:0;clip-path:polygon(15% 0,85% 0,100% 15%,100% 85%,85% 100%,15% 100%,0 85%,0 15%)}
+:root[data-ui="arcade"] .ring b{font:400 20px var(--pix)}
+
+/* hero header on Home */
+:root[data-ui="arcade"] .hh .hname,:root[data-ui="arcade"] .hname{font:400 13px/1.4 var(--pix);letter-spacing:.04em;padding-left:0;text-transform:uppercase}
+:root[data-ui="arcade"] .hud .hname{font-size:12px}
+:root[data-ui="arcade"] .tag{font:400 8px/1.5 var(--pix);letter-spacing:.04em}
+:root[data-ui="arcade"] .halo{border-radius:0;border:var(--px) solid var(--accent);box-shadow:4px 4px 0 var(--edge);clip-path:none}
+:root[data-ui="arcade"] .gold{font:400 11px var(--pix)}
+:root[data-ui="arcade"] .coin{border-radius:0;width:12px;height:12px;box-shadow:inset 0 0 0 3px #f6d77c;background:#e7b33f}
+:root[data-ui="arcade"] .idea{border-radius:0;border:var(--px) solid var(--edge);background:var(--accent);color:var(--accent-ink);font:400 9px var(--pix);box-shadow:3px 3px 0 var(--edge)}
+:root[data-ui="arcade"] .idea b{font-weight:400}
+:root[data-ui="arcade"] .hh{margin-bottom:18px}
+
+/* home layout: banner (mission) first, goals before hero card tweaks */
+:root[data-ui="arcade"] .banner{border-radius:0;border:var(--px) solid var(--edge);background:var(--accent);color:var(--accent-ink);box-shadow:5px 5px 0 var(--edge);margin:0 var(--px) 18px;width:calc(100% - 2*var(--px));font:400 10px/1.5 var(--pix);text-transform:uppercase}
+:root[data-ui="arcade"] .banner>svg,:root[data-ui="arcade"] .banner .chev{color:var(--accent-ink)}
+:root[data-ui="arcade"] .banner *{color:inherit}
+:root[data-ui="arcade"] .tm,:root[data-ui="arcade"] .tchip{border-radius:0;font:400 17px var(--ui);padding:1px 8px;border:2px solid var(--accent)}
+:root[data-ui="arcade"] .todo{min-height:52px}
+:root[data-ui="arcade"] .todo .qt{font-size:20px}
+
+/* quote */
+:root[data-ui="arcade"] .quote{border-radius:0;border:var(--px) solid var(--accent);box-shadow:5px 5px 0 var(--edge);margin:18px var(--px) 0;background:var(--panel2);background-image:var(--scan)}
+:root[data-ui="arcade"] .quote p{font:400 14px/1.6 var(--pix);text-transform:none;letter-spacing:0}
+:root[data-ui="arcade"] .quote.long p{font-size:11px;line-height:1.7}
+
+/* menu rows */
+:root[data-ui="arcade"] .mrow{font:400 11px/1.5 var(--pix);min-height:56px;padding:12px 6px;text-transform:uppercase}
+:root[data-ui="arcade"] .mrow svg{color:var(--accent-text)}
+:root[data-ui="arcade"] .mrow .chev{color:var(--accent-text)}
+:root[data-ui="arcade"] .mrow:active{background:var(--accent);color:var(--accent-ink)}
+
+/* bottom nav: fat arcade buttons */
+:root[data-ui="arcade"] .nav{padding:0;bottom:0}
+:root[data-ui="arcade"] .nav>div{max-width:none;width:100%;border-radius:0;border:0;border-top:var(--px) solid var(--accent);background:var(--panel);background-image:var(--scan);backdrop-filter:none;box-shadow:0 -4px 0 var(--edge);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));gap:6px;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch}
+:root[data-ui="arcade"] .nb{border-radius:0;border:var(--px) solid var(--edge);background:var(--panel2);color:var(--fg);min-height:58px;padding:6px 0;gap:4px;font:400 7px/1 var(--pix);letter-spacing:0;box-shadow:inset 0 3px 0 rgba(255,255,255,.2),inset 0 -3px 0 rgba(0,0,0,.3),3px 3px 0 var(--edge);align-content:center}
+:root[data-ui="arcade"] .nb svg{width:24px;height:24px;shape-rendering:crispEdges}
+:root[data-ui="arcade"] .nb:active{transform:translate(3px,3px);box-shadow:inset 0 3px 0 rgba(0,0,0,.25)}
+:root[data-ui="arcade"] .nb[aria-current="page"]{background:var(--accent);color:var(--accent-ink);border-color:var(--edge)}
+:root[data-ui="arcade"] .nb.mid{width:auto;height:auto;min-height:58px;margin:0;border-radius:0;border:var(--px) solid var(--edge);background:var(--danger);color:#fff;box-shadow:inset 0 3px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(0,0,0,.3),3px 3px 0 var(--edge);display:grid;place-items:center}
+:root[data-ui="arcade"][data-theme="light"] .nb.mid{background:var(--accent);color:#fff}
+:root[data-ui="arcade"] .nb.mid svg{width:30px;height:30px}
+:root[data-ui="arcade"] .nb.mid[aria-current="page"]{background:var(--accent);color:var(--accent-ink);box-shadow:inset 0 3px 0 rgba(255,255,255,.4),inset 0 -3px 0 rgba(0,0,0,.3),0 0 0 3px var(--fg),3px 3px 0 3px var(--edge)}
+
+/* toast + modal */
+:root[data-ui="arcade"] .toast{border-radius:0;border:var(--px) solid var(--edge);box-shadow:4px 4px 0 var(--edge);font:400 10px/1.5 var(--pix);bottom:calc(98px + env(safe-area-inset-bottom,0px));z-index:200}
+:root[data-ui="arcade"] .modal{z-index:150;background:rgba(0,0,12,.8)}
+:root[data-ui="arcade"] .modal>div{border-radius:0;border:var(--px) solid var(--accent);background:var(--panel);box-shadow:6px 6px 0 var(--edge);padding:16px}
+
+/* calendar / week */
+:root[data-ui="arcade"] .wd,:root[data-ui="arcade"] .md{border-radius:0;font-family:var(--pix)}
+:root[data-ui="arcade"] .wd{border:2px solid var(--line)}
+:root[data-ui="arcade"] .wd span{font:400 8px var(--pix)}
+:root[data-ui="arcade"] .wd b{font:400 13px/1.3 var(--pix)}
+:root[data-ui="arcade"] .md{font-size:11px;border:2px solid transparent}
+:root[data-ui="arcade"] .md.tod{box-shadow:none;border-color:var(--accent)}
+:root[data-ui="arcade"] .md.has::after,:root[data-ui="arcade"] .wd.has b::after{border-radius:0}
+:root[data-ui="arcade"] .mh{font:400 8px var(--pix)}
+:root[data-ui="arcade"] .mo b{font:400 14px var(--pix)}
+:root[data-ui="arcade"] .tlt{font:400 8px/1 var(--pix);padding-top:20px}
+:root[data-ui="arcade"] .timer{font:400 44px/1.2 var(--pix);letter-spacing:0}
+:root[data-ui="arcade"] .road::before{height:4px;top:12px;background:var(--line)}
+:root[data-ui="arcade"] .rs{font:400 7px/1.3 var(--pix);letter-spacing:0}
+:root[data-ui="arcade"] .rs i{border-radius:0;border:var(--px) solid var(--line);font:400 10px var(--pix)}
+
+/* loot / achievements */
+:root[data-ui="arcade"] .item{padding:10px;border-color:var(--rc,var(--line))}
+:root[data-ui="arcade"] .iname{font:400 10px/1.5 var(--pix)}
+:root[data-ui="arcade"] .rar{font:400 7px var(--pix);letter-spacing:0}
+:root[data-ui="arcade"] .stt{font-size:19px}
+:root[data-ui="arcade"] .perk{font-size:18px}
+:root[data-ui="arcade"] .slotbtn{border-radius:0;border:var(--px) dashed var(--line);min-height:68px}
+:root[data-ui="arcade"] .slotbtn.has{border-style:solid}
+:root[data-ui="arcade"] .slotbtn .s{font:400 7px var(--pix);letter-spacing:0}
+:root[data-ui="arcade"] .slotbtn .n{font-size:19px;font-weight:400}
+:root[data-ui="arcade"] .ach{padding:10px}
+:root[data-ui="arcade"] .uichoice{border-radius:0;border:var(--px) solid var(--edge);background:var(--panel2);box-shadow:3px 3px 0 var(--edge);font-size:19px}
+:root[data-ui="arcade"] .uichoice b{font:400 9px/1.4 var(--pix)}
+:root[data-ui="arcade"] .uichoice[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent),3px 3px 0 2px var(--edge)}
+:root[data-ui="arcade"] .hint{font:400 9px var(--pix);letter-spacing:0}
+:root[data-ui="arcade"] .bn{font:400 14px/1.4 var(--pix);letter-spacing:0}
+:root[data-ui="arcade"] .flog{font-size:20px}
+
+/* coach chat */
+:root[data-ui="arcade"] .bub{border-radius:0;font-size:21px;line-height:1.2;border:var(--px) solid var(--edge)}
+:root[data-ui="arcade"] .cm.me .bub{border-bottom-right-radius:0}
+:root[data-ui="arcade"] .cm.ai .bub{border-bottom-left-radius:0;box-shadow:3px 3px 0 var(--edge);border-color:var(--line)}
+:root[data-ui="arcade"] .cq{border-radius:0;border:var(--px) dashed var(--accent)}
+:root[data-ui="arcade"] .typing i{border-radius:0}
+
+/* 3D stage / boss / arena: keep fixed dark look, pixel frame only */
+:root[data-ui="arcade"] .stage3d{border-radius:0;border:var(--px) solid var(--accent);box-shadow:5px 5px 0 var(--edge);margin:0 var(--px)}
+:root[data-ui="arcade"] .stage3d.home3d{border-radius:0}
+:root[data-ui="arcade"] .stage,:root[data-ui="arcade"] .stage.sm{border-radius:0}
+:root[data-ui="arcade"] .hud .small{font-size:18px}
+:root[data-ui="arcade"] .towercard{border-radius:0;border:var(--px) solid var(--accent);box-shadow:5px 5px 0 var(--edge);margin:0 var(--px)}
+:root[data-ui="arcade"] .tinfo{box-shadow:none;border:0;border-top:var(--px) solid var(--accent);background-image:none;margin:0}
+:root[data-ui="arcade"] .bcard{border-radius:0;border-width:var(--px);box-shadow:5px 5px 0 var(--edge);margin:0 var(--px) 14px;width:calc(100% - 2*var(--px))}
+:root[data-ui="arcade"] .bcard.next{box-shadow:0 0 0 3px var(--acc),5px 5px 0 3px var(--edge)}
+:root[data-ui="arcade"] .bc-t{font-family:var(--pix);font-size:17px;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+:root[data-ui="arcade"] .bc-k{font:400 8px var(--pix);letter-spacing:0}
+:root[data-ui="arcade"] .bc-meta{font:400 17px var(--ui)}
+:root[data-ui="arcade"] .bc-meta b{border-radius:0;font:400 8px var(--pix);letter-spacing:0}
+:root[data-ui="arcade"] .bc-p{font:400 17px/1.1 var(--ui)}
+:root[data-ui="arcade"] .bc-go{border-radius:0;border:var(--px) solid #000;font:400 9px var(--pix);letter-spacing:0;box-shadow:inset 0 3px 0 rgba(255,255,255,.35),3px 3px 0 #000}
+:root[data-ui="arcade"] .bc-flag{border-radius:0;font:400 7px var(--pix);letter-spacing:0}
+:root[data-ui="arcade"] .arena{border-radius:0;border-width:var(--px);box-shadow:5px 5px 0 var(--edge);margin:0 var(--px)}
+:root[data-ui="arcade"] .a-top{font:400 8px var(--pix);letter-spacing:0}
+:root[data-ui="arcade"] .a-key{font-family:var(--pix);font-size:44px}
+:root[data-ui="arcade"] .a-name b{font:400 13px/1.3 var(--pix);letter-spacing:0}
+:root[data-ui="arcade"] .a-name i{font:400 17px var(--ui)}
+:root[data-ui="arcade"] .fightbtn{font:400 10px var(--pix);letter-spacing:0}
+
+@media (max-width:380px){
+  :root[data-ui="arcade"] #app{padding-left:10px;padding-right:10px}
+  :root[data-ui="arcade"] .nb{font-size:6px}
+  :root[data-ui="arcade"] .btn{padding:8px 10px;font-size:9px}
+  :root[data-ui="arcade"] .quote p{font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){:root[data-ui="arcade"] *{animation:none!important;transition:none!important}}
+:root[data-ui="arcade"] .hud .pill{margin-right:8px;vertical-align:middle}
+:root[data-ui="arcade"] .hud .hname+*{margin-top:4px}

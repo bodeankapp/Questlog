@@ -312,3 +312,8 @@ label.f{display:grid;gap:4px}
 @keyframes hlunge{0%{transform:translateX(0)}35%{transform:translateX(120%)}50%{transform:translateX(150%)}100%{transform:translateX(0)}}
 @keyframes flash{0%,40%{opacity:0}50%{opacity:.7}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.a-boss,.arena.clash .a-boss,.arena.clash .a-hero{animation:none}.arena.clash::after{animation:none}}
+
+.uigrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.uichoice{display:grid;gap:2px;text-align:left;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);color:var(--fg);cursor:pointer;font:inherit}
+.uichoice b{font-weight:700}
+.uichoice[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}

@@ -1,6 +1,6 @@
-const V='questlog-v8';
-const CORE=['./','./index.html','./style.css?v=8','./loot.js?v=8','./mythic.js?v=8','./boss.js?v=8','./hero.js?v=8','./features.js?v=8','./bossart.js?v=8','./dungeon.js?v=8','./companions.js?v=8','./suggest.js?v=8','./app.js?v=8','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE).then(()=>fetch('./viewer3d.js?v=8').then(r=>r.ok?c.put('./viewer3d.js?v=8',r):0).catch(()=>{}))).then(()=>self.skipWaiting()));});
+const V='questlog-v9';
+const CORE=['./','./index.html','./style.css?v=9','./ui-arcade.css?v=9','./ui-zen.css?v=9','./ui-system.css?v=9','./ui-tavern.css?v=9','./loot.js?v=9','./mythic.js?v=9','./boss.js?v=9','./hero.js?v=9','./features.js?v=9','./bossart.js?v=9','./dungeon.js?v=9','./companions.js?v=9','./suggest.js?v=9','./app.js?v=9','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE).then(()=>fetch('./viewer3d.js?v=9').then(r=>r.ok?c.put('./viewer3d.js?v=9',r):0).catch(()=>{}))).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{
   const r=e.request;if(r.method!=='GET')return;
