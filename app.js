@@ -22,7 +22,7 @@ var ICONS={
  quote:'M7 7h4v4H8c0 2 1 3 3 3M15 7h4v4h-3c0 2 1 3 3 3',chart:'M4 20V10M10 20V4M16 20v-7M22 20H2',
  gear:'M12 15a3 3 0 100-6 3 3 0 000 6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',
  bulb:'M9 18h6M10 21h4M12 3a6 6 0 00-4 10c1 1 1 2 1 3h6c0-1 0-2 1-3a6 6 0 00-4-10z',chest:'M3 10h18v9H3zM3 10a9 6 0 0118 0M12 10v4',
- mic:'M12 3a3 3 0 013 3v6a3 3 0 01-6 0V6a3 3 0 013-3zM6 11a6 6 0 0012 0M12 17v4M9 21h6',check:'M4 10.5l4 4 8-9',chev:'M9 6l6 6-6 6'};
+ mic:'M12 3a3 3 0 013 3v6a3 3 0 01-6 0V6a3 3 0 013-3zM6 11a6 6 0 0012 0M12 17v4M9 21h6',check:'M4 10.5l4 4 8-9',sync:'M20 11a8 8 0 00-14.5-4M4 4v4h4M4 13a8 8 0 0014.5 4M20 20v-4h-4',chev:'M9 6l6 6-6 6'};
 function ic(n){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+ICONS[n]+'"/></svg>';}
 
 var state=null,ui={arena:null,fighting:false,vRot:true,tab:'home',sub:null,seg:'today',hGoal:'daily',qtab:'main',pDate:null,pMonth:null,pYear:null,evForm:null,evMenu:null,evConfirm:null,form:false,formKind:null,editId:null,menuId:null,confirmId:null,modal:null,cq:'all',jDate:null,jEdit:null,jDraft:'',jMood:3,jTags:'',fPreset:'pomodoro',fStat:'mind',fLabel:'',importMsg:'',report:'',flash:false,openDone:false};
@@ -219,7 +219,7 @@ function goalsCard(ag,t){var k=ui.hGoal||'daily';
   var tabs='<div class="seg2" role="group" aria-label="Goal period">'+CADENCE.map(function(c){var key=c[0],l=state.quests.filter(function(q){return q.kind===key;}),dn=key==='daily'?ag.done+tasksToday().filter(function(x){return x.done;}).length:l.filter(isDone).length,tt=key==='daily'?ag.total+tasksToday().length:l.length;
     return '<button class="sg2" data-act="hgoal" data-id="'+key+'" aria-pressed="'+(k===key)+'"><span>'+GNAMES[key]+'</span><b class="num">'+dn+'/'+tt+'</b></button>';}).join('')+'</div>',body;
   if(k==='daily'){
-    body=notepad()+'<div class="sech" style="margin:18px 0 8px"><span class="cap">Habits and events</span><span class="small num"><b>'+ag.done+'</b> of '+ag.total+' done</span></div><div class="bar" style="margin:8px 0 6px"><i style="width:'+(ag.total?ag.done/ag.total*100:0)+'%"></i></div>'+
+    body=notepad()+'<div class="sech" style="margin:18px 0 8px"><span class="cap">Habits and events</span><span class="row" style="gap:10px"><span class="small num"><b>'+ag.done+'</b> of '+ag.total+' done</span>'+gcBtn()+'</span></div><div class="bar" style="margin:8px 0 6px"><i style="width:'+(ag.total?ag.done/ag.total*100:0)+'%"></i></div>'+
     (ag.total?'<ul class="todos">'+ag.timed.map(todoRow).join('')+(ag.timed.length&&ag.any.length?'<li class="tsep"><span class="cap">Anytime</span></li>':'')+ag.any.map(todoRow).join('')+'</ul>':'<p class="small muted" style="margin:10px 0">Nothing planned today. Add a daily habit or an event.</p>')+
     '<div class="row" style="margin-top:8px"><button class="btn sm pri" data-act="new" data-kind="daily">+ Habit</button><button class="btn sm" data-act="ev-new" data-date="'+t+'">+ Event</button></div>';
   }else{
@@ -306,7 +306,7 @@ function segToday(){var t=today(),ag=agenda(t);
   var tl=ag.timed.map(function(it){return '<div class="tl"><span class="tlt num">'+esc(it.time)+'</span><div>'+(it.t==='h'?recCard(it.q):evCard(it.e))+'</div></div>';}).join('');
   var any=ag.any.length?'<div class="sech"><span class="cap">Anytime</span></div><div class="stack">'+ag.any.map(function(it){return it.t==='h'?recCard(it.q):evCard(it.e);}).join('')+'</div>':'';
   return '<div class="card">'+notepad()+'</div><div class="card" style="margin-top:12px"><div class="row sp"><div><div class="cap">'+dayLabel(t)+'</div><div class="disp" style="font-size:26px">Today</div></div><span class="small num"><b>'+ag.done+'</b> of '+ag.total+' done</span></div><div class="bar" style="margin-top:10px"><i style="width:'+(ag.total?ag.done/ag.total*100:0)+'%"></i></div></div>'+
-   gcBar()+'<div class="sech"><span class="cap">Agenda</span></div>'+(ag.total?'<div class="stack">'+tl+'</div>'+any:'<div class="empty"><p>Nothing planned today. Add a daily habit or an event.</p></div>')+
+   '<div class="sech"><span class="cap">Agenda</span>'+gcBtn()+'</div>'+(ag.total?'<div class="stack">'+tl+'</div>'+any:'<div class="empty"><p>Nothing planned today. Add a daily habit or an event.</p></div>')+
    (function(){var o=state.quests.filter(function(q){return q.kind==='daily'&&!dueToday(q);});return o.length?'<div class="sech"><span class="cap">Other days</span><span class="cap">not due today</span></div><div class="stack">'+o.map(recCard).join('')+'</div>':'';})();}
 function segGoals(){var rec=state.quests.filter(function(q){return CAD[q.kind];});
   return rec.length?CADENCE.map(function(c){var l=rec.filter(function(q){return q.kind===c[0];});if(!l.length)return '';var lt=l.filter(dueToday);return '<div class="sech"><span class="cap">'+c[1]+'</span><span class="cap">'+lt.filter(isDone).length+'/'+lt.length+' done</span></div><div class="stack">'+l.map(recCard).join('')+'</div>';}).join(''):emptyBox('No goals yet. Daily, weekly, monthly and yearly goals reset each period.','Add a goal');}
@@ -654,14 +654,14 @@ function gcAuth(cb){gcScript(function(ok){if(!ok)return cb(false,'Could not load
    c.requestAccessToken({prompt:''});}catch(e){cb(false,'Google sign-in failed.');}});}
 function gcSync(interactive){if(!GC.cid||GC.busy||!state)return;
   if(GC.tok&&GC.exp>Date.now())return gcFetch();
-  if(!interactive){ui.gMsg='Google sign-in expired. Tap Sync to reconnect.';softRender();return;}
+  if(!interactive){ui.gMsg='Google sign-in expired. Tap the sync button to reconnect.';softRender();return;}
   GC.busy=true;ui.gMsg='Opening Google sign-in…';render();
-  gcAuth(function(ok,err){GC.busy=false;if(ok)gcFetch();else{ui.gMsg=err;render();}});}
+  gcAuth(function(ok,err){GC.busy=false;if(ok)gcFetch();else{ui.gMsg=err;render();gcDone();}});}
 function gcFetch(){GC.busy=true;ui.gMsg='Syncing…';softRender();var t=today(),min=new Date(FEAT.addDays(t,-7)+'T00:00:00').toISOString(),max=new Date(FEAT.addDays(t,181)+'T00:00:00').toISOString(),all=[];
   function page(pt){var u='https://www.googleapis.com/calendar/v3/calendars/primary/events?singleEvents=true&orderBy=startTime&maxResults=250&timeMin='+encodeURIComponent(min)+'&timeMax='+encodeURIComponent(max)+(pt?'&pageToken='+encodeURIComponent(pt):'');
     fetch(u,{headers:{Authorization:'Bearer '+GC.tok}}).then(function(r){if(r.status===401||r.status===403){gcDropTok();throw new Error('auth'+r.status);}if(!r.ok)throw new Error('http');return r.json();})
     .then(function(j){all=all.concat(j.items||[]);if(j.nextPageToken&&all.length<2500)page(j.nextPageToken);else gcApply(all);})
-    .catch(function(e){GC.busy=false;ui.gMsg=/^auth401/.test(e.message)?'Google sign-in expired. Tap Sync to reconnect.':/^auth403/.test(e.message)?'Google refused access. Check that the Calendar API is enabled and your account is a test user.':'Could not reach Google Calendar. It will retry.';softRender();});}
+    .catch(function(e){GC.busy=false;ui.gMsg=/^auth401/.test(e.message)?'Google sign-in expired. Tap Sync to reconnect.':/^auth403/.test(e.message)?'Google refused access. Check that the Calendar API is enabled and your account is a test user.':'Could not reach Google Calendar. It will retry.';softRender();gcDone();});}
   page();}
 function gcApply(items){var prev={},from=FEAT.addDays(today(),-7),out=[];state.events.forEach(function(e){if(e.src==='google')prev[e.uid]=e;});
   function ev(it,title,d,time){var uid='g:'+it.id+'@'+d,old=prev[uid];return {id:old?old.id:rid(),title:title,date:d,time:time,done:old?old.done:false,note:old?old.note:'',uid:uid,src:'google'};}
@@ -670,7 +670,7 @@ function gcApply(items){var prev={},from=FEAT.addDays(today(),-7),out=[];state.e
     else if(s.dateTime){var dt=new Date(s.dateTime);out.push(ev(it,title,ymd(dt),pad(dt.getHours())+':'+pad(dt.getMinutes())));}});
   var key=function(e){return e.date+'|'+e.time+'|'+e.title;},gk={};out.forEach(function(e){gk[key(e)]=1;});
   state.events=state.events.filter(function(e){if(e.src==='google')return e.date<from;return !(e.uid&&e.date>=from&&gk[key(e)]);}).concat(out);
-  GC.busy=false;GC.last=Date.now();state.updatedAt=Date.now();save();var d2=new Date();ui.gMsg='Synced '+out.length+' event'+(out.length===1?'':'s')+' at '+pad(d2.getHours())+':'+pad(d2.getMinutes())+'.';softRender();}
+  GC.busy=false;GC.last=Date.now();state.updatedAt=Date.now();save();var d2=new Date();ui.gMsg='Synced '+out.length+' event'+(out.length===1?'':'s')+' at '+pad(d2.getHours())+':'+pad(d2.getMinutes())+'.';softRender();gcDone();}
 function gcOff(){try{if(GC.tok&&window.google&&google.accounts&&google.accounts.oauth2)google.accounts.oauth2.revoke(GC.tok,function(){});}catch(e){}
   gcDropTok();state.events=state.events.filter(function(e){return e.src!=='google';});ui.gMsg='Disconnected. Synced events were removed.';commit();}
 function gcCard(){var n=state.events.filter(function(e){return e.src==='google';}).length,on=GC.tok&&GC.exp>Date.now();
@@ -681,6 +681,8 @@ function gcCard(){var n=state.events.filter(function(e){return e.src==='google';
    '<p class="small" role="status" style="margin-top:8px">'+esc(ui.gMsg||(n?n+' synced events':''))+'</p>'+
    '<details style="margin-top:6px"><summary class="small">How to get a client ID (about 10 minutes, once)</summary><ol class="small muted" style="padding-left:18px;margin:8px 0;display:grid;gap:6px">'+
    '<li>Open console.cloud.google.com and create a project.</li><li>APIs and Services, Library: enable <b>Google Calendar API</b>.</li><li>OAuth consent screen (Google Auth Platform): type External. Add your own Google account as a test user. Add the scope <b>calendar.readonly</b>.</li><li>Credentials, Create credentials, OAuth client ID, type <b>Web application</b>.</li><li>Under Authorized JavaScript origins add <b>https://bodeankapp.github.io</b> (no slash at the end).</li><li>Copy the client ID, paste it above and tap Connect. Pick your account and allow read-only access.</li></ol></details></div>';}
+function gcBtn(){if(!GC.cid)return '';var need=!(GC.tok&&GC.exp>Date.now());return '<button class="syncb'+(GC.busy?' spin':'')+(need?' need':'')+'" data-act="gc-sync" aria-label="'+(need?'Reconnect and sync Google Calendar':'Sync Google Calendar')+'"'+(GC.busy?' disabled':'')+'>'+ic('sync')+'</button>';}
+function gcDone(){if(ui.tab!=='more'&&ui.gMsg)toast(ui.gMsg);}
 function gcBar(){if(!GC.cid)return '';var on=GC.tok&&GC.exp>Date.now();
   return '<div class="row sp" style="margin:4px 0 8px"><span class="small muted">Google Calendar '+(on?(GC.last?'synced '+pad(new Date(GC.last).getHours())+':'+pad(new Date(GC.last).getMinutes()):'connected'):'needs sign-in')+'</span><button class="btn sm" data-act="gc-sync">'+(on?'Sync':'Reconnect')+'</button></div>';}
 gcLoad();

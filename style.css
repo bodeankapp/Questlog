@@ -318,3 +318,7 @@ label.f{display:grid;gap:4px}
 .uichoice b{font-weight:700}
 .uichoice[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .q.off{opacity:.55}.q.off .check{opacity:.4;cursor:not-allowed}
+.syncb{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--accent);padding:0;cursor:pointer;flex:none}
+.syncb svg{width:18px;height:18px}.syncb.need{color:var(--muted)}.syncb:disabled{opacity:.7}
+.syncb.spin svg{animation:qspin 1s linear infinite}@keyframes qspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.syncb.spin svg{animation:none}}
