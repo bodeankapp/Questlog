@@ -26,7 +26,7 @@ var SUGGEST = (function () {
   function effStreak(q, today) {
     var s = +q.streak || 0, ld = ldDate(q);
     if (!s || !ld) return s;
-    if (q.kind === 'daily' && diffD(today, ld) > 2) return 0;
+    if (q.kind === 'daily' && diffD(today, ld) > ((q.days && q.days.length && q.days.length < 7) ? 8 : 2)) return 0;
     if (q.kind === 'weekly' && diffD(today, ld) > 14) return 0;
     return s;
   }
@@ -350,7 +350,7 @@ var SUGGEST = (function () {
       .map(function (q) { return { quest: cp(q), reason: 'streak of ' + effStreak(q, today) + (q.kind === 'daily' ? ' days' : ' periods') + ' in a row' }; });
     var struggling = [];
     rec.forEach(function (q) {
-      var age = +q.created ? Math.floor((now - q.created) / DAY) : 99, ld = ldDate(q), since = ld ? diffD(today, ld) : null, lim = q.kind === 'daily' ? 4 : q.kind === 'weekly' ? 14 : 40, why = null;
+      var age = +q.created ? Math.floor((now - q.created) / DAY) : 99, ld = ldDate(q), since = ld ? diffD(today, ld) : null, lim = q.kind === 'daily' ? ((q.days && q.days.length && q.days.length < 7) ? 10 : 4) : q.kind === 'weekly' ? 14 : 40, why = null;
       if (age < 5 && q.kind === 'daily') return;
       if (since === null && !q.lastDone && age >= (q.kind === 'daily' ? 5 : lim)) why = 'never completed yet in ' + age + ' days';
       else if (since !== null && since >= lim) why = 'not done for ' + since + ' days' + ((+q.streak || 0) > 0 ? ' (streak lapsed)' : '');

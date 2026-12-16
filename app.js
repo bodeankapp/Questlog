@@ -50,7 +50,13 @@ function prevKey(kind){var d=new Date();
   if(kind==='monthly')return keyFor('monthly',new Date(d.getFullYear(),d.getMonth()-1,1));
   return String(d.getFullYear()-1);}
 function isDone(q){return q.lastDone===keyFor(q.kind);}
-function liveStreak(q){return (q.lastDone===keyFor(q.kind)||q.lastDone===prevKey(q.kind))?q.streak:0;}
+var DAYN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],DAYORD=[1,2,3,4,5,6,0];
+function restricted(q){return q.kind==='daily'&&Array.isArray(q.days)&&q.days.length>0&&q.days.length<7;}
+function dueToday(q){return !restricted(q)||q.days.indexOf(new Date().getDay())>=0;}
+function prevOf(q){if(!restricted(q))return prevKey(q.kind);var d=new Date();for(var i=1;i<=7;i++){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()-i);if(q.days.indexOf(x.getDay())>=0)return ymd(x);}return prevKey(q.kind);}
+function dayChip(q){if(!restricted(q))return '';var s=q.days.slice().sort(function(a,b){return DAYORD.indexOf(a)-DAYORD.indexOf(b);}),k=s.join();
+  var t=k==='1,2,3,4,5'?'Weekdays':k==='6,0'?'Weekends':s.map(function(i){return DAYN[i];}).join(' ');return '<span class="tchip">'+t+'</span>';}
+function liveStreak(q){return (q.lastDone===keyFor(q.kind)||q.lastDone===prevOf(q))?q.streak:0;}
 
 /* ---------- state ---------- */
 function qStats(q){return (q.stats&&q.stats.length)?q.stats:[q.stat];}
@@ -62,7 +68,7 @@ function seed(){var promo=mk('main','Earn the promotion at work','career',5);
 function normalize(r){var s=JSON.parse(JSON.stringify(r));
   s.stats=Object.assign({body:0,mind:0,craft:0,career:0,spirit:0},s.stats||{});
   ['quests','log','inventory','bossesDefeated','savedQuotes','dismissedSuggestions','acceptedSuggestions'].forEach(function(k){if(!Array.isArray(s[k]))s[k]=[];});
-  s.quests.forEach(function(q){q.subs=Array.isArray(q.subs)?q.subs:[];q.effort=+q.effort||1;if(!Array.isArray(q.stats)||!q.stats.length)q.stats=[q.stat||'mind'];});
+  s.quests.forEach(function(q){q.days=Array.isArray(q.days)?q.days.filter(function(x){return x>=0&&x<=6&&x%1===0;}):[];q.subs=Array.isArray(q.subs)?q.subs:[];q.effort=+q.effort||1;if(!Array.isArray(q.stats)||!q.stats.length)q.stats=[q.stat||'mind'];});
   s.equipped=s.equipped||{};s.gold=+s.gold||0;s.pity=s.pity||{chestsSinceRare:0};s.chestsOpened=+s.chestsOpened||0;
   s.totalCompleted=+s.totalCompleted||0;s.xp=+s.xp||0;s.name=s.name||'Hero';s.updatedAt=+s.updatedAt||0;
   if(!Object.keys(s.equipped).length&&!s.inventory.length&&!s.chestsOpened){
@@ -124,8 +130,8 @@ function checkAch(){if(checking||!state)return;checking=true;
 
 /* ---------- quest actions ---------- */
 function toggleRec(id){var q=byId(id);if(!q)return;
-  if(isDone(q)){award(qStats(q),-q.lastXp,'Undid: '+q.title);q.streak=Math.max(0,q.streak-1);q.lastDone=q.streak>0?prevKey(q.kind):null;q.lastXp=0;state.totalCompleted=Math.max(0,state.totalCompleted-1);}
-  else{var ns=(q.lastDone===prevKey(q.kind)?q.streak:0)+1,xp=Math.round(unit(q)*(1+Math.min(ns-1,5)*0.1));
+  if(isDone(q)){award(qStats(q),-q.lastXp,'Undid: '+q.title);q.streak=Math.max(0,q.streak-1);q.lastDone=q.streak>0?prevOf(q):null;q.lastXp=0;state.totalCompleted=Math.max(0,state.totalCompleted-1);}
+  else{var ns=(q.lastDone===prevOf(q)?q.streak:0)+1,xp=Math.round(unit(q)*(1+Math.min(ns-1,5)*0.1));
     q.streak=ns;q.lastDone=keyFor(q.kind);q.lastXp=xp;state.totalCompleted++;state.bestStreak=Math.max(state.bestStreak||0,ns);award(qStats(q),xp,q.title);}
   state=FEAT.recordDay(state,today());commit();}
 function toggleSub(id,sid,on){var q=byId(id);if(!q)return;var s=q.subs.filter(function(x){return x.id===sid;})[0];if(!s)return;
@@ -178,9 +184,9 @@ function quoteBy(q){return '— '+esc(q.by)+(q.from?', '+esc(q.from):'');}
 function quoteHtml(q,withBtn){var w=q.text.trim().split(' '),last=w.pop();
   return '<div class="quote'+(q.text.length>95?' long':'')+'"><p>'+esc(w.join(' '))+' <em>'+esc(last)+'</em></p><span class="tag">'+quoteBy(q)+'</span>'+(withBtn?'<div style="margin-top:14px"><button class="btn pri" data-act="go" data-id="focus">Lock in: focus mode</button></div>':'')+'</div>';}
 function heroSvg(){var g={};SLOTS.forEach(function(s){var r=state.equipped[s];g[s]=r?(r.mythic?'legendary':r.rarity):null;});return HERO.render({tier:HERO.tierForLevel(lvl()),equipped:g,glow:true});}
-function recCard(q){var d=isDone(q),st=liveStreak(q);
-  return '<div class="stack"><article class="q'+(d?' done':'')+'"><button class="check" data-act="toggle" data-id="'+q.id+'" aria-pressed="'+d+'" aria-label="Mark done: '+esc(q.title)+'">'+ic('check')+'</button>'+
-   '<div><div class="qt">'+esc(q.title)+'</div><div class="qm"><span>'+statChips(q)+'</span><span>+'+unit(q)+' XP</span>'+(q.time&&q.kind==='daily'?timeChip(q.time):'')+(st>=2?'<span>'+st+'-'+PER[q.kind]+' streak</span>':'')+'</div></div>'+
+function recCard(q){var d=isDone(q),st=liveStreak(q),off=!dueToday(q);
+  return '<div class="stack"><article class="q'+(d?' done':'')+(off?' off':'')+'"><button class="check"'+(off?' disabled':'')+' data-act="toggle" data-id="'+q.id+'" aria-pressed="'+d+'" aria-label="Mark done: '+esc(q.title)+'">'+ic('check')+'</button>'+
+   '<div><div class="qt">'+esc(q.title)+'</div><div class="qm"><span>'+statChips(q)+'</span><span>+'+unit(q)+' XP</span>'+(q.time&&q.kind==='daily'?timeChip(q.time):'')+dayChip(q)+(off?'<span>Not today</span>':'')+(st>=2?'<span>'+st+'-'+PER[q.kind]+' streak</span>':'')+'</div></div>'+
    '<button class="more" data-act="menu" data-id="'+q.id+'" aria-label="Options">⋯</button></article>'+menuHtml(q)+'</div>';}
 function menuHtml(q){if(ui.menuId!==q.id)return '';
   if(ui.confirmId===q.id)return '<div class="row" style="padding:6px 2px"><span class="small muted">Delete this quest?</span><button class="btn sm dng" data-act="del" data-id="'+q.id+'">Delete</button><button class="btn sm" data-act="keep">Keep</button></div>';
@@ -201,7 +207,7 @@ function dayLabel(d,long){return new Date(d+'T12:00:00').toLocaleDateString(unde
 function evsOn(d){return state.events.filter(function(e){return e.date===d;}).sort(cmpTime);}
 function hasEv(d){return state.events.some(function(e){return e.date===d;});}
 function agenda(d){var out=[];
-  if(d===today())state.quests.forEach(function(q){if(q.kind==='daily')out.push({t:'h',time:q.time||'',q:q,done:isDone(q),title:q.title});});
+  if(d===today())state.quests.forEach(function(q){if(q.kind==='daily'&&dueToday(q))out.push({t:'h',time:q.time||'',q:q,done:isDone(q),title:q.title});});
   evsOn(d).forEach(function(e){out.push({t:'e',time:e.time||'',e:e,done:e.done,title:e.title});});
   var timed=out.filter(function(i){return i.time;}).sort(cmpTime),any=out.filter(function(i){return !i.time;});
   return {timed:timed,any:any,all:timed.concat(any),done:out.filter(function(i){return i.done;}).length,total:out.length};}
@@ -301,9 +307,9 @@ function segToday(){var t=today(),ag=agenda(t);
   var any=ag.any.length?'<div class="sech"><span class="cap">Anytime</span></div><div class="stack">'+ag.any.map(function(it){return it.t==='h'?recCard(it.q):evCard(it.e);}).join('')+'</div>':'';
   return '<div class="card">'+notepad()+'</div><div class="card" style="margin-top:12px"><div class="row sp"><div><div class="cap">'+dayLabel(t)+'</div><div class="disp" style="font-size:26px">Today</div></div><span class="small num"><b>'+ag.done+'</b> of '+ag.total+' done</span></div><div class="bar" style="margin-top:10px"><i style="width:'+(ag.total?ag.done/ag.total*100:0)+'%"></i></div></div>'+
    '<div class="sech"><span class="cap">Agenda</span></div>'+(ag.total?'<div class="stack">'+tl+'</div>'+any:'<div class="empty"><p>Nothing planned today. Add a daily habit or an event.</p></div>')+
-   '';}
+   (function(){var o=state.quests.filter(function(q){return q.kind==='daily'&&!dueToday(q);});return o.length?'<div class="sech"><span class="cap">Other days</span><span class="cap">not due today</span></div><div class="stack">'+o.map(recCard).join('')+'</div>':'';})();}
 function segGoals(){var rec=state.quests.filter(function(q){return CAD[q.kind];});
-  return rec.length?CADENCE.map(function(c){var l=rec.filter(function(q){return q.kind===c[0];});if(!l.length)return '';return '<div class="sech"><span class="cap">'+c[1]+'</span><span class="cap">'+l.filter(isDone).length+'/'+l.length+' done</span></div><div class="stack">'+l.map(recCard).join('')+'</div>';}).join(''):emptyBox('No goals yet. Daily, weekly, monthly and yearly goals reset each period.','Add a goal');}
+  return rec.length?CADENCE.map(function(c){var l=rec.filter(function(q){return q.kind===c[0];});if(!l.length)return '';var lt=l.filter(dueToday);return '<div class="sech"><span class="cap">'+c[1]+'</span><span class="cap">'+lt.filter(isDone).length+'/'+lt.length+' done</span></div><div class="stack">'+l.map(recCard).join('')+'</div>';}).join(''):emptyBox('No goals yet. Daily, weekly, monthly and yearly goals reset each period.','Add a goal');}
 function segWeek(){var t=today(),mon=FEAT.mondayOf(ui.pDate),DN=['MON','TUE','WED','THU','FRI','SAT','SUN'],days=[];for(var i=0;i<7;i++)days.push(FEAT.addDays(mon,i));
   var strip=days.map(function(d,i){return '<button class="wd'+(hasEv(d)?' has':'')+(d===t?' tod':'')+'" data-act="pdate" data-id="'+d+'" aria-pressed="'+(d===ui.pDate)+'" aria-label="'+dayLabel(d,true)+(hasEv(d)?', has events':'')+'"><span>'+DN[i]+'</span><b>'+Number(d.slice(8))+'</b></button>';}).join('');
   return '<div class="card">'+navRow(new Date(mon+'T12:00:00').toLocaleDateString(undefined,{month:'long',year:'numeric'}),'pweek',7)+'<div class="week" style="margin-top:10px">'+strip+'</div></div>'+evList(ui.pDate);}
@@ -335,10 +341,11 @@ function planView(){var t=today();ui.pDate=ui.pDate||t;ui.pMonth=ui.pMonth||t.sl
   return head+forms+body;}
 
 function selO(l,v){return l.map(function(o){return '<option value="'+o[0]+'"'+(String(o[0])===String(v)?' selected':'')+'>'+o[1]+'</option>';}).join('');}
+function daysPick(q,kind){var cur=q&&Array.isArray(q.days)?q.days:[];return '<div class="f" id="days-wrap" style="margin-bottom:12px"'+(kind==='daily'?'':' hidden')+'><span class="cap">Repeat on (none = every day)</span><div class="chips" style="flex-wrap:wrap" role="group" aria-label="Days">'+DAYORD.map(function(i){return '<label class="skillpick"><input type="checkbox" name="days" value="'+i+'"'+(cur.indexOf(i)>=0?' checked':'')+'><span>'+DAYN[i]+'</span></label>';}).join('')+'</div></div>';}
 function skillPick(q){var cur=q?qStats(q):['mind'];return '<div class="f" style="margin-bottom:12px"><span class="cap">Skills (pick one or more)</span><div class="chips" style="flex-wrap:wrap" role="group" aria-label="Skills">'+STATS.map(function(t){return '<label class="skillpick"><input type="checkbox" name="stats" value="'+t[0]+'"'+(cur.indexOf(t[0])>=0?' checked':'')+'><span>'+t[1]+'</span></label>';}).join('')+'</div></div>';}
 function formHtml(){var q=ui.editId?byId(ui.editId):null,kind=q?q.kind:(ui.formKind||'daily');
   return '<form class="card" data-form="quest" style="margin-bottom:12px"><label class="f"><span class="cap">Quest name</span><input type="text" id="f-title" name="title" maxlength="80" autocomplete="off" placeholder="Read 10 pages" value="'+(q?esc(q.title):'')+'"></label>'+
-   '<div class="grid2" style="margin:12px 0"><label class="f"><span class="cap">Type</span><select name="kind" id="f-kind"'+(q?' disabled':'')+'>'+selO(KINDS,kind)+'</select></label><label class="f"><span class="cap">Effort</span><select name="effort" id="f-effort">'+selO(EFFORT,q?q.effort:1)+'</select></label><label class="f" id="due-wrap"'+(CAD[kind]?' hidden':'')+'><span class="cap">Deadline</span><input type="date" name="due" value="'+(q?esc(q.due||''):'')+'"></label><label class="f" id="time-wrap"'+(kind==='daily'?'':' hidden')+'><span class="cap">Time (optional)</span><input type="time" name="time" value="'+(q?esc(q.time||''):'')+'"></label></div>'+
+   '<div class="grid2" style="margin:12px 0"><label class="f"><span class="cap">Type</span><select name="kind" id="f-kind"'+(q?' disabled':'')+'>'+selO(KINDS,kind)+'</select></label><label class="f"><span class="cap">Effort</span><select name="effort" id="f-effort">'+selO(EFFORT,q?q.effort:1)+'</select></label><label class="f" id="due-wrap"'+(CAD[kind]?' hidden':'')+'><span class="cap">Deadline</span><input type="date" name="due" value="'+(q?esc(q.due||''):'')+'"></label><label class="f" id="time-wrap"'+(kind==='daily'?'':' hidden')+'><span class="cap">Time (optional)</span><input type="time" name="time" value="'+(q?esc(q.time||''):'')+'"></label></div>'+daysPick(q,kind)+
    ''+skillPick(q)+'<p class="small muted" id="f-prev" style="margin-bottom:12px"></p><div class="row"><button class="btn pri" type="submit">'+(q?'Save':'Add quest')+'</button><button class="btn" type="button" data-act="cancel-form">Cancel</button></div></form>';}
 
 var BKEY=['SNOOZE','DRAKE','HYDRA','GOLEM','WRAITH','CRITIC','BURNOUT','SUNK','OLD SELF'];
@@ -525,7 +532,7 @@ function render(){
 }
 function updatePrev(){var f=$('[data-form=quest]');if(!f)return;var kind=f.elements.kind.value,xp=UNIT[kind]*(+f.elements.effort.value),p=$('#f-prev');
   if(p)p.textContent=CAD[kind]?'Reward: '+xp+' XP each '+PER[kind]+' (every chosen skill gets the full amount), up to +50% with a streak.':'Reward: '+xp+' XP when you claim it, plus '+SUB_XP+' XP per step.';
-  var dw=$('#due-wrap');if(dw)dw.hidden=!!CAD[kind];var tw=$('#time-wrap');if(tw)tw.hidden=kind!=='daily';}
+  var dw=$('#due-wrap');if(dw)dw.hidden=!!CAD[kind];var tw=$('#time-wrap');if(tw)tw.hidden=kind!=='daily';var yw=$('#days-wrap');if(yw)yw.hidden=kind!=='daily';}
 
 /* ---------- events ---------- */
 document.addEventListener('click',function(e){
@@ -613,9 +620,9 @@ document.addEventListener('input',function(e){var t=e.target;if(t.id==='f-label'
 document.addEventListener('submit',function(e){var f=e.target;e.preventDefault();if(!state)return;var kind=f.dataset.form;
   if(kind==='quest'){var title=f.elements.title.value.trim();if(!title){f.elements.title.focus();return;}
     var picked=[].slice.call(f.querySelectorAll('input[name=stats]:checked')).map(function(i){return i.value;});if(!picked.length){toast('Pick at least one skill');return;}
-    var k=f.elements.kind.value,stat=picked[0],eff=+f.elements.effort.value,due=CAD[k]?'':f.elements.due.value,tm=k==='daily'&&f.elements.time?f.elements.time.value:'';
-    if(ui.editId){var q=byId(ui.editId);if(q){q.title=title;q.stat=stat;q.stats=picked;q.effort=eff;q.due=due;q.time=tm;}}
-    else{var n=mk(k,title,stat,eff);n.stats=picked;n.due=due;n.time=tm;state.quests.push(n);if(CAD[k]){ui.hGoal=k;}else{ui.seg='quests';ui.qtab=k;if(ui.tab==='home')ui.tab='plan';}}
+    var k=f.elements.kind.value,stat=picked[0],eff=+f.elements.effort.value,due=CAD[k]?'':f.elements.due.value,tm=k==='daily'&&f.elements.time?f.elements.time.value:'',dys=k==='daily'?[].slice.call(f.querySelectorAll('input[name=days]:checked')).map(function(i){return +i.value;}):[];if(dys.length>=7)dys=[];
+    if(ui.editId){var q=byId(ui.editId);if(q){q.title=title;q.stat=stat;q.stats=picked;q.effort=eff;q.due=due;q.time=tm;if(q.kind==='daily')q.days=dys;}}
+    else{var n=mk(k,title,stat,eff);n.stats=picked;n.due=due;n.time=tm;n.days=dys;state.quests.push(n);if(CAD[k]){ui.hGoal=k;}else{ui.seg='quests';ui.qtab=k;if(ui.tab==='home')ui.tab='plan';}}
     ui.form=false;ui.editId=null;commit();}
   else if(kind==='event'){var et=f.elements.title.value.trim();if(!et){f.elements.title.focus();return;}var ed=f.elements.date.value;if(!ed){f.elements.date.focus();return;}
     var etm=f.elements.time.value||'',ef=ui.evForm&&ui.evForm.id?evById(ui.evForm.id):null;

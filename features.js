@@ -521,8 +521,10 @@ var FEAT = (function () {
   };
 
   /* ---------- 7. CHEST ---------- */
+  function onDay(q, dk) { var d = q && q.days; if (!d || !d.length || d.length >= 7) return true; return d.indexOf(parseKey(dk).getDay()) >= 0; }
+  F.onDay = onDay;
   F.recordDay = function (state, dk) {
-    var st = clone(state), dq = questsOf(st, ['daily']), wq = questsOf(st, ['weekly']), mon = mondayOf(dk);
+    var st = clone(state), dq = questsOf(st, ['daily']).filter(function (q) { return onDay(q, dk) || q.lastDone === dk; }), wq = questsOf(st, ['weekly']), mon = mondayOf(dk);
     st.history = st.history || {}; st.weekly = st.weekly || {};
     st.history[dk] = { dailiesDone: dq.filter(function (q) { return q.lastDone === dk; }).length, dailiesTotal: dq.length };
     st.weekly[mon] = { done: wq.filter(function (q) { return q.lastDone === mon; }).length, total: wq.length };

@@ -317,3 +317,4 @@ label.f{display:grid;gap:4px}
 .uichoice{display:grid;gap:2px;text-align:left;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);color:var(--fg);cursor:pointer;font:inherit}
 .uichoice b{font-weight:700}
 .uichoice[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.q.off{opacity:.55}.q.off .check{opacity:.4;cursor:not-allowed}
