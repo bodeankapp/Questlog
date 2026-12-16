@@ -81,7 +81,7 @@ label.f{display:grid;gap:4px}
 .legend li{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:3px 0}
 .legend .dot{--c:var(--accent)}
 .quote{position:relative;border-radius:22px;box-shadow:var(--shadow);border:1px solid var(--line);margin-top:14px;padding:24px 20px 20px;background:linear-gradient(160deg,var(--panel2),var(--panel));overflow:hidden}
-.quote p{font:600 30px/1.08 var(--disp);text-transform:uppercase;letter-spacing:.02em}
+.quote p{font:600 26px/1.1 var(--disp);text-transform:uppercase;letter-spacing:.02em}
 .quote p em{font-style:normal;color:var(--accent-text)}
 .quote .tag{display:block;margin-top:12px}
 .menu li+li{border-top:1px solid var(--line)}
@@ -223,7 +223,7 @@ label.f{display:grid;gap:4px}
 .clamp1{-webkit-line-clamp:1;line-clamp:1}.clamp2{-webkit-line-clamp:2;line-clamp:2}
 .sugc{padding:12px 14px}
 /* 3D stage */
-.stage3d{position:relative;height:380px;border-radius:26px;border:1px solid var(--line);background:var(--hero-stage);overflow:hidden;box-shadow:var(--shadow)}
+.stage3d{position:relative;height:380px;border-radius:26px;border:1px solid var(--line);background:radial-gradient(120% 90% at 50% 25%,#2a2650 0%,#0b0b14 72%);overflow:hidden;box-shadow:var(--shadow)}
 .stage3d .fb{position:absolute;inset:0;display:grid;place-items:center}
 .stage3d .fbh{width:68%}.stage3d .fbh svg{display:block;width:100%;height:auto}
 .stage3d .fbp{position:absolute;right:12px;bottom:10px;width:84px}
@@ -232,3 +232,37 @@ label.f{display:grid;gap:4px}
 .v3ctl{margin-top:10px}
 .v3ctl .btn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent-text)}
 .tl .tchip{display:none}
+
+/* 3D stage keeps one fixed look in every theme */
+.stage3d.home3d{height:300px;border-radius:22px}
+.hud{position:absolute;left:0;right:0;top:0;z-index:3;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:12px 14px;pointer-events:none}
+.hud .hname{color:#f4f1ff;font-size:16px;letter-spacing:.18em;padding-left:0;margin-bottom:4px}
+.hud .small{color:#cfcaf0}
+.hud .pill{border-color:var(--hero-accent);color:#fff}
+.hud .gold{color:#f5c85a}
+.hh .xpl{margin-top:12px}
+/* goal period tabs on Home */
+.seg2{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
+.sg2{display:grid;justify-items:center;gap:1px;padding:8px 4px;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);font:600 13px var(--ui);cursor:pointer}
+.sg2 b{font-size:11px;font-weight:600}
+.sg2[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+/* coach */
+.chat{display:grid;gap:10px;margin:12px 0}
+.cm{display:flex}.cm.me{justify-content:flex-end}
+.cm.ai{flex-direction:column;align-items:flex-start;gap:6px}
+.bub{max-width:88%;padding:10px 14px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45;font-size:14.5px}
+.cm.me .bub{background:var(--accent);color:var(--accent-ink);border-bottom-right-radius:6px}
+.cm.ai .bub{background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:6px;box-shadow:var(--shadow)}
+.cq{display:flex;justify-content:space-between;gap:10px;align-items:center;max-width:88%;padding:10px 12px;border:1px dashed var(--accent);border-radius:14px;background:var(--panel2)}
+.cchips{flex-wrap:nowrap;overflow-x:auto;margin:8px -16px;padding:0 16px 2px;scrollbar-width:none}
+.cchips::-webkit-scrollbar{display:none}.cchips .chip{flex:none}
+.cform{display:flex;gap:8px;align-items:flex-end;margin-top:8px}
+.cform textarea{flex:1;min-width:0;min-height:48px;max-height:140px}
+.typing{display:flex;gap:5px;padding:14px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:tp 1s infinite ease-in-out}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes tp{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.typing i{animation:none;opacity:.6}}
+.quote.long p{font-size:22px;line-height:1.15}
+.btn svg{width:18px;height:18px;display:block}
+.btn.sm{white-space:nowrap}
