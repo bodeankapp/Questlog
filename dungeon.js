@@ -32,29 +32,56 @@ var DUNGEON = (function () {
     s += '<defs><linearGradient id="tsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12337f"/><stop offset=".55" stop-color="#3f7ad0"/><stop offset="1" stop-color="#cfe8ff"/></linearGradient>' +
       '<linearGradient id="tbody" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1a1c2a"/><stop offset=".45" stop-color="#3b4058"/><stop offset=".62" stop-color="#232638"/><stop offset="1" stop-color="#0d0e17"/></linearGradient>' +
       '<linearGradient id="trock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4c5c"/><stop offset="1" stop-color="#14151f"/></linearGradient>' +
+      '<linearGradient id="tray" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".0"/><stop offset="1" stop-color="#ffe9a8" stop-opacity=".38"/></linearGradient>' +
+      '<radialGradient id="tsun" cx=".5" cy=".3" r=".6"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".55"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="tshd" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7aa8ff" stop-opacity=".16"/><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient>' +
+      '<linearGradient id="tcry" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfeaff"/><stop offset="1" stop-color="#3a7ad0"/></linearGradient>' +
       '<radialGradient id="tlight"><stop offset="0" stop-color="#fffbe0" stop-opacity="1"/><stop offset=".25" stop-color="#ffd86a" stop-opacity=".75"/><stop offset="1" stop-color="#ffb02e" stop-opacity="0"/></radialGradient></defs>';
-    s += '<rect width="300" height="440" fill="url(#tsky)"/>';
-    s += '<g fill="#fff" opacity=".7">' + [[30, 30], [250, 22], [200, 58], [70, 80], [270, 110], [20, 140]].map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="1.1"/>'; }).join('') + '</g>';
+    s += '<rect width="300" height="440" fill="url(#tsky)"/><ellipse cx="150" cy="150" rx="190" ry="210" fill="url(#tsun)"/>';
+    /* god rays from the summit */
+    s += '<g fill="url(#tray)" opacity=".55">' + [[-70, 30], [-34, 18], [30, 18], [64, 30], [104, 46]].map(function (r) { return '<path d="M150 24 L' + (150 + r[0] * 5.6) + ' 440 L' + (150 + (r[0] + r[1]) * 5.6) + ' 440Z"/>'; }).join('') + '</g>';
+    s += '<g fill="#fff" opacity=".75">' + [[30, 30, 1.2], [250, 22, 1.4], [200, 58, 1], [70, 80, 1.1], [270, 110, 1], [20, 140, 1.2], [110, 16, .9], [180, 30, 1.2], [40, 88, .8], [286, 60, 1]].map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + p[2] + '"/>'; }).join('') + '</g>';
+    s += '<circle cx="46" cy="52" r="15" fill="#f4f1de" opacity=".9"/><circle cx="41" cy="48" r="13" fill="#12337f" opacity=".5"/><circle cx="46" cy="52" r="26" fill="#f4f1de" opacity=".1"/>';
     s += cloud(50, 120, .7, .55) + cloud(262, 170, .6, .5) + cloud(30, 250, .8, .6);
-    /* small distant islets */
-    s += '<g fill="#23263a"><path d="M232 78 h34 q-6 12 -17 16 q-11 -4 -17 -16z"/><path d="M14 196 h26 q-5 9 -13 12 q-8 -3 -13 -12z"/></g>';
-    /* floating rock */
-    s += '<path d="M38 338 Q52 392 150 438 Q248 392 262 338Z" fill="url(#trock)" stroke="#0a0a12" stroke-width="1.5"/>';
-    s += '<path d="M70 352 Q100 372 150 380M230 352 Q200 372 160 384M96 372 Q130 398 150 420" stroke="#0a0a12" stroke-opacity=".45" fill="none"/>';
-    s += '<ellipse cx="150" cy="338" rx="116" ry="14" fill="#2c2f44" stroke="#c9a84a" stroke-opacity=".6"/>';
+    /* small distant islets with glints */
+    s += '<g fill="#23263a"><path d="M232 78 h34 q-6 12 -17 16 q-11 -4 -17 -16z"/><path d="M14 196 h26 q-5 9 -13 12 q-8 -3 -13 -12z"/><path d="M110 120 h16 q-3 7 -8 9 q-5 -2 -8 -9z" opacity=".7"/></g><g fill="#7ad0ff"><path d="M244 72 l3 6 l3 -6 l-3 -3z M22 190 l2 5 l3 -5 l-2 -3z" opacity=".9"/></g>';
+    /* floating rock with crystals */
+    s += '<path d="M38 338 Q48 372 80 396 L96 414 L124 408 L150 440 L176 410 L206 416 L222 396 Q252 372 262 338Z" fill="url(#trock)" stroke="#0a0a12" stroke-width="1.5"/>';
+    s += '<path d="M38 338 Q48 372 80 396 L96 414 L124 408 L150 440 L176 410 L206 416 L222 396 Q252 372 262 338Z" fill="url(#tshd)"/>';
+    s += '<path d="M70 352 Q100 372 150 380M230 352 Q200 372 160 384M96 372 Q130 398 150 420M120 360 L108 392M186 362 L196 396" stroke="#0a0a12" stroke-opacity=".5" fill="none"/>';
+    s += '<g fill="url(#tcry)" stroke="#0a0a12" stroke-width=".8">' + [[70, 380, 7, 20, -14], [196, 400, 6, 18, 16], [126, 398, 5, 14, -6], [170, 398, 5, 12, 8]].map(function (c) { return '<path d="M' + (c[0] - c[2]) + ' ' + c[1] + ' L' + c[0] + ' ' + (c[1] - c[3]) + ' L' + (c[0] + c[2]) + ' ' + c[1] + 'Z" transform="rotate(' + c[4] + ' ' + c[0] + ' ' + c[1] + ')"/>'; }).join('') + '</g>';
+    s += '<g fill="#7ad0ff" opacity=".25">' + [[70, 372], [196, 392]].map(function (c) { return '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="14"/>'; }).join('') + '</g>';
+    s += '<path d="M108 392 v18 M192 396 v22" stroke="#6b7090" stroke-width="1.4" stroke-dasharray="3 2"/><circle cx="108" cy="414" r="3" fill="none" stroke="#6b7090"/>';
+    s += '<ellipse cx="150" cy="338" rx="116" ry="14" fill="#2c2f44" stroke="#c9a84a" stroke-opacity=".6"/><ellipse cx="150" cy="337" rx="104" ry="10" fill="none" stroke="#ffd27a" stroke-opacity=".3"/>';
+    /* grass tufts and lanterns on the rim */
+    s += '<g fill="#3e5a46">' + [[44, 340], [66, 346], [236, 346], [258, 340]].map(function (g) { return '<path d="M' + g[0] + ' ' + g[1] + ' l3 -9 l3 9 l3 -7 l2 7z"/>'; }).join('') + '</g>';
     /* spire */
-    s += '<path d="M136 68 L150 20 L164 68Z" fill="url(#tbody)" stroke="#c9a84a" stroke-opacity=".7"/><line x1="150" y1="20" x2="150" y2="8" stroke="#c9a84a" stroke-width="1.6"/>';
+    s += '<path d="M134 68 L150 20 L166 68Z" fill="url(#tbody)" stroke="#c9a84a" stroke-opacity=".7"/><path d="M150 20 L166 68 L150 68Z" fill="#000" opacity=".3"/><line x1="150" y1="20" x2="150" y2="6" stroke="#c9a84a" stroke-width="1.6"/><path d="M150 6 l14 4 l-14 4z" fill="#ff4d6d"/><circle cx="150" cy="6" r="3" fill="#ffd86a"/><circle cx="150" cy="6" r="11" fill="url(#tlight)"/>';
+    s += '<path d="M142 56 v-10 q3 -5 6 0 v10z" fill="#ffd27a"/>';
     /* tiers, top to bottom so lower ledges overlap */
     for (t = TIERS - 1; t >= 0; t--) {
       var yb = tierB(t), yt = yb - 30, w = tierW(t), wt = w - 5;
       s += '<path d="M' + (CX - w) + ' ' + yb + ' L' + (CX - wt) + ' ' + yt + ' L' + (CX + wt) + ' ' + yt + ' L' + (CX + w) + ' ' + yb + 'Z" fill="url(#tbody)" stroke="#0a0a12" stroke-width="1"/>';
+      s += '<path d="M' + (CX - w) + ' ' + yb + ' L' + (CX - wt) + ' ' + yt + ' L' + (CX + wt) + ' ' + yt + ' L' + (CX + w) + ' ' + yb + 'Z" fill="url(#tshd)"/>';
+      /* stone courses */
+      s += '<path d="M' + (CX - w + 3) + ' ' + (yb - 10) + ' L' + (CX + w - 3) + ' ' + (yb - 10) + 'M' + (CX - wt) + ' ' + (yt + 4) + ' L' + (CX + wt) + ' ' + (yt + 4) + '" stroke="#000" stroke-opacity=".25"/>';
+      /* battlements on top */
+      var nb = Math.max(3, Math.round(wt / 7));
+      for (i = 0; i < nb; i++) { var bx = CX - wt + 2 + i * ((2 * wt - 8) / Math.max(1, nb - 1)); s += '<rect x="' + bx.toFixed(1) + '" y="' + (yt - 4) + '" width="4.4" height="5" fill="#2c3048" stroke="#0a0a12" stroke-width=".6"/>'; }
       s += '<ellipse cx="150" cy="' + yb + '" rx="' + (w + 7) + '" ry="6.5" fill="#2e3248" stroke="#c9a84a" stroke-opacity=".75"/>';
+      s += '<path d="M' + (CX - w - 4) + ' ' + (yb + 2) + ' Q' + CX + ' ' + (yb + 11) + ' ' + (CX + w + 4) + ' ' + (yb + 2) + '" stroke="#ffd27a" stroke-opacity=".7" stroke-width="1.2" fill="none"/>';
       var n = Math.max(3, Math.round(w / 12));
       for (i = 0; i < n; i++) {
         var wx = CX - wt + 8 + i * ((2 * wt - 16) / Math.max(1, n - 1)), on = ((i * 7 + t * 3) % 5) !== 0;
-        s += '<rect x="' + (wx - 1.6).toFixed(1) + '" y="' + (yt + 10) + '" width="3.2" height="8" rx="1.4" fill="' + (on ? '#ffd27a' : '#3a3d52') + '"' + (on ? ' opacity=".9"' : '') + '/>';
+        if (on) s += '<ellipse cx="' + wx.toFixed(1) + '" cy="' + (yt + 14) + '" rx="6.5" ry="9" fill="#ffb347" opacity=".22"/>';
+        s += '<path d="M' + (wx - 2) + ' ' + (yt + 19) + ' v-7 q2 -5 4 0 v7z" fill="' + (on ? '#ffd27a' : '#3a3d52') + '"' + (on ? ' opacity=".95"' : '') + '/>';
       }
-      if (t % 2 === 1) s += '<line x1="' + (CX - w - 10) + '" y1="' + (yb - 22) + '" x2="' + (CX - w - 10) + '" y2="' + (yb + 14) + '" stroke="#555a74" stroke-width="2"/><line x1="' + (CX + w + 10) + '" y1="' + (yb - 22) + '" x2="' + (CX + w + 10) + '" y2="' + (yb + 14) + '" stroke="#555a74" stroke-width="2"/>';
+      if (t % 2 === 1) {
+        s += '<line x1="' + (CX - w - 10) + '" y1="' + (yb - 22) + '" x2="' + (CX - w - 10) + '" y2="' + (yb + 14) + '" stroke="#555a74" stroke-width="2"/><line x1="' + (CX + w + 10) + '" y1="' + (yb - 22) + '" x2="' + (CX + w + 10) + '" y2="' + (yb + 14) + '" stroke="#555a74" stroke-width="2"/>';
+        s += '<circle cx="' + (CX - w - 10) + '" cy="' + (yb - 24) + '" r="3" fill="#ffb347"/><circle cx="' + (CX - w - 10) + '" cy="' + (yb - 24) + '" r="9" fill="#ffb347" opacity=".25"/><circle cx="' + (CX + w + 10) + '" cy="' + (yb - 24) + '" r="3" fill="#ffb347"/><circle cx="' + (CX + w + 10) + '" cy="' + (yb - 24) + '" r="9" fill="#ffb347" opacity=".25"/>';
+      } else {
+        s += '<path d="M' + (CX - w + 14) + ' ' + (yb - 2) + ' v14 l4 -4 l4 4 v-14z" fill="#7a1f3a" stroke="#0a0a12" stroke-width=".6"/><path d="M' + (CX + w - 26) + ' ' + (yb - 2) + ' v14 l4 -4 l4 4 v-14z" fill="#7a1f3a" stroke="#0a0a12" stroke-width=".6"/>';
+      }
     }
     /* route */
     var pts = [], k;
@@ -89,6 +116,7 @@ var DUNGEON = (function () {
     s += '<defs><linearGradient id="gv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000"/><stop offset=".4" stop-color="' + dark + '"/><stop offset="1" stop-color="#000"/></linearGradient>' +
       '<radialGradient id="gp" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="' + acc + '" stop-opacity=".95"/><stop offset="1" stop-color="' + acc + '" stop-opacity=".25"/></radialGradient>' +
       '<linearGradient id="gw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + acc + '" stop-opacity=".95"/><stop offset="1" stop-color="' + acc + '" stop-opacity=".35"/></linearGradient>' +
+      '<linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + acc + '" stop-opacity=".3"/><stop offset="1" stop-color="' + acc + '" stop-opacity="0"/></linearGradient><radialGradient id="gx" cx=".5" cy=".45" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient>' +
       '<radialGradient id="gh" cx=".5" cy=".42" r=".4"><stop offset="0" stop-color="' + acc + '" stop-opacity=".7"/><stop offset="1" stop-color="' + acc + '" stop-opacity="0"/></radialGradient></defs>';
     s += '<rect width="300" height="420" fill="url(#gv)"/>';
     /* far glow at the end of the corridor */
@@ -133,6 +161,15 @@ var DUNGEON = (function () {
     var rub = [[0, 420, 0, 330, 60, 352, 96, 420], [300, 420, 300, 336, 246, 360, 214, 420], [0, 300, 38, 292, 60, 330, 0, 352], [300, 300, 262, 290, 240, 326, 300, 350]];
     rub.forEach(function (q, n) { s += '<polygon points="' + q.join(',') + '" fill="#15151d" stroke="' + acc + '" stroke-opacity=".25"/>'; });
     [[40, 372, 15], [262, 384, 13], [226, 336, 9]].forEach(function (p) { s += '<g transform="translate(' + p[0] + ' ' + p[1] + ')"><ellipse rx="' + p[2] + '" ry="' + (p[2] * .85) + '" fill="#cfcab8"/><ellipse cx="' + (-p[2] * .38) + '" cy="' + (-p[2] * .1) + '" rx="' + (p[2] * .24) + '" ry="' + (p[2] * .28) + '" fill="#08080c"/><ellipse cx="' + (p[2] * .38) + '" cy="' + (-p[2] * .1) + '" rx="' + (p[2] * .24) + '" ry="' + (p[2] * .28) + '" fill="#08080c"/><rect x="' + (-p[2] * .4) + '" y="' + (p[2] * .45) + '" width="' + (p[2] * .8) + '" height="' + (p[2] * .35) + '" fill="#bdb8a4"/></g>'; });
+    /* light shafts falling through the vaults */
+    s += '<g fill="url(#gs)">' + [[52, 38, -30], [118, 30, -10], [196, 34, 14], [252, 40, 36]].map(function (q) { return '<polygon points="' + q[0] + ',0 ' + (q[0] + q[1]) + ',0 ' + (q[0] + q[1] + q[2] * 1.6 + 30) + ',300 ' + (q[0] + q[2] * 1.6 - 10) + ',300"/>'; }).join('') + '</g>';
+    /* braziers by the near pillars */
+    [[34, 300], [268, 304], [98, 226], [204, 226]].forEach(function (b, n) { var z = n < 2 ? 1 : .6; s += '<rect x="' + (b[0] - 7 * z) + '" y="' + b[1] + '" width="' + 14 * z + '" height="' + 10 * z + '" fill="#1b1b25" stroke="#000"/><circle cx="' + b[0] + '" cy="' + (b[1] - 4 * z) + '" r="' + 22 * z + '" fill="' + warm + '" opacity=".22"/><path d="M' + (b[0] - 6 * z) + ' ' + b[1] + ' Q' + (b[0] - 7 * z) + ' ' + (b[1] - 12 * z) + ' ' + b[0] + ' ' + (b[1] - 22 * z) + ' Q' + (b[0] + 7 * z) + ' ' + (b[1] - 12 * z) + ' ' + (b[0] + 6 * z) + ' ' + b[1] + 'Z" fill="' + warm + '"/><path d="M' + (b[0] - 3 * z) + ' ' + b[1] + ' Q' + b[0] + ' ' + (b[1] - 12 * z) + ' ' + (b[0] + 3 * z) + ' ' + b[1] + 'Z" fill="#fff" opacity=".85"/>'; });
+    /* hanging chains and drifting motes */
+    s += '<g stroke="#3a3a48" stroke-width="2" stroke-dasharray="3 2" fill="none"><path d="M78 0 V62M226 0 V70M150 0 V30"/></g>';
+    for (k = 0; k < 14; k++) s += '<circle cx="' + (r() * 300).toFixed(0) + '" cy="' + (60 + r() * 300).toFixed(0) + '" r="' + (1 + r() * 1.6).toFixed(1) + '" fill="' + (k % 3 ? acc : warm) + '" opacity=".7"/>';
+    /* vignette */
+    s += '<rect width="300" height="420" fill="url(#gx)"/>';
     /* mist at the horizon */
     s += '<rect y="' + (VY - 30) + '" width="300" height="90" fill="' + acc + '" opacity=".12"/>';
     return '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="420" viewBox="0 0 300 420">' + s + '</svg>';
