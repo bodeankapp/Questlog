@@ -22,10 +22,10 @@ var ICONS={
  quote:'M7 7h4v4H8c0 2 1 3 3 3M15 7h4v4h-3c0 2 1 3 3 3',chart:'M4 20V10M10 20V4M16 20v-7M22 20H2',
  gear:'M12 15a3 3 0 100-6 3 3 0 000 6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',
  bulb:'M9 18h6M10 21h4M12 3a6 6 0 00-4 10c1 1 1 2 1 3h6c0-1 0-2 1-3a6 6 0 00-4-10z',chest:'M3 10h18v9H3zM3 10a9 6 0 0118 0M12 10v4',
- check:'M4 10.5l4 4 8-9',chev:'M9 6l6 6-6 6'};
+ mic:'M12 3a3 3 0 013 3v6a3 3 0 01-6 0V6a3 3 0 013-3zM6 11a6 6 0 0012 0M12 17v4M9 21h6',check:'M4 10.5l4 4 8-9',chev:'M9 6l6 6-6 6'};
 function ic(n){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+ICONS[n]+'"/></svg>';}
 
-var state=null,ui={vRot:true,tab:'home',sub:null,seg:'coach',hGoal:'daily',coachDraft:'',coachBusy:false,coachCfg:false,coachErr:'',qtab:'main',pDate:null,pMonth:null,pYear:null,evForm:null,evMenu:null,evConfirm:null,form:false,formKind:null,editId:null,menuId:null,confirmId:null,modal:null,cq:'all',jDate:null,jEdit:null,jDraft:'',jMood:3,jTags:'',fPreset:'pomodoro',fStat:'mind',fLabel:'',importMsg:'',report:'',flash:false,openDone:false};
+var state=null,ui={arena:null,fighting:false,vRot:true,tab:'home',sub:null,seg:'today',hGoal:'daily',qtab:'main',pDate:null,pMonth:null,pYear:null,evForm:null,evMenu:null,evConfirm:null,form:false,formKind:null,editId:null,menuId:null,confirmId:null,modal:null,cq:'all',jDate:null,jEdit:null,jDraft:'',jMood:3,jTags:'',fPreset:'pomodoro',fStat:'mind',fLabel:'',importMsg:'',report:'',flash:false,openDone:false};
 var checking=false,toastTimer=null,tick=null,winCache={};
 
 function $(s){return document.querySelector(s);}
@@ -68,7 +68,7 @@ function normalize(r){var s=JSON.parse(JSON.stringify(r));
   if(!Object.keys(s.equipped).length&&!s.inventory.length&&!s.chestsOpened){
     ['weapon','helm','chest','legs','boots'].forEach(function(sl){var it=LOOT.makeItem(sl,'common',5,function(){return 0.5;});it.flavour='Your starting kit. Better gear comes from weekly chests and bosses.';s.equipped[sl]=it;});}
   s.companion=s.companion||'chick';s.skin=s.skin||COMP.SKINS[0].id;
-  s.coach=s.coach&&typeof s.coach==='object'?s.coach:{};s.coach.about=String(s.coach.about||'').slice(0,1200);s.coach.model=s.coach.model||COACH.MODELS[0][0];s.coach.journal=!!s.coach.journal;s.coachChat=Array.isArray(s.coachChat)?s.coachChat.filter(function(m){return m&&(m.r==='user'||m.r==='assistant')&&typeof m.t==='string';}).slice(-40):[];
+  if(typeof s.lightShown!=='number')s.lightShown=Array.isArray(s.bossesDefeated)?s.bossesDefeated.length:0;
   if(!Array.isArray(s.events))s.events=[];s.events=s.events.filter(function(e){return e&&e.title&&/^\d{4}-\d{2}-\d{2}$/.test(e.date||'');}).map(function(e){return {id:e.id||rid(),title:String(e.title),date:e.date,time:/^\d{2}:\d{2}$/.test(e.time||'')?e.time:'',done:!!e.done,note:e.note||''};});
   s.themeChosen=!!s.themeChosen;if(!s.theme||(s.theme==='system'&&!s.themeChosen))s.theme='light';
   return s;}
@@ -241,7 +241,7 @@ function menuList(){var rows=[['journal','journal','Journal'],['focus','focus','
   return '<div class="card" style="margin-top:12px"><ul class="menu">'+rows.map(function(r){return '<li><button class="mrow" data-act="go" data-id="'+r[0]+'">'+ic(r[1])+'<span>'+r[2]+'</span><span class="chev">'+ic('chev')+'</span></button></li>';}).join('')+'</ul></div>';}
 
 /* ---------- plan ---------- */
-var SEGS=[['coach','Coach'],['today','Agenda'],['week','Week'],['month','Month'],['year','Year'],['quests','Quests']];
+var SEGS=[['today','Agenda'],['week','Week'],['month','Month'],['year','Year'],['quests','Quests']];
 function evMenuHtml(e){if(ui.evMenu!==e.id)return '';
   if(ui.evConfirm===e.id)return '<div class="row" style="padding:6px 2px"><span class="small muted">Delete this event?</span><button class="btn sm dng" data-act="ev-del" data-id="'+e.id+'">Delete</button><button class="btn sm" data-act="ev-keep">Keep</button></div>';
   return '<div class="row" style="padding:6px 2px"><button class="btn sm" data-act="ev-edit" data-id="'+e.id+'">Edit</button><button class="btn sm dng" data-act="ev-ask-del" data-id="'+e.id+'">Delete</button></div>';}
@@ -288,45 +288,11 @@ function eventForm(){var f=ui.evForm,e=f.id?state.events.filter(function(x){retu
 function planView(){var t=today();ui.pDate=ui.pDate||t;ui.pMonth=ui.pMonth||t.slice(0,7);ui.pYear=ui.pYear||+t.slice(0,4);var ideas=SUGGEST.suggest(state,Date.now(),6).length;
   var head='<div class="row sp phead"><h2 class="disp">Plan</h2><button class="idea" data-act="go" data-id="suggest" aria-label="Ideas: '+ideas+' quest suggestions">'+ic('bulb')+'Ideas'+(ideas?' <b>'+ideas+'</b>':'')+'</button></div>'+
    '<div class="seg" role="group" aria-label="Plan sections">'+SEGS.map(function(g){return '<button class="sg" data-act="seg" data-id="'+g[0]+'" aria-pressed="'+(ui.seg===g[0])+'">'+g[1]+'</button>';}).join('')+'</div>'+
-   (ui.seg==='coach'?'':'<div class="row" style="margin-bottom:12px"><button class="btn pri sm" data-act="new">+ Quest</button><button class="btn sm" data-act="ev-new" data-date="'+(ui.seg==='week'||ui.seg==='month'?ui.pDate:t)+'">+ Event</button></div>');
+   (true?'<div class="row" style="margin-bottom:12px"><button class="btn pri sm" data-act="new">+ Quest</button><button class="btn sm" data-act="ev-new" data-date="'+(ui.seg==='week'||ui.seg==='month'?ui.pDate:t)+'">+ Event</button></div>':'');
   var forms=(ui.form?formHtml():'')+(ui.evForm?eventForm():'');
-  var body={coach:segCoach,today:segToday,week:segWeek,month:segMonth,year:segYear,quests:segQuests}[ui.seg]();
+  var body={today:segToday,week:segWeek,month:segMonth,year:segYear,quests:segQuests}[ui.seg]();
   return head+forms+body;}
 
-/* ---------- coach ---------- */
-function coachCtx(){var t=today(),end=FEAT.addDays(t,14),jr=Array.isArray(state.journal)?state.journal:[],shared=state.coach.journal?jr.slice().sort(function(a,b){return b.t-a.t;}).slice(0,5).map(function(e){return {date:new Date(e.t).toISOString().slice(0,10),mood:e.mood,text:e.text};}):null,
-  moods=jr.slice(-10).map(function(e){return e.mood;}),avg=moods.length?(moods.reduce(function(x,y){return x+y;},0)/moods.length).toFixed(1):'';
-  return {today:t,name:state.name,level:lvl(),bosses:state.bossesDefeated.length,skills:STATS.map(function(x){return {n:x[1],lv:skillLv(x[0])};}),
-   quests:state.quests.filter(function(q){return !q.done;}).slice(0,40).map(function(q){var tot=q.subs.length;return {kind:q.kind,title:q.title,skills:qStats(q).map(statName),streak:liveStreak(q),done:CAD[q.kind]?isDone(q):false,due:q.due||'',steps:tot?q.subs.filter(function(x){return x.done;}).length+'/'+tot:''};}),
-   events:state.events.filter(function(e){return e.date>=t&&e.date<=end&&!e.done;}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:cmpTime(a,b);}).slice(0,15),journal:shared,moodAvg:avg};}
-function coachSend(text){if(ui.coachBusy)return;if(!COACH.getKey()){ui.coachErr='Add your API key in the coach settings first.';render();return;}
-  var ctx0;try{ctx0=coachCtx();}catch(x){ui.coachErr='Could not read your data for the coach.';render();return;}
-  state.coachChat.push({r:'user',t:text});state.coachChat=state.coachChat.slice(-40);ui.coachBusy=true;ui.coachErr='';ui.coachDraft='';save();render();window.scrollTo(0,document.body.scrollHeight);
-  COACH.send(ctx0,state.coach.about,state.coachChat,state.coach.model).then(function(ans){state.coachChat.push({r:'assistant',t:ans});state.coachChat=state.coachChat.slice(-40);ui.coachBusy=false;save();render();window.scrollTo(0,document.body.scrollHeight);},
-   function(err){ui.coachBusy=false;state.coachChat.pop();ui.coachDraft=text;ui.coachErr=(err&&err.message)||'Something went wrong.';save();render();});}
-function coachMsg(m,i){if(m.r==='user')return '<div class="cm me"><div class="bub">'+esc(m.t)+'</div></div>';
-  var qs=COACH.parseQuests(m.t),shown=m.t.split('\n').filter(function(l){return !/^\s*Quest:\s*.+\|/i.test(l);}).join('\n').trim();
-  return '<div class="cm ai"><div class="bub">'+esc(shown)+'</div>'+qs.map(function(q,j){return '<div class="cq"><span><b>'+esc(q.title)+'</b><br><span class="small muted">'+q.kind+(q.skills.length?' · '+esc(q.skills.join(', ')):'')+'</span></span><button class="btn sm pri" data-act="coach-add" data-id="'+i+'" data-j="'+j+'">Add</button></div>';}).join('')+'</div>';}
-function coachCfgHtml(){var has=!!COACH.getKey(),c=state.coach;
-  return '<form class="card" data-form="coachcfg" style="margin-bottom:12px"><span class="cap">Coach settings</span>'+
-   '<label class="f" style="margin-top:10px"><span class="cap">Anthropic API key'+(has?' (saved on this phone)':'')+'</span><input type="password" name="key" id="c-key" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+(has?'Leave empty to keep the saved key':'sk-ant-...')+'"></label>'+
-   '<p class="small muted" style="margin:6px 0 12px">Get one in the Anthropic Console (console.anthropic.com). It is billed per message, separately from your Claude subscription. Set a monthly spend limit there. The key stays on this phone and is not in backups.</p>'+
-   '<label class="f"><span class="cap">Model</span><select name="model">'+selO(COACH.MODELS,c.model)+'</select></label>'+
-   '<label class="f" style="margin-top:12px"><span class="cap">About you (optional)</span><textarea name="about" maxlength="1200" placeholder="Work, family, what you are building, what you struggle with. The coach reads this every time.">'+esc(c.about)+'</textarea></label>'+
-   '<label class="skillpick" style="margin-top:12px;display:inline-flex"><input type="checkbox" name="jr"'+(c.journal?' checked':'')+'><span>Share my last 5 journal entries</span></label>'+
-   '<div class="row" style="margin-top:12px"><button class="btn pri" type="submit">Save</button><button class="btn" type="button" data-act="coach-cfg">Close</button>'+(has?'<button class="btn dng" type="button" data-act="coach-rmkey">Remove key</button>':'')+'</div></form>';}
-function segCoach(){var has=!!COACH.getKey(),chat=state.coachChat,msgs=chat.map(coachMsg).join('');
-  var top='<div class="card coachhd"><div class="row sp"><div><div class="cap">Your coach</div><div style="font-weight:600;margin-top:2px">Real-life next steps, not app tips</div></div><button class="btn sm" data-act="coach-cfg" aria-label="Coach settings">'+ic('gear')+'</button></div></div>';
-  if(ui.coachCfg)return top+coachCfgHtml();
-  if(!has&&!chat.length)return top+'<div class="card" style="margin-top:12px"><p style="font-weight:600">Connect Claude to get live advice</p>'+
-    '<p class="small muted" style="margin:6px 0 12px">The coach reads your goals, streaks, calendar and skills, then tells you what to do in real life. It needs your own Anthropic API key. That costs a few cents per conversation and is separate from your Claude plan.</p>'+
-    '<div class="row"><button class="btn pri" data-act="coach-cfg">Add API key</button></div></div>'+
-    '<div class="card" style="margin-top:12px"><p style="font-weight:600">No key? Use the Claude app instead</p><p class="small muted" style="margin:6px 0 10px">Copy your goals as a ready-made prompt, then paste it into a chat in the Claude app.</p><textarea id="c-in" name="msg" rows="2" placeholder="What do you want advice on? (optional)" aria-label="Question">'+esc(ui.coachDraft)+'</textarea><button class="btn full" style="margin-top:10px" data-act="coach-copy">Copy prompt with my goals</button></div>';
-  var chips='<div class="chips cchips">'+COACH.QUICK.map(function(q,i){return '<button class="chip" data-act="coach-q" data-id="'+i+'"'+(ui.coachBusy||!has?' disabled':'')+'>'+q[0]+'</button>';}).join('')+'</div>';
-  return top+'<div class="chat" aria-live="polite">'+(msgs||'<p class="small muted" style="margin:14px 2px">Ask anything about your plan, or tap a prompt below.</p>')+(ui.coachBusy?'<div class="cm ai"><div class="bub typing"><i></i><i></i><i></i></div></div>':'')+'</div>'+
-   (ui.coachErr?'<div class="tip" role="alert">'+esc(ui.coachErr)+'</div>':'')+chips+
-   '<form class="cform" data-form="coach"><textarea id="c-in" name="msg" rows="2" maxlength="1500" placeholder="Ask your coach" aria-label="Message to your coach"'+(has?'':' disabled')+'>'+esc(ui.coachDraft)+'</textarea><button class="btn pri" type="submit"'+(ui.coachBusy||!has?' disabled':'')+'>Send</button></form>'+
-   '<div class="row sp" style="margin-top:10px"><span class="small muted">Claude can be wrong. Check anything important.</span>'+(chat.length?'<button class="btn sm ghost" data-act="coach-clear">Clear chat</button>':'')+'</div>'+(has?'':'<div class="row" style="margin-top:8px"><button class="btn sm pri" data-act="coach-cfg">Add API key</button></div>');}
 function selO(l,v){return l.map(function(o){return '<option value="'+o[0]+'"'+(String(o[0])===String(v)?' selected':'')+'>'+o[1]+'</option>';}).join('');}
 function skillPick(q){var cur=q?qStats(q):['mind'];return '<div class="f" style="margin-bottom:12px"><span class="cap">Skills (pick one or more)</span><div class="chips" style="flex-wrap:wrap" role="group" aria-label="Skills">'+STATS.map(function(t){return '<label class="skillpick"><input type="checkbox" name="stats" value="'+t[0]+'"'+(cur.indexOf(t[0])>=0?' checked':'')+'><span>'+t[1]+'</span></label>';}).join('')+'</div></div>';}
 function formHtml(){var q=ui.editId?byId(ui.editId):null,kind=q?q.kind:(ui.formKind||'daily');
@@ -334,14 +300,33 @@ function formHtml(){var q=ui.editId?byId(ui.editId):null,kind=q?q.kind:(ui.formK
    '<div class="grid2" style="margin:12px 0"><label class="f"><span class="cap">Type</span><select name="kind" id="f-kind"'+(q?' disabled':'')+'>'+selO(KINDS,kind)+'</select></label><label class="f"><span class="cap">Effort</span><select name="effort" id="f-effort">'+selO(EFFORT,q?q.effort:1)+'</select></label><label class="f" id="due-wrap"'+(CAD[kind]?' hidden':'')+'><span class="cap">Deadline</span><input type="date" name="due" value="'+(q?esc(q.due||''):'')+'"></label><label class="f" id="time-wrap"'+(kind==='daily'?'':' hidden')+'><span class="cap">Time (optional)</span><input type="time" name="time" value="'+(q?esc(q.time||''):'')+'"></label></div>'+
    ''+skillPick(q)+'<p class="small muted" id="f-prev" style="margin-bottom:12px"></p><div class="row"><button class="btn pri" type="submit">'+(q?'Save':'Add quest')+'</button><button class="btn" type="button" data-act="cancel-form">Cancel</button></div></form>';}
 
-function dungeonView(){var L=lvl(),next=BOSS.nextBoss(state.bossesDefeated),h=heroObj(),pw=Math.round(BOSS.power(h.stats));
-  return '<div class="card"><span class="cap">Dungeon</span><div class="disp" style="font-size:30px;margin:2px 0">'+(next<0?'All bosses defeated':'Next: '+esc(BOSS.BOSSES[next].name))+'</div><p class="small muted">Your power <b class="num">'+pw+'</b> · Level '+L+'. You can challenge any boss, any time. A loss costs nothing. Rewards drop on the first win.</p></div>'+
-   '<div class="stack" style="margin-top:12px">'+BOSS.BOSSES.map(function(b,i){var dead=state.bossesDefeated.indexOf(i)>=0,wc=winFor(i),hint=BOSS.canFightHint(wc),m=MYTHIC.forBoss(i);
-     return '<article class="boss'+(i===next?' next':'')+(dead?' dead':'')+'"><div class="row sp"><span class="cap">Boss '+(i+1)+' · Lv '+b.recLevel+'</span><span class="hint" style="color:'+(dead?'var(--good)':hint.color)+'">'+(dead?'Defeated':hint.label)+'</span></div>'+
-      '<div class="bn">'+esc(b.name)+'</div><div class="small muted">'+esc(b.title)+'</div><p class="small" style="margin:8px 0">'+esc(b.lore)+'</p>'+
-      '<div class="small muted">'+b.mechanics.map(function(x){return esc(x.name);}).join(' · ')+'</div>'+
-      (m?'<div class="small" style="margin:6px 0;color:'+MYTHIC_COLOR+'">Drops mythic: '+esc(m.name)+'</div>':'')+
-      '<button class="btn '+(i===next?'pri':'')+' full" data-act="fight" data-id="'+i+'" style="margin-top:8px">'+(dead?'Fight again':'Fight')+'</button></article>';}).join('')+'</div>';}
+var BKEY=['SNOOZE','DRAKE','HYDRA','GOLEM','WRAITH','CRITIC','BURNOUT','SUNK','OLD SELF'];
+var BRANK=['E','D','C','B','A','A+','S','S+','SS'];
+function bossWords(b){return b.name.replace(/^The /,'').replace(/,/g,'').replace(/ the /i,' ').split(' ');}
+function bossFont(b){var n=Math.max.apply(null,bossWords(b).map(function(x){return x.length;}));return Math.max(19,Math.min(36,Math.floor(165/(n*.6))));}
+function bossTitle(b){var w=bossWords(b);return w.map(function(x,k){return k===w.length-1?'<em>'+esc(x)+'</em>':esc(x);}).join('<br>');}
+function towerAnim(){var bc=$('#beacon');if(!bc)return;var x=bc.dataset.x,y=bc.dataset.y;requestAnimationFrame(function(){requestAnimationFrame(function(){bc.style.transform='translate('+x+'px,'+y+'px)';});});}
+function dungeonView(){if(ui.arena!=null)return arenaView(ui.arena);
+  var next=BOSS.nextBoss(state.bossesDefeated),done=Math.min(9,state.bossesDefeated.length),from=typeof state.lightShown==='number'?state.lightShown:done;state.lightShown=done;
+  var tw='<section class="towercard"><div class="tower" id="tower">'+DUNGEON.tower({done:done,from:from})+'</div><div class="tinfo"><div><span class="cap">Your climb</span><div class="disp" style="font-size:28px;line-height:1.05">Floor '+done+' <span class="muted" style="font-size:16px">of 9</span></div></div><div style="text-align:right"><span class="cap">'+(next<0?'Summit reached':'Next boss')+'</span><div style="font-weight:700">'+(next<0?'All bosses defeated':esc(bossWords(BOSS.BOSSES[next]).join(' ')))+'</div></div></div></section>';
+  var pw=Math.round(BOSS.power(heroObj().stats));
+  var cards=BOSS.BOSSES.map(function(b,i){var dead=state.bossesDefeated.indexOf(i)>=0,hint=BOSS.canFightHint(winFor(i));
+    return '<article class="bcard'+(i===next?' next':'')+(dead?' dead':'')+'" style="--acc:'+BOSSART.ACC[i]+'"><div class="bc-art">'+BOSSART.draw(i)+'</div><div class="bc-txt"><span class="bc-k">Boss '+pad(i+1)+' · Lv '+b.recLevel+'</span><h3 class="bc-t" style="font-size:'+bossFont(b)+'px">'+bossTitle(b)+'</h3>'+
+      '<div class="bc-meta"><b>Rank '+BRANK[i]+'</b><span style="color:'+(dead?'var(--good)':hint.color)+'">'+(dead?'Cleared':hint.label)+'</span></div><p class="bc-p">'+esc(b.lore)+'</p>'+
+      '<button class="bc-go" data-act="enter" data-id="'+i+'">'+(dead?'Revisit':'Enter dungeon')+'</button></div>'+(i===next?'<span class="bc-flag">Next</span>':'')+'</article>';}).join('');
+  return tw+'<p class="small muted" style="margin:10px 2px 4px">Your power <b class="num">'+pw+'</b> · Level '+lvl()+'. Any dungeon is open to you. A loss costs nothing, and rewards drop on the first win.</p><div class="sech"><span class="cap">Choose your dungeon</span></div><div class="stack">'+cards+'</div>';}
+function arenaView(i){var b=BOSS.BOSSES[i],acc=BOSSART.ACC[i],dead=state.bossesDefeated.indexOf(i)>=0,wc=winFor(i),hint=BOSS.canFightHint(wc),m=MYTHIC.forBoss(i),k=BKEY[i],rw=b.reward||{};
+  var size=Math.min(88,Math.round(400/k.length*1.1));
+  return '<div class="row sp" style="margin-bottom:10px"><button class="btn sm" data-act="arena-back">‹ Tower</button><span class="cap">Dungeon '+(i+1)+' of 9 · Rank '+BRANK[i]+'</span></div>'+
+   '<div class="arena" id="arena" style="--acc:'+acc+'"><canvas id="arena-bg" aria-hidden="true"></canvas><div class="a-fog"></div>'+
+   '<div class="a-top"><span>Dungeon '+pad(i+1)+'</span><span>System: online</span></div><div class="a-key" style="font-size:'+size+'px" aria-hidden="true">'+esc(k)+'</div>'+
+   '<div class="a-boss">'+BOSSART.draw(i)+'</div><div class="a-hero" style="'+heroVarsStyle()+'">'+heroSvg()+'</div><div class="a-shadow"></div>'+
+   '<div class="a-name"><b>'+esc(b.name)+'</b><i>'+esc(b.title)+'</i></div>'+
+   '<div class="a-act"><button class="btn pri fightbtn" data-act="fight" data-id="'+i+'">'+(dead?'Fight again':'Fight')+'</button></div></div>'+
+   '<div class="card" style="margin-top:12px"><div class="row sp"><span class="cap">Boss '+(i+1)+' · recommended Lv '+b.recLevel+'</span><b style="color:'+(dead?'var(--good)':hint.color)+'">'+(dead?'Cleared':hint.label)+'</b></div>'+
+   '<p style="margin:8px 0">'+esc(b.lore)+'</p>'+b.mechanics.map(function(x){return '<div class="small" style="margin:4px 0"><b>'+esc(x.name)+'</b> <span class="muted">'+esc(x.desc)+'</span></div>';}).join('')+
+   '<div class="small muted num" style="margin-top:8px">First win: '+(rw.xp||0)+' XP · '+(rw.gold||0)+' gold'+(rw.extraChest?' · bonus chest':'')+'</div>'+
+   (m?'<div class="small" style="margin-top:6px;color:'+MYTHIC_COLOR+'">Drops mythic: '+esc(m.name)+'</div>':'')+'</div>';}
 
 function heroView(){var L=lvl(),g=gearMap(),st=heroStats(),ci=FEAT.chestStatus(state,monday(),today()),lastM=FEAT.addDays(monday(),-7),cl=FEAT.chestStatus(state,lastM,today());
   var eqHtml=SLOTS.map(function(sl){var it=g[sl];return it?'<div class="slotbtn has" style="--rc:'+rc(it.rarity)+'"><span class="s">'+SLOTNAME[sl]+'</span><span class="n">'+esc(it.name)+'</span><span class="small muted">'+SK.filter(function(k){return it.stats[k];}).slice(0,3).map(function(k){return SKL[k]+' '+fmtS(k,it.stats[k]).replace('+','');}).join(' · ')+'</span><button class="btn sm ghost" data-act="unequip" data-id="'+sl+'" style="justify-self:start;margin-top:4px">Unequip</button></div>':'<div class="slotbtn"><span class="s">'+SLOTNAME[sl]+'</span><span class="n muted">Empty</span></div>';}).join('');
@@ -371,7 +356,7 @@ function journalView(){var t=today();ui.jDate=ui.jDate||t;var mon=FEAT.mondayOf(
   var canWrite=ui.jDate<=t;
   return backBar('Journal')+'<div class="card"><div class="row sp"><button class="btn sm" data-act="jweek" data-id="-7" aria-label="Previous week">‹</button><span class="cap">'+new Date(mon+'T12:00:00').toLocaleDateString(undefined,{month:'long',year:'numeric'})+'</span><button class="btn sm" data-act="jweek" data-id="7" aria-label="Next week">›</button></div><div class="week" style="margin-top:10px">'+week+'</div></div>'+
    '<div class="card" style="margin-top:12px"><div class="row sp"><span class="cap">'+(ui.jDate===t?'Today\'s entry':ui.jDate)+'</span><span class="small muted">Streak '+st.current+' · best '+st.best+'</span></div>'+
-   (canWrite?'<p class="small" style="margin:8px 0;color:var(--accent-text)">'+esc(FEAT.journalPrompt(ui.jDate))+'</p><form data-form="journal"><textarea id="j-text" name="text" placeholder="Write freely. 20+ characters on the first entry of the day earns 10 XP." aria-label="Journal entry">'+esc(ed?ed.text:ui.jDraft)+'</textarea>'+
+   (canWrite?'<p class="small" style="margin:8px 0;color:var(--accent-text)">'+esc(FEAT.journalPrompt(ui.jDate))+'</p><form data-form="journal">'+micBtn('j-text')+'<textarea id="j-text" name="text" placeholder="Write freely. 20+ characters on the first entry of the day earns 10 XP." aria-label="Journal entry">'+esc(ed?ed.text:ui.jDraft)+'</textarea>'+
    '<div class="mood" style="margin:10px 0" role="group" aria-label="Mood">'+['😞','😕','😐','🙂','😄'].map(function(m,i){return '<button type="button" data-act="mood" data-id="'+(i+1)+'" aria-pressed="'+((ed?ed.mood:ui.jMood)===i+1)+'" aria-label="Mood '+(i+1)+'">'+m+'</button>';}).join('')+'</div>'+
    '<input type="text" id="j-tags" name="tags" placeholder="Tags, comma separated (guitar, work, family)" value="'+esc(ed?(ed.tags||[]).join(', '):ui.jTags)+'" aria-label="Tags"><div class="row" style="margin-top:10px"><button class="btn pri" type="submit">'+(ed?'Save changes':'Save entry')+'</button>'+(ed?'<button class="btn" type="button" data-act="jcancel">Cancel</button>':'')+'</div></form>':'<p class="small muted" style="margin-top:8px">You cannot write in the future.</p>')+'</div>'+
    (ent.length?'<div class="stack" style="margin-top:12px">'+ent.map(function(e){return '<div class="card"><div class="row sp"><span class="small muted">'+new Date(e.t).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})+' · mood '+e.mood+'/5'+((e.tags&&e.tags.length)?' · '+esc(e.tags.join(', ')):'')+'</span><span class="row"><button class="btn sm" data-act="jedit" data-id="'+e.id+'">Edit</button><button class="btn sm dng" data-act="jdel" data-id="'+e.id+'">Delete</button></span></div><p style="margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere">'+esc(e.text)+'</p></div>';}).join('')+'</div>':'');}
@@ -433,6 +418,27 @@ function modalView(){var m=ui.modal;if(!m)return '';var body='';
      '<button class="btn full" data-act="close" style="margin-top:12px">Close</button></div>';}
   return '<div class="modal" data-act="close-bg"><div role="dialog" aria-modal="true">'+body+'</div></div>';}
 
+/* ---------- dictation (speech to text) ---------- */
+var DICT={rec:null,on:false,base:'',target:'',fails:0};
+function dictSR(){return window.SpeechRecognition||window.webkitSpeechRecognition||null;}
+function dictLang(){var l='';try{l=localStorage.getItem('ql-speech-lang')||'';}catch(e){}return l||navigator.language||'en-US';}
+function dictSync(){var on=DICT.on;[].forEach.call(document.querySelectorAll('[data-act=dict]'),function(b){var mine=b.dataset.id===DICT.target;b.setAttribute('aria-pressed',String(on&&mine));var l=b.querySelector('.dl');if(l)l.textContent=on&&mine?'Listening... tap to stop':'Speak';});}
+function dictSet(txt){var ta=$('#'+DICT.target);if(ta)ta.value=txt;if(DICT.target==='j-text')ui.jDraft=txt;}
+function dictStop(){DICT.on=false;try{if(DICT.rec){DICT.rec.onend=null;DICT.rec.stop();}}catch(e){}DICT.rec=null;dictSync();}
+function dictRun(){var SR=dictSR(),ta=$('#'+DICT.target);if(!SR||!ta||!DICT.on)return;
+  var r=new SR();r.lang=dictLang();r.interimResults=true;r.continuous=false;DICT.base=ta.value;DICT.rec=r;
+  r.onresult=function(e){DICT.fails=0;var fin='',tmp='';for(var i=e.resultIndex;i<e.results.length;i++){var t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t;else tmp+=t;}
+    var sep=DICT.base&&!/\s$/.test(DICT.base)?' ':'';
+    if(fin){DICT.base=DICT.base+sep+fin.trim();dictSet(DICT.base);}else if(tmp)dictSet(DICT.base+sep+tmp.trim());};
+  r.onerror=function(e){var c=e&&e.error;if(c==='not-allowed'||c==='service-not-allowed'){toast('Microphone is blocked. Allow it in the browser site settings.');dictStop();}else if(c==='network'){toast('Speech needs an internet connection.');dictStop();}else if(c==='language-not-supported'){toast('That language is not supported here.');dictStop();}};
+  r.onend=function(){if(!DICT.on)return;if(++DICT.fails>40){dictStop();return;}setTimeout(function(){if(DICT.on&&!DICT.rec||DICT.on)dictRun();},150);};
+  try{r.start();}catch(x){dictStop();}}
+function dictToggle(target){if(!dictSR()){toast('Speech input is not supported in this browser. Try the microphone key on your keyboard.');return;}
+  if(DICT.on&&DICT.target===target){dictStop();return;}dictStop();DICT.target=target;DICT.on=true;DICT.fails=0;dictSync();dictRun();}
+function micBtn(target){if(!dictSR())return '<p class="small muted" style="margin:6px 0">Voice input is not available in this browser. Use the microphone key on your phone keyboard instead.</p>';
+  var l=dictLang(),opts=[['en-US','English (US)'],['en-GB','English (UK)'],['nl-NL','Nederlands']];if(!opts.some(function(o){return o[0]===l;}))opts.unshift([l,l]);
+  return '<div class="row mic"><button type="button" class="btn sm" data-act="dict" data-id="'+target+'" aria-pressed="false">'+ic('mic')+'<span class="dl">Speak</span></button><select id="s-lang" aria-label="Speech language">'+selO(opts,l)+'</select></div>';}
+
 /* ---------- 3D viewer (optional, guarded) ---------- */
 var V={inst:null,host:null};
 function viewerOk(){try{return !!(window.VIEWER&&typeof VIEWER.supported==='function'&&VIEWER.supported()&&typeof VIEWER.create==='function'&&typeof HERO.tierForLevel==='function');}catch(e){return false;}}
@@ -464,6 +470,8 @@ function render(){
   $('#app').innerHTML=html+
    '<nav class="nav" aria-label="Main"><div>'+navs.map(function(n){var mid=n[0]==='home';return '<button class="nb'+(mid?' mid':'')+'" data-act="tab" data-id="'+n[0]+'"'+(ui.tab===n[0]?' aria-current="page"':'')+' aria-label="'+n[1]+'">'+ic(n[0])+(mid?'':'<span>'+n[1]+'</span>')+'</button>';}).join('')+'</div></nav>'+modalView();
   ui.flash=false;
+  if(ui.tab==='dungeon'&&!ui.sub){if(ui.arena!=null)DUNGEON.paint($('#arena-bg'),ui.arena);else towerAnim();}
+  if(DICT.on){if(!$('#'+DICT.target))dictStop();else dictSync();}
   if((ui.tab==='hero'||ui.tab==='home')&&!ui.sub)viewerSync();else viewerDestroy();
   var sg=document.querySelector('.sg[aria-pressed=true]'),sc=document.querySelector('.seg');if(sg&&sc)sc.scrollLeft=Math.max(0,sg.offsetLeft-(sc.clientWidth-sg.offsetWidth)/2);
   if(ui.evForm){var ef=$('#e-title');if(ef&&!ef.dataset.focused){ef.focus();ef.dataset.focused=1;}}
@@ -480,7 +488,7 @@ document.addEventListener('click',function(e){
   var b=e.target.closest('[data-act]');if(!b||!state||b.tagName==='INPUT')return;
   var a=b.dataset.act,id=b.dataset.id,q;
   if(a==='close-bg'){if(e.target!==b)return;ui.modal=null;render();return;}
-  if(a==='tab'){ui.tab=id;ui.sub=null;ui.menuId=null;ui.confirmId=null;ui.form=false;ui.evForm=null;ui.evMenu=null;ui.evConfirm=null;window.scrollTo(0,0);render();}
+  if(a==='tab'){ui.tab=id;ui.arena=null;ui.sub=null;ui.menuId=null;ui.confirmId=null;ui.form=false;ui.evForm=null;ui.evMenu=null;ui.evConfirm=null;window.scrollTo(0,0);render();}
   else if(a==='go'){if(id===''){ui.sub=null;ui.tab='more';}else{ui.tab='more';ui.sub=id;}window.scrollTo(0,0);render();}
   else if(a==='qtab'){ui.qtab=id;ui.form=false;ui.menuId=null;render();}
   else if(a==='seg'){ui.seg=id;ui.form=false;ui.evForm=null;ui.menuId=null;ui.evMenu=null;ui.confirmId=null;ui.evConfirm=null;if(id==='month')ui.pMonth=(ui.pDate||today()).slice(0,7);if(id==='week'||id==='month')ui.pDate=ui.pDate||today();render();}
@@ -501,13 +509,8 @@ document.addEventListener('click',function(e){
   else if(a==='pmonth'){var pm=ui.pMonth||today().slice(0,7),dd=new Date(+pm.slice(0,4),+pm.slice(5)-1+(+id),1);ui.pMonth=dd.getFullYear()+'-'+pad(dd.getMonth()+1);ui.pDate=ui.pMonth===today().slice(0,7)?today():ui.pMonth+'-01';ui.evMenu=null;render();}
   else if(a==='pyear'){ui.pYear=(ui.pYear||+today().slice(0,4))+(+id);render();}
   else if(a==='pgoto'){ui.seg='month';ui.pMonth=id;ui.pDate=id===today().slice(0,7)?today():id+'-01';render();}
+  else if(a==='dict'){dictToggle(id);}
   else if(a==='hgoal'){ui.hGoal=id;ui.menuId=null;ui.confirmId=null;render();}
-  else if(a==='coach-q'){var qq0=COACH.QUICK[+id];if(qq0)coachSend(qq0[1]);}
-  else if(a==='coach-cfg'){ui.coachCfg=!ui.coachCfg;render();}
-  else if(a==='coach-clear'){state.coachChat=[];ui.coachErr='';commit();}
-  else if(a==='coach-rmkey'){COACH.setKey('');ui.coachErr='';render();}
-  else if(a==='coach-copy'){var cp=COACH.paste(coachCtx(),state.coach.about,(ui.coachDraft||'').trim()||'Look at my goals and tell me the 3 most important real-life steps for this week.');if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(cp).then(function(){toast('Copied. Paste it into a chat with Claude.');},function(){toast('Could not copy');});}
-  else if(a==='coach-add'){var ms=state.coachChat[+id],pq=ms?COACH.parseQuests(ms.t)[+b.dataset.j]:null;if(pq){var sk=pq.skills.map(function(n){var f=STATS.filter(function(x){return x[1].toLowerCase()===n;})[0];return f?f[0]:null;}).filter(Boolean);if(!sk.length)sk=['mind'];var nq=mk(pq.kind,pq.title,sk[0],1);nq.stats=sk;state.quests.push(nq);toast('Added: '+pq.title);commit();}}
   else if(a==='v-reset'){if(V.inst&&V.inst.resetView)V.inst.resetView();ui.vRot=true;var vr=$('#v-rot');if(vr)vr.setAttribute('aria-pressed','true');}
   else if(a==='v-rot'){ui.vRot=!ui.vRot;if(V.inst&&V.inst.setAutoRotate)V.inst.setAutoRotate(ui.vRot);b.setAttribute('aria-pressed',String(ui.vRot));}
   else if(a==='toggle')toggleRec(id);
@@ -527,7 +530,9 @@ document.addEventListener('click',function(e){
   else if(a==='unequip')unequip(id);
   else if(a==='salvage')salvage(id);
   else if(a==='close'){ui.modal=null;render();}
-  else if(a==='fight')fightBoss(+id);
+  else if(a==='enter'){ui.arena=+id;window.scrollTo(0,0);render();}
+  else if(a==='arena-back'){ui.arena=null;window.scrollTo(0,0);render();}
+  else if(a==='fight'){if(ui.fighting)return;var ar=$('#arena');if(ar){ui.fighting=true;ar.classList.add('clash');setTimeout(function(){ui.fighting=false;fightBoss(+id);},750);}else fightBoss(+id);}
   else if(a==='pet'){state.companion=id;commit();}
   else if(a==='skin'){state.skin=id;applyTheme();commit();}
   else if(a==='cq'){ui.cq=id;render();}
@@ -552,8 +557,9 @@ document.addEventListener('change',function(e){var t=e.target;if(!state)return;
   else if(t.matches('input[data-act="sub"]'))toggleSub(t.dataset.id,t.dataset.sid,t.checked);
   else if(t.id==='f-kind'||t.id==='f-effort')updatePrev();
   else if(t.id==='f-stat')ui.fStat=t.value;
+  else if(t.id==='s-lang'){try{localStorage.setItem('ql-speech-lang',t.value);}catch(x){}if(DICT.on){var tg=DICT.target;dictStop();dictToggle(tg);}}
   else if(t.id==='bk-in'){var f=t.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);if(!o||!Array.isArray(o.quests))throw 0;state=normalize(o);state.updatedAt=Date.now();save();applyTheme();ui.importMsg='Backup restored.';render();}catch(x){ui.importMsg='That file is not a Questlog backup.';render();}};r.readAsText(f);}});
-document.addEventListener('input',function(e){var t=e.target;if(t.id==='f-label')ui.fLabel=t.value;if(t.id==='j-text')ui.jDraft=t.value;if(t.id==='j-tags')ui.jTags=t.value;if(t.id==='c-in')ui.coachDraft=t.value;});
+document.addEventListener('input',function(e){var t=e.target;if(t.id==='f-label')ui.fLabel=t.value;if(t.id==='j-text')ui.jDraft=t.value;if(t.id==='j-tags')ui.jTags=t.value;});
 document.addEventListener('submit',function(e){var f=e.target;e.preventDefault();if(!state)return;var kind=f.dataset.form;
   if(kind==='quest'){var title=f.elements.title.value.trim();if(!title){f.elements.title.focus();return;}
     var picked=[].slice.call(f.querySelectorAll('input[name=stats]:checked')).map(function(i){return i.value;});if(!picked.length){toast('Pick at least one skill');return;}
@@ -565,8 +571,6 @@ document.addEventListener('submit',function(e){var f=e.target;e.preventDefault()
     var etm=f.elements.time.value||'',ef=ui.evForm&&ui.evForm.id?evById(ui.evForm.id):null;
     if(ef){ef.title=et;ef.date=ed;ef.time=etm;}else state.events.push({id:rid(),title:et,date:ed,time:etm,done:false,note:''});
     ui.pDate=ed;ui.pMonth=ed.slice(0,7);ui.evForm=null;commit();}
-  else if(kind==='coach'){var ct=(f.elements.msg.value||'').trim();if(ct)coachSend(ct);}
-  else if(kind==='coachcfg'){var kv=f.elements.key.value.trim();if(kv)COACH.setKey(kv);state.coach.model=f.elements.model.value;state.coach.about=f.elements.about.value.slice(0,1200);state.coach.journal=!!f.elements.jr.checked;ui.coachCfg=false;ui.coachErr='';toast('Coach settings saved');commit();}
   else if(kind==='addsub'){var qq=byId(f.dataset.qid),v=f.elements.sub.value.trim();if(!qq||!v)return;qq.subs.push({id:rid(),title:v.slice(0,80),done:false});commit();}
   else if(kind==='journal'){var text=f.elements.text.value.trim();if(!text){f.elements.text.focus();return;}
     var tags=f.elements.tags.value.split(',').map(function(s){return s.trim();}).filter(Boolean),dk=ui.jDate||today(),mood=ui.jEdit?((state.journal.filter(function(x){return x.id===ui.jEdit;})[0]||{}).mood||ui.jMood):ui.jMood;
