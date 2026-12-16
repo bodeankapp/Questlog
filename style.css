@@ -322,3 +322,5 @@ label.f{display:grid;gap:4px}
 .syncb svg{width:18px;height:18px}.syncb.need{color:var(--muted)}.syncb:disabled{opacity:.7}
 .syncb.spin svg{animation:qspin 1s linear infinite}@keyframes qspin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.syncb.spin svg{animation:none}}
+.foldb{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:8px;padding:10px;border:1px dashed var(--line);border-radius:12px;background:transparent;color:var(--muted);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.foldb svg{width:16px;height:16px;transform:rotate(90deg);transition:transform .2s}.foldb[aria-expanded=true] svg{transform:rotate(-90deg)}

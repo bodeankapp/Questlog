@@ -210,7 +210,7 @@ function agenda(d){var out=[];
   if(d===today())state.quests.forEach(function(q){if(q.kind==='daily'&&dueToday(q))out.push({t:'h',time:q.time||'',q:q,done:isDone(q),title:q.title});});
   evsOn(d).forEach(function(e){out.push({t:'e',time:e.time||'',e:e,done:e.done,title:e.title});});
   var timed=out.filter(function(i){return i.time;}).sort(cmpTime),any=out.filter(function(i){return !i.time;});
-  return {timed:timed,any:any,all:timed.concat(any),done:out.filter(function(i){return i.done;}).length,total:out.length};}
+  return {timed:timed,any:any,all:undoneFirst(timed.concat(any),function(i){return i.done;}),done:out.filter(function(i){return i.done;}).length,total:out.length};}
 function todoRow(it){var h=it.t==='h',id=h?it.q.id:it.e.id,meta=h?'+'+unit(it.q)+' XP'+(liveStreak(it.q)>=2?' · '+liveStreak(it.q)+'-day streak':''):'Event';
   return '<li class="todo'+(it.done?' done':'')+'"><button class="check" data-act="'+(h?'toggle':'ev-toggle')+'" data-id="'+id+'" aria-pressed="'+it.done+'" aria-label="Mark done: '+esc(it.title)+'">'+ic('check')+'</button><div class="tt"><div class="qt">'+esc(it.title)+'</div><div class="qm"><span>'+meta+'</span></div></div>'+(it.time?'<span class="tm num">'+esc(it.time)+'</span>':'')+'</li>';}
 function planBtn(){return '<button class="btn sm" data-act="tab" data-id="plan">Open plan</button>';}
@@ -220,12 +220,12 @@ function goalsCard(ag,t){var k=ui.hGoal||'daily';
     return '<button class="sg2" data-act="hgoal" data-id="'+key+'" aria-pressed="'+(k===key)+'"><span>'+GNAMES[key]+'</span><b class="num">'+dn+'/'+tt+'</b></button>';}).join('')+'</div>',body;
   if(k==='daily'){
     body=notepad()+'<div class="sech" style="margin:18px 0 8px"><span class="cap">Habits and events</span><span class="row" style="gap:10px"><span class="small num"><b>'+ag.done+'</b> of '+ag.total+' done</span>'+gcBtn()+'</span></div><div class="bar" style="margin:8px 0 6px"><i style="width:'+(ag.total?ag.done/ag.total*100:0)+'%"></i></div>'+
-    (ag.total?'<ul class="todos">'+ag.timed.map(todoRow).join('')+(ag.timed.length&&ag.any.length?'<li class="tsep"><span class="cap">Anytime</span></li>':'')+ag.any.map(todoRow).join('')+'</ul>':'<p class="small muted" style="margin:10px 0">Nothing planned today. Add a daily habit or an event.</p>')+
+    (ag.total?(function(f){return '<ul class="todos">'+f.html+'</ul>'+f.btn;})(foldList(ag.all,'agenda',todoRow)):'<p class="small muted" style="margin:10px 0">Nothing planned today. Add a daily habit or an event.</p>')+
     '<div class="row" style="margin-top:8px"><button class="btn sm pri" data-act="new" data-kind="daily">+ Habit</button><button class="btn sm" data-act="ev-new" data-date="'+t+'">+ Event</button></div>';
   }else{
     var l=state.quests.filter(function(q){return q.kind===k;}),dn=l.filter(isDone).length,cs=k==='weekly'?FEAT.chestStatus(state,monday(),t):null;
     body='<div class="row sp"><span class="cap">This '+PER[k]+'</span><span class="small num"><b>'+dn+'</b> of '+l.length+' done</span></div><div class="bar" style="margin:8px 0 10px"><i style="width:'+(l.length?dn/l.length*100:0)+'%"></i></div>'+
-    (l.length?'<div class="stack">'+l.map(recCard).join('')+'</div>':'<p class="small muted" style="margin:10px 0">No '+k+' goals yet. They reset every '+PER[k]+'.</p>')+
+    (l.length?(function(f){return '<div class="stack">'+f.html+'</div>'+f.btn;})(foldList(undoneFirst(l,isDone),'g-'+k,recCard)):'<p class="small muted" style="margin:10px 0">No '+k+' goals yet. They reset every '+PER[k]+'.</p>')+
     (cs?'<p class="small muted num" style="margin-top:10px">Chest: weekly goals '+cs.weekliesDone+'/'+cs.weekliesTotal+' · perfect days (3+ habits) '+cs.dailyDaysFull+'/5</p>':'')+
     '<div class="row" style="margin-top:8px"><button class="btn sm pri" data-act="new" data-kind="'+k+'">+ '+GNAMES[k]+' goal</button></div>';}
   return '<section class="card today">'+tabs+body+'</section>';}
@@ -250,12 +250,16 @@ function menuList(){var rows=[['journal','journal','Journal'],['focus','focus','
   return '<div class="card" style="margin-top:12px"><ul class="menu">'+rows.map(function(r){return '<li><button class="mrow" data-act="go" data-id="'+r[0]+'">'+ic(r[1])+'<span>'+r[2]+'</span><span class="chev">'+ic('chev')+'</span></button></li>';}).join('')+'</ul></div>';}
 
 /* ---------- notepad (one-off tasks for the day) ---------- */
-function tasksToday(){var t=today();return state.tasks.filter(function(x){return x.date===t||(!x.done&&x.date<t);});}
+var FOLD=5;
+function undoneFirst(l,isD){var u=[],d=[];l.forEach(function(x){(isD(x)?d:u).push(x);});return u.concat(d);}
+function foldList(items,key,render){var open=!!(ui.open&&ui.open[key]),more=items.length-FOLD,vis=(open||more<=0)?items:items.slice(0,FOLD);
+  return {html:vis.map(render).join(''),btn:more>0?'<button class="foldb" data-act="fold" data-id="'+key+'" aria-expanded="'+open+'">'+(open?'Show less':'Show '+more+' more')+ic('chev')+'</button>':''};}
+function tasksToday(){var t=today();return undoneFirst(state.tasks.filter(function(x){return x.date===t||(!x.done&&x.date<t);}),function(x){return x.done;});}
 function taskRow(x){var carried=x.date<today();
   return '<li class="todo'+(x.done?' done':'')+'"><button class="check" data-act="task-toggle" data-id="'+x.id+'" aria-pressed="'+x.done+'" aria-label="Mark done: '+esc(x.title)+'">'+ic('check')+'</button><div class="tt"><div class="qt">'+esc(x.title)+'</div>'+(carried?'<div class="qm"><span class="late">from '+dayLabel(x.date)+'</span></div>':'')+'</div><button class="x" data-act="task-del" data-id="'+x.id+'" aria-label="Delete task">×</button></li>';}
 function notepad(){var l=tasksToday(),dn=l.filter(function(x){return x.done;}).length;
   return '<div class="notepad"><div class="row sp"><span class="cap">Notepad: to do today</span><span class="small num"><b>'+dn+'</b> of '+l.length+'</span></div>'+
-   (l.length?'<ul class="todos">'+l.map(taskRow).join('')+'</ul>':'<p class="small muted" style="margin:8px 0">Nothing on the list. Add what has to get done today so you do not forget it.</p>')+
+   (l.length?(function(f){return '<ul class="todos">'+f.html+'</ul>'+f.btn;})(foldList(l,'notes',taskRow)):'<p class="small muted" style="margin:8px 0">Nothing on the list. Add what has to get done today so you do not forget it.</p>')+
    '<form class="row" data-form="task" style="margin-top:8px"><input type="text" name="title" maxlength="120" autocomplete="off" placeholder="Add a task for today" aria-label="New task"><button class="btn pri" type="submit">Add</button></form>'+
    (dn?'<div style="margin-top:8px"><button class="btn sm ghost" data-act="task-clear">Clear done</button></div>':'')+'<p class="small muted" style="margin-top:8px">Unfinished tasks carry over to the next day.</p></div>';}
 
@@ -303,10 +307,9 @@ function goalBlock(kind,title,current,full){var l=state.quests.filter(function(q
 function evList(d){var l=evsOn(d);return '<div class="sech"><span class="cap">'+dayLabel(d,true)+'</span><button class="btn sm" data-act="ev-new" data-date="'+d+'">+ Event</button></div>'+(l.length?'<div class="stack">'+l.map(function(e){return evCard(e);}).join('')+'</div>':'<p class="small muted">No events on this day.</p>');}
 function navRow(label,act,step){return '<div class="row sp"><button class="btn sm" data-act="'+act+'" data-id="-'+step+'" aria-label="Previous">‹</button><span class="cap">'+label+'</span><button class="btn sm" data-act="'+act+'" data-id="'+step+'" aria-label="Next">›</button></div>';}
 function segToday(){var t=today(),ag=agenda(t);
-  var tl=ag.timed.map(function(it){return '<div class="tl"><span class="tlt num">'+esc(it.time)+'</span><div>'+(it.t==='h'?recCard(it.q):evCard(it.e))+'</div></div>';}).join('');
-  var any=ag.any.length?'<div class="sech"><span class="cap">Anytime</span></div><div class="stack">'+ag.any.map(function(it){return it.t==='h'?recCard(it.q):evCard(it.e);}).join('')+'</div>':'';
+  var fl=foldList(ag.all,'plan',function(it){var c=it.t==='h'?recCard(it.q):evCard(it.e);return it.time?'<div class="tl"><span class="tlt num">'+esc(it.time)+'</span><div>'+c+'</div></div>':c;});
   return '<div class="card">'+notepad()+'</div><div class="card" style="margin-top:12px"><div class="row sp"><div><div class="cap">'+dayLabel(t)+'</div><div class="disp" style="font-size:26px">Today</div></div><span class="small num"><b>'+ag.done+'</b> of '+ag.total+' done</span></div><div class="bar" style="margin-top:10px"><i style="width:'+(ag.total?ag.done/ag.total*100:0)+'%"></i></div></div>'+
-   '<div class="sech"><span class="cap">Agenda</span>'+gcBtn()+'</div>'+(ag.total?'<div class="stack">'+tl+'</div>'+any:'<div class="empty"><p>Nothing planned today. Add a daily habit or an event.</p></div>')+
+   '<div class="sech"><span class="cap">Agenda</span>'+gcBtn()+'</div>'+(ag.total?'<div class="stack">'+fl.html+'</div>'+fl.btn:'<div class="empty"><p>Nothing planned today. Add a daily habit or an event.</p></div>')+
    (function(){var o=state.quests.filter(function(q){return q.kind==='daily'&&!dueToday(q);});return o.length?'<div class="sech"><span class="cap">Other days</span><span class="cap">not due today</span></div><div class="stack">'+o.map(recCard).join('')+'</div>':'';})();}
 function segGoals(){var rec=state.quests.filter(function(q){return CAD[q.kind];});
   return rec.length?CADENCE.map(function(c){var l=rec.filter(function(q){return q.kind===c[0];});if(!l.length)return '';var lt=l.filter(dueToday);return '<div class="sech"><span class="cap">'+c[1]+'</span><span class="cap">'+lt.filter(isDone).length+'/'+lt.length+' done</span></div><div class="stack">'+l.map(recCard).join('')+'</div>';}).join(''):emptyBox('No goals yet. Daily, weekly, monthly and yearly goals reset each period.','Add a goal');}
@@ -565,6 +568,7 @@ document.addEventListener('click',function(e){
   else if(a==='task-del'){state.tasks=state.tasks.filter(function(x){return x.id!==id;});commit();}
   else if(a==='task-clear'){state.tasks=state.tasks.filter(function(x){return !x.done;});commit();}
   else if(a==='gc-sync'){if(!/\.apps\.googleusercontent\.com$/.test(GC.cid)){ui.gMsg='Paste your Google client ID first.';render();return;}gcSync(true);}
+  else if(a==='fold'){ui.open=ui.open||{};ui.open[id]=!ui.open[id];render();}
   else if(a==='gc-off'){gcOff();}
   else if(a==='ics-export'){var el2=document.createElement('a');el2.href=URL.createObjectURL(new Blob([icsExport()],{type:'text/calendar'}));el2.download='questlog-events.ics';document.body.appendChild(el2);el2.click();el2.remove();ui.icsMsg='Calendar file saved to your downloads.';render();}
   else if(a==='hgoal'){ui.hGoal=id;ui.menuId=null;ui.confirmId=null;render();}
