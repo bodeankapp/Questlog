@@ -69,7 +69,7 @@ function normalize(r){var s=JSON.parse(JSON.stringify(r));
   s.stats=Object.assign({body:0,mind:0,craft:0,career:0,spirit:0},s.stats||{});
   ['quests','log','inventory','bossesDefeated','savedQuotes','dismissedSuggestions','acceptedSuggestions'].forEach(function(k){if(!Array.isArray(s[k]))s[k]=[];});
   s.quests.forEach(function(q){q.days=Array.isArray(q.days)?q.days.filter(function(x){return x>=0&&x<=6&&x%1===0;}):[];q.subs=Array.isArray(q.subs)?q.subs:[];q.effort=+q.effort||1;if(!Array.isArray(q.stats)||!q.stats.length)q.stats=[q.stat||'mind'];});
-  s.equipped=s.equipped||{};s.gold=+s.gold||0;s.pity=s.pity||{chestsSinceRare:0};s.chestsOpened=+s.chestsOpened||0;
+  s.equipped=s.equipped||{};s.gold=+s.gold||0;s.potions={heal:Math.max(0,Math.min(5,+(s.potions&&s.potions.heal)||0)),power:Math.max(0,Math.min(5,+(s.potions&&s.potions.power)||0))};s.dayChests=(s.dayChests&&typeof s.dayChests==='object')?s.dayChests:{};s.shop=(s.shop&&typeof s.shop==='object'&&Array.isArray(s.shop.sold))?{day:String(s.shop.day||''),sold:s.shop.sold.slice(0,40)}:{day:'',sold:[]};s.pity=s.pity||{chestsSinceRare:0};s.chestsOpened=+s.chestsOpened||0;
   s.totalCompleted=+s.totalCompleted||0;s.xp=+s.xp||0;s.name=s.name||'Hero';s.updatedAt=+s.updatedAt||0;
   if(!Object.keys(s.equipped).length&&!s.inventory.length&&!s.chestsOpened){
     ['weapon','helm','chest','legs','boots'].forEach(function(sl){var it=LOOT.makeItem(sl,'common',5,function(){return 0.5;});it.flavour='Your starting kit. Better gear comes from weekly chests and bosses.';s.equipped[sl]=it;});}
@@ -130,15 +130,15 @@ function checkAch(){if(checking||!state)return;checking=true;
 
 /* ---------- quest actions ---------- */
 function toggleRec(id){var q=byId(id);if(!q)return;
-  if(isDone(q)){award(qStats(q),-q.lastXp,'Undid: '+q.title);q.streak=Math.max(0,q.streak-1);q.lastDone=q.streak>0?prevOf(q):null;q.lastXp=0;state.totalCompleted=Math.max(0,state.totalCompleted-1);}
+  if(isDone(q)){award(qStats(q),-q.lastXp,'Undid: '+q.title);state.gold=Math.max(0,state.gold-(q.lastGold||0));q.lastGold=0;q.streak=Math.max(0,q.streak-1);q.lastDone=q.streak>0?prevOf(q):null;q.lastXp=0;state.totalCompleted=Math.max(0,state.totalCompleted-1);}
   else{var ns=(q.lastDone===prevOf(q)?q.streak:0)+1,xp=Math.round(unit(q)*(1+Math.min(ns-1,5)*0.1));
-    q.streak=ns;q.lastDone=keyFor(q.kind);q.lastXp=xp;state.totalCompleted++;state.bestStreak=Math.max(state.bestStreak||0,ns);award(qStats(q),xp,q.title);}
+    q.streak=ns;q.lastDone=keyFor(q.kind);q.lastXp=xp;q.lastGold=goldFor(xp);state.gold+=q.lastGold;state.totalCompleted++;state.bestStreak=Math.max(state.bestStreak||0,ns);award(qStats(q),xp,q.title);}
   state=FEAT.recordDay(state,today());commit();}
 function toggleSub(id,sid,on){var q=byId(id);if(!q)return;var s=q.subs.filter(function(x){return x.id===sid;})[0];if(!s)return;
   s.done=!!on;award(qStats(q),s.done?SUB_XP:-SUB_XP,(s.done?'Step: ':'Undid step: ')+s.title);commit();}
 function claim(id){var q=byId(id);if(!q||q.done||q.subs.some(function(s){return !s.done;}))return;
-  q.done=true;q.doneAt=Date.now();q.awarded=unit(q);state.totalCompleted++;award(qStats(q),q.awarded,'Quest complete: '+q.title);commit();}
-function reopen(id){var q=byId(id);if(!q||!q.done)return;award(qStats(q),-q.awarded,'Reopened: '+q.title);q.done=false;q.doneAt=null;q.awarded=0;state.totalCompleted=Math.max(0,state.totalCompleted-1);commit();}
+  q.done=true;q.doneAt=Date.now();q.awarded=unit(q);q.goldAwarded=goldFor(q.awarded);state.gold+=q.goldAwarded;state.totalCompleted++;award(qStats(q),q.awarded,'Quest complete: '+q.title);commit();}
+function reopen(id){var q=byId(id);if(!q||!q.done)return;award(qStats(q),-q.awarded,'Reopened: '+q.title);state.gold=Math.max(0,state.gold-(q.goldAwarded||0));q.goldAwarded=0;q.done=false;q.doneAt=null;q.awarded=0;state.totalCompleted=Math.max(0,state.totalCompleted-1);commit();}
 
 /* ---------- loot ---------- */
 function rc(r){return r==='mythic'?MYTHIC_COLOR:'var(--rarity-'+r+')';}
@@ -153,13 +153,31 @@ function findBag(id){for(var i=0;i<state.inventory.length;i++)if(itemId(state.in
 function equip(id){var i=findBag(id);if(i<0)return;var ref=state.inventory[i],sl=slotOf(ref),cur=state.equipped[sl];
   state.inventory.splice(i,1);if(cur)state.inventory.push(cur);state.equipped[sl]=ref;if(!ui.modal||ui.modal.type!=='loot')ui.modal=null;commit();}
 function unequip(sl){var cur=state.equipped[sl];if(!cur)return;delete state.equipped[sl];state.inventory.push(cur);commit();}
-function salvage(id){var i=findBag(id);if(i<0)return;var r=state.inventory[i];if(r.mythic)return;state.gold+=salvageValue(r);state.inventory.splice(i,1);toast('Salvaged for '+salvageValue(r)+' gold');commit();}
+function salvage(id){var i=findBag(id);if(i<0)return;var r=state.inventory[i];if(r.mythic)return;state.gold+=salvageValue(r);state.inventory.splice(i,1);toast('Sold for '+salvageValue(r)+' gold');commit();}
+function junkList(){return state.inventory.filter(function(r){return !r.mythic&&(r.rarity==='common'||r.rarity==='uncommon');});}
+function sellJunk(){var l=junkList(),sum=0;if(!l.length)return;l.forEach(function(r){sum+=salvageValue(r);});state.inventory=state.inventory.filter(function(r){return r.mythic||!(r.rarity==='common'||r.rarity==='uncommon');});state.gold+=sum;ui.junk=false;toast('Sold '+l.length+' items for '+sum+' gold');commit();}
 function rollOne(){var it=LOOT.rollChest(lvl(),heroStats().luck,null,state.pity);
   state.pity.chestsSinceRare=(it.rarity==='common'||it.rarity==='uncommon')?state.pity.chestsSinceRare+1:0;
   if(it.rarity==='legendary')state.legendaryFound=true;state.chestsOpened++;return it;}
+var DAYMODS=[1,1,0.5,0.3,0.12],POTMAX=5,POTS={heal:{name:'Health potion',price:40,desc:'Auto-drunk in a boss fight when your HP drops below 35%. Heals 50% of your max HP.',ic:'M9 3h6M10 3v5l-4 9a3 3 0 003 4h6a3 3 0 003-4l-4-9V3'},power:{name:'Power elixir',price:60,desc:'+20% attack for one boss fight. Used up when you fight.',ic:'M13 2L4 14h7l-1 8 9-12h-7z'}};
+function goldFor(xp){return Math.max(2,Math.round(xp*0.3));}
+function dayChestList(){return FEAT.dayChests(state,today());}
+function openDayChest(dk){if(dayChestList().indexOf(dk)<0)return;var it=LOOT.rollChest(lvl(),heroStats().luck,null,null,DAYMODS),gold=15+Math.round(lvl()*1.2);
+  bagAdd(it);state.gold+=gold;state=FEAT.openDayMark(state,dk,Date.now());ui.modal={type:'loot',ids:[itemId(it)],title:'Daily chest · '+dayLabel(dk),note:'+'+gold+' gold'};commit();}
+function hashStr(t){var h=2166136261;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function shopPrice(it){return Math.max(12,Math.round(LOOT.itemScore(it)*2.4));}
+function shopStock(){var t=today(),rng=BOSS.makeRng(hashStr('shop'+t)),L=lvl(),mods=[1,0.8,0.3,0.06,0],sl=SLOTS.slice(),out=[],i;
+  for(i=0;i<5;i++){var si=Math.floor(rng()*sl.length),slot=sl.splice(si,1)[0],ri=Math.min(3,LOOT.rollRarityIndex(L,0,rng,null,mods));var it=LOOT.makeItem(slot,LOOT.RARITIES[ri].id,L,rng);it.id='sh'+t.replace(/-/g,'')+i;out.push(it);}
+  return out;}
+function shopSync(){var t=today();if(!state.shop||state.shop.day!==t)state.shop={day:t,sold:[]};}
+function buyGear(id){shopSync();var it=shopStock().filter(function(x){return x.id===id;})[0];if(!it||state.shop.sold.indexOf(id)>=0)return;var p=shopPrice(it);
+  if(state.gold<p){toast('Not enough gold');return;}if(state.inventory.length>=MAXBAG){toast('Bag is full. Sell something first.');return;}
+  state.gold-=p;state.shop.sold.push(id);bagAdd(it);toast('Bought '+it.name);commit();}
+function buyPot(k){var P=POTS[k];if(!P)return;if(state.potions[k]>=POTMAX){toast('You can carry '+POTMAX);return;}if(state.gold<P.price){toast('Not enough gold');return;}
+  state.gold-=P.price;state.potions[k]++;toast('Bought '+P.name);commit();}
 function openWeekChest(wk){var st=FEAT.chestStatus(state,wk,today());if(!st.eligible)return;
-  var items=[rollOne(),rollOne(),rollOne()];state=FEAT.openChestMark(state,wk,Date.now());
-  items.forEach(function(it){bagAdd(it);});ui.modal={type:'loot',ids:items.map(itemId)};commit();}
+  var items=[rollOne(),rollOne(),rollOne()],gold=80+lvl()*4;state=FEAT.openChestMark(state,wk,Date.now());state.gold+=gold;
+  items.forEach(function(it){bagAdd(it);});ui.modal={type:'loot',ids:items.map(itemId),title:'Weekly chest',note:'+'+gold+' gold'};commit();}
 
 /* ---------- item html ---------- */
 function itemHtml(ref,opt){opt=opt||{};var L=lvl(),it=resolveItem(ref,L);if(!it)return '';
@@ -173,11 +191,15 @@ function itemHtml(ref,opt){opt=opt||{};var L=lvl(),it=resolveItem(ref,L);if(!it)
 
 /* ---------- boss ---------- */
 function winFor(i){var h=heroObj(),k=JSON.stringify([h.level,h.stats,h.skillLevels,i]);if(!winCache[k]){winCache={};}return winCache[k]||(winCache[k]=BOSS.winChance(h,i));}
-function fightBoss(i){var b=BOSS.BOSSES[i],hero=heroObj(),res=BOSS.fight(hero,i,null),first=state.bossesDefeated.indexOf(i)<0,rew=null,drop=null,extra=null;
+function fightBoss(i){var b=BOSS.BOSSES[i],hero=heroObj(),useH=state.potions.heal>0&&!ui.noHeal,useP=state.potions.power>0&&!ui.noPower,res=BOSS.fight(hero,i,null,{heal:useH,power:useP}),first=state.bossesDefeated.indexOf(i)<0,rew=null,drop=null,extra=null;
   if(res.win&&first){rew=b.reward;state.bossesDefeated.push(i);award(b.weakness,rew.xp,'Defeated '+b.name);state.gold+=rew.gold;
     var m=MYTHIC.forBoss(i);if(m){drop={mythic:m.id};bagAdd(drop);}
     if(rew.extraChest){var it=rollOne();bagAdd(it);extra=it;}}
-  ui.modal={type:'fight',i:i,res:res,first:first,rew:rew,drop:drop,extra:extra?itemId(extra):null,extraRef:extra};commit();}
+  if(useP)state.potions.power--;if(res.usedHeal)state.potions.heal--;
+  var modal={type:'fight',i:i,res:res,first:first,rew:rew,drop:drop,extra:extra?itemId(extra):null,extraRef:extra},ar=$('#arena');
+  if(window.BATTLE&&ar&&res.frames&&res.frames.length){state.updatedAt=Date.now();save();ui.fighting=true;
+    var inst=BATTLE.play(ar,res.frames,{win:res.win,bossName:b.name,onDone:function(){ui.fighting=false;try{if(inst)inst.destroy();}catch(e){}ui.modal=modal;commit();}});return;}
+  ui.modal=modal;commit();}
 
 /* ---------- views ---------- */
 function quoteBy(q){return '— '+esc(q.by)+(q.from?', '+esc(q.from):'');}
@@ -242,7 +264,8 @@ function homeView(){var L=lvl(),p=BOSS.progress(state.xp),ov=FEAT.overall(state)
     '<div class="hud"><div class="hid"><div class="hname">'+esc(state.name)+'</div><div class="row" style="gap:8px"><span class="pill">Lv '+L+'</span><span class="small">'+HERO_TITLES[HERO.tierForLevel(L)]+'</span></div></div><span class="gold num" aria-label="'+state.gold+' gold"><i class="coin"></i>'+state.gold+'</span></div></div>'+
     '<div class="xpl"><div class="row sp small muted num"><span>XP</span><span>'+p.into+' / '+(p.need||'max')+'</span></div><div class="bar"><i style="width:'+p.pct+'%"></i></div></div>'+
     '<div class="row sp" style="margin-top:10px"><span class="small muted">Drag the hero to spin</span><button class="idea" data-act="go" data-id="suggest" aria-label="Ideas: '+ideas+' quest suggestions">'+ic('bulb')+'Ideas'+(ideas?' <b>'+ideas+'</b>':'')+'</button></div></section>';
-  var banner=chest?'<button class="banner" data-act="tab" data-id="hero">'+ic('chest')+'<span><b>Your weekly chest is ready</b><br><span class="small">Tap to open it on the Hero tab</span></span><span class="chev">'+ic('chev')+'</span></button>':'';
+  var dcl=dayChestList(),dayBanner=dcl.length?'<button class="banner" data-act="open-day" data-id="'+dcl[0]+'">'+ic('chest')+'<span><b>Daily chest ready'+(dcl.length>1?' ('+dcl.length+')':'')+'</b><br><span class="small">For '+dayLabel(dcl[0])+'. Tap to open</span></span><span class="chev">'+ic('chev')+'</span></button>':'';
+  var banner=dayBanner+(chest?'<button class="banner" data-act="tab" data-id="hero">'+ic('chest')+'<span><b>Your weekly chest is ready</b><br><span class="small">Tap to open it on the Hero tab</span></span><span class="chev">'+ic('chev')+'</span></button>':'');
   var todayCard=goalsCard(ag,t);
   return (ui.form?formHtml():'')+(ui.evForm?eventForm():'')+head+banner+todayCard+
    '<div class="card row" style="gap:16px;margin-top:14px"><div class="ring" style="--p:'+avg+'"><div><div><b>'+avg+'%</b><div class="cap">complete</div></div></div></div><ul class="legend" style="flex:1"><li class="cap" style="padding-bottom:4px">Overall progress</li>'+
@@ -250,7 +273,11 @@ function homeView(){var L=lvl(),p=BOSS.progress(state.xp),ov=FEAT.overall(state)
    '<div class="card"><div class="row sp"><div><span class="cap">Best streak right now</span><div class="disp" style="font-size:40px;line-height:1.1">'+best+' <span class="muted" style="font-size:15px">days</span></div></div><div style="width:72px">'+COMP.render(state.companion)+'</div></div></div>'+
    '<div class="card"><span class="cap">Current mission</span><div class="disp" style="font-size:24px;margin:4px 0 8px">'+esc(FEAT.ROADMAP[mp.stage-1].name)+'</div><div class="bar"><i style="width:'+mp.pct+'%"></i></div><div class="road">'+road+'</div><p class="small muted">'+esc(mp.next)+'</p></div>'+
    quoteHtml(FEAT.quoteOfDay(t),true);}
-function menuList(){var rows=[['journal','journal','Journal'],['focus','focus','Focus mode'],['suggest','bulb','Quest suggestions'],['ach','trophy','Achievements'],['coll','paw','Companions and skins'],['quotes','quote','Quotes'],['stats','chart','Analytics'],['settings','gear','Settings']];
+function shopView(){shopSync();var stock=shopStock(),sold=state.shop.sold;
+  return backBar('Shop')+'<div class="card"><div class="row sp"><span class="cap">Your gold</span><b class="num" style="font-size:20px">'+state.gold+' <i class="coin"></i></b></div><p class="small muted" style="margin:6px 0 0">Earn gold from quests, chests and bosses. Sell gear from your bag on the Hero tab. The gear stock changes every day.</p></div>'+
+   '<div class="sech"><span class="cap">Potions</span><span class="cap">carry up to '+POTMAX+'</span></div><div class="stack">'+Object.keys(POTS).map(function(k){var P=POTS[k];return '<div class="card"><div class="row sp"><div class="row" style="gap:10px"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent)"><path d="'+P.ic+'"/></svg><b>'+P.name+'</b></div><span class="small muted num">you have '+state.potions[k]+'</span></div><p class="small muted" style="margin:6px 0 10px">'+P.desc+'</p><button class="btn sm pri" data-act="buy-pot" data-id="'+k+'"'+(state.gold<P.price||state.potions[k]>=POTMAX?' disabled':'')+'>Buy for '+P.price+' gold</button></div>';}).join('')+'</div>'+
+   '<div class="sech"><span class="cap">Gear for sale</span><span class="cap">refreshes daily</span></div><div class="stack">'+stock.map(function(it){var p=shopPrice(it),gone=sold.indexOf(it.id)>=0;return gone?'<div class="card muted small">Sold out: '+esc(it.name)+'</div>':itemHtml(it,{vs:true,actions:'<div class="row" style="margin-top:10px"><button class="btn sm pri" data-act="buy-gear" data-id="'+it.id+'"'+(state.gold<p?' disabled':'')+'>Buy for '+p+' gold</button></div>'});}).join('')+'</div>';}
+function menuList(){var rows=[['shop','chest','Shop'],['journal','journal','Journal'],['focus','focus','Focus mode'],['suggest','bulb','Quest suggestions'],['ach','trophy','Achievements'],['coll','paw','Companions and skins'],['quotes','quote','Quotes'],['stats','chart','Analytics'],['settings','gear','Settings']];
   return '<div class="card" style="margin-top:12px"><ul class="menu">'+rows.map(function(r){return '<li><button class="mrow" data-act="go" data-id="'+r[0]+'">'+ic(r[1])+'<span>'+r[2]+'</span><span class="chev">'+ic('chev')+'</span></button></li>';}).join('')+'</ul></div>';}
 
 /* ---------- notepad (one-off tasks for the day) ---------- */
@@ -381,6 +408,7 @@ function arenaView(i){var b=BOSS.BOSSES[i],acc=BOSSART.ACC[i],dead=state.bossesD
    '<div class="a-boss">'+BOSSART.draw(i)+'</div><div class="a-hero" style="'+heroVarsStyle()+'">'+heroSvg()+'</div><div class="a-shadow"></div>'+
    '<div class="a-name"><b>'+esc(b.name)+'</b><i>'+esc(b.title)+'</i></div>'+
    '<div class="a-act"><button class="btn pri fightbtn" data-act="fight" data-id="'+i+'">'+(dead?'Fight again':'Fight')+'</button></div></div>'+
+   '<div class="card" style="margin-top:12px"><div class="row sp"><span class="cap">Loadout</span><button class="small" data-act="go" data-id="shop" style="background:none;border:0;color:var(--accent-text);font:inherit;cursor:pointer">Shop</button></div><div class="chips" style="margin-top:8px">'+Object.keys(POTS).map(function(k){var off=k==='heal'?ui.noHeal:ui.noPower,has=state.potions[k]>0;return '<button class="chip'+(has&&!off?' on':'')+'" data-act="lo-'+k+'"'+(has?'':' disabled')+' aria-pressed="'+(has&&!off)+'">'+POTS[k].name+' ×'+state.potions[k]+'</button>';}).join('')+'</div><p class="small muted" style="margin:8px 0 0">Potions you bring are used automatically in the fight.</p></div>'+
    '<div class="card" style="margin-top:12px"><div class="row sp"><span class="cap">Boss '+(i+1)+' · recommended Lv '+b.recLevel+'</span><b style="color:'+(dead?'var(--good)':hint.color)+'">'+(dead?'Cleared':hint.label)+'</b></div>'+
    '<p style="margin:8px 0">'+esc(b.lore)+'</p>'+b.mechanics.map(function(x){return '<div class="small" style="margin:4px 0"><b>'+esc(x.name)+'</b> <span class="muted">'+esc(x.desc)+'</span></div>';}).join('')+
    '<div class="small muted num" style="margin-top:8px">First win: '+(rw.xp||0)+' XP · '+(rw.gold||0)+' gold'+(rw.extraChest?' · bonus chest':'')+'</div>'+
@@ -391,7 +419,8 @@ function heroView(){var L=lvl(),g=gearMap(),st=heroStats(),ci=FEAT.chestStatus(s
   var bag=state.inventory.slice().sort(function(a,b){return SLOTS.indexOf(slotOf(a))-SLOTS.indexOf(slotOf(b))||LOOT.itemScore(resolveItem(b,L))-LOOT.itemScore(resolveItem(a,L));});
   function chestCard(title,s,wk){var ready=s.eligible;return '<div class="card chest'+(ready?' ready':'')+'" style="margin-top:12px;color:var(--accent-text)">'+ic('chest')+'<div class="cap">'+title+'</div><div style="color:var(--fg);font-weight:600">'+(ready?'A chest is ready: 3 items':s.opened?'Opened':'Locked')+'</div><div class="small muted">'+esc(s.reason||'')+'</div>'+
      '<div class="small muted num">Weekly goals '+s.weekliesDone+'/'+s.weekliesTotal+' · perfect days (3+ habits) '+s.dailyDaysFull+'/5</div>'+(ready?'<button class="btn pri" data-act="open-chest" data-id="'+wk+'">Open chest</button>':'')+'</div>';}
-  var chests=chestCard('This week\'s chest',ci,monday())+((cl.eligible)?chestCard('Last week\'s chest',cl,lastM):'');
+  var dcl2=dayChestList(),dayCard=dcl2.length?'<div class="card chest ready" style="margin-top:12px;color:var(--accent-text)">'+ic('chest')+'<div class="cap">Daily chest'+(dcl2.length>1?' ('+dcl2.length+' waiting)':'')+'</div><div style="color:var(--fg);font-weight:600">1 item and gold, from '+dayLabel(dcl2[0])+'</div><div class="small muted">Lower odds for high rarities than the weekly chest.</div><button class="btn pri" data-act="open-day" data-id="'+dcl2[0]+'">Open daily chest</button></div>':'';
+  var chests=dayCard+chestCard('This week\'s chest',ci,monday())+((cl.eligible)?chestCard('Last week\'s chest',cl,lastM):'');
   var pr=BOSS.progress(state.xp),gs=0,SLI={weapon:'sword',helm:'helm',chest:'armor',legs:'legs',boots:'boots',trinket:'gem'};
   SLOTS.forEach(function(sl){if(g[sl])gs+=LOOT.itemScore(g[sl]);});gs=Math.round(gs);
   var tiles=SLOTS.map(function(sl){var it=g[sl];return '<button class="tile'+(it?' has':'')+'" data-act="gear-jump"'+(it?' style="--rc:'+rc(it.rarity)+'"':'')+' aria-label="'+SLOTNAME[sl]+': '+(it?esc(it.name):'empty')+'">'+ic(SLI[sl]||'gem')+'</button>';}).join('');
@@ -402,11 +431,11 @@ function heroView(){var L=lvl(),g=gearMap(),st=heroStats(),ci=FEAT.chestStatus(s
    '<span class="gold num hgold" aria-label="'+state.gold+' gold"><i class="coin"></i>'+state.gold+'</span>'+
    '<div class="hp hp-l"><div class="hh2">Attributes</div>'+attrs+'<div class="hh2" style="margin-top:8px">Combat</div>'+comb+'</div>'+
    '<div class="hp hp-r"><div class="hh2">Gear level</div><div class="glv num">'+gs+'</div><div class="tiles">'+tiles+'</div></div>'+
-   '<button class="hadj" data-act="gear-jump">Adjust gear'+ic('chev')+'</button></div>'+
+   '<button class="hshop" data-act="go" data-id="shop">'+ic('gem')+'Shop</button><button class="hadj" data-act="gear-jump">Adjust gear'+ic('chev')+'</button></div>'+
    '<div class="row v3ctl" id="v3ctl" hidden><button class="btn sm" data-act="v-reset">Reset view</button><button class="btn sm" data-act="v-rot" id="v-rot" aria-pressed="'+ui.vRot+'">Auto-rotate</button></div>'+
    chests+
    '<div class="sech" id="gear-sec"><span class="cap">Equipment</span></div><div class="grid2">'+eqHtml+'</div>'+
-   '<div class="sech"><span class="cap">Bag ('+bag.length+'/'+MAXBAG+')</span></div>'+(bag.length?'<div class="stack">'+bag.map(function(r){var id=itemId(r);return itemHtml(r,{vs:true,actions:'<div class="row" style="margin-top:8px"><button class="btn sm pri" data-act="equip" data-id="'+id+'">Equip</button>'+(r.mythic?'<span class="small muted">Mythic items cannot be salvaged</span>':'<button class="btn sm" data-act="salvage" data-id="'+id+'">Salvage +'+salvageValue(r)+'g</button>')+'</div>'});}).join('')+'</div>':'<div class="empty"><p>The bag is empty. Complete your weekly goals and perfect dailies to earn a chest, or defeat a boss.</p></div>');}
+   '<div class="sech"><span class="cap">Bag ('+bag.length+'/'+MAXBAG+')</span>'+(junkList().length?'<button class="btn sm'+(ui.junk?' pri':'')+'" data-act="sell-junk">'+(ui.junk?'Tap again: sell '+junkList().length+' for '+junkList().reduce(function(a,r){return a+salvageValue(r);},0)+'g':'Sell common and uncommon')+'</button>':'')+'</div>'+(bag.length?'<div class="stack">'+bag.map(function(r){var id=itemId(r);return itemHtml(r,{vs:true,actions:'<div class="row" style="margin-top:8px"><button class="btn sm pri" data-act="equip" data-id="'+id+'">Equip</button>'+(r.mythic?'<span class="small muted">Mythic items cannot be sold</span>':'<button class="btn sm" data-act="salvage" data-id="'+id+'">Sell +'+salvageValue(r)+'g</button>')+'</div>'});}).join('')+'</div>':'<div class="empty"><p>The bag is empty. Complete your weekly goals and perfect dailies to earn a chest, or defeat a boss.</p></div>');}
 var HERO_TITLES=['Novice','Apprentice','Adventurer','Knight','Champion'];
 function skillPct(xp){var L=BOSS.skillLevelFor(xp),lo=0,hi=0,i;
   /* find xp range of the current skill level by scanning the main curve at half XP */
@@ -474,7 +503,7 @@ function settingsView(){return backBar('Settings')+'<div class="card"><span clas
 /* ---------- modal ---------- */
 function modalView(){var m=ui.modal;if(!m)return '';var body='';
   if(m.type==='loot'){
-    body='<div class="cap" style="text-align:center;margin-bottom:10px">Chest opened: '+m.ids.length+' items</div><div class="stack">'+m.ids.map(function(id,k){var i=findBag(id),ref=i>=0?state.inventory[i]:null;
+    body='<div class="cap" style="text-align:center;margin-bottom:10px">'+esc(m.title||'Chest opened')+' · '+m.ids.length+' item'+(m.ids.length>1?'s':'')+(m.note?' · '+esc(m.note):'')+'</div><div class="stack">'+m.ids.map(function(id,k){var i=findBag(id),ref=i>=0?state.inventory[i]:null;
       return '<div class="reveal" style="animation-delay:'+(k*0.25)+'s">'+(ref?itemHtml(ref,{vs:true,actions:'<div class="row" style="margin-top:10px"><button class="btn sm pri" data-act="equip" data-id="'+id+'">Equip</button></div>'}):'<p class="small muted">Already moved or equipped.</p>')+'</div>';}).join('')+'</div><button class="btn full" data-act="close" style="margin-top:12px">Keep all in bag</button>';}
   else if(m.type==='fight'){var b=BOSS.BOSSES[m.i],r=m.res,d=0;
     body='<div class="cap">'+(r.win?'Victory':'Defeat')+' · '+r.rounds+' rounds</div><div class="bn">'+esc(b.name)+'</div><div class="flog">'+r.log.map(function(l,k){return '<p style="animation:pop .25s both;animation-delay:'+(k*0.28).toFixed(2)+'s">'+esc(l)+'</p>';}).join('')+'</div>'+
@@ -530,7 +559,7 @@ function viewerSync(){var stage=$('#viewer3d');if(!stage||!viewerOk()){viewerDes
 function render(){
   if(!state){$('#app').innerHTML='<p class="muted">Loading your hero...</p>';return;}
   var t=ui.tab,sub=ui.sub,html='';
-  if(t==='more'&&sub){html={journal:journalView,focus:focusView,ach:achView,coll:collView,quotes:quotesView,stats:statsView,suggest:sugView,settings:settingsView}[sub]();}
+  if(t==='more'&&sub){html={journal:journalView,focus:focusView,ach:achView,coll:collView,quotes:quotesView,stats:statsView,suggest:sugView,settings:settingsView,shop:shopView}[sub]();}
   else html={home:homeView,plan:planView,dungeon:dungeonView,hero:heroView,more:moreView}[t]();
   var navs=[['dungeon','Dungeon'],['plan','Plan'],['home','Home'],['hero','Hero'],['more','More']];
   viewerDetach();
@@ -582,6 +611,12 @@ document.addEventListener('click',function(e){
   else if(a==='task-del'){state.tasks=state.tasks.filter(function(x){return x.id!==id;});commit();}
   else if(a==='task-clear'){state.tasks=state.tasks.filter(function(x){return !x.done;});commit();}
   else if(a==='gc-sync'){if(!/\.apps\.googleusercontent\.com$/.test(GC.cid)){ui.gMsg='Paste your Google client ID first.';render();return;}gcSync(true);}
+  else if(a==='open-day')openDayChest(id);
+  else if(a==='buy-gear')buyGear(id);
+  else if(a==='buy-pot')buyPot(id);
+  else if(a==='sell-junk'){if(ui.junk)sellJunk();else{ui.junk=true;render();setTimeout(function(){if(ui.junk){ui.junk=false;softRender();}},4000);}}
+  else if(a==='lo-heal'){ui.noHeal=!ui.noHeal;render();}
+  else if(a==='lo-power'){ui.noPower=!ui.noPower;render();}
   else if(a==='gear-jump'){var gs2=document.getElementById('gear-sec');if(gs2)gs2.scrollIntoView({behavior:'smooth',block:'start'});}
   else if(a==='fold'){ui.open=ui.open||{};ui.open[id]=!ui.open[id];render();}
   else if(a==='gc-off'){gcOff();}
@@ -608,7 +643,7 @@ document.addEventListener('click',function(e){
   else if(a==='close'){ui.modal=null;render();}
   else if(a==='enter'){ui.arena=+id;window.scrollTo(0,0);render();}
   else if(a==='arena-back'){ui.arena=null;window.scrollTo(0,0);render();}
-  else if(a==='fight'){if(ui.fighting)return;var ar=$('#arena');if(ar){ui.fighting=true;ar.classList.add('clash');setTimeout(function(){ui.fighting=false;fightBoss(+id);},750);}else fightBoss(+id);}
+  else if(a==='fight'){if(ui.fighting)return;var ar=$('#arena');if(ar&&window.BATTLE){fightBoss(+id);}else if(ar){ui.fighting=true;ar.classList.add('clash');setTimeout(function(){ui.fighting=false;fightBoss(+id);},750);}else fightBoss(+id);}
   else if(a==='pet'){state.companion=id;commit();}
   else if(a==='skin'){state.skin=id;applyTheme();commit();}
   else if(a==='cq'){ui.cq=id;render();}

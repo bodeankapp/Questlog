@@ -292,20 +292,20 @@ var LOOT = (function () {
   }
 
   // ---------------------------------------------------------------- odds + chest
-  function odds(level, luck) {
+  function odds(level, luck, mods) {
     level = normLevel(level);
     luck = clamp(Number(luck) || 0, 0, 30);
     var t = (level - 1) / 98, w = [], sum = 0, k;
     for (k = 0; k < 5; k++) {
-      w[k] = (ODDS_L1[k] + (ODDS_L99[k] - ODDS_L1[k]) * t) * (1 + luck * LUCK_GAIN[k]);
+      w[k] = (ODDS_L1[k] + (ODDS_L99[k] - ODDS_L1[k]) * t) * (1 + luck * LUCK_GAIN[k]) * (mods ? mods[k] : 1);
       sum += w[k];
     }
     for (k = 0; k < 5; k++) { w[k] = 100 * w[k] / sum; }
     return w;
   }
 
-  function rollRarityIndex(level, luck, rng, pity) {
-    var o = odds(level, luck), r = rng() * 100, acc = 0, k, tot;
+  function rollRarityIndex(level, luck, rng, pity, mods) {
+    var o = odds(level, luck, mods), r = rng() * 100, acc = 0, k, tot;
     for (k = 0; k < 5; k++) { acc += o[k]; if (r < acc) { break; } }
     if (k > 4) { k = 4; }
     if (pity && pity.chestsSinceRare >= PITY_THRESHOLD && k < 2) {
@@ -316,10 +316,10 @@ var LOOT = (function () {
     return k;
   }
 
-  function rollChest(playerLevel, luckPercent, rng, pity) {
+  function rollChest(playerLevel, luckPercent, rng, pity, mods) {
     rng = rng || Math.random;
     var level = normLevel(playerLevel);
-    var ri = rollRarityIndex(level, luckPercent, rng, pity);
+    var ri = rollRarityIndex(level, luckPercent, rng, pity, mods);
     if (ri === 4) {
       var pool = uniquesFor(null, level);
       if (pool.length) { return buildUnique(pick(pool, rng), level, rng); }
@@ -381,7 +381,7 @@ var LOOT = (function () {
   return {
     SLOTS: SLOTS, STATS: STATS, RARITIES: RARITIES, RARITY_COLOR: RARITY_COLOR,
     PERKS: PERKS, LEGENDARIES: LEGENDARIES, PITY_THRESHOLD: PITY_THRESHOLD,
-    odds: odds, rollChest: rollChest, makeItem: makeItem, totalStats: totalStats,
+    odds: odds, rollChest: rollChest, rollRarityIndex: rollRarityIndex, makeItem: makeItem, totalStats: totalStats,
     itemScore: itemScore, compare: compare, describe: describe,
     levelFactor: levelFactor, BASES: BASES
   };

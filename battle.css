@@ -1,0 +1,40 @@
+/* BATTLE overlay: see battle.js */
+.arena.fx .a-boss,.arena.fx .a-hero{will-change:transform}
+.bt-layer{position:absolute;inset:0;z-index:20;cursor:pointer;font-family:var(--disp,Impact,sans-serif);color:#fff;-webkit-tap-highlight-color:transparent;overflow:hidden}
+.bt-layer>*{pointer-events:none}
+.bt-top{position:absolute;left:14px;right:14px;top:30px;display:flex;justify-content:space-between;align-items:baseline;text-shadow:0 1px 3px #000}
+.bt-name{font-weight:800;font-size:18px;letter-spacing:.05em;text-transform:uppercase}
+.bt-hpn{font:600 10px ui-monospace,Menlo,monospace;color:#d8d8e6;letter-spacing:.06em}
+.bt-hpl{position:absolute;right:14px;bottom:24px;text-shadow:0 1px 3px #000}
+.bt-bar{position:absolute;left:14px;right:14px;height:12px;background:rgba(5,5,12,.85);border:1px solid rgba(255,255,255,.22);border-radius:7px;overflow:hidden}
+.bt-boss{top:54px}
+.bt-hero{bottom:12px;height:10px;right:auto;width:44%}
+.bt-fill,.bt-trail{position:absolute;left:0;top:0;bottom:0;transition:width .4s cubic-bezier(.3,.7,.3,1)}
+.bt-trail{background:rgba(255,255,255,.55);transition:width .9s ease .35s}
+.bt-boss .bt-fill{background:linear-gradient(#fff3,#0003),var(--acc)}
+.bt-hero .bt-fill{background:linear-gradient(#fff3,#0003),#3fd27a}
+.bt-hero .bt-fill.low{background:linear-gradient(#fff3,#0003),#f0523f}
+.bt-shield{position:absolute;left:14px;right:14px;top:68px;height:4px;background:rgba(5,5,12,.7);border-radius:2px;overflow:hidden;opacity:0;transition:opacity .3s}
+.bt-sfill{height:100%;background:#7fd8ff;transition:width .4s}
+.bt-round{position:absolute;left:0;right:0;top:80px;text-align:center;font:600 11px ui-monospace,Menlo,monospace;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.7);text-shadow:0 1px 3px #000}
+.bt-hint{position:absolute;left:0;right:0;bottom:36px;text-align:center;font:600 9px ui-monospace,Menlo,monospace;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.4);transition:opacity .3s}
+.bt-vig{position:absolute;inset:0;opacity:0;transition:opacity .6s;background:radial-gradient(ellipse at 50% 45%,transparent 40%,rgba(255,20,40,.45));box-shadow:inset 0 0 50px rgba(255,0,30,.35)}
+.bt-flash{position:absolute;inset:0;opacity:0}
+.bt-pop{position:absolute;font-weight:800;font-size:24px;line-height:1;white-space:nowrap;text-shadow:0 2px 0 #000,0 0 6px #000;letter-spacing:.02em;transform:translate(-50%,0)}
+.bt-pop.dmg{color:#fff}
+.bt-pop.crit{color:#ffd24a;font-size:38px;text-shadow:0 2px 0 #7a4a00,0 0 12px #ff9a00}
+.bt-pop.hdmg{color:#ff5a5a}
+.bt-pop.hcrit{color:#ff3030;font-size:34px;text-shadow:0 2px 0 #500,0 0 12px #f00}
+.bt-pop.heal{color:#4dff94}
+.bt-pop.miss{color:#c7c7d8;font-size:20px;letter-spacing:.2em}
+.bt-pop.blk{color:#7fd8ff;font-size:20px;letter-spacing:.14em}
+.bt-pop.small{font-size:15px}
+.bt-tag{position:absolute;left:14px;bottom:38px;padding:2px 8px;border-radius:4px;background:#0c3a20;border:1px solid #3fd27a;color:#7dffb0;font:700 10px ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase}
+.bt-banner{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);white-space:nowrap;font-weight:800;font-size:54px;letter-spacing:.08em;text-shadow:0 3px 0 #000,0 0 22px currentColor;opacity:0}
+.bt-banner.rage{color:#ff3040;top:36%}
+.bt-banner.p2{color:#ffb347;font-size:34px;top:60%}
+.bt-banner.win{color:#ffd24a;font-size:64px}
+.bt-banner.lose{color:#9aa0b8;font-size:60px}
+.bt-spark{position:absolute;width:6px;height:6px;margin:-3px;background:var(--acc);box-shadow:0 0 6px var(--acc)}
+.bt-spark.w{background:#fff;box-shadow:0 0 6px #fff}
+.arena.fx-enraged{box-shadow:0 0 30px rgba(255,30,50,.55)}

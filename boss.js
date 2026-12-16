@@ -121,7 +121,8 @@ var BOSS = (function () {
   function bossPower(b) { return power({ atk: b.atk, spd: b.spd, def: b.def, hp: b.hp, crit: b.crit }); }
   function r0(v) { return Math.round(v); }
 
-  function fight(hero, bossIndex, rng) {
+  function fight(hero, bossIndex, rng, opts) {
+    opts = opts || {};
     var boss = BOSSES[bossIndex];
     if (!boss) throw new Error('No such boss: ' + bossIndex);
     rng = rng || Math.random;
@@ -129,6 +130,8 @@ var BOSS = (function () {
     var hAtk = num(hs.atk, 1), hSpd = num(hs.spd, 0), hDef = num(hs.def, 0), hMax = Math.max(1, num(hs.hp, 1)), hCrit = num(hs.crit, 0);
     var weak = (num(sk[boss.weakness], 0) >= boss.recLevel * 0.5);
     if (weak) hAtk *= 1.1;
+    if (opts.power) hAtk *= 1.2;
+    var frames = [], healUsed = false, bossMax = boss.hp;
     var bHp = boss.hp, bAcc = 0, hAcc = 0, hHp = hMax, shield = 0, bleedLeft = 0, bleedDmg = 0;
     var mDodge = mech(boss, 'dodge'), mBleed = mech(boss, 'bleed'), mLife = mech(boss, 'lifesteal'),
         mRegen = mech(boss, 'regen'), mShield = mech(boss, 'shield'), mPierce = mech(boss, 'pierce'),
@@ -161,7 +164,9 @@ var BOSS = (function () {
       }
       rl.push('You ' + (dealt > 0 ? 'hit for ' + r0(dealt) + (crits ? ' (CRIT x' + crits + '!)' : '') : (absorbed > 0 ? 'batter its shield for ' + r0(absorbed) : (miss ? 'swing at thin air' : 'barely scratch it'))) + (miss ? ', ' + miss + ' dodged' : ''));
       if (mThorn && dealt > 0) { var th = dealt * mThorn.value; hHp -= th; rl.push('thorns sting you for ' + r0(th)); }
-      if (bHp <= 0) { say('Round ' + rounds + ': ' + rl.join('; ') + '. ' + boss.name + ' falls!'); break; }
+      if (bHp <= 0) { say('Round ' + rounds + ': ' + rl.join('; ') + '. ' + boss.name + ' falls!');
+        frames.push({ r: rounds, hDealt: r0(dealt), hCrit: crits > 0, hMiss: miss, hAbsorbed: r0(absorbed), bTaken: 0, bCrit: false, heroHp: Math.max(0, r0(hHp)), heroMax: r0(hMax), bossHp: 0, bossMax: r0(bossMax), shield: 0, enraged: enraged, end: 'boss' });
+        break; }
       // boss acts
       var bAtk = boss.atk * (enraged ? 1 + enrageBonus : 1);
       bAcc += 1 + num(boss.spd, 0);
@@ -178,7 +183,10 @@ var BOSS = (function () {
       if (mLife && taken > 0) { var lf = Math.min(boss.hp - bHp, taken * mLife.value); bHp += lf; rl.push('it drains ' + r0(lf) + ' HP'); }
       if (bleedLeft > 0 && hHp > 0) { hHp -= bleedDmg; bleedLeft--; rl.push('you suffer ' + r0(bleedDmg) + ' from ' + mBleed.name); }
       if (mRegen) { var rg = Math.min(boss.hp - bHp, boss.hp * mRegen.value); bHp += rg; if (rg > 0) rl.push('it regrows ' + r0(rg)); }
+      var potion = null, healed = 0;
+      if (opts.heal && !healUsed && hHp > 0 && hHp < 0.35 * hMax) { healed = Math.min(hMax - hHp, 0.5 * hMax); hHp += healed; healUsed = true; potion = 'heal'; rl.push('you drink a Health potion (+' + r0(healed) + ')'); }
       say('Round ' + rounds + ': ' + rl.join('; ') + '. [You ' + r0(Math.max(0, hHp)) + ' / It ' + r0(Math.max(0, bHp)) + ']');
+      frames.push({ r: rounds, hDealt: r0(dealt), hCrit: crits > 0, hMiss: miss, hAbsorbed: r0(absorbed), bTaken: r0(taken), bCrit: bcrits > 0, heroHp: Math.max(0, r0(hHp)), heroMax: r0(hMax), bossHp: Math.max(0, r0(bHp)), bossMax: r0(bossMax), shield: r0(Math.max(0, shield)), enraged: enraged, enrageNow: enraged && rounds === Math.max(1, boss.enrageRound), potion: potion, healed: r0(healed), drain: mLife ? r0(Math.max(0, Math.min(boss.hp, taken * mLife.value))) : 0, regen: mRegen ? 1 : 0, end: hHp <= 0 ? 'hero' : (bHp <= 0 ? 'boss' : null) });
     }
     var win = bHp <= 0 && hHp > 0;
     if (bHp <= 0 && hHp <= 0) win = false; // mutual KO (thorns/bleed) counts against the hero
@@ -186,7 +194,7 @@ var BOSS = (function () {
     else if (hHp <= 0) say('DEFEAT. You collapse in round ' + rounds + '. Train, gear up, return stronger.', true);
     else say('DEFEAT. After ' + MAX_ROUNDS + ' rounds you are too exhausted to finish it.', true);
     return { win: win, rounds: rounds, heroHpLeft: Math.max(0, r0(hHp)), bossHpLeft: Math.max(0, r0(bHp)),
-             log: log, powerRatio: Math.round(100 * power(hs) / bossPower(boss)) / 100 };
+             frames: frames, heroMax: r0(hMax), bossMax: r0(bossMax), usedHeal: healUsed, usedPower: !!opts.power, log: log, powerRatio: Math.round(100 * power(hs) / bossPower(boss)) / 100 };
   }
 
   function winChance(hero, bossIndex, n) {

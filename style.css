@@ -345,3 +345,5 @@ label.f{display:grid;gap:4px}
 .hadj{position:absolute;right:10px;bottom:12px;z-index:3;display:flex;align-items:center;gap:4px;padding:9px 12px;border-radius:999px;border:1px solid var(--hero-accent);background:rgba(10,10,18,.65);color:#fff;font:600 12px var(--ui);cursor:pointer}
 .hadj svg{width:14px;height:14px}
 @media (max-width:359px){.hero3d .hp{width:98px;font-size:10px}.hero3d .hp-r{width:104px}}
+.hshop{position:absolute;left:10px;bottom:12px;z-index:3;display:flex;align-items:center;gap:5px;padding:9px 12px;border-radius:999px;border:1px solid var(--hero-accent);background:rgba(10,10,18,.65);color:#fff;font:600 12px var(--ui);cursor:pointer}.hshop svg{width:14px;height:14px}
+.chip[disabled]{opacity:.45}

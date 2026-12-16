@@ -532,6 +532,18 @@ var FEAT = (function () {
     st.weekly[mon] = { done: wq.filter(function (q) { return q.lastDone === mon; }).length, total: wq.length };
     return st;
   };
+  var DAY_CHEST_MIN = 3, DAY_CHEST_PCT = 0.8;
+  F.DAY_CHEST_MIN = DAY_CHEST_MIN; F.DAY_CHEST_PCT = DAY_CHEST_PCT;
+  // Day chests earned by a past day (not today): at least 3 dailies due and >= 80% done. Looks back 7 days.
+  F.dayChests = function (state, todayKey) {
+    var hist = (state && state.history) || {}, opened = (state && state.dayChests) || {}, out = [], i, dk, h;
+    for (i = 1; i <= 7; i++) {
+      dk = addDays(todayKey, -i); h = hist[dk];
+      if (h && h.dailiesTotal >= DAY_CHEST_MIN && h.dailiesDone / h.dailiesTotal >= DAY_CHEST_PCT && !opened[dk]) { out.push(dk); }
+    }
+    return out;
+  };
+  F.openDayMark = function (state, dk, ts) { var st = clone(state); st.dayChests = st.dayChests || {}; st.dayChests[dk] = ts || Date.now(); return st; };
   F.chestStatus = function (state, weekMondayKey, todayKey) {
     state = state || {};
     var days = weekDays(weekMondayKey), hist = state.history || {}, full = 0;
