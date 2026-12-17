@@ -367,3 +367,6 @@ table.odds tr.me td{background:color-mix(in srgb,var(--accent) 16%,transparent);
 form[data-form=task] input[name=title]{flex:1 1 0;min-width:0}.szs{flex:0 0 auto;width:auto;max-width:none;padding-left:8px;padding-right:22px}
 .upr .pips{align-items:center}.upn{margin-top:6px;font-size:12px;display:grid;gap:4px}.upi{display:grid;gap:1px;padding:6px 0;border-top:1px solid rgba(128,128,128,.2)}.upi small{opacity:.7}.upi b{color:var(--accent-text)}
 #gear-sec+.grid2{align-items:start}.slotbtn.has>.btn{justify-self:start;height:auto;min-height:0}
+.favb{background:none;border:0;color:var(--muted);font-size:22px;line-height:1;min-width:44px;min-height:44px;cursor:pointer;padding:0 6px}.favb.on{color:#f2b84b}
+.slotbtn .s{display:flex;align-items:center;justify-content:space-between}.slotbtn .s .favb{min-width:32px;min-height:32px;font-size:18px;margin:-6px -4px -6px 0}
+.betb{justify-self:start;margin-top:6px}
