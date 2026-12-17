@@ -119,7 +119,7 @@ function upgradeItem(id){var r=upRef(id);if(!r||(r.up|0)>=3)return;var c=upCost(
   state[tk]-=c;r.up=(r.up|0)+1;toast('Upgraded to +'+r.up);commit();}
 function upInfo(r,id){var n=Math.min(3,r.up|0),L=lvl(),cur=resolveItem(r,L),k,rows='',ik='u'+id;
   if(!(ui.info&&ui.info[ik]))return '';
-  var fv=function(key,v){return key==='spd'?v.toFixed(2):key==='crit'||key==='luck'?v.toFixed(1):fmtN(v);};
+  var fv=function(key,v){return key==='spd'?spdP(v):key==='crit'||key==='luck'?v.toFixed(1):fmtN(v);};
   for(k=n+1;k<=3;k++){var c={},p;for(p in r)if(Object.prototype.hasOwnProperty.call(r,p))c[p]=r[p];c.up=k;var nx=resolveItem(c,L),
     ch=SK.filter(function(x){return cur.stats[x];}).map(function(x){return SKL[x]+' '+fv(x,nx.stats[x]);}).join(' · '),cost=Math.max(1,Math.round(UPB[r.mythic?5:Math.max(0,LOOT.RARITIES.map(function(y){return y.id;}).indexOf(r.rarity))]*UPF[k-1]));
     rows+='<div class="upi"><b>+'+k+'</b> <span>'+ch+'</span><small>Costs '+cost+' '+TIERN[k-1].toLowerCase()+' · stats +'+Math.round(UPG[k]*100)+'% in total</small></div>';}
@@ -140,9 +140,9 @@ function heroStats(){var b=BOSS.baseStats(lvl()),g=LOOT.totalStats(gearMap()),t=
   t.atk=Math.round(t.atk);t.def=Math.round(t.def);t.hp=Math.round(t.hp);t.spd=Math.round(t.spd*1000)/1000;t.crit=Math.min(75,Math.round(t.crit*10)/10);t.luck=Math.min(30,Math.round(t.luck*10)/10);return t;}
 function skillInfo(){var sl=skillLevels(),sb=skillBonus(),rows=Object.keys(SKB).map(function(sk){var d=SKB[sk],parts=[],st;
     for(st in (d.pct||{}))parts.push('+'+(d.pct[st]*(sl[sk]-1)).toFixed(1)+'% '+SKL[st]);
-    for(st in (d.abs||{}))parts.push('+'+(st==='spd'?(d.abs[st]*(sl[sk]-1)).toFixed(3):(d.abs[st]*(sl[sk]-1)).toFixed(1)+'%')+' '+SKL[st]);
+    for(st in (d.abs||{}))parts.push('+'+(st==='spd'?spdP(d.abs[st]*(sl[sk]-1)):(d.abs[st]*(sl[sk]-1)).toFixed(1)+'%')+' '+SKL[st]);
     return '<div class="upi"><b>'+d.label+' '+sl[sk]+'</b> <span>'+(sl[sk]>1?parts.join(' · '):'No bonus yet')+'</span></div>';}).join('');
-  return '<div class="card"><div class="row sp"><span class="cap">Skill bonuses '+infoBtn('skills')+'</span></div>'+((ui.info&&ui.info.skills)?'<div class="infon upn" role="note"><div class="small muted">Each skill level gives a permanent bonus. Body: more health and attack. Craft: crit. Mind: speed and luck. Spirit: defence. Career: luck. They add on top of your gear. The total from all skills is capped: +30% health, +15% attack, +30% defence, +5% crit, +0.08 speed, +15% luck. A boss weak to a skill still gives +10% attack as well.</div>'+rows+'</div>':'<p class="small muted" style="margin:6px 0 0">Train a skill to get stronger. Tap i for the bonuses.</p>')+'</div>';}
+  return '<div class="card"><div class="row sp"><span class="cap">Skill bonuses '+infoBtn('skills')+'</span></div>'+((ui.info&&ui.info.skills)?'<div class="infon upn" role="note"><div class="small muted">Each skill level gives a permanent bonus. Body: more health and attack. Craft: crit. Mind: speed and luck. Spirit: defence. Career: luck. They add on top of your gear. The total from all skills is capped: +30% health, +15% attack, +30% defence, +5% crit, +8% speed, +15% luck. A boss weak to a skill still gives +10% attack as well.</div>'+rows+'</div>':'<p class="small muted" style="margin:6px 0 0">Train a skill to get stronger. Tap i for the bonuses.</p>')+'</div>';}
 function heroObj(){return {level:lvl(),stats:heroStats(),skillLevels:skillLevels()};}
 function achCount(){return Object.keys(state.achievements||{}).length;}
 function makeCtx(){var best=state.bestStreak||0;state.quests.forEach(function(q){best=Math.max(best,q.streak||0);});
@@ -195,8 +195,9 @@ function reopen(id){var q=byId(id);if(!q||!q.done)return;award(qStats(q),-q.awar
 /* ---------- loot ---------- */
 function rc(r){return r==='mythic'?MYTHIC_COLOR:'var(--rarity-'+r+')';}
 function rlabel(r){if(r==='mythic')return 'Mythic';var x=LOOT.RARITIES.filter(function(a){return a.id===r;})[0];return x?x.label:r;}
+function spdP(v){return (Math.round(v*1000)/10)+'%';}
 function fmtN(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');}
-function fmtS(k,v){return k==='spd'?'+'+Number(v).toFixed(2):(k==='crit'||k==='luck')?'+'+Number(v).toFixed(1)+'%':'+'+fmtN(v);}
+function fmtS(k,v){return k==='spd'?'+'+spdP(Number(v)):(k==='crit'||k==='luck')?'+'+Number(v).toFixed(1)+'%':'+'+fmtN(v);}
 function salvageValue(it){return Math.max(1,Math.round(LOOT.itemScore(resolveItem(it,lvl()))*0.6));}
 function bagAdd(ref){state.inventory.push(ref);
   while(state.inventory.length>MAXBAG){var worst=-1,ws=1e9;state.inventory.forEach(function(r,i){if(r.mythic)return;var s=LOOT.itemScore(r);if(s<ws){ws=s;worst=i;}});
@@ -257,7 +258,7 @@ function openWeekChest(wk){var st=FEAT.chestStatus(state,wk,today());if(!st.elig
 function itemHtml(ref,opt){opt=opt||{};var L=lvl(),it=resolveItem(ref,L);if(!it)return '';
   var st=SK.filter(function(k){return it.stats[k];}).map(function(k){return '<span>'+SKL[k]+' <b>'+fmtS(k,it.stats[k]).replace('+','')+'</b></span>';}).join('');
   var cur=opt.vs?resolveItem(state.equipped[slotOf(ref)],L):null,cmp='';
-  if(opt.vs){var base=cur?cur.stats:{};cmp='<div class="stt">'+SK.filter(function(k){return (it.stats[k]||0)!==(base[k]||0);}).map(function(k){var d=(it.stats[k]||0)-(base[k]||0);return '<span class="'+(d>0?'up':'dn')+'">'+SKL[k]+' '+(d>0?'▲':'▼')+' '+(k==='spd'?Math.abs(d).toFixed(2):Math.abs(Math.round(d*10)/10))+'</span>';}).join('')+(cur?'':'<span class="muted">Empty slot</span>')+'</div>';}
+  if(opt.vs){var base=cur?cur.stats:{};cmp='<div class="stt">'+SK.filter(function(k){return (it.stats[k]||0)!==(base[k]||0);}).map(function(k){var d=(it.stats[k]||0)-(base[k]||0);return '<span class="'+(d>0?'up':'dn')+'">'+SKL[k]+' '+(d>0?'▲':'▼')+' '+(k==='spd'?spdP(Math.abs(d)):Math.abs(Math.round(d*10)/10))+'</span>';}).join('')+(cur?'':'<span class="muted">Empty slot</span>')+'</div>';}
   var perks=it.perks.map(function(p){return '<div class="perk"><b>'+esc(p.name)+'</b> '+fmtS(p.stat,p.value)+' · '+esc(p.desc)+'</div>';}).join('');
   var leg=(it.rarity==='legendary'||it.rarity==='mythic')?' leg':'';
   return '<div class="item'+leg+'" style="--rc:'+rc(it.rarity)+'"><div class="row sp"><span class="rar">'+rlabel(it.rarity)+' · '+SLOTNAME[it.slot]+'</span><span class="small muted num">'+'ilvl '+it.ilvl+'</span></div>'+
@@ -505,7 +506,7 @@ function heroView(){var L=lvl(),g=gearMap(),st=heroStats(),ci=FEAT.chestStatus(s
   SLOTS.forEach(function(sl){if(g[sl])gs+=LOOT.itemScore(g[sl]);});gs=Math.round(gs);
   var tiles=SLOTS.map(function(sl){var it=g[sl];return '<button class="tile'+(it?' has':'')+'" data-act="gear-jump"'+(it?' style="--rc:'+rc(it.rarity)+'"':'')+' aria-label="'+SLOTNAME[sl]+': '+(it?esc(it.name):'empty')+'">'+ic(SLI[sl]||'gem')+'</button>';}).join('');
   var attrs=STATS.map(function(x){return '<div class="hrow"><span><i class="dot" style="--c:var(--'+x[0]+')"></i>'+x[1]+'</span><b class="num">'+skillLv(x[0])+'</b></div>';}).join('');
-  var comb=SK.map(function(k){return '<div class="hrow"><span>'+SKL[k]+'</span><b class="num">'+(k==='spd'?st[k].toFixed(2):k==='crit'||k==='luck'?st[k].toFixed(1)+'%':fmtN(st[k]))+'</b></div>';}).join('');
+  var comb=SK.map(function(k){return '<div class="hrow"><span>'+SKL[k]+'</span><b class="num">'+(k==='spd'?spdP(st[k]):k==='crit'||k==='luck'?st[k].toFixed(1)+'%':fmtN(st[k]))+'</b></div>';}).join('');
   return '<div class="stage3d hero3d" id="viewer3d" style="'+heroVarsStyle()+'"><div class="fb"><div class="fbh">'+heroSvg()+'</div></div>'+
    '<div class="hp hp-id"><div class="hname">'+esc(state.name)+'</div><div class="row" style="gap:6px"><span class="pill">Lv '+L+'</span><span class="small">'+HERO_TITLES[HERO.tierForLevel(L)]+'</span></div><div class="hxp"><i style="width:'+pr.pct+'%"></i></div><div class="small num hxpt">'+pr.into+' / '+(pr.need||'max')+' XP</div></div>'+
    '<span class="gold num hgold" aria-label="'+state.gold+' gold and '+state.shards+' Forge shards"><i class="coin"></i>'+state.gold+' <span style="opacity:.5">·</span> <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" style="vertical-align:-2px;color:#9fd8ff"><path d="'+ICONS.gem+'"/></svg> <span style="color:#9fd8ff">'+state.shards+'<span style="opacity:.6">·'+state.shards2+'·'+state.shards3+'</span></span></span>'+

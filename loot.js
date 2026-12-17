@@ -372,7 +372,7 @@ var LOOT = (function () {
   }
 
   function fmtStat(stat, v) {
-    if (stat === 'spd') { return '+' + v.toFixed(2) + ' SPD'; }
+    if (stat === 'spd') { return '+' + (Math.round(v * 1000) / 10) + '% SPD'; }
     if (stat === 'crit') { return '+' + v.toFixed(1) + '% CRIT'; }
     if (stat === 'luck') { return '+' + v.toFixed(1) + '% LUCK'; }
     return '+' + v + ' ' + stat.toUpperCase();
