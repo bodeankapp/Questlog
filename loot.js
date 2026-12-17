@@ -59,7 +59,7 @@ var LOOT = (function () {
   function normLevel(l) {
     l = Math.floor(Number(l));
     if (!isFinite(l)) { l = 1; }
-    return clamp(l, 1, 99);
+    return clamp(l, 1, 149);
   }
 
   // ---------------------------------------------------------------- perks

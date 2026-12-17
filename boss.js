@@ -1,14 +1,14 @@
 /* Life Questlog - level curve, bosses, fight sim. Plain ES5, no DOM. Global: BOSS */
 var BOSS = (function () {
-  var MAX_LEVEL = 99, MAX_ROUNDS = 30;
-  var C1 = 33.45, C2 = 1.283;          // cumXp(L) = round5(C1*x + C2*x^2), x = L-1. Level 99 = 15,600 XP = 52 weeks at 300 XP/week
+  var MAX_LEVEL = 149, BASE_MAX = 99, MAX_ROUNDS = 30; // levels 100 to 149 are Beyond, unlocked by the key and the door
+  var C1 = 33.45, C2 = 1.283;          // cumXp(L) = round5(C1*x + C2*x^2), x = L-1. Level 99 = 9,653 XP, level 149 = 18,278 XP
   var SKILL_FACTOR = 0.5;              // skill curve needs half the XP
 
   var CUM = [0, 0];
   (function () {
     for (var L = 2; L <= MAX_LEVEL + 1; L++) {
       var x = L - 1;
-      CUM[L] = Math.round((C1 * x + C2 * x * x) / 5) * 5;
+      CUM[L] = 49 * x + x * (x + 1) / 2; // flat curve: 50 XP for level 1 to 2, 51 for the next, and so on (147 for 98 to 99)
     }
   })();
 
@@ -23,12 +23,12 @@ var BOSS = (function () {
     }
     return lo;
   }
-  function levelFor(xp) { return searchLevel(xp, 1); }
-  function skillLevelFor(xp) { return searchLevel(xp, SKILL_FACTOR); }
-  function progress(xp) {
+  function levelFor(xp, cap) { return Math.min(cap || MAX_LEVEL, searchLevel(xp, 1)); }
+  function skillLevelFor(xp, cap) { return Math.min(cap || MAX_LEVEL, searchLevel(xp, SKILL_FACTOR)); }
+  function progress(xp, cap) {
     xp = Math.max(0, xp || 0);
-    var L = levelFor(xp);
-    if (L >= MAX_LEVEL) return { L: MAX_LEVEL, into: xp - CUM[MAX_LEVEL], need: 0, pct: 100 };
+    var top = cap || MAX_LEVEL, L = levelFor(xp, top);
+    if (L >= top) return { L: top, into: Math.max(0, xp - CUM[top]), need: 0, pct: 100 };
     var into = xp - CUM[L], need = CUM[L + 1] - CUM[L];
     return { L: L, into: into, need: need, pct: Math.min(100, Math.floor(100 * into / need)) };
   }
@@ -97,6 +97,27 @@ var BOSS = (function () {
   // attack, defence and health are shown 10x bigger (hero and bosses together, so fights are unchanged)
   var BSCALE = [0.9, 1, 1.24, 1.19, 1.33, 1.73, 2.6, 2.15, 2.7]; // tuned against the new rarity steps
   BOSSES.forEach(function (bb, bi) { var f = BSCALE[bi] || 1; bb.atk = Math.round(bb.atk * 10 * f * 10) / 10; bb.def = Math.round(bb.def * 10 * f * 10) / 10; bb.hp = Math.round(bb.hp * 10 * f); });
+
+  // ---- Beyond: nine echoes behind the door, for levels 100 to 149 ----
+  var EK = [43.8, 29.3, 24.6, 18.6, 14.6, 11.6, 8.7, 8.2, 6.6]; // stat growth over the originals, tuned by simulation
+  var ECHO = [
+    { n: 'Echo of the Snooze Button', t: 'It Woke Up Louder', l: 'The alarm rings in a room with no bed. Five more minutes became five more years.', rec: 102, xp: 80, gold: 400 },
+    { n: 'Echo of Procrastination', t: 'Wyrm of the Day After Tomorrow', l: 'It learned that tomorrow never ends, and it grew fat on that.', rec: 108, xp: 110, gold: 1000 },
+    { n: 'Echo of the Doomscroll', t: 'Hydra of the Endless Feed', l: 'Every head shows a different screen, and none of them ever scrolls to the end.', rec: 115, xp: 140, gold: 2000 },
+    { n: 'Echo of the Comfort Zone', t: 'Golem of the Warm Room', l: 'It rebuilt the room around you while you were busy being comfortable.', rec: 122, xp: 170, gold: 3600 },
+    { n: 'Echo of Perfectionism', t: 'Wraith of the Last Edit', l: 'It has been finishing the same page since before you started.', rec: 129, xp: 200, gold: 6000 },
+    { n: 'Echo of the Inner Critic', t: 'The Voice Behind the Voice', l: 'It stopped shouting. Now it only sighs, and somehow that hurts more.', rec: 135, xp: 230, gold: 10000 },
+    { n: 'Echo of Burnout', t: 'Behemoth of the Empty Tank', l: 'It never stops and never rests, and it expects the same of you.', rec: 141, xp: 260, gold: 16000 },
+    { n: 'Echo of Sunk Cost', t: 'Leviathan of the Heavy Anchor', l: 'The deeper it sinks, the harder it holds on. It is very proud of how long it has held on.', rec: 146, xp: 290, gold: 24000 },
+    { n: 'Mediocrity Unbound', t: 'The Last Echo', l: 'Not your old self. Every self you could have stayed, all at once.', rec: 149, xp: 320, gold: 48000 }
+  ];
+  ECHO.forEach(function (e, k) {
+    var base = BOSSES[k], c = JSON.parse(JSON.stringify(base)), f = EK[k];
+    c.id = 'echo' + (k + 1); c.name = e.n; c.title = e.t; c.lore = e.l; c.recLevel = e.rec; c.beyond = true; c.key = 'ECHO ' + (k + 1); c.rank = 'Beyond ' + (k + 1);
+    c.hp = Math.round(base.hp * f); c.atk = Math.round(base.atk * f * 10) / 10; c.def = Math.round(base.def * f * 10) / 10;
+    c.reward = { xp: e.xp, gold: e.gold, extraChest: k % 2 === 0 };
+    BOSSES.push(c);
+  });
 
   // ---- helpers ----
   function makeRng(seed) { // mulberry32
@@ -215,7 +236,7 @@ var BOSS = (function () {
       else if (typeof v === 'number') flags[v] = true;
       else for (var k = 0; k < BOSSES.length; k++) if (BOSSES[k].id === v) flags[k] = true;
     }
-    for (i = 0; i < BOSSES.length; i++) if (!flags[i]) return i;
+    for (i = 0; i < 9; i++) if (!flags[i]) return i;
     return -1;
   }
   function canFightHint(wc) {
@@ -226,7 +247,7 @@ var BOSS = (function () {
     return { label: 'Hopeless', color: '#f85149' };
   }
 
-  return { MAX_LEVEL: MAX_LEVEL, MAX_ROUNDS: MAX_ROUNDS, cumXp: cumXp, levelFor: levelFor, progress: progress,
+  return { MAX_LEVEL: MAX_LEVEL, BASE_MAX: BASE_MAX, EK: EK, MAX_ROUNDS: MAX_ROUNDS, cumXp: cumXp, levelFor: levelFor, progress: progress,
            skillLevelFor: skillLevelFor, baseStats: baseStats, BOSSES: BOSSES, fight: fight, power: power,
            winChance: winChance, nextBoss: nextBoss, canFightHint: canFightHint, makeRng: makeRng };
 })();
