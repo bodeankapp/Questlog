@@ -28,8 +28,11 @@ var LOOT = (function () {
   var i;
   for (i = 0; i < RARITIES.length; i++) { RARITY_COLOR[RARITIES[i].id] = RARITIES[i].color; }
 
-  var ODDS_L1 = [60, 28, 9.5, 2.3, 0.2];
-  var ODDS_L99 = [30, 32, 24, 10, 4];
+  // Chest odds in percent [common, uncommon, rare, epic, legendary]. They step up every 10 levels (band 0 = lv 1-10 ... band 9 = lv 91-99).
+  var ODDS_L1 = [45, 30, 17, 7, 1];
+  var ODDS_L99 = [15, 25, 30, 25, 5];
+  var DAILY_L1 = [58, 29, 9.5, 3, 0.5];
+  var DAILY_L99 = [26, 30, 27, 14, 3];
   var LUCK_GAIN = [0, 0.01, 0.03, 0.06, 0.10];
   var RARITY_MULT = [1, 1.2, 1.5, 1.9, 2.5];
   var PITY_THRESHOLD = 5;
@@ -295,9 +298,9 @@ var LOOT = (function () {
   function odds(level, luck, mods) {
     level = normLevel(level);
     luck = clamp(Number(luck) || 0, 0, 30);
-    var t = (level - 1) / 98, w = [], sum = 0, k;
+    var t = Math.min(9, Math.floor((level - 1) / 10)) / 9, w = [], sum = 0, k, daily = mods === 'daily', a = daily ? DAILY_L1 : ODDS_L1, b = daily ? DAILY_L99 : ODDS_L99;
     for (k = 0; k < 5; k++) {
-      w[k] = (ODDS_L1[k] + (ODDS_L99[k] - ODDS_L1[k]) * t) * (1 + luck * LUCK_GAIN[k]) * (mods ? mods[k] : 1);
+      w[k] = (a[k] + (b[k] - a[k]) * t) * (1 + luck * LUCK_GAIN[k]) * (mods && !daily ? mods[k] : 1);
       sum += w[k];
     }
     for (k = 0; k < 5; k++) { w[k] = 100 * w[k] / sum; }

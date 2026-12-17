@@ -159,7 +159,7 @@ function sellJunk(){var l=junkList(),sum=0;if(!l.length)return;l.forEach(functio
 function rollOne(){var it=LOOT.rollChest(lvl(),heroStats().luck,null,state.pity);
   state.pity.chestsSinceRare=(it.rarity==='common'||it.rarity==='uncommon')?state.pity.chestsSinceRare+1:0;
   if(it.rarity==='legendary')state.legendaryFound=true;state.chestsOpened++;return it;}
-var DAYMODS=[1,1,0.5,0.3,0.12],POTMAX=5,POTS={heal:{name:'Health potion',price:40,desc:'Auto-drunk in a boss fight when your HP drops below 35%. Heals 50% of your max HP.',ic:'M9 3h6M10 3v5l-4 9a3 3 0 003 4h6a3 3 0 003-4l-4-9V3'},power:{name:'Power elixir',price:60,desc:'+20% attack for one boss fight. Used up when you fight.',ic:'M13 2L4 14h7l-1 8 9-12h-7z'}};
+var DAYMODS='daily',POTMAX=5,POTS={heal:{name:'Health potion',price:40,desc:'Auto-drunk in a boss fight when your HP drops below 35%. Heals 50% of your max HP.',ic:'M9 3h6M10 3v5l-4 9a3 3 0 003 4h6a3 3 0 003-4l-4-9V3'},power:{name:'Power elixir',price:60,desc:'+20% attack for one boss fight. Used up when you fight.',ic:'M13 2L4 14h7l-1 8 9-12h-7z'}};
 function goldFor(xp){return Math.max(2,Math.round(xp*0.3));}
 function dayChestList(){return FEAT.dayChests(state,today());}
 function openDayChest(dk){if(dayChestList().indexOf(dk)<0)return;var it=LOOT.rollChest(lvl(),heroStats().luck,null,null,DAYMODS),gold=15+Math.round(lvl()*1.2);
