@@ -555,10 +555,18 @@ var TROPHY=[{name:'The Snooze Button, still ringing',q:'It never saw you coming.
 function trophyMedal(i,got,big){var svg=BOSSART.draw(i).replace(/viewBox="[^"]*"/,'viewBox="45 5 210 210"').replace(/<svg /,'<svg width="100%" height="100%" ');
   return '<div class="tmedal'+(got?'':' lock')+(big?' big':'')+'" style="--acc:'+BOSSART.ACC[i]+'">'+(got?svg:'<span>?</span>')+'</div>';}
 /* The key: one piece per boss. All nine open the door beyond level 99. */
-function keySvg(){var n=baseDone(),full=n>=9,W=40,x0=12,i,parts='',sil='<circle cx="62" cy="60" r="44"/><rect x="100" y="50" width="262" height="20"/><rect x="316" y="68" width="16" height="36"/><rect x="342" y="68" width="16" height="26"/><rect x="290" y="68" width="14" height="22"/>';
-  var defs='<defs><mask id="khole"><rect width="380" height="120" fill="#fff"/><circle cx="62" cy="60" r="20" fill="#000"/></mask>';
+function keySvg(){var n=baseDone(),full=n>=9,W=40,x0=12,i,parts='',
+  sil='<circle cx="56" cy="60" r="27"/><circle cx="56" cy="32" r="19"/><circle cx="56" cy="88" r="19"/><circle cx="28" cy="60" r="19"/><circle cx="84" cy="60" r="19"/>'+
+   '<rect x="96" y="42" width="12" height="36" rx="3"/><rect x="118" y="47" width="8" height="26" rx="2"/><rect x="84" y="54" width="272" height="12" rx="2"/>'+
+   '<polygon points="168,60 188,40 208,60 188,80"/><polygon points="228,60 240,48 252,60 240,72"/>'+
+   '<rect x="286" y="64" width="14" height="32" rx="2"/><rect x="308" y="64" width="14" height="20" rx="2"/><rect x="330" y="64" width="14" height="38" rx="2"/><polygon points="350,52 376,60 350,68"/>',
+  holes='<circle cx="56" cy="60" r="13" fill="#000"/><circle cx="188" cy="60" r="6" fill="#000"/><circle cx="240" cy="60" r="3" fill="#000"/><circle cx="293" cy="86" r="3" fill="#000"/><circle cx="337" cy="90" r="3" fill="#000"/>',
+  eng='<path d="M56 36v-6M56 84v6M32 60h-6M80 60h6M112 60h170M196 60h28M259 60h22" stroke="rgba(0,0,0,.32)" stroke-width="1.4" fill="none"/>';
+  var defs='<defs><mask id="khole"><rect width="380" height="120" fill="#fff"/>'+holes+'</mask><linearGradient id="ksh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>';
   for(i=0;i<9;i++)defs+='<clipPath id="kc'+i+'"><rect x="'+(x0+i*W)+'" y="0" width="'+W+'" height="120"/></clipPath>';defs+='</defs>';
-  for(i=0;i<9;i++){var got=state.bossesDefeated.indexOf(i)>=0;parts+='<g clip-path="url(#kc'+i+')"><g mask="url(#khole)" fill="'+(got?BOSSART.ACC[i]:'rgba(128,128,128,.28)')+'" stroke="'+(got?'rgba(255,255,255,.6)':'rgba(128,128,128,.5)')+'" stroke-width="1.5">'+sil+'</g></g>';}
+  for(i=0;i<9;i++){var got=state.bossesDefeated.indexOf(i)>=0;
+    parts+='<g clip-path="url(#kc'+i+')"><g mask="url(#khole)"><g fill="'+(got?BOSSART.ACC[i]:'rgba(128,128,128,.22)')+'" stroke="'+(got?'rgba(255,255,255,.7)':'rgba(128,128,128,.55)')+'" stroke-width="1.5"'+(got?'':' stroke-dasharray="4 3"')+'>'+sil+'</g>'+(got?'<g fill="url(#ksh)">'+sil+'</g>'+eng:'')+'</g></g>';}
+  if(full)parts+='<circle cx="56" cy="60" r="7" class="kgem"/><path d="M56 53l5 7-5 7-5-7z" fill="#fff" opacity=".85"/>';
   return '<svg viewBox="0 0 380 120" class="keysvg'+(full?' full':'')+'" role="img" aria-label="Key: '+n+' of 9 pieces">'+defs+parts+'</svg>';}
 function doorCard(){var n=baseDone(),full=n>=9;
   return '<section class="card doorc"><div class="row sp"><span class="cap">The door beyond '+infoBtn('door')+'</span><span class="small muted num">Key '+n+'/9</span></div>'+keySvg()+

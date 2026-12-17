@@ -381,3 +381,5 @@ form[data-form=task] input[name=title]{flex:1 1 0;min-width:0}.szs{flex:0 0 auto
 .keysvg{width:100%;height:auto;display:block;margin-top:8px}.keysvg.full{filter:drop-shadow(0 0 10px #f2b84b)}
 .doorc{margin-top:12px}
 .ech svg{filter:hue-rotate(150deg) saturate(1.3) brightness(0.9)}.bcard.echo{box-shadow:inset 0 0 0 1px var(--acc)}
+
+.keysvg .kgem{fill:#f2b84b}.keysvg.full{animation:kglow 2.6s ease-in-out infinite}@keyframes kglow{0%,100%{filter:drop-shadow(0 0 6px #f2b84b)}50%{filter:drop-shadow(0 0 16px #ffd98a)}}@media(prefers-reduced-motion:reduce){.keysvg.full{animation:none}}
