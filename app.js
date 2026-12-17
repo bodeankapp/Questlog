@@ -69,14 +69,14 @@ function normalize(r){var s=JSON.parse(JSON.stringify(r));
   s.stats=Object.assign({body:0,mind:0,craft:0,career:0,spirit:0},s.stats||{});
   ['quests','log','inventory','bossesDefeated','savedQuotes','dismissedSuggestions','acceptedSuggestions'].forEach(function(k){if(!Array.isArray(s[k]))s[k]=[];});
   s.quests.forEach(function(q){q.days=Array.isArray(q.days)?q.days.filter(function(x){return x>=0&&x<=6&&x%1===0;}):[];q.subs=Array.isArray(q.subs)?q.subs:[];q.effort=+q.effort||1;if(!Array.isArray(q.stats)||!q.stats.length)q.stats=[q.stat||'mind'];});
-  s.equipped=s.equipped||{};s.gold=+s.gold||0;s.shards=Math.max(0,Math.floor(+s.shards||0));s.shards2=Math.max(0,Math.floor(+s.shards2||0));s.shards3=Math.max(0,Math.floor(+s.shards3||0));s.shDay=(s.shDay&&typeof s.shDay==='object'&&s.shDay.day)?{day:String(s.shDay.day),n:Math.max(0,+s.shDay.n||0)}:{day:'',n:0};s.potions={heal:Math.max(0,Math.min(5,+(s.potions&&s.potions.heal)||0)),power:Math.max(0,Math.min(5,+(s.potions&&s.potions.power)||0))};s.dayChests=(s.dayChests&&typeof s.dayChests==='object')?s.dayChests:{};s.shop=(s.shop&&typeof s.shop==='object'&&Array.isArray(s.shop.sold))?{day:String(s.shop.day||''),sold:s.shop.sold.slice(0,40)}:{day:'',sold:[]};s.pity=s.pity||{chestsSinceRare:0};s.dayPity=Math.max(0,Math.floor(+s.dayPity||0));s.chestsOpened=+s.chestsOpened||0;
+  s.equipped=s.equipped||{};s.gold=+s.gold||0;s.shards=Math.max(0,Math.floor(+s.shards||0));s.gxp=(s.gxp&&typeof s.gxp==='object'&&s.gxp.day)?{day:String(s.gxp.day),xp:Math.max(0,+s.gxp.xp||0)}:{day:'',xp:0};s.shards2=Math.max(0,Math.floor(+s.shards2||0));s.shards3=Math.max(0,Math.floor(+s.shards3||0));s.shDay=(s.shDay&&typeof s.shDay==='object'&&s.shDay.day)?{day:String(s.shDay.day),n:Math.max(0,+s.shDay.n||0)}:{day:'',n:0};s.potions={heal:Math.max(0,Math.min(5,+(s.potions&&s.potions.heal)||0)),power:Math.max(0,Math.min(5,+(s.potions&&s.potions.power)||0))};s.dayChests=(s.dayChests&&typeof s.dayChests==='object')?s.dayChests:{};s.shop=(s.shop&&typeof s.shop==='object'&&Array.isArray(s.shop.sold))?{day:String(s.shop.day||''),sold:s.shop.sold.slice(0,40)}:{day:'',sold:[]};s.pity=s.pity||{chestsSinceRare:0};s.dayPity=Math.max(0,Math.floor(+s.dayPity||0));s.chestsOpened=+s.chestsOpened||0;
   s.totalCompleted=+s.totalCompleted||0;s.xp=+s.xp||0;s.name=s.name||'Hero';s.updatedAt=+s.updatedAt||0;
   if(!Object.keys(s.equipped).length&&!s.inventory.length&&!s.chestsOpened){
     ['weapon','helm','chest','legs','boots'].forEach(function(sl){var it=LOOT.makeItem(sl,'common',5,function(){return 0.5;});it.flavour='Your starting kit. Better gear comes from weekly chests and bosses.';s.equipped[sl]=it;});}
   s.companion=s.companion||'chick';s.skin=s.skin||COMP.SKINS[0].id;
   if(typeof s.lightShown!=='number')s.lightShown=Array.isArray(s.bossesDefeated)?s.bossesDefeated.length:0;
-  if(!Array.isArray(s.events))s.events=[];s.events=s.events.filter(function(e){return e&&e.title&&/^\d{4}-\d{2}-\d{2}$/.test(e.date||'');}).map(function(e){return {id:e.id||rid(),title:String(e.title),date:e.date,time:/^\d{2}:\d{2}$/.test(e.time||'')?e.time:'',done:!!e.done,note:e.note||'',uid:e.uid||'',src:e.src==='google'?'google':'',sh:Math.max(0,+e.sh||0),shDay:e.shDay||'',mins:Math.min(1440,Math.max(0,Math.round(+e.mins||0)))};});
-  s.tasks=(Array.isArray(s.tasks)?s.tasks:[]).filter(function(t){return t&&t.title&&/^\d{4}-\d{2}-\d{2}$/.test(t.date||'');}).map(function(t){return {id:t.id||rid(),title:String(t.title).slice(0,120),date:t.date,done:!!t.done,size:(t.size==='q'||t.size==='b')?t.size:'n',sh:Math.max(0,+t.sh||0),shDay:t.shDay||''};});
+  if(!Array.isArray(s.events))s.events=[];s.events=s.events.filter(function(e){return e&&e.title&&/^\d{4}-\d{2}-\d{2}$/.test(e.date||'');}).map(function(e){return {id:e.id||rid(),title:String(e.title),date:e.date,time:/^\d{2}:\d{2}$/.test(e.time||'')?e.time:'',done:!!e.done,note:e.note||'',uid:e.uid||'',src:e.src==='google'?'google':'',sh:Math.max(0,+e.sh||0),shDay:e.shDay||'',gxp:Math.max(0,+e.gxp||0),gxpDay:e.gxpDay||'',mins:Math.min(1440,Math.max(0,Math.round(+e.mins||0)))};});
+  s.tasks=(Array.isArray(s.tasks)?s.tasks:[]).filter(function(t){return t&&t.title&&/^\d{4}-\d{2}-\d{2}$/.test(t.date||'');}).map(function(t){return {id:t.id||rid(),title:String(t.title).slice(0,120),date:t.date,done:!!t.done,size:(t.size==='q'||t.size==='b')?t.size:'n',sh:Math.max(0,+t.sh||0),shDay:t.shDay||'',gxp:Math.max(0,+t.gxp||0),gxpDay:t.gxpDay||''};});
   s.ui=UISTYLES.some(function(u){return u[0]===s.ui;})?s.ui:'classic';s.themeChosen=!!s.themeChosen;if(!s.theme||(s.theme==='system'&&!s.themeChosen))s.theme='light';
   return s;}
 function load(){try{var t=localStorage.getItem(KEY);return t?normalize(JSON.parse(t)):null;}catch(e){return null;}}
@@ -183,11 +183,17 @@ function rollSet(n){var items=[],i,L=lvl(),lk=heroStats().luck;
 function rollOne(){return rollSet(1)[0];}
 var PITY_WEEK=3,PITY_DAY=5;
 var DAYMODS='daily',POTMAX=5,POTS={heal:{name:'Health potion',price:40,desc:'Auto-drunk in a boss fight when your HP drops below 35%. Heals 50% of your max HP.',ic:'M9 3h6M10 3v5l-4 9a3 3 0 003 4h6a3 3 0 003-4l-4-9V3'},power:{name:'Power elixir',price:60,desc:'+20% attack for one boss fight. Used up when you fight.',ic:'M13 2L4 14h7l-1 8 9-12h-7z'}};
+function xpToggle(o,label){var t=today(),g=state.gxp&&state.gxp.day===t?state.gxp:{day:t,xp:0};
+  if(o.done){var give=Math.min(xpFor(o,label),Math.max(0,GXP_CAP-g.xp)),bL=lvl();if(give>0){state.xp+=give;g.xp+=give;state.gxp=g;o.gxp=give;o.gxpDay=t;logPush(label+': '+o.title,give,'');if(lvl()>bL){ui.flash=true;toast('Level up! You are Lv '+lvl(),true);}}}
+  else if(o.gxp){state.xp=Math.max(0,state.xp-o.gxp);if(o.gxpDay===g.day){g.xp=Math.max(0,g.xp-o.gxp);state.gxp=g;}o.gxp=0;o.gxpDay='';}}
 var SH_CAP=20,SH_EACH=2,TSIZE={q:{n:'Quick',v:1},n:{n:'Normal',v:2},b:{n:'Big',v:4}};
 function shFor(o,kind){if(kind==='Task')return TSIZE[o.size||'n'].v;var m=o.mins|0;return !m?2:m<=30?1:m<=60?2:m<=120?3:m<=240?4:5;}
+var GXP_CAP=30;
+function xpFor(o,kind){var band=Math.min(9,Math.floor((lvl()-1)/10));return Math.max(1,Math.round(shFor(o,kind)*(1.5+band*0.28)));}
 function hm(t,m){var h=+t.slice(0,2)*60+ +t.slice(3,5)+m;h=Math.min(h,1439);return pad(Math.floor(h/60))+':'+pad(h%60);}
 function durTxt(m){return m<60?m+' min':(m%60?Math.floor(m/60)+' h '+(m%60)+' min':(m/60)+' h');}
-function shardToggle(o,label){ // tasks and events give Forge shards, no XP
+function shardToggle(o,label){ // tasks and events give Forge shards plus a little overall XP (no skill XP)
+  xpToggle(o,label);
   var t=today(),g=state.shDay&&state.shDay.day===t?state.shDay:{day:t,n:0};
   if(o.done){var give=Math.min(shFor(o,label),Math.max(0,SH_CAP-g.n));if(give>0){state.shards+=give;g.n+=give;state.shDay=g;o.sh=give;o.shDay=t;toast('+'+give+' Forge shards');}else toast('Daily shard limit reached ('+SH_CAP+')');}
   else if(o.sh){state.shards=Math.max(0,state.shards-o.sh);if(o.shDay===g.day){g.n=Math.max(0,g.n-o.sh);state.shDay=g;}o.sh=0;o.shDay='';}}
@@ -265,7 +271,7 @@ function agenda(d){var out=[];
   evsOn(d).forEach(function(e){out.push({t:'e',time:e.time||'',e:e,done:e.done,title:e.title});});
   var timed=out.filter(function(i){return i.time;}).sort(cmpTime),any=out.filter(function(i){return !i.time;});
   return {timed:timed,any:any,all:undoneFirst(timed.concat(any),function(i){return i.done;}),done:out.filter(function(i){return i.done;}).length,total:out.length};}
-function shTag(o,kind){return '+'+(o.done&&o.sh?o.sh:shFor(o,kind||'Event'))+' shards';}
+function shTag(o,kind){kind=kind||'Event';return '+'+(o.done&&o.sh?o.sh:shFor(o,kind))+' shards · +'+(o.done&&o.gxp?o.gxp:xpFor(o,kind))+' XP';}
 function todoRow(it){var h=it.t==='h',id=h?it.q.id:it.e.id,meta=h?'+'+unit(it.q)+' XP'+(liveStreak(it.q)>=2?' · '+liveStreak(it.q)+'-day streak':''):'Event · '+(it.e.mins?durTxt(it.e.mins)+' · ':'')+shTag(it.e);
   return '<li class="todo'+(it.done?' done':'')+'"><button class="check" data-act="'+(h?'toggle':'ev-toggle')+'" data-id="'+id+'" aria-pressed="'+it.done+'" aria-label="Mark done: '+esc(it.title)+'">'+ic('check')+'</button><div class="tt"><div class="qt">'+esc(it.title)+'</div><div class="qm"><span>'+meta+'</span></div></div>'+(it.time?'<span class="tm num">'+esc(it.time)+(!h&&it.e.mins?'–'+hm(it.time,it.e.mins):'')+'</span>':'')+'</li>';}
 function planBtn(){return '<button class="btn sm" data-act="tab" data-id="plan">Open plan</button>';}
@@ -325,7 +331,7 @@ function infoBtn(k){var on=!!(ui.info&&ui.info[k]);return '<button class="infob"
 function infoNote(k,t){return (ui.info&&ui.info[k])?'<p class="small muted infon" role="note">'+esc(t)+'</p>':'';}
 function notepad(){var l=tasksToday(),dn=l.filter(function(x){return x.done;}).length;
   return '<div class="notepad"><div class="row sp"><span class="cap">Notepad: to do today '+infoBtn('shards')+'</span><span class="small num"><b>'+dn+'</b> of '+l.length+'</span></div>'+
-   (l.length?(function(f){return '<ul class="todos">'+f.html+'</ul>'+f.btn;})(foldList(l,'notes',taskRow)):'<p class="small muted" style="margin:8px 0">Nothing on the list. Add what has to get done today so you do not forget it.</p>')+infoNote('shards','Finished tasks and events give Forge shards to upgrade gear. Tasks give shards by their size (Quick 1, Normal 2, Big 4). Events give shards by how long they last (30 min 1, 1 h 2, 2 h 3, 4 h 4, longer 5). Max '+SH_CAP+' shards a day. Unfinished tasks carry over to the next day.')+
+   (l.length?(function(f){return '<ul class="todos">'+f.html+'</ul>'+f.btn;})(foldList(l,'notes',taskRow)):'<p class="small muted" style="margin:8px 0">Nothing on the list. Add what has to get done today so you do not forget it.</p>')+infoNote('shards','Finished tasks and events give Forge shards to upgrade gear. Tasks give shards by their size (Quick 1, Normal 2, Big 4). Events give shards by how long they last (30 min 1, 1 h 2, 2 h 3, 4 h 4, longer 5). They also give a little overall XP (about the same as a shard or two, more as you level). Max '+SH_CAP+' shards and '+GXP_CAP+' XP a day. Unfinished tasks carry over to the next day.')+
    '<form class="row" data-form="task" style="margin-top:8px"><input type="text" name="title" maxlength="120" autocomplete="off" placeholder="Add a task" aria-label="New task for today"><select name="size" aria-label="Task size" class="szs"><option value="q">Quick</option><option value="n" selected>Normal</option><option value="b">Big</option></select><button class="btn pri" type="submit">Add</button></form>'+
    (dn?'<div style="margin-top:8px"><button class="btn sm ghost" data-act="task-clear">Clear done</button></div>':'')+'</div>';}
 
@@ -767,7 +773,7 @@ function gcFetch(){GC.busy=true;ui.gMsg='Syncing…';softRender();var t=today(),
     .catch(function(e){GC.busy=false;ui.gMsg=/^auth401/.test(e.message)?'Google sign-in expired. Tap Sync to reconnect.':/^auth403/.test(e.message)?'Google refused access. Check that the Calendar API is enabled and your account is a test user.':'Could not reach Google Calendar. It will retry.';softRender();gcDone();});}
   page();}
 function gcApply(items){var prev={},from=FEAT.addDays(today(),-7),out=[];state.events.forEach(function(e){if(e.src==='google')prev[e.uid]=e;});
-  function ev(it,title,d,time,mins){var uid='g:'+it.id+'@'+d,old=prev[uid];return {id:old?old.id:rid(),title:title,date:d,time:time,done:old?old.done:false,note:old?old.note:'',uid:uid,src:'google',sh:old?old.sh||0:0,shDay:old?old.shDay||'':'',mins:mins||0};}
+  function ev(it,title,d,time,mins){var uid='g:'+it.id+'@'+d,old=prev[uid];return {id:old?old.id:rid(),title:title,date:d,time:time,done:old?old.done:false,note:old?old.note:'',uid:uid,src:'google',sh:old?old.sh||0:0,shDay:old?old.shDay||'':'',gxp:old?old.gxp||0:0,gxpDay:old?old.gxpDay||'':'',mins:mins||0};}
   items.forEach(function(it){if(it.status==='cancelled')return;var title=(it.summary||'(No title)').slice(0,80),s=it.start||{},e=it.end||{};
     if(s.date){var d=s.date,end=e.date||FEAT.addDays(d,1),n=0;while(d<end&&n<14){out.push(ev(it,title,d,''));d=FEAT.addDays(d,1);n++;}}
     else if(s.dateTime){var dt=new Date(s.dateTime);var en=e.dateTime?new Date(e.dateTime):null,mn=en?Math.round((en-dt)/60000):0;out.push(ev(it,title,ymd(dt),pad(dt.getHours())+':'+pad(dt.getMinutes()),mn>0?Math.min(1440,mn):0));}});
