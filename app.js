@@ -69,7 +69,7 @@ function normalize(r){var s=JSON.parse(JSON.stringify(r));
   s.stats=Object.assign({body:0,mind:0,craft:0,career:0,spirit:0},s.stats||{});
   ['quests','log','inventory','bossesDefeated','savedQuotes','dismissedSuggestions','acceptedSuggestions'].forEach(function(k){if(!Array.isArray(s[k]))s[k]=[];});
   s.quests.forEach(function(q){q.days=Array.isArray(q.days)?q.days.filter(function(x){return x>=0&&x<=6&&x%1===0;}):[];q.subs=Array.isArray(q.subs)?q.subs:[];q.effort=+q.effort||1;if(!Array.isArray(q.stats)||!q.stats.length)q.stats=[q.stat||'mind'];});
-  s.equipped=s.equipped||{};s.gold=+s.gold||0;s.shards=Math.max(0,Math.floor(+s.shards||0));s.shards2=Math.max(0,Math.floor(+s.shards2||0));s.shards3=Math.max(0,Math.floor(+s.shards3||0));s.shDay=(s.shDay&&typeof s.shDay==='object'&&s.shDay.day)?{day:String(s.shDay.day),n:Math.max(0,+s.shDay.n||0)}:{day:'',n:0};s.potions={heal:Math.max(0,Math.min(5,+(s.potions&&s.potions.heal)||0)),power:Math.max(0,Math.min(5,+(s.potions&&s.potions.power)||0))};s.dayChests=(s.dayChests&&typeof s.dayChests==='object')?s.dayChests:{};s.shop=(s.shop&&typeof s.shop==='object'&&Array.isArray(s.shop.sold))?{day:String(s.shop.day||''),sold:s.shop.sold.slice(0,40)}:{day:'',sold:[]};s.pity=s.pity||{chestsSinceRare:0};s.chestsOpened=+s.chestsOpened||0;
+  s.equipped=s.equipped||{};s.gold=+s.gold||0;s.shards=Math.max(0,Math.floor(+s.shards||0));s.shards2=Math.max(0,Math.floor(+s.shards2||0));s.shards3=Math.max(0,Math.floor(+s.shards3||0));s.shDay=(s.shDay&&typeof s.shDay==='object'&&s.shDay.day)?{day:String(s.shDay.day),n:Math.max(0,+s.shDay.n||0)}:{day:'',n:0};s.potions={heal:Math.max(0,Math.min(5,+(s.potions&&s.potions.heal)||0)),power:Math.max(0,Math.min(5,+(s.potions&&s.potions.power)||0))};s.dayChests=(s.dayChests&&typeof s.dayChests==='object')?s.dayChests:{};s.shop=(s.shop&&typeof s.shop==='object'&&Array.isArray(s.shop.sold))?{day:String(s.shop.day||''),sold:s.shop.sold.slice(0,40)}:{day:'',sold:[]};s.pity=s.pity||{chestsSinceRare:0};s.dayPity=Math.max(0,Math.floor(+s.dayPity||0));s.chestsOpened=+s.chestsOpened||0;
   s.totalCompleted=+s.totalCompleted||0;s.xp=+s.xp||0;s.name=s.name||'Hero';s.updatedAt=+s.updatedAt||0;
   if(!Object.keys(s.equipped).length&&!s.inventory.length&&!s.chestsOpened){
     ['weapon','helm','chest','legs','boots'].forEach(function(sl){var it=LOOT.makeItem(sl,'common',5,function(){return 0.5;});it.flavour='Your starting kit. Better gear comes from weekly chests and bosses.';s.equipped[sl]=it;});}
@@ -172,9 +172,16 @@ function unequip(sl){var cur=state.equipped[sl];if(!cur)return;delete state.equi
 function salvage(id){var i=findBag(id);if(i<0)return;var r=state.inventory[i];if(r.mythic)return;state.gold+=salvageValue(r);state.inventory.splice(i,1);toast('Sold for '+salvageValue(r)+' gold');commit();}
 function junkList(){return state.inventory.filter(function(r){return !r.mythic&&(r.rarity==='common'||r.rarity==='uncommon');});}
 function sellJunk(){var l=junkList(),sum=0;if(!l.length)return;l.forEach(function(r){sum+=salvageValue(r);});state.inventory=state.inventory.filter(function(r){return r.mythic||!(r.rarity==='common'||r.rarity==='uncommon');});state.gold+=sum;ui.junk=false;toast('Sold '+l.length+' items for '+sum+' gold');commit();}
-function rollOne(){var it=LOOT.rollChest(lvl(),heroStats().luck,null,state.pity);
-  state.pity.chestsSinceRare=(it.rarity==='common'||it.rarity==='uncommon')?state.pity.chestsSinceRare+1:0;
-  if(it.rarity==='legendary')state.legendaryFound=true;state.chestsOpened++;return it;}
+function lowR(it){return it.rarity==='common'||it.rarity==='uncommon';}
+/* Pity counts whole chests: after PITY_WEEK chests with no Rare or better, the next weekly chest is guaranteed one. */
+function rollSet(n){var items=[],i,L=lvl(),lk=heroStats().luck;
+  for(i=0;i<n;i++)items.push(LOOT.rollChest(L,lk,null,null));
+  var good=items.some(function(x){return !lowR(x);});
+  if(!good&&state.pity.chestsSinceRare>=PITY_WEEK)items[n-1]=LOOT.rollChest(L,lk,null,{chestsSinceRare:99,need:1});
+  state.pity.chestsSinceRare=items.some(function(x){return !lowR(x);})?0:state.pity.chestsSinceRare+1;
+  items.forEach(function(it){if(it.rarity==='legendary')state.legendaryFound=true;state.chestsOpened++;});return items;}
+function rollOne(){return rollSet(1)[0];}
+var PITY_WEEK=3,PITY_DAY=5;
 var DAYMODS='daily',POTMAX=5,POTS={heal:{name:'Health potion',price:40,desc:'Auto-drunk in a boss fight when your HP drops below 35%. Heals 50% of your max HP.',ic:'M9 3h6M10 3v5l-4 9a3 3 0 003 4h6a3 3 0 003-4l-4-9V3'},power:{name:'Power elixir',price:60,desc:'+20% attack for one boss fight. Used up when you fight.',ic:'M13 2L4 14h7l-1 8 9-12h-7z'}};
 var SH_CAP=16,SH_EACH=2;
 function shardToggle(o,label){ // tasks and events give Forge shards, no XP
@@ -183,7 +190,7 @@ function shardToggle(o,label){ // tasks and events give Forge shards, no XP
   else if(o.sh){state.shards=Math.max(0,state.shards-o.sh);if(o.shDay===g.day){g.n=Math.max(0,g.n-o.sh);state.shDay=g;}o.sh=0;o.shDay='';}}
 function goldFor(xp){return Math.max(2,Math.round(xp*0.3));}
 function dayChestList(){return FEAT.dayChests(state,today());}
-function openDayChest(dk){if(dayChestList().indexOf(dk)<0)return;var it=LOOT.rollChest(lvl(),heroStats().luck,null,null,DAYMODS),gold=15+Math.round(lvl()*1.2);
+function openDayChest(dk){if(dayChestList().indexOf(dk)<0)return;var it=LOOT.rollChest(lvl(),heroStats().luck,null,{chestsSinceRare:state.dayPity|0,need:PITY_DAY},DAYMODS),gold=15+Math.round(lvl()*1.2);state.dayPity=lowR(it)?(state.dayPity|0)+1:0;
   bagAdd(it);state.gold+=gold;state=FEAT.openDayMark(state,dk,Date.now());ui.modal={type:'loot',ids:[itemId(it)],title:'Daily chest · '+dayLabel(dk),note:'+'+gold+' gold'};commit();}
 function hashStr(t){var h=2166136261;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
 function shopPrice(it){return Math.max(12,Math.round(LOOT.itemScore(it)*2.4));}
@@ -197,7 +204,7 @@ function buyGear(id){shopSync();var it=shopStock().filter(function(x){return x.i
 function buyPot(k){var P=POTS[k];if(!P)return;if(state.potions[k]>=POTMAX){toast('You can carry '+POTMAX);return;}if(state.gold<P.price){toast('Not enough gold');return;}
   state.gold-=P.price;state.potions[k]++;toast('Bought '+P.name);commit();}
 function openWeekChest(wk){var st=FEAT.chestStatus(state,wk,today());if(!st.eligible)return;
-  var items=[rollOne(),rollOne(),rollOne()],gold=80+lvl()*4;state=FEAT.openChestMark(state,wk,Date.now());state.gold+=gold;
+  var items=rollSet(3),gold=80+lvl()*4;state=FEAT.openChestMark(state,wk,Date.now());state.gold+=gold;
   items.forEach(function(it){bagAdd(it);});ui.modal={type:'loot',ids:items.map(itemId),title:'Weekly chest',note:'+'+gold+' gold'};commit();}
 
 /* ---------- item html ---------- */
@@ -532,7 +539,7 @@ function modalView(){var m=ui.modal;if(!m)return '';var body='';
     body='<div class="cap" style="text-align:center">Loot odds per item</div><div class="chips" style="margin:10px 0;justify-content:center"><button class="chip" data-act="odds" data-id="week" aria-pressed="'+!dk2+'">Weekly · 3 items</button><button class="chip" data-act="odds" data-id="day" aria-pressed="'+dk2+'">Daily · 1 item</button></div>'+
      '<table class="odds"><thead><tr><th>Level</th>'+LOOT.RARITIES.map(function(r){return '<th style="color:'+r.color+'">'+esc(['Cmn','Unc','Rare','Ultra','Legend'][LOOT.RARITIES.indexOf(r)])+'</th>';}).join('')+'</tr></thead><tbody>'+rows+'</tbody></table>'+
      '<p class="small muted" style="margin:10px 0 4px">Your row (level '+lvl()+') is highlighted. With your Luck of '+(Math.round(lk*10)/10)+'% the real odds for you are: '+mine.map(function(x,k){return LOOT.RARITIES[k].label+' '+x.toFixed(1)+'%';}).join(', ')+'.</p>'+
-     (dk2?'<p class="small muted" style="margin:4px 0">Daily chests do not count toward the weekly pity.</p>':'<p class="small muted" style="margin:4px 0">Pity: after 5 weekly chests without a Rare or better, the next low roll is re-rolled.</p>')+
+     (dk2?'<p class="small muted" style="margin:4px 0">Daily chests have their own pity: after '+PITY_DAY+' daily chests without a Rare or better, the next one is guaranteed ('+Math.min(PITY_DAY,state.dayPity|0)+'/'+PITY_DAY+').</p>':'<p class="small muted" style="margin:4px 0">Pity: after '+PITY_WEEK+' weekly chests without a Rare or better, the next weekly chest is guaranteed one ('+Math.min(PITY_WEEK,state.pity.chestsSinceRare)+'/'+PITY_WEEK+').</p>')+
      '<button class="btn full" data-act="close" style="margin-top:12px">Close</button>';}
   else if(m.type==='fight'){var b=BOSS.BOSSES[m.i],r=m.res,d=0;
     body='<div class="cap">'+(r.win?'Victory':'Defeat')+' · '+r.rounds+' rounds</div><div class="bn">'+esc(b.name)+'</div><div class="flog">'+r.log.map(function(l,k){return '<p style="animation:pop .25s both;animation-delay:'+(k*0.28).toFixed(2)+'s">'+esc(l)+'</p>';}).join('')+'</div>'+

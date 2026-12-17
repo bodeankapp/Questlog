@@ -35,7 +35,7 @@ var LOOT = (function () {
   var DAILY_L99 = [26, 30, 27, 14, 3];
   var LUCK_GAIN = [0, 0.01, 0.03, 0.06, 0.10];
   var RARITY_MULT = [1, 1.2, 1.5, 1.9, 2.5];
-  var PITY_THRESHOLD = 5;
+  var PITY_THRESHOLD = 3;
   var MAX_SPD_ITEM = 0.4;
   var CAP_CRIT = 60, CAP_LUCK = 30;
   var UNIT = { atk: 2.4, spd: 0.012, def: 1.6, hp: 6.4, crit: 0.56, luck: 0.48 };
@@ -311,7 +311,7 @@ var LOOT = (function () {
     var o = odds(level, luck, mods), r = rng() * 100, acc = 0, k, tot;
     for (k = 0; k < 5; k++) { acc += o[k]; if (r < acc) { break; } }
     if (k > 4) { k = 4; }
-    if (pity && pity.chestsSinceRare >= PITY_THRESHOLD && k < 2) {
+    if (pity && pity.chestsSinceRare >= (pity.need || PITY_THRESHOLD) && k < 2) {
       tot = o[2] + o[3] + o[4];
       r = rng() * tot;
       k = r < o[2] ? 2 : (r < o[2] + o[3] ? 3 : 4);
