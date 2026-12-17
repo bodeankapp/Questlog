@@ -90,6 +90,11 @@ function normalize(r){var s=JSON.parse(JSON.stringify(r));
     if(gi>=0){var gb=BOSS.BOSSES[3];s.bossesDefeated.splice(gi,1);s.xp=Math.max(0,(+s.xp||0)-gb.reward.xp);if(s.stats)s.stats[gb.weakness]=Math.max(0,(+s.stats[gb.weakness]||0)-gb.reward.xp);s.gold=Math.max(0,(+s.gold||0)-gb.reward.gold);
       s.inventory=(s.inventory||[]).filter(function(x){return x.mythic!=='m_golem';});Object.keys(s.equipped||{}).forEach(function(k){if(s.equipped[k]&&s.equipped[k].mythic==='m_golem')delete s.equipped[k];});}
     s.bossUndo30=1;}
+  if(!s.slotFix1){ /* one-time: any empty gear slot gets the best piece from the bag (the Golem reset had emptied the chest slot) */
+    ['weapon','helm','chest','legs','boots','trinket'].forEach(function(sl){if(s.equipped[sl])return;var best=-1,bs=-1;
+      (s.inventory||[]).forEach(function(r,i){var rs=r.mythic?MYTHIC.byId(r.mythic).slot:r.slot;if(rs!==sl)return;var sc=LOOT.itemScore(r.mythic?MYTHIC.resolve(r,BOSS.levelFor(+s.xp||0)):r);if(sc>bs){bs=sc;best=i;}});
+      if(best>=0){s.equipped[sl]=s.inventory.splice(best,1)[0];}});
+    s.slotFix1=1;}
   var mlv=BOSS.levelFor(+s.xp||0);s.inventory.forEach(function(x){migrateItem(x,mlv);});Object.keys(s.equipped).forEach(function(k){migrateItem(s.equipped[k],mlv);});s.gold=+s.gold||0;s.shards=Math.max(0,Math.floor(+s.shards||0));s.gxp=(s.gxp&&typeof s.gxp==='object'&&s.gxp.day)?{day:String(s.gxp.day),xp:Math.max(0,+s.gxp.xp||0)}:{day:'',xp:0};s.shards2=Math.max(0,Math.floor(+s.shards2||0));s.shards3=Math.max(0,Math.floor(+s.shards3||0));s.shDay=(s.shDay&&typeof s.shDay==='object'&&s.shDay.day)?{day:String(s.shDay.day),n:Math.max(0,+s.shDay.n||0)}:{day:'',n:0};s.potions={heal:Math.max(0,Math.min(5,+(s.potions&&s.potions.heal)||0)),power:Math.max(0,Math.min(5,+(s.potions&&s.potions.power)||0))};s.dayChests=(s.dayChests&&typeof s.dayChests==='object')?s.dayChests:{};s.shop=(s.shop&&typeof s.shop==='object'&&Array.isArray(s.shop.sold))?{day:String(s.shop.day||''),sold:s.shop.sold.slice(0,40)}:{day:'',sold:[]};s.pity=s.pity||{chestsSinceRare:0};s.dayPity=Math.max(0,Math.floor(+s.dayPity||0));s.chestsOpened=+s.chestsOpened||0;
   s.totalCompleted=+s.totalCompleted||0;s.xp=+s.xp||0;s.name=s.name||'Hero';s.updatedAt=+s.updatedAt||0;
   if(!Object.keys(s.equipped).length&&!s.inventory.length&&!s.chestsOpened){
