@@ -130,16 +130,19 @@ function slotOf(r){return r.mythic?MYTHIC.byId(r.mythic).slot:r.slot;}
 function gearMap(){var L=lvl(),m={};SLOTS.forEach(function(sl){m[sl]=resolveItem(state.equipped[sl],L)||null;});return m;}
 /* Skill bonuses: pct = percent of your total per skill level, abs = flat points per skill level */
 var SKB={body:{label:'Body',pct:{hp:0.3,atk:0.15}},craft:{label:'Craft',abs:{crit:0.05}},mind:{label:'Mind',abs:{spd:0.0008,luck:0.1}},spirit:{label:'Spirit',pct:{def:0.3}},career:{label:'Career',abs:{luck:0.1}}};
+var SKCAP={hp:{pct:30},atk:{pct:15},def:{pct:30},crit:{abs:5},spd:{abs:0.08},luck:{abs:15}}; /* max total bonus from all skills together */
+for(var _k in {atk:1,def:1,hp:1,spd:1,crit:1,luck:1})SKCAP[_k]=SKCAP[_k]||{};
 function skillBonus(){var o={},k,sl=skillLevels();SK.forEach(function(x){o[x]={pct:0,abs:0};});
   Object.keys(SKB).forEach(function(sk){var L=sl[sk]||1,d=SKB[sk],st;if(L<=1)return;L-=1;
-    for(st in (d.pct||{}))o[st].pct+=d.pct[st]*L;for(st in (d.abs||{}))o[st].abs+=d.abs[st]*L;});return o;}
+    for(st in (d.pct||{}))o[st].pct+=d.pct[st]*L;for(st in (d.abs||{}))o[st].abs+=d.abs[st]*L;});
+  SK.forEach(function(x){o[x].pct=Math.min(SKCAP[x].pct||0,o[x].pct);o[x].abs=Math.min(SKCAP[x].abs||0,o[x].abs);});return o;}
 function heroStats(){var b=BOSS.baseStats(lvl()),g=LOOT.totalStats(gearMap()),t={},sb=skillBonus();SK.forEach(function(k){t[k]=((b[k]||0)+(g[k]||0))*(1+sb[k].pct/100)+sb[k].abs;});
   t.atk=Math.round(t.atk);t.def=Math.round(t.def);t.hp=Math.round(t.hp);t.spd=Math.round(t.spd*1000)/1000;t.crit=Math.min(75,Math.round(t.crit*10)/10);t.luck=Math.min(30,Math.round(t.luck*10)/10);return t;}
 function skillInfo(){var sl=skillLevels(),sb=skillBonus(),rows=Object.keys(SKB).map(function(sk){var d=SKB[sk],parts=[],st;
     for(st in (d.pct||{}))parts.push('+'+(d.pct[st]*(sl[sk]-1)).toFixed(1)+'% '+SKL[st]);
     for(st in (d.abs||{}))parts.push('+'+(st==='spd'?(d.abs[st]*(sl[sk]-1)).toFixed(3):(d.abs[st]*(sl[sk]-1)).toFixed(1)+'%')+' '+SKL[st]);
     return '<div class="upi"><b>'+d.label+' '+sl[sk]+'</b> <span>'+(sl[sk]>1?parts.join(' · '):'No bonus yet')+'</span></div>';}).join('');
-  return '<div class="card"><div class="row sp"><span class="cap">Skill bonuses '+infoBtn('skills')+'</span></div>'+((ui.info&&ui.info.skills)?'<div class="infon upn" role="note"><div class="small muted">Each skill level gives a permanent bonus. Body: more health and attack. Craft: crit. Mind: speed and luck. Spirit: defence. Career: luck. They add on top of your gear. A boss weak to a skill still gives +10% attack as well.</div>'+rows+'</div>':'<p class="small muted" style="margin:6px 0 0">Train a skill to get stronger. Tap i for the bonuses.</p>')+'</div>';}
+  return '<div class="card"><div class="row sp"><span class="cap">Skill bonuses '+infoBtn('skills')+'</span></div>'+((ui.info&&ui.info.skills)?'<div class="infon upn" role="note"><div class="small muted">Each skill level gives a permanent bonus. Body: more health and attack. Craft: crit. Mind: speed and luck. Spirit: defence. Career: luck. They add on top of your gear. The total from all skills is capped: +30% health, +15% attack, +30% defence, +5% crit, +0.08 speed, +15% luck. A boss weak to a skill still gives +10% attack as well.</div>'+rows+'</div>':'<p class="small muted" style="margin:6px 0 0">Train a skill to get stronger. Tap i for the bonuses.</p>')+'</div>';}
 function heroObj(){return {level:lvl(),stats:heroStats(),skillLevels:skillLevels()};}
 function achCount(){return Object.keys(state.achievements||{}).length;}
 function makeCtx(){var best=state.bestStreak||0;state.quests.forEach(function(q){best=Math.max(best,q.streak||0);});
