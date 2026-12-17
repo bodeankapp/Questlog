@@ -359,3 +359,5 @@ table.odds tr.me td{background:color-mix(in srgb,var(--accent) 16%,transparent);
 .fs b{font-size:22px}.fs span{font-size:12px;font-weight:600}.fs small{font-size:10.5px;opacity:.65}.fs.t0 b{color:#8fb6d8}.fs.t1 b{color:#6fd1a0}.fs.t2 b{color:#e0a64c}
 .szb{border:1px solid var(--line,rgba(128,128,128,.35));background:none;color:inherit;border-radius:8px;padding:1px 8px;font:inherit;font-size:11px;cursor:pointer}
 .szs{max-width:92px;font:inherit}
+.qfav{position:absolute;top:8px;right:8px;font-size:24px;line-height:1;min-width:44px;min-height:44px;background:none;border:0;color:inherit;cursor:pointer}.qfav[aria-pressed=true]{color:#f2b84b}
+.quote:has(.qfav) p{padding-right:34px}
