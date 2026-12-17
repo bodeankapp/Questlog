@@ -99,6 +99,8 @@ function normalize(r){var s=JSON.parse(JSON.stringify(r));
     var gl=BOSS.levelFor(+s.xp||0),gi2=LOOT.makeItem('chest','uncommon',gl);gi2.id='gift'+Date.now().toString(36);
     if(!s.equipped.chest)s.equipped.chest=gi2;else s.inventory.push(gi2);
     s.grantChest1=1;}
+  s.trophies=(Array.isArray(s.trophies)?s.trophies:[]).filter(function(t){return t&&Number.isInteger(t.boss)&&t.boss>=0&&t.boss<9&&s.bossesDefeated.indexOf(t.boss)>=0;}).map(function(t){return {boss:t.boss,date:/^\d{4}-\d{2}-\d{2}$/.test(t.date||'')?t.date:'',level:+t.level||0,rounds:+t.rounds||0};});
+  s.bossesDefeated.forEach(function(bi){if(Number.isInteger(bi)&&bi>=0&&bi<9&&!s.trophies.some(function(t){return t.boss===bi;}))s.trophies.push({boss:bi,date:'',level:0,rounds:0});});
   var mlv=BOSS.levelFor(+s.xp||0);s.inventory.forEach(function(x){migrateItem(x,mlv);});Object.keys(s.equipped).forEach(function(k){migrateItem(s.equipped[k],mlv);});s.gold=+s.gold||0;s.shards=Math.max(0,Math.floor(+s.shards||0));s.gxp=(s.gxp&&typeof s.gxp==='object'&&s.gxp.day)?{day:String(s.gxp.day),xp:Math.max(0,+s.gxp.xp||0)}:{day:'',xp:0};s.shards2=Math.max(0,Math.floor(+s.shards2||0));s.shards3=Math.max(0,Math.floor(+s.shards3||0));s.shDay=(s.shDay&&typeof s.shDay==='object'&&s.shDay.day)?{day:String(s.shDay.day),n:Math.max(0,+s.shDay.n||0)}:{day:'',n:0};s.potions={heal:Math.max(0,Math.min(5,+(s.potions&&s.potions.heal)||0)),power:Math.max(0,Math.min(5,+(s.potions&&s.potions.power)||0))};s.dayChests=(s.dayChests&&typeof s.dayChests==='object')?s.dayChests:{};s.shop=(s.shop&&typeof s.shop==='object'&&Array.isArray(s.shop.sold))?{day:String(s.shop.day||''),sold:s.shop.sold.slice(0,40)}:{day:'',sold:[]};s.pity=s.pity||{chestsSinceRare:0};s.dayPity=Math.max(0,Math.floor(+s.dayPity||0));s.chestsOpened=+s.chestsOpened||0;
   s.totalCompleted=+s.totalCompleted||0;s.xp=+s.xp||0;s.name=s.name||'Hero';s.updatedAt=+s.updatedAt||0;
   if(!Object.keys(s.equipped).length&&!s.inventory.length&&!s.chestsOpened){
@@ -290,7 +292,7 @@ function itemHtml(ref,opt){opt=opt||{};var L=lvl(),it=resolveItem(ref,L);if(!it)
 /* ---------- boss ---------- */
 function winFor(i){var h=heroObj(),k=JSON.stringify([h.level,h.stats,h.skillLevels,i]);if(!winCache[k]){winCache={};}return winCache[k]||(winCache[k]=BOSS.winChance(h,i));}
 function fightBoss(i){var b=BOSS.BOSSES[i],hero=heroObj(),useH=state.potions.heal>0&&!ui.noHeal,useP=state.potions.power>0&&!ui.noPower,res=BOSS.fight(hero,i,null,{heal:useH,power:useP}),first=state.bossesDefeated.indexOf(i)<0,rew=null,drop=null,extra=null;
-  if(res.win&&first){rew=b.reward;state.bossesDefeated.push(i);award(b.weakness,rew.xp,'Defeated '+b.name);state.gold+=rew.gold;
+  if(res.win&&first){rew=b.reward;state.bossesDefeated.push(i);state.trophies.push({boss:i,date:today(),level:lvl(),rounds:res.rounds});award(b.weakness,rew.xp,'Defeated '+b.name);state.gold+=rew.gold;
     var m=MYTHIC.forBoss(i);if(m){drop={mythic:m.id,il:MYTHIC.dropLevel(i)};bagAdd(drop);}
     if(rew.extraChest){var it=rollOne();bagAdd(it);extra=it;}}
   if(useP)state.potions.power--;if(res.usedHeal)state.potions.heal--;
@@ -538,9 +540,15 @@ function heroView(){var L=lvl(),g=gearMap(),st=heroStats(),ci=FEAT.chestStatus(s
    '<button class="hshop" data-act="go" data-id="shop">'+ic('gem')+'Shop</button><button class="hadj" data-act="gear-jump">Adjust gear'+ic('chev')+'</button></div>'+
    '<div class="row v3ctl" id="v3ctl" hidden><button class="btn sm" data-act="v-reset">Reset view</button><button class="btn sm" data-act="v-rot" id="v-rot" aria-pressed="'+ui.vRot+'">Auto-rotate</button></div>'+
    chests+
-   skillInfo()+forgeCard()+'<div class="sech" id="gear-sec"><span class="cap">Equipment</span></div><div class="grid2">'+eqHtml+'</div>'+
+   skillInfo()+trophyShelf()+forgeCard()+'<div class="sech" id="gear-sec"><span class="cap">Equipment</span></div><div class="grid2">'+eqHtml+'</div>'+
    '<div class="sech"><span class="cap">Bag ('+bag.length+'/'+MAXBAG+')</span>'+(junkList().length?'<button class="btn sm'+(ui.junk?' pri':'')+'" data-act="sell-junk">'+(ui.junk?'Tap again: sell '+junkList().length+' for '+junkList().reduce(function(a,r){return a+salvageValue(r);},0)+'g':'Sell common and uncommon')+'</button>':'')+'</div>'+(bag.length?'<div class="stack">'+bag.map(function(r){var id=itemId(r);return itemHtml(r,{vs:true,actions:upHtml(r,id)+'<div class="row" style="margin-top:8px"><button class="btn sm pri" data-act="equip" data-id="'+id+'">Equip</button>'+favBtn(r,id)+(r.mythic?'<span class="small muted">Mythic items cannot be sold</span>':r.fav?'<span class="small muted">Favourite: not sold</span>':'<button class="btn sm" data-act="salvage" data-id="'+id+'">Sell +'+salvageValue(r)+'g</button>')+'</div>'});}).join('')+'</div>':'<div class="empty"><p>The bag is empty. Complete your weekly goals and perfect dailies to earn a chest, or defeat a boss.</p></div>');}
 var HERO_TITLES=['Novice','Early Riser','Deadline Dasher','Focus Keeper','Zone Breaker','Finisher','Kind Voice','Rested Warrior','Free Spirit','The Becoming']; /* one per boss defeated, 0 to 9 */
+var TROPHY=[{name:'The Snooze Button, still ringing',q:'It never saw you coming.'},{name:'Procrastination Drake, a head of ash',q:'Dealt with. Today, not tomorrow.'},{name:'Doomscroll Hydra, one screen dark',q:'Every feed ends somewhere.'},{name:'Comfort Zone Golem, cracked stone',q:'You walked right out the door.'},{name:'Perfectionism Wraith, a good-enough mask',q:'Done beats perfect.'},{name:'Inner Critic, finally quiet',q:'Said something kind for once.'},{name:'Burnout Behemoth, resting at last',q:'Rest was part of the climb.'},{name:'Sunk-Cost Leviathan, anchor cut loose',q:'Letting go was the heaviest lift.'},{name:'Mediocrity, the Old Self',q:'Every version of you that kept going.'}];
+function trophyMedal(i,got,big){var svg=BOSSART.draw(i).replace(/viewBox="[^"]*"/,'viewBox="45 5 210 210"').replace(/<svg /,'<svg width="100%" height="100%" ');
+  return '<div class="tmedal'+(got?'':' lock')+(big?' big':'')+'" style="--acc:'+BOSSART.ACC[i]+'">'+(got?svg:'<span>?</span>')+'</div>';}
+function trophyShelf(){var n=state.trophies.length,cells=BOSS.BOSSES.map(function(b,i){var got=state.trophies.some(function(t){return t.boss===i;});
+  return '<button class="tcell" data-act="trophy" data-id="'+i+'"'+(got?'':' disabled')+' aria-label="'+(got?esc(b.name)+' trophy':'Locked trophy')+'">'+trophyMedal(i,got)+'<span class="small'+(got?'':' muted')+'">'+(got?esc(b.name.replace(/^The /,'').split(/[ ,]/).slice(0,2).join(' ')):'Locked')+'</span></button>';}).join('');
+  return '<div class="card"><div class="row sp"><span class="cap">Trophy shelf</span><span class="small muted num">'+n+'/9</span></div><div class="tshelf">'+cells+'</div></div>';}
 function heroTitle(){return HERO_TITLES[Math.min(9,state.bossesDefeated.length)];}
 function skillPct(xp){var L=BOSS.skillLevelFor(xp),lo=0,hi=0,i;
   /* find xp range of the current skill level by scanning the main curve at half XP */
@@ -610,6 +618,8 @@ function modalView(){var m=ui.modal;if(!m)return '';var body='';
   if(m.type==='loot'){
     body='<div class="cap" style="text-align:center;margin-bottom:10px">'+esc(m.title||'Chest opened')+' · '+m.ids.length+' item'+(m.ids.length>1?'s':'')+(m.note?' · '+esc(m.note):'')+'</div><div class="stack">'+m.ids.map(function(id,k){var i=findBag(id),ref=i>=0?state.inventory[i]:null;
       return '<div class="reveal" style="animation-delay:'+(k*0.25)+'s">'+(ref?itemHtml(ref,{vs:true,actions:'<div class="row" style="margin-top:10px"><button class="btn sm pri" data-act="equip" data-id="'+id+'">Equip</button></div>'}):'<p class="small muted">Already moved or equipped.</p>')+'</div>';}).join('')+'</div><button class="btn full" data-act="close" style="margin-top:12px">Keep all in bag</button>';}
+  else if(m.type==='trophy'){var tr=state.trophies.filter(function(t){return t.boss===m.i;})[0],tb=BOSS.BOSSES[m.i];
+    body='<div style="display:grid;place-items:center;gap:8px;text-align:center">'+trophyMedal(m.i,true,true)+'<div class="cap">Trophy</div><div class="disp" style="font-size:22px">'+esc(TROPHY[m.i].name)+'</div><div class="small muted">'+esc(TROPHY[m.i].q)+'</div><div class="small num">'+(tr&&tr.date?'Slain on '+esc(tr.date)+' at level '+tr.level+' in '+tr.rounds+' rounds':'Slain earlier')+'</div><div class="small muted">Just for fun. It adds no stats.</div></div><button class="btn full" data-act="close" style="margin-top:12px">Close</button>';}
   else if(m.type==='better'){var bl=betterFor(m.slot);
     body='<div class="cap" style="text-align:center">Better '+SLOTNAME[m.slot].toLowerCase()+' in your bag</div><div class="stack" style="margin-top:10px">'+(bl.length?bl.map(function(r){var id=itemId(r);return itemHtml(r,{vs:true,actions:'<div class="row" style="margin-top:8px"><button class="btn sm pri" data-act="equip" data-id="'+id+'">Equip</button></div>'});}).join(''):'<div class="empty"><p>Nothing better in your bag for this slot.</p></div>')+'</div><button class="btn full" data-act="close" style="margin-top:12px">Close</button>';}
   else if(m.type==='odds'){var dk2=m.kind==='day',cur=Math.min(9,Math.floor((lvl()-1)/10)),lk=heroStats().luck,mine=LOOT.odds(lvl(),lk,dk2?'daily':null),rows='',bi;
@@ -622,7 +632,7 @@ function modalView(){var m=ui.modal;if(!m)return '';var body='';
   else if(m.type==='fight'){var b=BOSS.BOSSES[m.i],r=m.res,d=0;
     body='<div class="cap">'+(r.win?'Victory':'Defeat')+' · '+r.rounds+' rounds</div><div class="bn">'+esc(b.name)+'</div><div class="flog">'+r.log.map(function(l,k){return '<p style="animation:pop .25s both;animation-delay:'+(k*0.28).toFixed(2)+'s">'+esc(l)+'</p>';}).join('')+'</div>'+
      '<div style="animation:pop .4s both;animation-delay:'+(r.log.length*0.28+0.2).toFixed(2)+'s;margin-top:12px">'+
-     (r.win?(m.first?'<div class="card"><b>First victory rewards</b><div class="small muted">+'+m.rew.xp+' XP · +'+m.rew.gold+' gold'+(m.rew.extraChest?' · bonus chest':'')+'</div></div>'+
+     (r.win?(m.first?'<div class="card"><b>First victory rewards</b><div class="small muted">+'+m.rew.xp+' XP · +'+m.rew.gold+' gold'+(m.rew.extraChest?' · bonus chest':'')+'</div></div><div class="card" style="margin-top:10px"><div class="row" style="gap:12px">'+trophyMedal(m.i,true)+'<div><b>Trophy earned</b><div class="small muted">'+esc(TROPHY[m.i].name)+'. See it on your shelf on the Hero tab.</div></div></div></div>'+
        (m.drop?'<div style="margin-top:10px"><div class="cap" style="color:'+MYTHIC_COLOR+'">Mythic drop</div>'+itemHtml(m.drop,{vs:true,actions:'<div class="row" style="margin-top:10px"><button class="btn pri" data-act="equip" data-id="'+m.drop.mythic+'">Equip</button></div>'})+'</div>':'')+
        (m.extraRef?'<div style="margin-top:10px"><div class="cap">Bonus chest</div>'+itemHtml(m.extraRef,{vs:true,actions:'<div class="row" style="margin-top:10px"><button class="btn" data-act="equip" data-id="'+m.extra+'">Equip</button></div>'})+'</div>':''):'<p class="small muted">Already defeated: no new rewards.</p>'):'<p class="small muted">It was too strong this time. Level up, earn better gear, and come back.</p>')+
      '<button class="btn full" data-act="close" style="margin-top:12px">Close</button></div>';}
@@ -760,6 +770,7 @@ document.addEventListener('click',function(e){
   else if(a==='unequip')unequip(id);
   else if(a==='salvage')salvage(id);
   else if(a==='fav')favToggle(id);
+  else if(a==='trophy'){ui.modal={type:'trophy',i:+id};render();}
   else if(a==='better'){ui.modal={type:'better',slot:id};render();}
   else if(a==='close'){ui.modal=null;render();}
   else if(a==='enter'){ui.arena=+id;window.scrollTo(0,0);render();}
