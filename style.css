@@ -365,3 +365,5 @@ table.odds tr.me td{background:color-mix(in srgb,var(--accent) 16%,transparent);
 .infob::after{content:"";position:absolute;inset:-12px}.infob[aria-expanded=true]{color:var(--accent-text)}
 .infon{margin:8px 0 0}
 form[data-form=task] input[name=title]{flex:1 1 0;min-width:0}.szs{flex:0 0 auto;width:auto;max-width:none;padding-left:8px;padding-right:22px}
+.upr .pips{align-items:center}.upn{margin-top:6px;font-size:12px;display:grid;gap:4px}.upi{display:grid;gap:1px;padding:6px 0;border-top:1px solid rgba(128,128,128,.2)}.upi small{opacity:.7}.upi b{color:var(--accent-text)}
+#gear-sec+.grid2{align-items:start}.slotbtn.has>.btn{justify-self:start;height:auto;min-height:0}
