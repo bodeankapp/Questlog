@@ -385,3 +385,5 @@ form[data-form=task] input[name=title]{flex:1 1 0;min-width:0}.szs{flex:0 0 auto
 .keysvg .kgem{fill:#f2b84b}.keysvg.full{animation:kglow 2.6s ease-in-out infinite}@keyframes kglow{0%,100%{filter:drop-shadow(0 0 6px #f2b84b)}50%{filter:drop-shadow(0 0 16px #ffd98a)}}@media(prefers-reduced-motion:reduce){.keysvg.full{animation:none}}
 
 .bcard.locked{opacity:.8}.bcard.locked .bc-art{position:relative}.lk-s svg{filter:brightness(0) contrast(2);opacity:.55}.ech .lk-s svg{filter:brightness(0)}.lk-q{position:absolute;inset:0;display:grid;place-items:center;font:700 54px/1 var(--disp,inherit);color:var(--muted,#8a8fa3);opacity:.9}.bcard.locked .bc-go{opacity:.5;cursor:not-allowed}
+
+.trhd{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left}.trhd .cap{flex:1}.trch{transition:transform .2s;font-size:16px}.trch.up{transform:rotate(180deg)}
