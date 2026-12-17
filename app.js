@@ -494,6 +494,7 @@ function formHtml(){var q=ui.editId?byId(ui.editId):null,kind=q?q.kind:(ui.formK
    '<div class="grid2" style="margin:12px 0"><label class="f"><span class="cap">Type</span><select name="kind" id="f-kind"'+(q?' disabled':'')+'>'+selO(KINDS,kind)+'</select></label><label class="f"><span class="cap">Effort</span><select name="effort" id="f-effort">'+selO(EFFORT,q?q.effort:1)+'</select></label><label class="f" id="due-wrap"'+(CAD[kind]?' hidden':'')+'><span class="cap">Deadline</span><input type="date" name="due" value="'+(q?esc(q.due||''):'')+'"></label><label class="f" id="time-wrap"'+(kind==='daily'?'':' hidden')+'><span class="cap">Time (optional)</span><input type="time" name="time" value="'+(q?esc(q.time||''):'')+'"></label></div>'+daysPick(q,kind)+
    ''+skillPick(q)+'<p class="small muted" id="f-prev" style="margin-bottom:12px"></p><div class="row"><button class="btn pri" type="submit">'+(q?'Save':'Add quest')+'</button><button class="btn" type="button" data-act="cancel-form">Cancel</button></div></form>';}
 
+function bUnlocked(i){return i===0||i===9||state.bossesDefeated.indexOf(i)>=0||state.bossesDefeated.indexOf(i-1)>=0;}
 function bacc(i){return BOSSART.ACC[i%9];}
 function bart(i){var a=BOSSART.draw(i%9);return i>=9?'<div class="ech">'+a+'</div>':a;}
 var BKEY=['SNOOZE','DRAKE','HYDRA','GOLEM','WRAITH','CRITIC','BURNOUT','SUNK','OLD SELF'];
@@ -507,7 +508,9 @@ function dungeonView(){if(ui.arena!=null)return arenaView(ui.arena);
   var tw='<section class="towercard"><div class="tower" id="tower">'+DUNGEON.tower({done:done,from:from})+'</div><div class="tinfo"><div><span class="cap">Your climb</span><div class="disp" style="font-size:28px;line-height:1.05">Floor '+done+' <span class="muted" style="font-size:16px">of 9</span></div></div><div style="text-align:right"><span class="cap">'+(next<0?'Summit reached':'Next boss')+'</span><div style="font-weight:700">'+(next<0?'All bosses defeated':esc(bossWords(BOSS.BOSSES[next]).join(' ')))+'</div></div></div></section>';
   var pw=Math.round(BOSS.power(heroObj().stats));
   var nextB=-1;for(var q=9;q<18;q++)if(state.bossesDefeated.indexOf(q)<0){nextB=q;break;}
-  function bcard(i){var b=BOSS.BOSSES[i],dead=state.bossesDefeated.indexOf(i)>=0,hint=BOSS.canFightHint(winFor(i));
+  function lcard(i){
+    return '<article class="bcard locked'+(i>=9?' echo':'')+'" style="--acc:#8a8fa3"><div class="bc-art lk"><span class="lk-q">?</span></div><div class="bc-txt"><span class="bc-k">'+(i>=9?'Beyond '+pad(i-8):'Boss '+pad(i+1))+' · Lv ???</span><h3 class="bc-t">??? ???</h3><div class="bc-meta"><b>Rank ?</b><span>Locked</span></div><p class="bc-p">Unknown. Defeat the boss before it to learn who waits here.</p><button class="bc-go" disabled>Locked</button></div></article>';}
+  function bcard(i){if(!bUnlocked(i))return lcard(i);var b=BOSS.BOSSES[i],dead=state.bossesDefeated.indexOf(i)>=0,hint=BOSS.canFightHint(winFor(i));
     return '<article class="bcard'+(i===next||i===nextB?' next':'')+(dead?' dead':'')+(i>=9?' echo':'')+'" style="--acc:'+bacc(i)+'"><div class="bc-art">'+bart(i)+'</div><div class="bc-txt"><span class="bc-k">'+(i>=9?'Beyond '+pad(i-8):'Boss '+pad(i+1))+' · Lv '+b.recLevel+'</span><h3 class="bc-t" style="font-size:'+bossFont(b)+'px">'+bossTitle(b)+'</h3>'+
       '<div class="bc-meta"><b>Rank '+(b.rank||BRANK[i])+'</b><span style="color:'+(dead?'var(--good)':hint.color)+'">'+(dead?'Cleared':hint.label)+'</span></div><p class="bc-p">'+esc(b.lore)+'</p>'+
       '<button class="bc-go" data-act="enter" data-id="'+i+'">'+(dead?'Revisit':'Enter dungeon')+'</button></div>'+(i===next||i===nextB?'<span class="bc-flag">Next</span>':'')+'</article>';}
@@ -802,7 +805,7 @@ document.addEventListener('click',function(e){
   else if(a==='trophy'){ui.modal={type:'trophy',i:+id};render();}
   else if(a==='better'){ui.modal={type:'better',slot:id};render();}
   else if(a==='close'){ui.modal=null;render();}
-  else if(a==='enter'){ui.arena=+id;window.scrollTo(0,0);render();}
+  else if(a==='enter'){if(!bUnlocked(+id))return;ui.arena=+id;window.scrollTo(0,0);render();}
   else if(a==='arena-back'){ui.arena=null;window.scrollTo(0,0);render();}
   else if(a==='fight'){if(ui.fighting)return;var ar=$('#arena');if(ar&&window.BATTLE){fightBoss(+id);}else if(ar){ui.fighting=true;ar.classList.add('clash');setTimeout(function(){ui.fighting=false;fightBoss(+id);},750);}else fightBoss(+id);}
   else if(a==='pet'){state.companion=id;commit();}
