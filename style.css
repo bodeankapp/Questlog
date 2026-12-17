@@ -352,3 +352,6 @@ table.odds th{font:700 9px var(--ui);letter-spacing:.08em;text-transform:upperca
 table.odds th:first-child,table.odds td:first-child{text-align:left}
 table.odds td{text-align:right;padding:6px 4px;border-bottom:1px solid var(--line);color:var(--fg)}
 table.odds tr.me td{background:color-mix(in srgb,var(--accent) 16%,transparent);font-weight:700}
+.pips{display:flex;gap:5px}.pip{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--muted);display:inline-block}.pip.on{background:var(--accent);border-color:var(--accent)}
+.upr{margin-top:8px;gap:8px}.slotbtn .upr{flex-wrap:wrap}
+.slotbtn .upr{display:grid;grid-template-columns:1fr;gap:6px;justify-items:start}.slotbtn .upr .btn{width:100%;min-width:0;font-size:11px;padding:8px 6px}
