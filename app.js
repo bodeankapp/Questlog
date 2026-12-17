@@ -128,7 +128,18 @@ function upHtml(r,id){var n=Math.min(3,r.up|0),pips='',i;for(i=0;i<3;i++)pips+='
   return '<div class="row sp upr"><span class="pips" aria-label="Upgrade level '+n+' of 3">'+pips+infoBtn('u'+id)+'</span>'+(n>=3?'<span class="small muted">Max upgraded</span>':'<button class="btn sm'+(state[TIERK[n]]>=upCost(r)?'':' ghost')+'" data-act="upgrade" data-id="'+id+'">Upgrade +'+(n+1)+' · '+upCost(r)+' '+TIERN[n].split(' ')[0].toLowerCase()+'</button>')+'</div>'+upInfo(r,id);}
 function slotOf(r){return r.mythic?MYTHIC.byId(r.mythic).slot:r.slot;}
 function gearMap(){var L=lvl(),m={};SLOTS.forEach(function(sl){m[sl]=resolveItem(state.equipped[sl],L)||null;});return m;}
-function heroStats(){var b=BOSS.baseStats(lvl()),g=LOOT.totalStats(gearMap()),t={};SK.forEach(function(k){t[k]=(b[k]||0)+(g[k]||0);});return t;}
+/* Skill bonuses: pct = percent of your total per skill level, abs = flat points per skill level */
+var SKB={body:{label:'Body',pct:{hp:0.3,atk:0.15}},craft:{label:'Craft',abs:{crit:0.05}},mind:{label:'Mind',abs:{spd:0.0008,luck:0.1}},spirit:{label:'Spirit',pct:{def:0.3}},career:{label:'Career',abs:{luck:0.1}}};
+function skillBonus(){var o={},k,sl=skillLevels();SK.forEach(function(x){o[x]={pct:0,abs:0};});
+  Object.keys(SKB).forEach(function(sk){var L=sl[sk]||1,d=SKB[sk],st;if(L<=1)return;L-=1;
+    for(st in (d.pct||{}))o[st].pct+=d.pct[st]*L;for(st in (d.abs||{}))o[st].abs+=d.abs[st]*L;});return o;}
+function heroStats(){var b=BOSS.baseStats(lvl()),g=LOOT.totalStats(gearMap()),t={},sb=skillBonus();SK.forEach(function(k){t[k]=((b[k]||0)+(g[k]||0))*(1+sb[k].pct/100)+sb[k].abs;});
+  t.atk=Math.round(t.atk);t.def=Math.round(t.def);t.hp=Math.round(t.hp);t.spd=Math.round(t.spd*1000)/1000;t.crit=Math.min(75,Math.round(t.crit*10)/10);t.luck=Math.min(30,Math.round(t.luck*10)/10);return t;}
+function skillInfo(){var sl=skillLevels(),sb=skillBonus(),rows=Object.keys(SKB).map(function(sk){var d=SKB[sk],parts=[],st;
+    for(st in (d.pct||{}))parts.push('+'+(d.pct[st]*(sl[sk]-1)).toFixed(1)+'% '+SKL[st]);
+    for(st in (d.abs||{}))parts.push('+'+(st==='spd'?(d.abs[st]*(sl[sk]-1)).toFixed(3):(d.abs[st]*(sl[sk]-1)).toFixed(1)+'%')+' '+SKL[st]);
+    return '<div class="upi"><b>'+d.label+' '+sl[sk]+'</b> <span>'+(sl[sk]>1?parts.join(' · '):'No bonus yet')+'</span></div>';}).join('');
+  return '<div class="card"><div class="row sp"><span class="cap">Skill bonuses '+infoBtn('skills')+'</span></div>'+((ui.info&&ui.info.skills)?'<div class="infon upn" role="note"><div class="small muted">Each skill level gives a permanent bonus. Body: more health and attack. Craft: crit. Mind: speed and luck. Spirit: defence. Career: luck. They add on top of your gear. A boss weak to a skill still gives +10% attack as well.</div>'+rows+'</div>':'<p class="small muted" style="margin:6px 0 0">Train a skill to get stronger. Tap i for the bonuses.</p>')+'</div>';}
 function heroObj(){return {level:lvl(),stats:heroStats(),skillLevels:skillLevels()};}
 function achCount(){return Object.keys(state.achievements||{}).length;}
 function makeCtx(){var best=state.bestStreak||0;state.quests.forEach(function(q){best=Math.max(best,q.streak||0);});
@@ -500,7 +511,7 @@ function heroView(){var L=lvl(),g=gearMap(),st=heroStats(),ci=FEAT.chestStatus(s
    '<button class="hshop" data-act="go" data-id="shop">'+ic('gem')+'Shop</button><button class="hadj" data-act="gear-jump">Adjust gear'+ic('chev')+'</button></div>'+
    '<div class="row v3ctl" id="v3ctl" hidden><button class="btn sm" data-act="v-reset">Reset view</button><button class="btn sm" data-act="v-rot" id="v-rot" aria-pressed="'+ui.vRot+'">Auto-rotate</button></div>'+
    chests+
-   forgeCard()+'<div class="sech" id="gear-sec"><span class="cap">Equipment</span></div><div class="grid2">'+eqHtml+'</div>'+
+   skillInfo()+forgeCard()+'<div class="sech" id="gear-sec"><span class="cap">Equipment</span></div><div class="grid2">'+eqHtml+'</div>'+
    '<div class="sech"><span class="cap">Bag ('+bag.length+'/'+MAXBAG+')</span>'+(junkList().length?'<button class="btn sm'+(ui.junk?' pri':'')+'" data-act="sell-junk">'+(ui.junk?'Tap again: sell '+junkList().length+' for '+junkList().reduce(function(a,r){return a+salvageValue(r);},0)+'g':'Sell common and uncommon')+'</button>':'')+'</div>'+(bag.length?'<div class="stack">'+bag.map(function(r){var id=itemId(r);return itemHtml(r,{vs:true,actions:upHtml(r,id)+'<div class="row" style="margin-top:8px"><button class="btn sm pri" data-act="equip" data-id="'+id+'">Equip</button>'+(r.mythic?'<span class="small muted">Mythic items cannot be sold</span>':'<button class="btn sm" data-act="salvage" data-id="'+id+'">Sell +'+salvageValue(r)+'g</button>')+'</div>'});}).join('')+'</div>':'<div class="empty"><p>The bag is empty. Complete your weekly goals and perfect dailies to earn a chest, or defeat a boss.</p></div>');}
 var HERO_TITLES=['Novice','Apprentice','Adventurer','Knight','Champion'];
 function skillPct(xp){var L=BOSS.skillLevelFor(xp),lo=0,hi=0,i;
