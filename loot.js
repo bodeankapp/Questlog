@@ -22,7 +22,8 @@ var LOOT = (function () {
     { id: 'uncommon',  label: 'Uncommon',  color: '#1f9d4d', perks: 1 },
     { id: 'rare',      label: 'Rare',      color: '#2b7de9', perks: 2 },
     { id: 'ultra',     label: 'Ultra',     color: '#9b59d0', perks: 3 },
-    { id: 'legendary', label: 'Legendary', color: '#e07b00', perks: 4 }
+    { id: 'legendary', label: 'Legendary', color: '#e07b00', perks: 4 },
+    { id: 'mythic',    label: 'Mythic',    color: '#ff5c7a', perks: 5 }
   ];
   var RARITY_COLOR = {};
   var i;
@@ -34,7 +35,7 @@ var LOOT = (function () {
   var DAILY_L1 = [58, 29, 9.5, 3, 0.5];
   var DAILY_L99 = [26, 30, 27, 14, 3];
   var LUCK_GAIN = [0, 0.01, 0.03, 0.06, 0.10];
-  var RARITY_MULT = [0.62, 0.97, 1.5, 2.33, 3.6];
+  var RARITY_MULT = [0.62, 0.97, 1.5, 2.33, 3.6, 4.2];
   var NUMX = { atk: 10, def: 10, hp: 10 }; // attack, defence and health are shown 10x bigger
   var PITY_THRESHOLD = 3;
   var MAX_SPD_ITEM = 0.4;
@@ -53,7 +54,7 @@ var LOOT = (function () {
     for (k = 0; k < RARITIES.length; k++) { if (RARITIES[k].id === id) { return k; } }
     return -1;
   }
-  function levelFactor(ilvl) { return 1 + 3 * (ilvl - 1) / 98; }
+  function levelFactor(ilvl) { return Math.exp(0.0265 * (ilvl - 1)); } // x1.0 at level 1 up to about x13.4 at level 99
   function zeroStats() { return { atk: 0, spd: 0, def: 0, hp: 0, crit: 0, luck: 0 }; }
   function normLevel(l) {
     l = Math.floor(Number(l));
@@ -162,7 +163,8 @@ var LOOT = (function () {
     ['Steady', 'Polished', 'Waxed', 'Copper', 'Tidy', 'Reliable', 'Sturdy', 'Brisk', 'Dependable', 'Oiled'],
     ['Disciplined', 'Silver', 'Focused', 'Tempered', 'Punctual', 'Relentless', 'Honed', 'Resolute', 'Steel', 'Diligent'],
     ['Mithril', 'Obsidian', 'Gilded', 'Radiant', 'Unbreakable', 'Zenith', 'Crystalline', 'Masterwork', 'Stoic', 'Sunforged'],
-    ['Forgotten', 'Mythic', 'Timeless', 'Ancestral', 'Eternal', 'Heirloom', 'Fabled', 'Immortal']
+    ['Forgotten', 'Mythic', 'Timeless', 'Ancestral', 'Eternal', 'Heirloom', 'Fabled', 'Immortal'],
+    ['Transcendent', 'Primordial', 'Sovereign', 'Apex', 'Ascended', 'Paramount', 'Celestial', 'Undying']
   ];
   var OF_THE = ['Early Bird', 'Long Streak', 'Quiet Mind', 'Steady Hand', 'Dawn', 'Habit Loop', 'Deep Focus', 'Daily Grind', 'Patient Monk', 'Calm Lake', 'Third Alarm', 'Open Calendar', 'Clear Desk', 'Unbroken Chain', 'Slow Burn', 'Small Wins', 'Morning Sun', 'Hundredth Day', 'Inbox Zero', 'Lone Wolf of Focus', 'Sunday Reset', 'Morning Routine', 'Finished Task', 'Tireless Tortoise'];
   var GENERIC_FLAV = [
@@ -258,7 +260,7 @@ var LOOT = (function () {
     var s = baseStats(slot, ri, ilvl, rng), k;
     for (k = 0; k < perks.length; k++) { s[perks[k].stat] += perks[k].value; }
     var item = {
-      id: newId(rng), num: 2, slot: slot, rarity: RARITIES[ri].id, name: name, ilvl: ilvl,
+      id: newId(rng), num: 3, slot: slot, rarity: RARITIES[ri].id, name: name, ilvl: ilvl,
       stats: finalize(s), perks: perks, flavour: flavour || ''
     };
     if (extra) { for (k in extra) { if (extra.hasOwnProperty(k)) { item[k] = extra[k]; } } }
@@ -291,7 +293,7 @@ var LOOT = (function () {
       // No hand-written legendary for this slot at this level: procedural legendary.
     }
     var perks = pickPerks(slot, RARITIES[ri].perks, levelFactor(ilvl), rng);
-    var flav = ri === 4 ? pick(GENERIC_FLAV, rng) : '';
+    var flav = ri >= 4 ? pick(GENERIC_FLAV, rng) : '';
     return assemble(slot, ri, ilvl, procName(slot, ri, rng), perks, flav, rng, ri === 4 ? { unique: false, minLevel: 1 } : null);
   }
 
@@ -320,9 +322,17 @@ var LOOT = (function () {
     return k;
   }
 
+  // Mythic chance in percent: steps up every 10 levels, like the other rarities. A mythic only comes from chests this way (bosses give theirs on the first win).
+  var MYTHIC_L1 = 0.1, MYTHIC_L99 = 1.0, MYTHIC_DAILY_L1 = 0.05, MYTHIC_DAILY_L99 = 0.4;
+  function mythicOdds(level, luck, mods) {
+    level = normLevel(level); luck = clamp(Number(luck) || 0, 0, 30);
+    var t = Math.min(9, Math.floor((level - 1) / 10)) / 9, d = mods === 'daily', a = d ? MYTHIC_DAILY_L1 : MYTHIC_L1, b = d ? MYTHIC_DAILY_L99 : MYTHIC_L99;
+    return (a + (b - a) * t) * (1 + luck * 0.1);
+  }
   function rollChest(playerLevel, luckPercent, rng, pity, mods) {
     rng = rng || Math.random;
     var level = normLevel(playerLevel);
+    if (!(pity && pity.need === 1) && rng() * 100 < mythicOdds(level, luckPercent, mods)) { return makeItem(pick(SLOTS, rng), 'mythic', level, rng); }
     var ri = rollRarityIndex(level, luckPercent, rng, pity, mods);
     if (ri === 4) {
       var pool = uniquesFor(null, level);
@@ -387,7 +397,7 @@ var LOOT = (function () {
     PERKS: PERKS, LEGENDARIES: LEGENDARIES, PITY_THRESHOLD: PITY_THRESHOLD,
     odds: odds, rollChest: rollChest, rollRarityIndex: rollRarityIndex, makeItem: makeItem, totalStats: totalStats,
     itemScore: itemScore, compare: compare, describe: describe,
-    levelFactor: levelFactor, BASES: BASES
+    levelFactor: levelFactor, mythicOdds: mythicOdds, BASES: BASES
   };
 }());
 if (typeof module !== 'undefined' && module.exports) { module.exports = LOOT; }

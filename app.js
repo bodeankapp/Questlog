@@ -66,18 +66,25 @@ function seed(){var promo=mk('main','Earn the promotion at work','career',5);
   promo.subs=[{id:rid(),title:'Map out the steps with Claude',done:false}];
   return {v:2,updatedAt:0,name:'Dean',xp:0,quests:[mk('daily','Read 10 pages of Atomic Habits','mind',1),mk('daily','Practice guitar for 15 minutes','craft',1),mk('weekly','Weekly review: plan the next week','mind',2),promo]};}
 var RM_OLD=[1,1.2,1.5,1.9,2.5],RM_NEW=[0.62,0.97,1.5,2.33,3.6],RIDS=['common','uncommon','rare','ultra','legendary'];
-function migrateItem(it){ // old items: attack/defence/health x10 and the new rarity steps
-  if(!it||it.mythic||!it.stats||it.num===2)return it;var ri=Math.max(0,RIDS.indexOf(it.rarity)),f=RM_NEW[ri]/RM_OLD[ri],ps={};
-  (it.perks||[]).forEach(function(p){ps[p.stat]=(ps[p.stat]||0)+(+p.value||0);});
-  ['atk','def','hp','spd','crit','luck'].forEach(function(k){var pk=ps[k]||0,bs=Math.max(0,(+it.stats[k]||0)-pk),v=bs*f+pk;
-    it.stats[k]=k==='spd'?Math.round(v*100)/100:(k==='crit'||k==='luck')?Math.round(v*10)/10:Math.round(v*10);});
-  (it.perks||[]).forEach(function(p){if(p.stat==='atk'||p.stat==='def'||p.stat==='hp')p.value=Math.round(p.value*10);});
-  it.num=2;return it;}
+function lfOld(l){return 1+3*(l-1)/98;}
+function migrateItem(it,lv){ // old items: attack/defence/health x10 + new rarity steps (num 2), then the steeper item level curve (num 3)
+  if(!it)return it;
+  if(it.mythic){if(!it.il)it.il=MYTHIC.startLevel(it.mythic,lv||1);return it;}
+  if(!it.stats||it.num===3)return it;
+  if(it.num!==2){var ri=Math.max(0,RIDS.indexOf(it.rarity)),f=RM_NEW[ri]/RM_OLD[ri],ps={};
+    (it.perks||[]).forEach(function(p){ps[p.stat]=(ps[p.stat]||0)+(+p.value||0);});
+    ['atk','def','hp','spd','crit','luck'].forEach(function(k){var pk=ps[k]||0,bs=Math.max(0,(+it.stats[k]||0)-pk),v=bs*f+pk;
+      it.stats[k]=k==='spd'?Math.round(v*100)/100:(k==='crit'||k==='luck')?Math.round(v*10)/10:Math.round(v*10);});
+    (it.perks||[]).forEach(function(p){if(p.stat==='atk'||p.stat==='def'||p.stat==='hp')p.value=Math.round(p.value*10);});}
+  var il=Math.max(1,Math.min(99,it.ilvl|0||1)),g=LOOT.levelFactor(il)/lfOld(il);
+  ['atk','def','hp','spd','crit','luck'].forEach(function(k){var v=(+it.stats[k]||0)*g;it.stats[k]=k==='spd'?Math.round(v*100)/100:(k==='crit'||k==='luck')?Math.round(v*10)/10:Math.round(v);});
+  (it.perks||[]).forEach(function(p){var v=(+p.value||0)*g;p.value=p.stat==='spd'?Math.round(v*100)/100:(p.stat==='crit'||p.stat==='luck')?Math.round(v*10)/10:Math.round(v);});
+  it.num=3;return it;}
 function normalize(r){var s=JSON.parse(JSON.stringify(r));
   s.stats=Object.assign({body:0,mind:0,craft:0,career:0,spirit:0},s.stats||{});
   ['quests','log','inventory','bossesDefeated','savedQuotes','dismissedSuggestions','acceptedSuggestions'].forEach(function(k){if(!Array.isArray(s[k]))s[k]=[];});
   s.quests.forEach(function(q){q.days=Array.isArray(q.days)?q.days.filter(function(x){return x>=0&&x<=6&&x%1===0;}):[];q.subs=Array.isArray(q.subs)?q.subs:[];q.effort=+q.effort||1;if(!Array.isArray(q.stats)||!q.stats.length)q.stats=[q.stat||'mind'];});
-  s.equipped=s.equipped||{};s.inventory.forEach(migrateItem);Object.keys(s.equipped).forEach(function(k){migrateItem(s.equipped[k]);});s.gold=+s.gold||0;s.shards=Math.max(0,Math.floor(+s.shards||0));s.gxp=(s.gxp&&typeof s.gxp==='object'&&s.gxp.day)?{day:String(s.gxp.day),xp:Math.max(0,+s.gxp.xp||0)}:{day:'',xp:0};s.shards2=Math.max(0,Math.floor(+s.shards2||0));s.shards3=Math.max(0,Math.floor(+s.shards3||0));s.shDay=(s.shDay&&typeof s.shDay==='object'&&s.shDay.day)?{day:String(s.shDay.day),n:Math.max(0,+s.shDay.n||0)}:{day:'',n:0};s.potions={heal:Math.max(0,Math.min(5,+(s.potions&&s.potions.heal)||0)),power:Math.max(0,Math.min(5,+(s.potions&&s.potions.power)||0))};s.dayChests=(s.dayChests&&typeof s.dayChests==='object')?s.dayChests:{};s.shop=(s.shop&&typeof s.shop==='object'&&Array.isArray(s.shop.sold))?{day:String(s.shop.day||''),sold:s.shop.sold.slice(0,40)}:{day:'',sold:[]};s.pity=s.pity||{chestsSinceRare:0};s.dayPity=Math.max(0,Math.floor(+s.dayPity||0));s.chestsOpened=+s.chestsOpened||0;
+  s.equipped=s.equipped||{};var mlv=BOSS.levelFor(+s.xp||0);s.inventory.forEach(function(x){migrateItem(x,mlv);});Object.keys(s.equipped).forEach(function(k){migrateItem(s.equipped[k],mlv);});s.gold=+s.gold||0;s.shards=Math.max(0,Math.floor(+s.shards||0));s.gxp=(s.gxp&&typeof s.gxp==='object'&&s.gxp.day)?{day:String(s.gxp.day),xp:Math.max(0,+s.gxp.xp||0)}:{day:'',xp:0};s.shards2=Math.max(0,Math.floor(+s.shards2||0));s.shards3=Math.max(0,Math.floor(+s.shards3||0));s.shDay=(s.shDay&&typeof s.shDay==='object'&&s.shDay.day)?{day:String(s.shDay.day),n:Math.max(0,+s.shDay.n||0)}:{day:'',n:0};s.potions={heal:Math.max(0,Math.min(5,+(s.potions&&s.potions.heal)||0)),power:Math.max(0,Math.min(5,+(s.potions&&s.potions.power)||0))};s.dayChests=(s.dayChests&&typeof s.dayChests==='object')?s.dayChests:{};s.shop=(s.shop&&typeof s.shop==='object'&&Array.isArray(s.shop.sold))?{day:String(s.shop.day||''),sold:s.shop.sold.slice(0,40)}:{day:'',sold:[]};s.pity=s.pity||{chestsSinceRare:0};s.dayPity=Math.max(0,Math.floor(+s.dayPity||0));s.chestsOpened=+s.chestsOpened||0;
   s.totalCompleted=+s.totalCompleted||0;s.xp=+s.xp||0;s.name=s.name||'Hero';s.updatedAt=+s.updatedAt||0;
   if(!Object.keys(s.equipped).length&&!s.inventory.length&&!s.chestsOpened){
     ['weapon','helm','chest','legs','boots'].forEach(function(sl){var it=LOOT.makeItem(sl,'common',5,function(){return 0.5;});it.flavour='Your starting kit. Better gear comes from weekly chests and bosses.';s.equipped[sl]=it;});}
@@ -239,14 +246,14 @@ function itemHtml(ref,opt){opt=opt||{};var L=lvl(),it=resolveItem(ref,L);if(!it)
   if(opt.vs){var base=cur?cur.stats:{};cmp='<div class="stt">'+SK.filter(function(k){return (it.stats[k]||0)!==(base[k]||0);}).map(function(k){var d=(it.stats[k]||0)-(base[k]||0);return '<span class="'+(d>0?'up':'dn')+'">'+SKL[k]+' '+(d>0?'▲':'▼')+' '+(k==='spd'?Math.abs(d).toFixed(2):Math.abs(Math.round(d*10)/10))+'</span>';}).join('')+(cur?'':'<span class="muted">Empty slot</span>')+'</div>';}
   var perks=it.perks.map(function(p){return '<div class="perk"><b>'+esc(p.name)+'</b> '+fmtS(p.stat,p.value)+' · '+esc(p.desc)+'</div>';}).join('');
   var leg=(it.rarity==='legendary'||it.rarity==='mythic')?' leg':'';
-  return '<div class="item'+leg+'" style="--rc:'+rc(it.rarity)+'"><div class="row sp"><span class="rar">'+rlabel(it.rarity)+' · '+SLOTNAME[it.slot]+'</span><span class="small muted num">'+(it.mythic?'scales with you':'ilvl '+it.ilvl)+'</span></div>'+
+  return '<div class="item'+leg+'" style="--rc:'+rc(it.rarity)+'"><div class="row sp"><span class="rar">'+rlabel(it.rarity)+' · '+SLOTNAME[it.slot]+'</span><span class="small muted num">'+'ilvl '+it.ilvl+'</span></div>'+
     '<div class="iname">'+esc(it.name)+'</div><div class="stt">'+st+'</div>'+cmp+perks+(it.flavour?'<div class="perk"><i>“'+esc(it.flavour)+'”</i></div>':'')+(opt.actions||'')+'</div>';}
 
 /* ---------- boss ---------- */
 function winFor(i){var h=heroObj(),k=JSON.stringify([h.level,h.stats,h.skillLevels,i]);if(!winCache[k]){winCache={};}return winCache[k]||(winCache[k]=BOSS.winChance(h,i));}
 function fightBoss(i){var b=BOSS.BOSSES[i],hero=heroObj(),useH=state.potions.heal>0&&!ui.noHeal,useP=state.potions.power>0&&!ui.noPower,res=BOSS.fight(hero,i,null,{heal:useH,power:useP}),first=state.bossesDefeated.indexOf(i)<0,rew=null,drop=null,extra=null;
   if(res.win&&first){rew=b.reward;state.bossesDefeated.push(i);award(b.weakness,rew.xp,'Defeated '+b.name);state.gold+=rew.gold;
-    var m=MYTHIC.forBoss(i);if(m){drop={mythic:m.id};bagAdd(drop);}
+    var m=MYTHIC.forBoss(i);if(m){drop={mythic:m.id,il:MYTHIC.dropLevel(i)};bagAdd(drop);}
     if(rew.extraChest){var it=rollOne();bagAdd(it);extra=it;}}
   if(useP)state.potions.power--;if(res.usedHeal)state.potions.heal--;
   var modal={type:'fight',i:i,res:res,first:first,rew:rew,drop:drop,extra:extra?itemId(extra):null,extraRef:extra},ar=$('#arena');
@@ -259,7 +266,7 @@ function quoteBy(q){return '— '+esc(q.by)+(q.from?', '+esc(q.from):'');}
 function quoteHtml(q,withBtn){var w=q.text.trim().split(' '),last=w.pop();
   var on=state.savedQuotes.indexOf(q.id)>=0;
   return '<div class="quote'+(q.text.length>95?' long':'')+'" style="position:relative">'+(withBtn&&q.id?'<button class="save qfav" data-act="saveq" data-id="'+q.id+'" aria-pressed="'+on+'" aria-label="'+(on?'Remove from favourites':'Add to favourites')+'">'+(on?'★':'☆')+'</button>':'')+'<p>'+esc(w.join(' '))+' <em>'+esc(last)+'</em></p><span class="tag">'+quoteBy(q)+'</span>'+(withBtn?'<div style="margin-top:14px"><button class="btn pri" data-act="go" data-id="focus">Lock in: focus mode</button></div>':'')+'</div>';}
-function heroSvg(){var g={};SLOTS.forEach(function(s){var r=state.equipped[s];g[s]=r?(r.mythic?'legendary':r.rarity):null;});return HERO.render({tier:HERO.tierForLevel(lvl()),equipped:g,glow:true});}
+function heroSvg(){var g={};SLOTS.forEach(function(s){var r=state.equipped[s];g[s]=r?((r.mythic||r.rarity==='mythic')?'legendary':r.rarity):null;});return HERO.render({tier:HERO.tierForLevel(lvl()),equipped:g,glow:true});}
 function recCard(q){var d=isDone(q),st=liveStreak(q),off=!dueToday(q);
   return '<div class="stack"><article class="q'+(d?' done':'')+(off?' off':'')+'"><button class="check"'+(off?' disabled':'')+' data-act="toggle" data-id="'+q.id+'" aria-pressed="'+d+'" aria-label="Mark done: '+esc(q.title)+'">'+ic('check')+'</button>'+
    '<div><div class="qt">'+esc(q.title)+'</div><div class="qm"><span>'+statChips(q)+'</span><span>+'+unit(q)+' XP</span>'+(q.time&&q.kind==='daily'?timeChip(q.time):'')+dayChip(q)+(off?'<span>Not today</span>':'')+(st>=2?'<span>'+st+'-'+PER[q.kind]+' streak</span>':'')+'</div></div>'+
@@ -565,10 +572,10 @@ function modalView(){var m=ui.modal;if(!m)return '';var body='';
     body='<div class="cap" style="text-align:center;margin-bottom:10px">'+esc(m.title||'Chest opened')+' · '+m.ids.length+' item'+(m.ids.length>1?'s':'')+(m.note?' · '+esc(m.note):'')+'</div><div class="stack">'+m.ids.map(function(id,k){var i=findBag(id),ref=i>=0?state.inventory[i]:null;
       return '<div class="reveal" style="animation-delay:'+(k*0.25)+'s">'+(ref?itemHtml(ref,{vs:true,actions:'<div class="row" style="margin-top:10px"><button class="btn sm pri" data-act="equip" data-id="'+id+'">Equip</button></div>'}):'<p class="small muted">Already moved or equipped.</p>')+'</div>';}).join('')+'</div><button class="btn full" data-act="close" style="margin-top:12px">Keep all in bag</button>';}
   else if(m.type==='odds'){var dk2=m.kind==='day',cur=Math.min(9,Math.floor((lvl()-1)/10)),lk=heroStats().luck,mine=LOOT.odds(lvl(),lk,dk2?'daily':null),rows='',bi;
-    for(bi=0;bi<10;bi++){var lo=bi*10+1,o=LOOT.odds(lo,0,dk2?'daily':null);rows+='<tr'+(bi===cur?' class="me"':'')+'><td>'+lo+'–'+(bi===9?99:lo+9)+'</td>'+o.map(function(x){return '<td class="num">'+x.toFixed(1)+'%</td>';}).join('')+'</tr>';}
+    for(bi=0;bi<10;bi++){var lo=bi*10+1,o=LOOT.odds(lo,0,dk2?'daily':null);rows+='<tr'+(bi===cur?' class="me"':'')+'><td>'+lo+'–'+(bi===9?99:lo+9)+'</td>'+o.map(function(x){return '<td class="num">'+x.toFixed(1)+'%</td>';}).join('')+'<td class="num" style="color:'+MYTHIC_COLOR+'">'+LOOT.mythicOdds(lo,0,dk2?'daily':null).toFixed(2)+'%</td></tr>';}
     body='<div class="cap" style="text-align:center">Loot odds per item</div><div class="chips" style="margin:10px 0;justify-content:center"><button class="chip" data-act="odds" data-id="week" aria-pressed="'+!dk2+'">Weekly · 3 items</button><button class="chip" data-act="odds" data-id="day" aria-pressed="'+dk2+'">Daily · 1 item</button></div>'+
-     '<table class="odds"><thead><tr><th>Level</th>'+LOOT.RARITIES.map(function(r){return '<th style="color:'+r.color+'">'+esc(['Cmn','Unc','Rare','Ultra','Legend'][LOOT.RARITIES.indexOf(r)])+'</th>';}).join('')+'</tr></thead><tbody>'+rows+'</tbody></table>'+
-     '<p class="small muted" style="margin:10px 0 4px">Your row (level '+lvl()+') is highlighted. With your Luck of '+(Math.round(lk*10)/10)+'% the real odds for you are: '+mine.map(function(x,k){return LOOT.RARITIES[k].label+' '+x.toFixed(1)+'%';}).join(', ')+'.</p>'+
+     '<table class="odds"><thead><tr><th>Level</th>'+LOOT.RARITIES.map(function(r){return '<th style="color:'+r.color+'">'+esc(['Cmn','Unc','Rare','Ultra','Legend'][LOOT.RARITIES.indexOf(r)])+'</th>';}).filter(function(h,i){return i<5;}).join('')+'<th style="color:'+MYTHIC_COLOR+'">Myth</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+     '<p class="small muted" style="margin:10px 0 4px">Your row (level '+lvl()+') is highlighted. With your Luck of '+(Math.round(lk*10)/10)+'% the real odds for you are: '+mine.map(function(x,k){return LOOT.RARITIES[k].label+' '+x.toFixed(1)+'%';}).join(', ')+'. Mythic '+LOOT.mythicOdds(lvl(),lk,dk2?'daily':null).toFixed(2)+'%.</p><p class="small muted">Mythic is rolled first. The other columns share what is left.</p>'+
      (dk2?'<p class="small muted" style="margin:4px 0">Daily chests have their own pity: after '+PITY_DAY+' daily chests without a Rare or better, the next one is guaranteed ('+Math.min(PITY_DAY,state.dayPity|0)+'/'+PITY_DAY+').</p>':'<p class="small muted" style="margin:4px 0">Pity: after '+PITY_WEEK+' weekly chests without a Rare or better, the next weekly chest is guaranteed one ('+Math.min(PITY_WEEK,state.pity.chestsSinceRare)+'/'+PITY_WEEK+').</p>')+
      '<button class="btn full" data-act="close" style="margin-top:12px">Close</button>';}
   else if(m.type==='fight'){var b=BOSS.BOSSES[m.i],r=m.res,d=0;

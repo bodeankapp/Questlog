@@ -95,7 +95,7 @@ var BOSS = (function () {
       reward: { xp: 6000, gold: 12000, extraChest: true } }
   ];
   // attack, defence and health are shown 10x bigger (hero and bosses together, so fights are unchanged)
-  var BSCALE = [0.9, 1, 1.2, 1.1, 1.1, 1.2, 1.5, 1.1, 1.1]; // tuned against the new rarity steps
+  var BSCALE = [0.9, 1, 1.24, 1.19, 1.33, 1.73, 2.6, 2.15, 2.7]; // tuned against the new rarity steps
   BOSSES.forEach(function (bb, bi) { var f = BSCALE[bi] || 1; bb.atk = Math.round(bb.atk * 10 * f * 10) / 10; bb.def = Math.round(bb.def * 10 * f * 10) / 10; bb.hp = Math.round(bb.hp * 10 * f); });
 
   // ---- helpers ----

@@ -1,7 +1,7 @@
 /* MYTHIC: one unique item per boss, dropped on the FIRST win. Stats are recomputed from the player's
    CURRENT level every time (never stored), so they scale for the whole game. Needs loot.js first. */
 var MYTHIC=(function(){
-  var MULT=6.3, PERKF=0.2, SLOPE=0.4;   /* SLOPE: a mythic keeps up with only 40% of your leveling, so later legendaries overtake it */
+  var MULT=7.0, PERKF=0.2, SLOPE=0.4;   /* SLOPE: a mythic keeps up with only 40% of your leveling, so later legendaries overtake it */
   var REC=[5,12,20,30,42,55,68,80,92];   /* base equals a legendary; perks add a modest edge. Its real value is that it never goes out of date */
   var UNIT={atk:24,spd:0.012,def:16,hp:64,crit:0.56,luck:0.48};
   var LIST=[
@@ -25,7 +25,7 @@ var MYTHIC=(function(){
      perks:[['Every Day Counts','atk',10,'The sum of all the small wins.'],['Unstoppable','spd',14,'You do not slow down.'],['Legacy','crit',12,'Strikes that echo.'],['Made It','hp',8,'Healthy and whole.']]}
   ];
   function fixed(){return 0.5;}
-  function levelFactor(l){l=Math.max(1,Math.min(99,l|0||1));return 1+3*(l-1)/98;}
+  function levelFactor(l){l=Math.max(1,Math.min(99,l|0||1));return LOOT.levelFactor(l);}
   function byId(id){for(var i=0;i<LIST.length;i++)if(LIST[i].id===id)return LIST[i];return null;}
   function forBoss(i){for(var k=0;k<LIST.length;k++)if(LIST[k].boss===i)return LIST[k];return null;}
   /* resolve({mythic:id}, level) -> full item object with current stats */
@@ -33,7 +33,7 @@ var MYTHIC=(function(){
   function effLevel(d,level){var r=REC[d.boss]||1;return level<=r?level:Math.min(99,r+SLOPE*(level-r));}
   function resolve(ref,level){
     var d=byId(ref&&ref.mythic);if(!d)return null;
-    var e=Math.max(1,Math.round(effLevel(d,level)));
+    var e=Math.max(1,Math.min(99,Math.round(ref&&ref.il?ref.il:effLevel(d,level))));
     var base=LOOT.makeItem(d.slot,'common',e,fixed),st={atk:0,spd:0,def:0,hp:0,crit:0,luck:0},k,lf=levelFactor(e),perks=[],p,i;
     for(k in st){st[k]=(base.stats[k]||0)*MULT;}
     for(i=0;i<d.perks.length;i++){p=d.perks[i];
@@ -43,6 +43,8 @@ var MYTHIC=(function(){
     st.spd=Math.min(0.4,Math.round(st.spd*100)/100);st.crit=Math.round(st.crit*10)/10;st.luck=Math.round(st.luck*10)/10;
     return {id:d.id,mythic:d.id,slot:d.slot,rarity:'mythic',name:d.name,ilvl:e,stats:st,perks:perks,flavour:d.flavour,unique:true};
   }
-  return {LIST:LIST,resolve:resolve,forBoss:forBoss,byId:byId,COLOR:'#ff5c7a'};
+  function startLevel(id,level){var d=byId(id);return d?Math.max(1,Math.round(effLevel(d,level))):1;}
+  function dropLevel(i){return Math.max(1,REC[i]||1);}
+  return {LIST:LIST,resolve:resolve,startLevel:startLevel,dropLevel:dropLevel,forBoss:forBoss,byId:byId,COLOR:'#ff5c7a'};
 }());
 if(typeof module!=='undefined'&&module.exports)module.exports=MYTHIC;
