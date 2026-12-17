@@ -1,6 +1,7 @@
 /* BATTLE: animated auto-battle playback inside the boss arena. ES5, no deps.
    BATTLE.play(arenaEl, frames, {win, bossName, speed, onDone}) -> {skip, destroy} */
 var BATTLE = (function () {
+  function fn(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
   function el(cls, txt, par) { var e = document.createElement('div'); e.className = cls; if (txt != null) e.textContent = txt; if (par) par.appendChild(e); return e; }
   function pct(a, b) { return Math.max(0, Math.min(100, b > 0 ? a / b * 100 : 0)); }
 
@@ -39,8 +40,8 @@ var BATTLE = (function () {
       cur.b = b; cur.h = h;
       bFill.style.width = bTrail.style.width = pct(b, bossMax) + '%';
       hFill.style.width = hTrail.style.width = pct(h, heroMax) + '%';
-      hpn.textContent = Math.max(0, Math.round(b)) + ' / ' + bossMax;
-      hpl.textContent = Math.max(0, Math.round(h)) + ' / ' + heroMax;
+      hpn.textContent = fn(Math.max(0, Math.round(b))) + ' / ' + fn(bossMax);
+      hpl.textContent = fn(Math.max(0, Math.round(h))) + ' / ' + fn(heroMax);
       if (sh != null) { bSh.style.opacity = sh > 0 ? 1 : 0; bSh.firstChild || el('bt-sfill', null, bSh); bSh.firstChild.style.width = pct(sh, shieldMax || bossMax) + '%'; }
       hFill.classList.toggle('low', pct(h, heroMax) < 30);
     }
@@ -142,12 +143,12 @@ var BATTLE = (function () {
         if (f.end === 'boss') hitHp = 0;
         if (f.hDealt > 0) {
           hitFlash(boss); recoil(boss, f.hCrit ? 14 : 8, 0);
-          pop(f.hCrit ? 'crit' : 'dmg', (f.hCrit ? 'CRIT ' : '') + f.hDealt, boss, 0, 10);
+          pop(f.hCrit ? 'crit' : 'dmg', (f.hCrit ? 'CRIT ' : '') + fn(f.hDealt), boss, 0, 10);
           if (f.hCrit) { shake(7); flash('#ffd24a', 260); }
         } else if (f.hAbsorbed > 0) { pop('blk', 'BLOCKED', boss, 0, 10); anim(boss, [{ translate: '0 0' }, { translate: '4px 0' }, { translate: '0 0' }], { duration: 200 }); }
         else if (f.hMiss > 0) { pop('miss', 'MISS', boss, 0, 10); anim(boss, [{ translate: '0 0' }, { translate: '-26px 0', offset: .3 }, { translate: '0 0' }], { duration: 300 }); }
         else pop('dmg', '0', boss, 0, 10);
-        if (f.hDealt > 0 && f.hAbsorbed > 0) pop('blk small', 'blocked ' + f.hAbsorbed, boss, 48, 40);
+        if (f.hDealt > 0 && f.hAbsorbed > 0) pop('blk small', 'blocked ' + fn(f.hAbsorbed), boss, 48, 40);
         setBars(hitHp, cur.h, f.shield);
         if (!phase2 && f.bossHp / bossMax <= 0.5 && f.end !== 'boss') { phase2 = true; banner('PHASE 2', 'p2', 1100); flash('#ffffff', 300); }
       }, D * .24);
@@ -158,11 +159,11 @@ var BATTLE = (function () {
         var mid = Math.max(0, f.heroHp - (f.healed || 0));
         if (f.bTaken > 0) {
           hitFlash(hero); recoil(hero, -16, 8);
-          pop(f.bCrit ? 'hcrit' : 'hdmg', (f.bCrit ? 'CRIT ' : '') + '-' + f.bTaken, hero, 0, -4);
+          pop(f.bCrit ? 'hcrit' : 'hdmg', (f.bCrit ? 'CRIT ' : '') + '-' + fn(f.bTaken), hero, 0, -4);
           if (f.bCrit) { shake(8); flash('#ff3040', 240); } else shake(2.5);
         }
         setBars(cur.b, mid, f.shield);
-        if (f.drain > 0 || f.regen) { var heal = Math.max(0, f.bossHp - Math.max(0, prev.bossHp - f.hDealt)); if (f.drain > 0 && heal > 0) pop('heal small', '+' + Math.round(heal), boss, -60, 40); else if (f.regen && heal > 0) pop('heal small', '+' + Math.round(heal), boss, -60, 40); }
+        if (f.drain > 0 || f.regen) { var heal = Math.max(0, f.bossHp - Math.max(0, prev.bossHp - f.hDealt)); if (f.drain > 0 && heal > 0) pop('heal small', '+' + fn(heal), boss, -60, 40); else if (f.regen && heal > 0) pop('heal small', '+' + fn(heal), boss, -60, 40); }
         setBars(f.bossHp, mid, f.shield);
         if (f.end === 'hero') at(function () { setBars(f.bossHp, 0, f.shield); finale(); }, D * .35);
       }, D * .62);

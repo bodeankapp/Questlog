@@ -65,11 +65,19 @@ function mk(kind,title,stat,effort){return {id:rid(),kind:kind,title:title,stat:
 function seed(){var promo=mk('main','Earn the promotion at work','career',5);
   promo.subs=[{id:rid(),title:'Map out the steps with Claude',done:false}];
   return {v:2,updatedAt:0,name:'Dean',xp:0,quests:[mk('daily','Read 10 pages of Atomic Habits','mind',1),mk('daily','Practice guitar for 15 minutes','craft',1),mk('weekly','Weekly review: plan the next week','mind',2),promo]};}
+var RM_OLD=[1,1.2,1.5,1.9,2.5],RM_NEW=[0.62,0.97,1.5,2.33,3.6],RIDS=['common','uncommon','rare','ultra','legendary'];
+function migrateItem(it){ // old items: attack/defence/health x10 and the new rarity steps
+  if(!it||it.mythic||!it.stats||it.num===2)return it;var ri=Math.max(0,RIDS.indexOf(it.rarity)),f=RM_NEW[ri]/RM_OLD[ri],ps={};
+  (it.perks||[]).forEach(function(p){ps[p.stat]=(ps[p.stat]||0)+(+p.value||0);});
+  ['atk','def','hp','spd','crit','luck'].forEach(function(k){var pk=ps[k]||0,bs=Math.max(0,(+it.stats[k]||0)-pk),v=bs*f+pk;
+    it.stats[k]=k==='spd'?Math.round(v*100)/100:(k==='crit'||k==='luck')?Math.round(v*10)/10:Math.round(v*10);});
+  (it.perks||[]).forEach(function(p){if(p.stat==='atk'||p.stat==='def'||p.stat==='hp')p.value=Math.round(p.value*10);});
+  it.num=2;return it;}
 function normalize(r){var s=JSON.parse(JSON.stringify(r));
   s.stats=Object.assign({body:0,mind:0,craft:0,career:0,spirit:0},s.stats||{});
   ['quests','log','inventory','bossesDefeated','savedQuotes','dismissedSuggestions','acceptedSuggestions'].forEach(function(k){if(!Array.isArray(s[k]))s[k]=[];});
   s.quests.forEach(function(q){q.days=Array.isArray(q.days)?q.days.filter(function(x){return x>=0&&x<=6&&x%1===0;}):[];q.subs=Array.isArray(q.subs)?q.subs:[];q.effort=+q.effort||1;if(!Array.isArray(q.stats)||!q.stats.length)q.stats=[q.stat||'mind'];});
-  s.equipped=s.equipped||{};s.gold=+s.gold||0;s.shards=Math.max(0,Math.floor(+s.shards||0));s.gxp=(s.gxp&&typeof s.gxp==='object'&&s.gxp.day)?{day:String(s.gxp.day),xp:Math.max(0,+s.gxp.xp||0)}:{day:'',xp:0};s.shards2=Math.max(0,Math.floor(+s.shards2||0));s.shards3=Math.max(0,Math.floor(+s.shards3||0));s.shDay=(s.shDay&&typeof s.shDay==='object'&&s.shDay.day)?{day:String(s.shDay.day),n:Math.max(0,+s.shDay.n||0)}:{day:'',n:0};s.potions={heal:Math.max(0,Math.min(5,+(s.potions&&s.potions.heal)||0)),power:Math.max(0,Math.min(5,+(s.potions&&s.potions.power)||0))};s.dayChests=(s.dayChests&&typeof s.dayChests==='object')?s.dayChests:{};s.shop=(s.shop&&typeof s.shop==='object'&&Array.isArray(s.shop.sold))?{day:String(s.shop.day||''),sold:s.shop.sold.slice(0,40)}:{day:'',sold:[]};s.pity=s.pity||{chestsSinceRare:0};s.dayPity=Math.max(0,Math.floor(+s.dayPity||0));s.chestsOpened=+s.chestsOpened||0;
+  s.equipped=s.equipped||{};s.inventory.forEach(migrateItem);Object.keys(s.equipped).forEach(function(k){migrateItem(s.equipped[k]);});s.gold=+s.gold||0;s.shards=Math.max(0,Math.floor(+s.shards||0));s.gxp=(s.gxp&&typeof s.gxp==='object'&&s.gxp.day)?{day:String(s.gxp.day),xp:Math.max(0,+s.gxp.xp||0)}:{day:'',xp:0};s.shards2=Math.max(0,Math.floor(+s.shards2||0));s.shards3=Math.max(0,Math.floor(+s.shards3||0));s.shDay=(s.shDay&&typeof s.shDay==='object'&&s.shDay.day)?{day:String(s.shDay.day),n:Math.max(0,+s.shDay.n||0)}:{day:'',n:0};s.potions={heal:Math.max(0,Math.min(5,+(s.potions&&s.potions.heal)||0)),power:Math.max(0,Math.min(5,+(s.potions&&s.potions.power)||0))};s.dayChests=(s.dayChests&&typeof s.dayChests==='object')?s.dayChests:{};s.shop=(s.shop&&typeof s.shop==='object'&&Array.isArray(s.shop.sold))?{day:String(s.shop.day||''),sold:s.shop.sold.slice(0,40)}:{day:'',sold:[]};s.pity=s.pity||{chestsSinceRare:0};s.dayPity=Math.max(0,Math.floor(+s.dayPity||0));s.chestsOpened=+s.chestsOpened||0;
   s.totalCompleted=+s.totalCompleted||0;s.xp=+s.xp||0;s.name=s.name||'Hero';s.updatedAt=+s.updatedAt||0;
   if(!Object.keys(s.equipped).length&&!s.inventory.length&&!s.chestsOpened){
     ['weapon','helm','chest','legs','boots'].forEach(function(sl){var it=LOOT.makeItem(sl,'common',5,function(){return 0.5;});it.flavour='Your starting kit. Better gear comes from weekly chests and bosses.';s.equipped[sl]=it;});}
@@ -87,10 +95,10 @@ function commit(){checkAch();state.updatedAt=Date.now();save();render();}
 function lvl(){return BOSS.levelFor(state.xp);}
 function skillLv(k){return BOSS.skillLevelFor(state.stats[k]||0);}
 function skillLevels(){var o={};STATS.forEach(function(s){o[s[0]]=skillLv(s[0]);});return o;}
-var UPG=[0,0.03,0.06,0.10];
+var UPG=[0,0.10,0.20,0.30];
 function resolveItem(r,L){if(!r)return r;var it=r.mythic?MYTHIC.resolve(r,L):r,n=Math.min(3,r.up|0);if(!n||!it||!it.stats)return it;
   var c={},k,m=1+UPG[n];for(k in it)if(Object.prototype.hasOwnProperty.call(it,k))c[k]=it[k];c.stats={};
-  for(k in it.stats)if(Object.prototype.hasOwnProperty.call(it.stats,k)){var v=it.stats[k]*m;c.stats[k]=k==='spd'?Math.round(v*1000)/1000:Math.round(v*10)/10;}
+  for(k in it.stats)if(Object.prototype.hasOwnProperty.call(it.stats,k)){var v=it.stats[k]*m;c.stats[k]=k==='spd'?Math.round(v*1000)/1000:(k==='crit'||k==='luck')?Math.round(v*10)/10:Math.round(v);}
   c.up=n;c.name=it.name+' +'+n;return c;}
 var UPB=[8,10,12,15,20,25],UPF=[1,0.4,0.25],TIERN=['Basic shards','Refined shards','Perfect shards'],TIERK=['shards','shards2','shards3'],CONV=[5,3];
 function upCost(r){var ri=r.mythic?5:Math.max(0,LOOT.RARITIES.map(function(x){return x.id;}).indexOf(r.rarity));return Math.max(1,Math.round(UPB[ri]*UPF[Math.min(2,r.up|0)]));}
@@ -104,7 +112,7 @@ function upgradeItem(id){var r=upRef(id);if(!r||(r.up|0)>=3)return;var c=upCost(
   state[tk]-=c;r.up=(r.up|0)+1;toast('Upgraded to +'+r.up);commit();}
 function upInfo(r,id){var n=Math.min(3,r.up|0),L=lvl(),cur=resolveItem(r,L),k,rows='',ik='u'+id;
   if(!(ui.info&&ui.info[ik]))return '';
-  var fv=function(key,v){return key==='spd'?v.toFixed(2):key==='crit'||key==='luck'?v.toFixed(1):Math.round(v*10)/10;};
+  var fv=function(key,v){return key==='spd'?v.toFixed(2):key==='crit'||key==='luck'?v.toFixed(1):fmtN(v);};
   for(k=n+1;k<=3;k++){var c={},p;for(p in r)if(Object.prototype.hasOwnProperty.call(r,p))c[p]=r[p];c.up=k;var nx=resolveItem(c,L),
     ch=SK.filter(function(x){return cur.stats[x];}).map(function(x){return SKL[x]+' '+fv(x,nx.stats[x]);}).join(' · '),cost=Math.max(1,Math.round(UPB[r.mythic?5:Math.max(0,LOOT.RARITIES.map(function(y){return y.id;}).indexOf(r.rarity))]*UPF[k-1]));
     rows+='<div class="upi"><b>+'+k+'</b> <span>'+ch+'</span><small>Costs '+cost+' '+TIERN[k-1].toLowerCase()+' · stats +'+Math.round(UPG[k]*100)+'% in total</small></div>';}
@@ -166,7 +174,8 @@ function reopen(id){var q=byId(id);if(!q||!q.done)return;award(qStats(q),-q.awar
 /* ---------- loot ---------- */
 function rc(r){return r==='mythic'?MYTHIC_COLOR:'var(--rarity-'+r+')';}
 function rlabel(r){if(r==='mythic')return 'Mythic';var x=LOOT.RARITIES.filter(function(a){return a.id===r;})[0];return x?x.label:r;}
-function fmtS(k,v){return k==='spd'?'+'+Number(v).toFixed(2):(k==='crit'||k==='luck')?'+'+Number(v).toFixed(1)+'%':'+'+Math.round(v);}
+function fmtN(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');}
+function fmtS(k,v){return k==='spd'?'+'+Number(v).toFixed(2):(k==='crit'||k==='luck')?'+'+Number(v).toFixed(1)+'%':'+'+fmtN(v);}
 function salvageValue(it){return Math.max(1,Math.round(LOOT.itemScore(resolveItem(it,lvl()))*0.6));}
 function bagAdd(ref){state.inventory.push(ref);
   while(state.inventory.length>MAXBAG){var worst=-1,ws=1e9;state.inventory.forEach(function(r,i){if(r.mythic)return;var s=LOOT.itemScore(r);if(s<ws){ws=s;worst=i;}});
@@ -475,7 +484,7 @@ function heroView(){var L=lvl(),g=gearMap(),st=heroStats(),ci=FEAT.chestStatus(s
   SLOTS.forEach(function(sl){if(g[sl])gs+=LOOT.itemScore(g[sl]);});gs=Math.round(gs);
   var tiles=SLOTS.map(function(sl){var it=g[sl];return '<button class="tile'+(it?' has':'')+'" data-act="gear-jump"'+(it?' style="--rc:'+rc(it.rarity)+'"':'')+' aria-label="'+SLOTNAME[sl]+': '+(it?esc(it.name):'empty')+'">'+ic(SLI[sl]||'gem')+'</button>';}).join('');
   var attrs=STATS.map(function(x){return '<div class="hrow"><span><i class="dot" style="--c:var(--'+x[0]+')"></i>'+x[1]+'</span><b class="num">'+skillLv(x[0])+'</b></div>';}).join('');
-  var comb=SK.map(function(k){return '<div class="hrow"><span>'+SKL[k]+'</span><b class="num">'+(k==='spd'?st[k].toFixed(2):k==='crit'||k==='luck'?st[k].toFixed(1)+'%':Math.round(st[k]))+'</b></div>';}).join('');
+  var comb=SK.map(function(k){return '<div class="hrow"><span>'+SKL[k]+'</span><b class="num">'+(k==='spd'?st[k].toFixed(2):k==='crit'||k==='luck'?st[k].toFixed(1)+'%':fmtN(st[k]))+'</b></div>';}).join('');
   return '<div class="stage3d hero3d" id="viewer3d" style="'+heroVarsStyle()+'"><div class="fb"><div class="fbh">'+heroSvg()+'</div></div>'+
    '<div class="hp hp-id"><div class="hname">'+esc(state.name)+'</div><div class="row" style="gap:6px"><span class="pill">Lv '+L+'</span><span class="small">'+HERO_TITLES[HERO.tierForLevel(L)]+'</span></div><div class="hxp"><i style="width:'+pr.pct+'%"></i></div><div class="small num hxpt">'+pr.into+' / '+(pr.need||'max')+' XP</div></div>'+
    '<span class="gold num hgold" aria-label="'+state.gold+' gold and '+state.shards+' Forge shards"><i class="coin"></i>'+state.gold+' <span style="opacity:.5">·</span> <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" style="vertical-align:-2px;color:#9fd8ff"><path d="'+ICONS.gem+'"/></svg> <span style="color:#9fd8ff">'+state.shards+'<span style="opacity:.6">·'+state.shards2+'·'+state.shards3+'</span></span></span>'+

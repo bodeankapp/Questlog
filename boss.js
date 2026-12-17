@@ -35,8 +35,8 @@ var BOSS = (function () {
 
   function baseStats(level) {
     var x = Math.max(0, Math.min(MAX_LEVEL, level || 1) - 1);
-    return { atk: Math.round((10 + 1.0 * x) * 10) / 10, spd: 0, def: Math.round((3 + 0.6 * x) * 10) / 10,
-             hp: Math.round(100 + 6 * x), crit: 5, luck: 0 };
+    return { atk: Math.round((10 + 1.0 * x) * 100) / 10, spd: 0, def: Math.round((3 + 0.6 * x) * 100) / 10,
+             hp: Math.round((100 + 6 * x) * 10), crit: 5, luck: 0 };
   }
 
   // ---- bosses (stats tuned by simulation, see boss-notes.md) ----
@@ -94,6 +94,9 @@ var BOSS = (function () {
                   { name: 'Know Thy Weakness', type: 'pierce', value: 0.25, desc: 'Ignores 25% of your defence.' }],
       reward: { xp: 6000, gold: 12000, extraChest: true } }
   ];
+  // attack, defence and health are shown 10x bigger (hero and bosses together, so fights are unchanged)
+  var BSCALE = [0.9, 1, 1.2, 1.1, 1.1, 1.2, 1.5, 1.1, 1.1]; // tuned against the new rarity steps
+  BOSSES.forEach(function (bb, bi) { var f = BSCALE[bi] || 1; bb.atk = Math.round(bb.atk * 10 * f * 10) / 10; bb.def = Math.round(bb.def * 10 * f * 10) / 10; bb.hp = Math.round(bb.hp * 10 * f); });
 
   // ---- helpers ----
   function makeRng(seed) { // mulberry32

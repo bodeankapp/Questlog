@@ -9,7 +9,7 @@
  *   rare/ultra/legendary with their odds renormalised. Caller increments / resets the counter.
  *
  * STAT BUDGET: P = LF(ilvl) * RM[rarity];  LF = 1 + 3*(ilvl-1)/98 (1.0 .. 4.0)
- *   RM = 1, 1.2, 1.5, 1.9, 2.5.  Slot base stats * P * (0.9..1.1) + perks.
+ *   RM = 0.62, 0.97, 1.5, 2.33, 3.6 (about x1.5 per tier so a fully upgraded piece stays below the next tier). atk/def/hp are x10.  Slot base stats * P * (0.9..1.1) + perks.
  *   Perk value = UNIT[stat] * mag * LF * (0.9..1.1)  (perks do NOT scale with rarity, only count).
  */
 var LOOT = (function () {
@@ -34,7 +34,8 @@ var LOOT = (function () {
   var DAILY_L1 = [58, 29, 9.5, 3, 0.5];
   var DAILY_L99 = [26, 30, 27, 14, 3];
   var LUCK_GAIN = [0, 0.01, 0.03, 0.06, 0.10];
-  var RARITY_MULT = [1, 1.2, 1.5, 1.9, 2.5];
+  var RARITY_MULT = [0.62, 0.97, 1.5, 2.33, 3.6];
+  var NUMX = { atk: 10, def: 10, hp: 10 }; // attack, defence and health are shown 10x bigger
   var PITY_THRESHOLD = 3;
   var MAX_SPD_ITEM = 0.4;
   var CAP_CRIT = 60, CAP_LUCK = 30;
@@ -124,7 +125,7 @@ var LOOT = (function () {
   perk('showing_up', 'Showing Up', 'luck', 1.1, ALL, 'Eighty percent of luck is just being there.');
 
   function rawPerkValue(p, lf, rng) {
-    return UNIT[p.stat] * p.mag * lf * (0.9 + 0.2 * rng());
+    return UNIT[p.stat] * p.mag * lf * (0.9 + 0.2 * rng()) * (NUMX[p.stat] || 1);
   }
   function roundStat(stat, v) {
     if (stat === 'spd') { return Math.max(0.01, r2(v)); }
@@ -232,7 +233,7 @@ var LOOT = (function () {
       list = BASE[slot];
     }
     for (k = 0; k < list.length; k++) {
-      s[list[k].stat] += list[k].v * P * (0.9 + 0.2 * rng());
+      s[list[k].stat] += list[k].v * P * (0.9 + 0.2 * rng()) * (NUMX[list[k].stat] || 1);
     }
     return s;
   }
@@ -257,7 +258,7 @@ var LOOT = (function () {
     var s = baseStats(slot, ri, ilvl, rng), k;
     for (k = 0; k < perks.length; k++) { s[perks[k].stat] += perks[k].value; }
     var item = {
-      id: newId(rng), slot: slot, rarity: RARITIES[ri].id, name: name, ilvl: ilvl,
+      id: newId(rng), num: 2, slot: slot, rarity: RARITIES[ri].id, name: name, ilvl: ilvl,
       stats: finalize(s), perks: perks, flavour: flavour || ''
     };
     if (extra) { for (k in extra) { if (extra.hasOwnProperty(k)) { item[k] = extra[k]; } } }
@@ -349,7 +350,7 @@ var LOOT = (function () {
   function itemScore(item) {
     if (!item || !item.stats) { return 0; }
     var s = item.stats;
-    return r1(s.atk + s.def * 1.2 + s.hp * 0.15 + s.spd * 100 + s.crit * 2 + s.luck * 1.5);
+    return r1((s.atk + s.def * 1.2 + s.hp * 0.15) / 10 + s.spd * 100 + s.crit * 2 + s.luck * 1.5); // atk/def/hp are 10x, so score keeps its old scale
   }
 
   // compare(current, candidate): candidate minus current (positive = upgrade). Either may be null.

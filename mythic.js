@@ -1,9 +1,9 @@
 /* MYTHIC: one unique item per boss, dropped on the FIRST win. Stats are recomputed from the player's
    CURRENT level every time (never stored), so they scale for the whole game. Needs loot.js first. */
 var MYTHIC=(function(){
-  var MULT=2.7, PERKF=0.2, SLOPE=0.4;   /* SLOPE: a mythic keeps up with only 40% of your leveling, so later legendaries overtake it */
+  var MULT=6.3, PERKF=0.2, SLOPE=0.4;   /* SLOPE: a mythic keeps up with only 40% of your leveling, so later legendaries overtake it */
   var REC=[5,12,20,30,42,55,68,80,92];   /* base equals a legendary; perks add a modest edge. Its real value is that it never goes out of date */
-  var UNIT={atk:2.4,spd:0.012,def:1.6,hp:6.4,crit:0.56,luck:0.48};
+  var UNIT={atk:24,spd:0.012,def:16,hp:64,crit:0.56,luck:0.48};
   var LIST=[
     {id:'m_snooze',boss:0,slot:'weapon',name:'Dawnbreaker, Blade of the First Alarm',flavour:'You stood up. It never saw the blade coming.',
      perks:[['First Light','atk',5,'Hits harder the earlier you act.'],['Alarm Edge','spd',9,'Strikes before the snooze can answer.'],['Rise','crit',6,'Mornings are your critical hits.']]},
