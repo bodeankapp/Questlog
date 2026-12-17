@@ -247,7 +247,8 @@ var BOSS = (function () {
     return { label: 'Hopeless', color: '#f85149' };
   }
 
-  return { MAX_LEVEL: MAX_LEVEL, BASE_MAX: BASE_MAX, EK: EK, MAX_ROUNDS: MAX_ROUNDS, cumXp: cumXp, levelFor: levelFor, progress: progress,
+  function xm(L) { return Math.exp(0.0265 * (Math.max(1, L || 1) - 1)); } // display multiplier: XP numbers grow with level, pacing stays the same
+  return { xm: xm, MAX_LEVEL: MAX_LEVEL, BASE_MAX: BASE_MAX, EK: EK, MAX_ROUNDS: MAX_ROUNDS, cumXp: cumXp, levelFor: levelFor, progress: progress,
            skillLevelFor: skillLevelFor, baseStats: baseStats, BOSSES: BOSSES, fight: fight, power: power,
            winChance: winChance, nextBoss: nextBoss, canFightHint: canFightHint, makeRng: makeRng };
 })();

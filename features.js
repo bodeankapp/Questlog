@@ -65,7 +65,7 @@ var FEAT = (function () {
     st.stats = st.stats || {};
     st.stats[stat] = (st.stats[stat] || 0) + amount;
     st.log = arr(st.log);
-    st.log.unshift({ t: now, text: text, amount: amount, stat: stat });
+    st.log.unshift({ t: now, text: text, amount: amount, stat: stat, m: (typeof BOSS !== 'undefined' && BOSS.xm) ? BOSS.xm(BOSS.levelFor(st.xp || 0, 149)) : 1 });
     if (st.log.length > 60) st.log.length = 60;
   }
 
