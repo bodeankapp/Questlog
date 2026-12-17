@@ -321,11 +321,13 @@ function foldList(items,key,render){var open=!!(ui.open&&ui.open[key]),more=item
 function tasksToday(){var t=today();return undoneFirst(state.tasks.filter(function(x){return x.date===t||(!x.done&&x.date<t);}),function(x){return x.done;});}
 function taskRow(x){var carried=x.date<today();
   return '<li class="todo'+(x.done?' done':'')+'"><button class="check" data-act="task-toggle" data-id="'+x.id+'" aria-pressed="'+x.done+'" aria-label="Mark done: '+esc(x.title)+'">'+ic('check')+'</button><div class="tt"><div class="qt">'+esc(x.title)+'</div>'+'<div class="qm"><span>'+(carried?'<span class="late">from '+dayLabel(x.date)+'</span> · ':'')+(x.done?'':'<button class="szb" data-act="task-size" data-id="'+x.id+'" aria-label="Task size: '+TSIZE[x.size||'n'].n+'. Tap to change">'+TSIZE[x.size||'n'].n+'</button> · ')+shTag(x,'Task')+'</span></div>'+'</div><button class="x" data-act="task-del" data-id="'+x.id+'" aria-label="Delete task">×</button></li>';}
+function infoBtn(k){var on=!!(ui.info&&ui.info[k]);return '<button class="infob" data-act="info" data-id="'+k+'" aria-expanded="'+on+'" aria-label="More information">i</button>';}
+function infoNote(k,t){return (ui.info&&ui.info[k])?'<p class="small muted infon" role="note">'+esc(t)+'</p>':'';}
 function notepad(){var l=tasksToday(),dn=l.filter(function(x){return x.done;}).length;
-  return '<div class="notepad"><div class="row sp"><span class="cap">Notepad: to do today</span><span class="small num"><b>'+dn+'</b> of '+l.length+'</span></div>'+
-   (l.length?(function(f){return '<ul class="todos">'+f.html+'</ul>'+f.btn;})(foldList(l,'notes',taskRow)):'<p class="small muted" style="margin:8px 0">Nothing on the list. Add what has to get done today so you do not forget it.</p>')+'<p class="small muted" style="margin:8px 0 0">Finished tasks and events give Forge shards to upgrade gear: tasks by their size, events by how long they last (max '+SH_CAP+' a day).</p>'+
-   '<form class="row" data-form="task" style="margin-top:8px"><input type="text" name="title" maxlength="120" autocomplete="off" placeholder="Add a task for today" aria-label="New task"><select name="size" aria-label="Task size" class="szs"><option value="q">Quick</option><option value="n" selected>Normal</option><option value="b">Big</option></select><button class="btn pri" type="submit">Add</button></form>'+
-   (dn?'<div style="margin-top:8px"><button class="btn sm ghost" data-act="task-clear">Clear done</button></div>':'')+'<p class="small muted" style="margin-top:8px">Unfinished tasks carry over to the next day.</p></div>';}
+  return '<div class="notepad"><div class="row sp"><span class="cap">Notepad: to do today '+infoBtn('shards')+'</span><span class="small num"><b>'+dn+'</b> of '+l.length+'</span></div>'+
+   (l.length?(function(f){return '<ul class="todos">'+f.html+'</ul>'+f.btn;})(foldList(l,'notes',taskRow)):'<p class="small muted" style="margin:8px 0">Nothing on the list. Add what has to get done today so you do not forget it.</p>')+infoNote('shards','Finished tasks and events give Forge shards to upgrade gear. Tasks give shards by their size (Quick 1, Normal 2, Big 4). Events give shards by how long they last (30 min 1, 1 h 2, 2 h 3, 4 h 4, longer 5). Max '+SH_CAP+' shards a day. Unfinished tasks carry over to the next day.')+
+   '<form class="row" data-form="task" style="margin-top:8px"><input type="text" name="title" maxlength="120" autocomplete="off" placeholder="Add a task" aria-label="New task for today"><select name="size" aria-label="Task size" class="szs"><option value="q">Quick</option><option value="n" selected>Normal</option><option value="b">Big</option></select><button class="btn pri" type="submit">Add</button></form>'+
+   (dn?'<div style="margin-top:8px"><button class="btn sm ghost" data-act="task-clear">Clear done</button></div>':'')+'</div>';}
 
 /* ---------- calendar import / export (.ics) ---------- */
 function icsDate(v){var m=/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?$/.exec(v);if(!m)return null;
@@ -655,6 +657,7 @@ document.addEventListener('click',function(e){
   else if(a==='gc-sync'){if(!/\.apps\.googleusercontent\.com$/.test(GC.cid)){ui.gMsg='Paste your Google client ID first.';render();return;}gcSync(true);}
   else if(a==='open-day')openDayChest(id);
   else if(a==='upgrade')upgradeItem(id);
+  else if(a==='info'){ui.info=ui.info||{};ui.info[id]=!ui.info[id];render();}
   else if(a==='convert')convertShards(+id);
   else if(a==='task-size'){var tz=state.tasks.filter(function(x){return x.id===id;})[0];if(tz&&!tz.done){tz.size=tz.size==='q'?'n':tz.size==='n'?'b':'q';commit();}}
   else if(a==='odds'){ui.modal={type:'odds',kind:id};render();}
