@@ -347,3 +347,8 @@ label.f{display:grid;gap:4px}
 @media (max-width:359px){.hero3d .hp{width:98px;font-size:10px}.hero3d .hp-r{width:104px}}
 .hshop{position:absolute;left:10px;bottom:12px;z-index:3;display:flex;align-items:center;gap:5px;padding:9px 12px;border-radius:999px;border:1px solid var(--hero-accent);background:rgba(10,10,18,.65);color:#fff;font:600 12px var(--ui);cursor:pointer}.hshop svg{width:14px;height:14px}
 .chip[disabled]{opacity:.45}
+table.odds{width:100%;border-collapse:collapse;font-size:12px}
+table.odds th{font:700 9px var(--ui);letter-spacing:.08em;text-transform:uppercase;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
+table.odds th:first-child,table.odds td:first-child{text-align:left}
+table.odds td{text-align:right;padding:6px 4px;border-bottom:1px solid var(--line);color:var(--fg)}
+table.odds tr.me td{background:color-mix(in srgb,var(--accent) 16%,transparent);font-weight:700}

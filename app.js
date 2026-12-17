@@ -420,7 +420,7 @@ function heroView(){var L=lvl(),g=gearMap(),st=heroStats(),ci=FEAT.chestStatus(s
   function chestCard(title,s,wk){var ready=s.eligible;return '<div class="card chest'+(ready?' ready':'')+'" style="margin-top:12px;color:var(--accent-text)">'+ic('chest')+'<div class="cap">'+title+'</div><div style="color:var(--fg);font-weight:600">'+(ready?'A chest is ready: 3 items':s.opened?'Opened':'Locked')+'</div><div class="small muted">'+esc(s.reason||'')+'</div>'+
      '<div class="small muted num">Weekly goals '+s.weekliesDone+'/'+s.weekliesTotal+' · perfect days (3+ habits) '+s.dailyDaysFull+'/5</div>'+(ready?'<button class="btn pri" data-act="open-chest" data-id="'+wk+'">Open chest</button>':'')+'</div>';}
   var dcl2=dayChestList(),dayCard=dcl2.length?'<div class="card chest ready" style="margin-top:12px;color:var(--accent-text)">'+ic('chest')+'<div class="cap">Daily chest'+(dcl2.length>1?' ('+dcl2.length+' waiting)':'')+'</div><div style="color:var(--fg);font-weight:600">1 item and gold, from '+dayLabel(dcl2[0])+'</div><div class="small muted">Lower odds for high rarities than the weekly chest.</div><button class="btn pri" data-act="open-day" data-id="'+dcl2[0]+'">Open daily chest</button></div>':'';
-  var chests=dayCard+chestCard('This week\'s chest',ci,monday())+((cl.eligible)?chestCard('Last week\'s chest',cl,lastM):'');
+  var chests=dayCard+chestCard('This week\'s chest',ci,monday())+((cl.eligible)?chestCard('Last week\'s chest',cl,lastM):'')+'<button class="mrow card" data-act="odds" data-id="week" style="margin-top:12px;width:100%">'+ic('chart')+'<span>Chest loot odds</span><span class="chev">'+ic('chev')+'</span></button>';
   var pr=BOSS.progress(state.xp),gs=0,SLI={weapon:'sword',helm:'helm',chest:'armor',legs:'legs',boots:'boots',trinket:'gem'};
   SLOTS.forEach(function(sl){if(g[sl])gs+=LOOT.itemScore(g[sl]);});gs=Math.round(gs);
   var tiles=SLOTS.map(function(sl){var it=g[sl];return '<button class="tile'+(it?' has':'')+'" data-act="gear-jump"'+(it?' style="--rc:'+rc(it.rarity)+'"':'')+' aria-label="'+SLOTNAME[sl]+': '+(it?esc(it.name):'empty')+'">'+ic(SLI[sl]||'gem')+'</button>';}).join('');
@@ -505,6 +505,13 @@ function modalView(){var m=ui.modal;if(!m)return '';var body='';
   if(m.type==='loot'){
     body='<div class="cap" style="text-align:center;margin-bottom:10px">'+esc(m.title||'Chest opened')+' · '+m.ids.length+' item'+(m.ids.length>1?'s':'')+(m.note?' · '+esc(m.note):'')+'</div><div class="stack">'+m.ids.map(function(id,k){var i=findBag(id),ref=i>=0?state.inventory[i]:null;
       return '<div class="reveal" style="animation-delay:'+(k*0.25)+'s">'+(ref?itemHtml(ref,{vs:true,actions:'<div class="row" style="margin-top:10px"><button class="btn sm pri" data-act="equip" data-id="'+id+'">Equip</button></div>'}):'<p class="small muted">Already moved or equipped.</p>')+'</div>';}).join('')+'</div><button class="btn full" data-act="close" style="margin-top:12px">Keep all in bag</button>';}
+  else if(m.type==='odds'){var dk2=m.kind==='day',cur=Math.min(9,Math.floor((lvl()-1)/10)),lk=heroStats().luck,mine=LOOT.odds(lvl(),lk,dk2?'daily':null),rows='',bi;
+    for(bi=0;bi<10;bi++){var lo=bi*10+1,o=LOOT.odds(lo,0,dk2?'daily':null);rows+='<tr'+(bi===cur?' class="me"':'')+'><td>'+lo+'–'+(bi===9?99:lo+9)+'</td>'+o.map(function(x){return '<td class="num">'+x.toFixed(1)+'%</td>';}).join('')+'</tr>';}
+    body='<div class="cap" style="text-align:center">Loot odds per item</div><div class="chips" style="margin:10px 0;justify-content:center"><button class="chip" data-act="odds" data-id="week" aria-pressed="'+!dk2+'">Weekly · 3 items</button><button class="chip" data-act="odds" data-id="day" aria-pressed="'+dk2+'">Daily · 1 item</button></div>'+
+     '<table class="odds"><thead><tr><th>Level</th>'+LOOT.RARITIES.map(function(r){return '<th style="color:'+r.color+'">'+esc(['Cmn','Unc','Rare','Ultra','Legend'][LOOT.RARITIES.indexOf(r)])+'</th>';}).join('')+'</tr></thead><tbody>'+rows+'</tbody></table>'+
+     '<p class="small muted" style="margin:10px 0 4px">Your row (level '+lvl()+') is highlighted. With your Luck of '+(Math.round(lk*10)/10)+'% the real odds for you are: '+mine.map(function(x,k){return LOOT.RARITIES[k].label+' '+x.toFixed(1)+'%';}).join(', ')+'.</p>'+
+     (dk2?'<p class="small muted" style="margin:4px 0">Daily chests do not count toward the weekly pity.</p>':'<p class="small muted" style="margin:4px 0">Pity: after 5 weekly chests without a Rare or better, the next low roll is re-rolled.</p>')+
+     '<button class="btn full" data-act="close" style="margin-top:12px">Close</button>';}
   else if(m.type==='fight'){var b=BOSS.BOSSES[m.i],r=m.res,d=0;
     body='<div class="cap">'+(r.win?'Victory':'Defeat')+' · '+r.rounds+' rounds</div><div class="bn">'+esc(b.name)+'</div><div class="flog">'+r.log.map(function(l,k){return '<p style="animation:pop .25s both;animation-delay:'+(k*0.28).toFixed(2)+'s">'+esc(l)+'</p>';}).join('')+'</div>'+
      '<div style="animation:pop .4s both;animation-delay:'+(r.log.length*0.28+0.2).toFixed(2)+'s;margin-top:12px">'+
@@ -612,6 +619,7 @@ document.addEventListener('click',function(e){
   else if(a==='task-clear'){state.tasks=state.tasks.filter(function(x){return !x.done;});commit();}
   else if(a==='gc-sync'){if(!/\.apps\.googleusercontent\.com$/.test(GC.cid)){ui.gMsg='Paste your Google client ID first.';render();return;}gcSync(true);}
   else if(a==='open-day')openDayChest(id);
+  else if(a==='odds'){ui.modal={type:'odds',kind:id};render();}
   else if(a==='buy-gear')buyGear(id);
   else if(a==='buy-pot')buyPot(id);
   else if(a==='sell-junk'){if(ui.junk)sellJunk();else{ui.junk=true;render();setTimeout(function(){if(ui.junk){ui.junk=false;softRender();}},4000);}}
