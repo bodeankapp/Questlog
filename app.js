@@ -96,8 +96,8 @@ function normalize(r){var s=JSON.parse(JSON.stringify(r));
     ['weapon','helm','chest','legs','boots'].forEach(function(sl){var it=LOOT.makeItem(sl,'common',5,function(){return 0.5;});it.flavour='Your starting kit. Better gear comes from weekly chests and bosses.';s.equipped[sl]=it;});}
   s.companion=s.companion||'chick';s.skin=s.skin||COMP.SKINS[0].id;
   if(typeof s.lightShown!=='number')s.lightShown=Array.isArray(s.bossesDefeated)?s.bossesDefeated.length:0;
-  if(!Array.isArray(s.events))s.events=[];s.events=s.events.filter(function(e){return e&&e.title&&/^\d{4}-\d{2}-\d{2}$/.test(e.date||'');}).map(function(e){return {id:e.id||rid(),title:String(e.title),date:e.date,time:/^\d{2}:\d{2}$/.test(e.time||'')?e.time:'',done:!!e.done,note:e.note||'',uid:e.uid||'',src:e.src==='google'?'google':'',sh:Math.max(0,+e.sh||0),shDay:e.shDay||'',gxp:Math.max(0,+e.gxp||0),gxpDay:e.gxpDay||'',mins:Math.min(1440,Math.max(0,Math.round(+e.mins||0)))};});
-  s.tasks=(Array.isArray(s.tasks)?s.tasks:[]).filter(function(t){return t&&t.title&&/^\d{4}-\d{2}-\d{2}$/.test(t.date||'');}).map(function(t){return {id:t.id||rid(),title:String(t.title).slice(0,120),date:t.date,done:!!t.done,size:(t.size==='q'||t.size==='b')?t.size:'n',sh:Math.max(0,+t.sh||0),shDay:t.shDay||'',gxp:Math.max(0,+t.gxp||0),gxpDay:t.gxpDay||''};});
+  if(!Array.isArray(s.events))s.events=[];s.events=s.events.filter(function(e){return e&&e.title&&/^\d{4}-\d{2}-\d{2}$/.test(e.date||'');}).map(function(e){return {id:e.id||rid(),title:String(e.title),date:e.date,time:/^\d{2}:\d{2}$/.test(e.time||'')?e.time:'',done:!!e.done,note:e.note||'',uid:e.uid||'',src:e.src==='google'?'google':'',sh:Math.max(0,+e.sh||0),shDay:e.shDay||'',gold:Math.max(0,+e.gold||0),gxp:Math.max(0,+e.gxp||0),gxpDay:e.gxpDay||'',mins:Math.min(1440,Math.max(0,Math.round(+e.mins||0)))};});
+  s.tasks=(Array.isArray(s.tasks)?s.tasks:[]).filter(function(t){return t&&t.title&&/^\d{4}-\d{2}-\d{2}$/.test(t.date||'');}).map(function(t){return {id:t.id||rid(),title:String(t.title).slice(0,120),date:t.date,done:!!t.done,size:(t.size==='q'||t.size==='b')?t.size:'n',sh:Math.max(0,+t.sh||0),shDay:t.shDay||'',gold:Math.max(0,+t.gold||0),gxp:Math.max(0,+t.gxp||0),gxpDay:t.gxpDay||''};});
   s.ui=UISTYLES.some(function(u){return u[0]===s.ui;})?s.ui:'classic';s.themeChosen=!!s.themeChosen;if(!s.theme||(s.theme==='system'&&!s.themeChosen))s.theme='light';
   return s;}
 function load(){try{var t=localStorage.getItem(KEY);return t?normalize(JSON.parse(t)):null;}catch(e){return null;}}
@@ -244,9 +244,12 @@ function durTxt(m){return m<60?m+' min':(m%60?Math.floor(m/60)+' h '+(m%60)+' mi
 function shardToggle(o,label){ // tasks and events give Forge shards plus a little overall XP (no skill XP)
   xpToggle(o,label);
   var t=today(),g=state.shDay&&state.shDay.day===t?state.shDay:{day:t,n:0};
-  if(o.done){var give=Math.min(shFor(o,label),Math.max(0,SH_CAP-g.n));if(give>0){state.shards+=give;g.n+=give;state.shDay=g;o.sh=give;o.shDay=t;toast('+'+give+' Forge shards');}else toast('Daily shard limit reached ('+SH_CAP+')');}
-  else if(o.sh){state.shards=Math.max(0,state.shards-o.sh);if(o.shDay===g.day){g.n=Math.max(0,g.n-o.sh);state.shDay=g;}o.sh=0;o.shDay='';}}
-function goldFor(xp){return Math.max(2,Math.round(xp*0.3));}
+  if(o.done){var give=Math.min(shFor(o,label),Math.max(0,SH_CAP-g.n));if(give>0){var gg=taskGold(give);state.shards+=give;g.n+=give;state.shDay=g;o.sh=give;o.shDay=t;o.gold=gg;state.gold+=gg;toast('+'+give+' Forge shards, +'+gg+' gold');}else toast('Daily shard limit reached ('+SH_CAP+')');}
+  else if(o.sh){state.shards=Math.max(0,state.shards-o.sh);state.gold=Math.max(0,state.gold-(o.gold||0));o.gold=0;if(o.shDay===g.day){g.n=Math.max(0,g.n-o.sh);state.shDay=g;}o.sh=0;o.shDay='';}}
+function goldLf(){return LOOT.levelFactor(lvl());} /* gold grows with level like gear prices do */
+function goldFor(xp){return Math.max(2,Math.round(Math.max(2,xp*0.3)*goldLf()));}
+function taskGold(units){return Math.max(1,Math.round(units*0.5*goldLf()));}
+function potPrice(k){return Math.round(POTS[k].price*(1+(goldLf()-1)*0.5));}
 function dayChestList(){return FEAT.dayChests(state,today());}
 function openDayChest(dk){if(dayChestList().indexOf(dk)<0)return;var it=LOOT.rollChest(lvl(),heroStats().luck,null,{chestsSinceRare:state.dayPity|0,need:PITY_DAY},DAYMODS),gold=15+Math.round(lvl()*1.2);state.dayPity=lowR(it)?(state.dayPity|0)+1:0;
   bagAdd(it);state.gold+=gold;state=FEAT.openDayMark(state,dk,Date.now());ui.modal={type:'loot',ids:[itemId(it)],title:'Daily chest · '+dayLabel(dk),note:'+'+gold+' gold'};commit();}
@@ -259,8 +262,8 @@ function shopSync(){var t=today();if(!state.shop||state.shop.day!==t)state.shop=
 function buyGear(id){shopSync();var it=shopStock().filter(function(x){return x.id===id;})[0];if(!it||state.shop.sold.indexOf(id)>=0)return;var p=shopPrice(it);
   if(state.gold<p){toast('Not enough gold');return;}if(state.inventory.length>=MAXBAG){toast('Bag is full. Sell something first.');return;}
   state.gold-=p;state.shop.sold.push(id);bagAdd(it);toast('Bought '+it.name);commit();}
-function buyPot(k){var P=POTS[k];if(!P)return;if(state.potions[k]>=POTMAX){toast('You can carry '+POTMAX);return;}if(state.gold<P.price){toast('Not enough gold');return;}
-  state.gold-=P.price;state.potions[k]++;toast('Bought '+P.name);commit();}
+function buyPot(k){var P=POTS[k];if(!P)return;if(state.potions[k]>=POTMAX){toast('You can carry '+POTMAX);return;}if(state.gold<potPrice(k)){toast('Not enough gold');return;}
+  state.gold-=potPrice(k);state.potions[k]++;toast('Bought '+P.name);commit();}
 function openWeekChest(wk){var st=FEAT.chestStatus(state,wk,today());if(!st.eligible)return;
   var items=rollSet(3),gold=80+lvl()*4;state=FEAT.openChestMark(state,wk,Date.now());state.gold+=gold;
   items.forEach(function(it){bagAdd(it);});ui.modal={type:'loot',ids:items.map(itemId),title:'Weekly chest',note:'+'+gold+' gold'};commit();}
@@ -320,7 +323,7 @@ function agenda(d){var out=[];
   evsOn(d).forEach(function(e){out.push({t:'e',time:e.time||'',e:e,done:e.done,title:e.title});});
   var timed=out.filter(function(i){return i.time;}).sort(cmpTime),any=out.filter(function(i){return !i.time;});
   return {timed:timed,any:any,all:undoneFirst(timed.concat(any),function(i){return i.done;}),done:out.filter(function(i){return i.done;}).length,total:out.length};}
-function shTag(o,kind){kind=kind||'Event';return '+'+(o.done&&o.sh?o.sh:shFor(o,kind))+' shards · +'+(o.done&&o.gxp?o.gxp:xpFor(o,kind))+' XP';}
+function shTag(o,kind){kind=kind||'Event';return '+'+(o.done&&o.sh?o.sh:shFor(o,kind))+' shards · +'+(o.done&&o.gxp?o.gxp:xpFor(o,kind))+' XP · +'+(o.done&&o.gold?o.gold:taskGold(shFor(o,kind)))+' gold';}
 function todoRow(it){var h=it.t==='h',id=h?it.q.id:it.e.id,meta=h?'+'+unit(it.q)+' XP'+(liveStreak(it.q)>=2?' · '+liveStreak(it.q)+'-day streak':''):'Event · '+(it.e.mins?durTxt(it.e.mins)+' · ':'')+shTag(it.e);
   return '<li class="todo'+(it.done?' done':'')+'"><button class="check" data-act="'+(h?'toggle':'ev-toggle')+'" data-id="'+id+'" aria-pressed="'+it.done+'" aria-label="Mark done: '+esc(it.title)+'">'+ic('check')+'</button><div class="tt"><div class="qt">'+esc(it.title)+'</div><div class="qm"><span>'+meta+'</span></div></div>'+(it.time?'<span class="tm num">'+esc(it.time)+(!h&&it.e.mins?'–'+hm(it.time,it.e.mins):'')+'</span>':'')+'</li>';}
 function planBtn(){return '<button class="btn sm" data-act="tab" data-id="plan">Open plan</button>';}
@@ -363,7 +366,7 @@ function homeView(){var L=lvl(),p=BOSS.progress(state.xp),ov=FEAT.overall(state)
    quoteHtml(FEAT.quoteOfDay(t),true);}
 function shopView(){shopSync();var stock=shopStock(),sold=state.shop.sold;
   return backBar('Shop')+'<div class="card"><div class="row sp"><span class="cap">Your gold</span><b class="num" style="font-size:20px">'+state.gold+' <i class="coin"></i></b></div><div class="row sp" style="margin-top:6px"><span class="cap">Forge shards</span><b class="num" style="color:var(--accent-text)">'+state.shards+' · '+state.shards2+' · '+state.shards3+'</b></div><p class="small muted" style="margin:6px 0 0">Earn gold from quests, chests and bosses. Sell gear from your bag on the Hero tab. The gear stock changes every day.</p></div>'+
-   '<div class="sech"><span class="cap">Potions</span><span class="cap">carry up to '+POTMAX+'</span></div><div class="stack">'+Object.keys(POTS).map(function(k){var P=POTS[k];return '<div class="card"><div class="row sp"><div class="row" style="gap:10px"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent)"><path d="'+P.ic+'"/></svg><b>'+P.name+'</b></div><span class="small muted num">you have '+state.potions[k]+'</span></div><p class="small muted" style="margin:6px 0 10px">'+P.desc+'</p><button class="btn sm pri" data-act="buy-pot" data-id="'+k+'"'+(state.gold<P.price||state.potions[k]>=POTMAX?' disabled':'')+'>Buy for '+P.price+' gold</button></div>';}).join('')+'</div>'+
+   '<div class="sech"><span class="cap">Potions</span><span class="cap">carry up to '+POTMAX+'</span></div><div class="stack">'+Object.keys(POTS).map(function(k){var P=POTS[k];return '<div class="card"><div class="row sp"><div class="row" style="gap:10px"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent)"><path d="'+P.ic+'"/></svg><b>'+P.name+'</b></div><span class="small muted num">you have '+state.potions[k]+'</span></div><p class="small muted" style="margin:6px 0 10px">'+P.desc+'</p><button class="btn sm pri" data-act="buy-pot" data-id="'+k+'"'+(state.gold<potPrice(k)||state.potions[k]>=POTMAX?' disabled':'')+'>Buy for '+potPrice(k)+' gold</button></div>';}).join('')+'</div>'+
    '<div class="sech"><span class="cap">Gear for sale</span><span class="cap">refreshes daily</span></div><div class="stack">'+stock.map(function(it){var p=shopPrice(it),gone=sold.indexOf(it.id)>=0;return gone?'<div class="card muted small">Sold out: '+esc(it.name)+'</div>':itemHtml(it,{vs:true,actions:'<div class="row" style="margin-top:10px"><button class="btn sm pri" data-act="buy-gear" data-id="'+it.id+'"'+(state.gold<p?' disabled':'')+'>Buy for '+p+' gold</button></div>'});}).join('')+'</div>';}
 function menuList(){var rows=[['shop','chest','Shop'],['journal','journal','Journal'],['focus','focus','Focus mode'],['suggest','bulb','Quest suggestions'],['ach','trophy','Achievements'],['coll','paw','Companions and skins'],['quotes','quote','Quotes'],['stats','chart','Analytics'],['settings','gear','Settings']];
   return '<div class="card" style="margin-top:12px"><ul class="menu">'+rows.map(function(r){return '<li><button class="mrow" data-act="go" data-id="'+r[0]+'">'+ic(r[1])+'<span>'+r[2]+'</span><span class="chev">'+ic('chev')+'</span></button></li>';}).join('')+'</ul></div>';}
@@ -826,7 +829,7 @@ function gcFetch(){GC.busy=true;ui.gMsg='Syncing…';softRender();var t=today(),
     .catch(function(e){GC.busy=false;ui.gMsg=/^auth401/.test(e.message)?'Google sign-in expired. Tap Sync to reconnect.':/^auth403/.test(e.message)?'Google refused access. Check that the Calendar API is enabled and your account is a test user.':'Could not reach Google Calendar. It will retry.';softRender();gcDone();});}
   page();}
 function gcApply(items){var prev={},from=FEAT.addDays(today(),-7),out=[];state.events.forEach(function(e){if(e.src==='google')prev[e.uid]=e;});
-  function ev(it,title,d,time,mins){var uid='g:'+it.id+'@'+d,old=prev[uid];return {id:old?old.id:rid(),title:title,date:d,time:time,done:old?old.done:false,note:old?old.note:'',uid:uid,src:'google',sh:old?old.sh||0:0,shDay:old?old.shDay||'':'',gxp:old?old.gxp||0:0,gxpDay:old?old.gxpDay||'':'',mins:mins||0};}
+  function ev(it,title,d,time,mins){var uid='g:'+it.id+'@'+d,old=prev[uid];return {id:old?old.id:rid(),title:title,date:d,time:time,done:old?old.done:false,note:old?old.note:'',uid:uid,src:'google',sh:old?old.sh||0:0,shDay:old?old.shDay||'':'',gold:old?old.gold||0:0,gxp:old?old.gxp||0:0,gxpDay:old?old.gxpDay||'':'',mins:mins||0};}
   items.forEach(function(it){if(it.status==='cancelled')return;var title=(it.summary||'(No title)').slice(0,80),s=it.start||{},e=it.end||{};
     if(s.date){var d=s.date,end=e.date||FEAT.addDays(d,1),n=0;while(d<end&&n<14){out.push(ev(it,title,d,''));d=FEAT.addDays(d,1);n++;}}
     else if(s.dateTime){var dt=new Date(s.dateTime);var en=e.dateTime?new Date(e.dateTime):null,mn=en?Math.round((en-dt)/60000):0;out.push(ev(it,title,ymd(dt),pad(dt.getHours())+':'+pad(dt.getMinutes()),mn>0?Math.min(1440,mn):0));}});
