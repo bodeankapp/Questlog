@@ -473,7 +473,7 @@ function evMenuHtml(e){if(ui.evMenu!==e.id)return '';
   return '<div class="row" style="padding:6px 2px"><button class="btn sm" data-act="ev-edit" data-id="'+e.id+'">Edit</button><button class="btn sm dng" data-act="ev-ask-del" data-id="'+e.id+'">Delete</button></div>';}
 function tRange(e){return e.time?e.time+(e.mins?'–'+hm(e.time,e.mins):''):'';}
 function evCard(e,showDate){return '<div class="stack"><article class="q ev'+(e.done?' done':'')+'"><button class="check" data-act="ev-toggle" data-id="'+e.id+'" aria-pressed="'+e.done+'"'+(e.date>today()&&!e.done?' aria-disabled="true"':'')+' aria-label="Mark done: '+esc(e.title)+'">'+ic('check')+'</button>'+
-   '<div><div class="qt">'+esc(e.title)+'</div><div class="qm"><span>Event</span>'+(showDate?'<span>'+dayLabel(e.date)+'</span>':'')+timeChip(tRange(e))+'</div></div>'+
+   '<div><div class="qt">'+esc(e.title)+'</div><div class="qm"><span>Event'+(e.mins?' · '+durTxt(e.mins):'')+'</span>'+(showDate?'<span>'+dayLabel(e.date)+'</span>':'')+timeChip(tRange(e))+'</div><div class="qm"><span>'+shTag(e)+'</span></div></div>'+
    '<button class="more" data-act="ev-menu" data-id="'+e.id+'" aria-label="Event options">⋯</button></article>'+evMenuHtml(e)+'</div>';}
 function miniRec(q){var d=isDone(q);return '<article class="q mini'+(d?' done':'')+'"><button class="check" data-act="toggle" data-id="'+q.id+'" aria-pressed="'+d+'" aria-label="Mark done: '+esc(q.title)+'">'+ic('check')+'</button><div><div class="qt">'+esc(q.title)+'</div><div class="qm"><span>+'+fxs(unit(q))+' XP</span></div></div><span></span></article>';}
 function goalBlock(kind,title,current,full){var l=state.quests.filter(function(q){return q.kind===kind;});
