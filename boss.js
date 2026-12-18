@@ -255,13 +255,19 @@ var BOSS = (function () {
   function bossPower(b) { return power({ atk: b.atk, spd: b.spd, def: b.def, hp: b.hp, crit: b.crit }); }
   function r0(v) { return Math.round(v); }
 
+  // Level pressure: more than 2 levels under a boss, every extra level costs 20% of your attack, defence and health (never below 15%).
+  function pressure(level, boss) {
+    var gap = (boss.recLevel || 0) - (level || boss.recLevel || 0);
+    return gap > 2 ? Math.max(0.15, 1 - 0.2 * (gap - 2)) : 1;
+  }
   function fight(hero, bossIndex, rng, opts) {
     opts = opts || {};
     var boss = BOSSES[bossIndex];
     if (!boss) throw new Error('No such boss: ' + bossIndex);
     rng = rng || Math.random;
     var hs = hero.stats || {}, sk = hero.skillLevels || {};
-    var hAtk = num(hs.atk, 1), hSpd = num(hs.spd, 0), hDef = num(hs.def, 0), hMax = Math.max(1, num(hs.hp, 1)), hCrit = num(hs.crit, 0);
+    var pen = pressure(hero.level, boss); // heroes far below the recommended level are held back, whatever their gear
+    var hAtk = num(hs.atk, 1) * pen, hSpd = num(hs.spd, 0), hDef = num(hs.def, 0) * pen, hMax = Math.max(1, num(hs.hp, 1) * pen), hCrit = num(hs.crit, 0);
     var weak = (num(sk[boss.weakness], 0) >= boss.recLevel * 0.5);
     if (weak) hAtk *= 1.1;
     if (opts.power) hAtk *= 1.2;
@@ -280,6 +286,7 @@ var BOSS = (function () {
     var effHeroDef = hDef * (1 - (mPierce ? mPierce.value : 0));
     var log = [], rounds = 0, MAXLOG = 40;
     function say(s, force) { if (log.length < (force ? MAXLOG : MAXLOG - 2)) log.push(s); }
+    if (pen < 1) say('Level pressure: you are ' + (boss.recLevel - hero.level) + ' levels under the recommended level, so your attack, defence and health are cut to ' + r0(pen * 100) + '%.');
     say('A wild ' + boss.name + ' appears! (' + boss.title + ').' + (weak ? ' Your ' + boss.weakness + ' training exploits its weakness (+10% attack).' : ''));
     var enraged = false, phaseNow = null;
 
@@ -377,7 +384,7 @@ var BOSS = (function () {
   }
 
   function xm(L) { return 10 * Math.exp(0.0265 * (Math.max(1, L || 1) - 1)); } // display multiplier: XP numbers grow with level, pacing stays the same
-  return { ORDER: ORDER, STAT: STAT, HEAL_PCT: HEAL_PCT, costAt: costAt, xm: xm, MAX_LEVEL: MAX_LEVEL, BASE_MAX: BASE_MAX, MAX_ROUNDS: MAX_ROUNDS, cumXp: cumXp, levelFor: levelFor, progress: progress,
+  return { pressure: pressure, ORDER: ORDER, STAT: STAT, HEAL_PCT: HEAL_PCT, costAt: costAt, xm: xm, MAX_LEVEL: MAX_LEVEL, BASE_MAX: BASE_MAX, MAX_ROUNDS: MAX_ROUNDS, cumXp: cumXp, levelFor: levelFor, progress: progress,
            skillLevelFor: skillLevelFor, baseStats: baseStats, BOSSES: BOSSES, fight: fight, power: power,
            winChance: winChance, nextBoss: nextBoss, canFightHint: canFightHint, makeRng: makeRng };
 })();
