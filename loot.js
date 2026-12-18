@@ -395,7 +395,7 @@ var LOOT = (function () {
   return {
     SLOTS: SLOTS, STATS: STATS, RARITIES: RARITIES, RARITY_COLOR: RARITY_COLOR,
     PERKS: PERKS, LEGENDARIES: LEGENDARIES, PITY_THRESHOLD: PITY_THRESHOLD,
-    odds: odds, rollChest: rollChest, rollRarityIndex: rollRarityIndex, makeItem: makeItem, totalStats: totalStats,
+    WEEKLY_MODS: [0, 0.7, 1.3, 1.5, 1.6], odds: odds, rollChest: rollChest, rollRarityIndex: rollRarityIndex, makeItem: makeItem, totalStats: totalStats,
     itemScore: itemScore, compare: compare, describe: describe,
     levelFactor: levelFactor, mythicOdds: mythicOdds, BASES: BASES
   };
