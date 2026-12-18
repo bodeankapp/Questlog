@@ -372,8 +372,8 @@ function agenda(d){var out=[];
   evsOn(d).forEach(function(e){out.push({t:'e',time:e.time||'',e:e,done:e.done,title:e.title});});
   var timed=out.filter(function(i){return i.time;}).sort(cmpTime),any=out.filter(function(i){return !i.time;});
   return {timed:timed,any:any,all:undoneFirst(timed.concat(any),function(i){return i.done;}),done:out.filter(function(i){return i.done;}).length,total:out.length};}
-function shTag(o,kind){kind=kind||'Event';return '+'+(o.done&&o.sh?o.sh:shFor(o,kind))+' shards · +'+fxs(o.done&&o.gxp?o.gxp:xpFor(o,kind))+' XP · +'+(o.done&&o.gold?o.gold:taskGold(shFor(o,kind)))+' gold';}
-function todoRow(it){var h=it.t==='h',id=h?it.q.id:it.e.id,meta=h?'+'+fxs(unit(it.q))+' XP'+(liveStreak(it.q)>=2?' · '+liveStreak(it.q)+'-day streak':''):'Event · '+(it.e.mins?durTxt(it.e.mins)+' · ':'')+shTag(it.e);
+function shTag(o,kind){kind=kind||'Event';var nw=function(t){return '<span style="white-space:nowrap">'+t+'</span>';};return nw('+'+(o.done&&o.sh?o.sh:shFor(o,kind))+' shards')+' · '+nw('+'+fxs(o.done&&o.gxp?o.gxp:xpFor(o,kind))+' Overall XP')+' · '+nw('+'+(o.done&&o.gold?o.gold:taskGold(shFor(o,kind)))+' gold');}
+function todoRow(it){var h=it.t==='h',id=h?it.q.id:it.e.id,meta=h?qStats(it.q).map(statName).join(' + ')+' · +'+fxs(unit(it.q))+' XP'+(liveStreak(it.q)>=2?' · '+liveStreak(it.q)+'-day streak':''):'Event · '+(it.e.mins?durTxt(it.e.mins)+' · ':'')+shTag(it.e);
   return '<li class="todo'+(it.done?' done':'')+'"><button class="check" data-act="'+(h?'toggle':'ev-toggle')+'" data-id="'+id+'" aria-pressed="'+it.done+'"'+(!h&&it.e.date>today()&&!it.done?' aria-disabled="true"':'')+' aria-label="Mark done: '+esc(it.title)+'">'+ic('check')+'</button><div class="tt"><div class="qt">'+esc(it.title)+'</div><div class="qm"><span>'+meta+'</span></div></div>'+(it.time?'<span class="tm num">'+esc(it.time)+(!h&&it.e.mins?'–'+hm(it.time,it.e.mins):'')+'</span>':'')+'</li>';}
 function planBtn(){return '<button class="btn sm" data-act="tab" data-id="plan">Open plan</button>';}
 var GNAMES={daily:'Day',weekly:'Week',monthly:'Month',yearly:'Year'};
