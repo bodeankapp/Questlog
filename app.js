@@ -6,7 +6,7 @@ var STATS=[['body','Body'],['mind','Mind'],['craft','Craft'],['career','Career']
 var CADENCE=[['daily','Daily'],['weekly','Weekly'],['monthly','Monthly'],['yearly','Yearly']];
 var CAD={daily:1,weekly:1,monthly:1,yearly:1};
 var PER={daily:'day',weekly:'week',monthly:'month',yearly:'year'};
-var UNIT={daily:10,weekly:30,monthly:80,yearly:300,side:20,main:100};
+var UNIT={daily:10,weekly:25.5,monthly:80,yearly:300,side:20,main:100};
 var EFFORT=[[1,'Easy'],[2,'Medium'],[3,'Hard'],[5,'Epic']];
 var KINDS=[['daily','Daily habit'],['weekly','Weekly goal'],['monthly','Monthly goal'],['yearly','Yearly goal'],['main','Main quest'],['side','Side quest']];
 var SUB_XP=5,MAXBAG=60,SLOTS=LOOT.SLOTS;
