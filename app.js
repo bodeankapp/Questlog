@@ -147,8 +147,19 @@ function upInfo(r,id){var n=Math.min(3,r.up|0),L=lvl(),cur=resolveItem(r,L),k,ro
     ch=SK.filter(function(x){return cur.stats[x];}).map(function(x){return SKL[x]+' '+fv(x,nx.stats[x]);}).join(' · '),cost=Math.max(1,Math.round(UPB[r.mythic?5:Math.max(0,LOOT.RARITIES.map(function(y){return y.id;}).indexOf(r.rarity))]*UPF[k-1]));
     rows+='<div class="upi"><b>+'+k+'</b> <span>'+ch+'</span><small>Costs '+cost+' '+TIERN[k-1].toLowerCase()+' · stats +'+Math.round(UPG[k]*100)+'% in total</small></div>';}
   return '<div class="infon upn" role="note">'+(n>=3?'This piece is fully upgraded. Stats are +10% from the base.':'<div class="small muted">Stats after each upgrade (perks stay the same):</div><div class="upi"><b>Now</b> <span>'+SK.filter(function(x){return cur.stats[x];}).map(function(x){return SKL[x]+' '+fv(x,cur.stats[x]);}).join(' · ')+'</span></div>'+rows)+'<div class="small muted" style="margin-top:6px">Upgrades add to the base stats. Even a maxed piece stays weaker than the next rarity on average. Get Refined and Perfect shards in the Forge card on the Hero tab.</div></div>';}
+var PRESTIGE_COST=8;
+function prestigeItem(id){var r=upRef(id);if(!r||!r.mythic||!MYTHIC.canPrestige(r))return;if(lvl()<99){toast('Prestige unlocks at level 99');return;}
+  if(state.shards3<PRESTIGE_COST){toast('Need '+PRESTIGE_COST+' perfect shards');return;}
+  state.shards3-=PRESTIGE_COST;r.il=MYTHIC.capIl();r.pr=1;toast('Prestiged: now at final-boss power');commit();}
+function prestigeHtml(r,id){if(!r.mythic)return '';var d=MYTHIC.byId(r.mythic);if(!d||d.boss>=9)return '';
+  if(!MYTHIC.canPrestige(r))return '<div class="small muted" style="margin-top:6px">Prestiged: this piece has the power of the final boss mythic.</div>';
+  var cap=MYTHIC.capIl(),c={},p;for(p in r)if(Object.prototype.hasOwnProperty.call(r,p))c[p]=r[p];c.il=cap;
+  var cur=resolveItem(r,lvl()),nx=resolveItem(c,lvl()),fv=function(key,v){return key==='spd'?spdP(v):key==='crit'||key==='luck'?v.toFixed(1):fmtN(v);},
+    ch=SK.filter(function(x){return nx.stats[x];}).map(function(x){return SKL[x]+' '+fv(x,cur.stats[x])+' → '+fv(x,nx.stats[x]);}).join(' · '),ok=lvl()>=99;
+  return '<div class="upi" style="margin-top:8px"><b>Prestige</b> <span>'+ch+'</span><small>Brings this mythic up to the power of the final boss mythic, never beyond it. Upgrades are kept.</small></div>'+
+   '<button class="btn sm'+(ok&&state.shards3>=PRESTIGE_COST?' pri':' ghost')+'" data-act="prestige" data-id="'+id+'" style="margin-top:6px">'+(ok?'Prestige · '+PRESTIGE_COST+' perfect':'Prestige unlocks at level 99')+'</button>';}
 function upHtml(r,id){var n=Math.min(3,r.up|0),pips='',i;for(i=0;i<3;i++)pips+='<i class="pip'+(i<n?' on':'')+'"></i>';
-  return '<div class="row sp upr"><span class="pips" aria-label="Upgrade level '+n+' of 3">'+pips+infoBtn('u'+id)+'</span>'+(n>=3?'<span class="small muted">Max upgraded</span>':'<button class="btn sm'+(state[TIERK[n]]>=upCost(r)?'':' ghost')+'" data-act="upgrade" data-id="'+id+'">Upgrade +'+(n+1)+' · '+upCost(r)+' '+TIERN[n].split(' ')[0].toLowerCase()+'</button>')+'</div>'+upInfo(r,id);}
+  return '<div class="row sp upr"><span class="pips" aria-label="Upgrade level '+n+' of 3">'+pips+infoBtn('u'+id)+'</span>'+(n>=3?'<span class="small muted">Max upgraded</span>':'<button class="btn sm'+(state[TIERK[n]]>=upCost(r)?'':' ghost')+'" data-act="upgrade" data-id="'+id+'">Upgrade +'+(n+1)+' · '+upCost(r)+' '+TIERN[n].split(' ')[0].toLowerCase()+'</button>')+'</div>'+upInfo(r,id)+prestigeHtml(r,id);}
 function slotOf(r){return r.mythic?MYTHIC.byId(r.mythic).slot:r.slot;}
 function gearMap(){var L=lvl(),m={};SLOTS.forEach(function(sl){m[sl]=resolveItem(state.equipped[sl],L)||null;});return m;}
 /* Skill bonuses: pct = percent of your total per skill level, abs = flat points per skill level */
@@ -805,6 +816,7 @@ document.addEventListener('click',function(e){
   else if(a==='open-day')openDayChest(id);
   else if(a==='open-bchest')openBossChest(id);
   else if(a==='upgrade')upgradeItem(id);
+  else if(a==='prestige')prestigeItem(id);
   else if(a==='info'){ui.info=ui.info||{};ui.info[id]=!ui.info[id];render();}
   else if(a==='convert')convertShards(+id);
   else if(a==='task-size'){var tz=state.tasks.filter(function(x){return x.id===id;})[0];if(tz&&!tz.done){tz.size=tz.size==='q'?'n':tz.size==='n'?'b':'q';commit();}}

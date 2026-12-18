@@ -55,6 +55,8 @@ var MYTHIC=(function(){
   }
   function startLevel(id,level){var d=byId(id);return d?Math.max(1,Math.round(effLevel(d,level))):1;}
   function dropLevel(i){return Math.max(1,REC[i]||1);}
-  return {LIST:LIST,resolve:resolve,startLevel:startLevel,dropLevel:dropLevel,forBoss:forBoss,byId:byId,COLOR:'#ff5c7a'};
+  function capIl(){return REC[8];}
+  function canPrestige(ref){var d=byId(ref&&ref.mythic);return !!d&&d.boss<9&&(+ref.il||0)<capIl();}
+  return {capIl:capIl,canPrestige:canPrestige,LIST:LIST,resolve:resolve,startLevel:startLevel,dropLevel:dropLevel,forBoss:forBoss,byId:byId,COLOR:'#ff5c7a'};
 }());
 if(typeof module!=='undefined'&&module.exports)module.exports=MYTHIC;
