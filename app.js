@@ -286,7 +286,7 @@ function durTxt(m){return m<60?m+' min':(m%60?Math.floor(m/60)+' h '+(m%60)+' mi
 function shardToggle(o,label){ // tasks and events give Forge shards plus a little overall XP (no skill XP)
   xpToggle(o,label);
   var t=today(),g=state.shDay&&state.shDay.day===t?state.shDay:{day:t,n:0};
-  if(o.done){var give=Math.min(shFor(o,label),Math.max(0,SH_CAP-g.n));if(give>0){var gg=taskGold(give);state.shards+=give;g.n+=give;state.shDay=g;o.sh=give;o.shDay=t;o.gold=gg;state.gold+=gg;toast('+'+give+' Forge shards, +'+gg+' gold');}else toast('Daily shard limit reached ('+SH_CAP+')');}
+  if(o.done){var give=Math.min(shFor(o,label),Math.max(0,SH_CAP-g.n));if(give>0){var gg=taskGold(give);state.shards+=give;g.n+=give;state.shDay=g;o.sh=give;o.shDay=t;o.gold=gg;state.gold+=gg;toast('+'+give+' Forge shards, +'+gg+' gold'+(o.gxp?'':' · daily XP limit reached'));}else toast('Daily shard limit reached ('+SH_CAP+')');}
   else if(o.sh){state.shards=Math.max(0,state.shards-o.sh);state.gold=Math.max(0,state.gold-(o.gold||0));o.gold=0;if(o.shDay===g.day){g.n=Math.max(0,g.n-o.sh);state.shDay=g;}o.sh=0;o.shDay='';}}
 function goldLf(){return LOOT.levelFactor(lvl());} /* gold grows with level like gear prices do */
 function goldFor(xp){return Math.max(2,Math.round(Math.max(2,xp*0.3)*goldLf()));}
@@ -374,7 +374,7 @@ function agenda(d){var out=[];
   return {timed:timed,any:any,all:undoneFirst(timed.concat(any),function(i){return i.done;}),done:out.filter(function(i){return i.done;}).length,total:out.length};}
 function shTag(o,kind){kind=kind||'Event';return '+'+(o.done&&o.sh?o.sh:shFor(o,kind))+' shards · +'+fxs(o.done&&o.gxp?o.gxp:xpFor(o,kind))+' XP · +'+(o.done&&o.gold?o.gold:taskGold(shFor(o,kind)))+' gold';}
 function todoRow(it){var h=it.t==='h',id=h?it.q.id:it.e.id,meta=h?'+'+fxs(unit(it.q))+' XP'+(liveStreak(it.q)>=2?' · '+liveStreak(it.q)+'-day streak':''):'Event · '+(it.e.mins?durTxt(it.e.mins)+' · ':'')+shTag(it.e);
-  return '<li class="todo'+(it.done?' done':'')+'"><button class="check" data-act="'+(h?'toggle':'ev-toggle')+'" data-id="'+id+'" aria-pressed="'+it.done+'" aria-label="Mark done: '+esc(it.title)+'">'+ic('check')+'</button><div class="tt"><div class="qt">'+esc(it.title)+'</div><div class="qm"><span>'+meta+'</span></div></div>'+(it.time?'<span class="tm num">'+esc(it.time)+(!h&&it.e.mins?'–'+hm(it.time,it.e.mins):'')+'</span>':'')+'</li>';}
+  return '<li class="todo'+(it.done?' done':'')+'"><button class="check" data-act="'+(h?'toggle':'ev-toggle')+'" data-id="'+id+'" aria-pressed="'+it.done+'"'+(!h&&it.e.date>today()&&!it.done?' aria-disabled="true"':'')+' aria-label="Mark done: '+esc(it.title)+'">'+ic('check')+'</button><div class="tt"><div class="qt">'+esc(it.title)+'</div><div class="qm"><span>'+meta+'</span></div></div>'+(it.time?'<span class="tm num">'+esc(it.time)+(!h&&it.e.mins?'–'+hm(it.time,it.e.mins):'')+'</span>':'')+'</li>';}
 function planBtn(){return '<button class="btn sm" data-act="tab" data-id="plan">Open plan</button>';}
 var GNAMES={daily:'Day',weekly:'Week',monthly:'Month',yearly:'Year'};
 function goalsCard(ag,t){var k=ui.hGoal||'daily',hs=ag.all.filter(function(i){return i.t==='h';}),es=ag.all.filter(function(i){return i.t==='e';}),hd=hs.filter(function(i){return i.done;}).length,ed=es.filter(function(i){return i.done;}).length;
@@ -471,8 +471,9 @@ var SEGS=[['today','Agenda'],['week','Week'],['month','Month'],['year','Year'],[
 function evMenuHtml(e){if(ui.evMenu!==e.id)return '';
   if(ui.evConfirm===e.id)return '<div class="row" style="padding:6px 2px"><span class="small muted">Delete this event?</span><button class="btn sm dng" data-act="ev-del" data-id="'+e.id+'">Delete</button><button class="btn sm" data-act="ev-keep">Keep</button></div>';
   return '<div class="row" style="padding:6px 2px"><button class="btn sm" data-act="ev-edit" data-id="'+e.id+'">Edit</button><button class="btn sm dng" data-act="ev-ask-del" data-id="'+e.id+'">Delete</button></div>';}
-function evCard(e,showDate){return '<div class="stack"><article class="q ev'+(e.done?' done':'')+'"><button class="check" data-act="ev-toggle" data-id="'+e.id+'" aria-pressed="'+e.done+'" aria-label="Mark done: '+esc(e.title)+'">'+ic('check')+'</button>'+
-   '<div><div class="qt">'+esc(e.title)+'</div><div class="qm"><span>Event</span>'+(showDate?'<span>'+dayLabel(e.date)+'</span>':'')+timeChip(e.time)+'</div></div>'+
+function tRange(e){return e.time?e.time+(e.mins?'–'+hm(e.time,e.mins):''):'';}
+function evCard(e,showDate){return '<div class="stack"><article class="q ev'+(e.done?' done':'')+'"><button class="check" data-act="ev-toggle" data-id="'+e.id+'" aria-pressed="'+e.done+'"'+(e.date>today()&&!e.done?' aria-disabled="true"':'')+' aria-label="Mark done: '+esc(e.title)+'">'+ic('check')+'</button>'+
+   '<div><div class="qt">'+esc(e.title)+'</div><div class="qm"><span>Event</span>'+(showDate?'<span>'+dayLabel(e.date)+'</span>':'')+timeChip(tRange(e))+'</div></div>'+
    '<button class="more" data-act="ev-menu" data-id="'+e.id+'" aria-label="Event options">⋯</button></article>'+evMenuHtml(e)+'</div>';}
 function miniRec(q){var d=isDone(q);return '<article class="q mini'+(d?' done':'')+'"><button class="check" data-act="toggle" data-id="'+q.id+'" aria-pressed="'+d+'" aria-label="Mark done: '+esc(q.title)+'">'+ic('check')+'</button><div><div class="qt">'+esc(q.title)+'</div><div class="qm"><span>+'+fxs(unit(q))+' XP</span></div></div><span></span></article>';}
 function goalBlock(kind,title,current,full){var l=state.quests.filter(function(q){return q.kind===kind;});
@@ -482,7 +483,7 @@ function goalBlock(kind,title,current,full){var l=state.quests.filter(function(q
 function evList(d){var l=evsOn(d);return '<div class="sech"><span class="cap">'+dayLabel(d,true)+'</span><button class="btn sm" data-act="ev-new" data-date="'+d+'">+ Event</button></div>'+(l.length?'<div class="stack">'+l.map(function(e){return evCard(e);}).join('')+'</div>':'<p class="small muted">No events on this day.</p>');}
 function navRow(label,act,step){return '<div class="row sp"><button class="btn sm" data-act="'+act+'" data-id="-'+step+'" aria-label="Previous">‹</button><span class="cap">'+label+'</span><button class="btn sm" data-act="'+act+'" data-id="'+step+'" aria-label="Next">›</button></div>';}
 function segToday(){var t=today(),ag=agenda(t),hs=ag.all.filter(function(i){return i.t==='h';}),es=ag.all.filter(function(i){return i.t==='e';}),hd=hs.filter(function(i){return i.done;}).length,ed=es.filter(function(i){return i.done;}).length;
-  var fe=foldList(es,'plan',function(it){var c=evCard(it.e);return it.time?'<div class="tl"><span class="tlt num">'+esc(it.time)+'</span><div>'+c+'</div></div>':c;}),fh=foldList(hs,'planh',function(it){return recCard(it.q);});
+  var fe=foldList(es,'plan',function(it){var c=evCard(it.e);return it.time?'<div class="tl"><span class="tlt num">'+esc(tRange(it.e))+'</span><div>'+c+'</div></div>':c;}),fh=foldList(hs,'planh',function(it){return recCard(it.q);});
   return '<div class="card">'+notepad()+'</div><div class="card" style="margin-top:12px"><div class="row sp"><div><div class="cap">'+dayLabel(t)+'</div><div class="disp" style="font-size:26px">Today</div></div><span class="small num">Agenda <b>'+ed+'</b>/'+es.length+'</span></div></div>'+
    '<div class="sech"><span class="cap">Agenda</span>'+gcBtn()+'</div>'+(es.length?'<div class="stack">'+fe.html+'</div>'+fe.btn:'<div class="empty"><p>No events today.</p><button class="btn pri" data-act="ev-new" data-date="'+t+'">Add an event</button></div>')+
    '<div class="sech" style="margin-top:22px"><span class="cap">Daily goals</span><span class="cap">'+hd+'/'+hs.length+' done</span></div>'+(hs.length?'<div class="stack">'+fh.html+'</div>'+fh.btn:'<div class="empty"><p>No daily goals due today.</p><button class="btn pri" data-act="new" data-kind="daily">Add a habit</button></div>')+
@@ -797,7 +798,7 @@ document.addEventListener('click',function(e){
   else if(a==='cancel-form'){ui.form=false;ui.editId=null;render();}
   else if(a==='ev-new'){if(ui.tab!=='plan'&&ui.tab!=='home'){ui.tab='plan';ui.sub=null;ui.seg='today';}ui.evForm={id:null,date:b.dataset.date||today()};ui.form=false;window.scrollTo(0,0);render();}
   else if(a==='ev-cancel'){ui.evForm=null;render();}
-  else if(a==='ev-toggle'){var ev=evById(id);if(ev){ev.done=!ev.done;shardToggle(ev,'Event');commit();}}
+  else if(a==='ev-toggle'){var ev=evById(id);if(ev&&ev.date>today()&&!ev.done){toast('Not yet: this event is on '+dayLabel(ev.date)+'. You can complete it on the day.');return;}if(ev){ev.done=!ev.done;shardToggle(ev,'Event');commit();}}
   else if(a==='ev-menu'){ui.evMenu=ui.evMenu===id?null:id;ui.evConfirm=null;render();}
   else if(a==='ev-edit'){var ev2=evById(id);if(ev2){ui.evMenu=null;ui.evForm={id:id,date:ev2.date};ui.form=false;window.scrollTo(0,0);render();}}
   else if(a==='ev-ask-del'){ui.evConfirm=id;render();}

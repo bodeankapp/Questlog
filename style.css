@@ -200,7 +200,7 @@ label.f{display:grid;gap:4px}
 .seg::-webkit-scrollbar{display:none}
 .sg{flex:1 0 auto;min-height:44px;padding:8px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font:600 13px var(--ui);cursor:pointer;box-shadow:var(--shadow)}
 .sg[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.tl{display:grid;grid-template-columns:46px minmax(0,1fr);gap:8px;align-items:start}
+.tl{display:grid;grid-template-columns:74px minmax(0,1fr);gap:8px;align-items:start}
 .tl+.tl{margin-top:14px}
 .tlt{font:600 12px/1 var(--ui);color:var(--muted);padding-top:18px;text-align:right}
 .q.mini{padding-right:14px}
@@ -402,3 +402,5 @@ form[data-form=task] input[name=title]{flex:1 1 0;min-width:0}.szs{flex:0 0 auto
 .upi{display:block;line-height:1.35}
 .upi small{display:block}
 .slotbtn .ilv{font:700 11px var(--ui);letter-spacing:.06em;color:var(--rc)}
+.check[aria-disabled=true]{opacity:.4}
+.tlt{white-space:nowrap}
