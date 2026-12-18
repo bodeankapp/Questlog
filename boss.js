@@ -218,9 +218,9 @@ var BOSS = (function () {
 
   // rewards in base XP (the app multiplies for display): a minor is worth a fraction of a level, a big boss most of one
   BOSSES.forEach(function (bb, i) {
-    var f = bb.tier === 'major' ? 0.8 : (bb.tier === 'echo' ? 0.5 : (bb.beyond ? 0.25 : 0.3));
+    var f = bb.tier === 'major' ? 0.2 : (bb.tier === 'echo' ? 0.15 : (bb.beyond ? 0.06 : 0.08)); // a boss is a checkpoint, not a shortcut: its XP is a small slice of one level
     var minorIdx = BOSSES.indexOf(bb);
-    bb.reward = { xp: Math.max(5, Math.round(costAt(bb.recLevel) * f)), gold: Math.round(goldAt(bb.recLevel) * (bb.tier === 'minor' ? 0.4 : 1) / 10) * 10 || 10,
+    bb.reward = { xp: Math.max(3, Math.round(costAt(bb.recLevel) * f)), gold: Math.round(goldAt(bb.recLevel) * (bb.tier === 'minor' ? 0.4 : 1) / 10) * 10 || 10,
                   extraChest: bb.tier === 'minor' ? (i % 3 === 0) : (bb.reward ? bb.reward.extraChest : false) };
     if (bb.tier !== 'major' && bb.tier !== 'echo') { bb.rank = ''; }
   });
