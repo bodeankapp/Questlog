@@ -1,7 +1,7 @@
 /* MYTHIC: one unique item per boss, dropped on the FIRST win. Stats are recomputed from the player's
    CURRENT level every time (never stored), so they scale for the whole game. Needs loot.js first. */
 var MYTHIC=(function(){
-  var MULT=7.0, PERKF=0.2, SLOPE=0.4;   /* SLOPE: a mythic keeps up with only 40% of your leveling, so later legendaries overtake it */
+  var ASC=1.12, MULT=7.0, PERKF=0.2, SLOPE=0.4;   /* SLOPE: a mythic keeps up with only 40% of your leveling, so later legendaries overtake it */
   var REC=[5,12,20,30,42,55,68,80,92,102,108,115,122,129,135,141,146,149];   /* base equals a legendary; perks add a modest edge. Its real value is that it never goes out of date */
   var UNIT={atk:24,spd:0.012,def:16,hp:64,crit:0.56,luck:0.48};
   var LIST=[
@@ -49,6 +49,7 @@ var MYTHIC=(function(){
     for(i=0;i<d.perks.length;i++){p=d.perks[i];
       var v=UNIT[p[1]]*p[2]*lf*PERKF;st[p[1]]+=v;
       perks.push({id:d.id+'_'+i,name:p[0],desc:p[3],stat:p[1],value:v});}
+    if(d.boss<9&&e>=REC[8]){for(k in st)st[k]*=ASC;for(i=0;i<perks.length;i++)perks[i].value*=ASC;}  /* Ascended: a mythic at final-boss power gets a clear edge over any legendary roll */
     st.atk=Math.round(st.atk);st.def=Math.round(st.def);st.hp=Math.round(st.hp);
     st.spd=Math.min(0.4,Math.round(st.spd*100)/100);st.crit=Math.round(st.crit*10)/10;st.luck=Math.round(st.luck*10)/10;
     return {id:d.id,mythic:d.id,slot:d.slot,rarity:'mythic',name:d.name,ilvl:e,stats:st,perks:perks,flavour:d.flavour,unique:true};
