@@ -249,13 +249,13 @@ function rollSet(n,weekly){var items=[],i,L=lvl(),lk=heroStats().luck,wm=weekly?
 function rollOne(){return rollSet(1)[0];}
 function bossChestKind(b){return b.tier==='minor'?'minor':(b.tier==='echo'?'echo':'major');}
 function bcName(k){return k==='minor'?'Small chest':(k==='echo'?'Echo chest':'Boss chest');}
-function bcDesc(c){return c.kind==='minor'?'1 item, no better than a daily chest':'3 items'+(c.m?' and a guaranteed mythic':'');}
+function bcDesc(c){return c.kind==='minor'?'1 item: Rare, Ultra or Legendary':'3 items: Rare or better, with more Ultra and Legendary'+(c.m?', plus a guaranteed mythic':'');}
 function bchestInfo(){var L=lvl(),lk=heroStats().luck,N=['Common','Uncommon','Rare','Ultra','Legendary'];
   function f(m){return LOOT.odds(L,lk,m).map(function(x,k){return N[k]+' '+x.toFixed(1)+'%';}).join(', ');}
-  return 'Small chest (minor boss): 1 item. '+f(LOOT.MINOR_MODS)+'. Boss chest (big boss): 3 items and the boss mythic. '+f(LOOT.WEEKLY_MODS)+'. Each item also has a small chance to be a mythic ('+LOOT.mythicOdds(L,lk,null).toFixed(2)+'%). Odds at your level '+L+' with your Luck.';}
+  return 'Small chest (minor boss): 1 item, Rare or better. '+f(LOOT.MINOR_MODS)+'. Boss chest (big boss): 3 items, Rare or better with a better Ultra and Legendary share, and the boss mythic. '+f(LOOT.BOSS_MODS)+'. Each item also has a small chance to be a mythic ('+LOOT.mythicOdds(L,lk,null).toFixed(2)+'%). Odds at your level '+L+' with your Luck.';}
 function bchestCard(c){return '<div class="card" style="margin-top:10px"><div class="row sp"><div><b>'+bcName(c.kind)+' earned</b><div class="small muted">'+bcDesc(c)+'</div></div><button class="btn pri sm" data-act="open-bchest" data-id="'+c.id+'">Open</button></div></div>';}
 function openBossChest(id){var ix=-1,k;for(k=0;k<state.bossChests.length;k++)if(state.bossChests[k].id===id){ix=k;break;}if(ix<0)return;
-  var c=state.bossChests.splice(ix,1)[0],L=lvl(),lk=heroStats().luck,n=c.kind==='minor'?1:3,mods=c.kind==='minor'?LOOT.MINOR_MODS:LOOT.WEEKLY_MODS,items=[],ids=[],j;
+  var c=state.bossChests.splice(ix,1)[0],L=lvl(),lk=heroStats().luck,n=c.kind==='minor'?1:3,mods=c.kind==='minor'?LOOT.MINOR_MODS:LOOT.BOSS_MODS,items=[],ids=[],j;
   if(c.m){bagAdd(c.m);ids.push(itemId(c.m));}
   for(j=0;j<n;j++){var it=LOOT.rollChest(L,lk,null,null,mods);if(it.rarity==='legendary')state.legendaryFound=true;state.chestsOpened++;bagAdd(it);ids.push(itemId(it));}
   ui.modal={type:'loot',ids:ids,title:bcName(c.kind),note:''};commit();}
