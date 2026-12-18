@@ -150,7 +150,7 @@ var BATTLE = (function () {
         else pop('dmg', '0', boss, 0, 10);
         if (f.hDealt > 0 && f.hAbsorbed > 0) pop('blk small', 'blocked ' + fn(f.hAbsorbed), boss, 48, 40);
         setBars(hitHp, cur.h, f.shield);
-        if (!phase2 && f.bossHp / bossMax <= 0.5 && f.end !== 'boss') { phase2 = true; banner('PHASE 2', 'p2', 1100); flash('#ffffff', 300); }
+        if (f.phase && f.end !== 'boss') { banner('NEW PHASE', 'p2', 1300); flash('#ffffff', 300); }
       }, D * .24);
       if (f.end === 'boss') { at(function () { finale(); }, D * .6); return; }
       // boss retaliation

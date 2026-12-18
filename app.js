@@ -247,7 +247,7 @@ function rollSet(n,weekly){var items=[],i,L=lvl(),lk=heroStats().luck,wm=weekly?
   items.forEach(function(it){if(it.rarity==='legendary')state.legendaryFound=true;state.chestsOpened++;});return items;}
 function rollOne(){return rollSet(1)[0];}
 var PITY_WEEK=3,PITY_DAY=5;
-var DAYMODS='daily',POTMAX=5,POTS={heal:{name:'Health potion',price:40,desc:'Auto-drunk in a boss fight when your HP drops below 35%. Heals 50% of your max HP.',ic:'M9 3h6M10 3v5l-4 9a3 3 0 003 4h6a3 3 0 003-4l-4-9V3'},power:{name:'Power elixir',price:60,desc:'+20% attack for one boss fight. Used up when you fight.',ic:'M13 2L4 14h7l-1 8 9-12h-7z'}};
+var DAYMODS='daily',POTMAX=5,POTS={heal:{name:'Health potion',price:40,desc:'Auto-drunk in a boss fight when your HP drops below 35%. Heals 30% of your max HP, once per fight.',ic:'M9 3h6M10 3v5l-4 9a3 3 0 003 4h6a3 3 0 003-4l-4-9V3'},power:{name:'Power elixir',price:60,desc:'+20% attack for one boss fight. Used up when you fight.',ic:'M13 2L4 14h7l-1 8 9-12h-7z'}};
 function xpToggle(o,label){var t=today(),g=state.gxp&&state.gxp.day===t?state.gxp:{day:t,xp:0};
   if(o.done){var give=Math.min(xpFor(o,label),Math.max(0,GXP_CAP-g.xp)),bL=lvl();if(give>0){state.xp+=give;g.xp+=give;state.gxp=g;o.gxp=give;o.gxpDay=t;logPush(label+': '+o.title,give,'');if(lvl()>bL){ui.flash=true;toast('Level up! You are Lv '+lvl(),true);}}}
   else if(o.gxp){state.xp=Math.max(0,state.xp-o.gxp);if(o.gxpDay===g.day){g.xp=Math.max(0,g.xp-o.gxp);state.gxp=g;}o.gxp=0;o.gxpDay='';}}
@@ -496,9 +496,15 @@ function formHtml(){var q=ui.editId?byId(ui.editId):null,kind=q?q.kind:(ui.formK
    '<div class="grid2" style="margin:12px 0"><label class="f"><span class="cap">Type</span><select name="kind" id="f-kind"'+(q?' disabled':'')+'>'+selO(KINDS,kind)+'</select></label><label class="f"><span class="cap">Effort</span><select name="effort" id="f-effort">'+selO(EFFORT,q?q.effort:1)+'</select></label><label class="f" id="due-wrap"'+(CAD[kind]?' hidden':'')+'><span class="cap">Deadline</span><input type="date" name="due" value="'+(q?esc(q.due||''):'')+'"></label><label class="f" id="time-wrap"'+(kind==='daily'?'':' hidden')+'><span class="cap">Time (optional)</span><input type="time" name="time" value="'+(q?esc(q.time||''):'')+'"></label></div>'+daysPick(q,kind)+
    ''+skillPick(q)+'<p class="small muted" id="f-prev" style="margin-bottom:12px"></p><div class="row"><button class="btn pri" type="submit">'+(q?'Save':'Add quest')+'</button><button class="btn" type="button" data-act="cancel-form">Cancel</button></div></form>';}
 
-function bUnlocked(i){return i===0||i===9||state.bossesDefeated.indexOf(i)>=0||state.bossesDefeated.indexOf(i-1)>=0;}
-function bacc(i){return BOSSART.ACC[i%9];}
-function bart(i){var a=BOSSART.draw(i%9);return i>=9?'<div class="ech">'+a+'</div>':a;}
+function realmOrder(beyond){return BOSS.ORDER.filter(function(i){return !!BOSS.BOSSES[i].beyond===beyond;});}
+function bDead(i){return state.bossesDefeated.indexOf(i)>=0;}
+function bUnlocked(i){var b=BOSS.BOSSES[i];if(bDead(i))return true;var o=realmOrder(!!b.beyond),p=o.indexOf(i);if(b.beyond&&!state.doorOpen)return false;return p===0||(p>0&&bDead(o[p-1]));}
+function bnum(i){return realmOrder(!!BOSS.BOSSES[i].beyond).indexOf(i)+1;}
+function bkind(b){return b.tier==='minor'?'Minor':(b.beyond?'Beyond':'Boss');}
+function bform(b){var p=(b.phases||[]).length;return b.duo?(p?'Duo, '+(p+1)+' phases':'Duo fight'):(p?(p+1)+' phases':'');}
+function brankTxt(i){var b=BOSS.BOSSES[i];return b.tier==='minor'?'Minor':'Rank '+(b.rank||BRANK[i]);}
+function bacc(i){var b=BOSS.BOSSES[i];return BOSSART.ACC[b.art!=null?b.art:i%9];}
+function bart(i){var b=BOSS.BOSSES[i],a=BOSSART.draw(b.art!=null?b.art:i%9);if(b.hue!=null)return '<div class="ech" style="--hue:'+b.hue+'deg">'+a+'</div>';return b.beyond?'<div class="ech">'+a+'</div>':a;}
 var BKEY=['SNOOZE','DRAKE','HYDRA','GOLEM','WRAITH','CRITIC','BURNOUT','SUNK','OLD SELF'];
 var BRANK=['E','D','C','B','A','A+','S','S+','SS'];
 function bossWords(b){return b.name.replace(/^The /,'').replace(/,/g,'').replace(/ the /i,' ').split(' ');}
@@ -506,30 +512,35 @@ function bossFont(b){var n=Math.max.apply(null,bossWords(b).map(function(x){retu
 function bossTitle(b){var w=bossWords(b);return w.map(function(x,k){return k===w.length-1?'<em>'+esc(x)+'</em>':esc(x);}).join('<br>');}
 function towerAnim(){var bc=$('#beacon');if(!bc)return;var x=bc.dataset.x,y=bc.dataset.y;requestAnimationFrame(function(){requestAnimationFrame(function(){bc.style.transform='translate('+x+'px,'+y+'px)';});});}
 function dungeonView(){if(ui.arena!=null)return arenaView(ui.arena);
-  var next=BOSS.nextBoss(state.bossesDefeated),done=Math.min(9,baseDone()),from=typeof state.lightShown==='number'?state.lightShown:done;state.lightShown=done;
+  var baseOrd=realmOrder(false),next=-1,done=Math.min(9,baseDone()),from=typeof state.lightShown==='number'?state.lightShown:done;state.lightShown=done;
+  baseOrd.some(function(i){if(!bDead(i)&&bUnlocked(i)){next=i;return true;}return false;});
   var tw='<section class="towercard"><div class="tower" id="tower">'+DUNGEON.tower({done:done,from:from})+'</div><div class="tinfo"><div><span class="cap">Your climb</span><div class="disp" style="font-size:28px;line-height:1.05">Floor '+done+' <span class="muted" style="font-size:16px">of 9</span></div></div><div style="text-align:right"><span class="cap">'+(next<0?'Summit reached':'Next boss')+'</span><div style="font-weight:700">'+(next<0?'All bosses defeated':esc(bossWords(BOSS.BOSSES[next]).join(' ')))+'</div></div></div></section>';
   var pw=Math.round(BOSS.power(heroObj().stats));
-  var nextB=-1;for(var q=9;q<18;q++)if(state.bossesDefeated.indexOf(q)<0){nextB=q;break;}
-  function lcard(i){
-    return '<article class="bcard locked'+(i>=9?' echo':'')+'" style="--acc:#8a8fa3"><div class="bc-art lk"><span class="lk-q">?</span></div><div class="bc-txt"><span class="bc-k">'+(i>=9?'Beyond '+pad(i-8):'Boss '+pad(i+1))+' · Lv ???</span><h3 class="bc-t">??? ???</h3><div class="bc-meta"><b>Rank ?</b><span>Locked</span></div><p class="bc-p">Unknown. Defeat the boss before it to learn who waits here.</p><button class="bc-go" disabled>Locked</button></div></article>';}
-  function bcard(i){if(!bUnlocked(i))return lcard(i);var b=BOSS.BOSSES[i],dead=state.bossesDefeated.indexOf(i)>=0,hint=BOSS.canFightHint(winFor(i));
-    return '<article class="bcard'+(i===next||i===nextB?' next':'')+(dead?' dead':'')+(i>=9?' echo':'')+'" style="--acc:'+bacc(i)+'"><div class="bc-art">'+bart(i)+'</div><div class="bc-txt"><span class="bc-k">'+(i>=9?'Beyond '+pad(i-8):'Boss '+pad(i+1))+' · Lv '+b.recLevel+'</span><h3 class="bc-t" style="font-size:'+bossFont(b)+'px">'+bossTitle(b)+'</h3>'+
-      '<div class="bc-meta"><b>Rank '+(b.rank||BRANK[i])+'</b><span style="color:'+(dead?'var(--good)':hint.color)+'">'+(dead?'Cleared':hint.label)+'</span></div><p class="bc-p">'+esc(b.lore)+'</p>'+
-      '<button class="bc-go" data-act="enter" data-id="'+i+'">'+(dead?'Revisit':'Enter dungeon')+'</button></div>'+(i===next||i===nextB?'<span class="bc-flag">Next</span>':'')+'</article>';}
-  var cards=BOSS.BOSSES.slice(0,9).map(function(b,i){return bcard(i);}).join('');
-  var beyond=state.doorOpen?'<div class="sech" style="margin-top:18px"><span class="cap">Beyond the door · levels 100 to '+BOSS.MAX_LEVEL+'</span></div><p class="small muted" style="margin:0 2px 8px">Echoes of the nine, stronger and wearing new masks. Their gear and levels go past 99.</p><div class="stack">'+BOSS.BOSSES.slice(9).map(function(b,k){return bcard(9+k);}).join('')+'</div>':'';
-  return tw+doorCard()+trophyShelf()+'<p class="small muted" style="margin:10px 2px 4px">Your power <b class="num">'+pw+'</b> · Level '+lvl()+'. Any dungeon is open to you. A loss costs nothing, and rewards drop on the first win.</p><div class="sech"><span class="cap">Choose your dungeon</span></div><div class="stack">'+cards+'</div>'+beyond;}
-function arenaView(i){var b=BOSS.BOSSES[i],acc=bacc(i),dead=state.bossesDefeated.indexOf(i)>=0,wc=winFor(i),hint=BOSS.canFightHint(wc),m=MYTHIC.forBoss(i),k=b.key||BKEY[i],rw=b.reward||{};
+  function lcard(i){return '';}
+  function bcard(i,isNext){var b=BOSS.BOSSES[i],dead=bDead(i),hint=BOSS.canFightHint(winFor(i)),fm=bform(b);
+    return '<article class="bcard'+(isNext?' next':'')+(dead?' dead':'')+(b.beyond?' echo':'')+(b.tier==='minor'?' minor':'')+'" style="--acc:'+bacc(i)+'"><div class="bc-art">'+bart(i)+'</div><div class="bc-txt"><span class="bc-k">'+bkind(b)+' '+pad(bnum(i))+' · Lv '+b.recLevel+(fm?' · '+fm:'')+'</span><h3 class="bc-t" style="font-size:'+bossFont(b)+'px">'+bossTitle(b)+'</h3>'+
+      '<div class="bc-meta"><b>'+brankTxt(i)+'</b><span style="color:'+(dead?'var(--good)':hint.color)+'">'+(dead?'Cleared':hint.label)+'</span></div><p class="bc-p">'+esc(b.lore)+'</p>'+
+      '<button class="bc-go" data-act="enter" data-id="'+i+'">'+(dead?'Revisit':'Enter dungeon')+'</button></div>'+(isNext?'<span class="bc-flag">Next</span>':'')+'</article>';}
+  function bossList(beyond,key){var ord=realmOrder(beyond),av=[],cl=[],lk=0;
+    ord.forEach(function(i){if(bDead(i))cl.push(i);else if(bUnlocked(i))av.push(i);else lk++;});
+    var open=!!(ui.open&&ui.open[key]),h='<div class="sech"><span class="cap">'+(beyond?'Beyond the door · levels 100 to '+BOSS.MAX_LEVEL:'Choose your dungeon')+'</span><span class="small muted num">'+cl.length+' / '+ord.length+' cleared</span></div>';
+    h+='<div class="stack">'+av.map(function(i,k){return bcard(i,k===0);}).join('')+'</div>';
+    if(lk)h+='<p class="small muted" style="margin:10px 2px">'+lk+' more '+(lk===1?'boss waits':'bosses wait')+' ahead. Each one stays hidden until the boss before it falls.</p>';
+    if(cl.length)h+='<div class="card trophyc" style="margin-top:10px"><button class="trhd" data-act="fold" data-id="'+key+'" aria-expanded="'+open+'"><span class="cap">Cleared bosses</span><span class="small muted num">'+cl.length+'</span><span class="trch'+(open?' up':'')+'" aria-hidden="true">\u25BE</span></button>'+(open?'<div class="stack" style="margin-top:10px">'+cl.slice().reverse().map(function(i){return bcard(i,false);}).join('')+'</div>':'')+'</div>';
+    return h;}
+  var beyond=state.doorOpen?'<div style="margin-top:18px"></div><p class="small muted" style="margin:0 2px 8px">Echoes of the nine, stronger and wearing new masks. Their gear and levels go past 99.</p>'+bossList(true,'clearedB'):'';
+  return tw+doorCard()+trophyShelf()+'<p class="small muted" style="margin:10px 2px 4px">Your power <b class="num">'+pw+'</b> · Level '+lvl()+'. Any unlocked dungeon is open to you. A loss costs nothing, and rewards drop on the first win.</p>'+bossList(false,'clearedA')+beyond;}
+function arenaView(i){var b=BOSS.BOSSES[i],acc=bacc(i),dead=state.bossesDefeated.indexOf(i)>=0,wc=winFor(i),hint=BOSS.canFightHint(wc),m=MYTHIC.forBoss(i),k=b.key||BKEY[i]||bossWords(b).slice(0,2).join(' ').toUpperCase(),rw=b.reward||{};
   var size=Math.min(88,Math.round(400/k.length*1.1));
-  return '<div class="row sp" style="margin-bottom:10px"><button class="btn sm" data-act="arena-back">‹ Tower</button><span class="cap">'+(i>=9?'Beyond '+(i-8):'Dungeon '+(i+1))+' of 9 · Rank '+(b.rank||BRANK[i])+'</span></div>'+
+  return '<div class="row sp" style="margin-bottom:10px"><button class="btn sm" data-act="arena-back">‹ Tower</button><span class="cap">'+bkind(b)+' '+bnum(i)+' of '+realmOrder(!!b.beyond).length+' · '+brankTxt(i)+'</span></div>'+
    '<div class="arena" id="arena" style="--acc:'+acc+'"><canvas id="arena-bg" aria-hidden="true"></canvas><div class="a-fog"></div>'+
-   '<div class="a-top"><span>'+(i>=9?'Beyond ':'Dungeon ')+pad(i>=9?i-8:i+1)+'</span><span>System: online</span></div><div class="a-key" style="font-size:'+size+'px" aria-hidden="true">'+esc(k)+'</div>'+
+   '<div class="a-top"><span>'+bkind(b)+' '+pad(bnum(i))+'</span><span>System: online</span></div><div class="a-key" style="font-size:'+size+'px" aria-hidden="true">'+esc(k)+'</div>'+
    '<div class="a-boss">'+bart(i)+'</div><div class="a-hero" style="'+heroVarsStyle()+'">'+heroSvg()+'</div><div class="a-shadow"></div>'+
    '<div class="a-name"><b>'+esc(b.name)+'</b><i>'+esc(b.title)+'</i></div>'+
    '<div class="a-act"><button class="btn pri fightbtn" data-act="fight" data-id="'+i+'">'+(dead?'Fight again':'Fight')+'</button></div></div>'+
    '<div class="card" style="margin-top:12px"><div class="row sp"><span class="cap">Loadout</span><button class="small" data-act="go" data-id="shop" style="background:none;border:0;color:var(--accent-text);font:inherit;cursor:pointer">Shop</button></div><div class="chips" style="margin-top:8px">'+Object.keys(POTS).map(function(k){var off=k==='heal'?ui.noHeal:ui.noPower,has=state.potions[k]>0;return '<button class="chip'+(has&&!off?' on':'')+'" data-act="lo-'+k+'"'+(has?'':' disabled')+' aria-pressed="'+(has&&!off)+'">'+POTS[k].name+' ×'+state.potions[k]+'</button>';}).join('')+'</div><p class="small muted" style="margin:8px 0 0">Potions you bring are used automatically in the fight.</p></div>'+
-   '<div class="card" style="margin-top:12px"><div class="row sp"><span class="cap">'+(i>=9?'Beyond boss '+(i-8):'Boss '+(i+1))+' · recommended Lv '+b.recLevel+'</span><b style="color:'+(dead?'var(--good)':hint.color)+'">'+(dead?'Cleared':hint.label)+'</b></div>'+
-   '<p style="margin:8px 0">'+esc(b.lore)+'</p>'+b.mechanics.map(function(x){return '<div class="small" style="margin:4px 0"><b>'+esc(x.name)+'</b> <span class="muted">'+esc(x.desc)+'</span></div>';}).join('')+
+   '<div class="card" style="margin-top:12px"><div class="row sp"><span class="cap">'+bkind(b)+' '+bnum(i)+' · recommended Lv '+b.recLevel+'</span><b style="color:'+(dead?'var(--good)':hint.color)+'">'+(dead?'Cleared':hint.label)+'</b></div>'+
+   '<p style="margin:8px 0">'+esc(b.lore)+'</p>'+b.mechanics.map(function(x){return '<div class="small" style="margin:4px 0"><b>'+esc(x.name)+'</b> <span class="muted">'+esc(x.desc)+'</span></div>';}).join('')+(b.duo?'<div class="small" style="margin:4px 0"><b>'+esc(b.duo.name)+'</b> <span class="muted">Fights at its side and hits you every round. Strike it first.</span></div>':'')+(b.phases&&b.phases.length?'<div class="small" style="margin:4px 0"><b>'+(b.phases.length+1)+' phases</b> <span class="muted">It changes form as its health drops, and gets more dangerous.</span></div>':'')+
    '<div class="small muted num" style="margin-top:8px">First win: '+fxs(rw.xp||0)+' XP · '+(rw.gold||0)+' gold'+(rw.extraChest?' · bonus chest':'')+'</div>'+
    (m?'<div class="small" style="margin-top:6px;color:'+MYTHIC_COLOR+'">Drops mythic: '+esc(m.name)+'</div>':'')+'</div>';}
 
@@ -666,7 +677,7 @@ function modalView(){var m=ui.modal;if(!m)return '';var body='';
   else if(m.type==='fight'){var b=BOSS.BOSSES[m.i],r=m.res,d=0;
     body='<div class="cap">'+(r.win?'Victory':'Defeat')+' · '+r.rounds+' rounds</div><div class="bn">'+esc(b.name)+'</div><div class="flog">'+r.log.map(function(l,k){return '<p style="animation:pop .25s both;animation-delay:'+(k*0.28).toFixed(2)+'s">'+esc(l)+'</p>';}).join('')+'</div>'+
      '<div style="animation:pop .4s both;animation-delay:'+(r.log.length*0.28+0.2).toFixed(2)+'s;margin-top:12px">'+
-     (r.win?(m.first?'<div class="card"><b>First victory rewards</b><div class="small muted">+'+fxs(m.rew.xp,m.lv)+' XP · +'+m.rew.gold+' gold'+(m.rew.extraChest?' · bonus chest':'')+'</div></div><div class="card" style="margin-top:10px"><div class="row" style="gap:12px">'+trophyMedal(m.i,true)+'<div><b>Trophy earned</b><div class="small muted">'+esc(TROPHY[m.i].name)+'. See it on your shelf on the Hero tab.</div></div></div></div>'+
+     (r.win?(m.first?'<div class="card"><b>First victory rewards</b><div class="small muted">+'+fxs(m.rew.xp,m.lv)+' XP · +'+m.rew.gold+' gold'+(m.rew.extraChest?' · bonus chest':'')+'</div></div>'+(m.i<9?'<div class="card" style="margin-top:10px"><div class="row" style="gap:12px">'+trophyMedal(m.i,true)+'<div><b>Trophy earned</b><div class="small muted">'+esc(TROPHY[m.i].name)+'. See it on your shelf on the Dungeon tab.</div></div></div></div>':'')+
        (m.drop?'<div style="margin-top:10px"><div class="cap" style="color:'+MYTHIC_COLOR+'">Mythic drop</div>'+itemHtml(m.drop,{vs:true,actions:'<div class="row" style="margin-top:10px"><button class="btn pri" data-act="equip" data-id="'+m.drop.mythic+'">Equip</button></div>'})+'</div>':'')+
        (m.extraRef?'<div style="margin-top:10px"><div class="cap">Bonus chest</div>'+itemHtml(m.extraRef,{vs:true,actions:'<div class="row" style="margin-top:10px"><button class="btn" data-act="equip" data-id="'+m.extra+'">Equip</button></div>'})+'</div>':''):'<p class="small muted">Already defeated: no new rewards.</p>'):'<p class="small muted">It was too strong this time. Level up, earn better gear, and come back.</p>')+
      '<button class="btn full" data-act="close" style="margin-top:12px">Close</button></div>';}

@@ -1,5 +1,7 @@
 /* Life Questlog - level curve, bosses, fight sim. Plain ES5, no DOM. Global: BOSS */
 var BOSS = (function () {
+  var FORM_SPREAD = 0.14; // each fight the boss is between 14% weaker and 14% stronger
+  var HEAL_PCT = 0.3; // a health potion restores 30% of max HP, once per fight
   var MAX_LEVEL = 149, BASE_MAX = 99, MAX_ROUNDS = 30; // levels 100 to 149 are Beyond, unlocked by the key and the door
   var C1 = 33.45, C2 = 1.283;          // cumXp(L) = round5(C1*x + C2*x^2), x = L-1. Level 99 = 9,653 XP, level 149 = 18,278 XP
   var SKILL_FACTOR = 0.5;              // skill curve needs half the XP
@@ -95,29 +97,137 @@ var BOSS = (function () {
       reward: { xp: 450, gold: 12000, extraChest: true } }
   ];
   // attack, defence and health are shown 10x bigger (hero and bosses together, so fights are unchanged)
-  var BSCALE = [0.9, 1, 1.24, 1.19, 1.33, 1.73, 2.6, 2.15, 2.7]; // tuned against the new rarity steps
-  BOSSES.forEach(function (bb, bi) { var f = BSCALE[bi] || 1; bb.atk = Math.round(bb.atk * 10 * f * 10) / 10; bb.def = Math.round(bb.def * 10 * f * 10) / 10; bb.hp = Math.round(bb.hp * 10 * f); });
+  var BSCALE = [0.9, 1, 1.24, 1.19, 1.33, 1.73, 2.6, 2.15, 2.7]; // starting shape only; final numbers come from STAT (calibrated by simulation)
+  BOSSES.forEach(function (bb, bi) { var f = BSCALE[bi] || 1; bb.atk = Math.round(bb.atk * 10 * f * 10) / 10; bb.def = Math.round(bb.def * 10 * f * 10) / 10; bb.hp = Math.round(bb.hp * 10 * f); bb.art = bi; bb.tier = 'major'; });
+
+  // two-phase and duo fights for the big bosses (phase: at this share of total HP it changes form; duo: a partner fights at its side and goes down first)
+  var FORMS = {
+    2: { phases: [{ at: 0.5, atk: 1.25, heal: 0.05, line: 'A new head rises and screams!' }] },
+    3: { phases: [{ at: 0.4, atk: 1.15, def: 1.25, line: 'The cushions harden into stone!' }] },
+    4: { duo: { name: 'Its Reflection', share: 0.3, atk: 0.45, def: 0.8, spd: 0 } },
+    5: { phases: [{ at: 0.6, atk: 1.15, line: 'The whispers become a chorus!' }, { at: 0.3, atk: 1.25, line: 'Every voice speaks at once!' }] },
+    6: { phases: [{ at: 0.5, atk: 1.5, spd: 0.1, line: 'MELTDOWN! It burns hotter and faster!' }] },
+    7: { duo: { name: 'The Anchor', share: 0.3, atk: 0.5, def: 1.0, spd: 0 }, phases: [{ at: 0.4, atk: 1.3, line: 'The deep water churns!' }] },
+    8: { phases: [{ at: 0.66, atk: 1.2, line: 'It remembers every excuse!' }, { at: 0.33, atk: 1.35, def: 1.2, line: 'It becomes who you almost stayed!' }] }
+  };
+  Object.keys(FORMS).forEach(function (k) { var f = FORMS[k], bb = BOSSES[k]; if (f.phases) bb.phases = f.phases; if (f.duo) bb.duo = f.duo; });
 
   // ---- Beyond: nine echoes behind the door, for levels 100 to 149 ----
-  var EK = [43.8, 29.3, 24.6, 18.6, 14.6, 11.6, 8.7, 8.2, 6.6]; // stat growth over the originals, tuned by simulation
   var ECHO = [
-    { n: 'Echo of the Snooze Button', t: 'It Woke Up Louder', l: 'The alarm rings in a room with no bed. Five more minutes became five more years.', rec: 102, xp: 80, gold: 400 },
-    { n: 'Echo of Procrastination', t: 'Wyrm of the Day After Tomorrow', l: 'It learned that tomorrow never ends, and it grew fat on that.', rec: 108, xp: 110, gold: 1000 },
-    { n: 'Echo of the Doomscroll', t: 'Hydra of the Endless Feed', l: 'Every head shows a different screen, and none of them ever scrolls to the end.', rec: 115, xp: 140, gold: 2000 },
-    { n: 'Echo of the Comfort Zone', t: 'Golem of the Warm Room', l: 'It rebuilt the room around you while you were busy being comfortable.', rec: 122, xp: 170, gold: 3600 },
-    { n: 'Echo of Perfectionism', t: 'Wraith of the Last Edit', l: 'It has been finishing the same page since before you started.', rec: 129, xp: 200, gold: 6000 },
-    { n: 'Echo of the Inner Critic', t: 'The Voice Behind the Voice', l: 'It stopped shouting. Now it only sighs, and somehow that hurts more.', rec: 135, xp: 230, gold: 10000 },
-    { n: 'Echo of Burnout', t: 'Behemoth of the Empty Tank', l: 'It never stops and never rests, and it expects the same of you.', rec: 141, xp: 260, gold: 16000 },
-    { n: 'Echo of Sunk Cost', t: 'Leviathan of the Heavy Anchor', l: 'The deeper it sinks, the harder it holds on. It is very proud of how long it has held on.', rec: 146, xp: 290, gold: 24000 },
-    { n: 'Mediocrity Unbound', t: 'The Last Echo', l: 'Not your old self. Every self you could have stayed, all at once.', rec: 149, xp: 320, gold: 48000 }
+    { n: 'Echo of the Snooze Button', t: 'It Woke Up Louder', l: 'The alarm rings in a room with no bed. Five more minutes became five more years.', rec: 102 },
+    { n: 'Echo of Procrastination', t: 'Wyrm of the Day After Tomorrow', l: 'It learned that tomorrow never ends, and it grew fat on that.', rec: 108 },
+    { n: 'Echo of the Doomscroll', t: 'Hydra of the Endless Feed', l: 'Every head shows a different screen, and none of them ever scrolls to the end.', rec: 115 },
+    { n: 'Echo of the Comfort Zone', t: 'Golem of the Warm Room', l: 'It rebuilt the room around you while you were busy being comfortable.', rec: 122 },
+    { n: 'Echo of Perfectionism', t: 'Wraith of the Last Edit', l: 'It has been finishing the same page since before you started.', rec: 129 },
+    { n: 'Echo of the Inner Critic', t: 'The Voice Behind the Voice', l: 'It stopped shouting. Now it only sighs, and somehow that hurts more.', rec: 135 },
+    { n: 'Echo of Burnout', t: 'Behemoth of the Empty Tank', l: 'It never stops and never rests, and it expects the same of you.', rec: 141 },
+    { n: 'Echo of Sunk Cost', t: 'Leviathan of the Heavy Anchor', l: 'The deeper it sinks, the harder it holds on. It is very proud of how long it has held on.', rec: 146 },
+    { n: 'Mediocrity Unbound', t: 'The Last Echo', l: 'Not your old self. Every self you could have stayed, all at once.', rec: 149 }
   ];
   ECHO.forEach(function (e, k) {
-    var base = BOSSES[k], c = JSON.parse(JSON.stringify(base)), f = EK[k];
-    c.id = 'echo' + (k + 1); c.name = e.n; c.title = e.t; c.lore = e.l; c.recLevel = e.rec; c.beyond = true; c.key = 'ECHO ' + (k + 1); c.rank = 'Beyond ' + (k + 1);
-    c.hp = Math.round(base.hp * f); c.atk = Math.round(base.atk * f * 10) / 10; c.def = Math.round(base.def * f * 10) / 10;
-    c.reward = { xp: e.xp, gold: e.gold, extraChest: k % 2 === 0 };
+    var c = JSON.parse(JSON.stringify(BOSSES[k]));
+    c.id = 'echo' + (k + 1); c.name = e.n; c.title = e.t; c.lore = e.l; c.recLevel = e.rec; c.beyond = true; c.key = 'ECHO ' + (k + 1); c.rank = 'Beyond ' + (k + 1); c.tier = 'echo'; c.art = k;
     BOSSES.push(c);
   });
+
+  // ---- minor bosses: one about every 3 levels between the big ones ----
+  // [name, title, lore]; the big bosses keep the key pieces, trophies and mythics.
+  var MINOR_BASE = [
+    ['Sock Drawer Gremlin', 'Keeper of Lost Plans', 'It hoards the one thing you needed this morning.'],
+    ['The Unmade Bed', 'Heap of Small Defeats', 'Every day it starts with a quiet loss, and every day it asks for a rematch.'],
+    ['Cold Coffee Elemental', 'Brewed Yesterday, Furious Today', 'It was hot once. It has not forgiven you.'],
+    ['Notification Swarm', 'A Thousand Tiny Pings', 'Each one is nothing. Together they eat the whole afternoon.'],
+    ['The Tab Horde', 'Seventy Tabs Open', 'Somewhere in there is the one thing you were looking for.'],
+    ['Skipped Workout Specter', 'Ghost of the Gym Bag', 'It haunts the bag by the door and sighs when you walk past.'],
+    ['Snack Imp', 'Thief of the Healthy Plate', 'It giggles in the cupboard at 3 PM.'],
+    ['The Inbox Maw', '9,999 Unread', 'It grows every time you look away.'],
+    ['Excuse Fox', 'Seven Reasons, All Wrong', 'Its excuses are clever. That is what makes it dangerous.'],
+    ['Clutter Colossus', 'Pile of Someday', 'Everything in it was going to be sorted next week.'],
+    ['The Late Fee', 'Collector of Missed Deadlines', 'It never forgets a date you forgot.'],
+    ['Streak Breaker', 'Dropped the Chain', 'It sits at the end of every long run and waits for one bad day.'],
+    ['Midnight Scroller', 'Wakes at 2 AM', 'It feeds on one more video and a very short night.'],
+    ['The Sunday Dread', 'Monday Shadow', 'It arrives early and stays late.'],
+    ['Comparison Crow', 'Eyes on Other Lives', 'It shows you everyone else\'s highlight reel and calls it the truth.'],
+    ['The Half-Finished Draft', 'Eleven Open Chapters', 'Every page whispers that it was almost done.'],
+    ['Mirror Doubter', 'Reflection of Maybe', 'It stares back and asks if you are sure.'],
+    ['Resolution Reaper', 'January Graveyard', 'It collects every promise made on the first of the year.'],
+    ['Analysis Paralysis', 'Weigher of Every Option', 'It will compare every choice until the choice expires.'],
+    ['The Habit Loop', 'Cue, Craving, Repeat', 'It runs in circles, and so do you.'],
+    ['Overcommitment Octopus', 'Eight Yeses, Zero Time', 'Every arm holds a promise you made to someone else.'],
+    ['The People Pleaser', 'Smile of a Thousand Favours', 'It agrees to everything and resents it by evening.'],
+    ['Impostor Mask', 'You Do Not Belong Here', 'It says it kindly, which makes it worse.'],
+    ['Shiny Object Magpie', 'Next Idea, Never This One', 'It steals focus and leaves glitter.'],
+    ['The Old Grudge', 'Heavy Argument', 'You carry it. It does not carry you.'],
+    ['Rumination Wheel', 'Round and Round', 'It replays the same moment until it is worn smooth.'],
+    ['The Last Straw', 'One More Thing', 'It weighs nothing, and it breaks everything.']
+  ];
+  var MINOR_BEYOND = [
+    ['Echo of the Missed Call', 'Ringing in an Empty Room', 'You meant to call back. It never stopped ringing.'],
+    ['Echo of the Unsent Draft', 'Words That Stayed Behind', 'It holds everything you almost said.'],
+    ['Echo of the Old Excuse', 'Reasons That Never Expire', 'It has been recycled so often that it has a voice of its own.'],
+    ['Echo of the Dropped Streak', 'Chain of a Thousand Days', 'It remembers the day you let go, and the days after.'],
+    ['Echo of the Heavy Inbox', 'A Mountain of Maybe', 'It will take as long as you let it.'],
+    ['Echo of the Comparison', 'Shadow of Other Lives', 'It grows taller the more you look at it.'],
+    ['Echo of the Late Night', 'Hours You Cannot Return', 'It is quiet, and very patient.'],
+    ['Echo of the Safe Choice', 'Door You Never Opened', 'It looks like peace. It is a cage.'],
+    ['Echo of the Quiet Quit', 'Gone Without Leaving', 'It drained the day long before you noticed.'],
+    ['Echo of the Last Doubt', 'The Final Whisper', 'It is small, and it is the loudest thing in the room.']
+  ];
+  function gapInserts(anchors) {
+    var out = [], i, a, b, n, k;
+    for (i = 0; i < anchors.length - 1; i++) {
+      a = anchors[i]; b = anchors[i + 1]; n = Math.ceil((b - a) / 3);
+      for (k = 1; k < n; k++) out.push(Math.round(a + (b - a) * k / n));
+    }
+    return out;
+  }
+  var REC9 = [5, 12, 20, 30, 42, 55, 68, 80, 92];
+  var BASE_RECS = gapInserts([0].concat(REC9, [99])), BEY_RECS = gapInserts([99, 102, 108, 115, 122, 129, 135, 141, 146, 149]);
+  var GOLD_ANCHORS = [[0, 40], [5, 100], [12, 250], [20, 500], [30, 900], [42, 1500], [55, 2500], [68, 4000], [80, 6000], [92, 12000], [102, 18000], [108, 25000], [115, 35000], [122, 50000], [129, 70000], [135, 100000], [141, 140000], [146, 200000], [149, 300000]];
+  function goldAt(rec) {
+    var i, a, b, t;
+    for (i = 0; i < GOLD_ANCHORS.length - 1; i++) {
+      a = GOLD_ANCHORS[i]; b = GOLD_ANCHORS[i + 1];
+      if (rec <= b[0]) { t = (rec - a[0]) / (b[0] - a[0]); return Math.exp(Math.log(a[1]) + (Math.log(b[1]) - Math.log(a[1])) * t); }
+    }
+    return GOLD_ANCHORS[GOLD_ANCHORS.length - 1][1];
+  }
+  function addMinors(list, recs, beyond, startN) {
+    list.forEach(function (m, k) {
+      var rec = recs[k], tpl = 0, j;
+      if (rec === undefined) return;
+      // template: the next big boss ahead (its mechanics foreshadow it)
+      for (j = 0; j < 9; j++) { if (rec <= (beyond ? ECHO[j].rec : REC9[j])) { tpl = j; break; } tpl = 8; }
+      var base = BOSSES[tpl + (beyond ? 9 : 0)], c = JSON.parse(JSON.stringify(base)), n = startN + k;
+      c.id = (beyond ? 'bm' : 'm') + (k + 1); c.name = m[0]; c.title = m[1]; c.lore = m[2]; c.recLevel = rec; c.tier = 'minor'; c.beyond = !!beyond; c.art = tpl; c.hue = (n * 53 + 25) % 360;
+      c.mechanics = c.mechanics.slice(0, rec < 30 ? 1 : 2); delete c.phases; delete c.duo;
+      var form = (k % 3 === 2) ? 'phase' : ((k % 4 === 3 && rec >= 25) ? 'duo' : '');
+      if (rec < 14) form = '';
+      if (form === 'phase') c.phases = [{ at: 0.5, atk: 1.2, line: 'It changes form, and it is angry!' }];
+      if (form === 'duo') c.duo = { name: 'Its Little Shadow', share: 0.28, atk: 0.45, def: 0.8, spd: 0 };
+      c.form = form;
+      BOSSES.push(c);
+    });
+  }
+  addMinors(MINOR_BASE, BASE_RECS, false, 0);
+  addMinors(MINOR_BEYOND, BEY_RECS, true, 40);
+
+  // order inside the dungeon: by recommended level (the ids above keep saves valid)
+  var ORDER = BOSSES.map(function (_, i) { return i; }).sort(function (a, b) { return (BOSSES[a].recLevel - BOSSES[b].recLevel) || (a - b); });
+  function costAt(L) { return 49 + L; } // base XP from one level to the next
+
+  // rewards in base XP (the app multiplies for display): a minor is worth a fraction of a level, a big boss most of one
+  BOSSES.forEach(function (bb, i) {
+    var f = bb.tier === 'major' ? 0.8 : (bb.tier === 'echo' ? 0.5 : (bb.beyond ? 0.25 : 0.3));
+    var minorIdx = BOSSES.indexOf(bb);
+    bb.reward = { xp: Math.max(5, Math.round(costAt(bb.recLevel) * f)), gold: Math.round(goldAt(bb.recLevel) * (bb.tier === 'minor' ? 0.4 : 1) / 10) * 10 || 10,
+                  extraChest: bb.tier === 'minor' ? (i % 3 === 0) : (bb.reward ? bb.reward.extraChest : false) };
+    if (bb.tier !== 'major' && bb.tier !== 'echo') { bb.rank = ''; }
+  });
+
+  // ---- calibrated stats: [hp, atk, def] per boss index, so a hero on the expected gear wins about 88% at the recommended level ----
+  var STAT = [[2751,180.7,148.3],[3461,250.7,212.4],[4245,346.7,298.2],[6995,517.5,454],[12120,871.5,773.4],[15990,1242.2,1119.2],[31535,1920.7,1750.7],[56987,3145,2898.7],[77211,4414,4109.7],[126165,8014.5,10547.2],[127148,10084.1,11691.3],[132287,11345.3,15521],[167395,13592.1,17391.2],[249533,15596.9,22146.5],[244816,20699,20186.1],[323764,19368.2,21416.3],[443591,24651.4,26696.9],[457414,27873.8,24299.4],[2625,138.6,115.5],[2670,197.2,132.8],[3107,237.9,181.7],[3563,326,251.5],[3813,371.4,301.5],[5401,437.4,358.1],[6081,451.6,422.9],[6961,527.4,448.3],[7787,512.3,490],[9446,680.1,607.5],[10901,621.5,629.8],[10769,1064.3,742.3],[12177,1048.1,749.9],[13403,1194.3,1036],[15265,1124.7,954.9],[23640,1385.4,1142.8],[24335,1633,1245.9],[26368,1517.5,1509.7],[29770,1614.1,1702.7],[42027,2123.7,2026.3],[43937,2432.8,2332.7],[51127,2885,2607.1],[65293,3619.3,3178.6],[68251,3816.6,3506.3],[80140,4278,3979.2],[95294,5225.9,4973.6],[107636,6157.9,5620.7],[110497,8778.6,11051.3],[120887,10051.6,13468.9],[128880,10947.2,14318.1],[150819,11600,15794],[168269,12749.6,17155.4],[199198,13779.1,17930.9],[235373,15038.2,20729.2],[254517,17476.8,20728],[316231,20261.7,21463.3],[448165,22388.3,25551.4]];
+  if (STAT.length === BOSSES.length) BOSSES.forEach(function (bb, i) { bb.hp = STAT[i][0]; bb.atk = STAT[i][1]; bb.def = STAT[i][2]; });
 
   // ---- helpers ----
   function makeRng(seed) { // mulberry32
@@ -155,20 +265,26 @@ var BOSS = (function () {
     var weak = (num(sk[boss.weakness], 0) >= boss.recLevel * 0.5);
     if (weak) hAtk *= 1.1;
     if (opts.power) hAtk *= 1.2;
-    var frames = [], healUsed = false, bossMax = boss.hp;
-    var bHp = boss.hp, bAcc = 0, hAcc = 0, hHp = hMax, shield = 0, bleedLeft = 0, bleedDmg = 0;
+    var form = 1 + (opts.steady ? 0 : (rng() * 2 - 1) * FORM_SPREAD); // the boss has good and bad days
+    var bossHpAll = boss.hp * form, frames = [], healUsed = false, bossMax = bossHpAll;
+    function tot() { return Math.max(0, bHp) + Math.max(0, pHp); }
+    var duo = boss.duo || null, mainMax = duo ? bossHpAll * (1 - duo.share) : bossHpAll, pMax = duo ? bossHpAll * duo.share : 0, pHp = pMax, pAcc = 0;
+    var phases = (boss.phases || []).map(function (p) { return { at: p.at, atk: p.atk || 1, def: p.def || 1, heal: p.heal || 0, spd: p.spd || 0, line: p.line || 'It changes form!', done: false }; });
+    var atkMul = form, defMul = 1, spdAdd = 0;
+    var bHp = mainMax, bAcc = 0, hAcc = 0, hHp = hMax, shield = 0, bleedLeft = 0, bleedDmg = 0;
     var mDodge = mech(boss, 'dodge'), mBleed = mech(boss, 'bleed'), mLife = mech(boss, 'lifesteal'),
         mRegen = mech(boss, 'regen'), mShield = mech(boss, 'shield'), mPierce = mech(boss, 'pierce'),
         mThorn = mech(boss, 'thorns'), mEnr = mech(boss, 'enrage');
     var enrageBonus = mEnr ? mEnr.value : 0.35;
-    if (mShield) shield = boss.hp * mShield.value;
+    if (mShield) shield = mainMax * mShield.value;
     var effHeroDef = hDef * (1 - (mPierce ? mPierce.value : 0));
     var log = [], rounds = 0, MAXLOG = 40;
     function say(s, force) { if (log.length < (force ? MAXLOG : MAXLOG - 2)) log.push(s); }
     say('A wild ' + boss.name + ' appears! (' + boss.title + ').' + (weak ? ' Your ' + boss.weakness + ' training exploits its weakness (+10% attack).' : ''));
-    var enraged = false;
+    var enraged = false, phaseNow = null;
 
-    while (rounds < MAX_ROUNDS && hHp > 0 && bHp > 0) {
+    if (duo) say(duo.name + ' fights at its side!');
+    while (rounds < MAX_ROUNDS && hHp > 0 && (bHp > 0 || pHp > 0)) {
       rounds++;
       var rl = [];
       if (!enraged && rounds >= boss.enrageRound) {
@@ -180,22 +296,34 @@ var BOSS = (function () {
       var hHits = Math.floor(hAcc); hAcc -= hHits;
       var dealt = 0, miss = 0, crits = 0, absorbed = 0;
       for (var i = 0; i < hHits; i++) {
-        if (mDodge && rng() < mDodge.value) { miss++; continue; }
-        var d = dmg(hAtk, boss.def) * (0.8 + 0.4 * rng());
+        if (mDodge && pHp <= 0 && rng() < mDodge.value) { miss++; continue; }
+        var onPartner = pHp > 0;
+        var d = dmg(hAtk, boss.def * (onPartner ? duo.def : defMul)) * (0.8 + 0.4 * rng());
         if (rng() * 100 < hCrit) { d *= 2; crits++; }
+        if (onPartner) { pHp -= d; dealt += d; continue; }
         if (shield > 0) { var ab = Math.min(shield, d); shield -= ab; d -= ab; absorbed += ab; }
         bHp -= d; dealt += d;
       }
       rl.push('You ' + (dealt > 0 ? 'hit for ' + r0(dealt) + (crits ? ' (CRIT x' + crits + '!)' : '') : (absorbed > 0 ? 'batter its shield for ' + r0(absorbed) : (miss ? 'swing at thin air' : 'barely scratch it'))) + (miss ? ', ' + miss + ' dodged' : ''));
       if (mThorn && dealt > 0) { var th = dealt * mThorn.value; hHp -= th; rl.push('thorns sting you for ' + r0(th)); }
-      if (bHp <= 0) { say('Round ' + rounds + ': ' + rl.join('; ') + '. ' + boss.name + ' falls!');
+      if (pHp <= 0 && duo && !duo.fell) { duo.fell = true; rl.push(duo.name + ' falls'); }
+      for (var pi = 0; pi < phases.length; pi++) {
+        var ph = phases[pi];
+        if (!ph.done && bHp > 0 && tot() / bossHpAll <= ph.at) {
+          ph.done = true; atkMul *= ph.atk; defMul *= ph.def; spdAdd += ph.spd;
+          if (ph.heal > 0) { bHp = Math.min(mainMax, bHp + bossHpAll * ph.heal); }
+          rl.push(ph.line); phaseNow = ph.line;
+        }
+      }
+      if (bHp <= 0 && pHp <= 0) { say('Round ' + rounds + ': ' + rl.join('; ') + '. ' + boss.name + ' falls!');
         frames.push({ r: rounds, hDealt: r0(dealt), hCrit: crits > 0, hMiss: miss, hAbsorbed: r0(absorbed), bTaken: 0, bCrit: false, heroHp: Math.max(0, r0(hHp)), heroMax: r0(hMax), bossHp: 0, bossMax: r0(bossMax), shield: 0, enraged: enraged, end: 'boss' });
         break; }
       // boss acts
-      var bAtk = boss.atk * (enraged ? 1 + enrageBonus : 1);
-      bAcc += 1 + num(boss.spd, 0);
-      var bHits = Math.floor(bAcc); bAcc -= bHits;
+      var bAtk = boss.atk * atkMul * (enraged ? 1 + enrageBonus : 1);
+      bAcc += 1 + num(boss.spd, 0) + spdAdd;
+      var bHits = bHp > 0 ? Math.floor(bAcc) : 0; bAcc -= Math.floor(bAcc);
       var taken = 0, bcrits = 0;
+      if (pHp > 0) { pAcc += 1 + num(duo.spd, 0); var pHits = Math.floor(pAcc); pAcc -= pHits; for (var q = 0; q < pHits; q++) { var pe = dmg(boss.atk * duo.atk * (enraged ? 1 + enrageBonus : 1), effHeroDef) * (0.8 + 0.4 * rng()); if (rng() * 100 < num(boss.crit, 5)) { pe *= 2; bcrits++; } taken += pe; } }
       for (var j = 0; j < bHits; j++) {
         var e = dmg(bAtk, effHeroDef) * (0.8 + 0.4 * rng());
         if (rng() * 100 < num(boss.crit, 5)) { e *= 2; bcrits++; }
@@ -204,20 +332,21 @@ var BOSS = (function () {
       }
       hHp -= taken;
       rl.push('it hits back for ' + r0(taken) + (bcrits ? ' (CRIT!)' : ''));
-      if (mLife && taken > 0) { var lf = Math.min(boss.hp - bHp, taken * mLife.value); bHp += lf; rl.push('it drains ' + r0(lf) + ' HP'); }
+      if (mLife && taken > 0) { var lf = Math.min(mainMax - bHp, taken * mLife.value); bHp += lf; rl.push('it drains ' + r0(lf) + ' HP'); }
       if (bleedLeft > 0 && hHp > 0) { hHp -= bleedDmg; bleedLeft--; rl.push('you suffer ' + r0(bleedDmg) + ' from ' + mBleed.name); }
-      if (mRegen) { var rg = Math.min(boss.hp - bHp, boss.hp * mRegen.value); bHp += rg; if (rg > 0) rl.push('it regrows ' + r0(rg)); }
+      if (mRegen) { var rg = Math.min(mainMax - bHp, bossHpAll * mRegen.value); bHp += rg; if (rg > 0) rl.push('it regrows ' + r0(rg)); }
       var potion = null, healed = 0;
-      if (opts.heal && !healUsed && hHp > 0 && hHp < 0.35 * hMax) { healed = Math.min(hMax - hHp, 0.5 * hMax); hHp += healed; healUsed = true; potion = 'heal'; rl.push('you drink a Health potion (+' + r0(healed) + ')'); }
-      say('Round ' + rounds + ': ' + rl.join('; ') + '. [You ' + r0(Math.max(0, hHp)) + ' / It ' + r0(Math.max(0, bHp)) + ']');
-      frames.push({ r: rounds, hDealt: r0(dealt), hCrit: crits > 0, hMiss: miss, hAbsorbed: r0(absorbed), bTaken: r0(taken), bCrit: bcrits > 0, heroHp: Math.max(0, r0(hHp)), heroMax: r0(hMax), bossHp: Math.max(0, r0(bHp)), bossMax: r0(bossMax), shield: r0(Math.max(0, shield)), enraged: enraged, enrageNow: enraged && rounds === Math.max(1, boss.enrageRound), potion: potion, healed: r0(healed), drain: mLife ? r0(Math.max(0, Math.min(boss.hp, taken * mLife.value))) : 0, regen: mRegen ? 1 : 0, end: hHp <= 0 ? 'hero' : (bHp <= 0 ? 'boss' : null) });
+      if (opts.heal && !healUsed && hHp > 0 && hHp < 0.35 * hMax) { healed = Math.min(hMax - hHp, HEAL_PCT * hMax); hHp += healed; healUsed = true; potion = 'heal'; rl.push('you drink a Health potion (+' + r0(healed) + ')'); }
+      say('Round ' + rounds + ': ' + rl.join('; ') + '. [You ' + r0(Math.max(0, hHp)) + ' / It ' + r0(tot()) + ']');
+      frames.push({ r: rounds, hDealt: r0(dealt), hCrit: crits > 0, hMiss: miss, hAbsorbed: r0(absorbed), bTaken: r0(taken), bCrit: bcrits > 0, heroHp: Math.max(0, r0(hHp)), heroMax: r0(hMax), bossHp: r0(tot()), bossMax: r0(bossMax), shield: r0(Math.max(0, shield)), phase: phaseNow, partner: duo ? (pHp > 0 ? 1 : 0) : -1, enraged: enraged, enrageNow: enraged && rounds === Math.max(1, boss.enrageRound), potion: potion, healed: r0(healed), drain: mLife ? r0(Math.max(0, Math.min(mainMax, taken * mLife.value))) : 0, regen: mRegen ? 1 : 0, end: hHp <= 0 ? 'hero' : (tot() <= 0 ? 'boss' : null) });
+      phaseNow = null;
     }
-    var win = bHp <= 0 && hHp > 0;
-    if (bHp <= 0 && hHp <= 0) win = false; // mutual KO (thorns/bleed) counts against the hero
+    var win = tot() <= 0 && hHp > 0;
+    if (tot() <= 0 && hHp <= 0) win = false; // mutual KO (thorns/bleed) counts against the hero
     if (win) say('VICTORY after ' + rounds + ' rounds! ' + boss.name + ' crumbles.', true);
     else if (hHp <= 0) say('DEFEAT. You collapse in round ' + rounds + '. Train, gear up, return stronger.', true);
     else say('DEFEAT. After ' + MAX_ROUNDS + ' rounds you are too exhausted to finish it.', true);
-    return { win: win, rounds: rounds, heroHpLeft: Math.max(0, r0(hHp)), bossHpLeft: Math.max(0, r0(bHp)),
+    return { win: win, rounds: rounds, heroHpLeft: Math.max(0, r0(hHp)), bossHpLeft: r0(tot()),
              frames: frames, heroMax: r0(hMax), bossMax: r0(bossMax), usedHeal: healUsed, usedPower: !!opts.power, log: log, powerRatio: Math.round(100 * power(hs) / bossPower(boss)) / 100 };
   }
 
@@ -248,7 +377,7 @@ var BOSS = (function () {
   }
 
   function xm(L) { return 10 * Math.exp(0.0265 * (Math.max(1, L || 1) - 1)); } // display multiplier: XP numbers grow with level, pacing stays the same
-  return { xm: xm, MAX_LEVEL: MAX_LEVEL, BASE_MAX: BASE_MAX, EK: EK, MAX_ROUNDS: MAX_ROUNDS, cumXp: cumXp, levelFor: levelFor, progress: progress,
+  return { ORDER: ORDER, STAT: STAT, HEAL_PCT: HEAL_PCT, costAt: costAt, xm: xm, MAX_LEVEL: MAX_LEVEL, BASE_MAX: BASE_MAX, MAX_ROUNDS: MAX_ROUNDS, cumXp: cumXp, levelFor: levelFor, progress: progress,
            skillLevelFor: skillLevelFor, baseStats: baseStats, BOSSES: BOSSES, fight: fight, power: power,
            winChance: winChance, nextBoss: nextBoss, canFightHint: canFightHint, makeRng: makeRng };
 })();
