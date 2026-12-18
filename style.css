@@ -394,3 +394,11 @@ form[data-form=task] input[name=title]{flex:1 1 0;min-width:0}.szs{flex:0 0 auto
 
 .cmpt{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0}.cmpt th{font-weight:600;color:var(--muted,#8a8fa3);text-align:right;padding:3px 4px;font-size:11px}.cmpt th:first-child{text-align:left}.cmpt td{padding:4px;border-top:1px solid rgba(128,128,150,.18);text-align:right}.cmpt td:first-child{text-align:left;font-weight:700;color:var(--muted,#8a8fa3)}.cmpt tr.nm td{font-size:11px;font-weight:700;border-top:0;line-height:1.2;vertical-align:top}.cmpt .up{color:#2fb35a;font-weight:700}.cmpt .dn{color:#e5484d;font-weight:700}
 .cmpt td.num{white-space:nowrap}.cmpt td:first-child{width:44px}
+/* gear buttons and text stay inside their boxes on narrow screens and large system fonts */
+.slotbtn .btn,.slotbtn .upr .btn,.item .btn,.upr .btn,.betb{white-space:normal;text-align:center;line-height:1.25;max-width:100%;min-width:0;height:auto;overflow-wrap:anywhere}
+.slotbtn .btn.sm,.upr .btn.sm,.betb{white-space:normal}
+.slotbtn .n,.slotbtn .small,.slotbtn .upi,.upi span,.upi small{overflow-wrap:anywhere;min-width:0;max-width:100%}
+.slotbtn .s>span:first-child{min-width:0;overflow-wrap:anywhere}
+.upi{display:block;line-height:1.35}
+.upi small{display:block}
+.slotbtn .ilv{font:700 11px var(--ui);letter-spacing:.06em;color:var(--rc)}
