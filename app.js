@@ -84,6 +84,7 @@ function normalize(r){var s=JSON.parse(JSON.stringify(r));
   s.stats=Object.assign({body:0,mind:0,craft:0,career:0,spirit:0},s.stats||{});
   ['quests','log','inventory','bossesDefeated','savedQuotes','dismissedSuggestions','acceptedSuggestions'].forEach(function(k){if(!Array.isArray(s[k]))s[k]=[];});
   s.quests.forEach(function(q){q.days=Array.isArray(q.days)?q.days.filter(function(x){return x>=0&&x<=6&&x%1===0;}):[];q.subs=Array.isArray(q.subs)?q.subs:[];q.effort=+q.effort||1;if(!Array.isArray(q.stats)||!q.stats.length)q.stats=[q.stat||'mind'];});
+  s.bossChests=Array.isArray(s.bossChests)?s.bossChests.filter(function(c){return c&&c.id&&BOSS.BOSSES[c.boss];}):[];
   s.equipped=s.equipped||{};if(!s.bossXpFix){var OLDX=[150,300,500,800,1200,1800,2600,3600,6000];(Array.isArray(s.bossesDefeated)?s.bossesDefeated:[]).forEach(function(bi){var bb=BOSS.BOSSES[bi],d=bb?OLDX[bi]-bb.reward.xp:0;if(d>0){s.xp=Math.max(0,(+s.xp||0)-d);if(s.stats&&bb.weakness in s.stats)s.stats[bb.weakness]=Math.max(0,(+s.stats[bb.weakness]||0)-d);}});s.bossXpFix=1;}
   if(!s.bossUndo30){ /* one-time: Comfort Zone Golem (level 30 boss) was beaten too early, so it counts as not cleared again */
     var gi=Array.isArray(s.bossesDefeated)?s.bossesDefeated.indexOf(3):-1;
@@ -246,6 +247,18 @@ function rollSet(n,weekly){var items=[],i,L=lvl(),lk=heroStats().luck,wm=weekly?
   state.pity.chestsSinceRare=items.some(function(x){return !lowR(x);})?0:state.pity.chestsSinceRare+1;
   items.forEach(function(it){if(it.rarity==='legendary')state.legendaryFound=true;state.chestsOpened++;});return items;}
 function rollOne(){return rollSet(1)[0];}
+function bossChestKind(b){return b.tier==='minor'?'minor':(b.tier==='echo'?'echo':'major');}
+function bcName(k){return k==='minor'?'Small chest':(k==='echo'?'Echo chest':'Boss chest');}
+function bcDesc(c){return c.kind==='minor'?'1 item, no better than a daily chest':'3 items'+(c.m?' and a guaranteed mythic':'');}
+function bchestInfo(){var L=lvl(),lk=heroStats().luck,N=['Common','Uncommon','Rare','Ultra','Legendary'];
+  function f(m){return LOOT.odds(L,lk,m).map(function(x,k){return N[k]+' '+x.toFixed(1)+'%';}).join(', ');}
+  return 'Small chest (minor boss): 1 item. '+f(LOOT.MINOR_MODS)+'. Boss chest (big boss): 3 items and the boss mythic. '+f(LOOT.WEEKLY_MODS)+'. Each item also has a small chance to be a mythic ('+LOOT.mythicOdds(L,lk,null).toFixed(2)+'%). Odds at your level '+L+' with your Luck.';}
+function bchestCard(c){return '<div class="card" style="margin-top:10px"><div class="row sp"><div><b>'+bcName(c.kind)+' earned</b><div class="small muted">'+bcDesc(c)+'</div></div><button class="btn pri sm" data-act="open-bchest" data-id="'+c.id+'">Open</button></div></div>';}
+function openBossChest(id){var ix=-1,k;for(k=0;k<state.bossChests.length;k++)if(state.bossChests[k].id===id){ix=k;break;}if(ix<0)return;
+  var c=state.bossChests.splice(ix,1)[0],L=lvl(),lk=heroStats().luck,n=c.kind==='minor'?1:3,mods=c.kind==='minor'?LOOT.MINOR_MODS:LOOT.WEEKLY_MODS,items=[],ids=[],j;
+  if(c.m){bagAdd(c.m);ids.push(itemId(c.m));}
+  for(j=0;j<n;j++){var it=LOOT.rollChest(L,lk,null,null,mods);if(it.rarity==='legendary')state.legendaryFound=true;state.chestsOpened++;bagAdd(it);ids.push(itemId(it));}
+  ui.modal={type:'loot',ids:ids,title:bcName(c.kind),note:''};commit();}
 var PITY_WEEK=3,PITY_DAY=5;
 var DAYMODS='daily',POTMAX=5,POTS={heal:{name:'Health potion',price:40,desc:'Auto-drunk in a boss fight when your HP drops below 35%. Heals 30% of your max HP, once per fight.',ic:'M9 3h6M10 3v5l-4 9a3 3 0 003 4h6a3 3 0 003-4l-4-9V3'},power:{name:'Power elixir',price:60,desc:'+20% attack for one boss fight. Used up when you fight.',ic:'M13 2L4 14h7l-1 8 9-12h-7z'}};
 function xpToggle(o,label){var t=today(),g=state.gxp&&state.gxp.day===t?state.gxp:{day:t,xp:0};
@@ -296,12 +309,11 @@ function itemHtml(ref,opt){opt=opt||{};var L=lvl(),it=resolveItem(ref,L);if(!it)
 
 /* ---------- boss ---------- */
 function winFor(i){var h=heroObj(),k=JSON.stringify([h.level,h.stats,h.skillLevels,i]);if(!winCache[k]){winCache={};}return winCache[k]||(winCache[k]=BOSS.winChance(h,i));}
-function fightBoss(i){var preL=lvl(),b=BOSS.BOSSES[i],hero=heroObj(),useH=state.potions.heal>0&&!ui.noHeal,useP=state.potions.power>0&&!ui.noPower,res=BOSS.fight(hero,i,null,{heal:useH,power:useP}),first=state.bossesDefeated.indexOf(i)<0,rew=null,drop=null,extra=null;
+function fightBoss(i){var preL=lvl(),b=BOSS.BOSSES[i],hero=heroObj(),useH=state.potions.heal>0&&!ui.noHeal,useP=state.potions.power>0&&!ui.noPower,res=BOSS.fight(hero,i,null,{heal:useH,power:useP}),first=state.bossesDefeated.indexOf(i)<0,rew=null,chest=null;
   if(res.win&&first){rew=b.reward;state.bossesDefeated.push(i);if(i<9)state.trophies.push({boss:i,date:today(),level:lvl(),rounds:res.rounds});award(b.weakness,rew.xp,'Defeated '+b.name);state.gold+=rew.gold;
-    var m=MYTHIC.forBoss(i);if(m){drop={mythic:m.id,il:MYTHIC.dropLevel(i)};bagAdd(drop);}
-    if(rew.extraChest){var it=rollOne();bagAdd(it);extra=it;}}
+    var m=MYTHIC.forBoss(i);chest={id:'bc'+Date.now().toString(36)+Math.floor(Math.random()*1e5).toString(36),boss:i,kind:bossChestKind(b),m:m?{mythic:m.id,il:MYTHIC.dropLevel(i)}:null};state.bossChests.push(chest);}
   if(useP)state.potions.power--;if(res.usedHeal)state.potions.heal--;
-  var modal={type:'fight',lv:preL,i:i,res:res,first:first,rew:rew,drop:drop,extra:extra?itemId(extra):null,extraRef:extra},ar=$('#arena');
+  var modal={type:'fight',lv:preL,i:i,res:res,first:first,rew:rew,chest:chest},ar=$('#arena');
   if(window.BATTLE&&ar&&res.frames&&res.frames.length){state.updatedAt=Date.now();save();ui.fighting=true;
     var inst=BATTLE.play(ar,res.frames,{win:res.win,bossName:b.name,onDone:function(){ui.fighting=false;try{if(inst)inst.destroy();}catch(e){}ui.modal=modal;commit();}});return;}
   ui.modal=modal;commit();}
@@ -503,8 +515,8 @@ function bnum(i){return realmOrder(!!BOSS.BOSSES[i].beyond).indexOf(i)+1;}
 function bkind(b){return b.tier==='minor'?'Minor':(b.beyond?'Beyond':'Boss');}
 function bform(b){var p=(b.phases||[]).length;return b.duo?(p?'Duo, '+(p+1)+' phases':'Duo fight'):(p?(p+1)+' phases':'');}
 function brankTxt(i){var b=BOSS.BOSSES[i];return b.tier==='minor'?'Minor':'Rank '+(b.rank||BRANK[i]);}
-function bacc(i){var b=BOSS.BOSSES[i];return BOSSART.ACC[b.art!=null?b.art:i%9];}
-function bart(i){var b=BOSS.BOSSES[i],a=BOSSART.draw(b.art!=null?b.art:i%9);if(b.hue!=null)return '<div class="ech" style="--hue:'+b.hue+'deg">'+a+'</div>';return b.beyond?'<div class="ech">'+a+'</div>':a;}
+function bacc(i){var b=BOSS.BOSSES[i];return b.acc||BOSSART.ACC[b.art!=null?b.art:i%9];}
+function bart(i){var b=BOSS.BOSSES[i];if((b.tier==='minor'||b.tier==='echo')&&window.BOSSART2)return BOSSART2.draw(b,i);var a=BOSSART.draw(b.art!=null?b.art:i%9);return a;}
 var BKEY=['SNOOZE','DRAKE','HYDRA','GOLEM','WRAITH','CRITIC','BURNOUT','SUNK','OLD SELF'];
 var BRANK=['E','D','C','B','A','A+','S','S+','SS'];
 function bossWords(b){return b.name.replace(/^The /,'').replace(/,/g,'').replace(/ the /i,' ').split(' ');}
@@ -529,7 +541,8 @@ function dungeonView(){if(ui.arena!=null)return arenaView(ui.arena);
     if(cl.length)h+='<div class="card trophyc" style="margin-top:10px"><button class="trhd" data-act="fold" data-id="'+key+'" aria-expanded="'+open+'"><span class="cap">Cleared bosses</span><span class="small muted num">'+cl.length+'</span><span class="trch'+(open?' up':'')+'" aria-hidden="true">\u25BE</span></button>'+(open?'<div class="stack" style="margin-top:10px">'+cl.slice().reverse().map(function(i){return bcard(i,false);}).join('')+'</div>':'')+'</div>';
     return h;}
   var beyond=state.doorOpen?'<div style="margin-top:18px"></div><p class="small muted" style="margin:0 2px 8px">Echoes of the nine, stronger and wearing new masks. Their gear and levels go past 99.</p>'+bossList(true,'clearedB'):'';
-  return tw+doorCard()+trophyShelf()+'<p class="small muted" style="margin:10px 2px 4px">Your power <b class="num">'+pw+'</b> · Level '+lvl()+'. Any unlocked dungeon is open to you. A loss costs nothing, and rewards drop on the first win.</p>'+bossList(false,'clearedA')+beyond;}
+  var bcs=state.bossChests.length?'<div class="card" style="margin-top:12px"><span class="cap">Boss chests ('+state.bossChests.length+')</span>'+state.bossChests.map(function(c){return '<div class="row sp" style="margin-top:8px"><div><b>'+bcName(c.kind)+'</b><div class="small muted">'+bcDesc(c)+'</div></div><button class="btn pri sm" data-act="open-bchest" data-id="'+c.id+'">Open</button></div>';}).join('')+'</div>':'';
+  return tw+bcs+doorCard()+trophyShelf()+'<p class="small muted" style="margin:10px 2px 4px">Your power <b class="num">'+pw+'</b> · Level '+lvl()+'. Any unlocked dungeon is open to you. A loss costs nothing, and the first win of each boss gives a chest. '+infoBtn('bchest')+'</p>'+infoNote('bchest',bchestInfo())+bossList(false,'clearedA')+beyond;}
 function arenaView(i){var b=BOSS.BOSSES[i],acc=bacc(i),dead=state.bossesDefeated.indexOf(i)>=0,wc=winFor(i),hint=BOSS.canFightHint(wc),m=MYTHIC.forBoss(i),k=b.key||BKEY[i]||bossWords(b).slice(0,2).join(' ').toUpperCase(),rw=b.reward||{};
   var size=Math.min(88,Math.round(400/k.length*1.1));
   return '<div class="row sp" style="margin-bottom:10px"><button class="btn sm" data-act="arena-back">‹ Tower</button><span class="cap">'+bkind(b)+' '+bnum(i)+' of '+realmOrder(!!b.beyond).length+' · '+brankTxt(i)+'</span></div>'+
@@ -541,7 +554,7 @@ function arenaView(i){var b=BOSS.BOSSES[i],acc=bacc(i),dead=state.bossesDefeated
    '<div class="card" style="margin-top:12px"><div class="row sp"><span class="cap">Loadout</span><button class="small" data-act="go" data-id="shop" style="background:none;border:0;color:var(--accent-text);font:inherit;cursor:pointer">Shop</button></div><div class="chips" style="margin-top:8px">'+Object.keys(POTS).map(function(k){var off=k==='heal'?ui.noHeal:ui.noPower,has=state.potions[k]>0;return '<button class="chip'+(has&&!off?' on':'')+'" data-act="lo-'+k+'"'+(has?'':' disabled')+' aria-pressed="'+(has&&!off)+'">'+POTS[k].name+' ×'+state.potions[k]+'</button>';}).join('')+'</div><p class="small muted" style="margin:8px 0 0">Potions you bring are used automatically in the fight.</p></div>'+
    '<div class="card" style="margin-top:12px"><div class="row sp"><span class="cap">'+bkind(b)+' '+bnum(i)+' · recommended Lv '+b.recLevel+'</span><b style="color:'+(dead?'var(--good)':hint.color)+'">'+(dead?'Cleared':hint.label)+'</b></div>'+
    '<p style="margin:8px 0">'+esc(b.lore)+'</p>'+b.mechanics.map(function(x){return '<div class="small" style="margin:4px 0"><b>'+esc(x.name)+'</b> <span class="muted">'+esc(x.desc)+'</span></div>';}).join('')+(b.duo?'<div class="small" style="margin:4px 0"><b>'+esc(b.duo.name)+'</b> <span class="muted">Fights at its side and hits you every round. Strike it first.</span></div>':'')+(b.phases&&b.phases.length?'<div class="small" style="margin:4px 0"><b>'+(b.phases.length+1)+' phases</b> <span class="muted">It changes form as its health drops, and gets more dangerous.</span></div>':'')+
-   '<div class="small muted num" style="margin-top:8px">First win: '+fxs(rw.xp||0)+' XP · '+(rw.gold||0)+' gold'+(rw.extraChest?' · bonus chest':'')+'</div>'+
+   '<div class="small muted num" style="margin-top:8px">First win: '+fxs(rw.xp||0)+' XP · '+(rw.gold||0)+' gold · '+bcName(bossChestKind(b)).toLowerCase()+'</div>'+
    (m?'<div class="small" style="margin-top:6px;color:'+MYTHIC_COLOR+'">Drops mythic: '+esc(m.name)+'</div>':'')+'</div>';}
 
 function heroView(){var L=lvl(),g=gearMap(),st=heroStats(),ci=FEAT.chestStatus(state,monday(),today()),lastM=FEAT.addDays(monday(),-7),cl=FEAT.chestStatus(state,lastM,today());
@@ -677,9 +690,8 @@ function modalView(){var m=ui.modal;if(!m)return '';var body='';
   else if(m.type==='fight'){var b=BOSS.BOSSES[m.i],r=m.res,d=0;
     body='<div class="cap">'+(r.win?'Victory':'Defeat')+' · '+r.rounds+' rounds</div><div class="bn">'+esc(b.name)+'</div><div class="flog">'+r.log.map(function(l,k){return '<p style="animation:pop .25s both;animation-delay:'+(k*0.28).toFixed(2)+'s">'+esc(l)+'</p>';}).join('')+'</div>'+
      '<div style="animation:pop .4s both;animation-delay:'+(r.log.length*0.28+0.2).toFixed(2)+'s;margin-top:12px">'+
-     (r.win?(m.first?'<div class="card"><b>First victory rewards</b><div class="small muted">+'+fxs(m.rew.xp,m.lv)+' XP · +'+m.rew.gold+' gold'+(m.rew.extraChest?' · bonus chest':'')+'</div></div>'+(m.i<9?'<div class="card" style="margin-top:10px"><div class="row" style="gap:12px">'+trophyMedal(m.i,true)+'<div><b>Trophy earned</b><div class="small muted">'+esc(TROPHY[m.i].name)+'. See it on your shelf on the Dungeon tab.</div></div></div></div>':'')+
-       (m.drop?'<div style="margin-top:10px"><div class="cap" style="color:'+MYTHIC_COLOR+'">Mythic drop</div>'+itemHtml(m.drop,{vs:true,actions:'<div class="row" style="margin-top:10px"><button class="btn pri" data-act="equip" data-id="'+m.drop.mythic+'">Equip</button></div>'})+'</div>':'')+
-       (m.extraRef?'<div style="margin-top:10px"><div class="cap">Bonus chest</div>'+itemHtml(m.extraRef,{vs:true,actions:'<div class="row" style="margin-top:10px"><button class="btn" data-act="equip" data-id="'+m.extra+'">Equip</button></div>'})+'</div>':''):'<p class="small muted">Already defeated: no new rewards.</p>'):'<p class="small muted">It was too strong this time. Level up, earn better gear, and come back.</p>')+
+     (r.win?(m.first?'<div class="card"><b>First victory rewards</b><div class="small muted">+'+fxs(m.rew.xp,m.lv)+' XP · +'+m.rew.gold+' gold'+'</div></div>'+(m.i<9?'<div class="card" style="margin-top:10px"><div class="row" style="gap:12px">'+trophyMedal(m.i,true)+'<div><b>Trophy earned</b><div class="small muted">'+esc(TROPHY[m.i].name)+'. See it on your shelf on the Dungeon tab.</div></div></div></div>':'')+
+       (m.chest?bchestCard(m.chest):''):'<p class="small muted">Already defeated: no new rewards.</p>'):'<p class="small muted">It was too strong this time. Level up, earn better gear, and come back.</p>')+
      '<button class="btn full" data-act="close" style="margin-top:12px">Close</button></div>';}
   return '<div class="modal" data-act="close-bg"><div role="dialog" aria-modal="true">'+body+'</div></div>';}
 
@@ -781,6 +793,7 @@ document.addEventListener('click',function(e){
   else if(a==='task-clear'){state.tasks=state.tasks.filter(function(x){return !x.done;});commit();}
   else if(a==='gc-sync'){if(!/\.apps\.googleusercontent\.com$/.test(GC.cid)){ui.gMsg='Paste your Google client ID first.';render();return;}gcSync(true);}
   else if(a==='open-day')openDayChest(id);
+  else if(a==='open-bchest')openBossChest(id);
   else if(a==='upgrade')upgradeItem(id);
   else if(a==='info'){ui.info=ui.info||{};ui.info[id]=!ui.info[id];render();}
   else if(a==='convert')convertShards(+id);

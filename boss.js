@@ -126,7 +126,7 @@ var BOSS = (function () {
   ];
   ECHO.forEach(function (e, k) {
     var c = JSON.parse(JSON.stringify(BOSSES[k]));
-    c.id = 'echo' + (k + 1); c.name = e.n; c.title = e.t; c.lore = e.l; c.recLevel = e.rec; c.beyond = true; c.key = 'ECHO ' + (k + 1); c.rank = 'Beyond ' + (k + 1); c.tier = 'echo'; c.art = k;
+    c.id = 'echo' + (k + 1); c.name = e.n; c.title = e.t; c.lore = e.l; c.recLevel = e.rec; c.beyond = true; c.key = 'ECHO ' + (k + 1); c.rank = 'Beyond ' + (k + 1); c.tier = 'echo'; c.art = k; c.acc = 'hsl(' + (280 + k * 8) + ',85%,62%)';
     BOSSES.push(c);
   });
 
@@ -199,7 +199,7 @@ var BOSS = (function () {
       // template: the next big boss ahead (its mechanics foreshadow it)
       for (j = 0; j < 9; j++) { if (rec <= (beyond ? ECHO[j].rec : REC9[j])) { tpl = j; break; } tpl = 8; }
       var base = BOSSES[tpl + (beyond ? 9 : 0)], c = JSON.parse(JSON.stringify(base)), n = startN + k;
-      c.id = (beyond ? 'bm' : 'm') + (k + 1); c.name = m[0]; c.title = m[1]; c.lore = m[2]; c.recLevel = rec; c.tier = 'minor'; c.beyond = !!beyond; c.art = tpl; c.hue = (n * 53 + 25) % 360;
+      c.id = (beyond ? 'bm' : 'm') + (k + 1); c.name = m[0]; c.title = m[1]; c.lore = m[2]; c.recLevel = rec; c.tier = 'minor'; c.beyond = !!beyond; c.art = tpl; c.minorIx = k; c.acc = 'hsl(' + ((k * 47 + 18) % 360) + ',85%,62%)';
       c.mechanics = c.mechanics.slice(0, rec < 30 ? 1 : 2); delete c.phases; delete c.duo;
       var form = (k % 3 === 2) ? 'phase' : ((k % 4 === 3 && rec >= 25) ? 'duo' : '');
       if (rec < 14) form = '';

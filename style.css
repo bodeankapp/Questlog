@@ -389,3 +389,5 @@ form[data-form=task] input[name=title]{flex:1 1 0;min-width:0}.szs{flex:0 0 auto
 .trhd{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left}.trhd .cap{flex:1}.trch{transition:transform .2s;font-size:16px}.trch.up{transform:rotate(180deg)}
 
 .ech svg{filter:hue-rotate(var(--hue,150deg)) saturate(1.25) brightness(.95)}.bcard.minor{opacity:.97}
+
+.ech svg{filter:none}
