@@ -60,7 +60,7 @@ function liveStreak(q){return (q.lastDone===keyFor(q.kind)||q.lastDone===prevOf(
 
 /* ---------- state ---------- */
 function qStats(q){return (q.stats&&q.stats.length)?q.stats:[q.stat];}
-function statChips(q){return qStats(q).map(function(k){return '<i class="dot" style="--c:var(--'+k+')"></i> '+statName(k);}).join(' \u00b7 ');}
+function statChips(q){return qStats(q).map(function(k){return '<i class="skb" style="--c:var(--'+k+')">'+statName(k)+'</i>';}).join(' ');}
 function mk(kind,title,stat,effort){return {id:rid(),kind:kind,title:title,stat:stat,stats:[stat],effort:effort,due:'',created:Date.now(),lastDone:null,streak:0,lastXp:0,subs:[],done:false,doneAt:null,awarded:0};}
 function seed(){var promo=mk('main','Earn the promotion at work','career',5);
   promo.subs=[{id:rid(),title:'Map out the steps with Claude',done:false}];
@@ -373,7 +373,7 @@ function agenda(d){var out=[];
   var timed=out.filter(function(i){return i.time;}).sort(cmpTime),any=out.filter(function(i){return !i.time;});
   return {timed:timed,any:any,all:undoneFirst(timed.concat(any),function(i){return i.done;}),done:out.filter(function(i){return i.done;}).length,total:out.length};}
 function shTag(o,kind){kind=kind||'Event';var nw=function(t){return '<span style="white-space:nowrap">'+t+'</span>';};return nw('+'+(o.done&&o.sh?o.sh:shFor(o,kind))+' shards')+' · '+nw('+'+fxs(o.done&&o.gxp?o.gxp:xpFor(o,kind))+' XP')+' · '+nw('+'+(o.done&&o.gold?o.gold:taskGold(shFor(o,kind)))+' gold');}
-function todoRow(it){var h=it.t==='h',id=h?it.q.id:it.e.id,meta=h?qStats(it.q).map(statName).join(' + ')+' · +'+fxs(unit(it.q))+' XP'+(liveStreak(it.q)>=2?' · '+liveStreak(it.q)+'-day streak':''):'Event · '+(it.e.mins?durTxt(it.e.mins)+' · ':'')+shTag(it.e);
+function todoRow(it){var h=it.t==='h',id=h?it.q.id:it.e.id,meta=h?statChips(it.q)+' +'+fxs(unit(it.q))+' XP'+(liveStreak(it.q)>=2?' · '+liveStreak(it.q)+'-day streak':''):'Event · '+(it.e.mins?durTxt(it.e.mins)+' · ':'')+shTag(it.e);
   return '<li class="todo'+(it.done?' done':'')+'"><button class="check" data-act="'+(h?'toggle':'ev-toggle')+'" data-id="'+id+'" aria-pressed="'+it.done+'"'+(!h&&it.e.date>today()&&!it.done?' aria-disabled="true"':'')+' aria-label="Mark done: '+esc(it.title)+'">'+ic('check')+'</button><div class="tt"><div class="qt">'+esc(it.title)+'</div><div class="qm"><span>'+meta+'</span></div></div>'+(it.time?'<span class="tm num">'+esc(it.time)+(!h&&it.e.mins?'–'+hm(it.time,it.e.mins):'')+'</span>':'')+'</li>';}
 function planBtn(){return '<button class="btn sm" data-act="tab" data-id="plan">Open plan</button>';}
 var GNAMES={daily:'Day',weekly:'Week',monthly:'Month',yearly:'Year'};
