@@ -9,7 +9,7 @@ var BATTLE = (function () {
     opts = opts || {};
     frames = frames || [];
     var reduced = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-    var speed = (opts.speed > 0 ? opts.speed : 1) * (reduced ? 1.8 : 1);
+    var speed = (opts.speed > 0 ? opts.speed : 1) * (reduced ? 1.8 : 1) * (frames.length > 18 ? 1.3 : 1);
     var ROUND = 900 / speed;
     var timers = [], anims = [], fx = [], done = false, finished = false, skipped = false, destroyed = false;
     var hid = [], idx = 0, phase2 = false, enrageShown = false;

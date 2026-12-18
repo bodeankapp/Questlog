@@ -2,7 +2,7 @@
 var BOSS = (function () {
   var FORM_SPREAD = 0.14; // each fight the boss is between 14% weaker and 14% stronger
   var HEAL_PCT = 0.3; // a health potion restores 30% of max HP, once per fight
-  var MAX_LEVEL = 149, BASE_MAX = 99, MAX_ROUNDS = 30; // levels 100 to 149 are Beyond, unlocked by the key and the door
+  var MAX_LEVEL = 149, BASE_MAX = 99, MAX_ROUNDS = 45; // levels 100 to 149 are Beyond, unlocked by the key and the door
   var C1 = 33.45, C2 = 1.283;          // cumXp(L) = round5(C1*x + C2*x^2), x = L-1. Level 99 = 9,653 XP, level 149 = 18,278 XP
   var SKILL_FACTOR = 0.5;              // skill curve needs half the XP
 
@@ -57,7 +57,7 @@ var BOSS = (function () {
     { id: 'hydra', name: 'The Doomscroll Hydra', title: 'Many Heads, One Feed', recLevel: 20,
       lore: 'Cut one head and two new ones scroll into view. Nobody remembers fighting it for hours.',
       hp: 447, atk: 36.5, def: 31.4, spd: 0, crit: 5, enrageRound: 16, weakness: 'mind',
-      mechanics: [{ name: 'Endless Feed', type: 'regen', value: 0.03, desc: 'Heads regrow: heals 3% max HP every round.' }],
+      mechanics: [{ name: 'Endless Feed', type: 'regen', value: 0.012, desc: 'Heads regrow: heals 1.2% max HP every round.' }],
       reward: { xp: 80, gold: 500, extraChest: true } },
     { id: 'golem', name: 'Comfort Zone Golem', title: 'Cushion of Stone', recLevel: 30,
       lore: 'Warm, padded, and immovable. It never attacks hard; it just makes leaving seem pointless.',
@@ -92,7 +92,7 @@ var BOSS = (function () {
     { id: 'oldself', name: 'Mediocrity, the Old Self', title: 'Who You Used To Be', recLevel: 92,
       lore: 'It wears your face from last year, and it knows every excuse you ever made.',
       hp: 2309, atk: 132, def: 122.9, spd: 0.1, crit: 5, enrageRound: 20, weakness: 'spirit',
-      mechanics: [{ name: 'Familiar Habits', type: 'regen', value: 0.02, desc: 'Heals 2% max HP every round.' },
+      mechanics: [{ name: 'Familiar Habits', type: 'regen', value: 0.01, desc: 'Heals 1% max HP every round.' },
                   { name: 'Know Thy Weakness', type: 'pierce', value: 0.25, desc: 'Ignores 25% of your defence.' }],
       reward: { xp: 450, gold: 12000, extraChest: true } }
   ];
@@ -226,7 +226,7 @@ var BOSS = (function () {
   });
 
   // ---- calibrated stats: [hp, atk, def] per boss index, so a hero on the expected gear wins about 88% at the recommended level ----
-  var STAT = [[2751,180.7,148.3],[3461,250.7,212.4],[4245,346.7,298.2],[6995,517.5,454],[12120,871.5,773.4],[15990,1242.2,1119.2],[31535,1920.7,1750.7],[56987,3145,2898.7],[77211,4414,4109.7],[126165,8014.5,10547.2],[127148,10084.1,11691.3],[132287,11345.3,15521],[167395,13592.1,17391.2],[249533,15596.9,22146.5],[244816,20699,20186.1],[323764,19368.2,21416.3],[443591,24651.4,26696.9],[457414,27873.8,24299.4],[2625,138.6,115.5],[2670,197.2,132.8],[3107,237.9,181.7],[3563,326,251.5],[3813,371.4,301.5],[5401,437.4,358.1],[6081,451.6,422.9],[6961,527.4,448.3],[7787,512.3,490],[9446,680.1,607.5],[10901,621.5,629.8],[10769,1064.3,742.3],[12177,1048.1,749.9],[13403,1194.3,1036],[15265,1124.7,954.9],[23640,1385.4,1142.8],[24335,1633,1245.9],[26368,1517.5,1509.7],[29770,1614.1,1702.7],[42027,2123.7,2026.3],[43937,2432.8,2332.7],[51127,2885,2607.1],[65293,3619.3,3178.6],[68251,3816.6,3506.3],[80140,4278,3979.2],[95294,5225.9,4973.6],[107636,6157.9,5620.7],[110497,8778.6,11051.3],[120887,10051.6,13468.9],[128880,10947.2,14318.1],[150819,11600,15794],[168269,12749.6,17155.4],[199198,13779.1,17930.9],[235373,15038.2,20729.2],[254517,17476.8,20728],[316231,20261.7,21463.3],[448165,22388.3,25551.4]];
+  var STAT = [[4226,180,135.9],[7100,223.6,227],[8884,380.8,389.4],[14146,590.6,510.5],[28639,1043.1,755.4],[58230,1159.1,1259.4],[82921,1069.7,2329.6],[149600,2881.4,2276.9],[193287,3541.3,3318.3],[275590,6008.9,6111],[412271,5349.1,7490.5],[395677,7878.3,9844.8],[542975,6274.5,9264.1],[682101,12401.8,9696.6],[1058714,9959.1,10976.9],[1315307,363.6,16074.8],[1224142,15773.8,14185.6],[1481786,15090.6,13986.2],[3143,164.4,105.5],[5261,158.6,139.2],[6010,190,202.7],[7706,312.2,288.1],[8810,362.3,347.4],[11684,471,348.5],[10825,586.5,408.7],[16100,617.8,427.9],[17754,692.7,506.4],[21638,829.7,609.6],[20351,979.3,694.3],[39435,875.8,911.9],[40963,1031.8,925.3],[45340,1158.7,1057.4],[51739,1120.6,1132.1],[58205,1112.5,1695.7],[70337,1117,1735.6],[75393,1062.8,1912.3],[81698,1320.8,2085.1],[91323,2481.4,1777.9],[98242,2574.1,2007],[119752,2944.4,2102.2],[156301,3571.4,2445.4],[172802,3375.5,2751.8],[173675,4030.7,2951.7],[225891,4726.3,3449.9],[264922,4522.3,3713.7],[385198,4893.2,6988.8],[346859,7630.1,8107.3],[348562,7634.7,9116.5],[462095,5864.6,8205.6],[483686,6878.5,8720.9],[618762,9274.3,8622.8],[599242,12023.1,9588.2],[765861,11182.6,10796.4],[1242676,372.2,15693.8],[975967,17408.3,12941.9]];
   if (STAT.length === BOSSES.length) BOSSES.forEach(function (bb, i) { bb.hp = STAT[i][0]; bb.atk = STAT[i][1]; bb.def = STAT[i][2]; });
 
   // ---- helpers ----
