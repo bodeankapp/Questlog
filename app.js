@@ -107,6 +107,8 @@ function normalize(r){var s=JSON.parse(JSON.stringify(r));
   if(!Object.keys(s.equipped).length&&!s.inventory.length&&!s.chestsOpened){
     ['weapon','helm','chest','legs','boots'].forEach(function(sl){var it=LOOT.makeItem(sl,'common',5,function(){return 0.5;});it.flavour='Your starting kit. Better gear comes from weekly chests and bosses.';s.equipped[sl]=it;});}
   s.companion=s.companion||'chick';s.skin=s.skin||COMP.SKINS[0].id;
+  if(!Array.isArray(s.bossPaid))s.bossPaid=[];
+  if(!s.bossReset1){s.bossReset1=true;s.bossesDefeated=s.bossesDefeated.filter(function(bi){var bb=BOSS.BOSSES[bi];if(bi>=9&&bb&&bb.recLevel>=23){if(s.bossPaid.indexOf(bi)<0)s.bossPaid.push(bi);return false;}return true;});if(typeof s.lightShown==='number')s.lightShown=Math.min(s.lightShown,s.bossesDefeated.length);}
   if(typeof s.lightShown!=='number')s.lightShown=Array.isArray(s.bossesDefeated)?s.bossesDefeated.length:0;
   if(!Array.isArray(s.events))s.events=[];s.events=s.events.filter(function(e){return e&&e.title&&/^\d{4}-\d{2}-\d{2}$/.test(e.date||'');}).map(function(e){return {id:e.id||rid(),title:String(e.title),date:e.date,time:/^\d{2}:\d{2}$/.test(e.time||'')?e.time:'',done:!!e.done,note:e.note||'',uid:e.uid||'',src:e.src==='google'?'google':'',sh:Math.max(0,+e.sh||0),shDay:e.shDay||'',gold:Math.max(0,+e.gold||0),gxp:Math.max(0,+e.gxp||0),gxpDay:e.gxpDay||'',mins:Math.min(1440,Math.max(0,Math.round(+e.mins||0)))};});
   s.tasks=(Array.isArray(s.tasks)?s.tasks:[]).filter(function(t){return t&&t.title&&/^\d{4}-\d{2}-\d{2}$/.test(t.date||'');}).map(function(t){return {id:t.id||rid(),title:String(t.title).slice(0,120),date:t.date,done:!!t.done,size:(t.size==='q'||t.size==='b')?t.size:'n',sh:Math.max(0,+t.sh||0),shDay:t.shDay||'',gold:Math.max(0,+t.gold||0),gxp:Math.max(0,+t.gxp||0),gxpDay:t.gxpDay||''};});
@@ -316,10 +318,12 @@ function itemHtml(ref,opt){opt=opt||{};var L=lvl(),it=resolveItem(ref,L);if(!it)
 /* ---------- boss ---------- */
 function winFor(i){var h=heroObj(),k=JSON.stringify([h.level,h.stats,h.skillLevels,i]);if(!winCache[k]){winCache={};}return winCache[k]||(winCache[k]=BOSS.winChance(h,i));}
 function fightBoss(i){var preL=lvl(),b=BOSS.BOSSES[i],hero=heroObj(),useH=state.potions.heal>0&&!ui.noHeal,useP=state.potions.power>0&&!ui.noPower,res=BOSS.fight(hero,i,null,{heal:useH,power:useP}),first=state.bossesDefeated.indexOf(i)<0,rew=null,chest=null;
-  if(res.win&&first){rew=b.reward;state.bossesDefeated.push(i);if(i<9)state.trophies.push({boss:i,date:today(),level:lvl(),rounds:res.rounds});award(b.weakness,rew.xp,'Defeated '+b.name);state.gold+=rew.gold;
+  var paid=state.bossPaid.indexOf(i)>=0;
+  if(res.win&&first&&paid)state.bossesDefeated.push(i);
+  if(res.win&&first&&!paid){rew=b.reward;state.bossesDefeated.push(i);if(i<9)state.trophies.push({boss:i,date:today(),level:lvl(),rounds:res.rounds});award(b.weakness,rew.xp,'Defeated '+b.name);state.gold+=rew.gold;
     var m=MYTHIC.forBoss(i);chest={id:'bc'+Date.now().toString(36)+Math.floor(Math.random()*1e5).toString(36),boss:i,kind:bossChestKind(b),m:m?{mythic:m.id,il:MYTHIC.dropLevel(i)}:null};state.bossChests.push(chest);}
   if(useP)state.potions.power--;if(res.usedHeal)state.potions.heal--;
-  var modal={type:'fight',lv:preL,i:i,res:res,first:first,rew:rew,chest:chest},ar=$('#arena');
+  var modal={type:'fight',lv:preL,i:i,res:res,first:first&&!paid,rew:rew,chest:chest},ar=$('#arena');
   if(window.BATTLE&&ar&&res.frames&&res.frames.length){state.updatedAt=Date.now();save();ui.fighting=true;
     var inst=BATTLE.play(ar,res.frames,{win:res.win,bossName:b.name,onDone:function(){ui.fighting=false;try{if(inst)inst.destroy();}catch(e){}ui.modal=modal;commit();}});return;}
   ui.modal=modal;commit();}
