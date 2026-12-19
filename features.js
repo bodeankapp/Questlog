@@ -444,6 +444,21 @@ var FEAT = (function () {
     A('main_event', 'Main Event', 'Complete a main quest.', 'sword', 60, 'career', function (s, c) { return metrics(s, c).mainDone; }),
     A('taskmaster', 'Taskmaster', 'Tick off 10 sub-tasks.', 'checklist', 25, 'craft', function (s, c) { return metrics(s, c).subs >= 10; })
   ];
+  /* Streak achievements: log-in days, then perfect days, weeks, months and years in a row. Counters read ctx.streaks[cat].best. */
+  F.STREAKCATS = [
+    { id: 'login', label: 'Daily log-in', unit: 'day', steps: [1, 7, 30, 60, 90, 180, 365, 630, 1000], xp: [5, 15, 40, 60, 80, 120, 200, 300, 500], text: 'Open the app {n} {u} in a row.', one: 'Open the app for the first time on a day.', names: ['Checked In', 'Regular', 'Devoted', 'Committed', 'Season Pass', 'Half-Year Hero', 'Year at the Gate', 'Long Haul', 'Thousand Mornings'] },
+    { id: 'pday', label: 'Perfect days', unit: 'day', steps: [1, 7, 30, 60, 90, 180, 365, 630, 1000], xp: [10, 30, 80, 120, 160, 250, 400, 600, 1000], text: 'Have {n} perfect {u} in a row.', one: 'Have a perfect day: all your daily habits done (3 or more due).', names: ['Flawless Day', 'Seven Flawless', 'Flawless Month', 'Two Flawless Months', 'Flawless Quarter', 'Flawless Half-Year', 'Flawless Year', 'Unbroken Discipline', 'Thousand Flawless'] },
+    { id: 'pweek', label: 'Perfect weeks', unit: 'week', steps: [1, 2, 4, 8, 12, 24, 36, 52, 66, 104], xp: [20, 40, 80, 140, 200, 320, 450, 600, 800, 1200], text: 'Have {n} perfect {u} in a row.', one: 'Have a perfect week: 5 perfect days.', names: ['Perfect Week', 'Two in a Row', 'Month of Weeks', 'Eight Weeks Strong', 'Quarter of Steel', 'Half-Year of Steel', 'Thirty-Six Weeks', 'Year of Steel', 'Sixty-Six Weeks', 'Two Years of Steel'] },
+    { id: 'pmonth', label: 'Perfect months', unit: 'month', steps: [1, 2, 4, 8, 12, 18, 24], xp: [60, 120, 200, 300, 420, 600, 900], text: 'Have {n} perfect {u} in a row.', one: 'Have a perfect month: 3 perfect weeks.', names: ['Perfect Month', 'Two Perfect Months', 'Perfect Season', 'Eight Perfect Months', 'Twelve in a Row', 'Eighteen Months', 'Two-Year Run'] },
+    { id: 'pyear', label: 'Perfect years', unit: 'year', steps: [1, 2, 3, 4, 5], xp: [400, 800, 1200, 1800, 3000], text: 'Have {n} perfect {u} in a row.', one: 'Have a perfect year: 9 perfect months.', names: ['Perfect Year', 'Two Perfect Years', 'Three Perfect Years', 'Four Perfect Years', 'Five Perfect Years'] }
+  ];
+  F.STREAKCATS.forEach(function (cat) {
+    cat.steps.forEach(function (n, i) {
+      var a = A('sk_' + cat.id + '_' + n, cat.names[i], n === 1 ? cat.one : cat.text.replace('{n}', n).replace('{u}', cat.unit + 's'), 'flame', cat.xp[i], 'spirit', function (s, c) { return !!(c && c.streaks && c.streaks[cat.id] && c.streaks[cat.id].best >= n); });
+      a.cat = cat.id; a.target = n; F.ACHIEVEMENTS.push(a);
+    });
+  });
+
   F.checkAchievements = function (state, ctx) {
     var have = (state && state.achievements) || {}, out = [];
     F.ACHIEVEMENTS.forEach(function (a) {

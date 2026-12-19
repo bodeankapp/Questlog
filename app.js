@@ -111,6 +111,8 @@ function normalize(r){var s=JSON.parse(JSON.stringify(r));
   ['quests','log','inventory','bossesDefeated','savedQuotes','dismissedSuggestions','acceptedSuggestions'].forEach(function(k){if(!Array.isArray(s[k]))s[k]=[];});
   s.quests.forEach(function(q){q.days=Array.isArray(q.days)?q.days.filter(function(x){return x>=0&&x<=6&&x%1===0;}):[];q.subs=Array.isArray(q.subs)?q.subs:[];q.effort=+q.effort||1;if(!Array.isArray(q.stats)||!q.stats.length)q.stats=[q.stat||'mind'];q.lock=!!q.lock&&!!LOCKN[q.kind];});
   if(!s.lockPerfect1){s.lockPerfect1=true;s.quests.forEach(function(q){if(LOCKN[q.kind]&&/perfect/i.test(q.title||'')&&!q.lock){q.lock=true;q.effort=5;q.stats=STATS.map(function(x){return x[0];});q.stat=q.stats[0];}});}
+  s.login=(s.login&&typeof s.login==='object')?{last:String(s.login.last||''),streak:+s.login.streak||0,best:+s.login.best||0}:{last:'',streak:0,best:0};
+  s.sbest=(s.sbest&&typeof s.sbest==='object'&&!Array.isArray(s.sbest))?s.sbest:{};
   s.perfFix=(s.perfFix&&typeof s.perfFix==='object'&&!Array.isArray(s.perfFix))?s.perfFix:{};
   s.bossChests=Array.isArray(s.bossChests)?s.bossChests.filter(function(c){return c&&c.id&&BOSS.BOSSES[c.boss];}):[];
   s.equipped=s.equipped||{};if(!s.bossXpFix){var OLDX=[150,300,500,800,1200,1800,2600,3600,6000];(Array.isArray(s.bossesDefeated)?s.bossesDefeated:[]).forEach(function(bi){var bb=BOSS.BOSSES[bi],d=bb?OLDX[bi]-bb.reward.xp:0;if(d>0){s.xp=Math.max(0,(+s.xp||0)-d);if(s.stats&&bb.weakness in s.stats)s.stats[bb.weakness]=Math.max(0,(+s.stats[bb.weakness]||0)-d);}});s.bossXpFix=1;}
@@ -219,8 +221,24 @@ function skillInfo(){var sl=skillLevels(),sb=skillBonus(),rows=Object.keys(SKB).
   return '<div class="card"><div class="row sp"><span class="cap">Skill bonuses '+infoBtn('skills')+'</span></div>'+((ui.info&&ui.info.skills)?'<div class="infon upn" role="note"><div class="small muted">Each skill level gives a permanent bonus. Body: more health and attack. Craft: crit. Mind: speed and luck. Spirit: defence. Career: luck. They add on top of your gear. The total from all skills is capped: +30% health, +15% attack, +30% defence, +5% crit, +8% speed, +15% luck. A boss weak to a skill still gives +10% attack as well.</div>'+rows+'</div>':'<p class="small muted" style="margin:6px 0 0">Train a skill to get stronger. Tap i for the bonuses.</p>')+'</div>';}
 function heroObj(){return {level:lvl(),stats:heroStats(),skillLevels:skillLevels(),healPct:(cB().heal||0)/100};}
 function achCount(){return Object.keys(state.achievements||{}).length;}
+/* ---------- streaks: log-in days, perfect days / weeks / months / years ---------- */
+function touchLogin(){var t=today(),l=state.login||(state.login={last:'',streak:0,best:0});if(l.last===t)return false;
+  l.streak=(l.last===FEAT.addDays(t,-1))?(l.streak||0)+1:1;l.best=Math.max(l.best||0,l.streak);l.last=t;return true;}
+function runStats(f){var best=0,run=0,i,cur=0;for(i=0;i<f.length;i++){if(f[i]){run++;if(run>best)best=run;}else run=0;}
+  i=f.length-1;if(i>=0&&!f[i])i--;while(i>=0&&f[i]){cur++;i--;}return {cur:cur,best:best};} /* a period that is not perfect yet does not break the streak */
+function nextMonth(ym){var y=+ym.slice(0,4),m=+ym.slice(5,7)+1;if(m>12){m=1;y++;}return y+'-'+pad(m);}
+function streaks(){var t=today(),hk=Object.keys(state.history||{}).concat(Object.keys(state.perfFix||{})).filter(function(k){return /^\d{4}-\d{2}-\d{2}$/.test(k)&&k<=t;}).sort(),first=hk[0],out={},l=state.login||{last:'',streak:0,best:0},sb=state.sbest||{},lc=(l.last===t||l.last===FEAT.addDays(t,-1))?(l.streak||0):0,c;
+  out.login={cur:lc,best:Math.max(l.best||0,lc)};
+  var d=[],w=[],m=[],y=[],dk,mon,ym,yr,n=0;
+  if(first){
+    for(dk=first,n=0;dk<=t&&n<4000;dk=FEAT.addDays(dk,1),n++)d.push(dayPerfect(dk));
+    for(mon=FEAT.mondayOf(first),n=0;mon<=FEAT.mondayOf(t)&&n<700;mon=FEAT.addDays(mon,7),n++)w.push(perfDays(mon)>=5);
+    for(ym=first.slice(0,7),n=0;ym<=t.slice(0,7)&&n<150;ym=nextMonth(ym),n++)m.push(perfWeeks(ym)>=3);
+    for(yr=+first.slice(0,4),n=0;yr<=+t.slice(0,4)&&n<20;yr++,n++)y.push(perfMonths(String(yr))>=9);}
+  out.pday=runStats(d);out.pweek=runStats(w);out.pmonth=runStats(m);out.pyear=runStats(y);
+  for(c in out)out[c].best=Math.max(out[c].best,sb[c]||0);return out;}
 function makeCtx(){var best=state.bestStreak||0;state.quests.forEach(function(q){best=Math.max(best,q.streak||0);});
-  return {level:lvl(),skillLevels:skillLevels(),chestsOpened:state.chestsOpened,bossesDefeated:state.bossesDefeated.length,legendaryFound:!!state.legendaryFound,totalCompleted:state.totalCompleted,bestStreak:best};}
+  return {level:lvl(),skillLevels:skillLevels(),chestsOpened:state.chestsOpened,bossesDefeated:state.bossesDefeated.length,legendaryFound:!!state.legendaryFound,totalCompleted:state.totalCompleted,bestStreak:best,streaks:streaks()};}
 
 /* ---------- theme ---------- */
 var skinKeys=[];
@@ -246,8 +264,9 @@ function award(stat,amount,text){var sts=Array.isArray(stat)?stat:[stat],bL=lvl(
   else if(amount<0)toast('-'+fxs(-amount,bL)+' XP');}
 function afterApply(oldXp,oldLv,text,amount,stat){if(amount>0)logPush(text,amount,stat);if(lvl()>oldLv){ui.flash=true;toast('Level up! You are Lv '+lvl(),true);}else if(amount>0)toast('+'+fxs(amount,oldLv)+' XP · '+text);}
 function checkAch(){if(checking||!state)return;checking=true;
-  try{var bL=lvl(),bc=COMP.unlocked(achCount()).length,bs=COMP.unlockedSkins(achCount()).length;
-    var r=FEAT.applyAchievements(state,makeCtx(),Date.now());state=r.state;
+  try{touchLogin();var bL=lvl(),bc=COMP.unlocked(achCount()).length,bs=COMP.unlockedSkins(achCount()).length;
+    var cx=makeCtx();state.sbest=state.sbest||{};Object.keys(cx.streaks).forEach(function(k){state.sbest[k]=cx.streaks[k].best;});
+    var r=FEAT.applyAchievements(state,cx,Date.now());state=r.state;
     if(r.newlyEarned.length){var sum=0;r.newlyEarned.forEach(function(a){sum+=a.xp;logPush('Achievement: '+a.name,a.xp,a.stat||'spirit');});
       var extra='',n=achCount(),nc=COMP.unlocked(n),ns=COMP.unlockedSkins(n);
       if(nc.length>bc){var c=COMP.LIST.filter(function(x){return x.id===nc[nc.length-1];})[0];extra+=' · New companion: '+(c?c.name:'');}
@@ -818,9 +837,12 @@ function fFinish(full){var tm=readTimer();if(!tm)return;var now=Date.now(),m=ful
   var oL=lvl(),oX=state.xp,r=FEAT.applyFocusSession(state,{minutes:m,stat:tm.stat,label:tm.label||'Focus'},now);state=r.state;
   afterApply(oX,oL,m+' min focus'+(r.capped?' (daily cap)':''),r.xp,tm.stat);commit();}
 
+function streakCard(got){var S=streaks();
+  return '<div class="card" style="margin-bottom:12px"><span class="cap">Streaks</span>'+FEAT.STREAKCATS.map(function(c){var nx=null,i;for(i=0;i<c.steps.length;i++)if(!got['sk_'+c.id+'_'+c.steps[i]]){nx=c.steps[i];break;}var cur=S[c.id].cur;
+    return '<div class="sk"><div class="row sp"><span class="small">'+c.label+'</span><span class="small num muted">'+(nx===null?'All earned':cur+' / '+nx+' '+c.unit+(nx===1?'':'s'))+'</span></div>'+(nx===null?'':'<div class="sbar"><i style="width:'+Math.min(100,Math.round(cur/nx*100))+'%"></i></div>')+'</div>';}).join('')+'</div>';}
 function achView(){var got=state.achievements||{},n=achCount();
   return backBar('Achievements')+'<div class="card row sp"><span class="cap">Earned</span><b class="disp" style="font-size:30px">'+n+' / '+FEAT.ACHIEVEMENTS.length+'</b></div><div class="bar" style="margin:10px 0 14px"><i style="width:'+(n/FEAT.ACHIEVEMENTS.length*100)+'%"></i></div>'+
-   '<p class="small muted" style="margin-bottom:12px">Achievements give XP and unlock companions and armor skins.</p><div class="stack">'+FEAT.ACHIEVEMENTS.slice().sort(function(a,b){return (got[b.id]?1:0)-(got[a.id]?1:0);}).map(function(a){return '<div class="ach'+(got[a.id]?'':' lock')+'">'+ic('trophy')+'<div><div style="font-weight:600">'+esc(a.name)+'</div><div class="small muted">'+esc(a.desc)+'</div><div class="small num" style="color:var(--accent-text)">+'+fxs(a.xp)+' XP'+(got[a.id]?' · earned '+new Date(got[a.id]).toLocaleDateString():'')+'</div></div></div>';}).join('')+'</div>';}
+   streakCard(got)+'<p class="small muted" style="margin-bottom:12px">Achievements give XP and unlock companions and armor skins.</p><div class="stack">'+FEAT.ACHIEVEMENTS.slice().sort(function(a,b){return (got[b.id]?1:0)-(got[a.id]?1:0);}).map(function(a){return '<div class="ach'+(got[a.id]?'':' lock')+'">'+ic('trophy')+'<div><div style="font-weight:600">'+esc(a.name)+'</div><div class="small muted">'+esc(a.desc)+'</div><div class="small num" style="color:var(--accent-text)">+'+fxs(a.xp)+' XP'+(got[a.id]?' · earned '+new Date(got[a.id]).toLocaleDateString():'')+'</div></div></div>';}).join('')+'</div>';}
 function collView(){var n=achCount(),un=COMP.unlocked(n),us=COMP.unlockedSkins(n).map(function(s){return s.id||s;});
   return backBar('Companions')+'<p class="small muted" style="margin-bottom:12px">Earn achievements to unlock companions and armor skins. '+n+' earned so far. Your active companion gives its boost. Later companions are stronger, and the Void Kraken is the best.</p>'+
    '<div class="grid2">'+COMP.LIST.map(function(c){var ok=un.indexOf(c.id)>=0;return '<button class="card" data-act="pet" data-id="'+c.id+'" '+(ok?'':'disabled')+' style="text-align:center;cursor:'+(ok?'pointer':'default')+';border-color:'+(state.companion===c.id?'var(--accent)':'var(--line)')+'"><div style="width:96px;margin:0 auto;'+(ok?'':'filter:grayscale(1) brightness(.5);opacity:.6')+'">'+COMP.render(c.id)+'</div><div style="font-weight:700;margin-top:6px">'+(ok?esc(c.name):'???')+'</div><div class="small muted">'+(ok?esc(c.title):esc(c.hint))+'</div><div class="small" style="margin-top:6px;font-weight:600">'+esc(COMP.boostParts(c.boost).join(' · '))+'</div></button>';}).join('')+'</div>'+
@@ -1121,7 +1143,7 @@ gcLoad();
 state=load();if(!state)state=normalize(seed());
 applyTheme();render();
 if(GC.cid){gcScript(function(){});gcSync(false);setInterval(function(){if(!document.hidden)gcSync(false);},300000);document.addEventListener('visibilitychange',function(){if(!document.hidden&&Date.now()-GC.last>60000)gcSync(false);});}
-setInterval(tmCheck,1000);document.addEventListener('visibilitychange',function(){tmCheck();});tmCheck();
+setInterval(tmCheck,1000);document.addEventListener('visibilitychange',function(){tmCheck();if(!document.hidden&&state&&touchLogin())commit();});tmCheck();
 if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});
 window.__ql={get state(){return state;},set state(v){state=v;},render:render,commit:commit};
 })();
