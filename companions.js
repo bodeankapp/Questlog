@@ -5,18 +5,18 @@ var COMP = (function () {
     MT = 'var(--hero-metal,#9aa6b5)', SK = 'var(--hero-skin-shadow,#0b0d12)', BG = 'var(--hero-bg-glow,rgba(242,184,61,.25))';
 
   var LIST = [
-    { id: 'chick', name: 'Ember Chick', kind: 'animal', title: 'First Spark', desc: 'A tiny glowing chick that hatched the day your quest began.', unlockAt: 0 },
-    { id: 'fox', name: 'Ashtail Fox', kind: 'animal', title: 'The Quick Shadow', desc: 'A clever fox whose tail tip burns like a lit fuse.', unlockAt: 3 },
-    { id: 'wolf', name: 'Moonhowl Wolf', kind: 'animal', title: 'Pack of One', desc: 'A lone wolf that howls whenever you keep your streak alive.', unlockAt: 6 },
-    { id: 'owl', name: 'Lantern Owl', kind: 'animal', title: 'Watcher of Night', desc: 'A silent owl whose eyes light the way through late hours.', unlockAt: 9 },
-    { id: 'hound', name: 'Shade Hound', kind: 'monster', title: 'Hunter of Doubt', desc: 'A hound of living shadow that devours every excuse.', unlockAt: 12 },
-    { id: 'lion', name: 'Sunmane Lion', kind: 'animal', title: 'Crowned Courage', desc: 'A proud lion with a mane of drifting golden embers.', unlockAt: 15 },
-    { id: 'golem', name: 'Crystal Golem', kind: 'monster', title: 'Unmoving Resolve', desc: 'A hulking guardian whose core hums with stored discipline.', unlockAt: 19 },
-    { id: 'griffin', name: 'Skyreach Griffin', kind: 'animal', title: 'Wings of Ambition', desc: 'Eagle and lion in one, soaring above every setback.', unlockAt: 23 },
-    { id: 'serpent', name: 'Storm Serpent', kind: 'monster', title: 'Coil of Thunder', desc: 'A serpent of lightning that coils tighter with each streak.', unlockAt: 27 },
-    { id: 'phoenix', name: 'Dawn Phoenix', kind: 'animal', title: 'Reborn in Flame', desc: 'Rises from every missed day brighter than before.', unlockAt: 32 },
-    { id: 'dragon', name: 'Aurum Dragon', kind: 'monster', title: 'Hoard of Habits', desc: 'An ancient dragon guarding a hoard built one day at a time.', unlockAt: 38 },
-    { id: 'kraken', name: 'Void Kraken', kind: 'monster', title: 'Devourer of Limits', desc: 'A haloed leviathan from beyond the map, bound only to you.', unlockAt: 44 }
+    { id: 'chick', boost: { xp: 3 }, name: 'Ember Chick', kind: 'animal', title: 'First Spark', desc: 'A tiny glowing chick that hatched the day your quest began.', unlockAt: 0 },
+    { id: 'fox', boost: { gold: 4 }, name: 'Ashtail Fox', kind: 'animal', title: 'The Quick Shadow', desc: 'A clever fox whose tail tip burns like a lit fuse.', unlockAt: 3 },
+    { id: 'wolf', boost: { atk: 2 }, name: 'Moonhowl Wolf', kind: 'animal', title: 'Pack of One', desc: 'A lone wolf that howls whenever you keep your streak alive.', unlockAt: 6 },
+    { id: 'owl', boost: { shop: 5 }, name: 'Lantern Owl', kind: 'animal', title: 'Watcher of Night', desc: 'A silent owl whose eyes light the way through late hours.', unlockAt: 9 },
+    { id: 'hound', boost: { def: 6 }, name: 'Shade Hound', kind: 'monster', title: 'Hunter of Doubt', desc: 'A hound of living shadow that devours every excuse.', unlockAt: 12 },
+    { id: 'lion', boost: { crit: 3 }, name: 'Sunmane Lion', kind: 'animal', title: 'Crowned Courage', desc: 'A proud lion with a mane of drifting golden embers.', unlockAt: 15 },
+    { id: 'golem', boost: { hp: 6 }, name: 'Crystal Golem', kind: 'monster', title: 'Unmoving Resolve', desc: 'A hulking guardian whose core hums with stored discipline.', unlockAt: 19 },
+    { id: 'griffin', boost: { spd: 8 }, name: 'Skyreach Griffin', kind: 'animal', title: 'Wings of Ambition', desc: 'Eagle and lion in one, soaring above every setback.', unlockAt: 23 },
+    { id: 'serpent', boost: { xp: 6 }, name: 'Storm Serpent', kind: 'monster', title: 'Coil of Thunder', desc: 'A serpent of lightning that coils tighter with each streak.', unlockAt: 27 },
+    { id: 'phoenix', boost: { heal: 20 }, name: 'Dawn Phoenix', kind: 'animal', title: 'Reborn in Flame', desc: 'Rises from every missed day brighter than before.', unlockAt: 32 },
+    { id: 'dragon', boost: { gold: 10 }, name: 'Aurum Dragon', kind: 'monster', title: 'Hoard of Habits', desc: 'An ancient dragon guarding a hoard built one day at a time.', unlockAt: 38 },
+    { id: 'kraken', boost: { xp: 6, gold: 8, atk: 5, def: 5, hp: 5 }, name: 'Void Kraken', kind: 'monster', title: 'Devourer of Limits', desc: 'A haloed leviathan from beyond the map, bound only to you.', unlockAt: 44 }
   ];
   for (var i = 0; i < LIST.length; i++) LIST[i].hint = LIST[i].unlockAt ? 'Earn ' + LIST[i].unlockAt + ' achievements' : 'Starter companion';
 
@@ -223,6 +223,24 @@ var COMP = (function () {
     for (j = 0; j < SKINS.length; j++) if (SKINS[j].unlockAt <= cnt) r.push(SKINS[j].id);
     return r;
   }
-  return { LIST: LIST, SKINS: SKINS, render: render, unlocked: unlocked, skinVars: skinVars, unlockedSkins: unlockedSkins };
+
+  var BN = { xp: ['XP', '%'], gold: ['gold', '%'], atk: ['attack', '%'], def: ['defence', '%'], hp: ['health', '%'], spd: ['speed', '%'], crit: ['crit chance', ' pts'] };
+  var BO = ['xp', 'gold', 'atk', 'def', 'hp', 'spd', 'crit', 'shop', 'heal'];
+  function boostOf(id) {
+    var j, o = {}, k;
+    for (j = 0; j < LIST.length; j++) if (LIST[j].id === id) for (k in LIST[j].boost) if (LIST[j].boost.hasOwnProperty(k)) o[k] = LIST[j].boost[k];
+    return o;
+  }
+  function boostParts(b) {
+    var r = [], j, k;
+    for (j = 0; j < BO.length; j++) {
+      k = BO[j]; if (!b[k]) continue;
+      if (k === 'shop') r.push('Shard shop ' + b[k] + '% cheaper');
+      else if (k === 'heal') r.push('Health potion heals ' + (30 + b[k]) + '% instead of 30%');
+      else r.push('+' + b[k] + BN[k][1] + ' ' + BN[k][0]);
+    }
+    return r;
+  }
+  return { boostOf: boostOf, boostParts: boostParts, LIST: LIST, SKINS: SKINS, render: render, unlocked: unlocked, skinVars: skinVars, unlockedSkins: unlockedSkins };
 })();
 if (typeof module !== 'undefined') module.exports = COMP;

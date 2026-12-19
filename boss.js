@@ -343,7 +343,7 @@ var BOSS = (function () {
       if (bleedLeft > 0 && hHp > 0) { hHp -= bleedDmg; bleedLeft--; rl.push('you suffer ' + r0(bleedDmg) + ' from ' + mBleed.name); }
       if (mRegen) { var rg = Math.min(mainMax - bHp, bossHpAll * mRegen.value); bHp += rg; if (rg > 0) rl.push('it regrows ' + r0(rg)); }
       var potion = null, healed = 0;
-      if (opts.heal && !healUsed && hHp > 0 && hHp < 0.35 * hMax) { healed = Math.min(hMax - hHp, HEAL_PCT * hMax); hHp += healed; healUsed = true; potion = 'heal'; rl.push('you drink a Health potion (+' + r0(healed) + ')'); }
+      if (opts.heal && !healUsed && hHp > 0 && hHp < 0.35 * hMax) { healed = Math.min(hMax - hHp, (HEAL_PCT + (hero.healPct || 0)) * hMax); hHp += healed; healUsed = true; potion = 'heal'; rl.push('you drink a Health potion (+' + r0(healed) + ')'); }
       say('Round ' + rounds + ': ' + rl.join('; ') + '. [You ' + r0(Math.max(0, hHp)) + ' / It ' + r0(tot()) + ']');
       frames.push({ r: rounds, hDealt: r0(dealt), hCrit: crits > 0, hMiss: miss, hAbsorbed: r0(absorbed), bTaken: r0(taken), bCrit: bcrits > 0, heroHp: Math.max(0, r0(hHp)), heroMax: r0(hMax), bossHp: r0(tot()), bossMax: r0(bossMax), shield: r0(Math.max(0, shield)), phase: phaseNow, partner: duo ? (pHp > 0 ? 1 : 0) : -1, enraged: enraged, enrageNow: enraged && rounds === Math.max(1, boss.enrageRound), potion: potion, healed: r0(healed), drain: mLife ? r0(Math.max(0, Math.min(mainMax, taken * mLife.value))) : 0, regen: mRegen ? 1 : 0, end: hHp <= 0 ? 'hero' : (tot() <= 0 ? 'boss' : null) });
       phaseNow = null;

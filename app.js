@@ -36,7 +36,9 @@ function monday(){return FEAT.mondayOf(today());}
 function evById(id){return state.events.filter(function(e){return e.id===id;})[0];}
 function byId(id){return state.quests.filter(function(q){return q.id===id;})[0];}
 function statName(k){if(!k)return 'Overall';return (STATS.filter(function(s){return s[0]===k;})[0]||[0,k])[1];}
-function unit(q){return UNIT[q.kind]*q.effort;}
+function cB(){try{return COMP.boostOf(state&&state.companion)||{};}catch(e){return {};}}
+function cbm(k){return 1+(cB()[k]||0)/100;} /* active companion boost as a multiplier */
+function unit(q){return UNIT[q.kind]*q.effort*cbm('xp');}
 function pad(n){return String(n).padStart(2,'0');}
 function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
 function keyFor(kind,d){d=d||new Date();
@@ -183,13 +185,14 @@ function skillBonus(){var o={},k,sl=skillLevels();SK.forEach(function(x){o[x]={p
     for(st in (d.pct||{}))o[st].pct+=d.pct[st]*L;for(st in (d.abs||{}))o[st].abs+=d.abs[st]*L;});
   SK.forEach(function(x){o[x].pct=Math.min(SKCAP[x].pct||0,o[x].pct);o[x].abs=Math.min(SKCAP[x].abs||0,o[x].abs);});return o;}
 function heroStats(){var b=BOSS.baseStats(lvl()),g=LOOT.totalStats(gearMap()),t={},sb=skillBonus();SK.forEach(function(k){t[k]=((b[k]||0)+(g[k]||0))*(1+sb[k].pct/100)+sb[k].abs;});
+  var cb=cB();t.atk*=1+(cb.atk||0)/100;t.def*=1+(cb.def||0)/100;t.hp*=1+(cb.hp||0)/100;t.spd*=1+(cb.spd||0)/100;t.crit+=(cb.crit||0);
   t.atk=Math.round(t.atk);t.def=Math.round(t.def);t.hp=Math.round(t.hp);t.spd=Math.round(t.spd*1000)/1000;t.crit=Math.min(75,Math.round(t.crit*10)/10);t.luck=Math.min(30,Math.round(t.luck*10)/10);return t;}
 function skillInfo(){var sl=skillLevels(),sb=skillBonus(),rows=Object.keys(SKB).map(function(sk){var d=SKB[sk],parts=[],st;
     for(st in (d.pct||{}))parts.push('+'+(d.pct[st]*(sl[sk]-1)).toFixed(1)+'% '+SKL[st]);
     for(st in (d.abs||{}))parts.push('+'+(st==='spd'?spdP(d.abs[st]*(sl[sk]-1)):(d.abs[st]*(sl[sk]-1)).toFixed(1)+'%')+' '+SKL[st]);
     return '<div class="upi"><b>'+d.label+' '+sl[sk]+'</b> <span>'+(sl[sk]>1?parts.join(' · '):'No bonus yet')+'</span></div>';}).join('');
   return '<div class="card"><div class="row sp"><span class="cap">Skill bonuses '+infoBtn('skills')+'</span></div>'+((ui.info&&ui.info.skills)?'<div class="infon upn" role="note"><div class="small muted">Each skill level gives a permanent bonus. Body: more health and attack. Craft: crit. Mind: speed and luck. Spirit: defence. Career: luck. They add on top of your gear. The total from all skills is capped: +30% health, +15% attack, +30% defence, +5% crit, +8% speed, +15% luck. A boss weak to a skill still gives +10% attack as well.</div>'+rows+'</div>':'<p class="small muted" style="margin:6px 0 0">Train a skill to get stronger. Tap i for the bonuses.</p>')+'</div>';}
-function heroObj(){return {level:lvl(),stats:heroStats(),skillLevels:skillLevels()};}
+function heroObj(){return {level:lvl(),stats:heroStats(),skillLevels:skillLevels(),healPct:(cB().heal||0)/100};}
 function achCount(){return Object.keys(state.achievements||{}).length;}
 function makeCtx(){var best=state.bestStreak||0;state.quests.forEach(function(q){best=Math.max(best,q.streak||0);});
   return {level:lvl(),skillLevels:skillLevels(),chestsOpened:state.chestsOpened,bossesDefeated:state.bossesDefeated.length,legendaryFound:!!state.legendaryFound,totalCompleted:state.totalCompleted,bestStreak:best};}
@@ -231,7 +234,7 @@ function checkAch(){if(checking||!state)return;checking=true;
 /* ---------- quest actions ---------- */
 function toggleRec(id){var q=byId(id);if(!q)return;
   if(isDone(q)){award(qStats(q),-q.lastXp,'Undid: '+q.title);state.gold=Math.max(0,state.gold-(q.lastGold||0));q.lastGold=0;q.streak=Math.max(0,q.streak-1);q.lastDone=q.streak>0?prevOf(q):null;q.lastXp=0;state.totalCompleted=Math.max(0,state.totalCompleted-1);actRemove('q'+q.id);}
-  else{var ns=(q.lastDone===prevOf(q)?q.streak:0)+1,xp=Math.round(unit(q)*(1+Math.min(ns-1,5)*0.1));
+  else{var ns=(q.lastDone===prevOf(q)?q.streak:0)+1,xp=Math.round(unit(q)*(1+Math.min(ns-1,5)*0.1)*100)/100;
     q.streak=ns;q.lastDone=keyFor(q.kind);q.lastXp=xp;q.lastGold=goldFor(xp);state.gold+=q.lastGold;state.totalCompleted++;state.bestStreak=Math.max(state.bestStreak||0,ns);award(qStats(q),xp,q.title);actAdd(q.kind==='daily'?'habit':'goal','q'+q.id,q.title,xp,qStats(q).join(','),q.kind);}
   state=FEAT.recordDay(state,today());commit();}
 function toggleSub(id,sid,on){var q=byId(id);if(!q)return;var s=q.subs.filter(function(x){return x.id===sid;})[0];if(!s)return;
@@ -292,7 +295,7 @@ function xpToggle(o,label){var t=today(),g=state.gxp&&state.gxp.day===t?state.gx
 var SH_CAP=20,SH_EACH=2,TSIZE={q:{n:'Quick',v:1},n:{n:'Normal',v:2},b:{n:'Big',v:4}};
 function shFor(o,kind){if(kind==='Task')return TSIZE[o.size||'n'].v;var m=o.mins|0;return !m?2:m<=30?1:m<=60?2:m<=120?3:m<=240?4:5;}
 var GXP_CAP=30;
-function xpFor(o,kind){var band=Math.min(9,Math.floor((lvl()-1)/10));return Math.max(1,Math.round(shFor(o,kind)*(1.5+band*0.28)));}
+function xpFor(o,kind){var band=Math.min(9,Math.floor((lvl()-1)/10));return Math.max(1,Math.round(shFor(o,kind)*(1.5+band*0.28)*cbm('xp')*100)/100);}
 function hm(t,m){var h=+t.slice(0,2)*60+ +t.slice(3,5)+m;h=Math.min(h,1439);return pad(Math.floor(h/60))+':'+pad(h%60);}
 function durTxt(m){return m<60?m+' min':(m%60?Math.floor(m/60)+' h '+(m%60)+' min':(m/60)+' h');}
 function shardToggle(o,label){ // tasks and events give Forge shards plus a little overall XP (no skill XP)
@@ -301,8 +304,8 @@ function shardToggle(o,label){ // tasks and events give Forge shards plus a litt
   if(o.done){var give=Math.min(shFor(o,label),Math.max(0,SH_CAP-g.n));if(give>0){var gg=taskGold(give);state.shards+=give;g.n+=give;state.shDay=g;o.sh=give;o.shDay=t;o.gold=gg;state.gold+=gg;toast('+'+give+' Forge shards, +'+gg+' gold'+(o.gxp?'':' · daily XP limit reached'));}else toast('Daily shard limit reached ('+SH_CAP+')');}
   else if(o.sh){state.shards=Math.max(0,state.shards-o.sh);state.gold=Math.max(0,state.gold-(o.gold||0));o.gold=0;if(o.shDay===g.day){g.n=Math.max(0,g.n-o.sh);state.shDay=g;}o.sh=0;o.shDay='';}}
 function goldLf(){return LOOT.levelFactor(lvl());} /* gold grows with level like gear prices do */
-function goldFor(xp){return Math.max(2,Math.round(Math.max(2,xp*0.3)*goldLf()));}
-function taskGold(units){return Math.max(1,Math.round(units*0.5*goldLf()));}
+function goldFor(xp){return Math.max(2,Math.round(Math.max(2,xp*0.3)*goldLf()*cbm('gold')));}
+function taskGold(units){return Math.max(1,Math.round(units*0.5*goldLf()*cbm('gold')));}
 function potPrice(k){return Math.round(POTS[k].price*(1+(goldLf()-1)*0.5));}
 function dayChestList(){return FEAT.dayChests(state,today());}
 function openDayChest(dk){if(dayChestList().indexOf(dk)<0)return;var it=LOOT.rollChest(lvl(),heroStats().luck,null,{chestsSinceRare:state.dayPity|0,need:PITY_DAY},DAYMODS),gold=15+Math.round(lvl()*1.2);state.dayPity=lowR(it)?(state.dayPity|0)+1:0;
@@ -318,7 +321,7 @@ var SHSTOCK=[{k:0,n:5,max:6,lv:1},{k:1,n:1,max:3,lv:40},{k:2,n:1,max:1,lv:80}];
 function weekMon(k){var d=new Date(k+'T12:00:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function shardSync(){var w=weekMon(today());if(!state.shardShop||state.shardShop.wk!==w)state.shardShop={wk:w,b:[0,0,0]};}
 function shardUnit(){return Math.max(6,Math.round(7*goldLf()));}
-function shardPrice(i){var u=shardUnit();return i===0?5*u:i===1?Math.round(u*CONV[0]*1.2):Math.round(u*CONV[0]*CONV[1]*1.3);}
+function shardPrice(i){var u=shardUnit(),p=i===0?5*u:i===1?Math.round(u*CONV[0]*1.2):Math.round(u*CONV[0]*CONV[1]*1.3);return Math.max(1,Math.round(p*(1-(cB().shop||0)/100)));}
 function buyShard(i){shardSync();var d=SHSTOCK[i];if(!d)return;if(lvl()<d.lv){toast('Unlocks at level '+d.lv);return;}if(state.shardShop.b[i]>=d.max){toast('Sold out until Monday');return;}var p=shardPrice(i);if(state.gold<p){toast('Not enough gold');return;}
   state.gold-=p;state.shardShop.b[i]++;state[TIERK[i]]+=d.n;toast('+'+d.n+' '+TIERN[i].toLowerCase());commit();}
 function shardShopHtml(){shardSync();var mon=new Date(weekMon(today())+'T12:00:00');mon.setDate(mon.getDate()+7);var left=Math.max(1,Math.round((mon-new Date())/864e5));
@@ -351,7 +354,7 @@ function itemHtml(ref,opt){opt=opt||{};var L=lvl(),it=resolveItem(ref,L);if(!it)
     '<div class="iname">'+esc(it.name)+'</div><div class="stt">'+st+'</div>'+cmp+perks+(it.flavour?'<div class="perk"><i>“'+esc(it.flavour)+'”</i></div>':'')+(opt.actions||'')+'</div>';}
 
 /* ---------- boss ---------- */
-function winFor(i){var h=heroObj(),k=JSON.stringify([h.level,h.stats,h.skillLevels,i]);if(!winCache[k]){winCache={};}return winCache[k]||(winCache[k]=BOSS.winChance(h,i));}
+function winFor(i){var h=heroObj(),k=JSON.stringify([h.level,h.stats,h.skillLevels,h.healPct,i]);if(!winCache[k]){winCache={};}return winCache[k]||(winCache[k]=BOSS.winChance(h,i));}
 function fightBoss(i){var preL=lvl(),b=BOSS.BOSSES[i],hero=heroObj(),useH=state.potions.heal>0&&!ui.noHeal,useP=state.potions.power>0&&!ui.noPower,res=BOSS.fight(hero,i,null,{heal:useH,power:useP}),first=state.bossesDefeated.indexOf(i)<0,rew=null,chest=null;
   var paid=state.bossPaid.indexOf(i)>=0;
   if(res.win&&first&&paid)state.bossesDefeated.push(i);
@@ -777,8 +780,8 @@ function achView(){var got=state.achievements||{},n=achCount();
   return backBar('Achievements')+'<div class="card row sp"><span class="cap">Earned</span><b class="disp" style="font-size:30px">'+n+' / '+FEAT.ACHIEVEMENTS.length+'</b></div><div class="bar" style="margin:10px 0 14px"><i style="width:'+(n/FEAT.ACHIEVEMENTS.length*100)+'%"></i></div>'+
    '<p class="small muted" style="margin-bottom:12px">Achievements give XP and unlock companions and armor skins.</p><div class="stack">'+FEAT.ACHIEVEMENTS.slice().sort(function(a,b){return (got[b.id]?1:0)-(got[a.id]?1:0);}).map(function(a){return '<div class="ach'+(got[a.id]?'':' lock')+'">'+ic('trophy')+'<div><div style="font-weight:600">'+esc(a.name)+'</div><div class="small muted">'+esc(a.desc)+'</div><div class="small num" style="color:var(--accent-text)">+'+fxs(a.xp)+' XP'+(got[a.id]?' · earned '+new Date(got[a.id]).toLocaleDateString():'')+'</div></div></div>';}).join('')+'</div>';}
 function collView(){var n=achCount(),un=COMP.unlocked(n),us=COMP.unlockedSkins(n).map(function(s){return s.id||s;});
-  return backBar('Companions')+'<p class="small muted" style="margin-bottom:12px">Earn achievements to unlock companions and armor skins. '+n+' earned so far.</p>'+
-   '<div class="grid2">'+COMP.LIST.map(function(c){var ok=un.indexOf(c.id)>=0;return '<button class="card" data-act="pet" data-id="'+c.id+'" '+(ok?'':'disabled')+' style="text-align:center;cursor:'+(ok?'pointer':'default')+';border-color:'+(state.companion===c.id?'var(--accent)':'var(--line)')+'"><div style="width:96px;margin:0 auto;'+(ok?'':'filter:grayscale(1) brightness(.5);opacity:.6')+'">'+COMP.render(c.id)+'</div><div style="font-weight:700;margin-top:6px">'+(ok?esc(c.name):'???')+'</div><div class="small muted">'+(ok?esc(c.title):esc(c.hint))+'</div></button>';}).join('')+'</div>'+
+  return backBar('Companions')+'<p class="small muted" style="margin-bottom:12px">Earn achievements to unlock companions and armor skins. '+n+' earned so far. Your active companion gives its boost. Later companions are stronger, and the Void Kraken is the best.</p>'+
+   '<div class="grid2">'+COMP.LIST.map(function(c){var ok=un.indexOf(c.id)>=0;return '<button class="card" data-act="pet" data-id="'+c.id+'" '+(ok?'':'disabled')+' style="text-align:center;cursor:'+(ok?'pointer':'default')+';border-color:'+(state.companion===c.id?'var(--accent)':'var(--line)')+'"><div style="width:96px;margin:0 auto;'+(ok?'':'filter:grayscale(1) brightness(.5);opacity:.6')+'">'+COMP.render(c.id)+'</div><div style="font-weight:700;margin-top:6px">'+(ok?esc(c.name):'???')+'</div><div class="small muted">'+(ok?esc(c.title):esc(c.hint))+'</div><div class="small" style="margin-top:6px;font-weight:600">'+esc(COMP.boostParts(c.boost).join(' · '))+'</div></button>';}).join('')+'</div>'+
    '<div class="sech"><span class="cap">Armor skins</span></div><div class="grid2">'+COMP.SKINS.map(function(s){var ok=us.indexOf(s.id)>=0||s.unlockAt<=n;return '<button class="card" data-act="skin" data-id="'+s.id+'" '+(ok?'':'disabled')+' style="text-align:left;border-color:'+(state.skin===s.id?'var(--accent)':'var(--line)')+';opacity:'+(ok?1:.5)+'"><div class="row"><span style="width:22px;height:22px;border-radius:50%;background:'+(s[themeName()]||s.dark)['--hero-accent']+';flex:none"></span><b>'+esc(s.name)+'</b></div><div class="small muted" style="margin-top:4px">'+(ok?'Unlocked':esc(s.hint))+'</div></button>';}).join('')+'</div>';}
 function quotesView(){var cats=['all','people','anime','movies','books'],saved=state.savedQuotes;
   var list=FEAT.QUOTES.filter(function(q){return ui.cq==='all'||q.cat===ui.cq||(ui.cq==='saved'&&saved.indexOf(q.id)>=0);});
@@ -976,7 +979,7 @@ document.addEventListener('click',function(e){
   else if(a==='enter'){if(!bUnlocked(+id))return;ui.arena=+id;window.scrollTo(0,0);render();}
   else if(a==='arena-back'){ui.arena=null;window.scrollTo(0,0);render();}
   else if(a==='fight'){if(ui.fighting)return;var ar=$('#arena');if(ar&&window.BATTLE){fightBoss(+id);}else if(ar){ui.fighting=true;ar.classList.add('clash');setTimeout(function(){ui.fighting=false;fightBoss(+id);},750);}else fightBoss(+id);}
-  else if(a==='pet'){state.companion=id;commit();}
+  else if(a==='pet'){state.companion=id;toast(COMP.boostParts(COMP.boostOf(id)).join(' · '));commit();}
   else if(a==='skin'){state.skin=id;applyTheme();commit();}
   else if(a==='cq'){ui.cq=id;render();}
   else if(a==='saveq'){state=FEAT.toggleSaveQuote(state,id);commit();}
