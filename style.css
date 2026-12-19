@@ -438,3 +438,14 @@ form[data-form=task]{flex-wrap:wrap;gap:8px}form[data-form=task] input[name=titl
 .cs{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 0 14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.cs::-webkit-scrollbar{display:none}
 .cs-i{flex:0 0 100%;scroll-snap-align:start;display:flex;align-items:center;gap:6px;min-width:0}.cs.multi .cs-i{flex-basis:90%}
 .cs-i .banner{flex:1;min-width:0;margin:0;width:auto}
+
+.pd{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:300px;margin:0 auto 12px;padding:10px;border:1px solid var(--line);border-radius:18px;background:color-mix(in srgb,var(--fg) 5%,var(--panel))}
+.pd-c,.pd-g{aspect-ratio:1;min-width:0;border-radius:12px}
+.pd-c{position:relative;display:flex;align-items:center;justify-content:center;border:1.5px dashed var(--line);background:color-mix(in srgb,var(--fg) 4%,transparent);color:var(--muted);padding:0;font:inherit;cursor:pointer}
+.pd-c svg{width:52%;height:52%}
+.pd-c.has{border-style:solid;border-color:var(--rc);color:var(--rc);background:color-mix(in srgb,var(--rc) 14%,var(--panel));box-shadow:0 0 10px color-mix(in srgb,var(--rc) 35%,transparent)}
+.pd-c.on{outline:2px solid var(--accent);outline-offset:2px}
+.pd-l{position:absolute;right:4px;bottom:2px;font:700 10px var(--ui);color:var(--fg)}
+.pd-e{position:absolute;left:0;right:0;bottom:3px;text-align:center;font:600 8px var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.pd-x{border-style:solid;border-color:var(--line);cursor:default}.pd-x.pd-x[data-act]{cursor:pointer}
+.pd-d{margin-bottom:12px}.pd-d .slotbtn{max-width:100%}
