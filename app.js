@@ -37,7 +37,8 @@ function monday(){return FEAT.mondayOf(today());}
 function evById(id){return state.events.filter(function(e){return e.id===id;})[0];}
 function byId(id){return state.quests.filter(function(q){return q.id===id;})[0];}
 function statName(k){if(!k)return 'Overall';return (STATS.filter(function(s){return s[0]===k;})[0]||[0,k])[1];}
-function cB(){try{return COMP.boostOf(state&&state.companion)||{};}catch(e){return {};}}
+function compOpen(n){var r=COMP.unlocked(n),o=(state&&state.compOwned)||[];o.forEach(function(id){if(r.indexOf(id)<0)r.push(id);});return r;} /* unlocked now, plus any you already had before the unlock counts went up */
+function cB(){try{if(compOpen(achCount()).indexOf(state.companion)<0)return {};return COMP.boostOf(state&&state.companion)||{};}catch(e){return {};}}
 function cbm(k){return 1+(cB()[k]||0)/100;} /* active companion boost as a multiplier */
 function unit(q){return UNIT[q.kind]*q.effort*cbm('xp');}
 function pad(n){return String(n).padStart(2,'0');}
@@ -112,6 +113,8 @@ function normalize(r){var s=JSON.parse(JSON.stringify(r));
   s.quests.forEach(function(q){q.days=Array.isArray(q.days)?q.days.filter(function(x){return x>=0&&x<=6&&x%1===0;}):[];q.subs=Array.isArray(q.subs)?q.subs:[];q.effort=+q.effort||1;if(!Array.isArray(q.stats)||!q.stats.length)q.stats=[q.stat||'mind'];q.lock=!!q.lock&&!!LOCKN[q.kind];});
   if(!s.lockPerfect1){s.lockPerfect1=true;s.quests.forEach(function(q){if(LOCKN[q.kind]&&/perfect/i.test(q.title||'')&&!q.lock){q.lock=true;q.effort=5;q.stats=STATS.map(function(x){return x[0];});q.stat=q.stats[0];}});}
   s.login=(s.login&&typeof s.login==='object')?{last:String(s.login.last||''),streak:+s.login.streak||0,best:+s.login.best||0}:{last:'',streak:0,best:0};
+  if(!Array.isArray(s.compOwned))s.compOwned=[];
+  if(!s.compGrand){s.compGrand=true;COMP.oldUnlocked(Object.keys(s.achievements||{}).length).forEach(function(id){if(s.compOwned.indexOf(id)<0)s.compOwned.push(id);});}
   s.sbest=(s.sbest&&typeof s.sbest==='object'&&!Array.isArray(s.sbest))?s.sbest:{};
   s.perfFix=(s.perfFix&&typeof s.perfFix==='object'&&!Array.isArray(s.perfFix))?s.perfFix:{};
   s.bossChests=Array.isArray(s.bossChests)?s.bossChests.filter(function(c){return c&&c.id&&BOSS.BOSSES[c.boss];}):[];
@@ -264,11 +267,11 @@ function award(stat,amount,text){var sts=Array.isArray(stat)?stat:[stat],bL=lvl(
   else if(amount<0)toast('-'+fxs(-amount,bL)+' XP');}
 function afterApply(oldXp,oldLv,text,amount,stat){if(amount>0)logPush(text,amount,stat);if(lvl()>oldLv){ui.flash=true;toast('Level up! You are Lv '+lvl(),true);}else if(amount>0)toast('+'+fxs(amount,oldLv)+' XP · '+text);}
 function checkAch(){if(checking||!state)return;checking=true;
-  try{touchLogin();var bL=lvl(),bc=COMP.unlocked(achCount()).length,bs=COMP.unlockedSkins(achCount()).length;
+  try{touchLogin();var bL=lvl(),bc=compOpen(achCount()).length,bs=COMP.unlockedSkins(achCount()).length;
     var cx=makeCtx();state.sbest=state.sbest||{};Object.keys(cx.streaks).forEach(function(k){state.sbest[k]=cx.streaks[k].best;});
     var r=FEAT.applyAchievements(state,cx,Date.now());state=r.state;
     if(r.newlyEarned.length){var sum=0;r.newlyEarned.forEach(function(a){sum+=a.xp;logPush('Achievement: '+a.name,a.xp,a.stat||'spirit');});
-      var extra='',n=achCount(),nc=COMP.unlocked(n),ns=COMP.unlockedSkins(n);
+      var extra='',n=achCount(),nc=compOpen(n),ns=COMP.unlockedSkins(n);
       if(nc.length>bc){var c=COMP.LIST.filter(function(x){return x.id===nc[nc.length-1];})[0];extra+=' · New companion: '+(c?c.name:'');}
       if(ns.length>bs)extra+=' · New armor skin';
       if(lvl()>bL){ui.flash=true;extra+=' · Level up!';}
@@ -843,7 +846,7 @@ function streakCard(got){var S=streaks();
 function achView(){var got=state.achievements||{},n=achCount();
   return backBar('Achievements')+'<div class="card row sp"><span class="cap">Earned</span><b class="disp" style="font-size:30px">'+n+' / '+FEAT.ACHIEVEMENTS.length+'</b></div><div class="bar" style="margin:10px 0 14px"><i style="width:'+(n/FEAT.ACHIEVEMENTS.length*100)+'%"></i></div>'+
    streakCard(got)+'<p class="small muted" style="margin-bottom:12px">Achievements give XP and unlock companions and armor skins.</p><div class="stack">'+FEAT.ACHIEVEMENTS.slice().sort(function(a,b){return (got[b.id]?1:0)-(got[a.id]?1:0);}).map(function(a){return '<div class="ach'+(got[a.id]?'':' lock')+'">'+ic('trophy')+'<div><div style="font-weight:600">'+esc(a.name)+'</div><div class="small muted">'+esc(a.desc)+'</div><div class="small num" style="color:var(--accent-text)">+'+fxs(a.xp)+' XP'+(got[a.id]?' · earned '+new Date(got[a.id]).toLocaleDateString():'')+'</div></div></div>';}).join('')+'</div>';}
-function collView(){var n=achCount(),un=COMP.unlocked(n),us=COMP.unlockedSkins(n).map(function(s){return s.id||s;});
+function collView(){var n=achCount(),un=compOpen(n),us=COMP.unlockedSkins(n).map(function(s){return s.id||s;});
   return backBar('Companions')+'<p class="small muted" style="margin-bottom:12px">Earn achievements to unlock companions and armor skins. '+n+' earned so far. Your active companion gives its boost. Later companions are stronger, and the Void Kraken is the best.</p>'+
    '<div class="grid2">'+COMP.LIST.map(function(c){var ok=un.indexOf(c.id)>=0;return '<button class="card" data-act="pet" data-id="'+c.id+'" '+(ok?'':'disabled')+' style="text-align:center;cursor:'+(ok?'pointer':'default')+';border-color:'+(state.companion===c.id?'var(--accent)':'var(--line)')+'"><div style="width:96px;margin:0 auto;'+(ok?'':'filter:grayscale(1) brightness(.5);opacity:.6')+'">'+COMP.render(c.id)+'</div><div style="font-weight:700;margin-top:6px">'+(ok?esc(c.name):'???')+'</div><div class="small muted">'+(ok?esc(c.title):esc(c.hint))+'</div><div class="small" style="margin-top:6px;font-weight:600">'+esc(COMP.boostParts(c.boost).join(' · '))+'</div></button>';}).join('')+'</div>'+
    '<div class="sech"><span class="cap">Armor skins</span></div><div class="grid2">'+COMP.SKINS.map(function(s){var ok=us.indexOf(s.id)>=0||s.unlockAt<=n;return '<button class="card" data-act="skin" data-id="'+s.id+'" '+(ok?'':'disabled')+' style="text-align:left;border-color:'+(state.skin===s.id?'var(--accent)':'var(--line)')+';opacity:'+(ok?1:.5)+'"><div class="row"><span style="width:22px;height:22px;border-radius:50%;background:'+(s[themeName()]||s.dark)['--hero-accent']+';flex:none"></span><b>'+esc(s.name)+'</b></div><div class="small muted" style="margin-top:4px">'+(ok?'Unlocked':esc(s.hint))+'</div></button>';}).join('')+'</div>';}
@@ -1141,7 +1144,7 @@ function gcBar(){if(!GC.cid)return '';var on=GC.tok&&GC.exp>Date.now();
 gcLoad();
 /* ---------- boot ---------- */
 state=load();if(!state)state=normalize(seed());
-applyTheme();render();
+applyTheme();try{commit();}catch(e){render();} /* check achievements against the saved history on every start */
 if(GC.cid){gcScript(function(){});gcSync(false);setInterval(function(){if(!document.hidden)gcSync(false);},300000);document.addEventListener('visibilitychange',function(){if(!document.hidden&&Date.now()-GC.last>60000)gcSync(false);});}
 setInterval(tmCheck,1000);document.addEventListener('visibilitychange',function(){tmCheck();if(!document.hidden&&state&&touchLogin())commit();});tmCheck();
 if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});
