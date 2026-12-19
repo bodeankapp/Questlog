@@ -426,3 +426,5 @@ form[data-form=task]{flex-wrap:wrap;gap:8px}form[data-form=task] input[name=titl
 .wlk{flex:0 0 auto;font:700 10px var(--ui);letter-spacing:.05em;text-transform:uppercase;color:var(--accent-text,var(--accent));min-width:42px}
 .wlw{display:flex;justify-content:space-between;gap:8px;align-items:center;text-align:left;width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line,#ddd);background:transparent;color:inherit;font:500 13px var(--ui)}
 .wlw.on{border-color:var(--accent)}.wlw b{font-size:12px;white-space:nowrap}
+
+.qm .lockc{font-weight:700;color:var(--accent)}

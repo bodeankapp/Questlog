@@ -324,10 +324,11 @@ var LOOT = (function () {
 
   // Mythic chance in percent: steps up every 10 levels, like the other rarities. A mythic only comes from chests this way (bosses give theirs on the first win).
   var MYTHIC_L1 = 0.1, MYTHIC_L99 = 1.0, MYTHIC_DAILY_L1 = 0.05, MYTHIC_DAILY_L99 = 0.4;
+  var MONTHLY_MODS = [0, 0.3, 1.6, 2.6, 3.6]; MONTHLY_MODS.monthly = true; // monthly chest: better rarity odds and double mythic chance
   function mythicOdds(level, luck, mods) {
     level = normLevel(level); luck = clamp(Number(luck) || 0, 0, 30);
     var t = Math.min(9, Math.floor((level - 1) / 10)) / 9, d = mods === 'daily', a = d ? MYTHIC_DAILY_L1 : MYTHIC_L1, b = d ? MYTHIC_DAILY_L99 : MYTHIC_L99;
-    return (a + (b - a) * t) * (1 + luck * 0.1);
+    return (a + (b - a) * t) * (1 + luck * 0.1) * (mods && mods.monthly ? 2 : 1);
   }
   function rollChest(playerLevel, luckPercent, rng, pity, mods) {
     rng = rng || Math.random;
@@ -395,7 +396,7 @@ var LOOT = (function () {
   return {
     SLOTS: SLOTS, STATS: STATS, RARITIES: RARITIES, RARITY_COLOR: RARITY_COLOR,
     PERKS: PERKS, LEGENDARIES: LEGENDARIES, PITY_THRESHOLD: PITY_THRESHOLD,
-    WEEKLY_MODS: [0, 0.7, 1.3, 1.5, 1.6], MINOR_MODS: [0, 0, 1, 1, 1], BOSS_MODS: [0, 0, 0.8, 1.4, 2.2], odds: odds, rollChest: rollChest, rollRarityIndex: rollRarityIndex, makeItem: makeItem, totalStats: totalStats,
+    WEEKLY_MODS: [0, 0.7, 1.3, 1.5, 1.6], MONTHLY_MODS: MONTHLY_MODS, MINOR_MODS: [0, 0, 1, 1, 1], BOSS_MODS: [0, 0, 0.8, 1.4, 2.2], odds: odds, rollChest: rollChest, rollRarityIndex: rollRarityIndex, makeItem: makeItem, totalStats: totalStats,
     itemScore: itemScore, compare: compare, describe: describe,
     levelFactor: levelFactor, mythicOdds: mythicOdds, BASES: BASES
   };

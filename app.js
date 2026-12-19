@@ -5,6 +5,7 @@ var KEY='life-questlog-v1',TKEY='ql-timer-v1';
 var STATS=[['body','Body'],['mind','Mind'],['craft','Craft'],['career','Career'],['spirit','Spirit']];
 var CADENCE=[['daily','Daily'],['weekly','Weekly'],['monthly','Monthly'],['yearly','Yearly']];
 var CAD={daily:1,weekly:1,monthly:1,yearly:1};
+var LOCKN={weekly:[5,'perfect days'],monthly:[3,'perfect weeks'],yearly:[9,'perfect months']}; /* hard-lock rules: a locked goal can only be ticked once its streak is earned */
 var PER={daily:'day',weekly:'week',monthly:'month',yearly:'year'};
 var UNIT={daily:10,weekly:25.5,monthly:80,yearly:300,side:20,main:100};
 var EFFORT=[[1,'Easy'],[2,'Medium'],[3,'Hard'],[5,'Epic']];
@@ -52,6 +53,15 @@ function prevKey(kind){var d=new Date();
   if(kind==='monthly')return keyFor('monthly',new Date(d.getFullYear(),d.getMonth()-1,1));
   return String(d.getFullYear()-1);}
 function isDone(q){return q.lastDone===keyFor(q.kind);}
+function dayPerfect(dk){var t=today(),h;if(dk>t)return false; /* 3+ dailies due that day and all done; today is read live */
+  if(dk===t){var dq=state.quests.filter(function(q){return q.kind==='daily'&&(FEAT.onDay(q,dk)||q.lastDone===dk);});return dq.length>=FEAT.MIN_PERFECT&&dq.every(function(q){return q.lastDone===dk;});}
+  h=state.history&&state.history[dk];return !!(h&&h.dailiesTotal>=FEAT.MIN_PERFECT&&h.dailiesDone>=h.dailiesTotal);}
+function perfDays(mon){var n=0,i;for(i=0;i<7;i++)if(dayPerfect(FEAT.addDays(mon,i)))n++;return n;}
+function perfWeeks(ym){var first=ym+'-01',m=FEAT.mondayOf(first),n=0;if(m<first)m=FEAT.addDays(m,7);for(;m.slice(0,7)===ym;m=FEAT.addDays(m,7))if(perfDays(m)>=5)n++;return n;}
+function perfMonths(y){var n=0,i;for(i=1;i<=12;i++)if(perfWeeks(y+'-'+pad(i))>=3)n++;return n;}
+function lockInfo(q){if(!q||!q.lock||!LOCKN[q.kind])return null;var need=LOCKN[q.kind][0],t=today(),have=q.kind==='weekly'?perfDays(FEAT.mondayOf(t)):q.kind==='monthly'?perfWeeks(t.slice(0,7)):perfMonths(t.slice(0,4));return {have:Math.min(have,need),need:need,what:LOCKN[q.kind][1],locked:have<need};}
+function lockChip(q){var L=lockInfo(q);if(!L||isDone(q))return '';return '<span class="lockc">'+(L.locked?'Locked':'Unlocked')+' \u00b7 '+L.have+'/'+L.need+' '+L.what+'</span>';}
+function lockOn(q){var L=lockInfo(q);return !!(L&&L.locked&&!isDone(q));}
 var DAYN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],DAYORD=[1,2,3,4,5,6,0];
 function restricted(q){return q.kind==='daily'&&Array.isArray(q.days)&&q.days.length>0&&q.days.length<7;}
 function dueToday(q){return !restricted(q)||q.days.indexOf(new Date().getDay())>=0;}
@@ -86,7 +96,8 @@ function migrateItem(it,lv){ // old items: attack/defence/health x10 + new rarit
 function normalize(r){var s=JSON.parse(JSON.stringify(r));
   s.stats=Object.assign({body:0,mind:0,craft:0,career:0,spirit:0},s.stats||{});
   ['quests','log','inventory','bossesDefeated','savedQuotes','dismissedSuggestions','acceptedSuggestions'].forEach(function(k){if(!Array.isArray(s[k]))s[k]=[];});
-  s.quests.forEach(function(q){q.days=Array.isArray(q.days)?q.days.filter(function(x){return x>=0&&x<=6&&x%1===0;}):[];q.subs=Array.isArray(q.subs)?q.subs:[];q.effort=+q.effort||1;if(!Array.isArray(q.stats)||!q.stats.length)q.stats=[q.stat||'mind'];});
+  s.quests.forEach(function(q){q.days=Array.isArray(q.days)?q.days.filter(function(x){return x>=0&&x<=6&&x%1===0;}):[];q.subs=Array.isArray(q.subs)?q.subs:[];q.effort=+q.effort||1;if(!Array.isArray(q.stats)||!q.stats.length)q.stats=[q.stat||'mind'];q.lock=!!q.lock&&!!LOCKN[q.kind];});
+  if(!s.lockPerfect1){s.lockPerfect1=true;s.quests.forEach(function(q){if(LOCKN[q.kind]&&/perfect/i.test(q.title||'')&&!q.lock){q.lock=true;q.effort=5;q.stats=STATS.map(function(x){return x[0];});q.stat=q.stats[0];}});}
   s.bossChests=Array.isArray(s.bossChests)?s.bossChests.filter(function(c){return c&&c.id&&BOSS.BOSSES[c.boss];}):[];
   s.equipped=s.equipped||{};if(!s.bossXpFix){var OLDX=[150,300,500,800,1200,1800,2600,3600,6000];(Array.isArray(s.bossesDefeated)?s.bossesDefeated:[]).forEach(function(bi){var bb=BOSS.BOSSES[bi],d=bb?OLDX[bi]-bb.reward.xp:0;if(d>0){s.xp=Math.max(0,(+s.xp||0)-d);if(s.stats&&bb.weakness in s.stats)s.stats[bb.weakness]=Math.max(0,(+s.stats[bb.weakness]||0)-d);}});s.bossXpFix=1;}
   if(!s.bossUndo30){ /* one-time: Comfort Zone Golem (level 30 boss) was beaten too early, so it counts as not cleared again */
@@ -233,6 +244,7 @@ function checkAch(){if(checking||!state)return;checking=true;
 
 /* ---------- quest actions ---------- */
 function toggleRec(id){var q=byId(id);if(!q)return;
+  if(lockOn(q)){var L=lockInfo(q);toast('Locked: earn '+L.need+' '+L.what+' first ('+L.have+'/'+L.need+')');return;}
   if(isDone(q)){award(qStats(q),-q.lastXp,'Undid: '+q.title);state.gold=Math.max(0,state.gold-(q.lastGold||0));q.lastGold=0;q.streak=Math.max(0,q.streak-1);q.lastDone=q.streak>0?prevOf(q):null;q.lastXp=0;state.totalCompleted=Math.max(0,state.totalCompleted-1);actRemove('q'+q.id);}
   else{var ns=(q.lastDone===prevOf(q)?q.streak:0)+1,xp=Math.round(unit(q)*(1+Math.min(ns-1,5)*0.1)*100)/100;
     q.streak=ns;q.lastDone=keyFor(q.kind);q.lastXp=xp;q.lastGold=goldFor(xp);state.gold+=q.lastGold;state.totalCompleted++;state.bestStreak=Math.max(state.bestStreak||0,ns);award(qStats(q),xp,q.title);actAdd(q.kind==='daily'?'habit':'goal','q'+q.id,q.title,xp,qStats(q).join(','),q.kind);}
@@ -268,10 +280,10 @@ function junkList(){return state.inventory.filter(function(r){return !r.mythic&&
 function sellJunk(){var l=junkList(),sum=0;if(!l.length)return;l.forEach(function(r){sum+=salvageValue(r);});state.inventory=state.inventory.filter(function(r){return r.mythic||r.fav||!(r.rarity==='common'||r.rarity==='uncommon');});state.gold+=sum;ui.junk=false;toast('Sold '+l.length+' items for '+sum+' gold');commit();}
 function lowR(it){return it.rarity==='common'||it.rarity==='uncommon';}
 /* Pity counts whole chests: after PITY_WEEK chests with no Rare or better, the next weekly chest is guaranteed one. */
-function rollSet(n,weekly){var items=[],i,L=lvl(),lk=heroStats().luck,wm=weekly?LOOT.WEEKLY_MODS:null;
+function rollSet(n,weekly,mods,force){var items=[],i,L=lvl(),lk=heroStats().luck,wm=mods||(weekly?LOOT.WEEKLY_MODS:null);
   for(i=0;i<n;i++)items.push(LOOT.rollChest(L,lk,null,null,wm));
   var good=items.some(function(x){return !lowR(x);});
-  if(!good&&state.pity.chestsSinceRare>=PITY_WEEK)items[n-1]=LOOT.rollChest(L,lk,null,{chestsSinceRare:99,need:1},wm);
+  if(!good&&(force||state.pity.chestsSinceRare>=PITY_WEEK))items[n-1]=LOOT.rollChest(L,lk,null,{chestsSinceRare:99,need:1},wm);
   state.pity.chestsSinceRare=items.some(function(x){return !lowR(x);})?0:state.pity.chestsSinceRare+1;
   items.forEach(function(it){if(it.rarity==='legendary')state.legendaryFound=true;state.chestsOpened++;});return items;}
 function rollOne(){return rollSet(1)[0];}
@@ -333,6 +345,12 @@ function buyGear(id){shopSync();var it=shopStock().filter(function(x){return x.i
   state.gold-=p;state.shop.sold.push(id);bagAdd(it);toast('Bought '+it.name);commit();}
 function buyPot(k){var P=POTS[k];if(!P)return;if(state.potions[k]>=POTMAX){toast('You can carry '+POTMAX);return;}if(state.gold<potPrice(k)){toast('Not enough gold');return;}
   state.gold-=potPrice(k);state.potions[k]++;toast('Bought '+P.name);commit();}
+function monthChest(ym){var w=perfWeeks(ym),opened=!!(state.mchests&&state.mchests[ym]);return {ym:ym,weeks:Math.min(w,3),opened:opened,eligible:w>=3&&!opened,reason:opened?'Opened':w>=3?'Ready to open!':'Earn 3 perfect weeks ('+w+'/3). A perfect week has 5 perfect days.'};}
+function prevMonth(ym){var y=+ym.slice(0,4),m=+ym.slice(5,7)-1;if(m<1){m=12;y--;}return y+'-'+pad(m);}
+function monthName(ym){return ['January','February','March','April','May','June','July','August','September','October','November','December'][+ym.slice(5,7)-1]+' '+ym.slice(0,4);}
+function openMonthChest(ym){var st=monthChest(ym);if(!st.eligible)return;
+  var items=rollSet(4,false,LOOT.MONTHLY_MODS,true),gold=250+lvl()*12;state.mchests=state.mchests||{};state.mchests[ym]={opened:true,t:Date.now()};state.gold+=gold;
+  items.forEach(function(it){bagAdd(it);});ui.modal={type:'loot',ids:items.map(itemId),title:'Monthly chest',note:'+'+gold+' gold'};commit();}
 function openWeekChest(wk){var st=FEAT.chestStatus(state,wk,today());if(!st.eligible)return;
   var items=rollSet(3,true),gold=80+lvl()*4;state=FEAT.openChestMark(state,wk,Date.now());state.gold+=gold;
   items.forEach(function(it){bagAdd(it);});ui.modal={type:'loot',ids:items.map(itemId),title:'Weekly chest',note:'+'+gold+' gold'};commit();}
@@ -373,8 +391,8 @@ function quoteHtml(q,withBtn){var w=q.text.trim().split(' '),last=w.pop();
   return '<div class="quote'+(q.text.length>95?' long':'')+'" style="position:relative">'+(withBtn&&q.id?'<button class="save qfav" data-act="saveq" data-id="'+q.id+'" aria-pressed="'+on+'" aria-label="'+(on?'Remove from favourites':'Add to favourites')+'">'+(on?'★':'☆')+'</button>':'')+'<p>'+esc(w.join(' '))+' <em>'+esc(last)+'</em></p><span class="tag">'+quoteBy(q)+'</span>'+(withBtn?'<div style="margin-top:14px"><button class="btn pri" data-act="go" data-id="focus">Lock in: focus mode</button></div>':'')+'</div>';}
 function heroSvg(){var g={};SLOTS.forEach(function(s){var r=state.equipped[s];g[s]=r?((r.mythic||r.rarity==='mythic')?'legendary':r.rarity):null;});return HERO.render({tier:HERO.tierForLevel(lvl()),equipped:g,glow:true});}
 function recCard(q){var d=isDone(q),st=liveStreak(q),off=!dueToday(q);
-  return '<div class="stack"><article class="q'+(d?' done':'')+(off?' off':'')+'"><button class="check"'+(off?' disabled':'')+' data-act="toggle" data-id="'+q.id+'" aria-pressed="'+d+'" aria-label="Mark done: '+esc(q.title)+'">'+ic('check')+'</button>'+
-   '<div><div class="qt">'+esc(q.title)+'</div><div class="qm"><span>'+statChips(q)+'</span><span>+'+fxs(unit(q))+' XP</span>'+(q.time&&q.kind==='daily'?timeChip(q.time):'')+dayChip(q)+(off?'<span>Not today</span>':'')+(st>=2?'<span>'+st+'-'+PER[q.kind]+' streak</span>':'')+'</div>'+timerHtml('q',q)+'</div>'+
+  return '<div class="stack"><article class="q'+(d?' done':'')+(off?' off':'')+'"><button class="check"'+(off?' disabled':'')+(lockOn(q)?' aria-disabled="true"':'')+' data-act="toggle" data-id="'+q.id+'" aria-pressed="'+d+'" aria-label="Mark done: '+esc(q.title)+'">'+ic('check')+'</button>'+
+   '<div><div class="qt">'+esc(q.title)+'</div><div class="qm"><span>'+statChips(q)+'</span><span>+'+fxs(unit(q))+' XP</span>'+lockChip(q)+(q.time&&q.kind==='daily'?timeChip(q.time):'')+dayChip(q)+(off?'<span>Not today</span>':'')+(st>=2?'<span>'+st+'-'+PER[q.kind]+' streak</span>':'')+'</div>'+timerHtml('q',q)+'</div>'+
    '<button class="more" data-act="menu" data-id="'+q.id+'" aria-label="Options">⋯</button></article>'+menuHtml(q)+'</div>';}
 function menuHtml(q){if(ui.menuId!==q.id)return '';
   if(ui.confirmId===q.id)return '<div class="row" style="padding:6px 2px"><span class="small muted">Delete this quest?</span><button class="btn sm dng" data-act="del" data-id="'+q.id+'">Delete</button><button class="btn sm" data-act="keep">Keep</button></div>';
@@ -442,7 +460,7 @@ function timerBanner(){if(!ui.timerAlert.length)return '';
   return '<div class="tmalert" role="alert">'+ui.timerAlert.map(function(k){var it=tmItem(k);if(!it)return '';var t=k.charAt(0),act=t==='q'?'toggle':t==='e'?'ev-toggle':'task-toggle';
     return '<div class="card"><div class="row sp"><div><b>Timer done</b><div class="small muted">'+esc(it.title)+'</div></div><div class="row" style="gap:6px"><button class="btn sm pri" data-act="tm-done" data-id="'+k+'" data-to="'+act+'">Mark done</button><button class="btn sm ghost" data-act="tm-dismiss" data-id="'+k+'">Dismiss</button></div></div></div>';}).join('')+'</div>';}
 function todoRow(it){var h=it.t==='h',id=h?it.q.id:it.e.id,meta=h?statChips(it.q)+' · +'+fxs(unit(it.q))+' XP'+(liveStreak(it.q)>=2?' · '+liveStreak(it.q)+'-day streak':''):'Event · '+(it.e.mins?durTxt(it.e.mins)+' · ':'')+shTag(it.e);
-  return '<li class="todo'+(it.done?' done':'')+'"><button class="check" data-act="'+(h?'toggle':'ev-toggle')+'" data-id="'+id+'" aria-pressed="'+it.done+'"'+(!h&&it.e.date>today()&&!it.done?' aria-disabled="true"':'')+' aria-label="Mark done: '+esc(it.title)+'">'+ic('check')+'</button><div class="tt"><div class="qt">'+esc(it.title)+'</div><div class="qm"><span>'+meta+'</span></div>'+timerHtml(h?'q':'e',h?it.q:it.e)+'</div>'+(it.time?'<span class="tm num">'+esc(it.time)+(!h&&it.e.mins?'–'+hm(it.time,it.e.mins):'')+'</span>':'')+'</li>';}
+  return '<li class="todo'+(it.done?' done':'')+'"><button class="check" data-act="'+(h?'toggle':'ev-toggle')+'" data-id="'+id+'" aria-pressed="'+it.done+'"'+((!h&&it.e.date>today()&&!it.done)||(h&&lockOn(it.q))?' aria-disabled="true"':'')+' aria-label="Mark done: '+esc(it.title)+'">'+ic('check')+'</button><div class="tt"><div class="qt">'+esc(it.title)+'</div><div class="qm"><span>'+meta+'</span>'+(h?lockChip(it.q):'')+'</div>'+timerHtml(h?'q':'e',h?it.q:it.e)+'</div>'+(it.time?'<span class="tm num">'+esc(it.time)+(!h&&it.e.mins?'–'+hm(it.time,it.e.mins):'')+'</span>':'')+'</li>';}
 function planBtn(){return '<button class="btn sm" data-act="tab" data-id="plan">Open plan</button>';}
 var GNAMES={daily:'Day',weekly:'Week',monthly:'Month',yearly:'Year'};
 function goalsCard(ag,t){var k=ui.hGoal||'daily',hs=ag.all.filter(function(i){return i.t==='h';}),es=ag.all.filter(function(i){return i.t==='e';}),hd=hs.filter(function(i){return i.done;}).length,ed=es.filter(function(i){return i.done;}).length;
@@ -467,7 +485,7 @@ function homeView(){var L=lvl(),p=BOSS.progress(state.xp,lvlCap()),ov=FEAT.overa
   mp=FEAT.missionProgress(state,makeCtx()),best=0,t=today(),ag=agenda(t),ideas=SUGGEST.suggest(state,Date.now(),6).length;
   state.quests.forEach(function(q){best=Math.max(best,liveStreak(q));});
   var road=FEAT.ROADMAP.map(function(r,i){return '<div class="rs'+(i+1<=mp.stage?' on':'')+(i+1===mp.stage?' cur':'')+'"><i>'+(i+1)+'</i><span>'+esc(r.name)+'</span></div>';}).join('');
-  var chest=FEAT.chestStatus(state,monday(),t).eligible||FEAT.chestStatus(state,FEAT.addDays(monday(),-7),t).eligible;
+  var chest=FEAT.chestStatus(state,monday(),t).eligible||FEAT.chestStatus(state,FEAT.addDays(monday(),-7),t).eligible||monthChest(t.slice(0,7)).eligible||monthChest(prevMonth(t.slice(0,7))).eligible;
   var head='<section class="card hh"><div class="stage3d home3d" id="viewer3d" style="'+heroVarsStyle()+'"><div class="fb"><div class="fbh">'+heroSvg()+'</div><div class="fbp">'+COMP.render(state.companion)+'</div></div>'+
     '<div class="hud"><div class="hid"><div class="hname">'+esc(state.name)+'</div><div class="row" style="gap:8px"><span class="pill">Lv '+L+'</span><span class="small">'+heroTitle()+'</span></div></div><span class="gold num" aria-label="'+state.gold+' gold"><i class="coin"></i>'+state.gold+'</span></div></div>'+
     '<div class="xpl"><div class="row sp small muted num"><span>XP</span><span>'+fxs(p.into)+' / '+(p.need?fxs(p.need):'max')+'</span></div><div class="bar"><i style="width:'+p.pct+'%"></i></div></div>'+
@@ -544,7 +562,7 @@ function tRange(e){return e.time?e.time+(e.mins?'–'+hm(e.time,e.mins):''):'';}
 function evCard(e,showDate){return '<div class="stack"><article class="q ev'+(e.done?' done':'')+'"><button class="check" data-act="ev-toggle" data-id="'+e.id+'" aria-pressed="'+e.done+'"'+(e.date>today()&&!e.done?' aria-disabled="true"':'')+' aria-label="Mark done: '+esc(e.title)+'">'+ic('check')+'</button>'+
    '<div><div class="qt">'+esc(e.title)+'</div><div class="qm"><span>Event'+(e.mins?' · '+durTxt(e.mins):'')+'</span>'+(showDate?'<span>'+dayLabel(e.date)+'</span>':'')+timeChip(tRange(e))+'</div><div class="qm"><span>'+shTag(e)+'</span></div>'+timerHtml('e',e)+'</div>'+
    '<button class="more" data-act="ev-menu" data-id="'+e.id+'" aria-label="Event options">⋯</button></article>'+evMenuHtml(e)+'</div>';}
-function miniRec(q){var d=isDone(q);return '<article class="q mini'+(d?' done':'')+'"><button class="check" data-act="toggle" data-id="'+q.id+'" aria-pressed="'+d+'" aria-label="Mark done: '+esc(q.title)+'">'+ic('check')+'</button><div><div class="qt">'+esc(q.title)+'</div><div class="qm"><span>+'+fxs(unit(q))+' XP</span></div></div><span></span></article>';}
+function miniRec(q){var d=isDone(q);return '<article class="q mini'+(d?' done':'')+'"><button class="check"'+(lockOn(q)?' aria-disabled="true"':'')+' data-act="toggle" data-id="'+q.id+'" aria-pressed="'+d+'" aria-label="Mark done: '+esc(q.title)+'">'+ic('check')+'</button><div><div class="qt">'+esc(q.title)+'</div><div class="qm"><span>+'+fxs(unit(q))+' XP</span>'+lockChip(q)+'</div></div><span></span></article>';}
 function goalBlock(kind,title,current,full){var l=state.quests.filter(function(q){return q.kind===kind;});
   if(!l.length)return '<div class="sech"><span class="cap">'+title+'</span></div><p class="small muted">No '+kind+' goals yet. <button class="linkb" data-act="new" data-kind="'+kind+'">Add one</button></p>';
   return '<div class="sech"><span class="cap">'+title+'</span>'+(current?'<span class="cap">'+l.filter(isDone).length+'/'+l.length+' done</span>':'<span class="cap">repeats</span>')+'</div>'+
@@ -596,7 +614,7 @@ function daysPick(q,kind){var cur=q&&Array.isArray(q.days)?q.days:[];return '<di
 function skillPick(q){var cur=q?qStats(q):['mind'];return '<div class="f" style="margin-bottom:12px"><span class="cap">Skills (pick one or more)</span><div class="chips" style="flex-wrap:wrap" role="group" aria-label="Skills">'+STATS.map(function(t){return '<label class="skillpick"><input type="checkbox" name="stats" value="'+t[0]+'"'+(cur.indexOf(t[0])>=0?' checked':'')+'><span>'+t[1]+'</span></label>';}).join('')+'</div></div>';}
 function formHtml(){var q=ui.editId?byId(ui.editId):null,kind=q?q.kind:(ui.formKind||'daily');
   return '<form class="card" data-form="quest" style="margin-bottom:12px"><label class="f"><span class="cap">Quest name</span><input type="text" id="f-title" name="title" maxlength="80" autocomplete="off" placeholder="Read 10 pages" value="'+(q?esc(q.title):'')+'"></label>'+
-   '<div class="grid2" style="margin:12px 0"><label class="f"><span class="cap">Type</span><select name="kind" id="f-kind"'+(q?' disabled':'')+'>'+selO(KINDS,kind)+'</select></label><label class="f"><span class="cap">Effort</span><select name="effort" id="f-effort">'+selO(EFFORT,q?q.effort:1)+'</select></label><label class="f" id="due-wrap"'+(CAD[kind]?' hidden':'')+'><span class="cap">Deadline</span><input type="date" name="due" value="'+(q?esc(q.due||''):'')+'"></label><label class="f" id="time-wrap"'+(kind==='daily'?'':' hidden')+'><span class="cap">Time (optional)</span><input type="time" name="time" value="'+(q?esc(q.time||''):'')+'"></label></div><label class="f" style="margin:0 0 12px"><span class="cap">Timer (optional, minutes)</span><input type="number" name="tmin" inputmode="numeric" min="1" max="600" step="1" placeholder="e.g. 17" value="'+(q&&q.tmin?q.tmin:'')+'"></label>'+daysPick(q,kind)+
+   '<div class="grid2" style="margin:12px 0"><label class="f"><span class="cap">Type</span><select name="kind" id="f-kind"'+(q?' disabled':'')+'>'+selO(KINDS,kind)+'</select></label><label class="f"><span class="cap">Effort</span><select name="effort" id="f-effort">'+selO(EFFORT,q?q.effort:1)+'</select></label><label class="f" id="due-wrap"'+(CAD[kind]?' hidden':'')+'><span class="cap">Deadline</span><input type="date" name="due" value="'+(q?esc(q.due||''):'')+'"></label><label class="f" id="time-wrap"'+(kind==='daily'?'':' hidden')+'><span class="cap">Time (optional)</span><input type="time" name="time" value="'+(q?esc(q.time||''):'')+'"></label></div><label class="f" style="margin:0 0 12px"><span class="cap">Timer (optional, minutes)</span><input type="number" name="tmin" inputmode="numeric" min="1" max="600" step="1" placeholder="e.g. 17" value="'+(q&&q.tmin?q.tmin:'')+'"></label>'+daysPick(q,kind)+'<label class="row" id="lock-wrap" style="margin:0 0 12px;align-items:flex-start"'+(LOCKN[kind]?'':' hidden')+'><input type="checkbox" name="lock" id="f-lock"'+(q&&q.lock?' checked':'')+' style="margin-top:3px"><span class="small"><b>Hard lock</b>: this goal cannot be ticked until you have earned <span id="lock-txt"></span>.</span></label>'+
    ''+skillPick(q)+'<p class="small muted" id="f-prev" style="margin-bottom:12px"></p><div class="row"><button class="btn pri" type="submit">'+(q?'Save':'Add quest')+'</button><button class="btn" type="button" data-act="cancel-form">Cancel</button></div></form>';}
 
 function realmOrder(beyond){return BOSS.ORDER.filter(function(i){return !!BOSS.BOSSES[i].beyond===beyond;});}
@@ -654,7 +672,9 @@ function heroView(){var L=lvl(),g=gearMap(),st=heroStats(),ci=FEAT.chestStatus(s
   function chestCard(title,s,wk){var ready=s.eligible;return '<div class="card chest'+(ready?' ready':'')+'" style="margin-top:12px;color:var(--accent-text)">'+ic('chest')+'<div class="cap">'+title+'</div><div style="color:var(--fg);font-weight:600">'+(ready?'A chest is ready: 3 items':s.opened?'Opened':'Locked')+'</div><div class="small muted">'+esc(s.reason||'')+'</div>'+
      '<div class="small muted num">Weekly goals '+s.weekliesDone+'/'+s.weekliesTotal+' · perfect days (3+ habits) '+s.dailyDaysFull+'/5</div>'+(ready?'<button class="btn pri" data-act="open-chest" data-id="'+wk+'">Open chest</button>':'')+'</div>';}
   var dcl2=dayChestList(),dayCard=dcl2.length?'<div class="card chest ready" style="margin-top:12px;color:var(--accent-text)">'+ic('chest')+'<div class="cap">Daily chest'+(dcl2.length>1?' ('+dcl2.length+' waiting)':'')+'</div><div style="color:var(--fg);font-weight:600">1 item and gold, from '+dayLabel(dcl2[0])+'</div><div class="small muted">Lower odds for high rarities than the weekly chest.</div><button class="btn pri" data-act="open-day" data-id="'+dcl2[0]+'">Open daily chest</button></div>':'';
-  var chests=dayCard+chestCard('This week\'s chest',ci,monday())+((cl.eligible)?chestCard('Last week\'s chest',cl,lastM):'')+'<button class="mrow card" data-act="odds" data-id="week" style="margin-top:12px;width:100%">'+ic('chart')+'<span>Chest loot odds</span><span class="chev">'+ic('chev')+'</span></button>';
+  function monthCard(title,m){var ready=m.eligible;return '<div class="card chest'+(ready?' ready':'')+'" style="margin-top:12px;color:var(--accent-text)">'+ic('chest')+'<div class="cap">'+title+'</div><div style="color:var(--fg);font-weight:600">'+(ready?'A chest is ready: 4 items':m.opened?'Opened':'Locked')+'</div><div class="small muted">'+esc(m.reason)+'</div><div class="small muted num">Perfect weeks '+m.weeks+'/3 \u00b7 better odds than the weekly chest</div>'+(ready?'<button class="btn pri" data-act="open-mchest" data-id="'+m.ym+'">Open chest</button>':'')+'</div>';}
+  var cym=today().slice(0,7),mc1=monthChest(cym),mc0=monthChest(prevMonth(cym));
+  var chests=dayCard+chestCard('This week\'s chest',ci,monday())+((cl.eligible)?chestCard('Last week\'s chest',cl,lastM):'')+monthCard('This month\'s chest',mc1)+(mc0.eligible?monthCard(monthName(mc0.ym)+' chest',mc0):'')+'<button class="mrow card" data-act="odds" data-id="week" style="margin-top:12px;width:100%">'+ic('chart')+'<span>Chest loot odds</span><span class="chev">'+ic('chev')+'</span></button>';
   var pr=BOSS.progress(state.xp,lvlCap()),gs=0,SLI={weapon:'sword',helm:'helm',chest:'armor',legs:'legs',boots:'boots',trinket:'gem'};
   SLOTS.forEach(function(sl){if(g[sl])gs+=LOOT.itemScore(g[sl]);});gs=Math.round(gs);
   var tiles=SLOTS.map(function(sl){var it=g[sl];return '<button class="tile'+(it?' has':'')+'" data-act="gear-jump"'+(it?' style="--rc:'+rc(it.rarity)+'"':'')+' aria-label="'+SLOTNAME[sl]+': '+(it?esc(it.name):'empty')+'">'+ic(SLI[sl]||'gem')+'</button>';}).join('');
@@ -893,7 +913,7 @@ function render(){
 }
 function updatePrev(){var f=$('[data-form=quest]');if(!f)return;var kind=f.elements.kind.value,xp=UNIT[kind]*(+f.elements.effort.value),p=$('#f-prev');
   if(p)p.textContent=CAD[kind]?'Reward: '+fxs(xp)+' XP each '+PER[kind]+' (every chosen skill gets the full amount), up to +50% with a streak.':'Reward: '+fxs(xp)+' XP when you claim it, plus '+fxs(SUB_XP)+' XP per step.';
-  var dw=$('#due-wrap');if(dw)dw.hidden=!!CAD[kind];var tw=$('#time-wrap');if(tw)tw.hidden=kind!=='daily';var yw=$('#days-wrap');if(yw)yw.hidden=kind!=='daily';}
+  var dw=$('#due-wrap');if(dw)dw.hidden=!!CAD[kind];var tw=$('#time-wrap');if(tw)tw.hidden=kind!=='daily';var yw=$('#days-wrap');if(yw)yw.hidden=kind!=='daily';var lw=$('#lock-wrap');if(lw){lw.hidden=!LOCKN[kind];var lt=$('#lock-txt');if(lt&&LOCKN[kind])lt.textContent=LOCKN[kind][0]+' '+LOCKN[kind][1]+' '+(kind==='weekly'?'this week':kind==='monthly'?'this month':'this year');}}
 
 /* ---------- events ---------- */
 document.addEventListener('click',function(e){
@@ -967,7 +987,7 @@ document.addEventListener('click',function(e){
   else if(a==='add-sug'){var s=SUGGEST.suggest(state,Date.now(),12).filter(function(x){return x.id===id;})[0];if(s){state.quests.push(mk(s.kind,s.title,s.stat,s.effort));state=SUGGEST.accept(state,id);toast('Quest added');commit();}}
   else if(a==='dis-sug'){state=SUGGEST.dismiss(state,id);commit();}
   else if(a==='report'){ui.report=SUGGEST.report(state,Date.now());if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(ui.report).then(function(){toast('Report copied');},function(){});render();}
-  else if(a==='open-chest')openWeekChest(id);
+  else if(a==='open-chest')openWeekChest(id);else if(a==='open-mchest')openMonthChest(id);
   else if(a==='equip')equip(id);
   else if(a==='unequip')unequip(id);
   else if(a==='salvage')salvage(id);
@@ -1012,8 +1032,8 @@ document.addEventListener('submit',function(e){var f=e.target;e.preventDefault()
   if(kind==='quest'){var title=f.elements.title.value.trim();if(!title){f.elements.title.focus();return;}
     var picked=[].slice.call(f.querySelectorAll('input[name=stats]:checked')).map(function(i){return i.value;});if(!picked.length){toast('Pick at least one skill');return;}
     var k=f.elements.kind.value,stat=picked[0],eff=+f.elements.effort.value,due=CAD[k]?'':f.elements.due.value,tm=k==='daily'&&f.elements.time?f.elements.time.value:'',dys=k==='daily'?[].slice.call(f.querySelectorAll('input[name=days]:checked')).map(function(i){return +i.value;}):[];if(dys.length>=7)dys=[];
-    if(ui.editId){var q=byId(ui.editId);if(q){q.title=title;q.stat=stat;q.stats=picked;q.effort=eff;q.due=due;q.time=tm;if(q.kind==='daily')q.days=dys;var ntm=tmVal(f);if((q.tmin|0)!==ntm){q.tmin=ntm;delete state.timers['q'+q.id];}}}
-    else{var n=mk(k,title,stat,eff);n.stats=picked;n.due=due;n.time=tm;n.days=dys;n.tmin=tmVal(f);state.quests.push(n);if(CAD[k]){ui.hGoal=k;}else{ui.seg='quests';ui.qtab=k;if(ui.tab==='home')ui.tab='plan';}}
+    if(ui.editId){var q=byId(ui.editId);if(q){q.title=title;q.stat=stat;q.stats=picked;q.effort=eff;q.due=due;q.time=tm;q.lock=!!(f.elements.lock&&f.elements.lock.checked)&&!!LOCKN[q.kind];if(q.kind==='daily')q.days=dys;var ntm=tmVal(f);if((q.tmin|0)!==ntm){q.tmin=ntm;delete state.timers['q'+q.id];}}}
+    else{var n=mk(k,title,stat,eff);n.stats=picked;n.due=due;n.time=tm;n.days=dys;n.lock=!!(f.elements.lock&&f.elements.lock.checked)&&!!LOCKN[k];n.tmin=tmVal(f);state.quests.push(n);if(CAD[k]){ui.hGoal=k;}else{ui.seg='quests';ui.qtab=k;if(ui.tab==='home')ui.tab='plan';}}
     ui.form=false;ui.editId=null;commit();}
   else if(kind==='event'){var et=f.elements.title.value.trim();if(!et){f.elements.title.focus();return;}var ed=f.elements.date.value;if(!ed){f.elements.date.focus();return;}
     var etm=f.elements.time.value||'',eend=f.elements.end?f.elements.end.value:'',emin=0;if(etm&&eend){var dm=(+eend.slice(0,2)*60+ +eend.slice(3,5))-(+etm.slice(0,2)*60+ +etm.slice(3,5));if(dm<=0)dm+=1440;emin=Math.min(1440,dm);}var ef=ui.evForm&&ui.evForm.id?evById(ui.evForm.id):null;
