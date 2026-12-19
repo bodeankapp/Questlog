@@ -404,7 +404,7 @@ var LOOT = (function () {
   return {
     SLOTS: SLOTS, STATS: STATS, RARITIES: RARITIES, RARITY_COLOR: RARITY_COLOR,
     PERKS: PERKS, LEGENDARIES: LEGENDARIES, PITY_THRESHOLD: PITY_THRESHOLD,
-    WEEKLY_MODS: [0, 0.7, 1.3, 1.5, 1.6], MONTHLY_MODS: MONTHLY_MODS, MINOR_MODS: [0, 0, 1, 1, 1], BOSS_MODS: [0, 0, 0.8, 1.4, 2.2], odds: odds, rollChest: rollChest, rollRarityIndex: rollRarityIndex, makeItem: makeItem, totalStats: totalStats,
+    WEEKLY_MODS: [0, 0.7, 1.3, 1.5, 1.6], MONTHLY_MODS: MONTHLY_MODS, MINOR_MID: [0, 0, 1, 1.4, 1.7], MINOR_HIGH: [0, 0, 0.9, 1.5, 2.2], MINOR_MODS: [0, 0, 1, 1, 1], BOSS_MODS: [0, 0, 0.8, 1.4, 2.2], odds: odds, rollChest: rollChest, rollRarityIndex: rollRarityIndex, makeItem: makeItem, totalStats: totalStats,
     itemScore: itemScore, compare: compare, describe: describe,
     levelFactor: levelFactor, mythicOdds: mythicOdds, BASES: BASES
   };
