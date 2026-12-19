@@ -53,14 +53,27 @@ function prevKey(kind){var d=new Date();
   if(kind==='monthly')return keyFor('monthly',new Date(d.getFullYear(),d.getMonth()-1,1));
   return String(d.getFullYear()-1);}
 function isDone(q){return q.lastDone===keyFor(q.kind);}
-function dayPerfect(dk){var t=today(),h;if(dk>t)return false; /* 3+ dailies due that day and all done; today is read live */
-  if(dk===t){var dq=state.quests.filter(function(q){return q.kind==='daily'&&(FEAT.onDay(q,dk)||q.lastDone===dk);});return dq.length>=FEAT.MIN_PERFECT&&dq.every(function(q){return q.lastDone===dk;});}
-  h=state.history&&state.history[dk];return !!(h&&h.dailiesTotal>=FEAT.MIN_PERFECT&&h.dailiesDone>=h.dailiesTotal);}
+function dayStat(dk){var t=today(),h;if(dk>t)return null;
+  if(dk===t){var dq=state.quests.filter(function(q){return q.kind==='daily'&&(FEAT.onDay(q,dk)||q.lastDone===dk);});return {done:dq.filter(function(q){return q.lastDone===dk;}).length,total:dq.length};}
+  h=state.history&&state.history[dk];return h?{done:h.dailiesDone||0,total:h.dailiesTotal||0}:{done:0,total:0,none:true};}
+function dayPerfect(dk){var t=today(),h;if(dk>t)return false;if(state.perfFix&&state.perfFix[dk])return true; /* 3+ dailies due that day and all done; today is read live; days you marked count too */
+  h=dayStat(dk);return !!(h&&h.total>=FEAT.MIN_PERFECT&&h.done>=h.total);}
 function perfDays(mon){var n=0,i;for(i=0;i<7;i++)if(dayPerfect(FEAT.addDays(mon,i)))n++;return n;}
 function perfWeeks(ym){var first=ym+'-01',m=FEAT.mondayOf(first),n=0;if(m<first)m=FEAT.addDays(m,7);for(;m.slice(0,7)===ym;m=FEAT.addDays(m,7))if(perfDays(m)>=5)n++;return n;}
 function perfMonths(y){var n=0,i;for(i=1;i<=12;i++)if(perfWeeks(y+'-'+pad(i))>=3)n++;return n;}
 function lockInfo(q){if(!q||!q.lock||!LOCKN[q.kind])return null;var need=LOCKN[q.kind][0],t=today(),have=q.kind==='weekly'?perfDays(FEAT.mondayOf(t)):q.kind==='monthly'?perfWeeks(t.slice(0,7)):perfMonths(t.slice(0,4));return {have:Math.min(have,need),need:need,what:LOCKN[q.kind][1],locked:have<need};}
-function lockChip(q){var L=lockInfo(q);if(!L||isDone(q))return '';return '<span class="lockc">'+(L.locked?'Locked':'Unlocked')+' \u00b7 '+L.have+'/'+L.need+' '+L.what+'</span>';}
+function lockChip(q,btn){var L=lockInfo(q);if(!L||isDone(q))return '';return '<span class="lockc">'+(L.locked?'Locked':'Unlocked')+' \u00b7 '+L.have+'/'+L.need+' '+L.what+'</span>'+(btn?infoBtn('lk'+q.id):'');}
+var WDN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function dayChips(mon){var t=today(),h='',i,dk,st,p,txt,d;for(i=0;i<7;i++){dk=FEAT.addDays(mon,i);d=FEAT.parseKey(dk);st=dayStat(dk);p=dayPerfect(dk);
+  txt=!st?'\u2013':(state.perfFix&&state.perfFix[dk])?'\u2713*':p?'\u2713':(st.none?'no data':st.done+'/'+st.total);
+  h+='<button class="pfd'+(p?' on':'')+'" data-act="perf-fix" data-id="'+dk+'"'+(!st?' disabled':'')+'><span>'+WDN[d.getDay()]+' '+d.getDate()+'</span><b>'+txt+'</b></button>';}return '<div class="pfg">'+h+'</div>';}
+function lockBox(q){var L=lockInfo(q);if(!L||!(ui.info&&ui.info['lk'+q.id]))return '';var t=today(),h='',m,ym,i,mons;
+  var note='<div class="small muted" style="margin-top:6px">A perfect day: at least '+FEAT.MIN_PERFECT+' daily habits due and all done. Tap a past day to mark it perfect if the app missed it (*), tap again to undo. Only mark days you really finished.</div>';
+  if(q.kind==='weekly'){h='<div class="small muted">This week</div>'+dayChips(FEAT.mondayOf(t));}
+  else if(q.kind==='monthly'){ym=t.slice(0,7);m=FEAT.mondayOf(ym+'-01');if(m<ym+'-01')m=FEAT.addDays(m,7);
+    for(;m.slice(0,7)===ym;m=FEAT.addDays(m,7)){var pd=perfDays(m);h+='<div class="small" style="margin-top:8px"><b>Week of '+FEAT.parseKey(m).getDate()+' '+monthName(ym).split(' ')[0]+'</b> <span class="muted num">'+pd+'/5 perfect days'+(pd>=5?' \u00b7 perfect week':'')+'</span></div>'+dayChips(m);}}
+  else{for(i=1;i<=12;i++){var pw=perfWeeks(t.slice(0,4)+'-'+pad(i));h+='<div class="upi"><b>'+monthName(t.slice(0,4)+'-'+pad(i)).split(' ')[0]+'</b> <span class="num">'+pw+'/3 perfect weeks'+(pw>=3?' \u00b7 perfect month':'')+'</span></div>';}}
+  return '<div class="infon upn" role="note">'+h+(q.kind==='yearly'?'':note)+'</div>';}
 function lockOn(q){var L=lockInfo(q);return !!(L&&L.locked&&!isDone(q));}
 var DAYN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],DAYORD=[1,2,3,4,5,6,0];
 function restricted(q){return q.kind==='daily'&&Array.isArray(q.days)&&q.days.length>0&&q.days.length<7;}
@@ -98,6 +111,7 @@ function normalize(r){var s=JSON.parse(JSON.stringify(r));
   ['quests','log','inventory','bossesDefeated','savedQuotes','dismissedSuggestions','acceptedSuggestions'].forEach(function(k){if(!Array.isArray(s[k]))s[k]=[];});
   s.quests.forEach(function(q){q.days=Array.isArray(q.days)?q.days.filter(function(x){return x>=0&&x<=6&&x%1===0;}):[];q.subs=Array.isArray(q.subs)?q.subs:[];q.effort=+q.effort||1;if(!Array.isArray(q.stats)||!q.stats.length)q.stats=[q.stat||'mind'];q.lock=!!q.lock&&!!LOCKN[q.kind];});
   if(!s.lockPerfect1){s.lockPerfect1=true;s.quests.forEach(function(q){if(LOCKN[q.kind]&&/perfect/i.test(q.title||'')&&!q.lock){q.lock=true;q.effort=5;q.stats=STATS.map(function(x){return x[0];});q.stat=q.stats[0];}});}
+  s.perfFix=(s.perfFix&&typeof s.perfFix==='object'&&!Array.isArray(s.perfFix))?s.perfFix:{};
   s.bossChests=Array.isArray(s.bossChests)?s.bossChests.filter(function(c){return c&&c.id&&BOSS.BOSSES[c.boss];}):[];
   s.equipped=s.equipped||{};if(!s.bossXpFix){var OLDX=[150,300,500,800,1200,1800,2600,3600,6000];(Array.isArray(s.bossesDefeated)?s.bossesDefeated:[]).forEach(function(bi){var bb=BOSS.BOSSES[bi],d=bb?OLDX[bi]-bb.reward.xp:0;if(d>0){s.xp=Math.max(0,(+s.xp||0)-d);if(s.stats&&bb.weakness in s.stats)s.stats[bb.weakness]=Math.max(0,(+s.stats[bb.weakness]||0)-d);}});s.bossXpFix=1;}
   if(!s.bossUndo30){ /* one-time: Comfort Zone Golem (level 30 boss) was beaten too early, so it counts as not cleared again */
@@ -398,8 +412,8 @@ function quoteHtml(q,withBtn){var w=q.text.trim().split(' '),last=w.pop();
 function heroSvg(){var g={};SLOTS.forEach(function(s){var r=state.equipped[s];g[s]=r?((r.mythic||r.rarity==='mythic')?'legendary':r.rarity):null;});return HERO.render({tier:HERO.tierForLevel(lvl()),equipped:g,glow:true});}
 function recCard(q){var d=isDone(q),st=liveStreak(q),off=!dueToday(q);
   return '<div class="stack"><article class="q'+(d?' done':'')+(off?' off':'')+'"><button class="check"'+(off?' disabled':'')+(lockOn(q)?' aria-disabled="true"':'')+' data-act="toggle" data-id="'+q.id+'" aria-pressed="'+d+'" aria-label="Mark done: '+esc(q.title)+'">'+ic('check')+'</button>'+
-   '<div><div class="qt">'+esc(q.title)+'</div><div class="qm"><span>'+statChips(q)+'</span><span>+'+fxs(unit(q))+' XP</span>'+lockChip(q)+(q.time&&q.kind==='daily'?timeChip(q.time):'')+dayChip(q)+(off?'<span>Not today</span>':'')+(st>=2?'<span>'+st+'-'+PER[q.kind]+' streak</span>':'')+'</div>'+timerHtml('q',q)+'</div>'+
-   '<button class="more" data-act="menu" data-id="'+q.id+'" aria-label="Options">⋯</button></article>'+menuHtml(q)+'</div>';}
+   '<div><div class="qt">'+esc(q.title)+'</div><div class="qm"><span>'+statChips(q)+'</span><span>+'+fxs(unit(q))+' XP</span>'+lockChip(q,true)+(q.time&&q.kind==='daily'?timeChip(q.time):'')+dayChip(q)+(off?'<span>Not today</span>':'')+(st>=2?'<span>'+st+'-'+PER[q.kind]+' streak</span>':'')+'</div>'+timerHtml('q',q)+'</div>'+
+   '<button class="more" data-act="menu" data-id="'+q.id+'" aria-label="Options">⋯</button></article>'+menuHtml(q)+lockBox(q)+'</div>';}
 function menuHtml(q){if(ui.menuId!==q.id)return '';
   if(ui.confirmId===q.id)return '<div class="row" style="padding:6px 2px"><span class="small muted">Delete this quest?</span><button class="btn sm dng" data-act="del" data-id="'+q.id+'">Delete</button><button class="btn sm" data-act="keep">Keep</button></div>';
   return '<div class="row" style="padding:6px 2px"><button class="btn sm" data-act="edit" data-id="'+q.id+'">Edit</button><button class="btn sm dng" data-act="ask-del" data-id="'+q.id+'">Delete</button></div>';}
@@ -466,7 +480,7 @@ function timerBanner(){if(!ui.timerAlert.length)return '';
   return '<div class="tmalert" role="alert">'+ui.timerAlert.map(function(k){var it=tmItem(k);if(!it)return '';var t=k.charAt(0),act=t==='q'?'toggle':t==='e'?'ev-toggle':'task-toggle';
     return '<div class="card"><div class="row sp"><div><b>Timer done</b><div class="small muted">'+esc(it.title)+'</div></div><div class="row" style="gap:6px"><button class="btn sm pri" data-act="tm-done" data-id="'+k+'" data-to="'+act+'">Mark done</button><button class="btn sm ghost" data-act="tm-dismiss" data-id="'+k+'">Dismiss</button></div></div></div>';}).join('')+'</div>';}
 function todoRow(it){var h=it.t==='h',id=h?it.q.id:it.e.id,meta=h?statChips(it.q)+' · +'+fxs(unit(it.q))+' XP'+(liveStreak(it.q)>=2?' · '+liveStreak(it.q)+'-day streak':''):'Event · '+(it.e.mins?durTxt(it.e.mins)+' · ':'')+shTag(it.e);
-  return '<li class="todo'+(it.done?' done':'')+'"><button class="check" data-act="'+(h?'toggle':'ev-toggle')+'" data-id="'+id+'" aria-pressed="'+it.done+'"'+((!h&&it.e.date>today()&&!it.done)||(h&&lockOn(it.q))?' aria-disabled="true"':'')+' aria-label="Mark done: '+esc(it.title)+'">'+ic('check')+'</button><div class="tt"><div class="qt">'+esc(it.title)+'</div><div class="qm"><span>'+meta+'</span>'+(h?lockChip(it.q):'')+'</div>'+timerHtml(h?'q':'e',h?it.q:it.e)+'</div>'+(it.time?'<span class="tm num">'+esc(it.time)+(!h&&it.e.mins?'–'+hm(it.time,it.e.mins):'')+'</span>':'')+'</li>';}
+  return '<li class="todo'+(it.done?' done':'')+'"><button class="check" data-act="'+(h?'toggle':'ev-toggle')+'" data-id="'+id+'" aria-pressed="'+it.done+'"'+((!h&&it.e.date>today()&&!it.done)||(h&&lockOn(it.q))?' aria-disabled="true"':'')+' aria-label="Mark done: '+esc(it.title)+'">'+ic('check')+'</button><div class="tt"><div class="qt">'+esc(it.title)+'</div><div class="qm"><span>'+meta+'</span>'+(h?lockChip(it.q,true):'')+'</div>'+timerHtml(h?'q':'e',h?it.q:it.e)+(h?lockBox(it.q):'')+'</div>'+(it.time?'<span class="tm num">'+esc(it.time)+(!h&&it.e.mins?'–'+hm(it.time,it.e.mins):'')+'</span>':'')+'</li>';}
 function planBtn(){return '<button class="btn sm" data-act="tab" data-id="plan">Open plan</button>';}
 var GNAMES={daily:'Day',weekly:'Week',monthly:'Month',yearly:'Year'};
 function goalsCard(ag,t){var k=ui.hGoal||'daily',hs=ag.all.filter(function(i){return i.t==='h';}),es=ag.all.filter(function(i){return i.t==='e';}),hd=hs.filter(function(i){return i.done;}).length,ed=es.filter(function(i){return i.done;}).length;
@@ -993,7 +1007,7 @@ document.addEventListener('click',function(e){
   else if(a==='add-sug'){var s=SUGGEST.suggest(state,Date.now(),12).filter(function(x){return x.id===id;})[0];if(s){state.quests.push(mk(s.kind,s.title,s.stat,s.effort));state=SUGGEST.accept(state,id);toast('Quest added');commit();}}
   else if(a==='dis-sug'){state=SUGGEST.dismiss(state,id);commit();}
   else if(a==='report'){ui.report=SUGGEST.report(state,Date.now());if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(ui.report).then(function(){toast('Report copied');},function(){});render();}
-  else if(a==='open-chest')openWeekChest(id);else if(a==='open-mchest')openMonthChest(id);
+  else if(a==='perf-fix'){state.perfFix=state.perfFix||{};if(state.perfFix[id])delete state.perfFix[id];else if(id<=today())state.perfFix[id]=true;commit();}else if(a==='open-chest')openWeekChest(id);else if(a==='open-mchest')openMonthChest(id);
   else if(a==='equip')equip(id);
   else if(a==='unequip')unequip(id);
   else if(a==='salvage')salvage(id);

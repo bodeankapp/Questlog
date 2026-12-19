@@ -550,7 +550,7 @@ var FEAT = (function () {
     days.forEach(function (d) {
       if (todayKey && d > todayKey) return;
       var h = hist[d];
-      if (h && h.dailiesTotal >= MIN_PERFECT && h.dailiesDone >= h.dailiesTotal) full++;
+      if ((h && h.dailiesTotal >= MIN_PERFECT && h.dailiesDone >= h.dailiesTotal) || (state.perfFix && state.perfFix[d])) full++;
     });
     var wq = questsOf(state, ['weekly']), liveDone = wq.filter(function (q) { return q.lastDone === weekMondayKey; }).length;
     var snap = (state.weekly && state.weekly[weekMondayKey]) || null;
