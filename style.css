@@ -432,3 +432,4 @@ form[data-form=task]{flex-wrap:wrap;gap:8px}form[data-form=task] input[name=titl
 .pfg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:6px}
 .pfd{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--fg);font:inherit;font-size:11px;min-width:0}
 .pfd b{font-size:12px}.pfd.on{border-color:var(--accent);color:var(--accent)}.pfd:disabled{opacity:.4}
+.pfd.off{opacity:.4}

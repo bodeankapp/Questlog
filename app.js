@@ -66,9 +66,9 @@ function lockChip(q,btn){var L=lockInfo(q);if(!L||isDone(q))return '';return '<s
 var WDN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 function dayChips(mon){var t=today(),h='',i,dk,st,p,txt,d;for(i=0;i<7;i++){dk=FEAT.addDays(mon,i);d=FEAT.parseKey(dk);st=dayStat(dk);p=dayPerfect(dk);
   txt=!st?'\u2013':(state.perfFix&&state.perfFix[dk])?'\u2713*':p?'\u2713':(st.none?'no data':st.done+'/'+st.total);
-  h+='<button class="pfd'+(p?' on':'')+'" data-act="perf-fix" data-id="'+dk+'"'+(!st?' disabled':'')+'><span>'+WDN[d.getDay()]+' '+d.getDate()+'</span><b>'+txt+'</b></button>';}return '<div class="pfg">'+h+'</div>';}
+  h+='<div class="pfd'+(p?' on':'')+(!st?' off':'')+'"><span>'+WDN[d.getDay()]+' '+d.getDate()+'</span><b>'+txt+'</b></div>';}return '<div class="pfg">'+h+'</div>';}
 function lockBox(q){var L=lockInfo(q);if(!L||!(ui.info&&ui.info['lk'+q.id]))return '';var t=today(),h='',m,ym,i,mons;
-  var note='<div class="small muted" style="margin-top:6px">A perfect day: at least '+FEAT.MIN_PERFECT+' daily habits due and all done. Tap a past day to mark it perfect if the app missed it (*), tap again to undo. Only mark days you really finished.</div>';
+  var note='<div class="small muted" style="margin-top:6px">A perfect day: at least '+FEAT.MIN_PERFECT+' daily habits due and all done. A * marks a day that was set to perfect earlier.</div>';
   if(q.kind==='weekly'){h='<div class="small muted">This week</div>'+dayChips(FEAT.mondayOf(t));}
   else if(q.kind==='monthly'){ym=t.slice(0,7);m=FEAT.mondayOf(ym+'-01');if(m<ym+'-01')m=FEAT.addDays(m,7);
     for(;m.slice(0,7)===ym;m=FEAT.addDays(m,7)){var pd=perfDays(m);h+='<div class="small" style="margin-top:8px"><b>Week of '+FEAT.parseKey(m).getDate()+' '+monthName(ym).split(' ')[0]+'</b> <span class="muted num">'+pd+'/5 perfect days'+(pd>=5?' \u00b7 perfect week':'')+'</span></div>'+dayChips(m);}}
@@ -1009,7 +1009,7 @@ document.addEventListener('click',function(e){
   else if(a==='add-sug'){var s=SUGGEST.suggest(state,Date.now(),12).filter(function(x){return x.id===id;})[0];if(s){state.quests.push(mk(s.kind,s.title,s.stat,s.effort));state=SUGGEST.accept(state,id);toast('Quest added');commit();}}
   else if(a==='dis-sug'){state=SUGGEST.dismiss(state,id);commit();}
   else if(a==='report'){ui.report=SUGGEST.report(state,Date.now());if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(ui.report).then(function(){toast('Report copied');},function(){});render();}
-  else if(a==='perf-fix'){state.perfFix=state.perfFix||{};if(state.perfFix[id])delete state.perfFix[id];else if(id<=today())state.perfFix[id]=true;commit();}else if(a==='open-chest')openWeekChest(id);else if(a==='open-mchest')openMonthChest(id);
+  else if(a==='open-chest')openWeekChest(id);else if(a==='open-mchest')openMonthChest(id);
   else if(a==='equip')equip(id);
   else if(a==='unequip')unequip(id);
   else if(a==='salvage')salvage(id);
