@@ -406,3 +406,4 @@ form[data-form=task] input[name=title]{flex:1 1 0;min-width:0}.szs{flex:0 0 auto
 .tlt{white-space:nowrap}
 /* skill blocks: one colour per skill */
 .skb{display:inline-block;font:700 11px/1.2 var(--ui);font-style:normal;letter-spacing:.02em;padding:3px 8px;border-radius:8px;color:var(--text,inherit);background:color-mix(in srgb,var(--c) 24%,transparent);border:1px solid color-mix(in srgb,var(--c) 60%,transparent);margin-right:4px;white-space:nowrap}
+.slotbtn .pk{display:block;line-height:1.3}
