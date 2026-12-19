@@ -324,8 +324,8 @@ var LOOT = (function () {
 
   // Mythic chance in percent: steps up every 10 levels, like the other rarities. A mythic only comes from chests this way (bosses give theirs on the first win).
   var MYTHIC_L1 = 0.1, MYTHIC_L99 = 1.0, MYTHIC_DAILY_L1 = 0.05, MYTHIC_DAILY_L99 = 0.4;
-  var MONTHLY_MODS = [0, 0, 0, 1, 1]; MONTHLY_MODS.monthly = true; // monthly chest: no uncommon or rare, only ultra (72%), legendary (25%) and mythic (3%)
-  MONTHLY_MODS.odds = { mythic: 3, legendary: 25 };
+  var MONTHLY_MODS = [0, 0, 0, 1, 1]; MONTHLY_MODS.monthly = true; // monthly chest: no uncommon or rare, only ultra (82%), legendary (15%) and mythic (3%)
+  MONTHLY_MODS.odds = { mythic: 3, legendary: 15 };
   function mythicOdds(level, luck, mods) {
     level = normLevel(level); luck = clamp(Number(luck) || 0, 0, 30);
     var t = Math.min(9, Math.floor((level - 1) / 10)) / 9, d = mods === 'daily', a = d ? MYTHIC_DAILY_L1 : MYTHIC_L1, b = d ? MYTHIC_DAILY_L99 : MYTHIC_L99;
