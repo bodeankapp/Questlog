@@ -434,3 +434,7 @@ form[data-form=task]{flex-wrap:wrap;gap:8px}form[data-form=task] input[name=titl
 .pfd b{font-size:12px}.pfd.on{border-color:var(--accent);color:var(--accent)}.pfd:disabled{opacity:.4}
 .pfd.off{opacity:.4}
 .sk{margin-top:8px}.sbar{height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:3px}.sbar i{display:block;height:100%;background:var(--accent)}
+
+.cs{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 0 14px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.cs::-webkit-scrollbar{display:none}
+.cs-i{flex:0 0 100%;scroll-snap-align:start;display:flex;align-items:center;gap:6px;min-width:0}.cs.multi .cs-i{flex-basis:90%}
+.cs-i .banner{flex:1;min-width:0;margin:0;width:auto}
