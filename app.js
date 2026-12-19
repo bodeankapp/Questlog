@@ -69,6 +69,7 @@ var RM_OLD=[1,1.2,1.5,1.9,2.5],RM_NEW=[0.62,0.97,1.5,2.33,3.6],RIDS=['common','u
 function lfOld(l){return 1+3*(l-1)/98;}
 function migrateItem(it,lv){ // old items: attack/defence/health x10 + new rarity steps (num 2), then the steeper item level curve (num 3)
   if(!it)return it;
+  if(!it.mythic&&it.rarity==='mythic'&&MYTHIC.byId(it.id)){it.mythic=it.id;if(!it.il&&it.ilvl)it.il=it.ilvl|0;}  // old saved copy of a mythic: use the live definition (perks and stats)
   if(it.mythic){if(!it.il)it.il=MYTHIC.startLevel(it.mythic,lv||1);return it;}
   if(!it.stats||it.num===3)return it;
   if(it.num!==2){var ri=Math.max(0,RIDS.indexOf(it.rarity)),f=RM_NEW[ri]/RM_OLD[ri],ps={};
