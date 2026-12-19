@@ -114,6 +114,8 @@ function normalize(r){var s=JSON.parse(JSON.stringify(r));
   if(!Array.isArray(s.events))s.events=[];s.events=s.events.filter(function(e){return e&&e.title&&/^\d{4}-\d{2}-\d{2}$/.test(e.date||'');}).map(function(e){return {id:e.id||rid(),title:String(e.title),date:e.date,time:/^\d{2}:\d{2}$/.test(e.time||'')?e.time:'',done:!!e.done,note:e.note||'',uid:e.uid||'',src:e.src==='google'?'google':'',sh:Math.max(0,+e.sh||0),shDay:e.shDay||'',gold:Math.max(0,+e.gold||0),gxp:Math.max(0,+e.gxp||0),gxpDay:e.gxpDay||'',mins:Math.min(1440,Math.max(0,Math.round(+e.mins||0))),tmin:Math.min(600,Math.max(0,Math.round(+e.tmin||0)))};});
   s.tasks=(Array.isArray(s.tasks)?s.tasks:[]).filter(function(t){return t&&t.title&&/^\d{4}-\d{2}-\d{2}$/.test(t.date||'');}).map(function(t){return {id:t.id||rid(),title:String(t.title).slice(0,120),date:t.date,done:!!t.done,size:(t.size==='q'||t.size==='b')?t.size:'n',sh:Math.max(0,+t.sh||0),shDay:t.shDay||'',gold:Math.max(0,+t.gold||0),gxp:Math.max(0,+t.gxp||0),gxpDay:t.gxpDay||'',tmin:Math.min(600,Math.max(0,Math.round(+t.tmin||0)))};});
   if(!s.timers||typeof s.timers!=='object'||Array.isArray(s.timers))s.timers={};
+  s.activity=(Array.isArray(s.activity)?s.activity:[]).filter(function(e){return e&&e.title&&/^\d{4}-\d{2}-\d{2}$/.test(e.d||'');});
+  if(!s.actBack){s.actBack=true;s.tasks.forEach(function(t){if(t.done)s.activity.push({d:t.date,t:new Date(t.date+'T12:00:00').getTime(),k:'task',key:'t'+t.id,title:t.title,xp:t.gxp||0,m:1,st:''});});s.events.forEach(function(e){if(e.done)s.activity.push({d:e.date,t:new Date(e.date+'T12:00:00').getTime(),k:'event',key:'e'+e.id,title:e.title,xp:e.gxp||0,m:1,st:''});});}
   s.ui=UISTYLES.some(function(u){return u[0]===s.ui;})?s.ui:'classic';s.themeChosen=!!s.themeChosen;if(!s.theme||(s.theme==='system'&&!s.themeChosen))s.theme='light';
   return s;}
 function load(){try{var t=localStorage.getItem(KEY);return t?normalize(JSON.parse(t)):null;}catch(e){return null;}}
@@ -222,15 +224,15 @@ function checkAch(){if(checking||!state)return;checking=true;
 
 /* ---------- quest actions ---------- */
 function toggleRec(id){var q=byId(id);if(!q)return;
-  if(isDone(q)){award(qStats(q),-q.lastXp,'Undid: '+q.title);state.gold=Math.max(0,state.gold-(q.lastGold||0));q.lastGold=0;q.streak=Math.max(0,q.streak-1);q.lastDone=q.streak>0?prevOf(q):null;q.lastXp=0;state.totalCompleted=Math.max(0,state.totalCompleted-1);}
+  if(isDone(q)){award(qStats(q),-q.lastXp,'Undid: '+q.title);state.gold=Math.max(0,state.gold-(q.lastGold||0));q.lastGold=0;q.streak=Math.max(0,q.streak-1);q.lastDone=q.streak>0?prevOf(q):null;q.lastXp=0;state.totalCompleted=Math.max(0,state.totalCompleted-1);actRemove('q'+q.id);}
   else{var ns=(q.lastDone===prevOf(q)?q.streak:0)+1,xp=Math.round(unit(q)*(1+Math.min(ns-1,5)*0.1));
-    q.streak=ns;q.lastDone=keyFor(q.kind);q.lastXp=xp;q.lastGold=goldFor(xp);state.gold+=q.lastGold;state.totalCompleted++;state.bestStreak=Math.max(state.bestStreak||0,ns);award(qStats(q),xp,q.title);}
+    q.streak=ns;q.lastDone=keyFor(q.kind);q.lastXp=xp;q.lastGold=goldFor(xp);state.gold+=q.lastGold;state.totalCompleted++;state.bestStreak=Math.max(state.bestStreak||0,ns);award(qStats(q),xp,q.title);actAdd(q.kind==='daily'?'habit':'goal','q'+q.id,q.title,xp,qStats(q).join(','));}
   state=FEAT.recordDay(state,today());commit();}
 function toggleSub(id,sid,on){var q=byId(id);if(!q)return;var s=q.subs.filter(function(x){return x.id===sid;})[0];if(!s)return;
   s.done=!!on;award(qStats(q),s.done?SUB_XP:-SUB_XP,(s.done?'Step: ':'Undid step: ')+s.title);commit();}
 function claim(id){var q=byId(id);if(!q||q.done||q.subs.some(function(s){return !s.done;}))return;
-  q.done=true;q.doneAt=Date.now();q.awarded=unit(q);q.goldAwarded=goldFor(q.awarded);state.gold+=q.goldAwarded;state.totalCompleted++;award(qStats(q),q.awarded,'Quest complete: '+q.title);commit();}
-function reopen(id){var q=byId(id);if(!q||!q.done)return;award(qStats(q),-q.awarded,'Reopened: '+q.title);state.gold=Math.max(0,state.gold-(q.goldAwarded||0));q.goldAwarded=0;q.done=false;q.doneAt=null;q.awarded=0;state.totalCompleted=Math.max(0,state.totalCompleted-1);commit();}
+  q.done=true;q.doneAt=Date.now();q.awarded=unit(q);q.goldAwarded=goldFor(q.awarded);state.gold+=q.goldAwarded;state.totalCompleted++;award(qStats(q),q.awarded,'Quest complete: '+q.title);actAdd('quest','q'+q.id,q.title,q.awarded,qStats(q).join(','));commit();}
+function reopen(id){var q=byId(id);if(!q||!q.done)return;award(qStats(q),-q.awarded,'Reopened: '+q.title);state.gold=Math.max(0,state.gold-(q.goldAwarded||0));q.goldAwarded=0;q.done=false;q.doneAt=null;q.awarded=0;state.totalCompleted=Math.max(0,state.totalCompleted-1);actRemove('q'+q.id);commit();}
 
 /* ---------- loot ---------- */
 function rc(r){return r==='mythic'?MYTHIC_COLOR:'var(--rarity-'+r+')';}
@@ -475,7 +477,7 @@ function shopView(){shopSync();var stock=shopStock(),sold=state.shop.sold;
    '<div class="sech"><span class="cap">Potions</span><span class="cap">carry up to '+POTMAX+'</span></div><div class="stack">'+Object.keys(POTS).map(function(k){var P=POTS[k];return '<div class="card"><div class="row sp"><div class="row" style="gap:10px"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent)"><path d="'+P.ic+'"/></svg><b>'+P.name+'</b></div><span class="small muted num">you have '+state.potions[k]+'</span></div><p class="small muted" style="margin:6px 0 10px">'+P.desc+'</p><button class="btn sm pri" data-act="buy-pot" data-id="'+k+'"'+(state.gold<potPrice(k)||state.potions[k]>=POTMAX?' disabled':'')+'>Buy for '+potPrice(k)+' gold</button></div>';}).join('')+'</div>'+
    shardShopHtml()+
    '<div class="sech"><span class="cap">Gear for sale</span><span class="cap">refreshes daily</span></div><div class="stack">'+stock.map(function(it){var p=shopPrice(it),gone=sold.indexOf(it.id)>=0;return gone?'<div class="card muted small">Sold out: '+esc(it.name)+'</div>':itemHtml(it,{vs:true,side:true,actions:'<div class="row" style="margin-top:10px"><button class="btn sm pri" data-act="buy-gear" data-id="'+it.id+'"'+(state.gold<p?' disabled':'')+'>Buy for '+p+' gold</button></div>'});}).join('')+'</div>';}
-function menuList(){var rows=[['shop','chest','Shop'],['journal','journal','Journal'],['focus','focus','Focus mode'],['suggest','bulb','Quest suggestions'],['ach','trophy','Achievements'],['coll','paw','Companions and skins'],['quotes','quote','Quotes'],['stats','chart','Analytics'],['settings','gear','Settings']];
+function menuList(){var rows=[['shop','chest','Shop'],['journal','journal','Journal'],['weeklog','plan','Weekly log'],['focus','focus','Focus mode'],['suggest','bulb','Quest suggestions'],['ach','trophy','Achievements'],['coll','paw','Companions and skins'],['quotes','quote','Quotes'],['stats','chart','Analytics'],['settings','gear','Settings']];
   return '<div class="card" style="margin-top:12px"><ul class="menu">'+rows.map(function(r){return '<li><button class="mrow" data-act="go" data-id="'+r[0]+'">'+ic(r[1])+'<span>'+r[2]+'</span><span class="chev">'+ic('chev')+'</span></button></li>';}).join('')+'</ul></div>';}
 
 /* ---------- notepad (one-off tasks for the day) ---------- */
@@ -693,6 +695,48 @@ function skillPct(xp){var L=BOSS.skillLevelFor(xp,lvlCap()),lo=0,hi=0,i;
 function moreView(){return '<div class="top"><h1>More</h1></div>'+menuList();}
 function backBar(t){return '<div class="row" style="margin-bottom:14px"><button class="btn sm" data-act="go" data-id="">‹ Back</button><h2 class="disp" style="font-size:26px">'+t+'</h2></div>';}
 
+/* ---------- weekly log: every completed habit, goal, quest, task and event, plus the journal ---------- */
+var ACTK={habit:'Habit',goal:'Goal',quest:'Quest',task:'Task',event:'Event'};
+function actAdd(kind,key,title,xp,stat){if(!Array.isArray(state.activity))state.activity=[];state.activity.push({d:today(),t:Date.now(),k:kind,key:key,title:String(title||'').slice(0,120),xp:Math.max(0,Math.round(+xp||0)),m:BOSS.xm(lvl()),st:stat||''});if(state.activity.length>6000)state.activity.splice(0,state.activity.length-6000);}
+function actRemove(key){var a=state.activity||[],i;for(i=a.length-1;i>=0;i--)if(a[i].key===key){a.splice(i,1);return;}}
+function wlDays(mon){var o=[],i;for(i=0;i<7;i++)o.push(FEAT.addDays(mon,i));return o;}
+function wlRange(mon){var a=new Date(mon+'T12:00:00'),b=new Date(FEAT.addDays(mon,6)+'T12:00:00'),f=function(d,y){return d.toLocaleDateString(undefined,{day:'numeric',month:'short'});};return f(a)+' to '+f(b)+', '+b.getFullYear();}
+function wlData(mon){var days=wlDays(mon),acts=(state.activity||[]).filter(function(e){return days.indexOf(e.d)>=0;}),jr=(state.journal||[]).filter(function(e){return days.indexOf(e.date)>=0;}).sort(function(a,b){return a.t-b.t;}),
+  by={habit:0,goal:0,quest:0,task:0,event:0},perDay={},sk={},xp=0,tags={},mood=0;
+  acts.forEach(function(e){by[e.k]=(by[e.k]||0)+1;perDay[e.d]=(perDay[e.d]||0)+1;xp+=Math.round((e.xp||0)*(e.m||1));(e.st||'').split(',').filter(Boolean).forEach(function(s){sk[s]=(sk[s]||0)+1;});});
+  jr.forEach(function(e){mood+=e.mood||3;(e.tags||[]).forEach(function(t){tags[t]=(tags[t]||0)+1;});});
+  var best=null,bi;for(bi in perDay)if(!best||perDay[bi]>perDay[best])best=bi;
+  var topSk=Object.keys(sk).sort(function(a,b){return sk[b]-sk[a];})[0],topTags=Object.keys(tags).sort(function(a,b){return tags[b]-tags[a];}).slice(0,4);
+  return {mon:mon,days:days,acts:acts,jr:jr,by:by,perDay:perDay,total:acts.length,xp:xp,best:best,topSk:topSk,skN:topSk?sk[topSk]:0,active:Object.keys(perDay).length,avgMood:jr.length?mood/jr.length:0,topTags:topTags};}
+function wlPoint(e){var t=String(e.text||'').replace(/\s+/g,' ').trim(),m=t.match(/^(.{20,160}?[.!?])(\s|$)/),p=m?m[1]:t.slice(0,140)+(t.length>140?'...':'');return p;}
+function wlSummary(d){var L=[],dn=function(k){return new Date(k+'T12:00:00').toLocaleDateString(undefined,{weekday:'long'});},prev=wlData(FEAT.addDays(d.mon,-7));
+  if(!d.total)L.push('Nothing was ticked off this week.');
+  else{var parts=[];['habit','goal','quest','task','event'].forEach(function(k){if(d.by[k])parts.push(d.by[k]+' '+ACTK[k].toLowerCase()+(d.by[k]===1?'':'s'));});
+    L.push('You completed '+d.total+(d.total===1?' thing: ':' things: ')+parts.join(', ')+'.');
+    L.push('You were active on '+d.active+' of 7 days. Busiest day: '+dn(d.best)+' ('+d.perDay[d.best]+').');
+    if(d.topSk)L.push('Most trained skill: '+statName(d.topSk)+' ('+d.skN+').');
+    L.push('XP earned: '+fmtN(d.xp)+'.');
+    if(prev.total)L.push(d.total>prev.total?'That is '+(d.total-prev.total)+' more than the week before ('+prev.total+').':d.total<prev.total?'That is '+(prev.total-d.total)+' fewer than the week before ('+prev.total+').':'Same as the week before.');}
+  return L;}
+function wlWeeks(){var set={},cur=FEAT.mondayOf(today());set[cur]=1;(state.activity||[]).forEach(function(e){set[FEAT.mondayOf(e.d)]=1;});(state.journal||[]).forEach(function(e){set[FEAT.mondayOf(e.date)]=1;});return Object.keys(set).sort().reverse();}
+function wlText(d){var out=['Week '+wlRange(d.mon)],dn=function(k){return new Date(k+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});};
+  out.push('');wlSummary(d).forEach(function(l){out.push(l);});out.push('');
+  d.days.forEach(function(k){var l=d.acts.filter(function(e){return e.d===k;});if(l.length){out.push(dn(k));l.forEach(function(e){out.push('- ['+ACTK[e.k]+'] '+e.title);});}});
+  if(d.jr.length){out.push('');out.push('Journal ('+d.jr.length+' entries, average mood '+d.avgMood.toFixed(1)+'/5)');d.jr.forEach(function(e){out.push('- '+dn(e.date)+' (mood '+e.mood+'/5): '+String(e.text||'').replace(/\s+/g,' ').trim());});}
+  return out.join('\n');}
+function weeklogView(){var mon=ui.wl||FEAT.mondayOf(today()),d=wlData(mon),thisW=FEAT.mondayOf(today()),
+  tile=function(n,l){return '<div class="wlt"><b class="num">'+n+'</b><span>'+l+'</span></div>';},
+  sum=wlSummary(d).map(function(l){return '<li>'+esc(l)+'</li>';}).join('');
+  var days=d.days.map(function(k){var l=d.acts.filter(function(e){return e.d===k;});if(!l.length)return '';
+    return '<div class="card" style="margin-top:10px"><div class="row sp"><b>'+dayLabel(k,true)+'</b><span class="small muted num">'+l.length+' done</span></div><ul class="wll">'+l.map(function(e){return '<li><span class="wlk">'+ACTK[e.k]+'</span><span>'+esc(e.title)+'</span></li>';}).join('')+'</ul></div>';}).join('');
+  var jr=d.jr.length?'<div class="card" style="margin-top:12px"><div class="row sp"><span class="cap">Journal</span><span class="small muted">'+d.jr.length+(d.jr.length===1?' entry':' entries')+' · mood '+d.avgMood.toFixed(1)+'/5</span></div>'+(d.topTags.length?'<p class="small muted" style="margin:6px 0 0">Themes: '+d.topTags.map(esc).join(', ')+'</p>':'')+
+    '<div class="cap" style="margin-top:10px">Key points</div><ul class="wll">'+d.jr.map(function(e){return '<li><span class="wlk">'+new Date(e.date+'T12:00:00').toLocaleDateString(undefined,{weekday:'short'})+'</span><span>'+esc(wlPoint(e))+'</span></li>';}).join('')+'</ul></div>':'<div class="card muted small" style="margin-top:12px">No journal entries this week.</div>';
+  var weeks=wlWeeks().map(function(w){var x=wlData(w);return '<button class="wlw'+(w===mon?' on':'')+'" data-act="wlopen" data-id="'+w+'"><span>'+wlRange(w)+(w===thisW?' (this week)':'')+'</span><b class="num">'+x.total+' done'+(x.jr.length?' · '+x.jr.length+' journal':'')+'</b></button>';}).join('');
+  return backBar('Weekly log')+'<div class="card"><div class="row sp"><button class="btn sm" data-act="wlweek" data-id="-7" aria-label="Previous week">‹</button><span class="cap" style="text-align:center">'+wlRange(mon)+(mon===thisW?'<br>this week':'')+'</span><button class="btn sm" data-act="wlweek" data-id="7" aria-label="Next week"'+(mon>=thisW?' disabled':'')+'>›</button></div>'+
+   '<div class="wlts">'+tile(d.total,'done')+tile(d.by.habit+d.by.goal,'habits and goals')+tile(d.by.task+d.by.quest,'tasks and quests')+tile(d.by.event,'events')+'</div></div>'+
+   '<div class="card" style="margin-top:12px"><span class="cap">Summary</span><ul class="wll" style="margin-top:6px">'+sum+'</ul><div class="row" style="margin-top:10px"><button class="btn sm" data-act="wlcopy">Copy this week</button><span class="small muted">Paste it into a chat with Claude for a deeper summary.</span></div></div>'+
+   jr+(days?'<div class="sech"><span class="cap">Day by day</span></div>'+days:'')+
+   '<div class="sech"><span class="cap">All weeks</span></div><div class="stack">'+weeks+'</div><p class="small muted" style="margin-top:10px">Habits and goals are logged from the day this log was added. Earlier tasks and events were filled in from your checklist.</p>';}
 function journalView(){var t=today();ui.jDate=ui.jDate||t;var mon=FEAT.mondayOf(ui.jDate),days=[];for(var i=0;i<7;i++)days.push(FEAT.addDays(mon,i));
   var DN=['MON','TUE','WED','THU','FRI','SAT','SUN'],st=FEAT.journalStreak(state,t),ent=FEAT.journalOn(state,ui.jDate),ed=ui.jEdit?state.journal.filter(function(e){return e.id===ui.jEdit;})[0]:null;
   var week=days.map(function(d,i){var has=FEAT.journalOn(state,d).length>0;return '<button class="wd'+(has?' has':'')+'" data-act="jdate" data-id="'+d+'" aria-pressed="'+(d===ui.jDate)+'"><span>'+DN[i]+'</span><b>'+Number(d.slice(8))+'</b></button>';}).join('');
@@ -820,7 +864,7 @@ function viewerSync(){var stage=$('#viewer3d');if(!stage||!viewerOk()){viewerDes
 function render(){
   if(!state){$('#app').innerHTML='<p class="muted">Loading your hero...</p>';return;}
   var t=ui.tab,sub=ui.sub,html='';
-  if(t==='more'&&sub){html={journal:journalView,focus:focusView,ach:achView,coll:collView,quotes:quotesView,stats:statsView,suggest:sugView,settings:settingsView,shop:shopView}[sub]();}
+  if(t==='more'&&sub){html={journal:journalView,weeklog:weeklogView,focus:focusView,ach:achView,coll:collView,quotes:quotesView,stats:statsView,suggest:sugView,settings:settingsView,shop:shopView}[sub]();}
   else html={home:homeView,plan:planView,dungeon:dungeonView,hero:heroView,more:moreView}[t]();
   var navs=[['dungeon','Dungeon'],['plan','Plan'],['home','Home'],['hero','Hero'],['more','More']];
   viewerDetach();
@@ -857,7 +901,7 @@ document.addEventListener('click',function(e){
   else if(a==='cancel-form'){ui.form=false;ui.editId=null;render();}
   else if(a==='ev-new'){if(ui.tab!=='plan'&&ui.tab!=='home'){ui.tab='plan';ui.sub=null;ui.seg='today';}ui.evForm={id:null,date:b.dataset.date||today()};ui.form=false;window.scrollTo(0,0);render();}
   else if(a==='ev-cancel'){ui.evForm=null;render();}
-  else if(a==='ev-toggle'){var ev=evById(id);if(ev&&ev.date>today()&&!ev.done){toast('Not yet: this event is on '+dayLabel(ev.date)+'. You can complete it on the day.');return;}if(ev){ev.done=!ev.done;shardToggle(ev,'Event');commit();}}
+  else if(a==='ev-toggle'){var ev=evById(id);if(ev&&ev.date>today()&&!ev.done){toast('Not yet: this event is on '+dayLabel(ev.date)+'. You can complete it on the day.');return;}if(ev){ev.done=!ev.done;shardToggle(ev,'Event');if(ev.done)actAdd('event','e'+ev.id,ev.title,ev.gxp||0,'');else actRemove('e'+ev.id);commit();}}
   else if(a==='ev-menu'){ui.evMenu=ui.evMenu===id?null:id;ui.evConfirm=null;render();}
   else if(a==='ev-edit'){var ev2=evById(id);if(ev2){ui.evMenu=null;ui.evForm={id:id,date:ev2.date};ui.form=false;window.scrollTo(0,0);render();}}
   else if(a==='ev-ask-del'){ui.evConfirm=id;render();}
@@ -869,7 +913,7 @@ document.addEventListener('click',function(e){
   else if(a==='pyear'){ui.pYear=(ui.pYear||+today().slice(0,4))+(+id);render();}
   else if(a==='pgoto'){ui.seg='month';ui.pMonth=id;ui.pDate=id===today().slice(0,7)?today():id+'-01';render();}
   else if(a==='dict'){dictToggle(id);}
-  else if(a==='task-toggle'){var tk=state.tasks.filter(function(x){return x.id===id;})[0];if(tk){tk.done=!tk.done;shardToggle(tk,'Task');commit();}}
+  else if(a==='task-toggle'){var tk=state.tasks.filter(function(x){return x.id===id;})[0];if(tk){tk.done=!tk.done;shardToggle(tk,'Task');if(tk.done)actAdd('task','t'+tk.id,tk.title,tk.gxp||0,'');else actRemove('t'+tk.id);commit();}}
   else if(a==='task-del'){state.tasks=state.tasks.filter(function(x){return x.id!==id;});commit();}
   else if(a==='task-clear'){state.tasks=state.tasks.filter(function(x){return !x.done;});commit();}
   else if(a==='gc-sync'){if(!/\.apps\.googleusercontent\.com$/.test(GC.cid)){ui.gMsg='Paste your Google client ID first.';render();return;}gcSync(true);}
@@ -885,6 +929,9 @@ document.addEventListener('click',function(e){
   else if(a==='tm-reset'){delete state.timers[id];tmKeepAlive();commit();}
   else if(a==='tm-dismiss'){ui.timerAlert=ui.timerAlert.filter(function(x){return x!==id;});tmStopAlarm();render();}
   else if(a==='tm-done'){ui.timerAlert=ui.timerAlert.filter(function(x){return x!==id;});tmStopAlarm();var sb=document.createElement('button');sb.dataset.act=b.dataset.to;sb.dataset.id=id.slice(1);sb.style.display='none';document.body.appendChild(sb);sb.click();document.body.removeChild(sb);}
+  else if(a==='wlweek'){var wm=FEAT.addDays(ui.wl||FEAT.mondayOf(today()),+id);if(wm<=FEAT.mondayOf(today())){ui.wl=wm;render();}}
+  else if(a==='wlopen'){ui.wl=id;window.scrollTo(0,0);render();}
+  else if(a==='wlcopy'){var wt=wlText(wlData(ui.wl||FEAT.mondayOf(today())));try{navigator.clipboard.writeText(wt).then(function(){toast('Week copied');},function(){toast('Could not copy');});}catch(x){toast('Could not copy');}}
   else if(a==='buy-gear')buyGear(id);
   else if(a==='buy-shard')buyShard(+id);
   else if(a==='buy-pot')buyPot(id);

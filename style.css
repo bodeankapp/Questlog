@@ -418,3 +418,11 @@ form[data-form=task] input[name=title]{flex:1 1 0;min-width:0}.szs{flex:0 0 auto
 .tmalert .row{flex-wrap:wrap;gap:8px}.tmalert .btn{white-space:nowrap}
 .tmin{width:64px;min-height:44px;border-radius:12px;border:1px solid var(--line,#ccc);padding:0 8px;font:600 14px var(--ui);background:transparent;color:inherit}
 form[data-form=task]{flex-wrap:wrap;gap:8px}form[data-form=task] input[name=title]{flex:1 1 100%;min-width:0}form[data-form=task] .szs{flex:1 1 auto}
+/* weekly log */
+.wlts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.wlt{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:8px 4px;border-radius:12px;background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.wlt b{font-size:20px}.wlt span{font-size:10.5px;line-height:1.2;color:var(--muted,#6b6f8a)}
+.wll{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}.wll li{display:flex;gap:8px;align-items:baseline;min-width:0;overflow-wrap:anywhere;font-size:14px;line-height:1.35}
+.wlk{flex:0 0 auto;font:700 10px var(--ui);letter-spacing:.05em;text-transform:uppercase;color:var(--accent-text,var(--accent));min-width:42px}
+.wlw{display:flex;justify-content:space-between;gap:8px;align-items:center;text-align:left;width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line,#ddd);background:transparent;color:inherit;font:500 13px var(--ui)}
+.wlw.on{border-color:var(--accent)}.wlw b{font-size:12px;white-space:nowrap}
