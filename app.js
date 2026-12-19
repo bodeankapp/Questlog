@@ -304,6 +304,17 @@ function shopStock(){var t=today(),rng=BOSS.makeRng(hashStr('shop'+t)),L=lvl(),m
   for(i=0;i<5;i++){var si=Math.floor(rng()*sl.length),slot=sl.splice(si,1)[0],ri=Math.min(3,LOOT.rollRarityIndex(L,0,rng,null,mods));var it=LOOT.makeItem(slot,LOOT.RARITIES[ri].id,L,rng);it.id='sh'+t.replace(/-/g,'')+i;out.push(it);}
   return out;}
 function shopSync(){var t=today();if(!state.shop||state.shop.day!==t)state.shop={day:t,sold:[]};}
+/* shard shop: limited stock that restocks every Monday */
+var SHSTOCK=[{k:0,n:5,max:6},{k:1,n:1,max:3},{k:2,n:1,max:1}];
+function weekMon(k){var d=new Date(k+'T12:00:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function shardSync(){var w=weekMon(today());if(!state.shardShop||state.shardShop.wk!==w)state.shardShop={wk:w,b:[0,0,0]};}
+function shardUnit(){return Math.max(6,Math.round(7*goldLf()));}
+function shardPrice(i){var u=shardUnit();return i===0?5*u:i===1?Math.round(u*CONV[0]*1.2):Math.round(u*CONV[0]*CONV[1]*1.3);}
+function buyShard(i){shardSync();var d=SHSTOCK[i];if(!d)return;if(state.shardShop.b[i]>=d.max){toast('Sold out until Monday');return;}var p=shardPrice(i);if(state.gold<p){toast('Not enough gold');return;}
+  state.gold-=p;state.shardShop.b[i]++;state[TIERK[i]]+=d.n;toast('+'+d.n+' '+TIERN[i].toLowerCase());commit();}
+function shardShopHtml(){shardSync();var mon=new Date(weekMon(today())+'T12:00:00');mon.setDate(mon.getDate()+7);var left=Math.max(1,Math.round((mon-new Date())/864e5));
+  return '<div class="sech"><span class="cap">Forge shards</span><span class="cap">restocks Monday, in '+left+(left===1?' day':' days')+'</span></div><div class="stack">'+SHSTOCK.map(function(d,i){var rest=d.max-state.shardShop.b[i],p=shardPrice(i),out=rest<=0;
+    return '<div class="card"><div class="row sp"><b>'+d.n+' '+TIERN[i].toLowerCase()+'</b><span class="small muted num">'+(out?'sold out':rest+' left this week')+'</span></div><div class="row" style="margin-top:8px"><button class="btn sm'+(out||state.gold<p?' ghost':' pri')+'" data-act="buy-shard" data-id="'+i+'"'+(out||state.gold<p?' disabled':'')+'>Buy for '+p+' gold</button></div></div>';}).join('')+'</div>';}
 function buyGear(id){shopSync();var it=shopStock().filter(function(x){return x.id===id;})[0];if(!it||state.shop.sold.indexOf(id)>=0)return;var p=shopPrice(it);
   if(state.gold<p){toast('Not enough gold');return;}if(state.inventory.length>=MAXBAG){toast('Bag is full. Sell something first.');return;}
   state.gold-=p;state.shop.sold.push(id);bagAdd(it);toast('Bought '+it.name);commit();}
@@ -419,6 +430,7 @@ function homeView(){var L=lvl(),p=BOSS.progress(state.xp,lvlCap()),ov=FEAT.overa
 function shopView(){shopSync();var stock=shopStock(),sold=state.shop.sold;
   return backBar('Shop')+'<div class="card"><div class="row sp"><span class="cap">Your gold</span><b class="num" style="font-size:20px">'+state.gold+' <i class="coin"></i></b></div><div class="row sp" style="margin-top:6px"><span class="cap">Forge shards</span><b class="num" style="color:var(--accent-text)">'+state.shards+' · '+state.shards2+' · '+state.shards3+'</b></div><p class="small muted" style="margin:6px 0 0">Earn gold from quests, chests and bosses. Sell gear from your bag on the Hero tab. The gear stock changes every day.</p></div>'+
    '<div class="sech"><span class="cap">Potions</span><span class="cap">carry up to '+POTMAX+'</span></div><div class="stack">'+Object.keys(POTS).map(function(k){var P=POTS[k];return '<div class="card"><div class="row sp"><div class="row" style="gap:10px"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent)"><path d="'+P.ic+'"/></svg><b>'+P.name+'</b></div><span class="small muted num">you have '+state.potions[k]+'</span></div><p class="small muted" style="margin:6px 0 10px">'+P.desc+'</p><button class="btn sm pri" data-act="buy-pot" data-id="'+k+'"'+(state.gold<potPrice(k)||state.potions[k]>=POTMAX?' disabled':'')+'>Buy for '+potPrice(k)+' gold</button></div>';}).join('')+'</div>'+
+   shardShopHtml()+
    '<div class="sech"><span class="cap">Gear for sale</span><span class="cap">refreshes daily</span></div><div class="stack">'+stock.map(function(it){var p=shopPrice(it),gone=sold.indexOf(it.id)>=0;return gone?'<div class="card muted small">Sold out: '+esc(it.name)+'</div>':itemHtml(it,{vs:true,side:true,actions:'<div class="row" style="margin-top:10px"><button class="btn sm pri" data-act="buy-gear" data-id="'+it.id+'"'+(state.gold<p?' disabled':'')+'>Buy for '+p+' gold</button></div>'});}).join('')+'</div>';}
 function menuList(){var rows=[['shop','chest','Shop'],['journal','journal','Journal'],['focus','focus','Focus mode'],['suggest','bulb','Quest suggestions'],['ach','trophy','Achievements'],['coll','paw','Companions and skins'],['quotes','quote','Quotes'],['stats','chart','Analytics'],['settings','gear','Settings']];
   return '<div class="card" style="margin-top:12px"><ul class="menu">'+rows.map(function(r){return '<li><button class="mrow" data-act="go" data-id="'+r[0]+'">'+ic(r[1])+'<span>'+r[2]+'</span><span class="chev">'+ic('chev')+'</span></button></li>';}).join('')+'</ul></div>';}
@@ -826,6 +838,7 @@ document.addEventListener('click',function(e){
   else if(a==='task-size'){var tz=state.tasks.filter(function(x){return x.id===id;})[0];if(tz&&!tz.done){tz.size=tz.size==='q'?'n':tz.size==='n'?'b':'q';commit();}}
   else if(a==='odds'){ui.modal={type:'odds',kind:id};render();}
   else if(a==='buy-gear')buyGear(id);
+  else if(a==='buy-shard')buyShard(+id);
   else if(a==='buy-pot')buyPot(id);
   else if(a==='sell-junk'){if(ui.junk)sellJunk();else{ui.junk=true;render();setTimeout(function(){if(ui.junk){ui.junk=false;softRender();}},4000);}}
   else if(a==='lo-heal'){ui.noHeal=!ui.noHeal;render();}
