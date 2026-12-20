@@ -28,7 +28,7 @@ var ICONS={
 function loginStrip(){var t=today(),l=state.login||{last:'',streak:0,best:0},cur=(l.last===t||l.last===FEAT.addDays(t,-1))?(l.streak||0):0,
   cat=FEAT.STREAKCATS.filter(function(c){return c.id==='login';})[0],nx=null,i,dots='';
   if(cat)for(i=0;i<cat.steps.length;i++)if(cat.steps[i]>cur){nx=cat.steps[i];break;}
-  for(i=6;i>=0;i--){var k=FEAT.addDays(t,-i),on=cur>0&&k<=l.last&&k>FEAT.addDays(l.last,-cur);dots+='<i class="lgd'+(on?' on':'')+(i===0?' now':'')+'" title="'+dayLabel(k)+(on?': opened the app':'')+'"></i>';}
+  var fill=cur>0?((cur-1)%7)+1:0;for(i=1;i<=7;i++){dots+='<i class="lgd'+(i<=fill?' on':'')+(i===fill?' now':'')+'"></i>';}
   return '<div class="lgs" role="img" aria-label="Daily log-in streak: '+cur+' '+(cur===1?'day':'days')+(nx?', next goal '+nx:'')+'"><span class="lgf">'+ic('flame')+'</span><span class="lgn num"><b>'+cur+'</b> <span class="muted">day'+(cur===1?'':'s')+'</span></span><span class="lgds">'+dots+'</span>'+(nx?'<span class="lgx small muted num">next '+nx+'</span>':'')+'</div>';}
 function ic(n){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+ICONS[n]+'"/></svg>';}
 
