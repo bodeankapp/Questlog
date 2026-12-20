@@ -487,3 +487,11 @@ form[data-form=task]{flex-wrap:wrap;gap:8px}form[data-form=task] input[name=titl
 .todo .qtr{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.todo .qtr .qt{min-width:0;flex:1}.todo .qtr .tm{flex:none;white-space:nowrap}
 
 .todo .qx{margin-top:1px}
+
+.lgs{display:flex;align-items:center;gap:8px;min-width:0;font-size:13px}
+.lgf{display:inline-grid;place-items:center;color:var(--accent-text)}.lgf svg{width:16px;height:16px}
+.lgn{white-space:nowrap}.lgn b{font-weight:700}
+.lgds{display:inline-flex;gap:4px;align-items:center}
+.lgd{width:7px;height:7px;border-radius:50%;background:var(--line2);display:inline-block}.lgd.on{background:var(--accent)}.lgd.now{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 28%,transparent)}
+.lgx{white-space:nowrap}
+@media (max-width:360px){.lgx{display:none}}
