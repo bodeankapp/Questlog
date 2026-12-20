@@ -96,8 +96,10 @@ function lockBox(q){var L=lockInfo(q);if(!L||!(ui.info&&ui.info['lk'+q.id]))retu
 function lockOn(q){var L=lockInfo(q);return !!(L&&L.locked&&!doneNow(q));}
 var DAYN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],DAYORD=[1,2,3,4,5,6,0];
 function restricted(q){return q.kind==='daily'&&Array.isArray(q.days)&&q.days.length>0&&q.days.length<7;}
-function dueToday(q){return !restricted(q)||q.days.indexOf(new Date().getDay())>=0;}
-function prevOf(q){if(!restricted(q))return prevKey(q.kind);var d=new Date();for(var i=1;i<=7;i++){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()-i);if(q.days.indexOf(x.getDay())>=0)return ymd(x);}return prevKey(q.kind);}
+function frozenNow(q){return q.kind==='daily'&&FEAT.frozenOn(q,ymd(new Date()));}
+function dueToday(q){if(frozenNow(q))return false;return !restricted(q)||q.days.indexOf(new Date().getDay())>=0;}
+function prevOf(q){if(q.kind==='daily'&&q.fz&&q.fz.length){var d0=new Date();for(var j=1;j<=400;j++){var x0=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate()-j);if(FEAT.onDay(q,ymd(x0)))return ymd(x0);}return prevKey(q.kind);}
+  if(!restricted(q))return prevKey(q.kind);var d=new Date();for(var i=1;i<=7;i++){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()-i);if(q.days.indexOf(x.getDay())>=0)return ymd(x);}return prevKey(q.kind);}
 function dayChip(q){if(!restricted(q))return '';var s=q.days.slice().sort(function(a,b){return DAYORD.indexOf(a)-DAYORD.indexOf(b);}),k=s.join();
   var t=k==='1,2,3,4,5'?'Weekdays':k==='6,0'?'Weekends':s.map(function(i){return DAYN[i];}).join(' ');return '<span class="tchip">'+t+'</span>';}
 function liveStreak(q){return (q.lastDone===keyFor(q.kind)||q.lastDone===prevOf(q))?q.streak:0;}
@@ -128,7 +130,7 @@ function migrateItem(it,lv){ // old items: attack/defence/health x10 + new rarit
 function normalize(r){var s=JSON.parse(JSON.stringify(r));
   s.stats=Object.assign({body:0,mind:0,craft:0,career:0,spirit:0},s.stats||{});
   ['quests','log','inventory','bossesDefeated','savedQuotes','dismissedSuggestions','acceptedSuggestions'].forEach(function(k){if(!Array.isArray(s[k]))s[k]=[];});
-  s.quests.forEach(function(q){q.days=Array.isArray(q.days)?q.days.filter(function(x){return x>=0&&x<=6&&x%1===0;}):[];q.subs=Array.isArray(q.subs)?q.subs:[];q.st=STAT_K[q.st]?q.st:'';q.ups=cleanUps(q.ups);q.subs.forEach(function(x){x.st=STAT_K[x.st]?x.st:'';x.ups=cleanUps(x.ups);});q.effort=+q.effort||1;if(!Array.isArray(q.stats)||!q.stats.length)q.stats=[q.stat||'mind'];q.lock=!!q.lock&&!!LOCKN[q.kind];q.req=(Array.isArray(q.req)?q.req:[]).filter(function(r){return r&&({count:1,after:1,date:1,streak:1})[r.t];}).slice(0,3);});
+  s.quests.forEach(function(q){q.days=Array.isArray(q.days)?q.days.filter(function(x){return x>=0&&x<=6&&x%1===0;}):[];q.subs=Array.isArray(q.subs)?q.subs:[];q.fz=(Array.isArray(q.fz)?q.fz:[]).filter(function(z){return z&&/^\d{4}-\d\d-\d\d$/.test(z.f)&&/^\d{4}-\d\d-\d\d$/.test(z.t)&&z.f<=z.t;}).map(function(z){return {f:z.f,t:z.t};}).slice(-12);q.st=STAT_K[q.st]?q.st:'';q.ups=cleanUps(q.ups);q.subs.forEach(function(x){x.st=STAT_K[x.st]?x.st:'';x.ups=cleanUps(x.ups);});q.effort=+q.effort||1;if(!Array.isArray(q.stats)||!q.stats.length)q.stats=[q.stat||'mind'];q.lock=!!q.lock&&!!LOCKN[q.kind];q.req=(Array.isArray(q.req)?q.req:[]).filter(function(r){return r&&({count:1,after:1,date:1,streak:1})[r.t];}).slice(0,3);});
   if(!s.lockPerfect1){s.lockPerfect1=true;s.quests.forEach(function(q){if(LOCKN[q.kind]&&/perfect/i.test(q.title||'')&&!q.lock){q.lock=true;q.effort=5;q.stats=STATS.map(function(x){return x[0];});q.stat=q.stats[0];}});}
   s.login=(s.login&&typeof s.login==='object')?{last:String(s.login.last||''),streak:+s.login.streak||0,best:+s.login.best||0}:{last:'',streak:0,best:0};
   if(!Array.isArray(s.compOwned))s.compOwned=[];
@@ -480,13 +482,21 @@ function quoteHtml(q,withBtn){var w=q.text.trim().split(' '),last=w.pop();
   var on=state.savedQuotes.indexOf(q.id)>=0;
   return '<div class="quote'+(q.text.length>95?' long':'')+'" style="position:relative">'+(withBtn&&q.id?'<button class="save qfav" data-act="saveq" data-id="'+q.id+'" aria-pressed="'+on+'" aria-label="'+(on?'Remove from favourites':'Add to favourites')+'">'+(on?'★':'☆')+'</button>':'')+'<p>'+esc(w.join(' '))+' <em>'+esc(last)+'</em></p><span class="tag">'+quoteBy(q)+'</span>'+(withBtn?'<div style="margin-top:14px"><button class="btn pri" data-act="go" data-id="focus">Lock in: focus mode</button></div>':'')+'</div>';}
 function heroSvg(){var g={};SLOTS.forEach(function(s){var r=state.equipped[s];g[s]=r?((r.mythic||r.rarity==='mythic')?'legendary':r.rarity):null;});return HERO.render({tier:HERO.tierForLevel(lvl()),equipped:g,glow:true});}
+function fzChip(q){if(q.kind!=='daily'||!q.fz||!q.fz.length)return '';var t=today(),z=q.fz.filter(function(x){return x.t>=t;}).sort(function(a,b){return a.f<b.f?-1:1;})[0];if(!z)return '';return z.f<=t?'<span class="stp s-wait">Frozen until '+dayLabel(z.t)+'</span>':'<span class="stp s-todo">Freeze from '+dayLabel(z.f)+'</span>';}
+function freezeModal(m){var q=byId(m.id);if(!q)return '<div class="cap">Freeze</div><button class="btn full" data-act="close">Close</button>';var t=today(),e=FEAT.addDays(t,13);
+  var ws=(q.fz||[]).map(function(z,i){return {z:z,i:i};}).filter(function(o){return o.z.t>=t;}).map(function(o){return '<li class="row sp"><span class="small">'+dayLabel(o.z.f)+' to '+dayLabel(o.z.t)+(o.z.f<=t?' <b>(active)</b>':'')+'</span><button class="btn sm" data-act="fz-end" data-id="'+q.id+'" data-i="'+o.i+'">'+(o.z.f<=t?'Unfreeze now':'Remove')+'</button></li>';}).join('');
+  return '<div class="cap">Freeze habit</div><div class="disp" style="font-size:18px;margin:4px 0 2px">'+esc(q.title)+'</div><p class="small muted" style="margin:4px 0 10px">While frozen this habit is not due. It keeps your streak and does not count against perfect days.</p>'+
+   '<div class="stcs">'+[[7,'1 week'],[14,'2 weeks'],[21,'3 weeks'],[28,'4 weeks']].map(function(c){return '<button class="chip" type="button" data-act="fz-quick" data-n="'+c[0]+'">'+c[1]+'</button>';}).join('')+'</div>'+
+   '<form data-form="fz" data-id="'+q.id+'" style="margin-top:10px"><div class="row" style="gap:10px"><label class="f" style="flex:1"><span class="cap">From</span><input type="date" id="fz-from" name="from" value="'+t+'" required></label><label class="f" style="flex:1"><span class="cap">Until (including)</span><input type="date" id="fz-to" name="to" value="'+e+'" required></label></div>'+
+   '<button class="btn pri full" type="submit" style="margin-top:10px">Freeze</button></form>'+(ws?'<div class="cap" style="margin-top:16px">Planned freezes</div><ul class="stt" style="max-height:none">'+ws+'</ul>':'')+
+   '<button class="btn full" data-act="close" style="margin-top:12px">Close</button>';}
 function recCard(q){var d=isDone(q),st=liveStreak(q),off=!dueToday(q);
   return '<div class="stack"><article class="q'+(d?' done':'')+(off?' off':'')+'"><button class="check"'+(off?' disabled':'')+(lockOn(q)?' aria-disabled="true"':'')+' data-act="toggle" data-id="'+q.id+'" aria-pressed="'+d+'" aria-label="Mark done: '+esc(q.title)+'">'+ic('check')+'</button>'+
-   '<div><div class="qt">'+esc(q.title)+'</div><div class="qm"><span>'+statChips(q)+'</span><span>+'+fxs(unit(q))+' XP</span>'+lockChip(q,true)+(q.time&&q.kind==='daily'?timeChip(q.time):'')+dayChip(q)+(off?'<span>Not today</span>':'')+(st>=2?'<span>'+st+'-'+PER[q.kind]+' streak</span>':'')+'</div>'+timerHtml('q',q)+'</div>'+
+   '<div><div class="qt">'+esc(q.title)+'</div><div class="qm"><span>'+statChips(q)+'</span><span>+'+fxs(unit(q))+' XP</span>'+lockChip(q,true)+(q.time&&q.kind==='daily'?timeChip(q.time):'')+dayChip(q)+fzChip(q)+(off&&!frozenNow(q)?'<span>Not today</span>':'')+(st>=2?'<span>'+st+'-'+PER[q.kind]+' streak</span>':'')+'</div>'+timerHtml('q',q)+'</div>'+
    '<button class="more" data-act="menu" data-id="'+q.id+'" aria-label="Options">⋯</button></article>'+menuHtml(q)+lockBox(q)+'</div>';}
 function menuHtml(q){if(ui.menuId!==q.id)return '';
   if(ui.confirmId===q.id)return '<div class="row" style="padding:6px 2px"><span class="small muted">Delete this quest?</span><button class="btn sm dng" data-act="del" data-id="'+q.id+'">Delete</button><button class="btn sm" data-act="keep">Keep</button></div>';
-  return '<div class="row" style="padding:6px 2px"><button class="btn sm" data-act="edit" data-id="'+q.id+'">Edit</button><button class="btn sm dng" data-act="ask-del" data-id="'+q.id+'">Delete</button></div>';}
+  return '<div class="row" style="padding:6px 2px"><button class="btn sm" data-act="edit" data-id="'+q.id+'">Edit</button>'+(q.kind==='daily'?'<button class="btn sm" data-act="freeze" data-id="'+q.id+'">'+(q.fz&&q.fz.some(function(z){return z.t>=today();})?'Freeze…':'Freeze')+'</button>':'')+'<button class="btn sm dng" data-act="ask-del" data-id="'+q.id+'">Delete</button></div>';}
 function dueChip(q){if(!q.due)return '';var d=new Date(q.due+'T00:00:00'),t=new Date(),n=Math.round((d-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5);if(isNaN(n))return '';
   return n<0?'<span class="late">'+(-n)+'d overdue</span>':n===0?'<span>due today</span>':'<span>'+n+'d left</span>';}
 var STAT_K={todo:'Not started',doing:'In progress',wait:'Waiting for reply',block:'Blocked'};
@@ -951,6 +961,7 @@ function settingsView(){return backBar('Settings')+'<div class="card"><span clas
 /* ---------- modal ---------- */
 function modalView(){var m=ui.modal;if(!m)return '';var body='';
   if(m.type==='status'){body=statusModal(m);}
+  else if(m.type==='freeze'){body=freezeModal(m);}
   else if(m.type==='loot'){
     body='<div class="cap" style="text-align:center;margin-bottom:10px">'+esc(m.title||'Chest opened')+' · '+m.ids.length+' item'+(m.ids.length>1?'s':'')+(m.note?' · '+esc(m.note):'')+'</div><div class="stack">'+m.ids.map(function(id,k){var i=findBag(id),ref=i>=0?state.inventory[i]:null;
       return '<div class="reveal" style="animation-delay:'+(k*0.25)+'s">'+(ref?itemHtml(ref,{vs:true,side:true,actions:'<div class="row" style="margin-top:10px"><button class="btn sm pri" data-act="equip" data-id="'+id+'">Equip</button></div>'}):'<p class="small muted">Already moved or equipped.</p>')+'</div>';}).join('')+'</div><button class="btn full" data-act="close" style="margin-top:12px">Keep all in bag</button>';}
@@ -1121,6 +1132,9 @@ document.addEventListener('click',function(e){
   else if(a==='door'){if(baseDone()>=9){var firstOpen=!state.doorOpen;state.doorOpen=true;ui.modal={type:'door',first:firstOpen};commit();}}
   else if(a==='trophy'){ui.modal={type:'trophy',i:+id};render();}
   else if(a==='better'){ui.modal={type:'better',slot:id};render();}
+  else if(a==='freeze'){ui.modal={type:'freeze',id:id};ui.menuId=null;render();}
+  else if(a==='fz-quick'){var fr=$('#fz-from'),to=$('#fz-to');if(fr&&to&&fr.value)to.value=FEAT.addDays(fr.value,(+b.dataset.n)-1);}
+  else if(a==='fz-end'){q=byId(id);if(q&&q.fz&&q.fz[+b.dataset.i]){var z=q.fz[+b.dataset.i],t0=today();if(z.f<=t0){var y0=FEAT.addDays(t0,-1);if(z.f<=y0)z.t=y0;else q.fz.splice(+b.dataset.i,1);}else q.fz.splice(+b.dataset.i,1);ui.modal={type:'freeze',id:id};toast('Freeze ended');commit();}}
   else if(a==='status'){ui.modal={type:'status',qid:id,sid:b.dataset.sid||''};render();}
   else if(a==='st-clear'){var T=stTarget({qid:id,sid:b.dataset.sid||''});if(T){T.o.st='';T.o.ups=(T.o.ups||[]).concat([{ts:Date.now(),st:'',txt:'Status cleared'}]).slice(-40);ui.modal={type:'status',qid:id,sid:b.dataset.sid||''};commit();}}
   else if(a==='close'){ui.modal=null;render();}
@@ -1168,6 +1182,8 @@ document.addEventListener('submit',function(e){var f=e.target;e.preventDefault()
     var etmin=tmVal(f);if(ef){ef.title=et;ef.date=ed;ef.time=etm;ef.mins=emin;if((ef.tmin|0)!==etmin){ef.tmin=etmin;delete state.timers['e'+ef.id];}}else state.events.push({id:rid(),title:et,date:ed,time:etm,done:false,note:'',mins:emin,tmin:etmin});
     ui.pDate=ed;ui.pMonth=ed.slice(0,7);ui.evForm=null;commit();}
   else if(kind==='task'){var tt0=(f.elements.title.value||'').trim();if(!tt0){f.elements.title.focus();return;}state.tasks.push({id:rid(),title:tt0.slice(0,120),date:today(),done:false,size:f.elements.size?f.elements.size.value:'n',tmin:tmVal(f)});ui.focusTask=true;commit();}
+  else if(kind==='fz'){var qf=byId(f.dataset.id);if(!qf)return;var ff=f.elements.from.value,tt=f.elements.to.value;if(!ff||!tt||tt<ff){toast('Pick an end date after the start date');return;}
+    qf.fz=(qf.fz||[]).concat([{f:ff,t:tt}]).slice(-12);ui.modal=null;toast('Frozen until '+dayLabel(tt));commit();}
   else if(kind==='stup'){var T2=stTarget({qid:f.dataset.qid,sid:f.dataset.sid||''});if(!T2)return;var rs=f.querySelector('input[name=st]:checked'),sv=rs?rs.value:'',tx=(f.elements.txt.value||'').trim();if(!sv&&!tx){f.elements.txt.focus();return;}
     if(sv===(T2.o.st||'')&&!tx){f.elements.txt.focus();return;}
     T2.o.ups=(T2.o.ups||[]).concat([{ts:Date.now(),st:sv,txt:tx.slice(0,400)}]).slice(-40);if(sv)T2.o.st=sv;toast('Status saved');commit();}

@@ -536,7 +536,9 @@ var FEAT = (function () {
   };
 
   /* ---------- 7. CHEST ---------- */
-  function onDay(q, dk) { var d = q && q.days; if (!d || !d.length || d.length >= 7) return true; return d.indexOf(parseKey(dk).getDay()) >= 0; }
+  function frozenOn(q, dk) { var z = q && q.fz; if (!z || !z.length) return false; for (var i = 0; i < z.length; i++) { if (dk >= z[i].f && dk <= z[i].t) return true; } return false; }
+  F.frozenOn = frozenOn;
+  function onDay(q, dk) { if (frozenOn(q, dk)) return false; var d = q && q.days; if (!d || !d.length || d.length >= 7) return true; return d.indexOf(parseKey(dk).getDay()) >= 0; }
   F.onDay = onDay;
   var MIN_PERFECT = 3;
   F.MIN_PERFECT = MIN_PERFECT;
