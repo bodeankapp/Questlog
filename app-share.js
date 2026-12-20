@@ -1,0 +1,53 @@
+/* Life Questlog: the companion reacting to today's habits, and shareable picture cards
+   (level, streak, year in review, boss defeated). Loaded after app-onboard.js. */
+'use strict';
+/* ---------- the companion reacts to today, only ever encouraging ---------- */
+function dayMood(){var t=today(),hs=agenda(t).all.filter(function(i){return i.t==='h';}),n=hs.length,d=hs.filter(function(i){return i.done;}).length,h=new Date().getHours(),
+    slip=hs.some(function(i){return !i.done&&i.q.kind==='daily'&&streakState(i.q).grace;});
+  var msg,lv=n?Math.min(4,Math.floor(4*d/n)):0;
+  if(!state.quests.some(function(q){return q.kind==='daily';}))msg='Add a habit and I\'ll cheer you on.';
+  else if(!n)msg='Nothing due today. Rest counts too.';
+  else if(d===n)msg='All done today! I\'m proud of you.';
+  else if(slip&&!d)msg='Yesterday slipped. Today counts, and your streak is safe.';
+  else if(d>0)msg=d+' of '+n+' done. Keep the momentum going!';
+  else if(h<12)msg='Good morning! One small habit to start?';
+  else if(h<18)msg='Ready when you are. Start with the easiest one.';
+  else msg='Still time for one small win today.';
+  return {msg:msg,lv:lv,done:n>0&&d===n};}
+function moodBubble(){var m=dayMood();return '<div class="hbub" role="status"><span>'+esc(m.msg)+'</span></div>';}
+function moodClass(){var m=dayMood();return ' mood'+m.lv+(m.done?' proud':'');}
+
+/* ---------- share cards: a picture made on the phone, shared with the phone's own share sheet ---------- */
+function shareData(kind,arg){var L=lvl(),name=state.name||'Hero',best=0,bestQ=null,yr=today().slice(0,4),act=(state.activity||[]).filter(function(a){return a.d.slice(0,4)===yr;}),
+    hab=act.filter(function(a){return a.k==='habit';}).length,all=act.length,pd=0,d;
+  state.quests.forEach(function(q){var s=liveStreak(q);if(s>best){best=s;bestQ=q;}});
+  for(d=yr+'-01-01';d<=today();d=FEAT.addDays(d,1))if(dayPerfect(d))pd++;
+  if(kind==='level')return {top:name+' reached',big:'LEVEL '+L,sub:heroTitle(),rows:[['Completed',fmtN(+state.totalCompleted||0)],['Bosses',baseDone()+'/9'],['Best streak',(function(n){return n+(n===1?' day':' days');})(state.bestStreak||best)]]};
+  if(kind==='streak')return {top:name+' is on a',big:best+'-DAY',sub:'streak'+(bestQ?': '+bestQ.title:''),rows:[['Level',String(L)],['Completed',fmtN(+state.totalCompleted||0)],['Streak freezes',state.sfz+'/'+SFZ_MAX]]};
+  if(kind==='year')return {top:name+'\'s',big:yr,sub:'year in Life Questlog',rows:[['Habits done',fmtN(hab)],['Perfect days',String(pd)],['Everything done',fmtN(all)],['Level',String(L)],['Bosses',baseDone()+'/9'],['Automatic habits',String((state.mastered||[]).length)]]};
+  if(kind==='boss'){var b=BOSS.BOSSES[arg];return {top:name+' defeated',big:b?b.name.toUpperCase():'A BOSS',sub:'at level '+L,rows:[['Bosses',baseDone()+'/9'],['Completed',fmtN(+state.totalCompleted||0)]]};}
+  return null;}
+function mixWhite(c,t){var m=/^#?([0-9a-f]{6})$/i.exec(c.trim());if(!m){var r=/rgba?\((\d+)[ ,]+(\d+)[ ,]+(\d+)/.exec(c);if(!r)return '#c9c2ff';m=[0,((1<<24)+(+r[1]<<16)+(+r[2]<<8)+(+r[3])).toString(16).slice(1)];}var n=parseInt(m[1],16),f=function(v){return Math.round(v+(255-v)*t);};return 'rgb('+f(n>>16&255)+','+f(n>>8&255)+','+f(n&255)+')';}
+function cssv(n,f){try{var v=getComputedStyle(document.documentElement).getPropertyValue(n).trim();return v||f;}catch(e){return f;}}
+function shareCanvas(kind,arg){var D=shareData(kind,arg),W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d'),acc=cssv('--accent','#6c5ce7'),disp='"Barlow Condensed", "Arial Narrow", Arial, sans-serif',ui2='Inter, Arial, sans-serif';
+  var bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#15122b');bg.addColorStop(1,'#07070d');g.fillStyle=bg;g.fillRect(0,0,W,H);
+  var glow=g.createRadialGradient(W/2,430,40,W/2,430,620);glow.addColorStop(0,acc);glow.addColorStop(1,'rgba(0,0,0,0)');g.globalAlpha=.55;g.fillStyle=glow;g.fillRect(0,0,W,H);g.globalAlpha=1;
+  g.strokeStyle='rgba(255,255,255,.16)';g.lineWidth=3;g.beginPath();g.arc(W/2,430,250,0,Math.PI*2);g.stroke();g.beginPath();g.arc(W/2,430,285,0,Math.PI*2);g.stroke();
+  for(var i=0;i<48;i++){var a=i/48*Math.PI*2,r1=300,r2=i%4?312:330;g.beginPath();g.moveTo(W/2+Math.cos(a)*r1,430+Math.sin(a)*r1);g.lineTo(W/2+Math.cos(a)*r2,430+Math.sin(a)*r2);g.stroke();}
+  g.textAlign='center';g.fillStyle='rgba(255,255,255,.75)';g.font='500 44px '+ui2;g.fillText(D.top,W/2,300);
+  var fs=D.big.length>12?(D.big.length>20?78:104):170;g.fillStyle='#fff';g.font='600 '+fs+'px '+disp;
+  var words=D.big.split(' '),lines=[],cur='';words.forEach(function(w){var t=cur?cur+' '+w:w;if(g.measureText(t).width>W-160&&cur){lines.push(cur);cur=w;}else cur=t;});lines.push(cur);
+  var y0=470-((lines.length-1)*fs*0.95)/2;lines.forEach(function(l,k){g.fillText(l,W/2,y0+k*fs*0.95);});
+  g.fillStyle=mixWhite(acc,.45);g.font='600 46px '+ui2;var sub=D.sub.length>40?D.sub.slice(0,39)+'…':D.sub;g.fillText(sub,W/2,y0+(lines.length-1)*fs*0.95+90);
+  var rows=D.rows,cols=rows.length>3?3:rows.length,rh=170,top=830;
+  rows.forEach(function(r,k){var cx=(k%cols+0.5)*(W-120)/cols+60,cy=top+Math.floor(k/cols)*rh;g.fillStyle='#fff';g.font='600 72px '+disp;g.fillText(r[1],cx,cy);g.fillStyle='rgba(255,255,255,.6)';g.font='500 32px '+ui2;g.fillText(r[0],cx,cy+48);});
+  g.fillStyle='rgba(255,255,255,.85)';g.font='600 40px '+disp;g.fillText('LIFE QUESTLOG',W/2,H-90);g.fillStyle='rgba(255,255,255,.5)';g.font='400 28px '+ui2;g.fillText('Turn your habits into a game',W/2,H-48);
+  return c;}
+function shareCard(kind,arg){var c=shareCanvas(kind,arg),name='questlog-'+kind+'-'+today()+'.png',text={level:'I reached level '+lvl()+' in Life Questlog!',streak:'My streak in Life Questlog',year:'My year in Life Questlog',boss:'Boss defeated in Life Questlog!'}[kind]||'Life Questlog';
+  var FS=nPlug('Filesystem'),SH=nPlug('Share');
+  if(FS&&SH){FS.writeFile({path:name,data:c.toDataURL('image/png').split(',')[1],directory:'CACHE'}).then(function(r){return SH.share({title:text,text:text,url:r.uri,dialogTitle:'Share your progress'});}).catch(function(){toast('Could not share the picture');});return;}
+  c.toBlob(function(blob){var f=null;try{f=new File([blob],name,{type:'image/png'});}catch(e){}
+    if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:text,text:text}).catch(function(){});return;}
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Picture saved to your downloads.');},'image/png');}
+function shareCardHtml(){return '<div class="card" style="margin-top:12px"><span class="cap">Share your progress</span><p class="small muted" style="margin:4px 0 10px">Makes a picture you can post or send.</p><div class="row" style="flex-wrap:wrap"><button class="btn sm" data-act="share" data-id="level">My level</button><button class="btn sm" data-act="share" data-id="streak">My streak</button><button class="btn sm" data-act="share" data-id="year">My year</button></div></div>';}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-act="share"]');if(!b||!state)return;shareCard(b.dataset.id,b.dataset.arg!=null?+b.dataset.arg:null);});

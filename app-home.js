@@ -143,7 +143,7 @@ function calYear(){var t=today(),y=ui.pYear,MN=['Jan','Feb','Mar','Apr','May','J
   return '<div class="sech" style="margin-top:18px"><span class="cap">Months at a glance</span></div><div class="card">'+navRow(String(y),'pyear',1)+'</div><div class="mgrid">'+grid+'</div>';}
 function homeView(){var L=lvl(),p=BOSS.progress(state.xp,lvlCap()),t=today(),ag=agenda(t);ui.pDate=ui.pDate||t;ui.pMonth=ui.pMonth||t.slice(0,7);ui.pYear=ui.pYear||+t.slice(0,4);
   var chest=FEAT.chestStatus(state,monday(),t).eligible||FEAT.chestStatus(state,FEAT.addDays(monday(),-7),t).eligible||monthChest(t.slice(0,7)).eligible||monthChest(prevMonth(t.slice(0,7))).eligible;
-  var head='<section class="card hh"><div class="stage3d home3d" id="viewer3d" style="'+heroVarsStyle()+'"><div class="fb"><div class="fbh">'+heroSvg()+'</div><div class="fbp">'+COMP.render(state.companion)+'</div></div>'+
+  var head='<section class="card hh"><div class="stage3d home3d'+moodClass()+'" id="viewer3d" style="'+heroVarsStyle()+'">'+moodBubble()+'<div class="fb"><div class="fbh">'+heroSvg()+'</div><div class="fbp">'+COMP.render(state.companion)+'</div></div>'+
     '<div class="hud"><div class="hid"><div class="hname">'+esc(state.name)+'</div><div class="row" style="gap:8px"><span class="pill">Lv '+L+'</span><span class="small">'+heroTitle()+'</span></div></div><span class="gold num" aria-label="'+state.gold+' gold"><i class="coin"></i>'+state.gold+'</span></div></div>'+
     '<div class="xpl"><div class="row sp small muted num"><span>XP</span><span>'+fxs(p.into)+' / '+(p.need?fxs(p.need):'max')+'</span></div><div class="bar"><i style="width:'+p.pct+'%"></i></div></div>'+
     '<div class="row sp" style="margin-top:10px">'+loginStrip()+'</div></section>';

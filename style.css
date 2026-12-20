@@ -562,3 +562,21 @@ form[data-form=pjnew]{display:flex;flex-direction:column;gap:10px}
 .tour-tip{position:fixed;background:var(--panel);color:var(--fg,inherit);border-radius:16px;padding:14px 16px;box-shadow:0 12px 40px rgba(0,0,0,.35);transition:top .25s ease,left .25s ease}
 .tour-tip h2{font-size:17px;margin:2px 0 4px}.tour-tip p{font-size:14px;line-height:1.45;margin:0 0 12px}.tour-n{color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.tour-hole,.tour-tip{transition:none}}
+
+/* v132: gear icons */
+.iname{display:flex;align-items:center;gap:10px}.iname>span{min-width:0}
+.gico.gi-n{flex:none;width:30px;height:30px;padding:3px;border-radius:9px;color:var(--rc,var(--accent-text));background:color-mix(in srgb,var(--rc,var(--accent)) 14%,transparent)}
+.pd-c.has svg{color:var(--rc)}
+.tile.has svg{color:var(--rc)}
+
+/* v132: the companion's speech bubble and the hero glow that grows with today's habits */
+.hbub{position:absolute;right:104px;bottom:22px;z-index:4;max-width:min(58%,230px);background:var(--panel);color:var(--fg,inherit);border-radius:14px 14px 4px 14px;padding:8px 11px;font-size:12.5px;line-height:1.35;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.25);pointer-events:none;animation:pop .35s both}
+.hbub::after{content:"";position:absolute;right:-6px;bottom:6px;border:6px solid transparent;border-left-color:var(--panel);border-bottom-color:var(--panel)}
+.stage3d.home3d{transition:box-shadow .6s ease}
+.stage3d.mood1{box-shadow:var(--shadow),inset 0 0 40px color-mix(in srgb,var(--accent) 18%,transparent)}
+.stage3d.mood2{box-shadow:var(--shadow),inset 0 0 60px color-mix(in srgb,var(--accent) 30%,transparent)}
+.stage3d.mood3{box-shadow:var(--shadow),inset 0 0 80px color-mix(in srgb,var(--accent) 42%,transparent)}
+.stage3d.mood4{box-shadow:var(--shadow),inset 0 0 90px rgba(255,200,90,.45),0 0 0 2px rgba(255,200,90,.6)}
+.stage3d.proud{animation:proud 2.4s ease-in-out infinite}
+@keyframes proud{0%,100%{box-shadow:var(--shadow),inset 0 0 90px rgba(255,200,90,.38),0 0 0 2px rgba(255,200,90,.5)}50%{box-shadow:var(--shadow),inset 0 0 120px rgba(255,200,90,.6),0 0 18px 2px rgba(255,200,90,.55)}}
+@media (prefers-reduced-motion:reduce){.stage3d.proud{animation:none}.hbub{animation:none}}

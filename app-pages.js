@@ -120,7 +120,7 @@ function heroView(){var L=lvl(),g=gearMap(),st=heroStats(),ci=FEAT.chestStatus(s
   if(bagSl)bag=bag.filter(function(r){return slotOf(r)===bagSl;});
   var pr=BOSS.progress(state.xp,lvlCap()),gs=0,SLI={weapon:'sword',helm:'helm',chest:'armor',legs:'legs',boots:'boots',trinket:'gem'};
   SLOTS.forEach(function(sl){if(g[sl])gs+=LOOT.itemScore(g[sl]);});gs=Math.round(gs);
-  var tiles=SLOTS.map(function(sl){var it=g[sl];return '<button class="tile'+(it?' has':'')+'" data-act="gear-jump"'+(it?' style="--rc:'+rc(it.rarity)+'"':'')+' aria-label="'+SLOTNAME[sl]+': '+(it?esc(it.name):'empty')+'">'+ic(SLI[sl]||'gem')+'</button>';}).join('');
+  var tiles=SLOTS.map(function(sl){var it=g[sl];return '<button class="tile'+(it?' has':'')+'" data-act="gear-jump"'+(it?' style="--rc:'+rc(it.rarity)+'"':'')+' aria-label="'+SLOTNAME[sl]+': '+(it?esc(it.name):'empty')+'">'+(it?GEARICON.svg(it):ic(SLI[sl]||'gem'))+'</button>';}).join('');
   var attrs=STATS.map(function(x){return '<div class="hrow"><span><i class="dot" style="--c:var(--'+x[0]+')"></i>'+x[1]+'</span><b class="num">'+skillLv(x[0])+'</b></div>';}).join('');
   var comb=SK.map(function(k){return '<div class="hrow"><span>'+SKL[k]+'</span><b class="num">'+(k==='spd'?spdP(st[k]):k==='crit'||k==='luck'?st[k].toFixed(1)+'%':fmtN(st[k]))+'</b></div>';}).join('');
   return '<div class="stage3d hero3d" id="viewer3d" style="'+heroVarsStyle()+'"><div class="fb"><div class="fbh">'+heroSvg()+'</div></div>'+
@@ -315,7 +315,7 @@ function roadmapCard(){var mp=FEAT.missionProgress(state,makeCtx()),best=0;state
 function statsView(){var w=FEAT.weekStats(state,monday()),mood=FEAT.weekMoodSummary(state,monday()),DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
   var bars=w.days.map(function(d,i){var tot=Array.isArray(w.dailyTotal)?w.dailyTotal[i]:w.dailyTotal,dn=w.dailyDone[i],h=tot?Math.round(dn/tot*100):0;return '<div style="display:grid;gap:4px;justify-items:center"><div style="height:90px;width:100%;display:flex;align-items:flex-end"><div style="width:100%;height:'+Math.max(h,3)+'%;background:var(--accent);border-radius:6px;opacity:'+(tot?1:.25)+'"></div></div><span class="small muted">'+DN[i]+'</span></div>';}).join('');
   return backBar('Analytics')+'<div class="card"><div class="row sp"><span class="cap">Daily habits this week</span><b class="num">'+w.completionPct+'%</b></div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:12px">'+bars+'</div></div>'+
-   skills30()+roadmapCard()+masteredCard()+
+   skills30()+roadmapCard()+masteredCard()+shareCardHtml()+
    '<div class="card" style="margin-top:12px"><span class="cap">Mood this week</span><p style="margin-top:6px">'+(mood.count?'Average '+Number(mood.avg).toFixed(1)+'/5 over '+mood.count+' entries.'+((mood.topTags&&mood.topTags.length)?' Top tags: '+esc(mood.topTags.map(function(t){return t.tag||t;}).join(', ')):''):'No journal entries yet this week.')+'</p></div>'+
    '<div class="card" style="margin-top:12px"><span class="cap">All time</span><div class="stat3"><div><span class="cap">Quests done</span><b>'+state.totalCompleted+'</b></div><div><span class="cap">Chests</span><b>'+state.chestsOpened+'</b></div><div><span class="cap">Bosses</span><b>'+state.bossesDefeated.length+'/9</b></div></div></div>';}
 function sugView(){var list=SUGGEST.suggest(state,Date.now(),6),an=SUGGEST.analyze(state,Date.now());

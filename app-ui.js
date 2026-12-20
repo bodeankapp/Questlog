@@ -24,7 +24,7 @@ function modalView(){var m=ui.modal;if(!m)return '';var body='';
     body='<div class="cap">'+(r.win?'Victory':'Defeat')+' · '+r.rounds+' rounds</div><div class="bn">'+esc(b.name)+'</div><div class="flog">'+r.log.map(function(l,k){return '<p style="animation:pop .25s both;animation-delay:'+(k*0.28).toFixed(2)+'s">'+esc(l)+'</p>';}).join('')+'</div>'+
      '<div style="animation:pop .4s both;animation-delay:'+(r.log.length*0.28+0.2).toFixed(2)+'s;margin-top:12px">'+
      (r.win?(m.first?'<div class="card"><b>First victory rewards</b><div class="small muted">+'+fxs(m.rew.xp,m.lv)+' XP · +'+m.rew.gold+' gold'+'</div></div>'+(m.i<9?'<div class="card" style="margin-top:10px"><div class="row" style="gap:12px">'+trophyMedal(m.i,true)+'<div><b>Trophy earned</b><div class="small muted">'+esc(TROPHY[m.i].name)+'. See it on your shelf on the Dungeon tab.</div></div></div></div>':'')+
-       (m.chest?bchestCard(m.chest):''):'<p class="small muted">Already defeated: no new rewards.</p>'):'<p class="small muted">It was too strong this time. Level up, earn better gear, and come back.</p>')+
+       (m.chest?bchestCard(m.chest):'')+'<button class="btn full" data-act="share" data-id="boss" data-arg="'+m.i+'" style="margin-top:12px">Share this win</button>':'<p class="small muted">Already defeated: no new rewards.</p>'):'<p class="small muted">It was too strong this time. Level up, earn better gear, and come back.</p>')+
      '<button class="btn full" data-act="close" style="margin-top:12px">Close</button></div>';}
   return '<div class="modal" data-act="close-bg"><div role="dialog" aria-modal="true">'+body+'</div></div>';}
 

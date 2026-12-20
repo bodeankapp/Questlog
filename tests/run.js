@@ -45,6 +45,9 @@ const EXPECT = {
                      /existing phone uploaded: \{"name":"Dean","totalCompleted":80\} questions shown: false/, /choice: true/, /kept account: Samuel/,
                      /signed out: .*WELCOME BACK.* local cleared: true/, /back in: \{"name":"Samuel","done":2/, /deleted: true \| screen: .*CREATE YOUR ACCOUNT/,
                      /reset: we sent a link to set a new password/, /errors \[\]/],
+  'hero-share-icons': [/start: .* \| stage3d home3d mood0/, /one done: 1 of 2 done\. Keep the momentum going! \| stage3d home3d mood2/, /all done: All done today! I'm proud of you\. \| stage3d home3d mood4 proud/,
+                     /card level 1080x1350:true/, /card streak 1080x1350:true/, /card year 1080x1350:true/, /download: questlog-level-\d{4}-\d\d-\d\d\.png/,
+                     /kinds: sword,hammer,bow sneaker watch/, /weapon tile icon matches item: true \| bag card icon: true/, /errors \[\]/],
   'home-quests':    [/nav: Dungeon,Quests,Home,Hero,More/, /dentist done: true/, /picked day shows birthday: true/, /gym listed: true/,
                      /pgoto -> tab: monthly/, /QUESTS: title: Quests chips: Main\|Side\|Projects\|Log/, /habit from quests -> tab: home listed: true/,
                      /project created & shown: true/, /More has Projects: false/, /go projects -> plan Projects/, /ev-new from hero -> home form: true/, /errors \[\]/]

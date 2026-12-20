@@ -1,0 +1,21 @@
+const APP='file://'+require('path').resolve(__dirname,'..','index.html');
+require('./_setup');
+// The companion reacts to today's habits; share cards are made and saved; gear shows an icon for its kind.
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844},acceptDownloads:true});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push('PAGEERR '+e.message));
+await p.route('**/fonts.*/**',r=>r.abort());await p.goto(APP);await p.waitForTimeout(1500);
+const bub=()=>p.evaluate(()=>document.querySelector('.hbub').innerText+' | '+document.querySelector('.stage3d.home3d').className.replace(' live',''));
+console.log('start:',await bub());
+await p.evaluate(()=>document.querySelector('li.todo .check').click());await p.waitForTimeout(400);console.log('one done:',await bub());
+await p.evaluate(()=>document.querySelector('li.todo:not(.done) .check').click());await p.waitForTimeout(400);console.log('all done:',await bub());
+for(const k of ['level','streak','year']){const ok=await p.evaluate(k=>{const cv=shareCanvas(k);return cv.width+'x'+cv.height+':'+(cv.toDataURL('image/png').length>20000);},k);console.log('card',k,ok);}
+await p.evaluate(()=>{document.querySelector('.nb[data-id="more"]').click();});await p.waitForTimeout(200);await p.evaluate(()=>document.querySelector('[data-act="go"][data-id="stats"]').click());await p.waitForTimeout(300);
+const [dl]=await Promise.all([p.waitForEvent('download',{timeout:5000}).catch(()=>null),p.evaluate(()=>document.querySelector('[data-act="share"][data-id="level"]').click())]);
+console.log('download:',dl&&dl.suggestedFilename());
+// gear icons
+console.log('kinds:',await p.evaluate(()=>['Planner Blade','Habit Hammer','Timer Bow'].map(n=>GEARICON.kind({slot:'weapon',name:'Steady '+n})).join(',')+' '+GEARICON.kind({slot:'boots',name:'Swift Trail Shoes'})+' '+GEARICON.kind({slot:'trinket',name:'Old Pocket Watch of Dawn'})));
+await p.evaluate(()=>{const S=window.__ql.state;S.xp=BOSS.cumXp(10);S.equipped.weapon=LOOT.makeItem('weapon','rare',10);S.inventory.push(LOOT.makeItem('boots','ultra',10));window.__ql.commit();});await p.waitForTimeout(3500);
+await p.evaluate(()=>document.querySelector('.nb[data-id="hero"]').click());await p.waitForTimeout(500);
+console.log('weapon tile icon matches item:',await p.evaluate(()=>{const d=document.querySelector('[data-act="eqsel"][data-id="weapon"] path').getAttribute('d');return d===GEARICON.path(window.__ql.state.equipped.weapon);}),
+ '| bag card icon:',await p.evaluate(()=>!!document.querySelector('.item .iname svg.gico')));
+console.log('errors',JSON.stringify(errs));await b.close();})();
