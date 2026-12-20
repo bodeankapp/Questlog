@@ -93,8 +93,8 @@
 :root[data-ui="arcade"] .more,:root[data-ui="arcade"] .x,:root[data-ui="arcade"] .save{color:var(--fg)}
 
 /* inputs */
-:root[data-ui="arcade"] input[type=text],:root[data-ui="arcade"] input[type=date],:root[data-ui="arcade"] input[type=time],:root[data-ui="arcade"] select,:root[data-ui="arcade"] textarea{border-radius:0;border:var(--px) solid var(--line);background:var(--track);color:var(--fg);font:22px/1.2 var(--ui);box-shadow:inset 3px 3px 0 rgba(0,0,0,.35)}
-:root[data-ui="arcade"][data-theme="light"] input[type=text],:root[data-ui="arcade"][data-theme="light"] input[type=date],:root[data-ui="arcade"][data-theme="light"] input[type=time],:root[data-ui="arcade"][data-theme="light"] select,:root[data-ui="arcade"][data-theme="light"] textarea{background:#fffdf3;box-shadow:inset 3px 3px 0 rgba(43,29,77,.15)}
+:root[data-ui="arcade"] input[type=text],:root[data-ui="arcade"] input[type=date],:root[data-ui="arcade"] input[type=time],:root[data-ui="arcade"] input[type=number]:not(.tmin),:root[data-ui="arcade"] input[type=datetime-local],:root[data-ui="arcade"] select,:root[data-ui="arcade"] textarea{border-radius:0;border:var(--px) solid var(--line);background:var(--track);color:var(--fg);font:22px/1.2 var(--ui);box-shadow:inset 3px 3px 0 rgba(0,0,0,.35)}
+:root[data-ui="arcade"][data-theme="light"] input[type=text],:root[data-ui="arcade"][data-theme="light"] input[type=date],:root[data-ui="arcade"][data-theme="light"] input[type=time],:root[data-ui="arcade"][data-theme="light"] input[type=number]:not(.tmin),:root[data-ui="arcade"][data-theme="light"] input[type=datetime-local],:root[data-ui="arcade"][data-theme="light"] select,:root[data-ui="arcade"][data-theme="light"] textarea{background:#fffdf3;box-shadow:inset 3px 3px 0 rgba(43,29,77,.15)}
 :root[data-ui="arcade"] label.f .cap,:root[data-ui="arcade"] label.f span{font-size:9px}
 :root[data-ui="arcade"] input[type=checkbox]{width:24px;height:24px;border-radius:0}
 :root[data-ui="arcade"] .check::before{border-radius:0;border:var(--px) solid var(--fg);width:26px;height:26px;background:var(--track)}

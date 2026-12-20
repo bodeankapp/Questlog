@@ -38,3 +38,7 @@
 .bt-spark{position:absolute;width:6px;height:6px;margin:-3px;background:var(--acc);box-shadow:0 0 6px var(--acc)}
 .bt-spark.w{background:#fff;box-shadow:0 0 6px #fff}
 .arena.fx-enraged{box-shadow:0 0 30px rgba(255,30,50,.55)}
+/* v124: the small Home quote stays small in every UI style (this file loads last) */
+:root[data-ui] .quote.qsm p{font-size:18px;line-height:1.25}
+:root[data-ui] .quote.qsm.long p{font-size:16px}
+:root[data-ui="arcade"] .quote.qsm p,:root[data-ui="arcade"] .quote.qsm.long p{font-size:11px;line-height:1.6}

@@ -142,6 +142,8 @@
 :root[data-ui="system"] input[type=text],
 :root[data-ui="system"] input[type=date],
 :root[data-ui="system"] input[type=time],
+:root[data-ui="system"] input[type=number]:not(.tmin),
+:root[data-ui="system"] input[type=datetime-local],
 :root[data-ui="system"] select,
 :root[data-ui="system"] textarea{border-radius:0;background:var(--track);border:1px solid var(--line2);border-left:3px solid var(--accent);font-family:var(--mono);font-size:14px;color:var(--fg)}
 :root[data-ui="system"] input:focus,:root[data-ui="system"] textarea:focus,:root[data-ui="system"] select:focus{outline:none;box-shadow:0 0 0 1px var(--accent),0 0 12px color-mix(in srgb,var(--accent) 40%,transparent)}

@@ -115,9 +115,9 @@ function liveStreak(q){return (q.lastDone===keyFor(q.kind)||q.lastDone===prevOf(
 function qStats(q){return (q.stats&&q.stats.length)?q.stats:[q.stat];}
 function statChips(q){return qStats(q).map(function(k){return '<i class="dot" style="--c:var(--'+k+')"></i> '+statName(k);}).join(' \u00b7 ');}
 function mk(kind,title,stat,effort){return {id:rid(),kind:kind,title:title,stat:stat,stats:[stat],effort:effort,due:'',created:Date.now(),lastDone:null,streak:0,lastXp:0,subs:[],done:false,doneAt:null,awarded:0};}
-function seed(){var promo=mk('main','Earn the promotion at work','career',5);
-  promo.subs=[{id:rid(),title:'Map out the steps with Claude',done:false}];
-  return {v:2,updatedAt:0,name:'Dean',xp:0,quests:[mk('daily','Read 10 pages of Atomic Habits','mind',1),mk('daily','Practice guitar for 15 minutes','craft',1),mk('weekly','Weekly review: plan the next week','mind',2),promo]};}
+function seed(){var big=mk('main','Choose one big goal for this year','mind',3);
+  big.subs=[{id:rid(),title:'Write down why it matters to you',done:false}];
+  return {v:2,updatedAt:0,name:'Hero',xp:0,quests:[mk('daily','Read 10 pages','mind',1),mk('daily','Move for 20 minutes','body',1),mk('weekly','Weekly review: plan the next week','mind',2),big]};}
 var RM_OLD=[1,1.2,1.5,1.9,2.5],RM_NEW=[0.62,0.97,1.5,2.33,3.6],RIDS=['common','uncommon','rare','ultra','legendary'];
 function lfOld(l){return 1+3*(l-1)/98;}
 function migrateItem(it,lv){ // old items: attack/defence/health x10 + new rarity steps (num 2), then the steeper item level curve (num 3)
@@ -180,7 +180,7 @@ function normalize(r){var s=JSON.parse(JSON.stringify(r));
   if(!s.actBack2){s.actBack2=true;var attr={},hd=s.history&&typeof s.history==='object'?s.history:{},wk=s.weekly&&typeof s.weekly==='object'?s.weekly:{},tk=ymd(new Date());
     (s.quests||[]).forEach(function(q){if(q.kind!=='daily'||!q.lastDone||!(q.streak>0))return;var d=new Date(q.lastDone+'T12:00:00'),n=q.streak,ds=Array.isArray(q.days)?q.days:[],g;while(n>0&&!isNaN(d)){(attr[ymd(d)]=attr[ymd(d)]||[]).push(q);n--;g=0;do{d.setDate(d.getDate()-1);g++;}while(ds.length&&ds.indexOf(d.getDay())<0&&g<8);}});
     Object.keys(hd).forEach(function(dk){var n=(hd[dk]&&hd[dk].dailiesDone)|0;if(n<1||!/^\d{4}-\d{2}-\d{2}$/.test(dk))return;var have=s.activity.filter(function(e){return e.k==='habit'&&e.d===dk;}),names=(attr[dk]||[]).filter(function(q){return !have.some(function(e){return e.key==='q'+q.id;});}),need=n-have.length,t=new Date(dk+'T12:00:00').getTime();
-      while(need>0){var q=names.shift();s.activity.push({d:dk,t:t,k:'habit',key:q?'q'+q.id:'',title:q?q.title:'Daily goal (name not saved)',xp:0,m:1,st:q?(q.stats&&q.stats.length?q.stats:[q.stat]).join(','):'',c:'daily'});need--;}});
+      while(need>0){var q=names.shift();s.activity.push({d:dk,t:t,k:'habit',key:q?'q'+q.id:'',title:q?q.title:'Daily habit (name not saved)',xp:0,m:1,st:q?(q.stats&&q.stats.length?q.stats:[q.stat]).join(','):'',c:'daily'});need--;}});
     Object.keys(wk).forEach(function(mon){var n=(wk[mon]&&wk[mon].done)|0;if(n<1||!/^\d{4}-\d{2}-\d{2}$/.test(mon))return;var end=new Date(mon+'T12:00:00');end.setDate(end.getDate()+6);var dk=ymd(end)>tk?tk:ymd(end),have=s.activity.filter(function(e){return e.k==='goal'&&e.c==='weekly'&&e.d>=mon&&e.d<=ymd(end);}),names=(s.quests||[]).filter(function(q){return q.kind==='weekly'&&q.lastDone===mon&&!have.some(function(e){return e.key==='q'+q.id;});}),need=n-have.length;
       while(need>0){var q=names.shift();s.activity.push({d:dk,t:new Date(dk+'T12:00:00').getTime(),k:'goal',key:q?'q'+q.id:'',title:q?q.title:'Weekly goal (name not saved)',xp:0,m:1,st:q?(q.stats&&q.stats.length?q.stats:[q.stat]).join(','):'',c:'weekly'});need--;}});}
   if(!s.actBack){s.actBack=true;s.tasks.forEach(function(t){if(t.done)s.activity.push({d:t.date,t:new Date(t.date+'T12:00:00').getTime(),k:'task',key:'t'+t.id,title:t.title,xp:t.gxp||0,m:1,st:''});});s.events.forEach(function(e){if(e.done)s.activity.push({d:e.date,t:new Date(e.date+'T12:00:00').getTime(),k:'event',key:'e'+e.id,title:e.title,xp:e.gxp||0,m:1,st:''});});}
@@ -504,9 +504,9 @@ function fightBoss(i){var preL=lvl(),b=BOSS.BOSSES[i],hero=heroObj(),useH=state.
 
 /* ---------- views ---------- */
 function quoteBy(q){return '— '+esc(q.by)+(q.from?', '+esc(q.from):'');}
-function quoteHtml(q,withBtn){var w=q.text.trim().split(' '),last=w.pop();
+function quoteHtml(q,withBtn,small){var w=q.text.trim().split(' '),last=w.pop();
   var on=state.savedQuotes.indexOf(q.id)>=0;
-  return '<div class="quote'+(q.text.length>95?' long':'')+'" style="position:relative">'+(withBtn&&q.id?'<button class="save qfav" data-act="saveq" data-id="'+q.id+'" aria-pressed="'+on+'" aria-label="'+(on?'Remove from favourites':'Add to favourites')+'">'+(on?'★':'☆')+'</button>':'')+'<p>'+esc(w.join(' '))+' <em>'+esc(last)+'</em></p><span class="tag">'+quoteBy(q)+'</span>'+(withBtn?'<div style="margin-top:14px"><button class="btn pri" data-act="go" data-id="focus">Lock in: focus mode</button></div>':'')+'</div>';}
+  return '<div class="quote'+(q.text.length>95?' long':'')+(small?' qsm':'')+'" style="position:relative">'+(withBtn&&q.id?'<button class="save qfav" data-act="saveq" data-id="'+q.id+'" aria-pressed="'+on+'" aria-label="'+(on?'Remove from favourites':'Add to favourites')+'">'+(on?'★':'☆')+'</button>':'')+'<p>'+esc(w.join(' '))+' <em>'+esc(last)+'</em></p><span class="tag">'+quoteBy(q)+'</span>'+(withBtn?'<div style="margin-top:14px"><button class="btn pri" data-act="go" data-id="focus">Lock in: focus mode</button></div>':'')+'</div>';}
 function heroSvg(){var g={};SLOTS.forEach(function(s){var r=state.equipped[s];g[s]=r?((r.mythic||r.rarity==='mythic')?'legendary':r.rarity):null;});return HERO.render({tier:HERO.tierForLevel(lvl()),equipped:g,glow:true});}
 function fzChip(q){if(q.kind!=='daily'||!q.fz||!q.fz.length)return '';var t=today(),z=q.fz.filter(function(x){return x.t>=t;}).sort(function(a,b){return a.f<b.f?-1:1;})[0];if(!z)return '';return z.f<=t?'<span class="stp s-wait">Frozen until '+dayLabel(z.t)+'</span>':'<span class="stp s-todo">Freeze from '+dayLabel(z.f)+'</span>';}
 function freezeModal(m){var q=byId(m.id);if(!q)return '<div class="cap">Freeze</div><button class="btn full" data-act="close">Close</button>';var t=today(),e=FEAT.addDays(t,13);
@@ -522,7 +522,7 @@ function recCard(q){var d=isDone(q),st=liveStreak(q),off=!dueToday(q);
    '<div><div class="qt">'+esc(q.title)+'</div><div class="qm"><span>'+statChips(q)+'</span><span>+'+fxs(unit(q))+' XP</span>'+lockChip(q,true)+(q.time&&q.kind==='daily'?timeChip(q.time):'')+dayChip(q)+fzChip(q)+(off&&!frozenNow(q)?'<span>Not today</span>':'')+(st>=2?'<span>'+st+'-'+PER[q.kind]+' streak</span>':'')+'</div>'+timerHtml('q',q)+'</div>'+
    '<button class="more" data-act="menu" data-id="'+q.id+'" aria-label="Options">⋯</button></article>'+menuHtml(q)+lockBox(q)+'</div>';}
 function menuHtml(q){if(ui.menuId!==q.id)return '';
-  if(ui.confirmId===q.id)return '<div class="row" style="padding:6px 2px"><span class="small muted">Delete this quest?</span><button class="btn sm dng" data-act="del" data-id="'+q.id+'">Delete</button><button class="btn sm" data-act="keep">Keep</button></div>';
+  if(ui.confirmId===q.id)return '<div class="row" style="padding:6px 2px"><span class="small muted">Delete this '+kNoun(q.kind)+'?</span><button class="btn sm dng" data-act="del" data-id="'+q.id+'">Delete</button><button class="btn sm" data-act="keep">Keep</button></div>';
   return '<div class="row" style="padding:6px 2px"><button class="btn sm" data-act="edit" data-id="'+q.id+'">Edit</button>'+(q.kind==='daily'?(frozenNow(q)?'<button class="btn sm pri" data-act="unfreeze" data-id="'+q.id+'">Unfreeze</button>':'<button class="btn sm" data-act="freeze" data-id="'+q.id+'">'+(q.fz&&q.fz.some(function(z){return z.f>today();})?'Freeze…':'Freeze')+'</button>'):'')+'<button class="btn sm dng" data-act="ask-del" data-id="'+q.id+'">Delete</button></div>';}
 function dueChip(q){if(!q.due)return '';var d=new Date(q.due+'T00:00:00'),t=new Date(),n=Math.round((d-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5);if(isNaN(n))return '';
   return n<0?'<span class="late">'+(-n)+'d overdue</span>':n===0?'<span>due today</span>':'<span>'+n+'d left</span>';}
@@ -604,19 +604,19 @@ function timerBanner(){if(!ui.timerAlert.length)return '';
   return '<div class="tmalert" role="alert">'+ui.timerAlert.map(function(k){var it=tmItem(k);if(!it)return '';var t=k.charAt(0),act=t==='q'?'toggle':t==='e'?'ev-toggle':'task-toggle';
     return '<div class="card"><div class="row sp"><div><b>Timer done</b><div class="small muted">'+esc(it.title)+'</div></div><div class="row" style="gap:6px"><button class="btn sm pri" data-act="tm-done" data-id="'+k+'" data-to="'+act+'">Mark done</button><button class="btn sm ghost" data-act="tm-dismiss" data-id="'+k+'">Dismiss</button></div></div></div>';}).join('')+'</div>';}
 function todoRow(it){var h=it.t==='h',id=h?it.q.id:it.e.id,xtra=h?'+'+fxs(unit(it.q))+' XP'+(liveStreak(it.q)>=2?' · '+liveStreak(it.q)+'-day streak':''):'',meta=h?statChips(it.q):'Event · '+(it.e.mins?durTxt(it.e.mins)+' · ':'')+shTag(it.e);
-  return '<li class="todo'+(it.done?' done':'')+'"><button class="check" data-act="'+(h?'toggle':'ev-toggle')+'" data-id="'+id+'" aria-pressed="'+it.done+'"'+((!h&&it.e.date>today()&&!it.done)||(h&&lockOn(it.q))?' aria-disabled="true"':'')+' aria-label="Mark done: '+esc(it.title)+'">'+ic('check')+'</button><div class="tt"><div class="qtr"><div class="qt">'+esc(it.title)+'</div>'+(it.time?'<span class="tm num">'+esc(it.time)+(!h&&it.e.mins?'–'+hm(it.time,it.e.mins):'')+'</span>':'')+'</div><div class="qm"><span>'+meta+'</span>'+(h?lockChip(it.q,true):'')+'</div>'+(xtra?'<div class="qm qx">'+xtra+'</div>':'')+timerHtml(h?'q':'e',h?it.q:it.e)+(h?lockBox(it.q):'')+'</div></li>';}
+  return '<li class="todo'+(it.done?' done':'')+'"><button class="check" data-act="'+(h?'toggle':'ev-toggle')+'" data-id="'+id+'" aria-pressed="'+it.done+'"'+((!h&&it.e.date>today()&&!it.done)||(h&&lockOn(it.q))?' aria-disabled="true"':'')+' aria-label="Mark done: '+esc(it.title)+'">'+ic('check')+'</button><div class="tt"><div class="qtr"><div class="qt">'+esc(it.title)+'</div>'+(it.time?'<span class="tm num">'+esc(it.time)+(!h&&it.e.mins?'–'+hm(it.time,it.e.mins):'')+'</span>':'')+'</div><div class="qm"><span>'+meta+'</span>'+(h?lockChip(it.q,true):'')+'</div>'+(xtra?'<div class="qm qx">'+xtra+'</div>':'')+timerHtml(h?'q':'e',h?it.q:it.e)+(h?lockBox(it.q)+menuHtml(it.q):'')+'</div>'+(h?'<button class="more" data-act="menu" data-id="'+id+'" aria-label="Options for '+esc(it.title)+'">⋯</button>':'')+'</li>';}
 function planBtn(){return '<button class="btn sm" data-act="tab" data-id="plan">Open plan</button>';}
 var GNAMES={daily:'Day',weekly:'Week',monthly:'Month',yearly:'Year'};
 function goalsCard(ag,t){var k=ui.hGoal||'daily',hs=ag.all.filter(function(i){return i.t==='h';}),es=ag.all.filter(function(i){return i.t==='e';}),hd=hs.filter(function(i){return i.done;}).length,ed=es.filter(function(i){return i.done;}).length;
   var tabs='<div class="seg2" role="group" aria-label="Goal period">'+CADENCE.map(function(c){var key=c[0],l=state.quests.filter(function(q){return q.kind===key;}),dn=key==='daily'?hd:l.filter(isDone).length,tt=key==='daily'?hs.length:l.length;
     return '<button class="sg2" data-act="hgoal" data-id="'+key+'" aria-pressed="'+(k===key)+'"><span>'+GNAMES[key]+'</span><b class="num">'+dn+'/'+tt+'</b></button>';}).join('')+'</div>',body;
   if(k==='daily'){
-    body='<div class="sech" style="margin:0 0 8px"><span class="cap">Daily goals</span><span class="small num"><b>'+hd+'</b> of '+hs.length+' done</span></div><div class="bar" style="margin:8px 0 6px"><i style="width:'+(hs.length?hd/hs.length*100:0)+'%"></i></div>'+
-    (hs.length?(function(f){return '<ul class="todos">'+f.html+'</ul>'+f.btn;})(foldList(hs,'habits',todoRow)):'<p class="small muted" style="margin:10px 0">No daily goals due today.</p>')+
+    var off=state.quests.filter(function(q){return q.kind==='daily'&&!dueToday(q);}),nx=es.filter(function(i){return !i.done;})[0];
+    body='<div class="sech" style="margin:0 0 8px"><span class="cap">Daily habits</span><span class="small num"><b>'+hd+'</b> of '+hs.length+' done</span></div><div class="bar" style="margin:8px 0 6px"><i style="width:'+(hs.length?hd/hs.length*100:0)+'%"></i></div>'+
+    (hs.length?(function(f){return '<ul class="todos">'+f.html+'</ul>'+f.btn;})(foldList(hs,'habits',todoRow)):'<p class="small muted" style="margin:10px 0">No daily habits due today.</p>')+
+    (off.length?'<details class="fmore ndt"'+(ui.ndtOpen?' open':'')+'><summary data-act="ndt">Not due today ('+off.length+')</summary><div class="stack">'+off.map(recCard).join('')+'</div></details>':'')+
     '<div class="row" style="margin-top:8px"><button class="btn sm pri" data-act="new" data-kind="daily">+ Habit</button></div>'+
-    '<div class="sech" style="margin:22px 0 8px"><span class="cap">Agenda</span><span class="row" style="gap:10px"><span class="small num"><b>'+ed+'</b> of '+es.length+' done</span>'+gcBtn()+'</span></div>'+
-    (es.length?(function(f){return '<ul class="todos">'+f.html+'</ul>'+f.btn;})(foldList(es,'agenda',todoRow)):'<p class="small muted" style="margin:10px 0">No events today.</p>')+
-    '<div class="row" style="margin-top:8px"><button class="btn sm" data-act="ev-new" data-date="'+t+'">+ Event</button></div>'+
+    (es.length?'<button class="evline" data-act="agenda"><span class="small"><b>'+es.length+' event'+(es.length>1?'s':'')+' today</b>'+(nx?' · next: '+(nx.time?'<span class="num">'+esc(nx.time)+'</span> ':'')+esc(nx.title):' · all done')+'</span><span class="small muted">Plan ›</span></button>':'')+
     '<div style="margin-top:22px">'+notepad()+'</div>';
   }else{
     var l=state.quests.filter(function(q){return q.kind===k;}),dn=l.filter(isDone).length,cs=k==='weekly'?FEAT.chestStatus(state,monday(),t):null,mcs=k==='monthly'?monthChest(t.slice(0,7)):null;
@@ -624,25 +624,18 @@ function goalsCard(ag,t){var k=ui.hGoal||'daily',hs=ag.all.filter(function(i){re
     (l.length?(function(f){return '<div class="stack">'+f.html+'</div>'+f.btn;})(foldList(undoneFirst(l,isDone),'g-'+k,recCard)):'<p class="small muted" style="margin:10px 0">No '+k+' goals yet. They reset every '+PER[k]+'.</p>')+
     (cs?'<p class="small muted num" style="margin-top:10px">Chest: weekly goals '+cs.weekliesDone+'/'+cs.weekliesTotal+' · perfect days (3+ habits) '+cs.dailyDaysFull+'/5</p>':'')+
     (mcs?'<p class="small muted num" style="margin-top:10px">Monthly chest: perfect weeks '+mcs.weeks+'/3'+(mcs.opened?' \u00b7 opened':'')+'</p>':'')+
-    '<div class="row" style="margin-top:8px"><button class="btn sm pri" data-act="new" data-kind="'+k+'">+ '+GNAMES[k]+' goal</button></div>';}
+    '<div class="row" style="margin-top:8px"><button class="btn sm pri" data-act="new" data-kind="'+k+'">+ '+capF(PER[k]==='day'?'daily':k)+' goal</button></div>';}
   return '<section class="card today">'+tabs+body+'</section>';}
-function homeView(){var L=lvl(),p=BOSS.progress(state.xp,lvlCap()),ov=FEAT.overall(state),avg=Math.round((ov.discipline+ov.habits+ov.mindset+ov.health)/4),
-  mp=FEAT.missionProgress(state,makeCtx()),best=0,t=today(),ag=agenda(t),ideas=SUGGEST.suggest(state,Date.now(),6).length;
-  state.quests.forEach(function(q){best=Math.max(best,liveStreak(q));});
-  var road=FEAT.ROADMAP.map(function(r,i){return '<div class="rs'+(i+1<=mp.stage?' on':'')+(i+1===mp.stage?' cur':'')+'"><i>'+(i+1)+'</i><span>'+esc(r.name)+'</span></div>';}).join('');
+function homeView(){var L=lvl(),p=BOSS.progress(state.xp,lvlCap()),t=today(),ag=agenda(t);
   var chest=FEAT.chestStatus(state,monday(),t).eligible||FEAT.chestStatus(state,FEAT.addDays(monday(),-7),t).eligible||monthChest(t.slice(0,7)).eligible||monthChest(prevMonth(t.slice(0,7))).eligible;
   var head='<section class="card hh"><div class="stage3d home3d" id="viewer3d" style="'+heroVarsStyle()+'"><div class="fb"><div class="fbh">'+heroSvg()+'</div><div class="fbp">'+COMP.render(state.companion)+'</div></div>'+
     '<div class="hud"><div class="hid"><div class="hname">'+esc(state.name)+'</div><div class="row" style="gap:8px"><span class="pill">Lv '+L+'</span><span class="small">'+heroTitle()+'</span></div></div><span class="gold num" aria-label="'+state.gold+' gold"><i class="coin"></i>'+state.gold+'</span></div></div>'+
     '<div class="xpl"><div class="row sp small muted num"><span>XP</span><span>'+fxs(p.into)+' / '+(p.need?fxs(p.need):'max')+'</span></div><div class="bar"><i style="width:'+p.pct+'%"></i></div></div>'+
-    '<div class="row sp" style="margin-top:10px">'+loginStrip()+'<button class="idea" data-act="go" data-id="suggest" aria-label="Ideas: '+ideas+' quest suggestions">'+ic('bulb')+'Ideas'+(ideas?' <b>'+ideas+'</b>':'')+'</button></div></section>';
+    '<div class="row sp" style="margin-top:10px">'+loginStrip()+'</div></section>';
   var banner=chestSlider();
   var todayCard=goalsCard(ag,t);
   return (ui.form?formHtml():'')+(ui.evForm?eventForm():'')+head+banner+todayCard+
-   '<div class="card row" style="gap:16px;margin-top:14px"><div class="ring" style="--p:'+avg+'"><div><div><b>'+avg+'%</b><div class="cap">complete</div></div></div></div><ul class="legend" style="flex:1"><li class="cap" style="padding-bottom:4px">Overall progress</li>'+
-   [['Discipline',ov.discipline],['Habits',ov.habits],['Mindset',ov.mindset],['Health',ov.health]].map(function(r){return '<li><span><i class="dot" style="background:var(--accent)"></i> '+r[0]+'</span><b class="num">'+r[1]+'%</b></li>';}).join('')+'</ul></div>'+
-   '<div class="card"><div class="row sp"><div><span class="cap">Best streak right now</span><div class="disp" style="font-size:40px;line-height:1.1">'+best+' <span class="muted" style="font-size:15px">days</span></div></div><div style="width:72px">'+COMP.render(state.companion)+'</div></div></div>'+
-   '<div class="card"><span class="cap">Current mission</span><div class="disp" style="font-size:24px;margin:4px 0 8px">'+esc(FEAT.ROADMAP[mp.stage-1].name)+'</div><div class="bar"><i style="width:'+mp.pct+'%"></i></div><div class="road">'+road+'</div><p class="small muted">'+esc(mp.next)+'</p></div>'+
-   quoteHtml(FEAT.quoteOfDay(t),true);}
+   quoteHtml(FEAT.quoteOfDay(t),true,true);}
 function shopView(){shopSync();var stock=shopStock(),sold=state.shop.sold;
   return backBar('Shop')+'<div class="card"><div class="row sp"><span class="cap">Your gold</span><b class="num" style="font-size:20px">'+state.gold+' <i class="coin"></i></b></div><div class="row sp" style="margin-top:6px"><span class="cap">Forge shards</span><b class="num" style="color:var(--accent-text)">'+state.shards+' · '+state.shards2+' · '+state.shards3+'</b></div><p class="small muted" style="margin:6px 0 0">Earn gold from quests, chests and bosses. Sell gear from your bag on the Hero tab. Gear changes every day. Forge shards restock every Monday.</p></div>'+
    '<div class="sech"><span class="cap">Potions</span><span class="cap">carry up to '+POTMAX+'</span></div><div class="stack">'+Object.keys(POTS).map(function(k){var P=POTS[k];return '<div class="card"><div class="row sp"><div class="row" style="gap:10px"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent)"><path d="'+P.ic+'"/></svg><b>'+P.name+'</b></div><span class="small muted num">you have '+state.potions[k]+'</span></div><p class="small muted" style="margin:6px 0 10px">'+P.desc+'</p><button class="btn sm pri" data-act="buy-pot" data-id="'+k+'"'+(state.gold<potPrice(k)||state.potions[k]>=POTMAX?' disabled':'')+'>Buy for '+potPrice(k)+' gold</button></div>';}).join('')+'</div>'+
@@ -718,10 +711,9 @@ function evList(d){var l=evsOn(d);return '<div class="sech"><span class="cap">'+
 function navRow(label,act,step){return '<div class="row sp"><button class="btn sm" data-act="'+act+'" data-id="-'+step+'" aria-label="Previous">‹</button><span class="cap">'+label+'</span><button class="btn sm" data-act="'+act+'" data-id="'+step+'" aria-label="Next">›</button></div>';}
 function segToday(){var t=today(),ag=agenda(t),hs=ag.all.filter(function(i){return i.t==='h';}),es=ag.all.filter(function(i){return i.t==='e';}),hd=hs.filter(function(i){return i.done;}).length,ed=es.filter(function(i){return i.done;}).length;
   var fe=foldList(es,'plan',function(it){var c=evCard(it.e);return it.time?'<div class="tl"><span class="tlt num">'+esc(tRange(it.e))+'</span><div>'+c+'</div></div>':c;}),fh=foldList(hs,'planh',function(it){return recCard(it.q);});
-  return '<div class="card">'+notepad()+'</div><div class="card" style="margin-top:12px"><div class="row sp"><div><div class="cap">'+dayLabel(t)+'</div><div class="disp" style="font-size:26px">Today</div></div><span class="small num">Agenda <b>'+ed+'</b>/'+es.length+'</span></div></div>'+
+  return '<div class="card"><div class="row sp"><div><div class="cap">'+dayLabel(t)+'</div><div class="disp" style="font-size:26px">Today</div></div><span class="small num">Agenda <b>'+ed+'</b>/'+es.length+'</span></div></div>'+
    '<div class="sech"><span class="cap">Agenda</span>'+gcBtn()+'</div>'+(es.length?'<div class="stack">'+fe.html+'</div>'+fe.btn:'<div class="empty"><p>No events today.</p><button class="btn pri" data-act="ev-new" data-date="'+t+'">Add an event</button></div>')+
-   '<div class="sech" style="margin-top:22px"><span class="cap">Daily goals</span><span class="cap">'+hd+'/'+hs.length+' done</span></div>'+(hs.length?'<div class="stack">'+fh.html+'</div>'+fh.btn:'<div class="empty"><p>No daily goals due today.</p><button class="btn pri" data-act="new" data-kind="daily">Add a habit</button></div>')+
-   (function(){var o=state.quests.filter(function(q){return q.kind==='daily'&&!dueToday(q);});return o.length?'<div class="sech"><span class="cap">Other days</span><span class="cap">not due today</span></div><div class="stack">'+o.map(recCard).join('')+'</div>':'';})();}
+   '<p class="small muted" style="margin-top:18px">Daily habits and today\'s notepad are on Home.</p>';}
 function goalsSec(kind,label,when){var l=undoneFirst(state.quests.filter(function(q){return q.kind===kind;}),isDone),dn=l.filter(isDone).length,f=foldList(l,'pg-'+kind,recCard);
   return '<div class="sech" style="margin-top:22px"><span class="cap">'+label+'</span><span class="cap">'+(l.length?dn+'/'+l.length+' done '+when:when)+'</span></div>'+(l.length?'<div class="stack">'+f.html+'</div>'+f.btn:'<div class="empty"><p>No '+label.toLowerCase()+' yet.</p></div>')+'<div class="row" style="margin-top:8px"><button class="btn sm pri" data-act="new" data-kind="'+kind+'">+ '+label.replace(/s$/,'')+'</button></div>';}
 function segGoals(){var rec=state.quests.filter(function(q){return CAD[q.kind];});
@@ -751,7 +743,7 @@ function eventForm(){var f=ui.evForm,e=f.id?state.events.filter(function(x){retu
 function planView(){var t=today();ui.pDate=ui.pDate||t;ui.pMonth=ui.pMonth||t.slice(0,7);ui.pYear=ui.pYear||+t.slice(0,4);var ideas=SUGGEST.suggest(state,Date.now(),6).length;
   var head='<div class="row sp phead"><h2 class="disp">Plan</h2><button class="idea" data-act="go" data-id="suggest" aria-label="Ideas: '+ideas+' quest suggestions">'+ic('bulb')+'Ideas'+(ideas?' <b>'+ideas+'</b>':'')+'</button></div>'+
    '<div class="seg" role="group" aria-label="Plan sections">'+SEGS.map(function(g){return '<button class="sg" data-act="seg" data-id="'+g[0]+'" aria-pressed="'+(ui.seg===g[0])+'">'+g[1]+'</button>';}).join('')+'</div>'+
-   (true?'<div class="row" style="margin-bottom:12px"><button class="btn pri sm" data-act="new">+ Quest</button><button class="btn sm" data-act="ev-new" data-date="'+(ui.seg==='week'||ui.seg==='month'?ui.pDate:t)+'">+ Event</button></div>':'');
+   (true?'<div class="row" style="margin-bottom:12px"><button class="btn pri sm" data-act="new" data-kind="'+(ui.seg==='quests'&&(ui.qtab==='side'||ui.qtab==='log')?'side':'main')+'">+ Quest</button><button class="btn sm" data-act="ev-new" data-date="'+(ui.seg==='week'||ui.seg==='month'?ui.pDate:t)+'">+ Event</button></div>':'');
   var forms=(ui.form?formHtml():'')+(ui.evForm?eventForm():'');
   var body={today:segToday,week:segWeek,month:segMonth,year:segYear,quests:segQuests}[ui.seg]();
   return head+forms+body;}
@@ -769,7 +761,7 @@ function reqHtml(q,kind){var all=((q&&q.lock&&LOCKN[q.kind])?[{t:'perfect'}]:[])
      '<div class="rp" data-t="after" hidden><select name="rq'+i+'" aria-label="Which quest">'+selO(oth,r.id)+'</select></div>'+
      '<div class="rp" data-t="date" hidden><input type="datetime-local" name="rd'+i+'" value="'+dv(r.ts)+'" aria-label="Not before"></div>'+
      '<div class="rp" data-t="streak" hidden><select name="rh'+i+'" aria-label="Which habit">'+selO(hab,r.id)+'</select><input type="number" name="rk'+i+'" min="1" max="999" value="'+(r.t==='streak'?r.n:7)+'" aria-label="Streak length"></div></div>';}
-  return '<div class="f" id="req-wrap"><span class="cap">Hard lock</span><p class="small muted" style="margin:2px 0 8px">The quest cannot be ticked or claimed until every requirement you pick is met. Up to 3.</p>'+h+'</div>';}
+  return '<div class="f" id="req-wrap"><span class="cap">Hard lock</span><p class="small muted" style="margin:2px 0 8px">It cannot be ticked or claimed until every requirement you pick is met. Up to 3.</p>'+h+'</div>';}
 function reqVis(f,kind){var i,t;for(i=0;i<3;i++){var sel=f.elements['rt'+i];if(!sel)continue;t=sel.value;[].slice.call(f.querySelectorAll('.req[data-i="'+i+'"] .rp')).forEach(function(p){p.hidden=p.dataset.t!==t;if(p.dataset.t==='perfect')p.textContent=LOCKN[kind]?'Locked until '+LOCKN[kind][0]+' '+LOCKN[kind][1]+' '+PTXT[kind]+'.':'Only works for weekly, monthly and yearly goals.';});}}
 function readReq(f,kind){var out={lock:false,req:[]},i,t,v=function(n){return f.elements[n]?f.elements[n].value:'';};
   for(i=0;i<3;i++){t=v('rt'+i);
@@ -779,10 +771,12 @@ function readReq(f,kind){var out={lock:false,req:[]},i,t,v=function(n){return f.
     else if(t==='date'&&v('rd'+i)){var ts=new Date(v('rd'+i)).getTime();if(ts)out.req.push({t:'date',ts:ts});}
     else if(t==='streak'&&v('rh'+i))out.req.push({t:'streak',id:v('rh'+i),n:Math.max(1,Math.min(999,+v('rk'+i)||1))});}
   return out;}
+function kNoun(k){return k==='daily'?'habit':CAD[k]?'goal':'quest';}
+function capF(x){return x.charAt(0).toUpperCase()+x.slice(1);}
 function formHtml(){var q=ui.editId?byId(ui.editId):null,kind=q?q.kind:(ui.formKind||'daily');
-  return '<form class="card" data-form="quest" style="margin-bottom:12px"><label class="f"><span class="cap">Quest name</span><input type="text" id="f-title" name="title" maxlength="80" autocomplete="off" placeholder="Read 10 pages" value="'+(q?esc(q.title):'')+'"></label>'+
-   '<div class="grid2" style="margin:12px 0"><label class="f"><span class="cap">Type</span><select name="kind" id="f-kind"'+(q?' disabled':'')+'>'+selO(KINDS,kind)+'</select></label><label class="f"><span class="cap">Effort</span><select name="effort" id="f-effort">'+selO(EFFORT,q?q.effort:1)+'</select></label><label class="f" id="due-wrap"'+(CAD[kind]?' hidden':'')+'><span class="cap">Deadline</span><input type="date" name="due" value="'+(q?esc(q.due||''):'')+'"></label><label class="f" id="time-wrap"'+(kind==='daily'?'':' hidden')+'><span class="cap">Time (optional)</span><input type="time" name="time" value="'+(q?esc(q.time||''):'')+'"></label></div><label class="f" style="margin:0 0 12px"><span class="cap">Timer (optional, minutes)</span><input type="number" name="tmin" inputmode="numeric" min="1" max="600" step="1" placeholder="e.g. 17" value="'+(q&&q.tmin?q.tmin:'')+'"></label>'+daysPick(q,kind)+reqHtml(q,kind)+
-   ''+skillPick(q)+'<p class="small muted" id="f-prev" style="margin-bottom:12px"></p><div class="row"><button class="btn pri" type="submit">'+(q?'Save':'Add quest')+'</button><button class="btn" type="button" data-act="cancel-form">Cancel</button></div></form>';}
+  return '<form class="card" data-form="quest" style="margin-bottom:12px"><label class="f"><span class="cap" id="f-ncap">'+capF(kNoun(kind))+' name</span><input type="text" id="f-title" name="title" maxlength="80" autocomplete="off" placeholder="Read 10 pages" value="'+(q?esc(q.title):'')+'"></label>'+
+   '<div class="grid2" style="margin:12px 0"><label class="f"><span class="cap">Type</span><select name="kind" id="f-kind"'+(q?' disabled':'')+'>'+selO(KINDS,kind)+'</select></label><label class="f"><span class="cap">Effort</span><select name="effort" id="f-effort">'+selO(EFFORT,q?q.effort:1)+'</select></label><label class="f" id="due-wrap"'+(CAD[kind]?' hidden':'')+'><span class="cap">Deadline</span><input type="date" name="due" value="'+(q?esc(q.due||''):'')+'"></label><label class="f" id="time-wrap"'+(kind==='daily'?'':' hidden')+'><span class="cap">Time (optional)</span><input type="time" name="time" value="'+(q?esc(q.time||''):'')+'"></label></div>'+daysPick(q,kind)+'<details class="fmore" id="f-more"'+(q&&(q.tmin||q.lock||(q.req&&q.req.length))?' open':'')+'><summary>More options: timer and hard lock</summary><label class="f" style="margin:4px 0 12px"><span class="cap">Timer (optional, minutes)</span><input type="number" name="tmin" inputmode="numeric" min="1" max="600" step="1" placeholder="e.g. 17" value="'+(q&&q.tmin?q.tmin:'')+'"></label>'+reqHtml(q,kind)+'</details>'+
+   ''+skillPick(q)+'<p class="small muted" id="f-prev" style="margin-bottom:12px"></p><div class="row"><button class="btn pri" type="submit" id="f-sub">'+(q?'Save':'Add '+kNoun(kind))+'</button><button class="btn" type="button" data-act="cancel-form">Cancel</button></div></form>';}
 
 function realmOrder(beyond){return BOSS.ORDER.filter(function(i){return !!BOSS.BOSSES[i].beyond===beyond;});}
 function bDead(i){return state.bossesDefeated.indexOf(i)>=0;}
@@ -802,7 +796,7 @@ function towerAnim(){var bc=$('#beacon');if(!bc)return;var x=bc.dataset.x,y=bc.d
 function dungeonView(){if(ui.arena!=null)return arenaView(ui.arena);
   var baseOrd=realmOrder(false),next=-1,done=Math.min(9,baseDone()),from=typeof state.lightShown==='number'?state.lightShown:done;state.lightShown=done;
   baseOrd.some(function(i){if(!bDead(i)&&bUnlocked(i)){next=i;return true;}return false;});
-  var tw='<section class="towercard"><div class="tower" id="tower">'+DUNGEON.tower({done:done,from:from})+'</div><div class="tinfo"><div><span class="cap">Your climb</span><div class="disp" style="font-size:28px;line-height:1.05">Floor '+done+' <span class="muted" style="font-size:16px">of 9</span></div></div><div style="text-align:right"><span class="cap">'+(next<0?'Summit reached':'Next boss')+'</span><div style="font-weight:700">'+(next<0?'All bosses defeated':esc(bossWords(BOSS.BOSSES[next]).join(' ')))+'</div></div></div></section>';
+  var tw='<section class="towercard"><div class="tower" id="tower">'+DUNGEON.tower({done:done,from:from})+'</div><div class="tinfo"><div><span class="cap">Your climb</span><div class="disp" style="font-size:28px;line-height:1.05;white-space:nowrap">Floor '+done+' <span class="muted" style="font-size:16px">of 9</span></div></div><div style="text-align:right"><span class="cap">'+(next<0?'Summit reached':'Next boss')+'</span><div style="font-weight:700">'+(next<0?'All bosses defeated':esc(bossWords(BOSS.BOSSES[next]).join(' ')))+'</div></div></div></section>';
   var pw=Math.round(BOSS.power(heroObj().stats));
   function lcard(i){return '';}
   function bcard(i,isNext){var b=BOSS.BOSSES[i],dead=bDead(i),hint=BOSS.canFightHint(winFor(i)),fm=bform(b);
@@ -941,7 +935,7 @@ function moreView(){return '<div class="top"><h1>More</h1></div>'+menuList();}
 function backBar(t){return '<div class="row" style="margin-bottom:14px"><button class="btn sm" data-act="go" data-id="">‹ Back</button><h2 class="disp" style="font-size:26px">'+t+'</h2></div>';}
 
 /* ---------- weekly log: every completed habit, goal, quest, task and event, plus the journal ---------- */
-var ACTK={habit:'Daily',goal:'Goal',quest:'Quest',task:'Task',event:'Event'},ACTN={habit:'daily goal',goal:'longer goal',quest:'quest',task:'task',event:'event'};
+var ACTK={habit:'Daily',goal:'Goal',quest:'Quest',task:'Task',event:'Event'},ACTN={habit:'daily habit',goal:'longer goal',quest:'quest',task:'task',event:'event'};
 function actLbl(e){return e.k==='goal'&&e.c?({weekly:'Weekly',monthly:'Monthly',yearly:'Yearly'}[e.c]||'Goal'):ACTK[e.k];}
 function actAdd(kind,key,title,xp,stat,c){if(!Array.isArray(state.activity))state.activity=[];state.activity.push({d:today(),t:Date.now(),k:kind,key:key,title:String(title||'').slice(0,120),xp:Math.max(0,Math.round(+xp||0)),m:BOSS.xm(lvl()),st:stat||'',c:c||''});if(state.activity.length>6000)state.activity.splice(0,state.activity.length-6000);}
 function actRemove(key){var a=state.activity||[],i;for(i=a.length-1;i>=0;i--)if(a[i].key===key){a.splice(i,1);return;}}
@@ -979,7 +973,7 @@ function weeklogView(){var mon=ui.wl||FEAT.mondayOf(today()),d=wlData(mon),thisW
     '<div class="cap" style="margin-top:10px">Key points</div><ul class="wll">'+d.jr.map(function(e){return '<li><span class="wlk">'+new Date(e.date+'T12:00:00').toLocaleDateString(undefined,{weekday:'short'})+'</span><span>'+esc(wlPoint(e))+'</span></li>';}).join('')+'</ul></div>':'<div class="card muted small" style="margin-top:12px">No journal entries this week.</div>';
   var weeks=wlWeeks().map(function(w){var x=wlData(w);return '<button class="wlw'+(w===mon?' on':'')+'" data-act="wlopen" data-id="'+w+'"><span>'+wlRange(w)+(w===thisW?' (this week)':'')+'</span><b class="num">'+x.total+' done'+(x.jr.length?' · '+x.jr.length+' journal':'')+'</b></button>';}).join('');
   return backBar('Weekly log')+'<div class="card"><div class="row sp"><button class="btn sm" data-act="wlweek" data-id="-7" aria-label="Previous week">‹</button><span class="cap" style="text-align:center">'+wlRange(mon)+(mon===thisW?'<br>this week':'')+'</span><button class="btn sm" data-act="wlweek" data-id="7" aria-label="Next week"'+(mon>=thisW?' disabled':'')+'>›</button></div>'+
-   '<div class="wlts">'+tile(d.by.habit,'daily goals')+tile(d.by.goal,'weekly and longer goals')+tile(d.by.task+d.by.quest,'tasks and quests')+tile(d.by.event,'events')+'</div></div>'+
+   '<div class="wlts">'+tile(d.by.habit,'daily habits')+tile(d.by.goal,'weekly and longer goals')+tile(d.by.task+d.by.quest,'tasks and quests')+tile(d.by.event,'events')+'</div></div>'+
    '<div class="card" style="margin-top:12px"><span class="cap">Summary</span><ul class="wll" style="margin-top:6px">'+sum+'</ul><div class="row" style="margin-top:10px"><button class="btn sm" data-act="wlcopy">Copy this week</button><span class="small muted">Paste it into a chat with Claude for a deeper summary.</span></div></div>'+
    jr+(days?'<div class="sech"><span class="cap">Day by day</span></div>'+days:'')+
    '<div class="sech"><span class="cap">All weeks</span></div><div class="stack">'+weeks+'</div><p class="small muted" style="margin-top:10px">Goals are logged from the day this log was added. Earlier tasks and events were filled in from your checklist.</p>';}
@@ -1026,10 +1020,15 @@ function quotesView(){var cats=['all','people','anime','movies','books'],saved=s
   var list=FEAT.QUOTES.filter(function(q){return ui.cq==='all'||q.cat===ui.cq||(ui.cq==='saved'&&saved.indexOf(q.id)>=0);});
   return backBar('Quotes')+'<div class="chips" style="margin-bottom:12px">'+cats.concat(['saved']).map(function(c){return '<button class="chip" data-act="cq" data-id="'+c+'" aria-pressed="'+(ui.cq===c)+'">'+c+'</button>';}).join('')+'</div><div class="stack">'+
    (list.length?list.map(function(q){var on=saved.indexOf(q.id)>=0;return '<div class="card row sp"><div><div class="cap">'+esc(q.cat)+'</div><p style="margin-top:4px;font-weight:600">'+esc(q.text)+'</p><div class="small muted" style="margin-top:4px">'+quoteBy(q)+'</div></div><button class="save" data-act="saveq" data-id="'+q.id+'" aria-pressed="'+on+'" aria-label="Save quote">'+(on?'★':'☆')+'</button></div>';}).join(''):'<div class="empty"><p>Nothing saved yet.</p></div>')+'</div>';}
-function statsView(){var w=FEAT.weekStats(state,monday()),mood=FEAT.weekMoodSummary(state,monday()),ov=FEAT.overall(state),DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+function skills30(){var from=FEAT.addDays(today(),-29),rows=STATS.map(function(x){return {k:x[0],n:x[1],xp:skillGain(x[0],from),lv:skillLv(x[0])};}),tot=rows.reduce(function(a,r){return a+r.xp;},0),mx=Math.max.apply(null,rows.map(function(r){return r.xp;}).concat([1]));
+  return '<div class="card" style="margin-top:12px"><span class="cap">Skills, last 30 days</span><div class="stack" style="margin-top:8px">'+rows.map(function(r){var sh=tot?Math.round(r.xp/tot*100):0;return '<div><div class="row sp"><span><i class="dot" style="--c:var(--'+r.k+')"></i> '+r.n+' <span class="small muted">Lv '+r.lv+'</span></span><span class="small num"><b>'+fmtN(r.xp)+' XP</b> <span class="muted">'+sh+'%</span></span></div><div class="bar" style="margin-top:4px"><i style="width:'+Math.round(r.xp/mx*100)+'%;background:var(--'+r.k+')"></i></div></div>';}).join('')+'</div>'+(tot?'':'<p class="small muted" style="margin-top:8px">Complete habits and quests to see where your XP goes.</p>')+'</div>';}
+function roadmapCard(){var mp=FEAT.missionProgress(state,makeCtx()),best=0;state.quests.forEach(function(q){best=Math.max(best,liveStreak(q));});
+  var road=FEAT.ROADMAP.map(function(r,i){return '<div class="rs'+(i+1<=mp.stage?' on':'')+(i+1===mp.stage?' cur':'')+'"><i>'+(i+1)+'</i><span>'+esc(r.name)+'</span></div>';}).join('');
+  return '<div class="card" style="margin-top:12px"><div class="row sp"><span class="cap">Roadmap</span><span class="small num">Best streak right now <b>'+best+'</b> days</span></div><div class="disp" style="font-size:22px;margin:4px 0 8px">'+esc(FEAT.ROADMAP[mp.stage-1].name)+'</div><div class="bar"><i style="width:'+mp.pct+'%"></i></div><div class="road">'+road+'</div><p class="small muted">'+esc(mp.next)+'</p></div>';}
+function statsView(){var w=FEAT.weekStats(state,monday()),mood=FEAT.weekMoodSummary(state,monday()),DN=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
   var bars=w.days.map(function(d,i){var tot=Array.isArray(w.dailyTotal)?w.dailyTotal[i]:w.dailyTotal,dn=w.dailyDone[i],h=tot?Math.round(dn/tot*100):0;return '<div style="display:grid;gap:4px;justify-items:center"><div style="height:90px;width:100%;display:flex;align-items:flex-end"><div style="width:100%;height:'+Math.max(h,3)+'%;background:var(--accent);border-radius:6px;opacity:'+(tot?1:.25)+'"></div></div><span class="small muted">'+DN[i]+'</span></div>';}).join('');
-  return backBar('Analytics')+'<div class="card"><div class="row sp"><span class="cap">Daily goals this week</span><b class="num">'+w.completionPct+'%</b></div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:12px">'+bars+'</div></div>'+
-   '<div class="card" style="margin-top:12px"><span class="cap">Overall</span><div class="stack" style="margin-top:8px">'+[['Discipline',ov.discipline],['Habits',ov.habits],['Mindset',ov.mindset],['Health',ov.health]].map(function(r){return '<div><div class="row sp"><span>'+r[0]+'</span><b class="num">'+r[1]+'%</b></div><div class="bar" style="margin-top:4px"><i style="width:'+r[1]+'%"></i></div></div>';}).join('')+'</div></div>'+
+  return backBar('Analytics')+'<div class="card"><div class="row sp"><span class="cap">Daily habits this week</span><b class="num">'+w.completionPct+'%</b></div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:12px">'+bars+'</div></div>'+
+   skills30()+roadmapCard()+
    '<div class="card" style="margin-top:12px"><span class="cap">Mood this week</span><p style="margin-top:6px">'+(mood.count?'Average '+Number(mood.avg).toFixed(1)+'/5 over '+mood.count+' entries.'+((mood.topTags&&mood.topTags.length)?' Top tags: '+esc(mood.topTags.map(function(t){return t.tag||t;}).join(', ')):''):'No journal entries yet this week.')+'</p></div>'+
    '<div class="card" style="margin-top:12px"><span class="cap">All time</span><div class="stat3"><div><span class="cap">Quests done</span><b>'+state.totalCompleted+'</b></div><div><span class="cap">Chests</span><b>'+state.chestsOpened+'</b></div><div><span class="cap">Bosses</span><b>'+state.bossesDefeated.length+'/9</b></div></div></div>';}
 function sugView(){var list=SUGGEST.suggest(state,Date.now(),6),an=SUGGEST.analyze(state,Date.now());
@@ -1102,7 +1101,7 @@ function cssVar(n){return getComputedStyle(document.documentElement).getProperty
 function viewerSync(){var stage=$('#viewer3d');if(!stage||!viewerOk()){viewerDestroy();return;}
   try{
     if(!V.inst){var host=document.createElement('div');host.className='v3host';stage.appendChild(host);
-      var inst=VIEWER.create(host,{theme:'dark',glbUrl:'models/hero.glb'});
+      var inst=VIEWER.create(host,{theme:'dark'});
       if(!inst){host.parentNode&&host.parentNode.removeChild(host);return;}
       V.inst=inst;V.host=host;if(inst.setAutoRotate)inst.setAutoRotate(ui.vRot);}
     else stage.appendChild(V.host);
@@ -1136,7 +1135,7 @@ function render(){
 }
 function updatePrev(){var f=$('[data-form=quest]');if(!f)return;var kind=f.elements.kind.value,xp=UNIT[kind]*(+f.elements.effort.value),p=$('#f-prev');
   if(p)p.textContent=CAD[kind]?'Reward: '+fxs(xp)+' XP each '+PER[kind]+' (every chosen skill gets the full amount), up to +50% with a streak.':'Reward: '+fxs(xp)+' XP when you claim it, plus '+fxs(SUB_XP)+' XP per step.';
-  var dw=$('#due-wrap');if(dw)dw.hidden=!!CAD[kind];var tw=$('#time-wrap');if(tw)tw.hidden=kind!=='daily';var yw=$('#days-wrap');if(yw)yw.hidden=kind!=='daily';reqVis(f,kind);}
+  var nc=$('#f-ncap');if(nc)nc.textContent=capF(kNoun(kind))+' name';var fsb=$('#f-sub');if(fsb&&!ui.editId)fsb.textContent='Add '+kNoun(kind);var dw=$('#due-wrap');if(dw)dw.hidden=!!CAD[kind];var tw=$('#time-wrap');if(tw)tw.hidden=kind!=='daily';var yw=$('#days-wrap');if(yw)yw.hidden=kind!=='daily';reqVis(f,kind);}
 
 /* ---------- events ---------- */
 document.addEventListener('click',function(e){
@@ -1203,6 +1202,8 @@ document.addEventListener('click',function(e){
   else if(a==='toggle')toggleRec(id);
   else if(a==='claim')claim(id);
   else if(a==='reopen')reopen(id);
+  else if(a==='ndt'){ui.ndtOpen=!ui.ndtOpen;}
+  else if(a==='agenda'){ui.tab='plan';ui.seg='today';ui.sub=null;ui.form=false;ui.menuId=null;window.scrollTo(0,0);render();}
   else if(a==='menu'){ui.menuId=ui.menuId===id?null:id;ui.confirmId=null;render();}
   else if(a==='edit'){ui.menuId=null;ui.form=true;ui.editId=id;ui.evForm=null;if(ui.tab!=='home'){ui.tab='plan';}ui.sub=null;window.scrollTo(0,0);render();}
   else if(a==='ask-del'){ui.confirmId=id;render();}

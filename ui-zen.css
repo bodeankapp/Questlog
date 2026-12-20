@@ -54,7 +54,7 @@
 :root[data-ui="zen"] .pill{border:0;background:color-mix(in srgb,var(--accent) 16%,transparent);padding:2px 12px;font-weight:400;letter-spacing:.14em}
 :root[data-ui="zen"] .bar{height:3px;background:var(--track)}
 :root[data-ui="zen"] .bar i{border-radius:3px}
-:root[data-ui="zen"] input[type=text],:root[data-ui="zen"] input[type=date],:root[data-ui="zen"] input[type=time],:root[data-ui="zen"] select,:root[data-ui="zen"] textarea{background:transparent;border:0;border-bottom:1px solid var(--line2);border-radius:0;padding:10px 2px;font-weight:300}
+:root[data-ui="zen"] input[type=text],:root[data-ui="zen"] input[type=date],:root[data-ui="zen"] input[type=time],:root[data-ui="zen"] input[type=number]:not(.tmin),:root[data-ui="zen"] input[type=datetime-local],:root[data-ui="zen"] select,:root[data-ui="zen"] textarea{background:transparent;border:0;border-bottom:1px solid var(--line2);border-radius:0;padding:10px 2px;font-weight:300}
 :root[data-ui="zen"] textarea{border:1px solid var(--line);border-radius:14px;padding:12px 14px;line-height:1.7}
 :root[data-ui="zen"] .chip{border:0;background:color-mix(in srgb,var(--fg) 6%,transparent);font-weight:400;letter-spacing:.08em;text-transform:none;font-size:13px;padding:9px 18px}
 :root[data-ui="zen"] .chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
