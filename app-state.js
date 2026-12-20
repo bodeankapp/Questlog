@@ -15,7 +15,7 @@ var SK=['atk','spd','def','hp','crit','luck'],SKL={atk:'ATK',spd:'SPD',def:'DEF'
 var MYTHIC_COLOR=MYTHIC.COLOR;
 var ICONS={
   folder:'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
-  flame:'M12 3c.6 3 4 5 4 9.2A4 4 0 0 1 8 13c0-1.8.8-3 2-4 0 1.6.7 2.6 1.6 2.9C12.2 9 11.6 6 12 3z',
+  flame:'M12 3c.6 3 4 5 4 9.2A4 4 0 0 1 8 13c0-1.8.8-3 2-4 0 1.6.7 2.6 1.6 2.9C12.2 9 11.6 6 12 3z',snow:'M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5',
  home:'M3 11l9-8 9 8v10H3z',plan:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',plus:'M12 5v14M5 12h14',quests:'M5 4h14v16H5zM9 10l2 2 4-4M9 16h6',dungeon:'M12 2l8 10-8 10-8-10zM12 8l3 4-3 4-3-4z',
  hero:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6',more:'M4 6h16M4 12h16M4 18h16',
  journal:'M5 4h12a2 2 0 012 2v14H7a2 2 0 01-2-2zM9 8h6',focus:'M12 21a8 8 0 100-16 8 8 0 000 16zM12 9v4l3 2',
@@ -108,7 +108,32 @@ function prevOf(q){if(q.kind==='daily'&&q.fz&&q.fz.length){var d0=new Date();for
   if(!restricted(q))return prevKey(q.kind);var d=new Date();for(var i=1;i<=7;i++){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()-i);if(q.days.indexOf(x.getDay())>=0)return ymd(x);}return prevKey(q.kind);}
 function dayChip(q){if(!restricted(q))return '';var s=q.days.slice().sort(function(a,b){return DAYORD.indexOf(a)-DAYORD.indexOf(b);}),k=s.join();
   var t=k==='1,2,3,4,5'?'Weekdays':k==='6,0'?'Weekends':s.map(function(i){return DAYN[i];}).join(' ');return '<span class="tchip">'+t+'</span>';}
-function liveStreak(q){return (q.lastDone===keyFor(q.kind)||q.lastDone===prevOf(q))?q.streak:0;}
+function liveStreak(q){if(q.kind==='daily')return streakState(q).alive?q.streak:0;return (q.lastDone===keyFor(q.kind)||q.lastDone===prevOf(q))?q.streak:0;}
+/* Streak rules for daily habits (research: one missed day does not undo a habit, a pattern of misses does):
+   - a streak survives ONE missed due day (a free pass, usable once every 7 days); two missed due days in a row end it
+   - streak freezes cover a whole missed day for every habit; earned 1 per 7 perfect days, hold up to SFZ_MAX
+   - frozen periods (habit freeze), repeat days and freeze days are not "due", so they never count as missed */
+var SFZ_MAX=2,SFZ_EVERY=7,GRACE_GAP=7,HABIT_DAYS=66,MASTER_MIN=18;
+function dueOn(q,dk){return FEAT.onDay(q,dk)&&!(state.sfzDays&&state.sfzDays[dk]);}
+function missedBetween(q,a,b){var n=0,d=FEAT.addDays(a,1),i=0,last=null;for(;d<b&&i<400;d=FEAT.addDays(d,1),i++)if(dueOn(q,d)){n++;last=d;}return {n:n,last:last};}
+function daysApart(a,b){return Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);}
+function graceOk(q,dk){return !q.graceAt||daysApart(q.graceAt,dk)>=GRACE_GAP;}
+function streakState(q,tk){tk=tk||today();if(!q.lastDone||!(q.streak>0))return {alive:false};if(q.lastDone>=tk)return {alive:true};
+  var m=missedBetween(q,q.lastDone,tk);if(m.n===0)return {alive:true};if(m.n===1&&graceOk(q,m.last))return {alive:true,grace:true,missed:m.last};return {alive:false};}
+/* runs once per new day (from checkAch): earns freezes for perfect days and spends one on a day that would end a streak */
+function sfzProcess(){var t=today(),y=FEAT.addDays(t,-1),from=state.sfzSeen||y,ch=false,saved=[],earned=0;if(from>=y)return false;
+  for(var d=FEAT.addDays(from,1),i=0;d<=y&&i<120;d=FEAT.addDays(d,1),i++){
+    if(dayPerfect(d)){state.sfzProg=(state.sfzProg||0)+1;if(state.sfzProg>=SFZ_EVERY){state.sfzProg-=SFZ_EVERY;if(state.sfz<SFZ_MAX){state.sfz++;earned++;}}}
+    else if(state.sfz>0){var dd=d,brk=state.quests.some(function(q){if(q.kind!=='daily'||!(q.streak>0)||!q.lastDone||q.lastDone>=dd||!dueOn(q,dd))return false;
+        var m=missedBetween(q,q.lastDone,dd);if(m.n===0)return !graceOk(q,dd);return m.n===1&&graceOk(q,m.last);});
+      if(brk){state.sfz--;state.sfzDays[d]=1;saved.push(d);}}
+    ch=true;}
+  state.sfzSeen=y;var keep={};Object.keys(state.sfzDays).filter(function(k){return k>=FEAT.addDays(t,-120);}).forEach(function(k){keep[k]=1;});state.sfzDays=keep;
+  if(saved.length)setTimeout(function(){toast('A streak freeze protected your streaks on '+saved.map(function(k){return dayLabel(k,true);}).join(', ')+'.');},400);
+  else if(earned)setTimeout(function(){toast('You earned a streak freeze for '+SFZ_EVERY+' perfect days.');},400);
+  return ch;}
+function habitAge(q){var c=+q.created>1e11?ymd(new Date(+q.created)):null,a=(state.activity||[]).filter(function(e){return e.key==='q'+q.id;}),f=a.length?a.reduce(function(m,e){return e.d<m?e.d:m;},a[0].d):null,s=(c&&f)?(c<f?c:f):(c||f||today());
+  return {days:daysApart(s,today())+1,done:a.length};}
 
 /* ---------- state ---------- */
 function qStats(q){return (q.stats&&q.stats.length)?q.stats:[q.stat];}
@@ -138,6 +163,8 @@ function normalize(r){var s=JSON.parse(JSON.stringify(r));
   ['quests','log','inventory','bossesDefeated','savedQuotes','dismissedSuggestions','acceptedSuggestions'].forEach(function(k){if(!Array.isArray(s[k]))s[k]=[];});
   s.quests.forEach(function(q){q.days=Array.isArray(q.days)?q.days.filter(function(x){return x>=0&&x<=6&&x%1===0;}):[];q.subs=Array.isArray(q.subs)?q.subs:[];q.fz=(Array.isArray(q.fz)?q.fz:[]).filter(function(z){return z&&/^\d{4}-\d\d-\d\d$/.test(z.f)&&/^\d{4}-\d\d-\d\d$/.test(z.t)&&z.f<=z.t;}).map(function(z){return {f:z.f,t:z.t};}).slice(-12);q.st=STAT_K[q.st]?q.st:'';q.ups=cleanUps(q.ups);q.subs.forEach(function(x){x.st=STAT_K[x.st]?x.st:'';x.ups=cleanUps(x.ups);});q.effort=+q.effort||1;if(!Array.isArray(q.stats)||!q.stats.length)q.stats=[q.stat||'mind'];q.lock=!!q.lock&&!!LOCKN[q.kind];q.req=(Array.isArray(q.req)?q.req:[]).filter(function(r){return r&&({count:1,after:1,date:1,streak:1})[r.t];}).slice(0,3);});
   if(!s.lockPerfect1){s.lockPerfect1=true;s.quests.forEach(function(q){if(LOCKN[q.kind]&&/perfect/i.test(q.title||'')&&!q.lock){q.lock=true;q.effort=5;q.stats=STATS.map(function(x){return x[0];});q.stat=q.stats[0];}});}
+  s.sfz=Number.isFinite(+s.sfz)&&s.sfz!==undefined&&s.sfz!==null?Math.max(0,Math.min(SFZ_MAX,Math.floor(+s.sfz))):1;s.sfzProg=Math.max(0,Math.floor(+s.sfzProg||0));s.sfzDays=(s.sfzDays&&typeof s.sfzDays==='object')?s.sfzDays:{};if(!/^\d{4}-\d{2}-\d{2}$/.test(s.sfzSeen||''))s.sfzSeen=FEAT.addDays(today(),-1);
+  s.mastered=Array.isArray(s.mastered)?s.mastered.slice(0,200):[];s.quests.forEach(function(q){q.anchor=String(q.anchor||'').slice(0,60);});
   s.login=(s.login&&typeof s.login==='object')?{last:String(s.login.last||''),streak:+s.login.streak||0,best:+s.login.best||0}:{last:'',streak:0,best:0};
   if(!Array.isArray(s.compOwned))s.compOwned=[];
   if(!s.compGrand){s.compGrand=true;COMP.oldUnlocked(Object.keys(s.achievements||{}).length).forEach(function(id){if(s.compOwned.indexOf(id)<0)s.compOwned.push(id);});}

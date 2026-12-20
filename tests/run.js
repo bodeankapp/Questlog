@@ -23,6 +23,12 @@ const EXPECT = {
   'level-up':       [/You reached level/, /gone/, /errors \[\]/],
   'forms-naming':   [/glb requests: 0/, /habit form: label= Habit name submit= Add habit more open= false/, /after kind=weekly: label= Goal name/,
                      /quests tab: Quests daily habits here= false/, /plan form: kind= main label= Quest name submit= Add quest/, /saved: \{"kind":"daily","tmin":5/, /edit: more open= true/, /floor lines: 1/, /errors: \[\]/],
+  'streaks':        [/freezes after rollover: 0 freeze day: (\S+) expected \1/, /Gym after tick: \{"streak":6/, /Walk after tick: \{"streak":5/,
+                     /Read after undo: \{"streak":5/, /Walk without freeze: \{"streak":1/, /Run second pass in 7 days: \{"streak":1/,
+                     /Journal row: .*9-day streak.*Missed yesterday\. Do it today to keep your streak\./, /earned: 1 progress: 0/,
+                     /anchor row: After morning coffee → Meditate/, /buttons: Edit\|It's automatic\|Freeze\|Delete/, /mastered: Meditate:\d+ still a habit: false xp gained: true/,
+                     /new habit can be mastered: false/, /analytics: true/, /brought back: After morning coffee\|0 mastered left: 0/,
+                     /form anchor: After brushing my teeth/, /anchor hidden for quests: true/, /errors \[\]/],
   'home-quests':    [/nav: Dungeon,Quests,Home,Hero,More/, /dentist done: true/, /picked day shows birthday: true/, /gym listed: true/,
                      /pgoto -> tab: monthly/, /QUESTS: title: Quests chips: Main\|Side\|Projects\|Log/, /habit from quests -> tab: home listed: true/,
                      /project created & shown: true/, /More has Projects: false/, /go projects -> plan Projects/, /ev-new from hero -> home form: true/, /errors \[\]/]

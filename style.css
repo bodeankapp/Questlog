@@ -522,3 +522,10 @@ form[data-form=pjnew]{display:flex;flex-direction:column;gap:10px}
 .quote.qsm.long p{font-size:16px}
 .quote.qsm .tag{margin-top:8px}
 .quote.qsm .btn{min-height:40px}
+
+/* v129: habit anchors, missed-day note, streak freezes, habit age */
+.anc{font-size:12px;font-weight:600;color:var(--accent-text);letter-spacing:.01em;margin-bottom:1px}
+.qm.qg{color:var(--accent-text);font-weight:600}
+.sfzl{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 6px}
+.sfzi{display:inline-flex;align-items:center;gap:6px}.sfzi svg{width:16px;height:16px;color:var(--accent-text)}
+.hage{margin:6px 2px 0}

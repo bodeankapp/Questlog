@@ -66,6 +66,10 @@ document.addEventListener('click',function(e){
   else if(a==='claim')claim(id);
   else if(a==='reopen')reopen(id);
   else if(a==='ndt'){ui.ndtOpen=!ui.ndtOpen;}
+  else if(a==='master-ask'){ui.masterAsk=id;render();}
+  else if(a==='master-no'){ui.masterAsk=null;render();}
+  else if(a==='master'){masterHabit(id);}
+  else if(a==='unmaster'){var mm=(state.mastered||[])[+id];if(mm){var nq=mk('daily',mm.title,mm.stat,mm.effort||1);nq.stats=mm.stats&&mm.stats.length?mm.stats:[mm.stat];nq.anchor=mm.anchor||'';state.quests.push(nq);state.mastered.splice(+id,1);toast('Back on your daily habits: '+mm.title);commit();}}
   else if(a==='agenda'){ui.tab='home';ui.hGoal='daily';ui.sub=null;ui.form=false;ui.menuId=null;window.scrollTo(0,0);render();}
   else if(a==='menu'){ui.menuId=ui.menuId===id?null:id;ui.confirmId=null;render();}
   else if(a==='edit'){ui.menuId=null;ui.form=true;ui.editId=id;ui.evForm=null;if(ui.tab!=='home'){ui.tab='plan';}ui.sub=null;window.scrollTo(0,0);render();}
@@ -143,8 +147,9 @@ document.addEventListener('submit',function(e){var f=e.target;e.preventDefault()
   if(kind==='quest'){var title=f.elements.title.value.trim();if(!title){f.elements.title.focus();return;}
     var picked=[].slice.call(f.querySelectorAll('input[name=stats]:checked')).map(function(i){return i.value;});if(!picked.length){toast('Pick at least one skill');return;}
     var k=f.elements.kind.value,stat=picked[0],eff=+f.elements.effort.value,due=CAD[k]?'':f.elements.due.value,tm=k==='daily'&&f.elements.time?f.elements.time.value:'',dys=k==='daily'?[].slice.call(f.querySelectorAll('input[name=days]:checked')).map(function(i){return +i.value;}):[];if(dys.length>=7)dys=[];
-    if(ui.editId){var q=byId(ui.editId);if(q){q.title=title;q.stat=stat;q.stats=picked;q.effort=eff;q.due=due;q.time=tm;var rq=readReq(f,q.kind);q.lock=rq.lock;q.req=rq.req;if(q.kind==='daily')q.days=dys;var ntm=tmVal(f);if((q.tmin|0)!==ntm){q.tmin=ntm;delete state.timers['q'+q.id];}}}
-    else{var n=mk(k,title,stat,eff);n.stats=picked;n.due=due;n.time=tm;n.days=dys;var rq=readReq(f,k);n.lock=rq.lock;n.req=rq.req;n.tmin=tmVal(f);state.quests.push(n);if(CAD[k]){ui.hGoal=k;if(ui.tab==='plan')ui.tab='home';}else{ui.qtab=k;if(ui.tab==='home')ui.tab='plan';}}
+    var anc=CAD[k]&&f.elements.anchor?f.elements.anchor.value.trim().slice(0,60):'';
+    if(ui.editId){var q=byId(ui.editId);if(q){q.anchor=CAD[q.kind]?anc:'';q.title=title;q.stat=stat;q.stats=picked;q.effort=eff;q.due=due;q.time=tm;var rq=readReq(f,q.kind);q.lock=rq.lock;q.req=rq.req;if(q.kind==='daily')q.days=dys;var ntm=tmVal(f);if((q.tmin|0)!==ntm){q.tmin=ntm;delete state.timers['q'+q.id];}}}
+    else{var n=mk(k,title,stat,eff);n.anchor=anc;n.stats=picked;n.due=due;n.time=tm;n.days=dys;var rq=readReq(f,k);n.lock=rq.lock;n.req=rq.req;n.tmin=tmVal(f);state.quests.push(n);if(CAD[k]){ui.hGoal=k;if(ui.tab==='plan')ui.tab='home';}else{ui.qtab=k;if(ui.tab==='home')ui.tab='plan';}}
     ui.form=false;ui.editId=null;commit();}
   else if(kind==='event'){var et=f.elements.title.value.trim();if(!et){f.elements.title.focus();return;}var ed=f.elements.date.value;if(!ed){f.elements.date.focus();return;}
     var etm=f.elements.time.value||'',eend=f.elements.end?f.elements.end.value:'',emin=0;if(etm&&eend){var dm=(+eend.slice(0,2)*60+ +eend.slice(3,5))-(+etm.slice(0,2)*60+ +etm.slice(3,5));if(dm<=0)dm+=1440;emin=Math.min(1440,dm);}var ef=ui.evForm&&ui.evForm.id?evById(ui.evForm.id):null;
