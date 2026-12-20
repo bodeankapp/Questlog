@@ -15,6 +15,7 @@ var SLOTNAME={weapon:'Weapon',helm:'Helm',chest:'Chest',legs:'Legs',boots:'Boots
 var SK=['atk','spd','def','hp','crit','luck'],SKL={atk:'ATK',spd:'SPD',def:'DEF',hp:'HP',crit:'CRIT',luck:'LUCK'};
 var MYTHIC_COLOR=MYTHIC.COLOR;
 var ICONS={
+  folder:'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
   flame:'M12 3c.6 3 4 5 4 9.2A4 4 0 0 1 8 13c0-1.8.8-3 2-4 0 1.6.7 2.6 1.6 2.9C12.2 9 11.6 6 12 3z',
  home:'M3 11l9-8 9 8v10H3z',plan:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',plus:'M12 5v14M5 12h14',quests:'M5 4h14v16H5zM9 10l2 2 4-4M9 16h6',dungeon:'M12 2l8 10-8 10-8-10zM12 8l3 4-3 4-3-4z',
  hero:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6',more:'M4 6h16M4 12h16M4 18h16',
@@ -170,6 +171,9 @@ function normalize(r){var s=JSON.parse(JSON.stringify(r));
   if(!s.bossReset1){s.bossReset1=true;s.bossesDefeated=s.bossesDefeated.filter(function(bi){var bb=BOSS.BOSSES[bi];if(bi>=9&&bb&&bb.recLevel>=23){if(s.bossPaid.indexOf(bi)<0)s.bossPaid.push(bi);return false;}return true;});if(typeof s.lightShown==='number')s.lightShown=Math.min(s.lightShown,s.bossesDefeated.length);}
   if(typeof s.lightShown!=='number')s.lightShown=Array.isArray(s.bossesDefeated)?s.bossesDefeated.length:0;
   if(!Array.isArray(s.events))s.events=[];s.events=s.events.filter(function(e){return e&&e.title&&/^\d{4}-\d{2}-\d{2}$/.test(e.date||'');}).map(function(e){return {id:e.id||rid(),title:String(e.title),date:e.date,time:/^\d{2}:\d{2}$/.test(e.time||'')?e.time:'',done:!!e.done,note:e.note||'',uid:e.uid||'',src:e.src==='google'?'google':'',sh:Math.max(0,+e.sh||0),shDay:e.shDay||'',gold:Math.max(0,+e.gold||0),gxp:Math.max(0,+e.gxp||0),gxpDay:e.gxpDay||'',mins:Math.min(1440,Math.max(0,Math.round(+e.mins||0))),tmin:Math.min(600,Math.max(0,Math.round(+e.tmin||0)))};});
+  s.projects=(Array.isArray(s.projects)?s.projects:[]).filter(function(p){return p&&p.title;}).slice(0,60).map(function(p){var sub=function(a){return (Array.isArray(a)?a:[]).filter(function(u){return u&&u.title;}).slice(0,30).map(function(u){return {id:u.id||rid(),title:String(u.title).slice(0,80),done:!!u.done};});};
+    return {id:p.id||rid(),title:String(p.title).slice(0,80),goal:String(p.goal||'').slice(0,600),status:PJST[p.status]?p.status:'active',due:/^\d{4}-\d{2}-\d{2}$/.test(p.due||'')?p.due:'',created:+p.created||Date.now(),stat:STATS.some(function(x){return x[0]===p.stat;})?p.stat:'mind',effort:[1,2,3,5].indexOf(+p.effort)>=0?+p.effort:3,doneAt:+p.doneAt||0,awarded:+p.awarded||0,goldAwarded:+p.goldAwarded||0,ups:cleanUps(p.ups),
+      tasks:(Array.isArray(p.tasks)?p.tasks:[]).filter(function(t){return t&&t.title;}).slice(0,200).map(function(t){return {id:t.id||rid(),title:String(t.title).slice(0,120),done:!!t.done,st:STAT_K[t.st]?t.st:'',due:/^\d{4}-\d{2}-\d{2}$/.test(t.due||'')?t.due:'',subs:sub(t.subs),ups:cleanUps(t.ups)};})};});
   s.tasks=(Array.isArray(s.tasks)?s.tasks:[]).filter(function(t){return t&&t.title&&/^\d{4}-\d{2}-\d{2}$/.test(t.date||'');}).map(function(t){return {id:t.id||rid(),title:String(t.title).slice(0,120),date:t.date,done:!!t.done,size:(t.size==='q'||t.size==='b')?t.size:'n',sh:Math.max(0,+t.sh||0),shDay:t.shDay||'',gold:Math.max(0,+t.gold||0),gxp:Math.max(0,+t.gxp||0),gxpDay:t.gxpDay||'',tmin:Math.min(600,Math.max(0,Math.round(+t.tmin||0))),subs:(Array.isArray(t.subs)?t.subs:[]).filter(function(u){return u&&u.title;}).slice(0,20).map(function(u){return {id:u.id||rid(),title:String(u.title).slice(0,80),done:!!u.done};})};});
   if(!s.timers||typeof s.timers!=='object'||Array.isArray(s.timers))s.timers={};
   s.activity=(Array.isArray(s.activity)?s.activity:[]).filter(function(e){return e&&e.title&&/^\d{4}-\d{2}-\d{2}$/.test(e.d||'');});
@@ -519,17 +523,18 @@ function dueChip(q){if(!q.due)return '';var d=new Date(q.due+'T00:00:00'),t=new 
   return n<0?'<span class="late">'+(-n)+'d overdue</span>':n===0?'<span>due today</span>':'<span>'+n+'d left</span>';}
 var STAT_K={todo:'Not started',doing:'In progress',wait:'Waiting for reply',block:'Blocked'};
 function cleanUps(a){return (Array.isArray(a)?a:[]).filter(function(u){return u&&+u.ts;}).map(function(u){return {ts:+u.ts,st:STAT_K[u.st]?u.st:'',txt:String(u.txt||'').slice(0,400)};}).slice(-40);}
-function stTarget(m){var q=byId(m.qid);if(!q)return null;if(m.sid){var s=q.subs.filter(function(x){return x.id===m.sid;})[0];return s?{o:s,q:q,name:s.title}:null;}return {o:q,q:q,name:q.title};}
+function stTarget(m){if(m.pid){var pj=pjById(m.pid);if(!pj)return null;if(m.tid){var tt=pj.tasks.filter(function(x){return x.id===m.tid;})[0];return tt?{o:tt,q:pj,name:tt.title}:null;}return {o:pj,q:pj,name:pj.title};}
+  var q=byId(m.qid);if(!q)return null;if(m.sid){var s=q.subs.filter(function(x){return x.id===m.sid;})[0];return s?{o:s,q:q,name:s.title}:null;}return {o:q,q:q,name:q.title};}
 function stPill(o){return o.st?'<span class="stp s-'+o.st+'">'+STAT_K[o.st]+'</span>':'';}
 function stLast(o){var u=o.ups&&o.ups.length?o.ups[o.ups.length-1]:null;return u&&u.txt?'<div class="small muted stl">'+esc(u.txt)+' <span>· '+fmtWhen(u.ts)+'</span></div>':'';}
 function fmtWhen(ts){var d=new Date(ts),n=new Date(),dd=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5),t=d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});return (dd===0?'Today':dd===1?'Yesterday':d.toLocaleDateString(undefined,{day:'numeric',month:'short'}))+' '+t;}
 function statusModal(m){var T=stTarget(m);if(!T)return '<div class="cap">Status</div><p class="small muted">This item no longer exists.</p><button class="btn full" data-act="close">Close</button>';
   var o=T.o,cur=o.st||'',chips=Object.keys(STAT_K).map(function(k){return '<label class="chip stc s-'+k+'"><input type="radio" name="st" value="'+k+'"'+(cur===k?' checked':'')+'><span>'+STAT_K[k]+'</span></label>';}).join('');
   var tl=(o.ups||[]).slice().reverse().map(function(u){return '<li><div class="small muted">'+fmtWhen(u.ts)+(u.st?' · '+STAT_K[u.st]:'')+'</div>'+(u.txt?'<div>'+esc(u.txt)+'</div>':'')+'</li>';}).join('');
-  return '<div class="cap">'+(m.sid?'Step status':'Project status')+'</div><div class="disp" style="font-size:18px;margin:4px 0 2px">'+esc(T.name)+'</div>'+(m.sid?'<div class="small muted">In '+esc(T.q.title)+'</div>':'')+
-   '<form data-form="stup" data-qid="'+m.qid+'" data-sid="'+(m.sid||'')+'" style="margin-top:10px"><div class="stcs" role="radiogroup" aria-label="Status">'+chips+'</div>'+
+  return '<div class="cap">'+(m.tid?'Task status':m.sid?'Step status':'Project status')+'</div><div class="disp" style="font-size:18px;margin:4px 0 2px">'+esc(T.name)+'</div>'+((m.sid||m.tid)?'<div class="small muted">In '+esc(T.q.title)+'</div>':'')+
+   '<form data-form="stup" data-qid="'+(m.qid||'')+'" data-sid="'+(m.sid||'')+'" data-pid="'+(m.pid||'')+'" data-tid="'+(m.tid||'')+'" style="margin-top:10px"><div class="stcs" role="radiogroup" aria-label="Status">'+chips+'</div>'+
    '<textarea name="txt" id="st-txt" rows="3" maxlength="400" placeholder="What happened? e.g. Emailed them to renegotiate the terms" style="margin-top:10px;width:100%"></textarea>'+
-   '<div class="row" style="gap:8px;margin-top:8px"><button class="btn pri" type="submit" style="flex:1">Save update</button>'+(cur?'<button class="btn ghost" type="button" data-act="st-clear" data-id="'+m.qid+'" data-sid="'+(m.sid||'')+'">Clear status</button>':'')+'</div></form>'+
+   '<div class="row" style="gap:8px;margin-top:8px"><button class="btn pri" type="submit" style="flex:1">Save update</button>'+(cur?'<button class="btn ghost" type="button" data-act="st-clear" data-id="'+(m.qid||'')+'" data-sid="'+(m.sid||'')+'" data-pid="'+(m.pid||'')+'" data-tid="'+(m.tid||'')+'">Clear status</button>':'')+'</div></form>'+
    '<div class="cap" style="margin-top:16px">History</div>'+(tl?'<ul class="stt">'+tl+'</ul>':'<p class="small muted" style="margin:6px 0 0">No updates yet.</p>')+
    '<button class="btn full" data-act="close" style="margin-top:12px">Close</button>';}
 function questCard(q){var tot=q.subs.length,dn=q.subs.filter(function(s){return s.done;}).length,ready=dn===tot,xp=unit(q);
@@ -638,7 +643,7 @@ function shopView(){shopSync();var stock=shopStock(),sold=state.shop.sold;
    '<div class="sech"><span class="cap">Potions</span><span class="cap">carry up to '+POTMAX+'</span></div><div class="stack">'+Object.keys(POTS).map(function(k){var P=POTS[k];return '<div class="card"><div class="row sp"><div class="row" style="gap:10px"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent)"><path d="'+P.ic+'"/></svg><b>'+P.name+'</b></div><span class="small muted num">you have '+state.potions[k]+'</span></div><p class="small muted" style="margin:6px 0 10px">'+P.desc+'</p><button class="btn sm pri" data-act="buy-pot" data-id="'+k+'"'+(state.gold<potPrice(k)||state.potions[k]>=POTMAX?' disabled':'')+'>Buy for '+potPrice(k)+' gold</button></div>';}).join('')+'</div>'+
    shardShopHtml()+
    '<div class="sech"><span class="cap">Gear for sale</span><span class="cap">refreshes daily</span></div><div class="stack">'+stock.map(function(it){var p=shopPrice(it),gone=sold.indexOf(it.id)>=0;return gone?'<div class="card muted small">Sold out: '+esc(it.name)+'</div>':itemHtml(it,{vs:true,side:true,actions:'<div class="row" style="margin-top:10px"><button class="btn sm pri" data-act="buy-gear" data-id="'+it.id+'"'+(state.gold<p?' disabled':'')+'>Buy for '+p+' gold</button></div>'});}).join('')+'</div>';}
-function menuList(){var rows=[['shop','chest','Shop'],['journal','journal','Journal'],['weeklog','plan','Weekly log'],['focus','focus','Focus mode'],['suggest','bulb','Quest suggestions'],['ach','trophy','Achievements'],['coll','paw','Companions and skins'],['quotes','quote','Quotes'],['stats','chart','Analytics'],['settings','gear','Settings']];
+function menuList(){var rows=[['projects','folder','Projects'],['shop','chest','Shop'],['journal','journal','Journal'],['weeklog','plan','Weekly log'],['focus','focus','Focus mode'],['suggest','bulb','Quest suggestions'],['ach','trophy','Achievements'],['coll','paw','Companions and skins'],['quotes','quote','Quotes'],['stats','chart','Analytics'],['settings','gear','Settings']];
   return '<div class="card" style="margin-top:12px"><ul class="menu">'+rows.map(function(r){return '<li><button class="mrow" data-act="go" data-id="'+r[0]+'">'+ic(r[1])+'<span>'+r[2]+'</span><span class="chev">'+ic('chev')+'</span></button></li>';}).join('')+'</ul></div>';}
 
 /* ---------- notepad (one-off tasks for the day) ---------- */
@@ -874,6 +879,59 @@ function skillPct(xp){var L=BOSS.skillLevelFor(xp,lvlCap()),lo=0,hi=0,i;
   /* find xp range of the current skill level by scanning the main curve at half XP */
   var a=BOSS.cumXp(L)/2,b=BOSS.cumXp(Math.min(lvlCap(),L+1))/2;if(L>=lvlCap()||b<=a)return 100;return Math.max(0,Math.min(100,(xp-a)/(b-a)*100));}
 
+
+/* ---------- projects ---------- */
+var PJST={idea:'Idea',active:'Active',paused:'On hold',done:'Done'};
+function pjById(id){return (state.projects||[]).filter(function(p){return p.id===id;})[0];}
+function pjProg(p){var n=p.tasks.length,d=p.tasks.filter(function(t){return t.done;}).length;return {n:n,d:d,open:n-d,pct:n?Math.round(100*d/n):0};}
+function pjDue(d,done){if(!d)return '';var over=!done&&d<today();return '<span'+(over?' class="late"':'')+'>'+(over?'Overdue \u00b7 ':'Due ')+dayLabel(d)+'</span>';}
+function pjNext(p){var o=p.tasks.filter(function(t){return !t.done;});return o.filter(function(t){return t.st==='doing';})[0]||o[0]||null;}
+function pjLog(p,txt){p.ups=(p.ups||[]).concat([{ts:Date.now(),st:'',txt:txt}]).slice(-40);}
+function pjFinish(id){var p=pjById(id);if(!p||p.status==='done')return;var o=pjProg(p).open;if(o>0){toast(o+' open '+(o===1?'task':'tasks')+' left. Finish or remove '+(o===1?'it':'them')+' first');return;}
+  p.status='done';p.doneAt=Date.now();p.awarded=unit({kind:'main',effort:p.effort});p.goldAwarded=goldFor(p.awarded);state.gold+=p.goldAwarded;pjLog(p,'Project finished');
+  award([p.stat],p.awarded,'Project complete: '+p.title);actAdd('quest','p'+p.id,p.title,p.awarded,p.stat);commit();}
+function pjReopen(p,st){if(p.status!=='done')return;award([p.stat],-p.awarded,'Reopened: '+p.title);state.gold=Math.max(0,state.gold-(p.goldAwarded||0));p.goldAwarded=0;p.awarded=0;p.doneAt=0;actRemove('p'+p.id);p.status=st;pjLog(p,'Reopened as '+PJST[st]);commit();}
+function projectsView(){var p=ui.projId?pjById(ui.projId):null;return p?pjDetail(p):pjList();}
+function pjCard(p){var g=pjProg(p),nx=pjNext(p),lu=p.ups&&p.ups.length?p.ups[p.ups.length-1]:null;
+  return '<button class="card pjc" data-act="pj-open" data-id="'+p.id+'"><div class="row sp"><b class="pjn">'+esc(p.title)+'</b><span class="stp s-'+(p.status==='active'?'doing':p.status==='paused'?'wait':'todo')+'">'+PJST[p.status]+'</span></div>'+
+   '<div class="bar" style="margin:8px 0 6px"><i style="width:'+g.pct+'%"></i></div><div class="small muted num">'+(g.n?g.d+' of '+g.n+' tasks':'No tasks yet')+(p.due?' \u00b7 '+pjDue(p.due,p.status==='done'):'')+'</div>'+
+   (p.status!=='done'&&nx?'<div class="small" style="margin-top:4px">Next: '+esc(nx.title)+'</div>':'')+(lu&&lu.txt&&p.status!=='done'?'<div class="small muted pjl">'+esc(lu.txt)+' \u00b7 '+fmtWhen(lu.ts)+'</div>':'')+'</button>';}
+function pjList(){var l=state.projects,act=l.filter(function(p){return p.status!=='done';}),dn=l.filter(function(p){return p.status==='done';});
+  var form='<form class="card" data-form="pjnew"><span class="cap">New project</span>'+
+   '<label class="f"><span class="small muted">Name</span><input type="text" name="title" maxlength="80" required autocomplete="off" placeholder="e.g. Launch my channel" id="pj-title"></label>'+
+   '<label class="f"><span class="small muted">What does done look like?</span><textarea name="goal" rows="3" maxlength="600" placeholder="The outcome you want and why it matters"></textarea></label>'+
+   '<div class="row" style="gap:10px"><label class="f" style="flex:1"><span class="small muted">Due date (optional)</span><input type="date" name="due"></label>'+
+   '<label class="f" style="flex:1"><span class="small muted">Trains skill</span><select name="stat">'+STATS.map(function(x){return '<option value="'+x[0]+'">'+x[1]+'</option>';}).join('')+'</select></label></div>'+
+   '<label class="f"><span class="small muted">Reward when finished</span><select name="effort">'+EFFORT.map(function(e){return '<option value="'+e[0]+'"'+(e[0]===3?' selected':'')+'>'+e[1]+'</option>';}).join('')+'</select></label>'+
+   '<div class="row" style="gap:8px;margin-top:6px"><button class="btn pri" type="submit" style="flex:1">Create project</button><button class="btn ghost" type="button" data-act="pj-new">Cancel</button></div></form>';
+  return backBar('Projects')+(ui.pjNew?form:'<button class="btn pri full" data-act="pj-new">+ New project</button>')+
+   (act.length?'<div class="stack" style="margin-top:12px">'+act.map(pjCard).join('')+'</div>':(!ui.pjNew?'<div class="empty"><p>Projects are big goals with many parts. Add tasks, steps and status updates, and track them to the finish.</p></div>':''))+
+   (dn.length?'<div class="sech" style="margin-top:20px"><span class="cap">Finished</span><button class="small linkb" data-act="pj-showdone">'+(ui.pjDone?'Hide':'Show '+dn.length)+'</button></div>'+(ui.pjDone?'<div class="stack">'+dn.map(pjCard).join('')+'</div>':''):'');}
+function pjTask(p,t){var open=ui.pjOpen===t.id,n=(t.subs||[]).length,sd=(t.subs||[]).filter(function(u){return u.done;}).length,lu=t.ups&&t.ups.length?t.ups[t.ups.length-1]:null,
+  subs=(t.subs||[]).map(function(u){return '<li class="sub tsub'+(u.done?' done':'')+'"><label><input type="checkbox" data-act="psub" data-pid="'+p.id+'" data-tid="'+t.id+'" data-sid="'+u.id+'"'+(u.done?' checked':'')+'><span>'+esc(u.title)+'</span></label><button class="x" data-act="psub-del" data-pid="'+p.id+'" data-tid="'+t.id+'" data-sid="'+u.id+'" aria-label="Remove step">\u00d7</button></li>';}).join('');
+  return '<li class="todo'+(t.done?' done':'')+'"><button class="check" data-act="pj-tt" data-pid="'+p.id+'" data-tid="'+t.id+'" aria-pressed="'+t.done+'" aria-label="Mark done: '+esc(t.title)+'">'+ic('check')+'</button><div class="tt"><div class="qt">'+esc(t.title)+'</div>'+
+   '<div class="qm">'+(t.st&&!t.done?stPill(t)+' ':'')+(t.due?pjDue(t.due,t.done)+' ':'')+(n?'<span class="stc2">'+sd+'/'+n+' steps</span>':'')+'</div>'+(lu&&lu.txt&&!t.done?'<div class="small muted stl">'+esc(lu.txt)+' <span>\u00b7 '+fmtWhen(lu.ts)+'</span></div>':'')+
+   (subs?'<ul class="tsubs">'+subs+'</ul>':'')+(open?'<form class="row tsf" data-form="pjsub" data-pid="'+p.id+'" data-tid="'+t.id+'"><input type="text" name="sub" maxlength="80" autocomplete="off" placeholder="Add a step" aria-label="Add a step" id="pjsub-in"><button class="btn sm" type="submit">Add</button></form>':'')+'<div class="pja"><button class="linkb" data-act="status" data-pid="'+p.id+'" data-tid="'+t.id+'" data-id="">Update status</button><button class="linkb" data-act="pj-sub" data-pid="'+p.id+'" data-tid="'+t.id+'" aria-expanded="'+open+'">+ Step</button><button class="linkb" data-act="pj-td" data-pid="'+p.id+'" data-tid="'+t.id+'">Delete</button></div></div></li>';}
+function pjDetail(p){var g=pjProg(p),done=p.status==='done',tasks=p.tasks.filter(function(t){return !t.done;}).concat(p.tasks.filter(function(t){return t.done;})),
+  chips='<div class="chips">'+Object.keys(PJST).map(function(k){return '<button class="chip" data-act="pj-st" data-id="'+p.id+'" data-v="'+k+'" aria-pressed="'+(p.status===k)+'">'+PJST[k]+'</button>';}).join('')+'</div>',
+  det=ui.pjDet?'<div class="pjd"><label class="f"><span class="small muted">Name</span><input type="text" data-pf="title" data-id="'+p.id+'" maxlength="80" value="'+esc(p.title)+'"></label>'+
+   '<label class="f"><span class="small muted">What does done look like?</span><textarea data-pf="goal" data-id="'+p.id+'" rows="3" maxlength="600">'+esc(p.goal)+'</textarea></label>'+
+   '<div class="row" style="gap:10px"><label class="f" style="flex:1"><span class="small muted">Due date</span><input type="date" data-pf="due" data-id="'+p.id+'" value="'+p.due+'"></label>'+
+   '<label class="f" style="flex:1"><span class="small muted">Trains skill</span><select data-pf="stat" data-id="'+p.id+'"'+(done?' disabled':'')+'>'+STATS.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===p.stat?' selected':'')+'>'+x[1]+'</option>';}).join('')+'</select></label></div>'+
+   '<label class="f"><span class="small muted">Reward when finished</span><select data-pf="effort" data-id="'+p.id+'"'+(done?' disabled':'')+'>'+EFFORT.map(function(e){return '<option value="'+e[0]+'"'+(e[0]===p.effort?' selected':'')+'>'+e[1]+'</option>';}).join('')+'</select></label></div>':'',
+  tl=(p.ups||[]).slice().reverse().map(function(u){return '<li><div class="small muted">'+fmtWhen(u.ts)+'</div><div>'+esc(u.txt)+'</div></li>';}).join('');
+  return '<div class="row" style="margin-bottom:10px"><button class="btn sm" data-act="pj-back">\u2039 Projects</button></div>'+
+   '<div class="card"><div class="disp" style="font-size:24px;overflow-wrap:anywhere">'+esc(p.title)+'</div>'+(p.goal?'<p class="small muted" style="margin:6px 0 0;white-space:pre-wrap">'+esc(p.goal)+'</p>':'')+
+   '<div style="margin-top:12px">'+chips+'</div><div class="bar" style="margin:12px 0 6px"><i style="width:'+g.pct+'%"></i></div>'+
+   '<div class="row sp small muted num"><span>'+(g.n?g.d+' of '+g.n+' tasks done':'No tasks yet')+'</span><span>'+(p.due?pjDue(p.due,done):'')+'</span></div>'+
+   (done?'<p class="small" style="margin:10px 0 0">Finished '+dayLabel(new Date(p.doneAt).toISOString().slice(0,10))+' \u00b7 +'+fxs(p.awarded)+' XP</p>':'<button class="btn pri full" data-act="pj-finish" data-id="'+p.id+'" style="margin-top:12px"'+(g.n&&!g.open?'':' disabled')+'>'+(g.open?'Finish project (open tasks: '+g.open+')':g.n?'Finish project +'+fxs(unit({kind:'main',effort:p.effort}))+' XP':'Add tasks to finish')+'</button>')+
+   '<button class="small linkb" data-act="pj-det" style="margin-top:10px">'+(ui.pjDet?'Hide details':'Edit details')+'</button>'+det+'</div>'+
+   '<div class="card" style="margin-top:12px"><span class="cap">Tasks</span>'+
+   '<form class="row" data-form="pjtask" data-pid="'+p.id+'" style="margin:10px 0 4px;gap:6px"><input type="text" name="title" maxlength="120" autocomplete="off" placeholder="Add a task" aria-label="Add a task" id="pjt-in" style="flex:1;min-width:0"><input type="date" name="due" aria-label="Due date" style="width:128px"><button class="btn" type="submit">Add</button></form>'+
+   (tasks.length?'<ul class="todos">'+tasks.map(function(t){return pjTask(p,t);}).join('')+'</ul>':'<p class="small muted" style="margin:8px 0 0">Break the project into tasks. Tap the pencil on a task to log its status, and + to add steps.</p>')+'</div>'+
+   '<div class="card" style="margin-top:12px"><span class="cap">Updates</span><form data-form="pjup" data-pid="'+p.id+'" style="margin-top:8px"><textarea name="txt" rows="2" maxlength="400" placeholder="Post an update. What changed, what is next?" style="width:100%"></textarea><button class="btn full" type="submit" style="margin-top:6px">Post update</button></form>'+
+   (tl?'<ul class="stt" style="max-height:none;margin-top:12px">'+tl+'</ul>':'<p class="small muted" style="margin:10px 0 0">No updates yet.</p>')+'</div>'+
+   '<div style="margin-top:14px">'+(ui.pjDel===p.id?'<div class="row" style="padding:6px 2px"><span class="small muted">Delete this project and its tasks?</span><button class="btn sm dng" data-act="pj-del" data-id="'+p.id+'">Delete</button><button class="btn sm" data-act="pj-delask" data-id="">Keep</button></div>':'<button class="btn sm ghost" data-act="pj-delask" data-id="'+p.id+'">Delete project</button>')+'</div>';}
 function moreView(){return '<div class="top"><h1>More</h1></div>'+menuList();}
 function backBar(t){return '<div class="row" style="margin-bottom:14px"><button class="btn sm" data-act="go" data-id="">‹ Back</button><h2 class="disp" style="font-size:26px">'+t+'</h2></div>';}
 
@@ -1052,13 +1110,14 @@ function viewerSync(){var stage=$('#viewer3d');if(!stage||!viewerOk()){viewerDes
 function render(){
   if(!state){$('#app').innerHTML='<p class="muted">Loading your hero...</p>';return;}
   var t=ui.tab,sub=ui.sub,html='';
-  if(t==='more'&&sub){html={journal:journalView,weeklog:weeklogView,focus:focusView,ach:achView,coll:collView,quotes:quotesView,stats:statsView,suggest:sugView,settings:settingsView,shop:shopView}[sub]();}
+  if(t==='more'&&sub){html={journal:journalView,weeklog:weeklogView,focus:focusView,ach:achView,coll:collView,quotes:quotesView,stats:statsView,suggest:sugView,settings:settingsView,shop:shopView,projects:projectsView}[sub]();}
   else html={home:homeView,plan:planView,dungeon:dungeonView,hero:heroView,more:moreView}[t]();
   var navs=[['dungeon','Dungeon'],['plan','Plan'],['home','Home'],['hero','Hero'],['more','More']];
   viewerDetach();
   $('#app').innerHTML=timerBanner()+html+
    '<nav class="nav" aria-label="Main"><div>'+navs.map(function(n){var mid=n[0]==='home';return '<button class="nb'+(mid?' mid':'')+'" data-act="tab" data-id="'+n[0]+'"'+(ui.tab===n[0]?' aria-current="page"':'')+' aria-label="'+n[1]+'">'+ic(n[0])+(mid?'':'<span>'+n[1]+'</span>')+'</button>';}).join('')+'</div></nav>'+modalView();
   ui.flash=false;
+  if(ui.focusPj){var fp=document.getElementById(ui.focusPj);if(fp)fp.focus();ui.focusPj=null;}
   if(ui.focusTsub){var ti2=document.getElementById('tsub-in');if(ti2)ti2.focus();ui.focusTsub=null;}
   if(ui.focusTask){var ti=document.querySelector('[data-form=task] input');if(ti)ti.focus();ui.focusTask=false;}
   if(ui.tab==='dungeon'&&!ui.sub){if(ui.arena!=null)DUNGEON.paint($('#arena-bg'),ui.arena);else towerAnim();}
@@ -1081,7 +1140,7 @@ document.addEventListener('click',function(e){
   var a=b.dataset.act,id=b.dataset.id,q;
   if(a==='close-bg'){if(e.target!==b)return;ui.modal=null;render();return;}
   if(a==='tab'){ui.tab=id;ui.arena=null;ui.sub=null;ui.menuId=null;ui.confirmId=null;ui.form=false;ui.evForm=null;ui.evMenu=null;ui.evConfirm=null;window.scrollTo(0,0);render();}
-  else if(a==='go'){if(id===''){ui.sub=null;ui.tab='more';}else{ui.tab='more';ui.sub=id;}window.scrollTo(0,0);render();}
+  else if(a==='go'){if(id==='projects')ui.projId=null;if(id===''){ui.sub=null;ui.tab='more';}else{ui.tab='more';ui.sub=id;}window.scrollTo(0,0);render();}
   else if(a==='qtab'){ui.qtab=id;ui.form=false;ui.menuId=null;render();}
   else if(a==='seg'){ui.seg=id;ui.form=false;ui.evForm=null;ui.menuId=null;ui.evMenu=null;ui.confirmId=null;ui.evConfirm=null;if(id==='month')ui.pMonth=(ui.pDate||today()).slice(0,7);if(id==='week'||id==='month')ui.pDate=ui.pDate||today();render();}
   else if(a==='new'){if(ui.tab!=='plan'&&ui.tab!=='home'){ui.tab='plan';ui.sub=null;ui.seg='today';}
@@ -1156,12 +1215,25 @@ document.addEventListener('click',function(e){
   else if(a==='door'){if(baseDone()>=9){var firstOpen=!state.doorOpen;state.doorOpen=true;ui.modal={type:'door',first:firstOpen};commit();}}
   else if(a==='trophy'){ui.modal={type:'trophy',i:+id};render();}
   else if(a==='better'){ui.modal={type:'better',slot:id};render();}
+  else if(a==='pj-open'){ui.projId=id;window.scrollTo(0,0);render();}
+  else if(a==='pj-back'){ui.projId=null;ui.pjDel=null;window.scrollTo(0,0);render();}
+  else if(a==='pj-new'){ui.pjNew=!ui.pjNew;ui.focusPj=ui.pjNew?'pj-title':null;render();}
+  else if(a==='pj-showdone'){ui.pjDone=!ui.pjDone;render();}
+  else if(a==='pj-det'){ui.pjDet=!ui.pjDet;render();}
+  else if(a==='pj-delask'){ui.pjDel=id||null;render();}
+  else if(a==='pj-del'){state.projects=state.projects.filter(function(x){return x.id!==id;});actRemove('p'+id);ui.projId=null;ui.pjDel=null;commit();}
+  else if(a==='pj-finish'){pjFinish(id);}
+  else if(a==='pj-st'){var pj=pjById(id),v=b.dataset.v;if(pj&&pj.status!==v){if(v==='done')pjFinish(id);else if(pj.status==='done')pjReopen(pj,v);else{pj.status=v;pjLog(pj,'Status: '+PJST[v]);commit();}}}
+  else if(a==='pj-tt'){var pp=pjById(b.dataset.pid),tt=pp&&pp.tasks.filter(function(x){return x.id===b.dataset.tid;})[0];if(tt){if(pp.status==='done'){toast('Reopen the project to change its tasks');return;}tt.done=!tt.done;if(tt.done)tt.st='';tt.ups=(tt.ups||[]).concat([{ts:Date.now(),st:'',txt:tt.done?'Done':'Reopened'}]).slice(-40);if(tt.done&&(tt.subs||[]).some(function(u){return !u.done;}))toast('Done. Some steps are still open');commit();}}
+  else if(a==='pj-sub'){ui.pjOpen=ui.pjOpen===b.dataset.tid?null:b.dataset.tid;ui.focusPj=ui.pjOpen?'pjsub-in':null;render();}
+  else if(a==='pj-td'){var p3=pjById(b.dataset.pid);if(p3){p3.tasks=p3.tasks.filter(function(x){return x.id!==b.dataset.tid;});commit();}}
+  else if(a==='psub-del'){var p4=pjById(b.dataset.pid),t4=p4&&p4.tasks.filter(function(x){return x.id===b.dataset.tid;})[0];if(t4){t4.subs=t4.subs.filter(function(u){return u.id!==b.dataset.sid;});commit();}}
   else if(a==='freeze'){ui.modal={type:'freeze',id:id};ui.menuId=null;render();}
   else if(a==='fz-quick'){var fr=$('#fz-from'),to=$('#fz-to');var dn=$('#fz-days');if(dn)dn.value=b.dataset.n;if(fr&&to&&fr.value)to.value=FEAT.addDays(fr.value,(+b.dataset.n)-1);}
   else if(a==='unfreeze'){q=byId(id);if(q&&q.fz){var t1=today(),y1=FEAT.addDays(t1,-1);q.fz=q.fz.map(function(z){return z.f<=t1&&z.t>=t1?{f:z.f,t:y1}:z;}).filter(function(z){return z.f<=z.t;});ui.menuId=null;toast('Unfrozen: due again today');commit();}}
   else if(a==='fz-end'){q=byId(id);if(q&&q.fz&&q.fz[+b.dataset.i]){var z=q.fz[+b.dataset.i],t0=today();if(z.f<=t0){var y0=FEAT.addDays(t0,-1);if(z.f<=y0)z.t=y0;else q.fz.splice(+b.dataset.i,1);}else q.fz.splice(+b.dataset.i,1);ui.modal={type:'freeze',id:id};toast('Freeze ended');commit();}}
-  else if(a==='status'){ui.modal={type:'status',qid:id,sid:b.dataset.sid||''};render();}
-  else if(a==='st-clear'){var T=stTarget({qid:id,sid:b.dataset.sid||''});if(T){T.o.st='';T.o.ups=(T.o.ups||[]).concat([{ts:Date.now(),st:'',txt:'Status cleared'}]).slice(-40);ui.modal={type:'status',qid:id,sid:b.dataset.sid||''};commit();}}
+  else if(a==='status'){ui.modal={type:'status',qid:id,sid:b.dataset.sid||'',pid:b.dataset.pid||'',tid:b.dataset.tid||''};render();}
+  else if(a==='st-clear'){var T=stTarget({qid:id,sid:b.dataset.sid||'',pid:b.dataset.pid||'',tid:b.dataset.tid||''});if(T){T.o.st='';T.o.ups=(T.o.ups||[]).concat([{ts:Date.now(),st:'',txt:'Status cleared'}]).slice(-40);ui.modal={type:'status',qid:id,sid:b.dataset.sid||'',pid:b.dataset.pid||'',tid:b.dataset.tid||''};commit();}}
   else if(a==='close'){ui.modal=null;render();}
   else if(a==='enter'){if(!bUnlocked(+id))return;ui.arena=+id;window.scrollTo(0,0);render();}
   else if(a==='arena-back'){ui.arena=null;window.scrollTo(0,0);render();}
@@ -1189,6 +1261,8 @@ document.addEventListener('click',function(e){
 document.addEventListener('change',function(e){var t=e.target;if(!state)return;
   if(t.id==='s-name'){state.name=t.value.trim().slice(0,16)||'Hero';commit();}
   else if(t.matches('input[data-act="sub"]'))toggleSub(t.dataset.id,t.dataset.sid,t.checked);
+  else if(t.dataset&&t.dataset.pf){var pf=pjById(t.dataset.id);if(pf){var k=t.dataset.pf,v=t.value;if(k==='title'){v=v.trim().slice(0,80);if(!v)return;pf.title=v;}else if(k==='goal')pf.goal=v.trim().slice(0,600);else if(k==='due')pf.due=v||'';else if(k==='stat')pf.stat=v;else if(k==='effort')pf.effort=+v||3;commit();}}
+  else if(t.matches('input[data-act="psub"]')){var p8=pjById(t.dataset.pid),t8=p8&&p8.tasks.filter(function(x){return x.id===t.dataset.tid;})[0],u8=t8&&(t8.subs||[]).filter(function(u){return u.id===t.dataset.sid;})[0];if(u8){u8.done=t.checked;commit();}}
   else if(t.matches('input[data-act="tsub"]')){var tk2=state.tasks.filter(function(x){return x.id===t.dataset.id;})[0],u2=tk2&&(tk2.subs||[]).filter(function(u){return u.id===t.dataset.sid;})[0];if(u2){u2.done=t.checked;commit();}}
   else if(t.id==='f-kind'||t.id==='f-effort'||(t.dataset&&t.dataset.req!==undefined))updatePrev();
   else if(t.id==='f-stat')ui.fStat=t.value;
@@ -1209,9 +1283,13 @@ document.addEventListener('submit',function(e){var f=e.target;e.preventDefault()
     ui.pDate=ed;ui.pMonth=ed.slice(0,7);ui.evForm=null;commit();}
   else if(kind==='task'){var tt0=(f.elements.title.value||'').trim();if(!tt0){f.elements.title.focus();return;}state.tasks.push({id:rid(),title:tt0.slice(0,120),date:today(),done:false,size:f.elements.size?f.elements.size.value:'n',tmin:tmVal(f)});ui.focusTask=true;commit();}
   else if(kind==='tsub'){var tk4=state.tasks.filter(function(x){return x.id===f.dataset.id;})[0],v4=(f.elements.sub.value||'').trim();if(!tk4||!v4)return;tk4.subs=(tk4.subs||[]).concat([{id:rid(),title:v4.slice(0,80),done:false}]).slice(0,20);ui.tsOpen=tk4.id;ui.focusTsub=tk4.id;commit();}
+  else if(kind==='pjnew'){var pt=(f.elements.title.value||'').trim();if(!pt){f.elements.title.focus();return;}var np={id:rid(),title:pt.slice(0,80),goal:(f.elements.goal.value||'').trim().slice(0,600),status:'active',due:f.elements.due.value||'',created:Date.now(),stat:f.elements.stat.value,effort:+f.elements.effort.value||3,doneAt:0,awarded:0,goldAwarded:0,ups:[],tasks:[]};pjLog(np,'Project started');state.projects.unshift(np);ui.pjNew=false;ui.projId=np.id;ui.focusPj='pjt-in';commit();}
+  else if(kind==='pjtask'){var p5=pjById(f.dataset.pid),tv=(f.elements.title.value||'').trim();if(!p5||!tv)return;p5.tasks.push({id:rid(),title:tv.slice(0,120),done:false,st:'',due:f.elements.due.value||'',subs:[],ups:[]});ui.focusPj='pjt-in';commit();}
+  else if(kind==='pjsub'){var p6=pjById(f.dataset.pid),t6=p6&&p6.tasks.filter(function(x){return x.id===f.dataset.tid;})[0],sv6=(f.elements.sub.value||'').trim();if(!t6||!sv6)return;t6.subs=(t6.subs||[]).concat([{id:rid(),title:sv6.slice(0,80),done:false}]).slice(0,30);ui.pjOpen=t6.id;ui.focusPj='pjsub-in';commit();}
+  else if(kind==='pjup'){var p7=pjById(f.dataset.pid),tx7=(f.elements.txt.value||'').trim();if(!p7||!tx7){f.elements.txt.focus();return;}pjLog(p7,tx7.slice(0,400));toast('Update posted');commit();}
   else if(kind==='fz'){var qf=byId(f.dataset.id);if(!qf)return;var ff=f.elements.from.value,tt=f.elements.to.value;if(!ff||!tt||tt<ff){toast('Pick an end date after the start date');return;}
     qf.fz=(qf.fz||[]).concat([{f:ff,t:tt}]).slice(-12);ui.modal=null;toast('Frozen until '+dayLabel(tt));commit();}
-  else if(kind==='stup'){var T2=stTarget({qid:f.dataset.qid,sid:f.dataset.sid||''});if(!T2)return;var rs=f.querySelector('input[name=st]:checked'),sv=rs?rs.value:'',tx=(f.elements.txt.value||'').trim();if(!sv&&!tx){f.elements.txt.focus();return;}
+  else if(kind==='stup'){var T2=stTarget({qid:f.dataset.qid,sid:f.dataset.sid||'',pid:f.dataset.pid||'',tid:f.dataset.tid||''});if(!T2)return;var rs=f.querySelector('input[name=st]:checked'),sv=rs?rs.value:'',tx=(f.elements.txt.value||'').trim();if(!sv&&!tx){f.elements.txt.focus();return;}
     if(sv===(T2.o.st||'')&&!tx){f.elements.txt.focus();return;}
     T2.o.ups=(T2.o.ups||[]).concat([{ts:Date.now(),st:sv,txt:tx.slice(0,400)}]).slice(-40);if(sv)T2.o.st=sv;toast('Status saved');commit();}
   else if(kind==='addsub'){var qq=byId(f.dataset.qid),v=f.elements.sub.value.trim();if(!qq||!v)return;qq.subs.push({id:rid(),title:v.slice(0,80),done:false});commit();}

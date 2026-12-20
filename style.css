@@ -499,3 +499,10 @@ form[data-form=task]{flex-wrap:wrap;gap:8px}form[data-form=task] input[name=titl
 .tsubs{list-style:none;margin:4px 0 0;padding:0}.tsub{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}.tsub label{display:flex;gap:8px;align-items:center;min-height:32px;font-size:13px;cursor:pointer}.tsub.done span{text-decoration:line-through;color:var(--muted)}
 .tsf{margin-top:6px;gap:6px}.tsf input{flex:1;min-width:0}.stc2{color:var(--accent-text)}
 .todo .x[data-act=task-subs]{font-size:18px}
+
+.pjc{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}.pjn{overflow-wrap:anywhere}.pjl{margin-top:2px}
+.linkb{background:none;border:0;color:var(--accent-text);font:inherit;cursor:pointer;padding:4px 0}
+.pjd{display:flex;flex-direction:column;gap:10px;margin-top:10px}.pjd textarea,.pjd input,.pjd select,form[data-form=pjnew] textarea,form[data-form=pjnew] input,form[data-form=pjnew] select{width:100%}
+form[data-form=pjnew]{display:flex;flex-direction:column;gap:10px}
+
+.linkb{text-decoration:none}.pja{display:flex;gap:16px;margin-top:2px}.pja .linkb{font-size:12px;padding:6px 0}.pja .linkb:last-child{color:var(--muted)}
