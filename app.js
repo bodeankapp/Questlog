@@ -179,7 +179,18 @@ function normalize(r){var s=JSON.parse(JSON.stringify(r));
 function load(){try{var t=localStorage.getItem(KEY);return t?normalize(JSON.parse(t)):null;}catch(e){return null;}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
 function capXp(){var c=BOSS.cumXp(lvlCap()),h=c*0.5;if(state.xp>c)state.xp=c;Object.keys(state.stats||{}).forEach(function(k){if(state.stats[k]>h)state.stats[k]=h;});}
-function commit(){capXp();checkAch();capXp();state.updatedAt=Date.now();save();render();}
+function lvlRoll(from,to){var old=String(from),nw=String(to),n=Math.max(old.length,nw.length),o=old.padStart(n,' '),w=nw.padStart(n,' '),h='';
+  for(var i=0;i<n;i++){var a=o[i].trim(),b=w[i].trim();h+=a===b?'<span class="lvd"><span class="lvs">'+esc(b)+'</span></span>':'<span class="lvd"><span class="lvo">'+esc(a)+'</span><span class="lvn">'+esc(b)+'</span></span>';}
+  return h;}
+var LVUP=null;
+function showLevelUp(from,to){var old=document.getElementById('lvup');if(old)old.remove();clearTimeout(LVUP);
+  var el=document.createElement('div');el.id='lvup';el.setAttribute('role','status');el.setAttribute('aria-live','polite');
+  el.innerHTML='<div class="lvcard"><div class="lvcap">Level up</div><div class="lvnum disp" aria-label="Level '+to+'">'+lvlRoll(from,to)+'</div><div class="lvsub">You reached level '+to+'</div></div>';
+  document.body.appendChild(el);
+  var end=function(){clearTimeout(LVUP);el.classList.remove('on');el.classList.add('off');setTimeout(function(){if(el.parentNode)el.remove();},500);};
+  requestAnimationFrame(function(){requestAnimationFrame(function(){el.classList.add('on');});});
+  el.addEventListener('click',end);LVUP=setTimeout(end,2600);}
+function commit(){capXp();checkAch();capXp();state.updatedAt=Date.now();save();var L=lvl();if(ui.seenLv!=null&&L>ui.seenLv)showLevelUp(ui.seenLv,L);ui.seenLv=L;render();}
 
 /* ---------- derived hero ---------- */
 function lvlCap(){return state.doorOpen?BOSS.MAX_LEVEL:BOSS.BASE_MAX;}
@@ -1243,7 +1254,7 @@ function gcBar(){if(!GC.cid)return '';var on=GC.tok&&GC.exp>Date.now();
   return '<div class="row sp" style="margin:4px 0 8px"><span class="small muted">Google Calendar '+(on?(GC.last?'synced '+pad(new Date(GC.last).getHours())+':'+pad(new Date(GC.last).getMinutes()):'connected'):'needs sign-in')+'</span><button class="btn sm" data-act="gc-sync">'+(on?'Sync':'Reconnect')+'</button></div>';}
 gcLoad();
 /* ---------- boot ---------- */
-state=load();if(!state)state=normalize(seed());
+state=load();if(!state)state=normalize(seed());ui.seenLv=lvl();
 applyTheme();try{commit();}catch(e){render();} /* check achievements against the saved history on every start */
 if(GC.cid){gcScript(function(){});gcSync(false);setInterval(function(){if(!document.hidden)gcSync(false);},300000);document.addEventListener('visibilitychange',function(){if(!document.hidden&&Date.now()-GC.last>60000)gcSync(false);});}
 setInterval(tmCheck,1000);document.addEventListener('visibilitychange',function(){tmCheck();if(!document.hidden&&state&&touchLogin())commit();});tmCheck();

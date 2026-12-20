@@ -465,3 +465,21 @@ form[data-form=task]{flex-wrap:wrap;gap:8px}form[data-form=task] input[name=titl
 .stl{margin-top:4px}.stx{grid-column:1/-1;padding:0 0 6px 28px;display:flex;flex-direction:column;gap:2px;align-items:flex-start}.sub .stb{font-size:15px}.stbtn{margin-top:8px}
 .stcs{display:flex;flex-wrap:wrap;gap:6px}.stc{cursor:pointer}.stc input{position:absolute;opacity:0;pointer-events:none}.stc input:checked+span{font-weight:700}.stc:has(input:checked){outline:2px solid var(--acc,#6c5ce7);outline-offset:1px}.stc:has(input:focus-visible){outline:2px dashed currentColor}
 .stt{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:10px;max-height:240px;overflow:auto}.stt li{border-left:2px solid rgba(128,128,128,.35);padding-left:10px}
+
+#lvup{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(14,10,36,0);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0);transition:background .5s ease,-webkit-backdrop-filter .5s ease,backdrop-filter .5s ease;cursor:pointer}
+#lvup.on{background:rgba(14,10,36,.3);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+#lvup.off{background:rgba(14,10,36,0);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0)}
+.lvcard{text-align:center;color:#fff;opacity:0;transform:scale(.86);transition:opacity .5s ease,transform .6s cubic-bezier(.2,1.2,.4,1);text-shadow:0 2px 24px rgba(120,90,255,.7)}
+#lvup.on .lvcard{opacity:1;transform:scale(1)}#lvup.off .lvcard{opacity:0;transform:scale(1.04);transition:opacity .45s ease,transform .45s ease}
+.lvcap{font-size:13px;letter-spacing:.32em;text-transform:uppercase;font-weight:700;color:#f5c85a}
+.lvnum{display:flex;justify-content:center;font-size:112px;line-height:1.05;font-weight:800;margin:6px 0 2px;perspective:500px}
+.lvd{position:relative;display:inline-block;min-width:.6em;height:1.1em;text-align:center}
+.lvs{display:inline-block}.lvo,.lvn{position:absolute;left:0;right:0;top:0;text-align:center;transform-origin:50% 100%}
+.lvn{opacity:0;transform:translateY(-110%) rotateX(60deg)}
+#lvup.on .lvo{animation:lvout .75s cubic-bezier(.5,0,.9,.5) .9s forwards}
+#lvup.on .lvn{animation:lvin .8s cubic-bezier(.2,1.25,.4,1) 1.05s forwards}
+@keyframes lvout{to{transform:translateY(110%) rotateX(-65deg);opacity:0}}
+@keyframes lvin{from{transform:translateY(-110%) rotateX(60deg);opacity:0}30%{opacity:1}to{transform:translateY(0) rotateX(0);opacity:1}}
+#lvup.on .lvnum{animation:lvpulse .7s ease 1.8s}@keyframes lvpulse{50%{transform:scale(1.08);text-shadow:0 0 40px rgba(245,200,90,.9)}}
+.lvsub{font-size:14px;opacity:.9}
+@media (prefers-reduced-motion:reduce){#lvup.on .lvo{animation:none;opacity:0}#lvup.on .lvn{animation:none;opacity:1;transform:none}}
