@@ -101,7 +101,7 @@ label.f{display:grid;gap:4px}
 .qm{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12px;color:var(--muted);align-items:center;margin-top:2px}
 .late{color:var(--danger)}
 .more{width:44px;height:44px;border:0;background:transparent;color:var(--muted);font-size:20px;cursor:pointer;border-radius:10px}
-.sub{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.sub{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center}
 .sub label{display:flex;gap:10px;align-items:center;min-height:38px;cursor:pointer}
 .sub input:checked+span{text-decoration:line-through;color:var(--muted)}
 .x{width:44px;height:44px;border:0;background:transparent;color:var(--muted);font-size:18px;cursor:pointer}
@@ -460,3 +460,8 @@ form[data-form=task]{flex-wrap:wrap;gap:8px}form[data-form=task] input[name=titl
 .skxl{display:flex;flex-direction:column;gap:12px;margin-top:10px}.skx{display:flex;flex-direction:column;gap:4px}.skx .dot{width:7px;height:7px;border-radius:50%;background:var(--c);display:inline-block}
 
 .hgold{display:flex;align-items:center;gap:8px}.hgold .coin{margin-right:3px}.hsh{display:inline-flex;align-items:center;gap:3px}.hsh svg{flex:none}.hsh.t0{color:#8fb6d8}.hsh.t1{color:#6fd1a0}.hsh.t2{color:#c58bff}
+
+.stp{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(128,128,128,.16)}.stp.s-doing{background:rgba(70,140,255,.18);color:#4a86e8}.stp.s-wait{background:rgba(240,170,40,.2);color:#c88a14}.stp.s-block{background:rgba(230,70,70,.18);color:#d04545}.stp.s-todo{color:var(--muted)}
+.stl{margin-top:4px}.stx{grid-column:1/-1;padding:0 0 6px 28px;display:flex;flex-direction:column;gap:2px;align-items:flex-start}.sub .stb{font-size:15px}.stbtn{margin-top:8px}
+.stcs{display:flex;flex-wrap:wrap;gap:6px}.stc{cursor:pointer}.stc input{position:absolute;opacity:0;pointer-events:none}.stc input:checked+span{font-weight:700}.stc:has(input:checked){outline:2px solid var(--acc,#6c5ce7);outline-offset:1px}.stc:has(input:focus-visible){outline:2px dashed currentColor}
+.stt{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:10px;max-height:240px;overflow:auto}.stt li{border-left:2px solid rgba(128,128,128,.35);padding-left:10px}

@@ -128,7 +128,7 @@ function migrateItem(it,lv){ // old items: attack/defence/health x10 + new rarit
 function normalize(r){var s=JSON.parse(JSON.stringify(r));
   s.stats=Object.assign({body:0,mind:0,craft:0,career:0,spirit:0},s.stats||{});
   ['quests','log','inventory','bossesDefeated','savedQuotes','dismissedSuggestions','acceptedSuggestions'].forEach(function(k){if(!Array.isArray(s[k]))s[k]=[];});
-  s.quests.forEach(function(q){q.days=Array.isArray(q.days)?q.days.filter(function(x){return x>=0&&x<=6&&x%1===0;}):[];q.subs=Array.isArray(q.subs)?q.subs:[];q.effort=+q.effort||1;if(!Array.isArray(q.stats)||!q.stats.length)q.stats=[q.stat||'mind'];q.lock=!!q.lock&&!!LOCKN[q.kind];q.req=(Array.isArray(q.req)?q.req:[]).filter(function(r){return r&&({count:1,after:1,date:1,streak:1})[r.t];}).slice(0,3);});
+  s.quests.forEach(function(q){q.days=Array.isArray(q.days)?q.days.filter(function(x){return x>=0&&x<=6&&x%1===0;}):[];q.subs=Array.isArray(q.subs)?q.subs:[];q.st=STAT_K[q.st]?q.st:'';q.ups=cleanUps(q.ups);q.subs.forEach(function(x){x.st=STAT_K[x.st]?x.st:'';x.ups=cleanUps(x.ups);});q.effort=+q.effort||1;if(!Array.isArray(q.stats)||!q.stats.length)q.stats=[q.stat||'mind'];q.lock=!!q.lock&&!!LOCKN[q.kind];q.req=(Array.isArray(q.req)?q.req:[]).filter(function(r){return r&&({count:1,after:1,date:1,streak:1})[r.t];}).slice(0,3);});
   if(!s.lockPerfect1){s.lockPerfect1=true;s.quests.forEach(function(q){if(LOCKN[q.kind]&&/perfect/i.test(q.title||'')&&!q.lock){q.lock=true;q.effort=5;q.stats=STATS.map(function(x){return x[0];});q.stat=q.stats[0];}});}
   s.login=(s.login&&typeof s.login==='object')?{last:String(s.login.last||''),streak:+s.login.streak||0,best:+s.login.best||0}:{last:'',streak:0,best:0};
   if(!Array.isArray(s.compOwned))s.compOwned=[];
@@ -489,11 +489,27 @@ function menuHtml(q){if(ui.menuId!==q.id)return '';
   return '<div class="row" style="padding:6px 2px"><button class="btn sm" data-act="edit" data-id="'+q.id+'">Edit</button><button class="btn sm dng" data-act="ask-del" data-id="'+q.id+'">Delete</button></div>';}
 function dueChip(q){if(!q.due)return '';var d=new Date(q.due+'T00:00:00'),t=new Date(),n=Math.round((d-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5);if(isNaN(n))return '';
   return n<0?'<span class="late">'+(-n)+'d overdue</span>':n===0?'<span>due today</span>':'<span>'+n+'d left</span>';}
+var STAT_K={todo:'Not started',doing:'In progress',wait:'Waiting for reply',block:'Blocked'};
+function cleanUps(a){return (Array.isArray(a)?a:[]).filter(function(u){return u&&+u.ts;}).map(function(u){return {ts:+u.ts,st:STAT_K[u.st]?u.st:'',txt:String(u.txt||'').slice(0,400)};}).slice(-40);}
+function stTarget(m){var q=byId(m.qid);if(!q)return null;if(m.sid){var s=q.subs.filter(function(x){return x.id===m.sid;})[0];return s?{o:s,q:q,name:s.title}:null;}return {o:q,q:q,name:q.title};}
+function stPill(o){return o.st?'<span class="stp s-'+o.st+'">'+STAT_K[o.st]+'</span>':'';}
+function stLast(o){var u=o.ups&&o.ups.length?o.ups[o.ups.length-1]:null;return u&&u.txt?'<div class="small muted stl">'+esc(u.txt)+' <span>· '+fmtWhen(u.ts)+'</span></div>':'';}
+function fmtWhen(ts){var d=new Date(ts),n=new Date(),dd=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5),t=d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});return (dd===0?'Today':dd===1?'Yesterday':d.toLocaleDateString(undefined,{day:'numeric',month:'short'}))+' '+t;}
+function statusModal(m){var T=stTarget(m);if(!T)return '<div class="cap">Status</div><p class="small muted">This item no longer exists.</p><button class="btn full" data-act="close">Close</button>';
+  var o=T.o,cur=o.st||'',chips=Object.keys(STAT_K).map(function(k){return '<label class="chip stc s-'+k+'"><input type="radio" name="st" value="'+k+'"'+(cur===k?' checked':'')+'><span>'+STAT_K[k]+'</span></label>';}).join('');
+  var tl=(o.ups||[]).slice().reverse().map(function(u){return '<li><div class="small muted">'+fmtWhen(u.ts)+(u.st?' · '+STAT_K[u.st]:'')+'</div>'+(u.txt?'<div>'+esc(u.txt)+'</div>':'')+'</li>';}).join('');
+  return '<div class="cap">'+(m.sid?'Step status':'Project status')+'</div><div class="disp" style="font-size:18px;margin:4px 0 2px">'+esc(T.name)+'</div>'+(m.sid?'<div class="small muted">In '+esc(T.q.title)+'</div>':'')+
+   '<form data-form="stup" data-qid="'+m.qid+'" data-sid="'+(m.sid||'')+'" style="margin-top:10px"><div class="stcs" role="radiogroup" aria-label="Status">'+chips+'</div>'+
+   '<textarea name="txt" id="st-txt" rows="3" maxlength="400" placeholder="What happened? e.g. Emailed them to renegotiate the terms" style="margin-top:10px;width:100%"></textarea>'+
+   '<div class="row" style="gap:8px;margin-top:8px"><button class="btn pri" type="submit" style="flex:1">Save update</button>'+(cur?'<button class="btn ghost" type="button" data-act="st-clear" data-id="'+m.qid+'" data-sid="'+(m.sid||'')+'">Clear status</button>':'')+'</div></form>'+
+   '<div class="cap" style="margin-top:16px">History</div>'+(tl?'<ul class="stt">'+tl+'</ul>':'<p class="small muted" style="margin:6px 0 0">No updates yet.</p>')+
+   '<button class="btn full" data-act="close" style="margin-top:12px">Close</button>';}
 function questCard(q){var tot=q.subs.length,dn=q.subs.filter(function(s){return s.done;}).length,ready=dn===tot,xp=unit(q);
-  var subs=q.subs.map(function(s){return '<li class="sub"><label><input type="checkbox" data-act="sub" data-id="'+q.id+'" data-sid="'+s.id+'"'+(s.done?' checked':'')+'><span>'+esc(s.title)+'</span></label><button class="x" data-act="del-sub" data-id="'+q.id+'" data-sid="'+s.id+'" aria-label="Remove step">×</button></li>';}).join('');
-  return '<div class="stack"><article class="q big"><div class="row sp" style="align-items:flex-start"><div><div class="qt">'+esc(q.title)+'</div><div class="qm"><span>'+statChips(q)+'</span><span>+'+fxs(xp)+' XP</span>'+dueChip(q)+lockChip(q,true)+(tot?'<span>'+dn+'/'+tot+' steps</span>':'')+'</div>'+timerHtml('q',q)+'</div><button class="more" data-act="menu" data-id="'+q.id+'" aria-label="Options">⋯</button></div>'+
+  var subs=q.subs.map(function(s){return '<li class="sub"><label><input type="checkbox" data-act="sub" data-id="'+q.id+'" data-sid="'+s.id+'"'+(s.done?' checked':'')+'><span>'+esc(s.title)+'</span></label><button class="x stb" data-act="status" data-id="'+q.id+'" data-sid="'+s.id+'" aria-label="Status update for this step">\u270e</button><button class="x" data-act="del-sub" data-id="'+q.id+'" data-sid="'+s.id+'" aria-label="Remove step">×</button>'+((s.st||(s.ups&&s.ups.length))?'<div class="stx">'+stPill(s)+stLast(s)+'</div>':'')+'</li>';}).join('');
+  return '<div class="stack"><article class="q big"><div class="row sp" style="align-items:flex-start"><div><div class="qt">'+esc(q.title)+'</div><div class="qm"><span>'+statChips(q)+'</span><span>+'+fxs(xp)+' XP</span>'+dueChip(q)+lockChip(q,true)+(tot?'<span>'+dn+'/'+tot+' steps</span>':'')+stPill(q)+'</div>'+stLast(q)+timerHtml('q',q)+'</div><button class="more" data-act="menu" data-id="'+q.id+'" aria-label="Options">⋯</button></div>'+
    (tot?'<div class="bar"><i style="width:'+(dn/tot*100)+'%"></i></div><ul>'+subs+'</ul>':'')+
    '<form class="row" data-form="addsub" data-qid="'+q.id+'"><input type="text" name="sub" maxlength="80" autocomplete="off" placeholder="Add a step" aria-label="Add a step"><button class="btn" type="submit">Add</button></form>'+
+   '<button class="btn full stbtn" data-act="status" data-id="'+q.id+'" data-sid="">Status update'+(q.ups&&q.ups.length?' · '+q.ups.length:'')+'</button>'+
    '<button class="btn pri full" data-act="claim" data-id="'+q.id+'"'+(ready&&!lockOn(q)?'':' disabled')+'>'+(lockOn(q)?'Locked: '+esc(lockInfo(q).chip):ready?'Claim reward +'+fxs(xp)+' XP':'Finish all steps to claim +'+fxs(xp)+' XP')+'</button></article>'+menuHtml(q)+lockBox(q)+'</div>';}
 function emptyBox(t,l){return '<div class="empty"><p>'+t+'</p><button class="btn pri" data-act="new">'+l+'</button></div>';}
 
@@ -934,7 +950,8 @@ function settingsView(){return backBar('Settings')+'<div class="card"><span clas
 
 /* ---------- modal ---------- */
 function modalView(){var m=ui.modal;if(!m)return '';var body='';
-  if(m.type==='loot'){
+  if(m.type==='status'){body=statusModal(m);}
+  else if(m.type==='loot'){
     body='<div class="cap" style="text-align:center;margin-bottom:10px">'+esc(m.title||'Chest opened')+' · '+m.ids.length+' item'+(m.ids.length>1?'s':'')+(m.note?' · '+esc(m.note):'')+'</div><div class="stack">'+m.ids.map(function(id,k){var i=findBag(id),ref=i>=0?state.inventory[i]:null;
       return '<div class="reveal" style="animation-delay:'+(k*0.25)+'s">'+(ref?itemHtml(ref,{vs:true,side:true,actions:'<div class="row" style="margin-top:10px"><button class="btn sm pri" data-act="equip" data-id="'+id+'">Equip</button></div>'}):'<p class="small muted">Already moved or equipped.</p>')+'</div>';}).join('')+'</div><button class="btn full" data-act="close" style="margin-top:12px">Keep all in bag</button>';}
   else if(m.type==='door'){
@@ -1104,6 +1121,8 @@ document.addEventListener('click',function(e){
   else if(a==='door'){if(baseDone()>=9){var firstOpen=!state.doorOpen;state.doorOpen=true;ui.modal={type:'door',first:firstOpen};commit();}}
   else if(a==='trophy'){ui.modal={type:'trophy',i:+id};render();}
   else if(a==='better'){ui.modal={type:'better',slot:id};render();}
+  else if(a==='status'){ui.modal={type:'status',qid:id,sid:b.dataset.sid||''};render();}
+  else if(a==='st-clear'){var T=stTarget({qid:id,sid:b.dataset.sid||''});if(T){T.o.st='';T.o.ups=(T.o.ups||[]).concat([{ts:Date.now(),st:'',txt:'Status cleared'}]).slice(-40);ui.modal={type:'status',qid:id,sid:b.dataset.sid||''};commit();}}
   else if(a==='close'){ui.modal=null;render();}
   else if(a==='enter'){if(!bUnlocked(+id))return;ui.arena=+id;window.scrollTo(0,0);render();}
   else if(a==='arena-back'){ui.arena=null;window.scrollTo(0,0);render();}
@@ -1149,6 +1168,9 @@ document.addEventListener('submit',function(e){var f=e.target;e.preventDefault()
     var etmin=tmVal(f);if(ef){ef.title=et;ef.date=ed;ef.time=etm;ef.mins=emin;if((ef.tmin|0)!==etmin){ef.tmin=etmin;delete state.timers['e'+ef.id];}}else state.events.push({id:rid(),title:et,date:ed,time:etm,done:false,note:'',mins:emin,tmin:etmin});
     ui.pDate=ed;ui.pMonth=ed.slice(0,7);ui.evForm=null;commit();}
   else if(kind==='task'){var tt0=(f.elements.title.value||'').trim();if(!tt0){f.elements.title.focus();return;}state.tasks.push({id:rid(),title:tt0.slice(0,120),date:today(),done:false,size:f.elements.size?f.elements.size.value:'n',tmin:tmVal(f)});ui.focusTask=true;commit();}
+  else if(kind==='stup'){var T2=stTarget({qid:f.dataset.qid,sid:f.dataset.sid||''});if(!T2)return;var rs=f.querySelector('input[name=st]:checked'),sv=rs?rs.value:'',tx=(f.elements.txt.value||'').trim();if(!sv&&!tx){f.elements.txt.focus();return;}
+    if(sv===(T2.o.st||'')&&!tx){f.elements.txt.focus();return;}
+    T2.o.ups=(T2.o.ups||[]).concat([{ts:Date.now(),st:sv,txt:tx.slice(0,400)}]).slice(-40);if(sv)T2.o.st=sv;toast('Status saved');commit();}
   else if(kind==='addsub'){var qq=byId(f.dataset.qid),v=f.elements.sub.value.trim();if(!qq||!v)return;qq.subs.push({id:rid(),title:v.slice(0,80),done:false});commit();}
   else if(kind==='journal'){var text=f.elements.text.value.trim();if(!text){f.elements.text.focus();return;}
     var tags=f.elements.tags.value.split(',').map(function(s){return s.trim();}).filter(Boolean),dk=ui.jDate||today(),mood=ui.jEdit?((state.journal.filter(function(x){return x.id===ui.jEdit;})[0]||{}).mood||ui.jMood):ui.jMood;
