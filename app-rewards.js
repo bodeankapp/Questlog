@@ -8,7 +8,7 @@ function saveFile(name,text,mime){var FS=nPlug('Filesystem'),SH=nPlug('Share');
     FS.writeFile({path:name,data:text,directory:'CACHE',encoding:'utf8'}).then(function(r){return SH.share({title:name,url:r.uri,dialogTitle:'Save or send this file'});}).catch(function(){toast('Could not share the file');});
     return;}
   var el=document.createElement('a');el.href=URL.createObjectURL(new Blob([text],{type:mime}));el.download=name;document.body.appendChild(el);el.click();el.remove();}
-function toast(msg,big){var t=$('#toast');t.textContent=msg;t.className='toast show';clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.className='toast';},big?4200:2200);}
+function toast(msg,big){if(typeof gateView==='function'&&state&&gateView())return; /* no pop-ups over sign-in and first-start screens */var t=$('#toast');t.textContent=msg;t.className='toast show';clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.className='toast';},big?4200:2200);}
 function fx(n,L){return Math.round(n*BOSS.xm(L||lvl()));}
 function fxs(n,L){var v=fx(n,L);return fmtN(v);}
 function logPush(text,amount,stat){state.log.unshift({t:Date.now(),text:text,amount:amount,stat:stat,m:BOSS.xm(lvl())});if(state.log.length>60)state.log.length=60;}

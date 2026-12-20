@@ -1,4 +1,5 @@
 const APP='file://'+require('path').resolve(__dirname,'..','index.html');
+require('./_setup');
 const { chromium } = require('playwright');
 (async()=>{
  const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:400,height:860},deviceScaleFactor:1,colorScheme:'dark'});

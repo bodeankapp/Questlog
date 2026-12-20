@@ -1,4 +1,5 @@
 const APP='file://'+require('path').resolve(__dirname,'..','index.html');
+require('./_setup');
 // Streak rules: one missed day keeps a streak (once per 7 days), freezes cover a second missed day, freezes are earned
 // with perfect days, undo restores the streak, habits can be mastered and brought back, anchors show on Home.
 const {chromium}=require('playwright');

@@ -164,6 +164,7 @@ function normalize(r){var s=JSON.parse(JSON.stringify(r));
   s.quests.forEach(function(q){q.days=Array.isArray(q.days)?q.days.filter(function(x){return x>=0&&x<=6&&x%1===0;}):[];q.subs=Array.isArray(q.subs)?q.subs:[];q.fz=(Array.isArray(q.fz)?q.fz:[]).filter(function(z){return z&&/^\d{4}-\d\d-\d\d$/.test(z.f)&&/^\d{4}-\d\d-\d\d$/.test(z.t)&&z.f<=z.t;}).map(function(z){return {f:z.f,t:z.t};}).slice(-12);q.st=STAT_K[q.st]?q.st:'';q.ups=cleanUps(q.ups);q.subs.forEach(function(x){x.st=STAT_K[x.st]?x.st:'';x.ups=cleanUps(x.ups);});q.effort=+q.effort||1;if(!Array.isArray(q.stats)||!q.stats.length)q.stats=[q.stat||'mind'];q.lock=!!q.lock&&!!LOCKN[q.kind];q.req=(Array.isArray(q.req)?q.req:[]).filter(function(r){return r&&({count:1,after:1,date:1,streak:1})[r.t];}).slice(0,3);});
   if(!s.lockPerfect1){s.lockPerfect1=true;s.quests.forEach(function(q){if(LOCKN[q.kind]&&/perfect/i.test(q.title||'')&&!q.lock){q.lock=true;q.effort=5;q.stats=STATS.map(function(x){return x[0];});q.stat=q.stats[0];}});}
   s.sfz=Number.isFinite(+s.sfz)&&s.sfz!==undefined&&s.sfz!==null?Math.max(0,Math.min(SFZ_MAX,Math.floor(+s.sfz))):1;s.sfzProg=Math.max(0,Math.floor(+s.sfzProg||0));s.sfzDays=(s.sfzDays&&typeof s.sfzDays==='object')?s.sfzDays:{};if(!/^\d{4}-\d{2}-\d{2}$/.test(s.sfzSeen||''))s.sfzSeen=FEAT.addDays(today(),-1);
+  if(s.onb===undefined)s.onb=(+s.totalCompleted||(s.activity||[]).length)?1:0;
   s.mastered=Array.isArray(s.mastered)?s.mastered.slice(0,200):[];s.quests.forEach(function(q){q.anchor=String(q.anchor||'').slice(0,60);});
   s.login=(s.login&&typeof s.login==='object')?{last:String(s.login.last||''),streak:+s.login.streak||0,best:+s.login.best||0}:{last:'',streak:0,best:0};
   if(!Array.isArray(s.compOwned))s.compOwned=[];
@@ -213,7 +214,7 @@ function normalize(r){var s=JSON.parse(JSON.stringify(r));
   s.ui=UISTYLES.some(function(u){return u[0]===s.ui;})?s.ui:'classic';s.themeChosen=!!s.themeChosen;if(!s.theme||(s.theme==='system'&&!s.themeChosen))s.theme='light';
   return s;}
 function load(){try{var t=localStorage.getItem(KEY);return t?normalize(JSON.parse(t)):null;}catch(e){return null;}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}if(typeof clSoon==='function')clSoon();}
 function capXp(){var c=BOSS.cumXp(lvlCap()),h=c*0.5;if(state.xp>c)state.xp=c;Object.keys(state.stats||{}).forEach(function(k){if(state.stats[k]>h)state.stats[k]=h;});}
 function lvlRoll(from,to){var old=String(from),nw=String(to),n=Math.max(old.length,nw.length),o=old.padStart(n,' '),w=nw.padStart(n,' '),h='';
   for(var i=0;i<n;i++){var a=o[i].trim(),b=w[i].trim();h+=a===b?'<span class="lvd"><span class="lvs">'+esc(b)+'</span></span>':'<span class="lvd"><span class="lvo">'+esc(a)+'</span><span class="lvn">'+esc(b)+'</span></span>';}

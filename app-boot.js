@@ -7,4 +7,5 @@ if(GC.cid){gcScript(function(){});gcSync(false);setInterval(function(){if(!docum
 document.addEventListener('input',function(e){var t=e.target;if(!t||!t.id||t.id.indexOf('fz-')!==0)return;var dn=$('#fz-days'),fr=$('#fz-from'),to=$('#fz-to');if(!dn||!fr||!to||!fr.value)return;if(t.id==='fz-days'){var n=Math.max(1,Math.min(365,+dn.value||0));if(dn.value!=='')to.value=FEAT.addDays(fr.value,n-1);}else if(to.value&&to.value>=fr.value){dn.value=Math.round((new Date(to.value+'T12:00:00')-new Date(fr.value+'T12:00:00'))/864e5)+1;}});
 setInterval(tmCheck,1000);document.addEventListener('visibilitychange',function(){tmCheck();if(!document.hidden&&state&&touchLogin())commit();});tmCheck();
 if('serviceWorker' in navigator&&!isNative())window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});
+if(cloudOn()&&CL.session)clSync(false);
 window.__ql={get state(){return state;},set state(v){state=v;},render:render,commit:commit};

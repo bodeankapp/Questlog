@@ -1,4 +1,5 @@
 const APP='file://'+require('path').resolve(__dirname,'..','index.html');
+require('./_setup');
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:1000}});const errs=[];p.on('pageerror',e=>errs.push(String(e)));
 await p.route('**/fonts.*/**',r=>r.abort());
