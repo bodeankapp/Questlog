@@ -606,7 +606,7 @@ function timerBanner(){if(!ui.timerAlert.length)return '';
 function todoRow(it){var h=it.t==='h',id=h?it.q.id:it.e.id,xtra=h?'+'+fxs(unit(it.q))+' XP'+(liveStreak(it.q)>=2?' · '+liveStreak(it.q)+'-day streak':''):'',meta=h?statChips(it.q):'Event · '+(it.e.mins?durTxt(it.e.mins)+' · ':'')+shTag(it.e);
   return '<li class="todo'+(it.done?' done':'')+'"><button class="check" data-act="'+(h?'toggle':'ev-toggle')+'" data-id="'+id+'" aria-pressed="'+it.done+'"'+((!h&&it.e.date>today()&&!it.done)||(h&&lockOn(it.q))?' aria-disabled="true"':'')+' aria-label="Mark done: '+esc(it.title)+'">'+ic('check')+'</button><div class="tt"><div class="qtr"><div class="qt">'+esc(it.title)+'</div>'+(it.time?'<span class="tm num">'+esc(it.time)+(!h&&it.e.mins?'–'+hm(it.time,it.e.mins):'')+'</span>':'')+'</div><div class="qm"><span>'+meta+'</span>'+(h?lockChip(it.q,true):'')+'</div>'+(xtra?'<div class="qm qx">'+xtra+'</div>':'')+timerHtml(h?'q':'e',h?it.q:it.e)+(h?lockBox(it.q)+menuHtml(it.q):'')+'</div>'+(h?'<button class="more" data-act="menu" data-id="'+id+'" aria-label="Options for '+esc(it.title)+'">⋯</button>':'')+'</li>';}
 var GNAMES={daily:'Day',weekly:'Week',monthly:'Month',yearly:'Year'};
-function goalsCard(ag,t){var k=ui.hGoal||'daily',hs=ag.all.filter(function(i){return i.t==='h';}),es=ag.all.filter(function(i){return i.t==='e';}),hd=hs.filter(function(i){return i.done;}).length,ed=es.filter(function(i){return i.done;}).length;
+function goalsCard(ag,t){var extra='',k=ui.hGoal||'daily',hs=ag.all.filter(function(i){return i.t==='h';}),es=ag.all.filter(function(i){return i.t==='e';}),hd=hs.filter(function(i){return i.done;}).length,ed=es.filter(function(i){return i.done;}).length;
   var tabs='<div class="seg2" role="group" aria-label="Goal period">'+CADENCE.map(function(c){var key=c[0],l=state.quests.filter(function(q){return q.kind===key;}),dn=key==='daily'?hd:l.filter(isDone).length,tt=key==='daily'?hs.length:l.length;
     return '<button class="sg2" data-act="hgoal" data-id="'+key+'" aria-pressed="'+(k===key)+'"><span>'+GNAMES[key]+'</span><b class="num">'+dn+'/'+tt+'</b></button>';}).join('')+'</div>',body;
   if(k==='daily'){
@@ -615,10 +615,11 @@ function goalsCard(ag,t){var k=ui.hGoal||'daily',hs=ag.all.filter(function(i){re
     (hs.length?(function(f){return '<ul class="todos">'+f.html+'</ul>'+f.btn;})(foldList(hs,'habits',todoRow)):'<p class="small muted" style="margin:10px 0">No daily habits due today.</p>')+
     (off.length?'<details class="fmore ndt"'+(ui.ndtOpen?' open':'')+'><summary data-act="ndt">Not due today ('+off.length+')</summary><div class="stack">'+off.map(recCard).join('')+'</div></details>':'')+
     '<div class="row" style="margin-top:8px"><button class="btn sm pri" data-act="new" data-kind="daily">+ Habit</button></div>'+
-    '<div class="sech" style="margin:22px 0 8px"><span class="cap">Events today</span><span class="row" style="gap:10px"><span class="small num"><b>'+ed+'</b> of '+es.length+' done</span>'+gcBtn()+'</span></div>'+
+    '';
+    extra='<section class="card hbox"><div class="sech" style="margin:0 0 8px"><span class="cap">Events today</span><span class="row" style="gap:10px"><span class="small num"><b>'+ed+'</b> of '+es.length+' done</span>'+gcBtn()+'</span></div>'+
     (es.length?'<div class="stack">'+fe.html+'</div>'+fe.btn:'<p class="small muted" style="margin:6px 0">No events today.</p>')+
     '<div class="row" style="margin-top:8px"><button class="btn sm" data-act="ev-new" data-date="'+t+'">+ Event</button></div>'+
-    '<div style="margin-top:22px">'+notepad()+'</div>';
+    '</section><section class="card hbox">'+notepad()+'</section>';
   }else{
     var l=state.quests.filter(function(q){return q.kind===k;}),dn=l.filter(isDone).length,cs=k==='weekly'?FEAT.chestStatus(state,monday(),t):null,mcs=k==='monthly'?monthChest(t.slice(0,7)):null;
     body='<div class="row sp"><span class="cap">This '+PER[k]+'</span><span class="small num"><b>'+dn+'</b> of '+l.length+' done</span></div><div class="bar" style="margin:8px 0 10px"><i style="width:'+(l.length?dn/l.length*100:0)+'%"></i></div>'+
@@ -626,7 +627,7 @@ function goalsCard(ag,t){var k=ui.hGoal||'daily',hs=ag.all.filter(function(i){re
     (cs?'<p class="small muted num" style="margin-top:10px">Chest: weekly goals '+cs.weekliesDone+'/'+cs.weekliesTotal+' · perfect days (3+ habits) '+cs.dailyDaysFull+'/5</p>':'')+
     (mcs?'<p class="small muted num" style="margin-top:10px">Monthly chest: perfect weeks '+mcs.weeks+'/3'+(mcs.opened?' \u00b7 opened':'')+'</p>':'')+
     '<div class="row" style="margin-top:8px"><button class="btn sm pri" data-act="new" data-kind="'+k+'">+ '+capF(k)+' goal</button></div>';}
-  return '<section class="card today">'+tabs+body+'</section>'+(k==='weekly'?calWeek():k==='monthly'?calMonth():k==='yearly'?calYear():'');}
+  return '<section class="card today">'+tabs+body+'</section>'+extra+(k==='weekly'?calWeek():k==='monthly'?calMonth():k==='yearly'?calYear():'');}
 function calWeek(){var t=today(),mon=FEAT.mondayOf(ui.pDate),DN=['MON','TUE','WED','THU','FRI','SAT','SUN'],days=[];for(var i=0;i<7;i++)days.push(FEAT.addDays(mon,i));
   var strip=days.map(function(d,i){return '<button class="wd'+(hasEv(d)?' has':'')+(d===t?' tod':'')+'" data-act="pdate" data-id="'+d+'" aria-pressed="'+(d===ui.pDate)+'" aria-label="'+dayLabel(d,true)+(hasEv(d)?', has events':'')+'"><span>'+DN[i]+'</span><b>'+Number(d.slice(8))+'</b></button>';}).join('');
   return '<div class="sech" style="margin-top:18px"><span class="cap">Calendar</span></div><div class="card">'+navRow(new Date(mon+'T12:00:00').toLocaleDateString(undefined,{month:'long',year:'numeric'}),'pweek',7)+'<div class="week" style="margin-top:10px">'+strip+'</div></div>'+evList(ui.pDate);}
