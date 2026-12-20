@@ -495,3 +495,7 @@ form[data-form=task]{flex-wrap:wrap;gap:8px}form[data-form=task] input[name=titl
 .lgd{width:7px;height:7px;border-radius:50%;background:var(--line2);display:inline-block}.lgd.on{background:var(--accent)}.lgd.now{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 28%,transparent)}
 .lgx{white-space:nowrap}
 @media (max-width:360px){.lgx{display:none}}
+
+.tsubs{list-style:none;margin:4px 0 0;padding:0}.tsub{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}.tsub label{display:flex;gap:8px;align-items:center;min-height:32px;font-size:13px;cursor:pointer}.tsub.done span{text-decoration:line-through;color:var(--muted)}
+.tsf{margin-top:6px;gap:6px}.tsf input{flex:1;min-width:0}.stc2{color:var(--accent-text)}
+.todo .x[data-act=task-subs]{font-size:18px}
