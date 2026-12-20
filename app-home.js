@@ -149,7 +149,7 @@ function homeView(){var L=lvl(),p=BOSS.progress(state.xp,lvlCap()),t=today(),ag=
     '<div class="row sp" style="margin-top:10px">'+loginStrip()+'</div></section>';
   var banner=chestSlider();
   var todayCard=goalsCard(ag,t);
-  return (ui.form?formHtml():'')+(ui.evForm?eventForm():'')+head+banner+todayCard+
+  return updBanner()+(ui.form?formHtml():'')+(ui.evForm?eventForm():'')+head+banner+todayCard+
    quoteHtml(FEAT.quoteOfDay(t),true,true);}
 function shopView(){shopSync();var stock=shopStock(),sold=state.shop.sold;
   return backBar('Shop')+'<div class="card"><div class="row sp"><span class="cap">Your gold</span><b class="num" style="font-size:20px">'+state.gold+' <i class="coin"></i></b></div><div class="row sp" style="margin-top:6px"><span class="cap">Forge shards</span><b class="num" style="color:var(--accent-text)">'+state.shards+' · '+state.shards2+' · '+state.shards3+'</b></div><p class="small muted" style="margin:6px 0 0">Earn gold from quests, chests and bosses. Sell gear from your bag on the Hero tab. Gear changes every day. Forge shards restock every Monday.</p></div>'+

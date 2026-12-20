@@ -40,16 +40,19 @@ jobs:
       - name: Create the Capacitor Android project
         run: |
           npm init -y >/dev/null
-          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/filesystem@7 @capacitor/share@7
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/filesystem@7 @capacitor/share@7 @capacitor/local-notifications@7
           # the Capacitor bridge script loads before the app scripts, only inside the APK
           cp node_modules/@capacitor/core/dist/capacitor.js www/capacitor.js
           sed -i 's#<script src="viewer3d.js#<script src="capacitor.js"></script>\n<script src="viewer3d.js#' www/index.html
           grep -q 'src="capacitor.js"' www/index.html
           cat > capacitor.config.json <<'JSON'
-          {"appId":"app.lifequestlog","appName":"Life Questlog","webDir":"www","backgroundColor":"#0f131b","android":{"allowMixedContent":false}}
+          {"appId":"app.lifequestlog","appName":"Life Questlog","webDir":"www","backgroundColor":"#0f131b","android":{"allowMixedContent":false},"plugins":{"LocalNotifications":{"smallIcon":"ic_stat_quest","iconColor":"#E7B33F"}}}
           JSON
           npx cap add android
+          # the app's own Android parts: home-screen widget, the bridge that feeds it, reminder icon, portrait only
+          python3 android-build/native/install.py
           npx cap sync android
+          grep -q 'QuestWidget' android/app/src/main/AndroidManifest.xml
 
       - name: Version, icon and orientation
         run: |
@@ -66,15 +69,16 @@ jobs:
               convert icon-512.png -resize ${s}x${s} $R/mipmap-$n/$f.png
             done
           done
-          sed -i 's/<activity/<activity android:screenOrientation="portrait"/' android/app/src/main/AndroidManifest.xml
 
       - name: Build the APK (signed with the repo's fixed key so updates install over the old one)
         run: |
           mkdir -p ~/.android
           cp android-build/debug.keystore ~/.android/debug.keystore
-          cd android && ./gradlew assembleDebug --no-daemon -q
+          cd android
+          # compile errors also go out as annotations, so they can be read on the run page
+          ./gradlew assembleDebug --no-daemon -q > ../build.log 2>&1 || { cat ../build.log; grep -E "error:|\.java:[0-9]+|AAPT|What went wrong" ../build.log | head -15 | while IFS= read -r l; do echo "::error::$l"; done; exit 1; }
           cp app/build/outputs/apk/debug/app-debug.apk ../LifeQuestlog.apk
-          cd .. && unzip -l LifeQuestlog.apk | grep -E "assets/public/(index.html|app-boot.js|capacitor.js)"
+          cd .. && unzip -l LifeQuestlog.apk | grep -E "assets/public/(index.html|app-boot.js|app-native.js|capacitor.js)|res/layout/quest_widget.xml"
           ls -la LifeQuestlog.apk
 
       - uses: actions/upload-artifact@v4
@@ -93,6 +97,7 @@ jobs:
             How to install on Android:
             1. Open this page on your phone and tap LifeQuestlog.apk.
             2. When Android asks, allow installs from this source (your browser or Files app).
-            3. Open Life Questlog. Your data stays on your phone. Back up with Settings > Export.
+            3. Open Life Questlog. Your data stays on your phone. Back up with Settings > Export, or sign in once accounts are on.
+            4. Optional: Settings > Daily reminder, and long-press your home screen > Widgets > Life Questlog.
 
             Updating: install the newer APK over the old one. Your data is kept.

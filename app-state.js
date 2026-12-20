@@ -214,7 +214,7 @@ function normalize(r){var s=JSON.parse(JSON.stringify(r));
   s.ui=UISTYLES.some(function(u){return u[0]===s.ui;})?s.ui:'classic';s.themeChosen=!!s.themeChosen;if(!s.theme||(s.theme==='system'&&!s.themeChosen))s.theme='light';
   return s;}
 function load(){try{var t=localStorage.getItem(KEY);return t?normalize(JSON.parse(t)):null;}catch(e){return null;}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}if(typeof clSoon==='function')clSoon();}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}if(typeof clSoon==='function')clSoon();if(typeof nativeAfter==='function')nativeAfter();}
 function capXp(){var c=BOSS.cumXp(lvlCap()),h=c*0.5;if(state.xp>c)state.xp=c;Object.keys(state.stats||{}).forEach(function(k){if(state.stats[k]>h)state.stats[k]=h;});}
 function lvlRoll(from,to){var old=String(from),nw=String(to),n=Math.max(old.length,nw.length),o=old.padStart(n,' '),w=nw.padStart(n,' '),h='';
   for(var i=0;i<n;i++){var a=o[i].trim(),b=w[i].trim();h+=a===b?'<span class="lvd"><span class="lvs">'+esc(b)+'</span></span>':'<span class="lvd"><span class="lvo">'+esc(a)+'</span><span class="lvn">'+esc(b)+'</span></span>';}

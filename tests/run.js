@@ -48,6 +48,12 @@ const EXPECT = {
   'hero-share-icons': [/start: .* \| stage3d home3d mood0/, /one done: 1 of 2 done\. Keep the momentum going! \| stage3d home3d mood2/, /all done: All done today! I'm proud of you\. \| stage3d home3d mood4 proud/,
                      /card level 1080x1350:true/, /card streak 1080x1350:true/, /card year 1080x1350:true/, /download: questlog-level-\d{4}-\d\d-\d\d\.png/,
                      /kinds: sword,hammer,bow sneaker watch/, /weapon tile icon matches item: true \| bag card icon: true/, /errors \[\]/],
+  'native': [/fresh app, snapshots: 0/, /web reminder card: DAILY REMINDER Reminders work in the Android app/, /web snapshots: 1/, /restore list: true/, /restored: Hero xp=/, /web banner: false/,
+             /widget update: true \["name","lv","streak","done","total","next","day"\]/, /fresh app, documents writes: 0/,
+             /banner: New version ready Tap to download version 999.* \| https:\/\/github\.com\/bodeankapp\/Questlog\/releases\/latest\/download\/LifeQuestlog\.apk/,
+             /app reminder form: true/, /permission asked: true \| scheduled ids: (101,)?102,103,104,105,106,107,108 \| today: (true|skipped)/, /settings says: .*On, at \d\d:\d\d\./,
+             /after all done ids: 102,103,104,105,106,107,108/, /documents backup: 1 DOCUMENTS true true/, /widget now: (\d)\/\1 next=0/, /turned off, last call: cancel 8/,
+             /android 10 documents writes: 0/, /errors \[\]/],
   'home-quests':    [/nav: Dungeon,Quests,Home,Hero,More/, /dentist done: true/, /picked day shows birthday: true/, /gym listed: true/,
                      /pgoto -> tab: monthly/, /QUESTS: title: Quests chips: Main\|Side\|Projects\|Log/, /habit from quests -> tab: home listed: true/,
                      /project created & shown: true/, /More has Projects: false/, /go projects -> plan Projects/, /ev-new from hero -> home form: true/, /errors \[\]/]
