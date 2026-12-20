@@ -62,20 +62,41 @@ function dayPerfect(dk){var t=today(),h;if(dk>t)return false;if(state.perfFix&&s
 function perfDays(mon){var n=0,i;for(i=0;i<7;i++)if(dayPerfect(FEAT.addDays(mon,i)))n++;return n;}
 function perfWeeks(ym){var first=ym+'-01',m=FEAT.mondayOf(first),n=0;if(m<first)m=FEAT.addDays(m,7);for(;m.slice(0,7)===ym;m=FEAT.addDays(m,7))if(perfDays(m)>=5)n++;return n;}
 function perfMonths(y){var n=0,i;for(i=1;i<=12;i++)if(perfWeeks(y+'-'+pad(i))>=3)n++;return n;}
-function lockInfo(q){if(!q||!q.lock||!LOCKN[q.kind])return null;var need=LOCKN[q.kind][0],t=today(),have=q.kind==='weekly'?perfDays(FEAT.mondayOf(t)):q.kind==='monthly'?perfWeeks(t.slice(0,7)):perfMonths(t.slice(0,4));return {have:Math.min(have,need),need:need,what:LOCKN[q.kind][1],locked:have<need};}
-function lockChip(q,btn){var L=lockInfo(q);if(!L||isDone(q))return '';return '<span class="lockc">'+(L.locked?'Locked':'Unlocked')+' \u00b7 '+L.have+'/'+L.need+' '+L.what+'</span>'+(btn?infoBtn('lk'+q.id):'');}
+var REQT=[['none','No requirement'],['perfect','Perfect days, weeks or months (weekly, monthly, yearly goals)'],['count','Complete a habit a number of times'],['after','Another quest is done first'],['level','Reach a level'],['date','Not before a date and time'],['boss','Defeat a boss'],['streak','Keep a habit streak']];
+var PTXT={daily:'today',weekly:'this week',monthly:'this month',yearly:'this year'};
+function doneNow(q){return CAD[q.kind]?isDone(q):!!q.done;}
+function actRange(q){var t=today(),m;if(q.kind==='daily')return [t,t];if(q.kind==='weekly'){m=FEAT.mondayOf(t);return [m,FEAT.addDays(m,6)];}if(q.kind==='monthly')return [t.slice(0,7)+'-01',t.slice(0,7)+'-31'];if(q.kind==='yearly')return [t.slice(0,4)+'-01-01',t.slice(0,4)+'-12-31'];return ['0000-00-00','9999-99-99'];}
+function actCountFor(q,a){var r=actRange(q),n=0;(state.activity||[]).forEach(function(e){if(e.d<r[0]||e.d>r[1])return;if(a==='any'?e.k==='habit':e.key==='q'+a)n++;});return n;}
+function reqItems(q){var out=[],t=today(),per=PTXT[q.kind]?' '+PTXT[q.kind]:'',need,have;
+  if(q.lock&&LOCKN[q.kind]){need=LOCKN[q.kind][0];have=q.kind==='weekly'?perfDays(FEAT.mondayOf(t)):q.kind==='monthly'?perfWeeks(t.slice(0,7)):perfMonths(t.slice(0,4));
+    out.push({ok:have>=need,have:Math.min(have,need),need:need,chip:Math.min(have,need)+'/'+need+' '+LOCKN[q.kind][1],label:'Get '+need+' '+LOCKN[q.kind][1]+per});}
+  (q.req||[]).forEach(function(r){var tq,h,nm;
+    if(r.t==='count'){tq=r.a==='any'?null:byId(r.a);if(r.a!=='any'&&!tq)return;h=actCountFor(q,r.a);
+      out.push({ok:h>=r.n,have:Math.min(h,r.n),need:r.n,chip:Math.min(h,r.n)+'/'+r.n+(r.a==='any'?' habits done':' times'),label:(r.a==='any'?'Complete any daily habit ':'Complete "'+tq.title+'" ')+r.n+(r.n===1?' time':' times')+per});}
+    else if(r.t==='after'){tq=byId(r.id);if(!tq)return;out.push({ok:doneNow(tq),chip:'finish "'+tq.title.slice(0,22)+'" first',label:'Finish "'+tq.title+'" first'});}
+    else if(r.t==='level'){h=r.s==='hero'?lvl():skillLv(r.s);nm=r.s==='hero'?'hero':(STATS.filter(function(x){return x[0]===r.s;})[0]||[0,r.s])[1];
+      out.push({ok:h>=r.n,have:Math.min(h,r.n),need:r.n,chip:nm+' level '+Math.min(h,r.n)+'/'+r.n,label:'Reach '+nm+' level '+r.n});}
+    else if(r.t==='date'){nm=new Date(r.ts).toLocaleString(undefined,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});out.push({ok:Date.now()>=r.ts,chip:'opens '+nm,label:'Not before '+nm});}
+    else if(r.t==='boss'){var b=BOSS.BOSSES[r.i];if(!b)return;out.push({ok:state.bossesDefeated.indexOf(r.i)>=0,chip:'beat '+b.name,label:'Defeat '+b.name});}
+    else if(r.t==='streak'){tq=byId(r.id);if(!tq||!CAD[tq.kind])return;h=liveStreak(tq);
+      out.push({ok:h>=r.n,have:Math.min(h,r.n),need:r.n,chip:Math.min(h,r.n)+'/'+r.n+' '+PER[tq.kind]+' streak',label:'Reach a '+r.n+'-'+PER[tq.kind]+' streak on "'+tq.title+'"'});}
+  });return out;}
+function lockInfo(q){if(!q)return null;var it=reqItems(q);if(!it.length)return null;var un=it.filter(function(x){return !x.ok;});
+  return {items:it,locked:un.length>0,chip:un.length?un[0].chip:'',msg:un.length?un[0].label:'',more:Math.max(0,un.length-1)};}
+function lockChip(q,btn){var L=lockInfo(q);if(!L||doneNow(q))return '';return '<span class="lockc">'+(L.locked?'Locked \u00b7 '+esc(L.chip)+(L.more?' +'+L.more+' more':''):'Unlocked \u00b7 requirements met')+'</span>'+(btn?infoBtn('lk'+q.id):'');}
 var WDN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 function dayChips(mon){var t=today(),h='',i,dk,st,p,txt,d;for(i=0;i<7;i++){dk=FEAT.addDays(mon,i);d=FEAT.parseKey(dk);st=dayStat(dk);p=dayPerfect(dk);
   txt=!st?'\u2013':(state.perfFix&&state.perfFix[dk])?'\u2713*':p?'\u2713':(st.none?'no data':st.done+'/'+st.total);
   h+='<div class="pfd'+(p?' on':'')+(!st?' off':'')+'"><span>'+WDN[d.getDay()]+' '+d.getDate()+'</span><b>'+txt+'</b></div>';}return '<div class="pfg">'+h+'</div>';}
-function lockBox(q){var L=lockInfo(q);if(!L||!(ui.info&&ui.info['lk'+q.id]))return '';var t=today(),h='',m,ym,i,mons;
+function lockBox(q){var L=lockInfo(q);if(!L||!(ui.info&&ui.info['lk'+q.id]))return '';var t=today(),h='',m,ym,i,mons,list='<div class="small muted">All of these must be met:</div>'+L.items.map(function(x){return '<div class="upi"><span>'+(x.ok?'\u2713 ':'\u2022 ')+esc(x.label)+'</span>'+(x.need?'<span class="num muted">'+x.have+'/'+x.need+'</span>':'')+'</div>';}).join('');
+  if(!(q.lock&&LOCKN[q.kind]))return '<div class="infon upn" role="note">'+list+'</div>';
   var note='<div class="small muted" style="margin-top:6px">A perfect day: at least '+FEAT.MIN_PERFECT+' daily habits due and all done. A * marks a day that was set to perfect earlier.</div>';
   if(q.kind==='weekly'){h='<div class="small muted">This week</div>'+dayChips(FEAT.mondayOf(t));}
   else if(q.kind==='monthly'){ym=t.slice(0,7);m=FEAT.mondayOf(ym+'-01');if(m<ym+'-01')m=FEAT.addDays(m,7);
     for(;m.slice(0,7)===ym;m=FEAT.addDays(m,7)){var pd=perfDays(m);h+='<div class="small" style="margin-top:8px"><b>Week of '+FEAT.parseKey(m).getDate()+' '+monthName(ym).split(' ')[0]+'</b> <span class="muted num">'+pd+'/5 perfect days'+(pd>=5?' \u00b7 perfect week':'')+'</span></div>'+dayChips(m);}}
   else{for(i=1;i<=12;i++){var pw=perfWeeks(t.slice(0,4)+'-'+pad(i));h+='<div class="upi"><b>'+monthName(t.slice(0,4)+'-'+pad(i)).split(' ')[0]+'</b> <span class="num">'+pw+'/3 perfect weeks'+(pw>=3?' \u00b7 perfect month':'')+'</span></div>';}}
-  return '<div class="infon upn" role="note">'+h+(q.kind==='yearly'?'':note)+'</div>';}
-function lockOn(q){var L=lockInfo(q);return !!(L&&L.locked&&!isDone(q));}
+  return '<div class="infon upn" role="note">'+list+h+(q.kind==='yearly'?'':note)+'</div>';}
+function lockOn(q){var L=lockInfo(q);return !!(L&&L.locked&&!doneNow(q));}
 var DAYN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],DAYORD=[1,2,3,4,5,6,0];
 function restricted(q){return q.kind==='daily'&&Array.isArray(q.days)&&q.days.length>0&&q.days.length<7;}
 function dueToday(q){return !restricted(q)||q.days.indexOf(new Date().getDay())>=0;}
@@ -110,7 +131,7 @@ function migrateItem(it,lv){ // old items: attack/defence/health x10 + new rarit
 function normalize(r){var s=JSON.parse(JSON.stringify(r));
   s.stats=Object.assign({body:0,mind:0,craft:0,career:0,spirit:0},s.stats||{});
   ['quests','log','inventory','bossesDefeated','savedQuotes','dismissedSuggestions','acceptedSuggestions'].forEach(function(k){if(!Array.isArray(s[k]))s[k]=[];});
-  s.quests.forEach(function(q){q.days=Array.isArray(q.days)?q.days.filter(function(x){return x>=0&&x<=6&&x%1===0;}):[];q.subs=Array.isArray(q.subs)?q.subs:[];q.effort=+q.effort||1;if(!Array.isArray(q.stats)||!q.stats.length)q.stats=[q.stat||'mind'];q.lock=!!q.lock&&!!LOCKN[q.kind];});
+  s.quests.forEach(function(q){q.days=Array.isArray(q.days)?q.days.filter(function(x){return x>=0&&x<=6&&x%1===0;}):[];q.subs=Array.isArray(q.subs)?q.subs:[];q.effort=+q.effort||1;if(!Array.isArray(q.stats)||!q.stats.length)q.stats=[q.stat||'mind'];q.lock=!!q.lock&&!!LOCKN[q.kind];q.req=(Array.isArray(q.req)?q.req:[]).filter(function(r){return r&&({count:1,after:1,level:1,date:1,boss:1,streak:1})[r.t];}).slice(0,3);});
   if(!s.lockPerfect1){s.lockPerfect1=true;s.quests.forEach(function(q){if(LOCKN[q.kind]&&/perfect/i.test(q.title||'')&&!q.lock){q.lock=true;q.effort=5;q.stats=STATS.map(function(x){return x[0];});q.stat=q.stats[0];}});}
   s.login=(s.login&&typeof s.login==='object')?{last:String(s.login.last||''),streak:+s.login.streak||0,best:+s.login.best||0}:{last:'',streak:0,best:0};
   if(!Array.isArray(s.compOwned))s.compOwned=[];
@@ -280,7 +301,7 @@ function checkAch(){if(checking||!state)return;checking=true;
 
 /* ---------- quest actions ---------- */
 function toggleRec(id){var q=byId(id);if(!q)return;
-  if(lockOn(q)){var L=lockInfo(q);toast('Locked: earn '+L.need+' '+L.what+' first ('+L.have+'/'+L.need+')');return;}
+  if(lockOn(q)){toast('Locked: '+lockInfo(q).msg);return;}
   if(isDone(q)){award(qStats(q),-q.lastXp,'Undid: '+q.title);state.gold=Math.max(0,state.gold-(q.lastGold||0));q.lastGold=0;q.streak=Math.max(0,q.streak-1);q.lastDone=q.streak>0?prevOf(q):null;q.lastXp=0;state.totalCompleted=Math.max(0,state.totalCompleted-1);actRemove('q'+q.id);}
   else{var ns=(q.lastDone===prevOf(q)?q.streak:0)+1,xp=Math.round(unit(q)*(1+Math.min(ns-1,5)*0.1)*100)/100;
     q.streak=ns;q.lastDone=keyFor(q.kind);q.lastXp=xp;q.lastGold=goldFor(xp);state.gold+=q.lastGold;state.totalCompleted++;state.bestStreak=Math.max(state.bestStreak||0,ns);award(qStats(q),xp,q.title);actAdd(q.kind==='daily'?'habit':'goal','q'+q.id,q.title,xp,qStats(q).join(','),q.kind);}
@@ -288,6 +309,7 @@ function toggleRec(id){var q=byId(id);if(!q)return;
 function toggleSub(id,sid,on){var q=byId(id);if(!q)return;var s=q.subs.filter(function(x){return x.id===sid;})[0];if(!s)return;
   s.done=!!on;award(qStats(q),s.done?SUB_XP:-SUB_XP,(s.done?'Step: ':'Undid step: ')+s.title);commit();}
 function claim(id){var q=byId(id);if(!q||q.done||q.subs.some(function(s){return !s.done;}))return;
+  if(lockOn(q)){toast('Locked: '+lockInfo(q).msg);return;}
   q.done=true;q.doneAt=Date.now();q.awarded=unit(q);q.goldAwarded=goldFor(q.awarded);state.gold+=q.goldAwarded;state.totalCompleted++;award(qStats(q),q.awarded,'Quest complete: '+q.title);actAdd('quest','q'+q.id,q.title,q.awarded,qStats(q).join(','));commit();}
 function reopen(id){var q=byId(id);if(!q||!q.done)return;award(qStats(q),-q.awarded,'Reopened: '+q.title);state.gold=Math.max(0,state.gold-(q.goldAwarded||0));q.goldAwarded=0;q.done=false;q.doneAt=null;q.awarded=0;state.totalCompleted=Math.max(0,state.totalCompleted-1);actRemove('q'+q.id);commit();}
 
@@ -462,10 +484,10 @@ function dueChip(q){if(!q.due)return '';var d=new Date(q.due+'T00:00:00'),t=new 
   return n<0?'<span class="late">'+(-n)+'d overdue</span>':n===0?'<span>due today</span>':'<span>'+n+'d left</span>';}
 function questCard(q){var tot=q.subs.length,dn=q.subs.filter(function(s){return s.done;}).length,ready=dn===tot,xp=unit(q);
   var subs=q.subs.map(function(s){return '<li class="sub"><label><input type="checkbox" data-act="sub" data-id="'+q.id+'" data-sid="'+s.id+'"'+(s.done?' checked':'')+'><span>'+esc(s.title)+'</span></label><button class="x" data-act="del-sub" data-id="'+q.id+'" data-sid="'+s.id+'" aria-label="Remove step">×</button></li>';}).join('');
-  return '<div class="stack"><article class="q big"><div class="row sp" style="align-items:flex-start"><div><div class="qt">'+esc(q.title)+'</div><div class="qm"><span>'+statChips(q)+'</span><span>+'+fxs(xp)+' XP</span>'+dueChip(q)+(tot?'<span>'+dn+'/'+tot+' steps</span>':'')+'</div>'+timerHtml('q',q)+'</div><button class="more" data-act="menu" data-id="'+q.id+'" aria-label="Options">⋯</button></div>'+
+  return '<div class="stack"><article class="q big"><div class="row sp" style="align-items:flex-start"><div><div class="qt">'+esc(q.title)+'</div><div class="qm"><span>'+statChips(q)+'</span><span>+'+fxs(xp)+' XP</span>'+dueChip(q)+lockChip(q,true)+(tot?'<span>'+dn+'/'+tot+' steps</span>':'')+'</div>'+timerHtml('q',q)+'</div><button class="more" data-act="menu" data-id="'+q.id+'" aria-label="Options">⋯</button></div>'+
    (tot?'<div class="bar"><i style="width:'+(dn/tot*100)+'%"></i></div><ul>'+subs+'</ul>':'')+
    '<form class="row" data-form="addsub" data-qid="'+q.id+'"><input type="text" name="sub" maxlength="80" autocomplete="off" placeholder="Add a step" aria-label="Add a step"><button class="btn" type="submit">Add</button></form>'+
-   '<button class="btn pri full" data-act="claim" data-id="'+q.id+'"'+(ready?'':' disabled')+'>'+(ready?'Claim reward +'+fxs(xp)+' XP':'Finish all steps to claim +'+fxs(xp)+' XP')+'</button></article>'+menuHtml(q)+'</div>';}
+   '<button class="btn pri full" data-act="claim" data-id="'+q.id+'"'+(ready&&!lockOn(q)?'':' disabled')+'>'+(lockOn(q)?'Locked: '+esc(lockInfo(q).chip):ready?'Claim reward +'+fxs(xp)+' XP':'Finish all steps to claim +'+fxs(xp)+' XP')+'</button></article>'+menuHtml(q)+lockBox(q)+'</div>';}
 function emptyBox(t,l){return '<div class="empty"><p>'+t+'</p><button class="btn pri" data-act="new">'+l+'</button></div>';}
 
 function timeChip(t){return t?'<span class="tchip">'+esc(t)+'</span>':'';}
@@ -673,9 +695,34 @@ function planView(){var t=today();ui.pDate=ui.pDate||t;ui.pMonth=ui.pMonth||t.sl
 function selO(l,v){return l.map(function(o){return '<option value="'+o[0]+'"'+(String(o[0])===String(v)?' selected':'')+'>'+o[1]+'</option>';}).join('');}
 function daysPick(q,kind){var cur=q&&Array.isArray(q.days)?q.days:[];return '<div class="f" id="days-wrap" style="margin-bottom:12px"'+(kind==='daily'?'':' hidden')+'><span class="cap">Repeat on (none = every day)</span><div class="chips" style="flex-wrap:wrap" role="group" aria-label="Days">'+DAYORD.map(function(i){return '<label class="skillpick"><input type="checkbox" name="days" value="'+i+'"'+(cur.indexOf(i)>=0?' checked':'')+'><span>'+DAYN[i]+'</span></label>';}).join('')+'</div></div>';}
 function skillPick(q){var cur=q?qStats(q):['mind'];return '<div class="f" style="margin-bottom:12px"><span class="cap">Skills (pick one or more)</span><div class="chips" style="flex-wrap:wrap" role="group" aria-label="Skills">'+STATS.map(function(t){return '<label class="skillpick"><input type="checkbox" name="stats" value="'+t[0]+'"'+(cur.indexOf(t[0])>=0?' checked':'')+'><span>'+t[1]+'</span></label>';}).join('')+'</div></div>';}
+function reqHtml(q,kind){var all=((q&&q.lock&&LOCKN[q.kind])?[{t:'perfect'}]:[]).concat((q&&q.req)||[]),i,h='',hab=state.quests.filter(function(x){return CAD[x.kind]&&(!q||x.id!==q.id);}).map(function(x){return [x.id,x.title+' ('+x.kind+')'];}),
+    oth=state.quests.filter(function(x){return !q||x.id!==q.id;}).map(function(x){return [x.id,x.title+' ('+x.kind+')'];}),
+    bo=BOSS.ORDER.map(function(k){return [k,'Lv '+BOSS.BOSSES[k].recLevel+' \u00b7 '+BOSS.BOSSES[k].name];}),lo=[['hero','Hero level']].concat(STATS.map(function(x){return [x[0],x[1]+' level'];}));
+  function dv(ts){if(!ts)return '';var d=new Date(ts-new Date(ts).getTimezoneOffset()*60000);return d.toISOString().slice(0,16);}
+  for(i=0;i<3;i++){var r=all[i]||{t:'none'};
+    h+='<div class="req" data-i="'+i+'"><select name="rt'+i+'" data-req="'+i+'" aria-label="Requirement '+(i+1)+'">'+selO(REQT,r.t)+'</select>'+
+     '<div class="rp small muted" data-t="perfect" hidden></div>'+
+     '<div class="rp" data-t="count" hidden><select name="ra'+i+'" aria-label="Which habit">'+selO([['any','Any daily habit']].concat(hab),r.a||'any')+'</select><input type="number" name="rn'+i+'" min="1" max="999" value="'+(r.n||3)+'" aria-label="How many times"></div>'+
+     '<div class="rp" data-t="after" hidden><select name="rq'+i+'" aria-label="Which quest">'+selO(oth,r.id)+'</select></div>'+
+     '<div class="rp" data-t="level" hidden><select name="rs'+i+'" aria-label="Hero or skill">'+selO(lo,r.s||'hero')+'</select><input type="number" name="rl'+i+'" min="1" max="999" value="'+(r.t==='level'?r.n:10)+'" aria-label="Level"></div>'+
+     '<div class="rp" data-t="date" hidden><input type="datetime-local" name="rd'+i+'" value="'+dv(r.ts)+'" aria-label="Not before"></div>'+
+     '<div class="rp" data-t="boss" hidden><select name="rb'+i+'" aria-label="Which boss">'+selO(bo,r.i)+'</select></div>'+
+     '<div class="rp" data-t="streak" hidden><select name="rh'+i+'" aria-label="Which habit">'+selO(hab,r.id)+'</select><input type="number" name="rk'+i+'" min="1" max="999" value="'+(r.t==='streak'?r.n:7)+'" aria-label="Streak length"></div></div>';}
+  return '<div class="f" id="req-wrap"><span class="cap">Hard lock</span><p class="small muted" style="margin:2px 0 8px">The quest cannot be ticked or claimed until every requirement you pick is met. Up to 3.</p>'+h+'</div>';}
+function reqVis(f,kind){var i,t;for(i=0;i<3;i++){var sel=f.elements['rt'+i];if(!sel)continue;t=sel.value;[].slice.call(f.querySelectorAll('.req[data-i="'+i+'"] .rp')).forEach(function(p){p.hidden=p.dataset.t!==t;if(p.dataset.t==='perfect')p.textContent=LOCKN[kind]?'Locked until '+LOCKN[kind][0]+' '+LOCKN[kind][1]+' '+PTXT[kind]+'.':'Only works for weekly, monthly and yearly goals.';});}}
+function readReq(f,kind){var out={lock:false,req:[]},i,t,v=function(n){return f.elements[n]?f.elements[n].value:'';};
+  for(i=0;i<3;i++){t=v('rt'+i);
+    if(t==='perfect'){if(LOCKN[kind])out.lock=true;}
+    else if(t==='count')out.req.push({t:'count',a:v('ra'+i)||'any',n:Math.max(1,Math.min(999,+v('rn'+i)||1))});
+    else if(t==='after'&&v('rq'+i))out.req.push({t:'after',id:v('rq'+i)});
+    else if(t==='level')out.req.push({t:'level',s:v('rs'+i)||'hero',n:Math.max(1,Math.min(999,+v('rl'+i)||1))});
+    else if(t==='date'&&v('rd'+i)){var ts=new Date(v('rd'+i)).getTime();if(ts)out.req.push({t:'date',ts:ts});}
+    else if(t==='boss'&&v('rb'+i)!=='')out.req.push({t:'boss',i:+v('rb'+i)});
+    else if(t==='streak'&&v('rh'+i))out.req.push({t:'streak',id:v('rh'+i),n:Math.max(1,Math.min(999,+v('rk'+i)||1))});}
+  return out;}
 function formHtml(){var q=ui.editId?byId(ui.editId):null,kind=q?q.kind:(ui.formKind||'daily');
   return '<form class="card" data-form="quest" style="margin-bottom:12px"><label class="f"><span class="cap">Quest name</span><input type="text" id="f-title" name="title" maxlength="80" autocomplete="off" placeholder="Read 10 pages" value="'+(q?esc(q.title):'')+'"></label>'+
-   '<div class="grid2" style="margin:12px 0"><label class="f"><span class="cap">Type</span><select name="kind" id="f-kind"'+(q?' disabled':'')+'>'+selO(KINDS,kind)+'</select></label><label class="f"><span class="cap">Effort</span><select name="effort" id="f-effort">'+selO(EFFORT,q?q.effort:1)+'</select></label><label class="f" id="due-wrap"'+(CAD[kind]?' hidden':'')+'><span class="cap">Deadline</span><input type="date" name="due" value="'+(q?esc(q.due||''):'')+'"></label><label class="f" id="time-wrap"'+(kind==='daily'?'':' hidden')+'><span class="cap">Time (optional)</span><input type="time" name="time" value="'+(q?esc(q.time||''):'')+'"></label></div><label class="f" style="margin:0 0 12px"><span class="cap">Timer (optional, minutes)</span><input type="number" name="tmin" inputmode="numeric" min="1" max="600" step="1" placeholder="e.g. 17" value="'+(q&&q.tmin?q.tmin:'')+'"></label>'+daysPick(q,kind)+'<label class="row" id="lock-wrap" style="margin:0 0 12px;align-items:flex-start"'+(LOCKN[kind]?'':' hidden')+'><input type="checkbox" name="lock" id="f-lock"'+(q&&q.lock?' checked':'')+' style="margin-top:3px"><span class="small"><b>Hard lock</b>: this goal cannot be ticked until you have earned <span id="lock-txt"></span>.</span></label>'+
+   '<div class="grid2" style="margin:12px 0"><label class="f"><span class="cap">Type</span><select name="kind" id="f-kind"'+(q?' disabled':'')+'>'+selO(KINDS,kind)+'</select></label><label class="f"><span class="cap">Effort</span><select name="effort" id="f-effort">'+selO(EFFORT,q?q.effort:1)+'</select></label><label class="f" id="due-wrap"'+(CAD[kind]?' hidden':'')+'><span class="cap">Deadline</span><input type="date" name="due" value="'+(q?esc(q.due||''):'')+'"></label><label class="f" id="time-wrap"'+(kind==='daily'?'':' hidden')+'><span class="cap">Time (optional)</span><input type="time" name="time" value="'+(q?esc(q.time||''):'')+'"></label></div><label class="f" style="margin:0 0 12px"><span class="cap">Timer (optional, minutes)</span><input type="number" name="tmin" inputmode="numeric" min="1" max="600" step="1" placeholder="e.g. 17" value="'+(q&&q.tmin?q.tmin:'')+'"></label>'+daysPick(q,kind)+reqHtml(q,kind)+
    ''+skillPick(q)+'<p class="small muted" id="f-prev" style="margin-bottom:12px"></p><div class="row"><button class="btn pri" type="submit">'+(q?'Save':'Add quest')+'</button><button class="btn" type="button" data-act="cancel-form">Cancel</button></div></form>';}
 
 function realmOrder(beyond){return BOSS.ORDER.filter(function(i){return !!BOSS.BOSSES[i].beyond===beyond;});}
@@ -971,7 +1018,7 @@ function render(){
 }
 function updatePrev(){var f=$('[data-form=quest]');if(!f)return;var kind=f.elements.kind.value,xp=UNIT[kind]*(+f.elements.effort.value),p=$('#f-prev');
   if(p)p.textContent=CAD[kind]?'Reward: '+fxs(xp)+' XP each '+PER[kind]+' (every chosen skill gets the full amount), up to +50% with a streak.':'Reward: '+fxs(xp)+' XP when you claim it, plus '+fxs(SUB_XP)+' XP per step.';
-  var dw=$('#due-wrap');if(dw)dw.hidden=!!CAD[kind];var tw=$('#time-wrap');if(tw)tw.hidden=kind!=='daily';var yw=$('#days-wrap');if(yw)yw.hidden=kind!=='daily';var lw=$('#lock-wrap');if(lw){lw.hidden=!LOCKN[kind];var lt=$('#lock-txt');if(lt&&LOCKN[kind])lt.textContent=LOCKN[kind][0]+' '+LOCKN[kind][1]+' '+(kind==='weekly'?'this week':kind==='monthly'?'this month':'this year');}}
+  var dw=$('#due-wrap');if(dw)dw.hidden=!!CAD[kind];var tw=$('#time-wrap');if(tw)tw.hidden=kind!=='daily';var yw=$('#days-wrap');if(yw)yw.hidden=kind!=='daily';reqVis(f,kind);}
 
 /* ---------- events ---------- */
 document.addEventListener('click',function(e){
@@ -1080,7 +1127,7 @@ document.addEventListener('click',function(e){
 document.addEventListener('change',function(e){var t=e.target;if(!state)return;
   if(t.id==='s-name'){state.name=t.value.trim().slice(0,16)||'Hero';commit();}
   else if(t.matches('input[data-act="sub"]'))toggleSub(t.dataset.id,t.dataset.sid,t.checked);
-  else if(t.id==='f-kind'||t.id==='f-effort')updatePrev();
+  else if(t.id==='f-kind'||t.id==='f-effort'||(t.dataset&&t.dataset.req!==undefined))updatePrev();
   else if(t.id==='f-stat')ui.fStat=t.value;
   else if(t.id==='s-lang'){try{localStorage.setItem('ql-speech-lang',t.value);}catch(x){}if(DICT.on){var tg=DICT.target;dictStop();dictToggle(tg);}}
   else if(t.id==='ics-in'){var f2=t.files[0];if(!f2)return;var r2=new FileReader();r2.onload=function(){try{ui.icsMsg=icsImport(String(r2.result));commit();}catch(x){ui.icsMsg='That file could not be read as a calendar.';render();}};r2.readAsText(f2);}
@@ -1090,8 +1137,8 @@ document.addEventListener('submit',function(e){var f=e.target;e.preventDefault()
   if(kind==='quest'){var title=f.elements.title.value.trim();if(!title){f.elements.title.focus();return;}
     var picked=[].slice.call(f.querySelectorAll('input[name=stats]:checked')).map(function(i){return i.value;});if(!picked.length){toast('Pick at least one skill');return;}
     var k=f.elements.kind.value,stat=picked[0],eff=+f.elements.effort.value,due=CAD[k]?'':f.elements.due.value,tm=k==='daily'&&f.elements.time?f.elements.time.value:'',dys=k==='daily'?[].slice.call(f.querySelectorAll('input[name=days]:checked')).map(function(i){return +i.value;}):[];if(dys.length>=7)dys=[];
-    if(ui.editId){var q=byId(ui.editId);if(q){q.title=title;q.stat=stat;q.stats=picked;q.effort=eff;q.due=due;q.time=tm;q.lock=!!(f.elements.lock&&f.elements.lock.checked)&&!!LOCKN[q.kind];if(q.kind==='daily')q.days=dys;var ntm=tmVal(f);if((q.tmin|0)!==ntm){q.tmin=ntm;delete state.timers['q'+q.id];}}}
-    else{var n=mk(k,title,stat,eff);n.stats=picked;n.due=due;n.time=tm;n.days=dys;n.lock=!!(f.elements.lock&&f.elements.lock.checked)&&!!LOCKN[k];n.tmin=tmVal(f);state.quests.push(n);if(CAD[k]){ui.hGoal=k;}else{ui.seg='quests';ui.qtab=k;if(ui.tab==='home')ui.tab='plan';}}
+    if(ui.editId){var q=byId(ui.editId);if(q){q.title=title;q.stat=stat;q.stats=picked;q.effort=eff;q.due=due;q.time=tm;var rq=readReq(f,q.kind);q.lock=rq.lock;q.req=rq.req;if(q.kind==='daily')q.days=dys;var ntm=tmVal(f);if((q.tmin|0)!==ntm){q.tmin=ntm;delete state.timers['q'+q.id];}}}
+    else{var n=mk(k,title,stat,eff);n.stats=picked;n.due=due;n.time=tm;n.days=dys;var rq=readReq(f,k);n.lock=rq.lock;n.req=rq.req;n.tmin=tmVal(f);state.quests.push(n);if(CAD[k]){ui.hGoal=k;}else{ui.seg='quests';ui.qtab=k;if(ui.tab==='home')ui.tab='plan';}}
     ui.form=false;ui.editId=null;commit();}
   else if(kind==='event'){var et=f.elements.title.value.trim();if(!et){f.elements.title.focus();return;}var ed=f.elements.date.value;if(!ed){f.elements.date.focus();return;}
     var etm=f.elements.time.value||'',eend=f.elements.end?f.elements.end.value:'',emin=0;if(etm&&eend){var dm=(+eend.slice(0,2)*60+ +eend.slice(3,5))-(+etm.slice(0,2)*60+ +etm.slice(3,5));if(dm<=0)dm+=1440;emin=Math.min(1440,dm);}var ef=ui.evForm&&ui.evForm.id?evById(ui.evForm.id):null;

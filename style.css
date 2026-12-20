@@ -449,3 +449,5 @@ form[data-form=task]{flex-wrap:wrap;gap:8px}form[data-form=task] input[name=titl
 .pd-e{position:absolute;left:0;right:0;bottom:3px;text-align:center;font:600 8px var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .pd-x{border-style:solid;border-color:var(--line);cursor:default}.pd-x.pd-x[data-act]{cursor:pointer}
 .pd-d{margin-bottom:12px}.pd-d .slotbtn{max-width:100%}
+
+.req{display:grid;gap:6px;margin-bottom:8px}.req .rp{display:flex;gap:6px;min-width:0}.req .rp select,.req .rp input{flex:1;min-width:0}.req .rp input[type=number]{flex:0 0 84px}

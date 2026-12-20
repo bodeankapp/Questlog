@@ -1,6 +1,6 @@
-const V='questlog-v102';
-const CORE=['./','./index.html','./style.css?v=102','./ui-arcade.css?v=102','./ui-zen.css?v=102','./ui-system.css?v=102','./ui-tavern.css?v=102','./battle.css?v=102','./battle.js?v=102','./loot.js?v=102','./mythic.js?v=102','./boss.js?v=102','./hero.js?v=102','./features.js?v=102','./bossart.js?v=102','./bossart2.js?v=102','./dungeon.js?v=102','./companions.js?v=102','./suggest.js?v=102','./app.js?v=102','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE).then(()=>fetch('./viewer3d.js?v=102').then(r=>r.ok?c.put('./viewer3d.js?v=102',r):0).catch(()=>{}))).then(()=>self.skipWaiting()));});
+const V='questlog-v103';
+const CORE=['./','./index.html','./style.css?v=103','./ui-arcade.css?v=103','./ui-zen.css?v=103','./ui-system.css?v=103','./ui-tavern.css?v=103','./battle.css?v=103','./battle.js?v=103','./loot.js?v=103','./mythic.js?v=103','./boss.js?v=103','./hero.js?v=103','./features.js?v=103','./bossart.js?v=103','./bossart2.js?v=103','./dungeon.js?v=103','./companions.js?v=103','./suggest.js?v=103','./app.js?v=103','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE).then(()=>fetch('./viewer3d.js?v=103').then(r=>r.ok?c.put('./viewer3d.js?v=103',r):0).catch(()=>{}))).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{
   const r=e.request;if(r.method!=='GET')return;
