@@ -1,0 +1,14 @@
+const APP='file://'+require('path').resolve(__dirname,'..','index.html');
+const { chromium } = require('playwright');
+(async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:400,height:900}})).newPage();
+const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.route('**/fonts.*/**',r=>r.abort());
+await p.goto(APP);await p.waitForTimeout(300);
+await p.evaluate(()=>{const s=window.__ql.state;s.potions={heal:1,power:1};window.__ql.commit();});
+await p.click('.nb[data-id=dungeon]');await p.waitForTimeout(200);
+await p.evaluate(()=>document.querySelector('[data-act=enter]').click());await p.waitForTimeout(300);
+console.log('BATTLE',await p.evaluate(()=>typeof window.BATTLE));
+await p.click('.fightbtn');await p.waitForTimeout(1200);await p.screenshot({path:require('os').tmpdir()+'/bt1.png'});
+console.log('layer',await p.locator('.bt-layer').count(),'modal early',await p.locator('.modal').count());
+await p.waitForTimeout(9000);
+console.log('modal after',await p.locator('.modal').count(),'pot',JSON.stringify(await p.evaluate(()=>window.__ql.state.potions)));
+console.log(errs.filter(e=>!/glb/.test(e)));await b.close();})();

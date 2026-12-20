@@ -1,0 +1,50 @@
+// Life Questlog regression tests.
+// Run all:      node tests/run.js
+// Run some:     node tests/run.js freeze projects
+// Needs Playwright with Chromium (npm i --no-save playwright && npx playwright install chromium).
+// Each test drives the real app in a phone-sized browser and prints what it saw.
+// A test passes when it exits cleanly, prints no page errors, and its output matches every expected line below.
+const { spawnSync } = require('child_process');
+const path = require('path');
+
+const EXPECT = {
+  'smoke':          [/errors \[\]/, /errors2 \[\]/],
+  'boss-flow':      [/mythic \{"equipped"/, /errors \[\]/],
+  'habit-skills':   [/quest skills: body\+mind/, /edit form checked: body\+mind/, /errors \[\]/],
+  'shop':           [/after sell/, /after fight/, /^\[\]$/m],
+  'battle':         [/BATTLE object/, /^\[\]$/m],
+  'dungeon':        [/modal true \[\]/],
+  'boss-chest':     [/loot modal .*inv after 1/, /^\[\]$/m],
+  'paperdoll':      [/cells 9/, /errors \[\]/],
+  'freeze':         [/after freeze: q off \| Gym/, /menu btn while frozen: Unfreeze/, /Gym:0:0/, /errors \[\]/],
+  'status-updates': [/card\? true/, /"st":"wait"/, /errors \[\]/],
+  'projects':       [/"status":"done"/, /errors \[\]/],
+  'notepad-steps':  [/t1:true:false t2:true:true/, /errors \[\]/],
+  'level-up':       [/You reached level/, /gone/, /errors \[\]/],
+  'forms-naming':   [/glb requests: 0/, /habit form: label= Habit name submit= Add habit more open= false/, /after kind=weekly: label= Goal name/,
+                     /quests tab: Quests daily habits here= false/, /plan form: kind= main label= Quest name submit= Add quest/, /saved: \{"kind":"daily","tmin":5/, /edit: more open= true/, /floor lines: 1/, /errors: \[\]/],
+  'home-quests':    [/nav: Dungeon,Quests,Home,Hero,More/, /dentist done: true/, /picked day shows birthday: true/, /gym listed: true/,
+                     /pgoto -> tab: monthly/, /QUESTS: title: Quests chips: Main\|Side\|Projects\|Log/, /habit from quests -> tab: home listed: true/,
+                     /project created & shown: true/, /More has Projects: false/, /go projects -> plan Projects/, /ev-new from hero -> home form: true/, /errors \[\]/]
+};
+const FAIL = /PAGEERR|TypeError|ReferenceError|TimeoutError|SyntaxError|errors2? \[\s*['"{]/;
+
+const only = process.argv.slice(2);
+const names = Object.keys(EXPECT).filter(n => !only.length || only.includes(n));
+let failed = 0;
+for (const n of names) {
+  const t0 = Date.now();
+  const r = spawnSync(process.execPath, [path.join(__dirname, n + '.test.js')], { encoding: 'utf8', timeout: 240000 });
+  const out = (r.stdout || '') + (r.stderr || '');
+  const missing = EXPECT[n].filter(re => !re.test(out));
+  const bad = r.status !== 0 || FAIL.test(out) || missing.length;
+  console.log((bad ? 'FAIL ' : 'ok   ') + n.padEnd(15) + ((Date.now() - t0) / 1000).toFixed(1) + 's');
+  if (bad) {
+    failed++;
+    if (r.status !== 0) console.log('  exit code ' + r.status + (r.error ? ' (' + r.error.message + ')' : ''));
+    missing.forEach(re => console.log('  missing: ' + re));
+    console.log(out.split('\n').slice(-25).map(l => '  | ' + l.slice(0, 220)).join('\n'));
+  }
+}
+console.log(failed ? '\n' + failed + ' of ' + names.length + ' failed' : '\nall ' + names.length + ' passed');
+process.exit(failed ? 1 : 0);

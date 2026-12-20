@@ -1,0 +1,23 @@
+const APP='file://'+require('path').resolve(__dirname,'..','index.html');
+const { chromium } = require('playwright');
+(async()=>{
+ const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:400,height:860},deviceScaleFactor:1,colorScheme:'dark'});
+ const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push('PAGEERR '+e.message));
+ p.on('console',m=>{if(m.type()==='error'&&!/ERR_TUNNEL|fonts|net::/.test(m.text()))errs.push('CONSOLE '+m.text());});
+ await p.route('**/fonts.*/**',r=>r.abort());
+ await p.goto(APP);await p.waitForTimeout(500);
+ await p.screenshot({path:require('os').tmpdir()+'/s_home.png',fullPage:true});
+ // complete both dailies + weekly
+ for(const i of [0,1]){await p.click('.check >> nth=0');await p.waitForTimeout(150);}
+ for(const t of ['plan','hero','dungeon','more']){await p.click('.nb[data-id='+t+']');await p.waitForTimeout(250);await p.screenshot({path:require('os').tmpdir()+'/s_'+t+'.png',fullPage:true});}
+ for(const s of ['journal','focus','ach','coll','quotes','stats','suggest','settings']){await p.click('.nb[data-id=more]');await p.click('button.mrow[data-id='+s+']');await p.waitForTimeout(200);await p.screenshot({path:require('os').tmpdir()+'/s_sub_'+s+'.png',fullPage:true});}
+ // fight boss 1 via dungeon
+ await p.click('.nb[data-id=dungeon]');await p.click('[data-act=enter]');await p.click('button[data-act=fight]');await p.waitForTimeout(1200);await p.screenshot({path:require('os').tmpdir()+'/s_fight.png'});
+ const st=await p.evaluate(()=>({xp:window.__ql.state.xp,level:1,inv:window.__ql.state.inventory.length,def:window.__ql.state.bossesDefeated}));
+ console.log(JSON.stringify(st));console.log('errors',JSON.stringify(errs));
+ // light theme
+ await p.evaluate(()=>{window.__ql.state.theme='light';window.__ql.commit();});await p.click('.modal button[data-act=close]').catch(()=>{});
+ await p.evaluate(()=>{document.querySelector('[data-act=close]')&&document.querySelector('[data-act=close]').click();});
+ await p.click('.nb[data-id=home]');await p.waitForTimeout(300);await p.screenshot({path:require('os').tmpdir()+'/s_light.png',fullPage:true});
+ console.log('errors2',JSON.stringify(errs));
+ await b.close();})();

@@ -1,0 +1,14 @@
+const APP='file://'+require('path').resolve(__dirname,'..','index.html');
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:420,height:1000}});const errs=[];p.on('pageerror',e=>errs.push(String(e)));
+await p.route('**/fonts.*/**',r=>r.abort());
+await p.goto(APP);await p.waitForTimeout(900);
+await p.evaluate(()=>{var q=window.__ql,r=['uncommon','rare','ultra','legendary','rare'];['weapon','helm','chest','legs','boots'].forEach(function(sl,i){q.state.equipped[sl]=LOOT.makeItem(sl,r[i],40,Math.random);});q.commit();});await p.waitForTimeout(300);
+await p.evaluate(()=>document.querySelector('.nb[data-id=hero]').click());await p.waitForTimeout(500);
+await p.evaluate(()=>document.getElementById('gear-sec').scrollIntoView({block:'start'}));await p.waitForTimeout(300);
+await p.evaluate(()=>document.querySelector('.pd-c[data-id=weapon]').click());await p.waitForTimeout(300);
+await p.screenshot({path:require('os').tmpdir()+'/pd1.png'});
+console.log('cells',await p.evaluate(()=>document.querySelectorAll('.pd-c').length),'selected detail:',await p.evaluate(()=>document.querySelector('.pd-d').textContent.replace(/\s+/g,' ').slice(0,260)));
+await p.evaluate(()=>document.querySelector('.pd-c[data-id=trinket]').click());await p.waitForTimeout(300);
+console.log('empty slot detail:',await p.evaluate(()=>document.querySelector('.pd-d').textContent.replace(/\s+/g,' ').slice(0,100)));
+console.log('errors',errs.filter(e=>!/glb/.test(e)));await b.close();})();

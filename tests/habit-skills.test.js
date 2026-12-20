@@ -1,0 +1,17 @@
+const APP='file://'+require('path').resolve(__dirname,'..','index.html');
+const { chromium } = require('playwright');
+(async()=>{const b=await chromium.launch();const p=await (await b.newContext({viewport:{width:400,height:860}})).newPage();
+ const errs=[];p.on('pageerror',e=>errs.push(e.message));p.route('**/fonts.*/**',r=>r.abort());
+ await p.goto(APP);await p.waitForTimeout(300);
+ await p.click('button[data-act=new][data-kind=daily]');
+ await p.fill('#f-title','Go to the gym');
+ await p.check('input[name=stats][value=body]');await p.check('input[name=stats][value=mind]');await p.uncheck('input[name=stats][value=mind]');await p.check('input[name=stats][value=mind]');
+ await p.click('form[data-form=quest] button[type=submit]');await p.waitForTimeout(200);
+ const sn=()=>p.evaluate(()=>JSON.stringify({xp:window.__ql.state.xp,st:window.__ql.state.stats}));
+ console.log('quest skills:',await p.evaluate(()=>window.__ql.state.quests.filter(q=>q.title==='Go to the gym')[0].stats.join('+')));
+ console.log('before',await sn());
+ await p.click('li.todo:has-text("Go to the gym") .check');await p.waitForTimeout(200);console.log('done  ',await sn());
+ await p.click('li.todo:has-text("Go to the gym") .check');await p.waitForTimeout(200);console.log('undone',await sn());
+ await p.click('li.todo:has-text("Go to the gym") .more');await p.click('button[data-act=edit]');await p.waitForTimeout(200);
+ console.log('edit form checked:',await p.$$eval('input[name=stats]:checked',e=>e.map(x=>x.value).join('+')));
+ console.log('errors',JSON.stringify(errs));await b.close();})();

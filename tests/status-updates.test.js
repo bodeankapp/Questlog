@@ -1,0 +1,26 @@
+const APP='file://'+require('path').resolve(__dirname,'..','index.html');
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:1000}});const errs=[];p.on('pageerror',e=>errs.push(String(e)));
+await p.route('**/fonts.*/**',r=>r.abort());
+await p.addInitScript(()=>{if(localStorage.getItem('x'))return;localStorage.setItem('x','1');
+ const mk=(id,title,kind,extra)=>Object.assign({id,kind,title,stat:'mind',stats:['mind'],effort:3,due:'',created:1,lastDone:null,streak:0,lastXp:0,subs:[],done:false,doneAt:null,awarded:0,days:[],req:[]},extra||{});
+ localStorage.setItem('life-questlog-v1',JSON.stringify({xp:3000,gold:100,quests:[mk('p','Sign the contract','main',{subs:[{id:'s1',title:'Email to renegotiate terms',done:false},{id:'s2',title:'Sign contract',done:false}]})]}));});
+await p.goto(APP);await p.waitForTimeout(900);
+await p.evaluate(()=>{window.__ql.state.quests;});
+await p.evaluate(()=>{document.querySelector('.nb[data-id=plan]').click();});await p.waitForTimeout(400);
+await p.evaluate(()=>{var s=[].slice.call(document.querySelectorAll('[data-act]')).filter(x=>/seg|pseg/.test(x.dataset.act)&&/quest/i.test(x.dataset.id+x.textContent))[0];if(s)s.click();});await p.waitForTimeout(400);
+console.log('card?',await p.evaluate(()=>!!document.querySelector('.q.big')));
+// step status
+await p.evaluate(()=>document.querySelector('[data-act=status][data-sid=s1]').click());await p.waitForTimeout(300);
+await p.evaluate(()=>{document.querySelector('input[name=st][value=wait]').checked=true;document.getElementById('st-txt').value='Emailed Anna to renegotiate the payment terms';document.querySelector('[data-form=stup]').dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}));});await p.waitForTimeout(400);
+await p.evaluate(()=>document.querySelector('[data-act=status][data-sid=s1]').click());await p.waitForTimeout(300);
+await p.evaluate(()=>{document.querySelector('input[name=st][value=doing]').checked=true;document.getElementById('st-txt').value='Anna replied, new draft coming Friday';document.querySelector('[data-form=stup]').dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}));});await p.waitForTimeout(400);
+await p.evaluate(()=>document.querySelector('[data-act=status][data-sid=s1]').click());await p.waitForTimeout(300);
+await p.screenshot({path:require('os').tmpdir()+'/st1.png'});
+await p.evaluate(()=>document.querySelector('[data-act=close]').click());await p.waitForTimeout(300);
+await p.evaluate(()=>document.querySelector('[data-act=status][data-sid=""]').click());await p.waitForTimeout(300);
+await p.evaluate(()=>{document.querySelector('input[name=st][value=wait]').checked=true;document.getElementById('st-txt').value='Waiting on the revised contract';document.querySelector('[data-form=stup]').dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}));});await p.waitForTimeout(400);
+await p.evaluate(()=>document.querySelector('[data-act=close]')&&document.querySelector('[data-act=close]').click());await p.waitForTimeout(300);
+await p.evaluate(()=>document.querySelector('.q.big').scrollIntoView());await p.screenshot({path:require('os').tmpdir()+'/st2.png'});
+const saved=await p.evaluate(()=>JSON.parse(localStorage.getItem('life-questlog-v1')).quests[0]);console.log(JSON.stringify({st:saved.st,n:saved.ups.length,s1:saved.subs[0].st,s1n:saved.subs[0].ups.length}));
+console.log('errors',errs);await b.close();})();
