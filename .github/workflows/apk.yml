@@ -1,0 +1,54 @@
+name: Build Android APK
+on:
+  workflow_dispatch:
+  push:
+    tags: ['apk-*']
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Stage web files
+        run: |
+          mkdir www
+          cp *.html *.js *.css *.png *.webmanifest www/
+      - name: Create Capacitor project
+        run: |
+          npm init -y >/dev/null
+          npm i @capacitor/core @capacitor/cli @capacitor/android @capacitor/filesystem @capacitor/share
+          cat > capacitor.config.json <<'JSON'
+          {"appId":"app.lifequestlog","appName":"Life Questlog","webDir":"www","backgroundColor":"#0f131b","server":{"androidScheme":"https"}}
+          JSON
+          npx cap add android
+          npx cap sync android
+      - name: Icon and orientation
+        run: |
+          R=android/app/src/main/res
+          rm -rf $R/mipmap-anydpi-v26
+          for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            n=${d%%:*}; s=${d##*:}
+            for f in ic_launcher ic_launcher_round ic_launcher_foreground; do
+              convert icon-512.png -resize ${s}x${s} $R/mipmap-$n/$f.png
+            done
+          done
+          sed -i 's/<activity/<activity android:screenOrientation="portrait"/' android/app/src/main/AndroidManifest.xml
+      - name: Build debug APK with a fixed signing key
+        run: |
+          mkdir -p ~/.android
+          cp android-build/debug.keystore ~/.android/debug.keystore
+          cd android && ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../LifeQuestlog.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: LifeQuestlog-apk, path: LifeQuestlog.apk }
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/apk-')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: LifeQuestlog.apk
+          body: Install by opening this file on your Android phone. Updates install over the old version.

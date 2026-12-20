@@ -303,6 +303,11 @@ function applyTheme(){var p=state?state.theme:'light',light=p==='light'||(p==='s
 if(window.matchMedia)matchMedia('(prefers-color-scheme: light)').addEventListener('change',function(){applyTheme();if(state)render();});
 
 /* ---------- toast, log, xp ---------- */
+function saveFile(name,text,mime){var C=window.Capacitor,P=C&&C.Plugins;
+  if(C&&C.isNativePlatform&&C.isNativePlatform()&&P&&P.Filesystem&&P.Share){
+    P.Filesystem.writeFile({path:name,data:text,directory:'CACHE',encoding:'utf8'}).then(function(r){return P.Share.share({title:name,url:r.uri,dialogTitle:'Save or send this file'});}).catch(function(){toast('Could not share the file');});
+    return;}
+  var el=document.createElement('a');el.href=URL.createObjectURL(new Blob([text],{type:mime}));el.download=name;document.body.appendChild(el);el.click();el.remove();}
 function toast(msg,big){var t=$('#toast');t.textContent=msg;t.className='toast show';clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.className='toast';},big?4200:2200);}
 function fx(n,L){return Math.round(n*BOSS.xm(L||lvl()));}
 function fxs(n,L){var v=fx(n,L);return fmtN(v);}
@@ -1191,7 +1196,7 @@ document.addEventListener('click',function(e){
   else if(a==='bagf'){ui.bagF=id;render();}else if(a==='eqsel'){ui.eqSel=(ui.eqSel===id)?null:id;ui.bagF=null;render();}else if(a==='bag-jump'){var bs2=document.getElementById('bag-sec');if(bs2)bs2.scrollIntoView({behavior:'smooth',block:'start'});}else if(a==='gear-jump'){var gs2=document.getElementById('gear-sec');if(gs2)gs2.scrollIntoView({behavior:'smooth',block:'start'});}
   else if(a==='fold'){ui.open=ui.open||{};ui.open[id]=!ui.open[id];render();}
   else if(a==='gc-off'){gcOff();}
-  else if(a==='ics-export'){var el2=document.createElement('a');el2.href=URL.createObjectURL(new Blob([icsExport()],{type:'text/calendar'}));el2.download='questlog-events.ics';document.body.appendChild(el2);el2.click();el2.remove();ui.icsMsg='Calendar file saved to your downloads.';render();}
+  else if(a==='ics-export'){saveFile('questlog-events.ics',icsExport(),'text/calendar');ui.icsMsg='Calendar file saved to your downloads.';render();}
   else if(a==='hgoal'){ui.hGoal=id;ui.menuId=null;ui.confirmId=null;render();}
   else if(a==='v-reset'){if(V.inst&&V.inst.resetView)V.inst.resetView();ui.vRot=true;var vr=$('#v-rot');if(vr)vr.setAttribute('aria-pressed','true');}
   else if(a==='v-rot'){ui.vRot=!ui.vRot;if(V.inst&&V.inst.setAutoRotate)V.inst.setAutoRotate(ui.vRot);b.setAttribute('aria-pressed',String(ui.vRot));}
@@ -1256,7 +1261,7 @@ document.addEventListener('click',function(e){
   else if(a==='f-resume'){var t2=readTimer();if(t2&&t2.pausedAt){t2.paused=(t2.paused||0)+(Date.now()-t2.pausedAt);t2.pausedAt=null;writeTimer(t2);render();}}
   else if(a==='f-finish')fFinish(false);
   else if(a==='f-cancel'){writeTimer(null);render();}
-  else if(a==='export'){var raw=JSON.stringify(state),el=document.createElement('a');el.href=URL.createObjectURL(new Blob([raw],{type:'application/json'}));el.download='questlog-backup-'+today()+'.json';document.body.appendChild(el);el.click();el.remove();ui.importMsg='Backup saved to your downloads.';render();}
+  else if(a==='export'){saveFile('questlog-backup-'+today()+'.json',JSON.stringify(state),'application/json');ui.importMsg='Backup saved to your downloads.';render();}
 });
 document.addEventListener('change',function(e){var t=e.target;if(!state)return;
   if(t.id==='s-name'){state.name=t.value.trim().slice(0,16)||'Hero';commit();}
