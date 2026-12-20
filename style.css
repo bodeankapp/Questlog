@@ -453,3 +453,6 @@ form[data-form=task]{flex-wrap:wrap;gap:8px}form[data-form=task] input[name=titl
 .req{display:grid;gap:6px;margin-bottom:8px}.req .rp{display:flex;gap:6px;min-width:0}.req .rp select,.req .rp input{flex:1;min-width:0}.req .rp input[type=number]{flex:0 0 84px}
 
 .bagf{display:flex;gap:3px;padding:2px 0 10px}.bagf .chip{flex:1 1 auto;min-width:0;padding:6px 3px;font-size:9px;letter-spacing:0;text-align:center;white-space:nowrap}.bagf .chip b{opacity:.7;margin-left:2px}
+
+.gr{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 0 10px;margin:0 -2px;-webkit-overflow-scrolling:touch}.gr-i{flex:0 0 62%;min-width:0;scroll-snap-align:start;display:flex;flex-direction:column;gap:6px}.gr-i>.item{flex:1}.gr-t{padding-left:2px}.gr-eq .item{opacity:.92}
+.gr .row{flex-wrap:wrap;gap:6px}.gr .btn{white-space:nowrap}.gr .btn.sm{padding-left:10px;padding-right:10px}
