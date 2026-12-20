@@ -605,18 +605,19 @@ function timerBanner(){if(!ui.timerAlert.length)return '';
     return '<div class="card"><div class="row sp"><div><b>Timer done</b><div class="small muted">'+esc(it.title)+'</div></div><div class="row" style="gap:6px"><button class="btn sm pri" data-act="tm-done" data-id="'+k+'" data-to="'+act+'">Mark done</button><button class="btn sm ghost" data-act="tm-dismiss" data-id="'+k+'">Dismiss</button></div></div></div>';}).join('')+'</div>';}
 function todoRow(it){var h=it.t==='h',id=h?it.q.id:it.e.id,xtra=h?'+'+fxs(unit(it.q))+' XP'+(liveStreak(it.q)>=2?' · '+liveStreak(it.q)+'-day streak':''):'',meta=h?statChips(it.q):'Event · '+(it.e.mins?durTxt(it.e.mins)+' · ':'')+shTag(it.e);
   return '<li class="todo'+(it.done?' done':'')+'"><button class="check" data-act="'+(h?'toggle':'ev-toggle')+'" data-id="'+id+'" aria-pressed="'+it.done+'"'+((!h&&it.e.date>today()&&!it.done)||(h&&lockOn(it.q))?' aria-disabled="true"':'')+' aria-label="Mark done: '+esc(it.title)+'">'+ic('check')+'</button><div class="tt"><div class="qtr"><div class="qt">'+esc(it.title)+'</div>'+(it.time?'<span class="tm num">'+esc(it.time)+(!h&&it.e.mins?'–'+hm(it.time,it.e.mins):'')+'</span>':'')+'</div><div class="qm"><span>'+meta+'</span>'+(h?lockChip(it.q,true):'')+'</div>'+(xtra?'<div class="qm qx">'+xtra+'</div>':'')+timerHtml(h?'q':'e',h?it.q:it.e)+(h?lockBox(it.q)+menuHtml(it.q):'')+'</div>'+(h?'<button class="more" data-act="menu" data-id="'+id+'" aria-label="Options for '+esc(it.title)+'">⋯</button>':'')+'</li>';}
-function planBtn(){return '<button class="btn sm" data-act="tab" data-id="plan">Open plan</button>';}
 var GNAMES={daily:'Day',weekly:'Week',monthly:'Month',yearly:'Year'};
 function goalsCard(ag,t){var k=ui.hGoal||'daily',hs=ag.all.filter(function(i){return i.t==='h';}),es=ag.all.filter(function(i){return i.t==='e';}),hd=hs.filter(function(i){return i.done;}).length,ed=es.filter(function(i){return i.done;}).length;
   var tabs='<div class="seg2" role="group" aria-label="Goal period">'+CADENCE.map(function(c){var key=c[0],l=state.quests.filter(function(q){return q.kind===key;}),dn=key==='daily'?hd:l.filter(isDone).length,tt=key==='daily'?hs.length:l.length;
     return '<button class="sg2" data-act="hgoal" data-id="'+key+'" aria-pressed="'+(k===key)+'"><span>'+GNAMES[key]+'</span><b class="num">'+dn+'/'+tt+'</b></button>';}).join('')+'</div>',body;
   if(k==='daily'){
-    var off=state.quests.filter(function(q){return q.kind==='daily'&&!dueToday(q);}),nx=es.filter(function(i){return !i.done;})[0];
+    var off=state.quests.filter(function(q){return q.kind==='daily'&&!dueToday(q);}),fe=foldList(es,'hev',function(it){var c=evCard(it.e);return it.time?'<div class="tl"><span class="tlt num">'+esc(tRange(it.e))+'</span><div>'+c+'</div></div>':c;});
     body='<div class="sech" style="margin:0 0 8px"><span class="cap">Daily habits</span><span class="small num"><b>'+hd+'</b> of '+hs.length+' done</span></div><div class="bar" style="margin:8px 0 6px"><i style="width:'+(hs.length?hd/hs.length*100:0)+'%"></i></div>'+
     (hs.length?(function(f){return '<ul class="todos">'+f.html+'</ul>'+f.btn;})(foldList(hs,'habits',todoRow)):'<p class="small muted" style="margin:10px 0">No daily habits due today.</p>')+
     (off.length?'<details class="fmore ndt"'+(ui.ndtOpen?' open':'')+'><summary data-act="ndt">Not due today ('+off.length+')</summary><div class="stack">'+off.map(recCard).join('')+'</div></details>':'')+
     '<div class="row" style="margin-top:8px"><button class="btn sm pri" data-act="new" data-kind="daily">+ Habit</button></div>'+
-    (es.length?'<button class="evline" data-act="agenda"><span class="small"><b>'+es.length+' event'+(es.length>1?'s':'')+' today</b>'+(nx?' · next: '+(nx.time?'<span class="num">'+esc(nx.time)+'</span> ':'')+esc(nx.title):' · all done')+'</span><span class="small muted">Plan ›</span></button>':'')+
+    '<div class="sech" style="margin:22px 0 8px"><span class="cap">Events today</span><span class="row" style="gap:10px"><span class="small num"><b>'+ed+'</b> of '+es.length+' done</span>'+gcBtn()+'</span></div>'+
+    (es.length?'<div class="stack">'+fe.html+'</div>'+fe.btn:'<p class="small muted" style="margin:6px 0">No events today.</p>')+
+    '<div class="row" style="margin-top:8px"><button class="btn sm" data-act="ev-new" data-date="'+t+'">+ Event</button></div>'+
     '<div style="margin-top:22px">'+notepad()+'</div>';
   }else{
     var l=state.quests.filter(function(q){return q.kind===k;}),dn=l.filter(isDone).length,cs=k==='weekly'?FEAT.chestStatus(state,monday(),t):null,mcs=k==='monthly'?monthChest(t.slice(0,7)):null;
@@ -624,9 +625,20 @@ function goalsCard(ag,t){var k=ui.hGoal||'daily',hs=ag.all.filter(function(i){re
     (l.length?(function(f){return '<div class="stack">'+f.html+'</div>'+f.btn;})(foldList(undoneFirst(l,isDone),'g-'+k,recCard)):'<p class="small muted" style="margin:10px 0">No '+k+' goals yet. They reset every '+PER[k]+'.</p>')+
     (cs?'<p class="small muted num" style="margin-top:10px">Chest: weekly goals '+cs.weekliesDone+'/'+cs.weekliesTotal+' · perfect days (3+ habits) '+cs.dailyDaysFull+'/5</p>':'')+
     (mcs?'<p class="small muted num" style="margin-top:10px">Monthly chest: perfect weeks '+mcs.weeks+'/3'+(mcs.opened?' \u00b7 opened':'')+'</p>':'')+
-    '<div class="row" style="margin-top:8px"><button class="btn sm pri" data-act="new" data-kind="'+k+'">+ '+capF(PER[k]==='day'?'daily':k)+' goal</button></div>';}
-  return '<section class="card today">'+tabs+body+'</section>';}
-function homeView(){var L=lvl(),p=BOSS.progress(state.xp,lvlCap()),t=today(),ag=agenda(t);
+    '<div class="row" style="margin-top:8px"><button class="btn sm pri" data-act="new" data-kind="'+k+'">+ '+capF(k)+' goal</button></div>';}
+  return '<section class="card today">'+tabs+body+'</section>'+(k==='weekly'?calWeek():k==='monthly'?calMonth():k==='yearly'?calYear():'');}
+function calWeek(){var t=today(),mon=FEAT.mondayOf(ui.pDate),DN=['MON','TUE','WED','THU','FRI','SAT','SUN'],days=[];for(var i=0;i<7;i++)days.push(FEAT.addDays(mon,i));
+  var strip=days.map(function(d,i){return '<button class="wd'+(hasEv(d)?' has':'')+(d===t?' tod':'')+'" data-act="pdate" data-id="'+d+'" aria-pressed="'+(d===ui.pDate)+'" aria-label="'+dayLabel(d,true)+(hasEv(d)?', has events':'')+'"><span>'+DN[i]+'</span><b>'+Number(d.slice(8))+'</b></button>';}).join('');
+  return '<div class="sech" style="margin-top:18px"><span class="cap">Calendar</span></div><div class="card">'+navRow(new Date(mon+'T12:00:00').toLocaleDateString(undefined,{month:'long',year:'numeric'}),'pweek',7)+'<div class="week" style="margin-top:10px">'+strip+'</div></div>'+evList(ui.pDate);}
+function calMonth(){var t=today(),pm=ui.pMonth,y=+pm.slice(0,4),mo=+pm.slice(5)-1,lead=(new Date(y,mo,1).getDay()+6)%7,n=new Date(y,mo+1,0).getDate(),cells='';
+  ['M','T','W','T','F','S','S'].forEach(function(h){cells+='<span class="mh">'+h+'</span>';});
+  for(var i=0;i<lead;i++)cells+='<span></span>';
+  for(var d=1;d<=n;d++){var k=pm+'-'+pad(d);cells+='<button class="md'+(hasEv(k)?' has':'')+(k===t?' tod':'')+'" data-act="pdate" data-id="'+k+'" aria-pressed="'+(k===ui.pDate)+'" aria-label="'+dayLabel(k,true)+(hasEv(k)?', has events':'')+'">'+d+'</button>';}
+  return '<div class="sech" style="margin-top:18px"><span class="cap">Calendar</span></div><div class="card">'+navRow(new Date(y,mo,1).toLocaleDateString(undefined,{month:'long',year:'numeric'}),'pmonth',1)+'<div class="cal" style="margin-top:10px">'+cells+'</div></div>'+evList(ui.pDate);}
+function calYear(){var t=today(),y=ui.pYear,MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+  grid=MN.map(function(m,i){var k=y+'-'+pad(i+1),c=state.events.filter(function(e){return e.date.slice(0,7)===k;}).length;return '<button class="mo'+(k===t.slice(0,7)?' tod':'')+'" data-act="pgoto" data-id="'+k+'" aria-label="'+m+' '+y+', '+c+' events"><span class="cap">'+m+'</span><b class="num">'+c+'</b><span class="small muted">event'+(c===1?'':'s')+'</span></button>';}).join('');
+  return '<div class="sech" style="margin-top:18px"><span class="cap">Months at a glance</span></div><div class="card">'+navRow(String(y),'pyear',1)+'</div><div class="mgrid">'+grid+'</div>';}
+function homeView(){var L=lvl(),p=BOSS.progress(state.xp,lvlCap()),t=today(),ag=agenda(t);ui.pDate=ui.pDate||t;ui.pMonth=ui.pMonth||t.slice(0,7);ui.pYear=ui.pYear||+t.slice(0,4);
   var chest=FEAT.chestStatus(state,monday(),t).eligible||FEAT.chestStatus(state,FEAT.addDays(monday(),-7),t).eligible||monthChest(t.slice(0,7)).eligible||monthChest(prevMonth(t.slice(0,7))).eligible;
   var head='<section class="card hh"><div class="stage3d home3d" id="viewer3d" style="'+heroVarsStyle()+'"><div class="fb"><div class="fbh">'+heroSvg()+'</div><div class="fbp">'+COMP.render(state.companion)+'</div></div>'+
     '<div class="hud"><div class="hid"><div class="hname">'+esc(state.name)+'</div><div class="row" style="gap:8px"><span class="pill">Lv '+L+'</span><span class="small">'+heroTitle()+'</span></div></div><span class="gold num" aria-label="'+state.gold+' gold"><i class="coin"></i>'+state.gold+'</span></div></div>'+
@@ -641,7 +653,7 @@ function shopView(){shopSync();var stock=shopStock(),sold=state.shop.sold;
    '<div class="sech"><span class="cap">Potions</span><span class="cap">carry up to '+POTMAX+'</span></div><div class="stack">'+Object.keys(POTS).map(function(k){var P=POTS[k];return '<div class="card"><div class="row sp"><div class="row" style="gap:10px"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent)"><path d="'+P.ic+'"/></svg><b>'+P.name+'</b></div><span class="small muted num">you have '+state.potions[k]+'</span></div><p class="small muted" style="margin:6px 0 10px">'+P.desc+'</p><button class="btn sm pri" data-act="buy-pot" data-id="'+k+'"'+(state.gold<potPrice(k)||state.potions[k]>=POTMAX?' disabled':'')+'>Buy for '+potPrice(k)+' gold</button></div>';}).join('')+'</div>'+
    shardShopHtml()+
    '<div class="sech"><span class="cap">Gear for sale</span><span class="cap">refreshes daily</span></div><div class="stack">'+stock.map(function(it){var p=shopPrice(it),gone=sold.indexOf(it.id)>=0;return gone?'<div class="card muted small">Sold out: '+esc(it.name)+'</div>':itemHtml(it,{vs:true,side:true,actions:'<div class="row" style="margin-top:10px"><button class="btn sm pri" data-act="buy-gear" data-id="'+it.id+'"'+(state.gold<p?' disabled':'')+'>Buy for '+p+' gold</button></div>'});}).join('')+'</div>';}
-function menuList(){var rows=[['projects','folder','Projects'],['shop','chest','Shop'],['journal','journal','Journal'],['weeklog','plan','Weekly log'],['focus','focus','Focus mode'],['suggest','bulb','Quest suggestions'],['ach','trophy','Achievements'],['coll','paw','Companions and skins'],['quotes','quote','Quotes'],['stats','chart','Analytics'],['settings','gear','Settings']];
+function menuList(){var rows=[['shop','chest','Shop'],['journal','journal','Journal'],['weeklog','plan','Weekly log'],['focus','focus','Focus mode'],['suggest','bulb','Quest suggestions'],['ach','trophy','Achievements'],['coll','paw','Companions and skins'],['quotes','quote','Quotes'],['stats','chart','Analytics'],['settings','gear','Settings']];
   return '<div class="card" style="margin-top:12px"><ul class="menu">'+rows.map(function(r){return '<li><button class="mrow" data-act="go" data-id="'+r[0]+'">'+ic(r[1])+'<span>'+r[2]+'</span><span class="chev">'+ic('chev')+'</span></button></li>';}).join('')+'</ul></div>';}
 
 /* ---------- notepad (one-off tasks for the day) ---------- */
@@ -694,7 +706,6 @@ function icsExport(){var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Life Ques
   L.push('END:VCALENDAR');return L.join('\r\n');}
 
 /* ---------- plan ---------- */
-var SEGS=[['today','Agenda'],['week','Week'],['month','Month'],['year','Year'],['quests','Quests']];
 function evMenuHtml(e){if(ui.evMenu!==e.id)return '';
   if(ui.evConfirm===e.id)return '<div class="row" style="padding:6px 2px"><span class="small muted">Delete this event?</span><button class="btn sm dng" data-act="ev-del" data-id="'+e.id+'">Delete</button><button class="btn sm" data-act="ev-keep">Keep</button></div>';
   return '<div class="row" style="padding:6px 2px"><button class="btn sm" data-act="ev-edit" data-id="'+e.id+'">Edit</button><button class="btn sm dng" data-act="ev-ask-del" data-id="'+e.id+'">Delete</button></div>';}
@@ -709,28 +720,7 @@ function goalBlock(kind,title,current,full){var l=state.quests.filter(function(q
    (current?'<div class="stack">'+l.map(full?recCard:miniRec).join('')+'</div>':'<ul class="plainl">'+l.map(function(q){return '<li>'+esc(q.title)+'</li>';}).join('')+'</ul>');}
 function evList(d){var l=evsOn(d);return '<div class="sech"><span class="cap">'+dayLabel(d,true)+'</span><button class="btn sm" data-act="ev-new" data-date="'+d+'">+ Event</button></div>'+(l.length?'<div class="stack">'+l.map(function(e){return evCard(e);}).join('')+'</div>':'<p class="small muted">No events on this day.</p>');}
 function navRow(label,act,step){return '<div class="row sp"><button class="btn sm" data-act="'+act+'" data-id="-'+step+'" aria-label="Previous">‹</button><span class="cap">'+label+'</span><button class="btn sm" data-act="'+act+'" data-id="'+step+'" aria-label="Next">›</button></div>';}
-function segToday(){var t=today(),ag=agenda(t),hs=ag.all.filter(function(i){return i.t==='h';}),es=ag.all.filter(function(i){return i.t==='e';}),hd=hs.filter(function(i){return i.done;}).length,ed=es.filter(function(i){return i.done;}).length;
-  var fe=foldList(es,'plan',function(it){var c=evCard(it.e);return it.time?'<div class="tl"><span class="tlt num">'+esc(tRange(it.e))+'</span><div>'+c+'</div></div>':c;}),fh=foldList(hs,'planh',function(it){return recCard(it.q);});
-  return '<div class="card"><div class="row sp"><div><div class="cap">'+dayLabel(t)+'</div><div class="disp" style="font-size:26px">Today</div></div><span class="small num">Agenda <b>'+ed+'</b>/'+es.length+'</span></div></div>'+
-   '<div class="sech"><span class="cap">Agenda</span>'+gcBtn()+'</div>'+(es.length?'<div class="stack">'+fe.html+'</div>'+fe.btn:'<div class="empty"><p>No events today.</p><button class="btn pri" data-act="ev-new" data-date="'+t+'">Add an event</button></div>')+
-   '<p class="small muted" style="margin-top:18px">Daily habits and today\'s notepad are on Home.</p>';}
-function goalsSec(kind,label,when){var l=undoneFirst(state.quests.filter(function(q){return q.kind===kind;}),isDone),dn=l.filter(isDone).length,f=foldList(l,'pg-'+kind,recCard);
-  return '<div class="sech" style="margin-top:22px"><span class="cap">'+label+'</span><span class="cap">'+(l.length?dn+'/'+l.length+' done '+when:when)+'</span></div>'+(l.length?'<div class="stack">'+f.html+'</div>'+f.btn:'<div class="empty"><p>No '+label.toLowerCase()+' yet.</p></div>')+'<div class="row" style="margin-top:8px"><button class="btn sm pri" data-act="new" data-kind="'+kind+'">+ '+label.replace(/s$/,'')+'</button></div>';}
-function segGoals(){var rec=state.quests.filter(function(q){return CAD[q.kind];});
-  return rec.length?CADENCE.map(function(c){var l=rec.filter(function(q){return q.kind===c[0];});if(!l.length)return '';var lt=l.filter(dueToday);return '<div class="sech"><span class="cap">'+c[1]+'</span><span class="cap">'+lt.filter(isDone).length+'/'+lt.length+' done</span></div><div class="stack">'+l.map(recCard).join('')+'</div>';}).join(''):emptyBox('No goals yet. Daily, weekly, monthly and yearly goals reset each period.','Add a goal');}
-function segWeek(){var t=today(),mon=FEAT.mondayOf(ui.pDate),DN=['MON','TUE','WED','THU','FRI','SAT','SUN'],days=[];for(var i=0;i<7;i++)days.push(FEAT.addDays(mon,i));
-  var strip=days.map(function(d,i){return '<button class="wd'+(hasEv(d)?' has':'')+(d===t?' tod':'')+'" data-act="pdate" data-id="'+d+'" aria-pressed="'+(d===ui.pDate)+'" aria-label="'+dayLabel(d,true)+(hasEv(d)?', has events':'')+'"><span>'+DN[i]+'</span><b>'+Number(d.slice(8))+'</b></button>';}).join('');
-  return '<div class="card">'+navRow(new Date(mon+'T12:00:00').toLocaleDateString(undefined,{month:'long',year:'numeric'}),'pweek',7)+'<div class="week" style="margin-top:10px">'+strip+'</div></div>'+evList(ui.pDate)+goalsSec('weekly','Weekly goals','this week');}
-function segMonth(){var t=today(),pm=ui.pMonth,y=+pm.slice(0,4),mo=+pm.slice(5)-1,lead=(new Date(y,mo,1).getDay()+6)%7,n=new Date(y,mo+1,0).getDate(),cells='';
-  ['M','T','W','T','F','S','S'].forEach(function(h){cells+='<span class="mh">'+h+'</span>';});
-  for(var i=0;i<lead;i++)cells+='<span></span>';
-  for(var d=1;d<=n;d++){var k=pm+'-'+pad(d);cells+='<button class="md'+(hasEv(k)?' has':'')+(k===t?' tod':'')+'" data-act="pdate" data-id="'+k+'" aria-pressed="'+(k===ui.pDate)+'" aria-label="'+dayLabel(k,true)+(hasEv(k)?', has events':'')+'">'+d+'</button>';}
-  return '<div class="card">'+navRow(new Date(y,mo,1).toLocaleDateString(undefined,{month:'long',year:'numeric'}),'pmonth',1)+'<div class="cal" style="margin-top:10px">'+cells+'</div></div>'+evList(ui.pDate)+goalsSec('monthly','Monthly goals','this month');}
-function segYear(){var t=today(),y=ui.pYear,MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],cur=y===+t.slice(0,4),
-  grid=MN.map(function(m,i){var k=y+'-'+pad(i+1),c=state.events.filter(function(e){return e.date.slice(0,7)===k;}).length;return '<button class="mo'+(k===t.slice(0,7)?' tod':'')+'" data-act="pgoto" data-id="'+k+'" aria-label="'+m+' '+y+', '+c+' events"><span class="cap">'+m+'</span><b class="num">'+c+'</b><span class="small muted">event'+(c===1?'':'s')+'</span></button>';}).join('');
-  return '<div class="card">'+navRow(String(y),'pyear',1)+'</div>'+'<div class="sech"><span class="cap">Months at a glance</span></div><div class="mgrid">'+grid+'</div>'+goalsSec('yearly','Yearly goals','this year');}
-function segQuests(){var tabs=[['main','Main'],['side','Side'],['log','Log']],body='';
-  var head='<div class="chips" style="margin-bottom:12px">'+tabs.map(function(t){return '<button class="chip" data-act="qtab" data-id="'+t[0]+'" aria-pressed="'+(ui.qtab===t[0])+'">'+t[1]+'</button>';}).join('')+'</div>';
+function segQuests(){var body='',head='';
   if(ui.qtab==='log'){body=state.log.length?'<ul>'+state.log.slice(0,40).map(function(e){return '<li class="row sp" style="padding:10px 0;border-bottom:1px solid var(--line)"><span style="min-width:0;overflow-wrap:anywhere">'+esc(e.text)+'<br><span class="small muted">'+new Date(e.t).toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' · '+statName(e.stat)+'</span></span><b class="num '+(e.amount>=0?'up':'dn')+'">'+(e.amount>=0?'+':'-')+fmtN(Math.abs(e.amount)*(e.m||1))+'</b></li>';}).join('')+'</ul>':'<div class="empty"><p>Nothing yet. Tick a goal to earn XP.</p></div>';}
   else{var kind=ui.qtab,all=state.quests.filter(function(q){return q.kind===kind;}),act=all.filter(function(q){return !q.done;}),dn=all.filter(function(q){return q.done;});
     body=act.length?'<div class="stack">'+act.map(questCard).join('')+'</div>':emptyBox(kind==='main'?'A main quest is one big goal with steps, like a promotion or a course.':'A side quest is a one-off task.',kind==='main'?'Add a main quest':'Add a side quest');
@@ -740,13 +730,12 @@ function eventForm(){var f=ui.evForm,e=f.id?state.events.filter(function(x){retu
   return '<form class="card" data-form="event" style="margin-bottom:12px"><label class="f"><span class="cap">Event title</span><input type="text" id="e-title" name="title" maxlength="80" autocomplete="off" placeholder="Dentist appointment" value="'+(e?esc(e.title):'')+'"></label>'+
    '<div class="grid2" style="margin:12px 0"><label class="f"><span class="cap">Date</span><input type="date" name="date" required value="'+esc(f.date)+'"></label><label class="f"><span class="cap">Time (optional)</span><input type="time" name="time" value="'+(e?esc(e.time):'')+'"></label></div><label class="f" style="margin:0 0 12px"><span class="cap">Ends at (optional, sets the shards)</span><input type="time" name="end" value="'+(e&&e.time&&e.mins?hm(e.time,e.mins):'')+'"></label><label class="f" style="margin:0 0 12px"><span class="cap">Timer (optional, minutes)</span><input type="number" name="tmin" inputmode="numeric" min="1" max="600" step="1" placeholder="e.g. 17" value="'+(e&&e.tmin?e.tmin:'')+'"></label>'+
    '<div class="row"><button class="btn pri" type="submit">'+(e?'Save':'Add event')+'</button><button class="btn" type="button" data-act="ev-cancel">Cancel</button></div></form>';}
-function planView(){var t=today();ui.pDate=ui.pDate||t;ui.pMonth=ui.pMonth||t.slice(0,7);ui.pYear=ui.pYear||+t.slice(0,4);var ideas=SUGGEST.suggest(state,Date.now(),6).length;
-  var head='<div class="row sp phead"><h2 class="disp">Plan</h2><button class="idea" data-act="go" data-id="suggest" aria-label="Ideas: '+ideas+' quest suggestions">'+ic('bulb')+'Ideas'+(ideas?' <b>'+ideas+'</b>':'')+'</button></div>'+
-   '<div class="seg" role="group" aria-label="Plan sections">'+SEGS.map(function(g){return '<button class="sg" data-act="seg" data-id="'+g[0]+'" aria-pressed="'+(ui.seg===g[0])+'">'+g[1]+'</button>';}).join('')+'</div>'+
-   (true?'<div class="row" style="margin-bottom:12px"><button class="btn pri sm" data-act="new" data-kind="'+(ui.seg==='quests'&&(ui.qtab==='side'||ui.qtab==='log')?'side':'main')+'">+ Quest</button><button class="btn sm" data-act="ev-new" data-date="'+(ui.seg==='week'||ui.seg==='month'?ui.pDate:t)+'">+ Event</button></div>':'');
-  var forms=(ui.form?formHtml():'')+(ui.evForm?eventForm():'');
-  var body={today:segToday,week:segWeek,month:segMonth,year:segYear,quests:segQuests}[ui.seg]();
-  return head+forms+body;}
+function planView(){var ideas=SUGGEST.suggest(state,Date.now(),6).length,qt=ui.qtab||'main';
+  var head='<div class="row sp phead"><h2 class="disp">Quests</h2><button class="idea" data-act="go" data-id="suggest" aria-label="Ideas: '+ideas+' quest suggestions">'+ic('bulb')+'Ideas'+(ideas?' <b>'+ideas+'</b>':'')+'</button></div>'+
+   '<div class="seg" role="group" aria-label="Quest sections">'+[['main','Main'],['side','Side'],['projects','Projects'],['log','Log']].map(function(g){return '<button class="sg" data-act="qtab" data-id="'+g[0]+'" aria-pressed="'+(qt===g[0])+'">'+g[1]+'</button>';}).join('')+'</div>'+
+   (qt==='main'||qt==='side'?'<div class="row" style="margin-bottom:12px"><button class="btn pri sm" data-act="new" data-kind="'+qt+'">+ '+(qt==='main'?'Main':'Side')+' quest</button></div>':'');
+  var forms=(ui.form?formHtml():'');
+  return head+forms+(qt==='projects'?projectsView():segQuests());}
 
 function selO(l,v){return l.map(function(o){return '<option value="'+o[0]+'"'+(String(o[0])===String(v)?' selected':'')+'>'+o[1]+'</option>';}).join('');}
 function daysPick(q,kind){var cur=q&&Array.isArray(q.days)?q.days:[];return '<div class="f" id="days-wrap" style="margin-bottom:12px"'+(kind==='daily'?'':' hidden')+'><span class="cap">Repeat on (none = every day)</span><div class="chips" style="flex-wrap:wrap" role="group" aria-label="Days">'+DAYORD.map(function(i){return '<label class="skillpick"><input type="checkbox" name="days" value="'+i+'"'+(cur.indexOf(i)>=0?' checked':'')+'><span>'+DAYN[i]+'</span></label>';}).join('')+'</div></div>';}
@@ -903,7 +892,7 @@ function pjList(){var l=state.projects,act=l.filter(function(p){return p.status!
    '<label class="f" style="flex:1"><span class="small muted">Trains skill</span><select name="stat">'+STATS.map(function(x){return '<option value="'+x[0]+'">'+x[1]+'</option>';}).join('')+'</select></label></div>'+
    '<label class="f"><span class="small muted">Reward when finished</span><select name="effort">'+EFFORT.map(function(e){return '<option value="'+e[0]+'"'+(e[0]===3?' selected':'')+'>'+e[1]+'</option>';}).join('')+'</select></label>'+
    '<div class="row" style="gap:8px;margin-top:6px"><button class="btn pri" type="submit" style="flex:1">Create project</button><button class="btn ghost" type="button" data-act="pj-new">Cancel</button></div></form>';
-  return backBar('Projects')+(ui.pjNew?form:'<button class="btn pri full" data-act="pj-new">+ New project</button>')+
+  return (ui.tab==='plan'?'':backBar('Projects'))+(ui.pjNew?form:'<button class="btn pri full" data-act="pj-new">+ New project</button>')+
    (act.length?'<div class="stack" style="margin-top:12px">'+act.map(pjCard).join('')+'</div>':(!ui.pjNew?'<div class="empty"><p>Projects are big goals with many parts. Add tasks, steps and status updates, and track them to the finish.</p></div>':''))+
    (dn.length?'<div class="sech" style="margin-top:20px"><span class="cap">Finished</span><button class="small linkb" data-act="pj-showdone">'+(ui.pjDone?'Hide':'Show '+dn.length)+'</button></div>'+(ui.pjDone?'<div class="stack">'+dn.map(pjCard).join('')+'</div>':''):'');}
 function pjTask(p,t){var open=ui.pjOpen===t.id,n=(t.subs||[]).length,sd=(t.subs||[]).filter(function(u){return u.done;}).length,lu=t.ups&&t.ups.length?t.ups[t.ups.length-1]:null,
@@ -1116,10 +1105,10 @@ function render(){
   var t=ui.tab,sub=ui.sub,html='';
   if(t==='more'&&sub){html={journal:journalView,weeklog:weeklogView,focus:focusView,ach:achView,coll:collView,quotes:quotesView,stats:statsView,suggest:sugView,settings:settingsView,shop:shopView,projects:projectsView}[sub]();}
   else html={home:homeView,plan:planView,dungeon:dungeonView,hero:heroView,more:moreView}[t]();
-  var navs=[['dungeon','Dungeon'],['plan','Plan'],['home','Home'],['hero','Hero'],['more','More']];
+  var navs=[['dungeon','Dungeon'],['plan','Quests'],['home','Home'],['hero','Hero'],['more','More']];
   viewerDetach();
   $('#app').innerHTML=timerBanner()+html+
-   '<nav class="nav" aria-label="Main"><div>'+navs.map(function(n){var mid=n[0]==='home';return '<button class="nb'+(mid?' mid':'')+'" data-act="tab" data-id="'+n[0]+'"'+(ui.tab===n[0]?' aria-current="page"':'')+' aria-label="'+n[1]+'">'+ic(n[0])+(mid?'':'<span>'+n[1]+'</span>')+'</button>';}).join('')+'</div></nav>'+modalView();
+   '<nav class="nav" aria-label="Main"><div>'+navs.map(function(n){var mid=n[0]==='home';return '<button class="nb'+(mid?' mid':'')+'" data-act="tab" data-id="'+n[0]+'"'+(ui.tab===n[0]?' aria-current="page"':'')+' aria-label="'+n[1]+'">'+ic(n[0]==='plan'?'quests':n[0])+(mid?'':'<span>'+n[1]+'</span>')+'</button>';}).join('')+'</div></nav>'+modalView();
   ui.flash=false;
   if(ui.focusPj){var fp=document.getElementById(ui.focusPj);if(fp)fp.focus();ui.focusPj=null;}
   if(ui.focusTsub){var ti2=document.getElementById('tsub-in');if(ti2)ti2.focus();ui.focusTsub=null;}
@@ -1144,14 +1133,14 @@ document.addEventListener('click',function(e){
   var a=b.dataset.act,id=b.dataset.id,q;
   if(a==='close-bg'){if(e.target!==b)return;ui.modal=null;render();return;}
   if(a==='tab'){ui.tab=id;ui.arena=null;ui.sub=null;ui.menuId=null;ui.confirmId=null;ui.form=false;ui.evForm=null;ui.evMenu=null;ui.evConfirm=null;window.scrollTo(0,0);render();}
-  else if(a==='go'){if(id==='projects')ui.projId=null;if(id===''){ui.sub=null;ui.tab='more';}else{ui.tab='more';ui.sub=id;}window.scrollTo(0,0);render();}
-  else if(a==='qtab'){ui.qtab=id;ui.form=false;ui.menuId=null;render();}
+  else if(a==='go'){if(id==='projects'){ui.projId=null;ui.tab='plan';ui.sub=null;ui.qtab='projects';}else if(id===''){ui.sub=null;ui.tab='more';}else{ui.tab='more';ui.sub=id;}window.scrollTo(0,0);render();}
+  else if(a==='qtab'){ui.qtab=id;ui.form=false;ui.menuId=null;if(id==='projects'){ui.projId=null;ui.pjNew=false;}render();}
   else if(a==='seg'){ui.seg=id;ui.form=false;ui.evForm=null;ui.menuId=null;ui.evMenu=null;ui.confirmId=null;ui.evConfirm=null;if(id==='month')ui.pMonth=(ui.pDate||today()).slice(0,7);if(id==='week'||id==='month')ui.pDate=ui.pDate||today();render();}
-  else if(a==='new'){if(ui.tab!=='plan'&&ui.tab!=='home'){ui.tab='plan';ui.sub=null;ui.seg='today';}
-    ui.formKind=b.dataset.kind||(ui.tab==='home'?ui.hGoal:null)||({today:'daily',week:'weekly',month:'monthly',year:'yearly'}[ui.seg])||(ui.qtab==='side'||ui.qtab==='log'?'side':'main');
+  else if(a==='new'){var nk=b.dataset.kind;if(ui.tab!=='plan'&&ui.tab!=='home'){ui.tab=nk&&CAD[nk]?'home':'plan';ui.sub=null;}
+    ui.formKind=nk||(ui.tab==='home'?ui.hGoal:null)||(ui.qtab==='side'?'side':'main');
     ui.form=true;ui.editId=null;ui.evForm=null;window.scrollTo(0,0);render();}
   else if(a==='cancel-form'){ui.form=false;ui.editId=null;render();}
-  else if(a==='ev-new'){if(ui.tab!=='plan'&&ui.tab!=='home'){ui.tab='plan';ui.sub=null;ui.seg='today';}ui.evForm={id:null,date:b.dataset.date||today()};ui.form=false;window.scrollTo(0,0);render();}
+  else if(a==='ev-new'){if(ui.tab!=='home'){ui.tab='home';ui.sub=null;ui.hGoal='daily';}ui.evForm={id:null,date:b.dataset.date||today()};ui.form=false;window.scrollTo(0,0);render();}
   else if(a==='ev-cancel'){ui.evForm=null;render();}
   else if(a==='ev-toggle'){var ev=evById(id);if(ev&&ev.date>today()&&!ev.done){toast('Not yet: this event is on '+dayLabel(ev.date)+'. You can complete it on the day.');return;}if(ev){ev.done=!ev.done;shardToggle(ev,'Event');if(ev.done)actAdd('event','e'+ev.id,ev.title,ev.gxp||0,'');else actRemove('e'+ev.id);commit();}}
   else if(a==='ev-menu'){ui.evMenu=ui.evMenu===id?null:id;ui.evConfirm=null;render();}
@@ -1163,7 +1152,7 @@ document.addEventListener('click',function(e){
   else if(a==='pweek'){ui.pDate=FEAT.addDays(ui.pDate||today(),+id);ui.evMenu=null;render();}
   else if(a==='pmonth'){var pm=ui.pMonth||today().slice(0,7),dd=new Date(+pm.slice(0,4),+pm.slice(5)-1+(+id),1);ui.pMonth=dd.getFullYear()+'-'+pad(dd.getMonth()+1);ui.pDate=ui.pMonth===today().slice(0,7)?today():ui.pMonth+'-01';ui.evMenu=null;render();}
   else if(a==='pyear'){ui.pYear=(ui.pYear||+today().slice(0,4))+(+id);render();}
-  else if(a==='pgoto'){ui.seg='month';ui.pMonth=id;ui.pDate=id===today().slice(0,7)?today():id+'-01';render();}
+  else if(a==='pgoto'){ui.hGoal='monthly';ui.pMonth=id;ui.pDate=id===today().slice(0,7)?today():id+'-01';render();}
   else if(a==='dict'){dictToggle(id);}
   else if(a==='task-toggle'){var tk=state.tasks.filter(function(x){return x.id===id;})[0];if(tk){tk.done=!tk.done;shardToggle(tk,'Task');if(tk.done)actAdd('task','t'+tk.id,tk.title,tk.gxp||0,'');else actRemove('t'+tk.id);if(tk.done&&openSubs(tk)>0)toast('Done. '+openSubs(tk)+' follow-up '+(openSubs(tk)===1?'step stays':'steps stay')+' on your list');commit();}}
   else if(a==='task-subs'){ui.tsOpen=ui.tsOpen===id?null:id;ui.focusTsub=ui.tsOpen;render();}
@@ -1196,14 +1185,14 @@ document.addEventListener('click',function(e){
   else if(a==='fold'){ui.open=ui.open||{};ui.open[id]=!ui.open[id];render();}
   else if(a==='gc-off'){gcOff();}
   else if(a==='ics-export'){saveFile('questlog-events.ics',icsExport(),'text/calendar');ui.icsMsg='Calendar file saved to your downloads.';render();}
-  else if(a==='hgoal'){ui.hGoal=id;ui.menuId=null;ui.confirmId=null;render();}
+  else if(a==='hgoal'){ui.hGoal=id;ui.menuId=null;ui.confirmId=null;ui.evMenu=null;var td=today();ui.pDate=td;ui.pMonth=td.slice(0,7);ui.pYear=+td.slice(0,4);render();}
   else if(a==='v-reset'){if(V.inst&&V.inst.resetView)V.inst.resetView();ui.vRot=true;var vr=$('#v-rot');if(vr)vr.setAttribute('aria-pressed','true');}
   else if(a==='v-rot'){ui.vRot=!ui.vRot;if(V.inst&&V.inst.setAutoRotate)V.inst.setAutoRotate(ui.vRot);b.setAttribute('aria-pressed',String(ui.vRot));}
   else if(a==='toggle')toggleRec(id);
   else if(a==='claim')claim(id);
   else if(a==='reopen')reopen(id);
   else if(a==='ndt'){ui.ndtOpen=!ui.ndtOpen;}
-  else if(a==='agenda'){ui.tab='plan';ui.seg='today';ui.sub=null;ui.form=false;ui.menuId=null;window.scrollTo(0,0);render();}
+  else if(a==='agenda'){ui.tab='home';ui.hGoal='daily';ui.sub=null;ui.form=false;ui.menuId=null;window.scrollTo(0,0);render();}
   else if(a==='menu'){ui.menuId=ui.menuId===id?null:id;ui.confirmId=null;render();}
   else if(a==='edit'){ui.menuId=null;ui.form=true;ui.editId=id;ui.evForm=null;if(ui.tab!=='home'){ui.tab='plan';}ui.sub=null;window.scrollTo(0,0);render();}
   else if(a==='ask-del'){ui.confirmId=id;render();}
@@ -1281,12 +1270,12 @@ document.addEventListener('submit',function(e){var f=e.target;e.preventDefault()
     var picked=[].slice.call(f.querySelectorAll('input[name=stats]:checked')).map(function(i){return i.value;});if(!picked.length){toast('Pick at least one skill');return;}
     var k=f.elements.kind.value,stat=picked[0],eff=+f.elements.effort.value,due=CAD[k]?'':f.elements.due.value,tm=k==='daily'&&f.elements.time?f.elements.time.value:'',dys=k==='daily'?[].slice.call(f.querySelectorAll('input[name=days]:checked')).map(function(i){return +i.value;}):[];if(dys.length>=7)dys=[];
     if(ui.editId){var q=byId(ui.editId);if(q){q.title=title;q.stat=stat;q.stats=picked;q.effort=eff;q.due=due;q.time=tm;var rq=readReq(f,q.kind);q.lock=rq.lock;q.req=rq.req;if(q.kind==='daily')q.days=dys;var ntm=tmVal(f);if((q.tmin|0)!==ntm){q.tmin=ntm;delete state.timers['q'+q.id];}}}
-    else{var n=mk(k,title,stat,eff);n.stats=picked;n.due=due;n.time=tm;n.days=dys;var rq=readReq(f,k);n.lock=rq.lock;n.req=rq.req;n.tmin=tmVal(f);state.quests.push(n);if(CAD[k]){ui.hGoal=k;}else{ui.seg='quests';ui.qtab=k;if(ui.tab==='home')ui.tab='plan';}}
+    else{var n=mk(k,title,stat,eff);n.stats=picked;n.due=due;n.time=tm;n.days=dys;var rq=readReq(f,k);n.lock=rq.lock;n.req=rq.req;n.tmin=tmVal(f);state.quests.push(n);if(CAD[k]){ui.hGoal=k;if(ui.tab==='plan')ui.tab='home';}else{ui.qtab=k;if(ui.tab==='home')ui.tab='plan';}}
     ui.form=false;ui.editId=null;commit();}
   else if(kind==='event'){var et=f.elements.title.value.trim();if(!et){f.elements.title.focus();return;}var ed=f.elements.date.value;if(!ed){f.elements.date.focus();return;}
     var etm=f.elements.time.value||'',eend=f.elements.end?f.elements.end.value:'',emin=0;if(etm&&eend){var dm=(+eend.slice(0,2)*60+ +eend.slice(3,5))-(+etm.slice(0,2)*60+ +etm.slice(3,5));if(dm<=0)dm+=1440;emin=Math.min(1440,dm);}var ef=ui.evForm&&ui.evForm.id?evById(ui.evForm.id):null;
     var etmin=tmVal(f);if(ef){ef.title=et;ef.date=ed;ef.time=etm;ef.mins=emin;if((ef.tmin|0)!==etmin){ef.tmin=etmin;delete state.timers['e'+ef.id];}}else state.events.push({id:rid(),title:et,date:ed,time:etm,done:false,note:'',mins:emin,tmin:etmin});
-    ui.pDate=ed;ui.pMonth=ed.slice(0,7);ui.evForm=null;commit();}
+    ui.pDate=ed;ui.pMonth=ed.slice(0,7);ui.pYear=+ed.slice(0,4);ui.evForm=null;if(!ef&&ui.tab==='home'&&(ui.hGoal||'daily')==='daily'&&ed!==today())toast('Event added for '+dayLabel(ed,true));commit();}
   else if(kind==='task'){var tt0=(f.elements.title.value||'').trim();if(!tt0){f.elements.title.focus();return;}state.tasks.push({id:rid(),title:tt0.slice(0,120),date:today(),done:false,size:f.elements.size?f.elements.size.value:'n',tmin:tmVal(f)});ui.focusTask=true;commit();}
   else if(kind==='tsub'){var tk4=state.tasks.filter(function(x){return x.id===f.dataset.id;})[0],v4=(f.elements.sub.value||'').trim();if(!tk4||!v4)return;tk4.subs=(tk4.subs||[]).concat([{id:rid(),title:v4.slice(0,80),done:false}]).slice(0,20);ui.tsOpen=tk4.id;ui.focusTsub=tk4.id;commit();}
   else if(kind==='pjnew'){var pt=(f.elements.title.value||'').trim();if(!pt){f.elements.title.focus();return;}var np={id:rid(),title:pt.slice(0,80),goal:(f.elements.goal.value||'').trim().slice(0,600),status:'active',due:f.elements.due.value||'',created:Date.now(),stat:f.elements.stat.value,effort:+f.elements.effort.value||3,doneAt:0,awarded:0,goldAwarded:0,ups:[],tasks:[]};pjLog(np,'Project started');state.projects.unshift(np);ui.pjNew=false;ui.projId=np.id;ui.focusPj='pjt-in';commit();}

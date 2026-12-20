@@ -507,7 +507,7 @@ form[data-form=pjnew]{display:flex;flex-direction:column;gap:10px}
 
 .linkb{text-decoration:none}.pja{display:flex;gap:16px;margin-top:2px}.pja .linkb{font-size:12px;padding:6px 0}.pja .linkb:last-child{color:var(--muted)}
 
-/* v124: folded form options, folded not-due habits, today's events pointer, smaller home quote */
+/* v124: folded form options, folded not-due habits, smaller home quote */
 .fmore{margin:0 0 12px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--panel)}
 .fmore>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;list-style:none}
 .fmore>summary::-webkit-details-marker{display:none}
@@ -516,9 +516,6 @@ form[data-form=pjnew]{display:flex;flex-direction:column;gap:10px}
 .fmore[open]{padding-bottom:12px}
 .ndt{margin:10px 0 0}
 .ndt .stack{margin-top:4px}
-.evline{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:inherit;font:inherit;text-align:left;cursor:pointer}
-.evline>span:last-child{flex:none;white-space:nowrap}
-.evline>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .todo .more{flex:none;width:36px;height:36px;font-size:18px}
 .quote.qsm{padding:16px 16px 14px}
 .quote.qsm p{font-size:18px;line-height:1.2}
