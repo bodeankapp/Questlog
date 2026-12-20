@@ -1,0 +1,98 @@
+/* Life Questlog: pop-ups, dictation, 3D viewer, render. Part 5 of 7, loaded in order by index.html; all parts share one global scope. */
+'use strict';
+/* ---------- modal ---------- */
+function modalView(){var m=ui.modal;if(!m)return '';var body='';
+  if(m.type==='status'){body=statusModal(m);}
+  else if(m.type==='freeze'){body=freezeModal(m);}
+  else if(m.type==='loot'){
+    body='<div class="cap" style="text-align:center;margin-bottom:10px">'+esc(m.title||'Chest opened')+' · '+m.ids.length+' item'+(m.ids.length>1?'s':'')+(m.note?' · '+esc(m.note):'')+'</div><div class="stack">'+m.ids.map(function(id,k){var i=findBag(id),ref=i>=0?state.inventory[i]:null;
+      return '<div class="reveal" style="animation-delay:'+(k*0.25)+'s">'+(ref?itemHtml(ref,{vs:true,side:true,actions:'<div class="row" style="margin-top:10px"><button class="btn sm pri" data-act="equip" data-id="'+id+'">Equip</button></div>'}):'<p class="small muted">Already moved or equipped.</p>')+'</div>';}).join('')+'</div><button class="btn full" data-act="close" style="margin-top:12px">Keep all in bag</button>';}
+  else if(m.type==='door'){
+    body='<div style="display:grid;place-items:center;gap:8px;text-align:center"><div class="cap">'+(m.first?'The key turns':'The door beyond')+'</div><div class="disp" style="font-size:24px">Beyond level 99</div><div class="small muted">The lock gives way and the door swings open. The road does not end at the top of the tower. Levels 100 to 149 are open, and nine Echoes wait in the dungeon list below. Your key stays with you.</div></div><button class="btn full" data-act="close" style="margin-top:12px">Close</button>';}
+  else if(m.type==='trophy'){var tr=state.trophies.filter(function(t){return t.boss===m.i;})[0],tb=BOSS.BOSSES[m.i];
+    body='<div style="display:grid;place-items:center;gap:8px;text-align:center">'+trophyMedal(m.i,true,true)+'<div class="cap">Trophy</div><div class="disp" style="font-size:22px">'+esc(TROPHY[m.i].name)+'</div><div class="small muted">'+esc(TROPHY[m.i].q)+'</div><div class="small num">'+(tr&&tr.date?'Slain on '+esc(tr.date)+' at level '+tr.level+' in '+tr.rounds+' rounds':'Slain earlier')+'</div><div class="small muted">Just for fun. It adds no stats.</div></div><button class="btn full" data-act="close" style="margin-top:12px">Close</button>';}
+  else if(m.type==='better'){var bl=betterFor(m.slot);
+    body='<div class="cap" style="text-align:center">Better '+SLOTNAME[m.slot].toLowerCase()+' in your bag</div><div style="margin-top:10px">'+(bl.length?gearRow(m.slot,bl.map(function(r){var id=itemId(r);return itemHtml(r,{vs:true,actions:'<div class="row" style="margin-top:8px"><button class="btn sm pri" data-act="equip" data-id="'+id+'">Equip</button></div>'});})):'<div class="empty"><p>Nothing better in your bag for this slot.</p></div>')+'</div><button class="btn full" data-act="close" style="margin-top:12px">Close</button>';}
+  else if(m.type==='odds'){var dk2=m.kind==='day',cur=Math.min(9,Math.floor((lvl()-1)/10)),lk=heroStats().luck,wmod=dk2?'daily':LOOT.WEEKLY_MODS,mine=LOOT.odds(lvl(),lk,wmod),rows='',bi;
+    for(bi=0;bi<10;bi++){var lo=bi*10+1,o=LOOT.odds(lo,0,wmod);rows+='<tr'+(bi===cur?' class="me"':'')+'><td>'+lo+'–'+(bi===9?99:lo+9)+'</td>'+o.map(function(x){return '<td class="num">'+x.toFixed(1)+'%</td>';}).join('')+'<td class="num" style="color:'+MYTHIC_COLOR+'">'+LOOT.mythicOdds(lo,0,dk2?'daily':null).toFixed(2)+'%</td></tr>';}
+    body='<div class="cap" style="text-align:center">Loot odds per item</div><div class="chips" style="margin:10px 0;justify-content:center"><button class="chip" data-act="odds" data-id="week" aria-pressed="'+!dk2+'">Weekly · 3 items</button><button class="chip" data-act="odds" data-id="day" aria-pressed="'+dk2+'">Daily · 1 item</button></div>'+
+     '<table class="odds"><thead><tr><th>Level</th>'+LOOT.RARITIES.map(function(r){return '<th style="color:'+r.color+'">'+esc(['Cmn','Unc','Rare','Ultra','Legend'][LOOT.RARITIES.indexOf(r)])+'</th>';}).filter(function(h,i){return i<5;}).join('')+'<th style="color:'+MYTHIC_COLOR+'">Myth</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+     '<p class="small muted" style="margin:10px 0 4px">Your row (level '+lvl()+') is highlighted. With your Luck of '+(Math.round(lk*10)/10)+'% the real odds for you are: '+mine.map(function(x,k){return LOOT.RARITIES[k].label+' '+x.toFixed(1)+'%';}).join(', ')+'. Mythic '+LOOT.mythicOdds(lvl(),lk,dk2?'daily':null).toFixed(2)+'%.</p><p class="small muted">Mythic is rolled first. The other columns share what is left.'+(dk2?'':' Weekly chests never hold Common gear and lean toward Rare and better.')+'</p>'+
+     (dk2?'<p class="small muted" style="margin:4px 0">Daily chests have their own pity: after '+PITY_DAY+' daily chests without a Rare or better, the next one is guaranteed ('+Math.min(PITY_DAY,state.dayPity|0)+'/'+PITY_DAY+').</p>':'<p class="small muted" style="margin:4px 0">Pity: after '+PITY_WEEK+' weekly chests without a Rare or better, the next weekly chest is guaranteed one ('+Math.min(PITY_WEEK,state.pity.chestsSinceRare)+'/'+PITY_WEEK+').</p>')+
+     '<button class="btn full" data-act="close" style="margin-top:12px">Close</button>';}
+  else if(m.type==='fight'){var b=BOSS.BOSSES[m.i],r=m.res,d=0;
+    body='<div class="cap">'+(r.win?'Victory':'Defeat')+' · '+r.rounds+' rounds</div><div class="bn">'+esc(b.name)+'</div><div class="flog">'+r.log.map(function(l,k){return '<p style="animation:pop .25s both;animation-delay:'+(k*0.28).toFixed(2)+'s">'+esc(l)+'</p>';}).join('')+'</div>'+
+     '<div style="animation:pop .4s both;animation-delay:'+(r.log.length*0.28+0.2).toFixed(2)+'s;margin-top:12px">'+
+     (r.win?(m.first?'<div class="card"><b>First victory rewards</b><div class="small muted">+'+fxs(m.rew.xp,m.lv)+' XP · +'+m.rew.gold+' gold'+'</div></div>'+(m.i<9?'<div class="card" style="margin-top:10px"><div class="row" style="gap:12px">'+trophyMedal(m.i,true)+'<div><b>Trophy earned</b><div class="small muted">'+esc(TROPHY[m.i].name)+'. See it on your shelf on the Dungeon tab.</div></div></div></div>':'')+
+       (m.chest?bchestCard(m.chest):''):'<p class="small muted">Already defeated: no new rewards.</p>'):'<p class="small muted">It was too strong this time. Level up, earn better gear, and come back.</p>')+
+     '<button class="btn full" data-act="close" style="margin-top:12px">Close</button></div>';}
+  return '<div class="modal" data-act="close-bg"><div role="dialog" aria-modal="true">'+body+'</div></div>';}
+
+/* ---------- dictation (speech to text) ---------- */
+var DICT={rec:null,on:false,base:'',target:'',fails:0};
+function dictSR(){return window.SpeechRecognition||window.webkitSpeechRecognition||null;}
+function dictLang(){var l='';try{l=localStorage.getItem('ql-speech-lang')||'';}catch(e){}return l||navigator.language||'en-US';}
+function dictSync(){var on=DICT.on;[].forEach.call(document.querySelectorAll('[data-act=dict]'),function(b){var mine=b.dataset.id===DICT.target;b.setAttribute('aria-pressed',String(on&&mine));var l=b.querySelector('.dl');if(l)l.textContent=on&&mine?'Listening... tap to stop':'Speak';});}
+function dictSet(txt){var ta=$('#'+DICT.target);if(ta)ta.value=txt;if(DICT.target==='j-text')ui.jDraft=txt;}
+function dictStop(){DICT.on=false;try{if(DICT.rec){DICT.rec.onend=null;DICT.rec.stop();}}catch(e){}DICT.rec=null;dictSync();}
+function dictRun(){var SR=dictSR(),ta=$('#'+DICT.target);if(!SR||!ta||!DICT.on)return;
+  var r=new SR();r.lang=dictLang();r.interimResults=true;r.continuous=false;DICT.base=ta.value;DICT.rec=r;
+  r.onresult=function(e){DICT.fails=0;var fin='',tmp='';for(var i=e.resultIndex;i<e.results.length;i++){var t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t;else tmp+=t;}
+    var sep=DICT.base&&!/\s$/.test(DICT.base)?' ':'';
+    if(fin){DICT.base=DICT.base+sep+fin.trim();dictSet(DICT.base);}else if(tmp)dictSet(DICT.base+sep+tmp.trim());};
+  r.onerror=function(e){var c=e&&e.error;if(c==='not-allowed'||c==='service-not-allowed'){toast('Microphone is blocked. Allow it in the browser site settings.');dictStop();}else if(c==='network'){toast('Speech needs an internet connection.');dictStop();}else if(c==='language-not-supported'){toast('That language is not supported here.');dictStop();}};
+  r.onend=function(){if(!DICT.on)return;if(++DICT.fails>40){dictStop();return;}setTimeout(function(){if(DICT.on&&!DICT.rec||DICT.on)dictRun();},150);};
+  try{r.start();}catch(x){dictStop();}}
+function dictToggle(target){if(!dictSR()){toast('Speech input is not supported in this browser. Try the microphone key on your keyboard.');return;}
+  if(DICT.on&&DICT.target===target){dictStop();return;}dictStop();DICT.target=target;DICT.on=true;DICT.fails=0;dictSync();dictRun();}
+function micBtn(target){if(!dictSR())return '<p class="small muted" style="margin:6px 0">Voice input is not available in this browser. Use the microphone key on your phone keyboard instead.</p>';
+  var l=dictLang(),opts=[['en-US','English (US)'],['en-GB','English (UK)'],['nl-NL','Nederlands']];if(!opts.some(function(o){return o[0]===l;}))opts.unshift([l,l]);
+  return '<div class="row mic"><button type="button" class="btn sm" data-act="dict" data-id="'+target+'" aria-pressed="false">'+ic('mic')+'<span class="dl">Speak</span></button><select id="s-lang" aria-label="Speech language">'+selO(opts,l)+'</select></div>';}
+
+/* ---------- 3D viewer (optional, guarded) ---------- */
+var V={inst:null,host:null};
+function viewerOk(){try{return !!(window.VIEWER&&typeof VIEWER.supported==='function'&&VIEWER.supported()&&typeof VIEWER.create==='function'&&typeof HERO.tierForLevel==='function');}catch(e){return false;}}
+function viewerDetach(){if(V.host&&V.host.parentNode)V.host.parentNode.removeChild(V.host);}
+function viewerDestroy(){try{if(V.inst&&V.inst.destroy)V.inst.destroy();}catch(e){}viewerDetach();V.inst=null;V.host=null;}
+function heroFixed(){var v=(COMP.skinVars(state.skin,'dark'))||{};return {accent:v['--hero-accent']||'#e7b33f',cloth:v['--hero-cloth']||'#14161d',cloth2:v['--hero-cloth-2']||'#262b3a',metal:v['--hero-metal']||'#aab3c2',bg:'#0c0c10'};}
+function heroVarsStyle(){var c=heroFixed();return '--hero-accent:'+c.accent+';--hero-cloth:'+c.cloth+';--hero-cloth-2:'+c.cloth2+';--hero-metal:'+c.metal+';';}
+function cssVar(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+function viewerSync(){var stage=$('#viewer3d');if(!stage||!viewerOk()){viewerDestroy();return;}
+  try{
+    if(!V.inst){var host=document.createElement('div');host.className='v3host';stage.appendChild(host);
+      var inst=VIEWER.create(host,{theme:'dark'});
+      if(!inst){host.parentNode&&host.parentNode.removeChild(host);return;}
+      V.inst=inst;V.host=host;if(inst.setAutoRotate)inst.setAutoRotate(ui.vRot);}
+    else stage.appendChild(V.host);
+    var g={};SLOTS.forEach(function(s){var r=state.equipped[s];g[s]=r?(r.mythic?'mythic':r.rarity):null;});
+    V.inst.set({tier:HERO.tierForLevel(lvl()),equipped:g,companion:state.companion,theme:'dark',colors:heroFixed()});
+    stage.classList.add('live');var c=$('#v3ctl');if(c)c.hidden=false;
+  }catch(e){viewerDestroy();stage.classList.remove('live');}}
+
+/* ---------- render ---------- */
+function render(){
+  if(!state){$('#app').innerHTML='<p class="muted">Loading your hero...</p>';return;}
+  var t=ui.tab,sub=ui.sub,html='';
+  if(t==='more'&&sub){html={journal:journalView,weeklog:weeklogView,focus:focusView,ach:achView,coll:collView,quotes:quotesView,stats:statsView,suggest:sugView,settings:settingsView,shop:shopView,projects:projectsView}[sub]();}
+  else html={home:homeView,plan:planView,dungeon:dungeonView,hero:heroView,more:moreView}[t]();
+  var navs=[['dungeon','Dungeon'],['plan','Quests'],['home','Home'],['hero','Hero'],['more','More']];
+  viewerDetach();
+  $('#app').innerHTML=timerBanner()+html+
+   '<nav class="nav" aria-label="Main"><div>'+navs.map(function(n){var mid=n[0]==='home';return '<button class="nb'+(mid?' mid':'')+'" data-act="tab" data-id="'+n[0]+'"'+(ui.tab===n[0]?' aria-current="page"':'')+' aria-label="'+n[1]+'">'+ic(n[0]==='plan'?'quests':n[0])+(mid?'':'<span>'+n[1]+'</span>')+'</button>';}).join('')+'</div></nav>'+modalView();
+  ui.flash=false;
+  if(ui.focusPj){var fp=document.getElementById(ui.focusPj);if(fp)fp.focus();ui.focusPj=null;}
+  if(ui.focusTsub){var ti2=document.getElementById('tsub-in');if(ti2)ti2.focus();ui.focusTsub=null;}
+  if(ui.focusTask){var ti=document.querySelector('[data-form=task] input');if(ti)ti.focus();ui.focusTask=false;}
+  if(ui.tab==='dungeon'&&!ui.sub){if(ui.arena!=null)DUNGEON.paint($('#arena-bg'),ui.arena);else towerAnim();}
+  if(DICT.on){if(!$('#'+DICT.target))dictStop();else dictSync();}
+  if((ui.tab==='hero'||ui.tab==='home')&&!ui.sub)viewerSync();else viewerDestroy();
+  var sg=document.querySelector('.sg[aria-pressed=true]'),sc=document.querySelector('.seg');if(sg&&sc)sc.scrollLeft=Math.max(0,sg.offsetLeft-(sc.clientWidth-sg.offsetWidth)/2);
+  if(ui.evForm){var ef=$('#e-title');if(ef&&!ef.dataset.focused){ef.focus();ef.dataset.focused=1;}}
+  if(ui.form){var f=$('#f-title');if(f&&!f.dataset.focused){f.focus();f.dataset.focused=1;}updatePrev();}
+  clearInterval(tick);var tm=(sub==='focus'&&t==='more')?readTimer():null;
+  if(tm)tick=setInterval(function(){var now=Date.now(),x=readTimer();if(!x){clearInterval(tick);return;}var rem=FEAT.remaining(x.start,x.minutes,now,pausedMs(x,now)),c=$('#clock');if(c)c.textContent=FEAT.fmtClock(rem);if(rem<=0&&!x.pausedAt){clearInterval(tick);fFinish(true);}},1000);
+}
+function updatePrev(){var f=$('[data-form=quest]');if(!f)return;var kind=f.elements.kind.value,xp=UNIT[kind]*(+f.elements.effort.value),p=$('#f-prev');
+  if(p)p.textContent=CAD[kind]?'Reward: '+fxs(xp)+' XP each '+PER[kind]+' (every chosen skill gets the full amount), up to +50% with a streak.':'Reward: '+fxs(xp)+' XP when you claim it, plus '+fxs(SUB_XP)+' XP per step.';
+  var nc=$('#f-ncap');if(nc)nc.textContent=capF(kNoun(kind))+' name';var fsb=$('#f-sub');if(fsb&&!ui.editId)fsb.textContent='Add '+kNoun(kind);var dw=$('#due-wrap');if(dw)dw.hidden=!!CAD[kind];var tw=$('#time-wrap');if(tw)tw.hidden=kind!=='daily';var yw=$('#days-wrap');if(yw)yw.hidden=kind!=='daily';reqVis(f,kind);}
+

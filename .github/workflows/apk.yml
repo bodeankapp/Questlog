@@ -74,7 +74,7 @@ jobs:
           cp android-build/debug.keystore ~/.android/debug.keystore
           cd android && ./gradlew assembleDebug --no-daemon -q
           cp app/build/outputs/apk/debug/app-debug.apk ../LifeQuestlog.apk
-          cd .. && unzip -l LifeQuestlog.apk | grep -E "assets/public/(index.html|app.js|capacitor.js)"
+          cd .. && unzip -l LifeQuestlog.apk | grep -E "assets/public/(index.html|app-boot.js|capacitor.js)"
           ls -la LifeQuestlog.apk
 
       - uses: actions/upload-artifact@v4
