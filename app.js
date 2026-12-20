@@ -318,6 +318,8 @@ function rc(r){return r==='mythic'?MYTHIC_COLOR:'var(--rarity-'+r+')';}
 function rlabel(r){if(r==='mythic')return 'Mythic';var x=LOOT.RARITIES.filter(function(a){return a.id===r;})[0];return x?x.label:r;}
 function spdP(v){return (Math.round(v*1000)/10)+'%';}
 function fmtN(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');}
+var PSTAT={atk:'attack',def:'defence',hp:'health',spd:'speed',crit:'crit chance',luck:'luck'};
+function fmtP(k,v){return fmtS(k,v)+' '+(PSTAT[k]||k);} /* perk value with the stat it boosts, e.g. +0.7% luck */
 function fmtS(k,v){return k==='spd'?'+'+spdP(Number(v)):(k==='crit'||k==='luck')?'+'+Number(v).toFixed(1)+'%':'+'+fmtN(v);}
 function salvageValue(it){return Math.max(1,Math.round(LOOT.itemScore(resolveItem(it,lvl()))*0.6));}
 function bagAdd(ref){state.inventory.push(ref);
@@ -449,7 +451,7 @@ function itemHtml(ref,opt){opt=opt||{};var L=lvl(),it=resolveItem(ref,L);if(!it)
   var cur=opt.vs?resolveItem(state.equipped[slotOf(ref)],L):null,cmp='';
   if(opt.side)cmp=sideHtml(it,cur);else
   if(opt.vs){var base=cur?cur.stats:{};cmp='<div class="stt">'+SK.filter(function(k){return (it.stats[k]||0)!==(base[k]||0);}).map(function(k){var d=(it.stats[k]||0)-(base[k]||0);return '<span class="'+(d>0?'up':'dn')+'">'+SKL[k]+' '+(d>0?'▲':'▼')+' '+(k==='spd'?spdP(Math.abs(d)):Math.abs(Math.round(d*10)/10))+'</span>';}).join('')+(cur?'':'<span class="muted">Empty slot</span>')+'</div>';}
-  var perks=it.perks.map(function(p){return '<div class="perk"><b>'+esc(p.name)+'</b> '+fmtS(p.stat,p.value)+' · '+esc(p.desc)+'</div>';}).join('');
+  var perks=it.perks.map(function(p){return '<div class="perk"><b>'+esc(p.name)+'</b> '+fmtP(p.stat,p.value)+' · '+esc(p.desc)+'</div>';}).join('');
   var leg=(it.rarity==='legendary'||it.rarity==='mythic')?' leg':'';
   return '<div class="item'+leg+'" style="--rc:'+rc(it.rarity)+'"><div class="row sp"><span class="rar">'+rlabel(it.rarity)+' · '+SLOTNAME[it.slot]+'</span><span class="small muted num">'+'ilvl '+it.ilvl+'</span></div>'+
     '<div class="iname">'+esc(it.name)+'</div><div class="stt">'+st+'</div>'+cmp+perks+(it.flavour?'<div class="perk"><i>“'+esc(it.flavour)+'”</i></div>':'')+(opt.actions||'')+'</div>';}
@@ -775,7 +777,7 @@ function arenaView(i){var b=BOSS.BOSSES[i],acc=bacc(i),dead=state.bossesDefeated
    (m?'<div class="small" style="margin-top:6px;color:'+MYTHIC_COLOR+'">Drops mythic: '+esc(m.name)+'</div>':'')+'</div>';}
 
 function heroView(){var L=lvl(),g=gearMap(),st=heroStats(),ci=FEAT.chestStatus(state,monday(),today()),lastM=FEAT.addDays(monday(),-7),cl=FEAT.chestStatus(state,lastM,today());
-  function eqCard(sl){var it=g[sl];return it?'<div class="slotbtn has" style="--rc:'+rc(it.rarity)+'"><span class="s"><span>'+SLOTNAME[sl]+' · <b class="rl">'+rlabel(it.rarity)+'</b></span>'+favBtn(state.equipped[sl],'e:'+sl)+'</span><span class="n">'+esc(it.name)+'</span><span class="ilv">ilvl '+(it.ilvl||'?')+'</span><span class="small muted">'+SK.filter(function(k){return it.stats[k];}).map(function(k){return SKL[k]+' '+fmtS(k,it.stats[k]).replace('+','');}).join(' · ')+'</span><span class="small muted"><b>'+(it.perks||[]).length+((it.perks||[]).length===1?' perk':' perks')+'</b></span>'+(it.perks||[]).map(function(p){return '<span class="small muted pk">• '+esc(p.name)+' '+fmtS(p.stat,p.value)+'</span>';}).join('')+'<button class="btn sm ghost" data-act="unequip" data-id="'+sl+'" style="justify-self:start;margin-top:4px">Unequip</button>'+betterBtn(sl)+upHtml(state.equipped[sl],'e:'+sl)+'</div>':'<div class="slotbtn"><span class="s">'+SLOTNAME[sl]+'</span><span class="n muted">Empty</span>'+betterBtn(sl)+'</div>';}
+  function eqCard(sl){var it=g[sl];return it?'<div class="slotbtn has" style="--rc:'+rc(it.rarity)+'"><span class="s"><span>'+SLOTNAME[sl]+' · <b class="rl">'+rlabel(it.rarity)+'</b></span>'+favBtn(state.equipped[sl],'e:'+sl)+'</span><span class="n">'+esc(it.name)+'</span><span class="ilv">ilvl '+(it.ilvl||'?')+'</span><span class="small muted">'+SK.filter(function(k){return it.stats[k];}).map(function(k){return SKL[k]+' '+fmtS(k,it.stats[k]).replace('+','');}).join(' · ')+'</span><span class="small muted"><b>'+(it.perks||[]).length+((it.perks||[]).length===1?' perk':' perks')+'</b></span>'+(it.perks||[]).map(function(p){return '<span class="small muted pk">• '+esc(p.name)+' '+fmtP(p.stat,p.value)+'</span>';}).join('')+'<button class="btn sm ghost" data-act="unequip" data-id="'+sl+'" style="justify-self:start;margin-top:4px">Unequip</button>'+betterBtn(sl)+upHtml(state.equipped[sl],'e:'+sl)+'</div>':'<div class="slotbtn"><span class="s">'+SLOTNAME[sl]+'</span><span class="n muted">Empty</span>'+betterBtn(sl)+'</div>';}
   function paperdoll(){return pdHtml(g);}
   var bag=state.inventory.slice().sort(function(a,b){return SLOTS.indexOf(slotOf(a))-SLOTS.indexOf(slotOf(b))||LOOT.itemScore(resolveItem(b,L))-LOOT.itemScore(resolveItem(a,L));});
   var pr=BOSS.progress(state.xp,lvlCap()),gs=0,SLI={weapon:'sword',helm:'helm',chest:'armor',legs:'legs',boots:'boots',trinket:'gem'};
