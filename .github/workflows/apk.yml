@@ -1,34 +1,63 @@
 name: Build Android APK
+# Builds the Android app from the files in this repo on every push to main,
+# and publishes it as the "Life Questlog test build" release, so the newest APK
+# is always at: https://github.com/bodeankapp/Questlog/releases/latest/download/LifeQuestlog.apk
 on:
   workflow_dispatch:
   push:
-    tags: ['apk-*']
+    branches: [main]
+    paths-ignore:
+      - 'tests/**'
+      - '**.md'
 permissions:
   contents: write
+concurrency:
+  group: apk
+  cancel-in-progress: true
 jobs:
   apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
-      - name: Stage web files
+
+      - name: App version
+        id: ver
+        run: |
+          V=$(grep -o "questlog-v[0-9]*" sw.js | head -1 | grep -o "[0-9]*")
+          echo "app=$V" >> "$GITHUB_OUTPUT"
+          echo "Building app version v$V, build ${{ github.run_number }}"
+
+      - name: Stage the web app (bundled inside the APK, works offline)
         run: |
           mkdir www
           cp *.html *.js *.css *.png *.webmanifest www/
-      - name: Create Capacitor project
+
+      - name: Create the Capacitor Android project
         run: |
           npm init -y >/dev/null
-          npm i @capacitor/core @capacitor/cli @capacitor/android @capacitor/filesystem @capacitor/share
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/filesystem@7 @capacitor/share@7
+          # the Capacitor bridge script loads before the app scripts, only inside the APK
+          cp node_modules/@capacitor/core/dist/capacitor.js www/capacitor.js
+          sed -i 's#<script src="viewer3d.js#<script src="capacitor.js"></script>\n<script src="viewer3d.js#' www/index.html
+          grep -q 'src="capacitor.js"' www/index.html
           cat > capacitor.config.json <<'JSON'
-          {"appId":"app.lifequestlog","appName":"Life Questlog","webDir":"www","backgroundColor":"#0f131b","server":{"androidScheme":"https"}}
+          {"appId":"app.lifequestlog","appName":"Life Questlog","webDir":"www","backgroundColor":"#0f131b","android":{"allowMixedContent":false}}
           JSON
           npx cap add android
           npx cap sync android
-      - name: Icon and orientation
+
+      - name: Version, icon and orientation
         run: |
+          G=android/app/build.gradle
+          sed -i "s/versionCode [0-9]*/versionCode ${{ github.run_number }}/" $G
+          sed -i "s/versionName \"[^\"]*\"/versionName \"1.${{ steps.ver.outputs.app }}.${{ github.run_number }}\"/" $G
+          grep -E "versionCode|versionName" $G
+          command -v convert >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick >/dev/null)
           R=android/app/src/main/res
           rm -rf $R/mipmap-anydpi-v26
           for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
@@ -38,17 +67,32 @@ jobs:
             done
           done
           sed -i 's/<activity/<activity android:screenOrientation="portrait"/' android/app/src/main/AndroidManifest.xml
-      - name: Build debug APK with a fixed signing key
+
+      - name: Build the APK (signed with the repo's fixed key so updates install over the old one)
         run: |
           mkdir -p ~/.android
           cp android-build/debug.keystore ~/.android/debug.keystore
-          cd android && ./gradlew assembleDebug --no-daemon
+          cd android && ./gradlew assembleDebug --no-daemon -q
           cp app/build/outputs/apk/debug/app-debug.apk ../LifeQuestlog.apk
+          cd .. && unzip -l LifeQuestlog.apk | grep -E "assets/public/(index.html|app.js|capacitor.js)"
+          ls -la LifeQuestlog.apk
+
       - uses: actions/upload-artifact@v4
         with: { name: LifeQuestlog-apk, path: LifeQuestlog.apk }
-      - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/apk-')
+
+      - name: Publish the test build
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: apk-latest
+          name: Life Questlog test build
+          make_latest: true
           files: LifeQuestlog.apk
-          body: Install by opening this file on your Android phone. Updates install over the old version.
+          body: |
+            Newest test build: app version v${{ steps.ver.outputs.app }}, build ${{ github.run_number }} (commit ${{ github.sha }}).
+
+            How to install on Android:
+            1. Open this page on your phone and tap LifeQuestlog.apk.
+            2. When Android asks, allow installs from this source (your browser or Files app).
+            3. Open Life Questlog. Your data stays on your phone. Back up with Settings > Export.
+
+            Updating: install the newer APK over the old one. Your data is kept.
