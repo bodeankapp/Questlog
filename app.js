@@ -497,8 +497,9 @@ function fzChip(q){if(q.kind!=='daily'||!q.fz||!q.fz.length)return '';var t=toda
 function freezeModal(m){var q=byId(m.id);if(!q)return '<div class="cap">Freeze</div><button class="btn full" data-act="close">Close</button>';var t=today(),e=FEAT.addDays(t,13);
   var ws=(q.fz||[]).map(function(z,i){return {z:z,i:i};}).filter(function(o){return o.z.t>=t;}).map(function(o){return '<li class="row sp"><span class="small">'+dayLabel(o.z.f)+' to '+dayLabel(o.z.t)+(o.z.f<=t?' <b>(active)</b>':'')+'</span><button class="btn sm" data-act="fz-end" data-id="'+q.id+'" data-i="'+o.i+'">'+(o.z.f<=t?'Unfreeze now':'Remove')+'</button></li>';}).join('');
   return '<div class="cap">Freeze habit</div><div class="disp" style="font-size:18px;margin:4px 0 2px">'+esc(q.title)+'</div><p class="small muted" style="margin:4px 0 10px">While frozen this habit is not due. It keeps your streak and does not count against perfect days.</p>'+
-   '<div class="stcs">'+[[7,'1 week'],[14,'2 weeks'],[21,'3 weeks'],[28,'4 weeks']].map(function(c){return '<button class="chip" type="button" data-act="fz-quick" data-n="'+c[0]+'">'+c[1]+'</button>';}).join('')+'</div>'+
-   '<form data-form="fz" data-id="'+q.id+'" style="margin-top:10px"><div class="row" style="gap:10px"><label class="f" style="flex:1"><span class="cap">From</span><input type="date" id="fz-from" name="from" value="'+t+'" required></label><label class="f" style="flex:1"><span class="cap">Until (including)</span><input type="date" id="fz-to" name="to" value="'+e+'" required></label></div>'+
+   '<form data-form="fz" data-id="'+q.id+'" style="margin-top:10px"><label class="f"><span class="cap">How many days?</span><input type="number" id="fz-days" name="days" min="1" max="365" inputmode="numeric" value="14" required></label>'+
+   '<div class="stcs" style="margin:8px 0 10px">'+[[3,'3 days'],[7,'1 week'],[14,'2 weeks'],[21,'3 weeks'],[28,'4 weeks']].map(function(c){return '<button class="chip" type="button" data-act="fz-quick" data-n="'+c[0]+'">'+c[1]+'</button>';}).join('')+'</div>'+
+   '<div class="row" style="gap:10px"><label class="f" style="flex:1"><span class="cap">From</span><input type="date" id="fz-from" name="from" value="'+t+'" required></label><label class="f" style="flex:1"><span class="cap">Until (including)</span><input type="date" id="fz-to" name="to" value="'+e+'" required></label></div>'+
    '<button class="btn pri full" type="submit" style="margin-top:10px">Freeze</button></form>'+(ws?'<div class="cap" style="margin-top:16px">Planned freezes</div><ul class="stt" style="max-height:none">'+ws+'</ul>':'')+
    '<button class="btn full" data-act="close" style="margin-top:12px">Close</button>';}
 function recCard(q){var d=isDone(q),st=liveStreak(q),off=!dueToday(q);
@@ -507,7 +508,7 @@ function recCard(q){var d=isDone(q),st=liveStreak(q),off=!dueToday(q);
    '<button class="more" data-act="menu" data-id="'+q.id+'" aria-label="Options">⋯</button></article>'+menuHtml(q)+lockBox(q)+'</div>';}
 function menuHtml(q){if(ui.menuId!==q.id)return '';
   if(ui.confirmId===q.id)return '<div class="row" style="padding:6px 2px"><span class="small muted">Delete this quest?</span><button class="btn sm dng" data-act="del" data-id="'+q.id+'">Delete</button><button class="btn sm" data-act="keep">Keep</button></div>';
-  return '<div class="row" style="padding:6px 2px"><button class="btn sm" data-act="edit" data-id="'+q.id+'">Edit</button>'+(q.kind==='daily'?'<button class="btn sm" data-act="freeze" data-id="'+q.id+'">'+(q.fz&&q.fz.some(function(z){return z.t>=today();})?'Freeze…':'Freeze')+'</button>':'')+'<button class="btn sm dng" data-act="ask-del" data-id="'+q.id+'">Delete</button></div>';}
+  return '<div class="row" style="padding:6px 2px"><button class="btn sm" data-act="edit" data-id="'+q.id+'">Edit</button>'+(q.kind==='daily'?(frozenNow(q)?'<button class="btn sm pri" data-act="unfreeze" data-id="'+q.id+'">Unfreeze</button>':'<button class="btn sm" data-act="freeze" data-id="'+q.id+'">'+(q.fz&&q.fz.some(function(z){return z.f>today();})?'Freeze…':'Freeze')+'</button>'):'')+'<button class="btn sm dng" data-act="ask-del" data-id="'+q.id+'">Delete</button></div>';}
 function dueChip(q){if(!q.due)return '';var d=new Date(q.due+'T00:00:00'),t=new Date(),n=Math.round((d-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5);if(isNaN(n))return '';
   return n<0?'<span class="late">'+(-n)+'d overdue</span>':n===0?'<span>due today</span>':'<span>'+n+'d left</span>';}
 var STAT_K={todo:'Not started',doing:'In progress',wait:'Waiting for reply',block:'Blocked'};
@@ -1144,7 +1145,8 @@ document.addEventListener('click',function(e){
   else if(a==='trophy'){ui.modal={type:'trophy',i:+id};render();}
   else if(a==='better'){ui.modal={type:'better',slot:id};render();}
   else if(a==='freeze'){ui.modal={type:'freeze',id:id};ui.menuId=null;render();}
-  else if(a==='fz-quick'){var fr=$('#fz-from'),to=$('#fz-to');if(fr&&to&&fr.value)to.value=FEAT.addDays(fr.value,(+b.dataset.n)-1);}
+  else if(a==='fz-quick'){var fr=$('#fz-from'),to=$('#fz-to');var dn=$('#fz-days');if(dn)dn.value=b.dataset.n;if(fr&&to&&fr.value)to.value=FEAT.addDays(fr.value,(+b.dataset.n)-1);}
+  else if(a==='unfreeze'){q=byId(id);if(q&&q.fz){var t1=today(),y1=FEAT.addDays(t1,-1);q.fz=q.fz.map(function(z){return z.f<=t1&&z.t>=t1?{f:z.f,t:y1}:z;}).filter(function(z){return z.f<=z.t;});ui.menuId=null;toast('Unfrozen: due again today');commit();}}
   else if(a==='fz-end'){q=byId(id);if(q&&q.fz&&q.fz[+b.dataset.i]){var z=q.fz[+b.dataset.i],t0=today();if(z.f<=t0){var y0=FEAT.addDays(t0,-1);if(z.f<=y0)z.t=y0;else q.fz.splice(+b.dataset.i,1);}else q.fz.splice(+b.dataset.i,1);ui.modal={type:'freeze',id:id};toast('Freeze ended');commit();}}
   else if(a==='status'){ui.modal={type:'status',qid:id,sid:b.dataset.sid||''};render();}
   else if(a==='st-clear'){var T=stTarget({qid:id,sid:b.dataset.sid||''});if(T){T.o.st='';T.o.ups=(T.o.ups||[]).concat([{ts:Date.now(),st:'',txt:'Status cleared'}]).slice(-40);ui.modal={type:'status',qid:id,sid:b.dataset.sid||''};commit();}}
@@ -1257,6 +1259,7 @@ gcLoad();
 state=load();if(!state)state=normalize(seed());ui.seenLv=lvl();
 applyTheme();try{commit();}catch(e){render();} /* check achievements against the saved history on every start */
 if(GC.cid){gcScript(function(){});gcSync(false);setInterval(function(){if(!document.hidden)gcSync(false);},300000);document.addEventListener('visibilitychange',function(){if(!document.hidden&&Date.now()-GC.last>60000)gcSync(false);});}
+document.addEventListener('input',function(e){var t=e.target;if(!t||!t.id||t.id.indexOf('fz-')!==0)return;var dn=$('#fz-days'),fr=$('#fz-from'),to=$('#fz-to');if(!dn||!fr||!to||!fr.value)return;if(t.id==='fz-days'){var n=Math.max(1,Math.min(365,+dn.value||0));if(dn.value!=='')to.value=FEAT.addDays(fr.value,n-1);}else if(to.value&&to.value>=fr.value){dn.value=Math.round((new Date(to.value+'T12:00:00')-new Date(fr.value+'T12:00:00'))/864e5)+1;}});
 setInterval(tmCheck,1000);document.addEventListener('visibilitychange',function(){tmCheck();if(!document.hidden&&state&&touchLogin())commit();});tmCheck();
 if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});
 window.__ql={get state(){return state;},set state(v){state=v;},render:render,commit:commit};
