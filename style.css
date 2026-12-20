@@ -452,4 +452,4 @@ form[data-form=task]{flex-wrap:wrap;gap:8px}form[data-form=task] input[name=titl
 
 .req{display:grid;gap:6px;margin-bottom:8px}.req .rp{display:flex;gap:6px;min-width:0}.req .rp select,.req .rp input{flex:1;min-width:0}.req .rp input[type=number]{flex:0 0 84px}
 
-.bagf{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.bagf::-webkit-scrollbar{display:none}.bagf .chip{padding:6px 11px;font-size:11px}.bagf .chip b{opacity:.7;margin-left:3px}
+.bagf{display:flex;gap:3px;padding:2px 0 10px}.bagf .chip{flex:1 1 auto;min-width:0;padding:6px 3px;font-size:9px;letter-spacing:0;text-align:center;white-space:nowrap}.bagf .chip b{opacity:.7;margin-left:2px}
