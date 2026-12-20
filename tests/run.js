@@ -29,6 +29,9 @@ const EXPECT = {
                      /anchor row: After morning coffee → Meditate/, /buttons: Edit\|It's automatic\|Freeze\|Delete/, /mastered: Meditate:\d+ still a habit: false xp gained: true/,
                      /new habit can be mastered: false/, /analytics: true/, /brought back: After morning coffee\|0 mastered left: 0/,
                      /form anchor: After brushing my teeth/, /anchor hidden for quests: true/, /errors \[\]/],
+  'unlocks':        [/dungeon locked: true nav dimmed: true/, /hero shop button: false forge locked: true/, /more shop row locked: true/,
+                     /shop blocked: true toast: The Shop opens at level 5/, /toast: New: the Dungeon and the Shop are open!/, /dungeon open: true/,
+                     /shop open: true/, /forge still locked: true/, /forge open: true/, /errors \[\]/],
   'home-quests':    [/nav: Dungeon,Quests,Home,Hero,More/, /dentist done: true/, /picked day shows birthday: true/, /gym listed: true/,
                      /pgoto -> tab: monthly/, /QUESTS: title: Quests chips: Main\|Side\|Projects\|Log/, /habit from quests -> tab: home listed: true/,
                      /project created & shown: true/, /More has Projects: false/, /go projects -> plan Projects/, /ev-new from hero -> home form: true/, /errors \[\]/]

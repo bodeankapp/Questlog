@@ -45,7 +45,8 @@ await p.evaluate(()=>{const q=window.__ql.state.quests.find(q=>q.title==='Stretc
 await p.evaluate(()=>{[...document.querySelectorAll('[data-act="edit"]')][0].click();});await p.waitForTimeout(400);
 console.log('edit: more open=',await p.evaluate(()=>document.querySelector('#f-more').open),'submit=',await p.evaluate(()=>document.querySelector('#f-sub').textContent));
 await click('[data-act="cancel-form"]');
-// Dungeon and Analytics
+// Dungeon and Analytics (the Dungeon opens at level 3)
+await p.evaluate(()=>{window.__ql.state.xp=BOSS.cumXp(3);window.__ql.commit();});await p.waitForTimeout(3200);
 await click('[data-act="tab"][data-id="dungeon"]');await p.screenshot({path:require('os').tmpdir()+'/a_dungeon.png'});
 console.log('floor lines:',await p.evaluate(()=>{const e=[...document.querySelectorAll('.tinfo .disp')][0];return Math.round(e.getBoundingClientRect().height/parseFloat(getComputedStyle(e).lineHeight));}));
 await click('[data-act="tab"][data-id="more"]');await click('[data-act="go"][data-id="stats"]');await full('stats');

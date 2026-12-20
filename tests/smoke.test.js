@@ -9,6 +9,8 @@ const { chromium } = require('playwright');
  await p.screenshot({path:require('os').tmpdir()+'/s_home.png',fullPage:true});
  // complete both dailies + weekly
  for(const i of [0,1]){await p.click('.check >> nth=0');await p.waitForTimeout(150);}
+ // the Dungeon and Shop open with level; this test player gets enough XP for both
+ await p.evaluate(()=>{window.__ql.state.xp=BOSS.cumXp(6);window.__ql.commit();});await p.waitForTimeout(3200);
  for(const t of ['plan','hero','dungeon','more']){await p.click('.nb[data-id='+t+']');await p.waitForTimeout(250);await p.screenshot({path:require('os').tmpdir()+'/s_'+t+'.png',fullPage:true});}
  for(const s of ['journal','focus','ach','coll','quotes','stats','suggest','settings']){await p.click('.nb[data-id=more]');await p.click('button.mrow[data-id='+s+']');await p.waitForTimeout(200);await p.screenshot({path:require('os').tmpdir()+'/s_sub_'+s+'.png',fullPage:true});}
  // fight boss 1 via dungeon

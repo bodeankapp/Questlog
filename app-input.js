@@ -7,7 +7,7 @@ document.addEventListener('click',function(e){
   var a=b.dataset.act,id=b.dataset.id,q;
   if(a==='close-bg'){if(e.target!==b)return;ui.modal=null;render();return;}
   if(a==='tab'){ui.tab=id;ui.arena=null;ui.sub=null;ui.menuId=null;ui.confirmId=null;ui.form=false;ui.evForm=null;ui.evMenu=null;ui.evConfirm=null;window.scrollTo(0,0);render();}
-  else if(a==='go'){if(id==='projects'){ui.projId=null;ui.tab='plan';ui.sub=null;ui.qtab='projects';}else if(id===''){ui.sub=null;ui.tab='more';}else{ui.tab='more';ui.sub=id;}window.scrollTo(0,0);render();}
+  else if(a==='go'){if(id==='shop'&&!unlocked('shop')){toast('The Shop opens at level '+UNLOCK.shop[0]+'. You are level '+lvl()+'.');return;}if(id==='projects'){ui.projId=null;ui.tab='plan';ui.sub=null;ui.qtab='projects';}else if(id===''){ui.sub=null;ui.tab='more';}else{ui.tab='more';ui.sub=id;}window.scrollTo(0,0);render();}
   else if(a==='qtab'){ui.qtab=id;ui.form=false;ui.menuId=null;if(id==='projects'){ui.projId=null;ui.pjNew=false;}render();}
   else if(a==='seg'){ui.seg=id;ui.form=false;ui.evForm=null;ui.menuId=null;ui.evMenu=null;ui.confirmId=null;ui.evConfirm=null;if(id==='month')ui.pMonth=(ui.pDate||today()).slice(0,7);if(id==='week'||id==='month')ui.pDate=ui.pDate||today();render();}
   else if(a==='new'){var nk=b.dataset.kind;if(ui.tab!=='plan'&&ui.tab!=='home'){ui.tab=nk&&CAD[nk]?'home':'plan';ui.sub=null;}

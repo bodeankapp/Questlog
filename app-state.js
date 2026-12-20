@@ -15,7 +15,7 @@ var SK=['atk','spd','def','hp','crit','luck'],SKL={atk:'ATK',spd:'SPD',def:'DEF'
 var MYTHIC_COLOR=MYTHIC.COLOR;
 var ICONS={
   folder:'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
-  flame:'M12 3c.6 3 4 5 4 9.2A4 4 0 0 1 8 13c0-1.8.8-3 2-4 0 1.6.7 2.6 1.6 2.9C12.2 9 11.6 6 12 3z',snow:'M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5',
+  flame:'M12 3c.6 3 4 5 4 9.2A4 4 0 0 1 8 13c0-1.8.8-3 2-4 0 1.6.7 2.6 1.6 2.9C12.2 9 11.6 6 12 3z',lock:'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',snow:'M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5',
  home:'M3 11l9-8 9 8v10H3z',plan:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',plus:'M12 5v14M5 12h14',quests:'M5 4h14v16H5zM9 10l2 2 4-4M9 16h6',dungeon:'M12 2l8 10-8 10-8-10zM12 8l3 4-3 4-3-4z',
  hero:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6',more:'M4 6h16M4 12h16M4 18h16',
  journal:'M5 4h12a2 2 0 012 2v14H7a2 2 0 01-2-2zM9 8h6',focus:'M12 21a8 8 0 100-16 8 8 0 000 16zM12 9v4l3 2',
@@ -226,7 +226,12 @@ function showLevelUp(from,to){var old=document.getElementById('lvup');if(old)old
   var end=function(){clearTimeout(LVUP);el.classList.remove('on');el.classList.add('off');setTimeout(function(){if(el.parentNode)el.remove();},500);};
   requestAnimationFrame(function(){requestAnimationFrame(function(){el.classList.add('on');});});
   el.addEventListener('click',end);LVUP=setTimeout(end,2600);}
-function commit(){capXp();checkAch();capXp();state.updatedAt=Date.now();save();var L=lvl();if(ui.seenLv!=null&&L>ui.seenLv)showLevelUp(ui.seenLv,L);ui.seenLv=L;render();}
+/* New players meet the deeper systems one at a time; anyone at or past the level has them open */
+var UNLOCK={dungeon:[3,'the Dungeon','Fight bosses that stand for bad habits, and earn chests and gear.'],shop:[5,'the Shop','Spend your gold on potions, forge shards and gear.'],forge:[8,'the Forge','Upgrade your gear with the shards you collect.']};
+function unlocked(k){return lvl()>=UNLOCK[k][0];}
+function lockedCard(k){var u=UNLOCK[k],L=lvl(),p=BOSS.progress(state.xp,lvlCap()),pct=Math.min(100,Math.round(100*(L-1+(p.pct||0)/100)/Math.max(1,u[0]-1)));
+  return '<section class="card lockc"><div class="lockic">'+ic('lock')+'</div><div class="disp" style="font-size:22px">'+capF(u[1])+' opens at level '+u[0]+'</div><p class="small muted" style="margin:6px 0 10px">'+esc(u[2])+' You are level '+L+'. Complete habits and goals to get there.</p><div class="bar"><i style="width:'+pct+'%"></i></div></section>';}
+function commit(){capXp();checkAch();capXp();state.updatedAt=Date.now();save();var L=lvl();if(ui.seenLv!=null&&L>ui.seenLv){showLevelUp(ui.seenLv,L);var from=ui.seenLv,news=Object.keys(UNLOCK).filter(function(k){return from<UNLOCK[k][0]&&L>=UNLOCK[k][0];});if(news.length)setTimeout(function(){toast('New: '+news.map(function(k){return UNLOCK[k][1];}).join(' and ')+(news.length>1?' are':' is')+' open!');},3000);}ui.seenLv=L;render();}
 
 /* ---------- derived hero ---------- */
 function lvlCap(){return state.doorOpen?BOSS.MAX_LEVEL:BOSS.BASE_MAX;}
@@ -243,7 +248,7 @@ var UPB=[8,10,12,15,20,25],UPF=[1,0.4,0.25],TIERN=['Basic shards','Refined shard
 function upCost(r){var ri=r.mythic?5:Math.max(0,LOOT.RARITIES.map(function(x){return x.id;}).indexOf(r.rarity));return Math.max(1,Math.round(UPB[ri]*UPF[Math.min(2,r.up|0)]));}
 function upTier(r){return Math.min(2,r.up|0);}
 function convertShards(n){var f=TIERK[n],t=TIERK[n+1],c=CONV[n];if(state[f]<c){toast('Need '+c+' '+TIERN[n].toLowerCase());return;}state[f]-=c;state[t]+=1;toast('1 '+TIERN[n+1].replace('shards','shard').toLowerCase()+' forged');commit();}
-function forgeCard(){return '<div class="card forge"><div class="row sp"><span class="cap">Forge</span><span class="small muted">Upgrades use one shard type per step</span></div><div class="forge3">'+
+function forgeCard(){if(!unlocked('forge'))return '<div class="card forge lockmini"><span class="cap">Forge</span><p class="small muted" style="margin:4px 0 0">'+ic('lock')+' Opens at level '+UNLOCK.forge[0]+'. Shards you earn until then are kept.</p></div>';return '<div class="card forge"><div class="row sp"><span class="cap">Forge</span><span class="small muted">Upgrades use one shard type per step</span></div><div class="forge3">'+
   [0,1,2].map(function(i){return '<div class="fs t'+i+'"><b class="num">'+state[TIERK[i]]+'</b><span>'+TIERN[i]+'</span><small>Upgrade +'+(i+1)+'</small></div>';}).join('')+'</div><div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">'+
   [0,1].map(function(i){var ok=state[TIERK[i]]>=CONV[i];return '<button class="btn sm'+(ok?' pri':' ghost')+'" data-act="convert" data-id="'+i+'">'+CONV[i]+' '+TIERN[i].split(' ')[0].toLowerCase()+' → 1 '+TIERN[i+1].split(' ')[0].toLowerCase()+'</button>';}).join('')+'</div></div>';}
 function upRef(id){if(id.indexOf('e:')===0)return state.equipped[id.slice(2)]||null;var i=findBag(id);return i>=0?state.inventory[i]:null;}

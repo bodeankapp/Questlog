@@ -157,7 +157,7 @@ function shopView(){shopSync();var stock=shopStock(),sold=state.shop.sold;
    shardShopHtml()+
    '<div class="sech"><span class="cap">Gear for sale</span><span class="cap">refreshes daily</span></div><div class="stack">'+stock.map(function(it){var p=shopPrice(it),gone=sold.indexOf(it.id)>=0;return gone?'<div class="card muted small">Sold out: '+esc(it.name)+'</div>':itemHtml(it,{vs:true,side:true,actions:'<div class="row" style="margin-top:10px"><button class="btn sm pri" data-act="buy-gear" data-id="'+it.id+'"'+(state.gold<p?' disabled':'')+'>Buy for '+p+' gold</button></div>'});}).join('')+'</div>';}
 function menuList(){var rows=[['shop','chest','Shop'],['journal','journal','Journal'],['weeklog','plan','Weekly log'],['focus','focus','Focus mode'],['suggest','bulb','Quest suggestions'],['ach','trophy','Achievements'],['coll','paw','Companions and skins'],['quotes','quote','Quotes'],['stats','chart','Analytics'],['settings','gear','Settings']];
-  return '<div class="card" style="margin-top:12px"><ul class="menu">'+rows.map(function(r){return '<li><button class="mrow" data-act="go" data-id="'+r[0]+'">'+ic(r[1])+'<span>'+r[2]+'</span><span class="chev">'+ic('chev')+'</span></button></li>';}).join('')+'</ul></div>';}
+  return '<div class="card" style="margin-top:12px"><ul class="menu">'+rows.map(function(r){var lk=r[0]==='shop'&&!unlocked('shop');return '<li><button class="mrow'+(lk?' lk':'')+'" data-act="go" data-id="'+r[0]+'">'+ic(r[1])+'<span>'+r[2]+'</span>'+(lk?'<span class="small muted">'+ic('lock')+' Lv '+UNLOCK.shop[0]+'</span>':'<span class="chev">'+ic('chev')+'</span>')+'</button></li>';}).join('')+'</ul></div>';}
 
 /* ---------- notepad (one-off tasks for the day) ---------- */
 var FOLD=5;

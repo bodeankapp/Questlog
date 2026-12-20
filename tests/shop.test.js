@@ -4,6 +4,7 @@ const { chromium } = require('playwright');
 const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.route('**/fonts.*/**',r=>r.abort());
 await p.goto(APP);await p.waitForTimeout(300);
 const S=()=>p.evaluate(()=>({gold:window.__ql.state.gold,bag:window.__ql.state.inventory.length,pot:window.__ql.state.potions,dc:Object.keys(window.__ql.state.dayChests)}));
+await p.evaluate(()=>{window.__ql.state.xp=BOSS.cumXp(6);window.__ql.commit();});await p.waitForTimeout(3200); // Shop opens at level 5
 console.log('start',JSON.stringify(await S()));
 // quest gold
 await p.evaluate(()=>{[...document.querySelectorAll('li.todo')][0].querySelector('.check').click()});await p.waitForTimeout(150);

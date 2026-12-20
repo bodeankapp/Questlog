@@ -529,3 +529,9 @@ form[data-form=pjnew]{display:flex;flex-direction:column;gap:10px}
 .sfzl{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 6px}
 .sfzi{display:inline-flex;align-items:center;gap:6px}.sfzi svg{width:16px;height:16px;color:var(--accent-text)}
 .hage{margin:6px 2px 0}
+
+/* v130: features that open with level */
+.lockc{text-align:center;padding:28px 20px}.lockc .lockic svg{width:34px;height:34px;color:var(--accent-text);margin-bottom:8px}.lockc .bar{max-width:260px;margin:0 auto}
+.lockmini p svg{width:14px;height:14px;vertical-align:-2px}
+.mrow.lk{opacity:.7}.mrow.lk .small svg{width:13px;height:13px;vertical-align:-2px}
+.nb.lk{opacity:.55}
