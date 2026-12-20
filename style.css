@@ -451,3 +451,5 @@ form[data-form=task]{flex-wrap:wrap;gap:8px}form[data-form=task] input[name=titl
 .pd-d{margin-bottom:12px}.pd-d .slotbtn{max-width:100%}
 
 .req{display:grid;gap:6px;margin-bottom:8px}.req .rp{display:flex;gap:6px;min-width:0}.req .rp select,.req .rp input{flex:1;min-width:0}.req .rp input[type=number]{flex:0 0 84px}
+
+.bagf{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.bagf::-webkit-scrollbar{display:none}.bagf .chip{padding:6px 11px;font-size:11px}.bagf .chip b{opacity:.7;margin-left:3px}
