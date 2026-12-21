@@ -4,10 +4,12 @@ require('./_setup');
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844},acceptDownloads:true});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push('PAGEERR '+e.message));
 await p.route('**/fonts.*/**',r=>r.abort());await p.goto(APP);await p.waitForTimeout(1500);
-const bub=()=>p.evaluate(()=>document.querySelector('.hbub').innerText+' | '+document.querySelector('.stage3d.home3d').className.replace(' live',''));
+const bub=()=>p.evaluate(()=>{const e=document.getElementById('cbub');return (e&&!e.hidden?e.querySelector('.cbub-t').innerText:'none')+' | '+document.querySelector('.stage3d.home3d').className.replace(' live','');});
 console.log('start:',await bub());
 await p.evaluate(()=>document.querySelector('li.todo .check').click());await p.waitForTimeout(400);console.log('one done:',await bub());
-await p.evaluate(()=>document.querySelector('li.todo:not(.done) .check').click());await p.waitForTimeout(400);console.log('all done:',await bub());
+await p.evaluate(()=>document.querySelector('li.todo:not(.done) .check').click());
+// finishing the day can also level you up: the message then waits until the level-up screen is gone
+for(let i=0;i<20;i++){await p.waitForTimeout(400);if(!/^none/.test(await bub()))break;}console.log('all done:',await bub());
 for(const k of ['level','streak','year']){const ok=await p.evaluate(k=>{const cv=shareCanvas(k);return cv.width+'x'+cv.height+':'+(cv.toDataURL('image/png').length>20000);},k);console.log('card',k,ok);}
 await p.evaluate(()=>{document.querySelector('.nb[data-id="more"]').click();});await p.waitForTimeout(200);await p.evaluate(()=>document.querySelector('[data-act="go"][data-id="stats"]').click());await p.waitForTimeout(300);
 const [dl]=await Promise.all([p.waitForEvent('download',{timeout:5000}).catch(()=>null),p.evaluate(()=>document.querySelector('[data-act="share"][data-id="level"]').click())]);
