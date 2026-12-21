@@ -56,7 +56,7 @@ const EXPECT = {
              /android 10 documents writes: 0/, /errors \[\]/],
   'companion-bubble': [/on open: (Good morning! One small habit\?|Start with the easiest one\.|Still time for one small win today\.)/, /stage bubble gone: true/,
              /placement: fixed, above the menu, centered, has companion: true/, /switch while showing: .+ \| new shows: 0/, /toast and box: toast sits above the box/,
-             /after 6 seconds: none/, /switching tabs: none \| new shows: 0/, /first of two: 1 of 2 done\. Keep going!$/m, /tapped: none/, /untick and tick again: none/,
+             /after 3 seconds: none/, /switching tabs: none \| new shows: 0/, /first of two: 1 of 2 done\. Keep going!$/m, /tapped: none/, /untick and tick again: none/,
              /all done, on another tab: All done today! I'm proud of you\./, /reopen soon after: none/, /reopen 5 hours later: All done today! I'm proud of you\./, /errors \[\]/],
   'level-up-close': [/before closing: 27$/m, /while closing on its own: \["27 \(closing\)"\]/, /tapped away early: \["10 \(closing\)"\]/, /after: gone/, /errors \[\]/],
   'home-quests':    [/nav: Dungeon,Quests,Home,Hero,More/, /dentist done: true/, /picked day shows birthday: true/, /gym listed: true/,

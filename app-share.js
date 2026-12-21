@@ -17,9 +17,9 @@ function dayMood(){var t=today(),hs=agenda(t).all.filter(function(i){return i.t=
 /* The companion speaks now and then, in a floating box at the bottom of the screen (above the menu):
    - when the app opens and it has been quiet for BUB_GAP (a greeting that fits the day),
    - at three moments per day, each once: first habit done, halfway, everything done.
-   The box slides up, stays for BUB_SHOW, then slides away; tapping it closes it. It lives outside the
+   The box slides up, stays for BUB_SHOW (3 seconds), then slides away; tapping it closes it. It lives outside the
    page that render() rebuilds, so switching tabs never brings it back or replays it. */
-var BUB={t:0,rt:0,opened:false,el:null,msg:'',pending:null,pendAt:0},BUB_GAP=4*3600e3,BUB_SHOW=6000,BUB_RANK={start:0,first:1,half:2,done:3};
+var BUB={t:0,rt:0,opened:false,el:null,msg:'',pending:null,pendAt:0},BUB_GAP=4*3600e3,BUB_SHOW=3000,BUB_RANK={start:0,first:1,half:2,done:3};
 function bubGet(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}}
 function bubPut(k,v){try{localStorage.setItem(k,v);}catch(e){}}
 function bubBlocked(){return !state||!!gateView()||TR.on||!!document.getElementById('lvup');}

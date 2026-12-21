@@ -2,7 +2,7 @@ const APP='file://'+require('path').resolve(__dirname,'..','index.html');
 require('./_setup');
 // The companion's floating message box: shows now and then (on opening if quiet for 4 hours, and once at
 // each moment of the day: first habit, halfway, all done), sits above the bottom menu, fades after
-// 6 seconds, closes on tap, never comes back from switching Day/Week/Month, and never covers a toast.
+// 3 seconds, closes on tap, never comes back from switching Day/Week/Month, and never covers a toast.
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844}});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push('PAGEERR '+e.message));
 await p.route('**/fonts.*/**',r=>r.abort());
@@ -19,7 +19,7 @@ console.log('placement:',await p.evaluate(()=>{const e=document.getElementById('
 await tab('weekly');await p.waitForTimeout(200);await tab('monthly');await p.waitForTimeout(200);console.log('switch while showing:',await bub(),'| new shows:',await shows());
 await p.evaluate(()=>toast('+5 Forge shards, +3 gold'));await p.waitForTimeout(300);
 console.log('toast and box:',await p.evaluate(()=>{const t=document.getElementById('toast').getBoundingClientRect(),e=document.getElementById('cbub').getBoundingClientRect();return t.bottom<=e.top?'toast sits above the box':'overlap';}));
-await tab('daily');await p.waitForTimeout(6500);console.log('after 6 seconds:',await bub());
+await tab('daily');await p.waitForTimeout(3500);console.log('after 3 seconds:',await bub());
 for(const k of ['monthly','weekly','daily']){await tab(k);await p.waitForTimeout(150);}console.log('switching tabs:',await bub(),'| new shows:',await shows());
 await p.evaluate(()=>document.querySelector('.card.today li.todo:not(.done) .check').click());await p.waitForTimeout(400);console.log('first of two:',await bub());
 await p.evaluate(()=>document.getElementById('cbub').click());await p.waitForTimeout(500);console.log('tapped:',await bub());
