@@ -224,7 +224,7 @@ function showLevelUp(from,to){var old=document.getElementById('lvup');if(old)old
   var el=document.createElement('div');el.id='lvup';el.setAttribute('role','status');el.setAttribute('aria-live','polite');
   el.innerHTML='<div class="lvcard"><div class="lvcap">Level up</div><div class="lvnum disp" aria-label="Level '+to+'">'+lvlRoll(from,to)+'</div><div class="lvsub">You reached level '+to+'</div></div>';
   document.body.appendChild(el);
-  var end=function(){clearTimeout(LVUP);el.classList.remove('on');el.classList.add('off');setTimeout(function(){if(el.parentNode)el.remove();},500);};
+  var end=function(){clearTimeout(LVUP);el.classList.add('off');setTimeout(function(){if(el.parentNode)el.remove();},500);};
   requestAnimationFrame(function(){requestAnimationFrame(function(){el.classList.add('on');});});
   el.addEventListener('click',end);LVUP=setTimeout(end,2600);}
 /* New players meet the deeper systems one at a time; anyone at or past the level has them open */
