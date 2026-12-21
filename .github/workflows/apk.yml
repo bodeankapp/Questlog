@@ -40,7 +40,7 @@ jobs:
         run: |
           mkdir www
           cp *.html *.js *.css *.png *.webmanifest www/
-          if [ -d bg ]; then cp -r bg www/; fi
+          for d in bg sprites; do if [ -d $d ]; then cp -r $d www/; fi; done
 
       - name: Create the Capacitor Android project
         id: cap

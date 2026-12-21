@@ -5,7 +5,7 @@ const {chromium}=require('playwright');
 const seed={name:'Dean',onb:1,tourDone:1,xp:0,quests:[{id:'h1',kind:'daily',title:'Read',done:{},effort:1}]};
 (async()=>{const b=await chromium.launch();const errs=[];
 const open=async(extra)=>{const c=await b.newContext({viewport:{width:390,height:844},userAgent:extra&&extra.ua||undefined});
-  await c.addInitScript(([s,fake])=>{window.QL_CLOUD={url:'',key:''};if(!sessionStorage.getItem('seeded')){sessionStorage.setItem('seeded','1');localStorage.setItem('life-questlog-v1',JSON.stringify(s));}if(fake)eval(fake);},[seed,extra&&extra.fake||'']);
+  await c.addInitScript(([s,fake])=>{window.QL_CLOUD={url:'',key:''};if(!localStorage.getItem('ql-test-seeded')){localStorage.setItem('ql-test-seeded','1');localStorage.setItem('life-questlog-v1',JSON.stringify(s));}if(fake)eval(fake);},[seed,extra&&extra.fake||'']);
   const p=await c.newPage();p.on('pageerror',e=>errs.push('PAGEERR '+e.message));await p.route('**/fonts.*/**',r=>r.abort());await p.route('https://api.github.com/**',r=>r.abort());await p.goto(APP);await p.waitForTimeout(1500);return [c,p];};
 const sheet=p=>p.evaluate(()=>{const s=document.getElementById('sheet');return s&&!s.hidden?s.querySelector('h2').textContent:'none';});
 const ok=p=>p.evaluate(()=>{const b=document.querySelector('[data-sheet="ok"]');if(b)b.click();});

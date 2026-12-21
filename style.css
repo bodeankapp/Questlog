@@ -231,7 +231,7 @@ label.f{display:grid;gap:4px}
 .stage3d .fbp{position:absolute;right:12px;bottom:10px;width:84px}
 .stage3d.live .fb{visibility:hidden}
 .v3host{position:absolute;inset:0}
-.v3ctl{margin-top:10px}
+.v3ctl{margin:10px 0 14px}
 .v3ctl .btn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent-text)}
 .tl .tchip{display:none}
 
