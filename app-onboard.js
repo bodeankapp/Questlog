@@ -51,18 +51,18 @@ function gateView(){if(cloudOn()&&!CL.session&&!SKIP_INTRO)return authView();if(
 
 /* ---------- guided tour: a box around each button with a short explanation ---------- */
 var TOUR=[
-  ['.card.hh','This is your hero','Every habit, goal and quest you finish gives XP. Your hero levels up with you, and gear and bosses open up as you grow.'],
-  ['.seg2','Day, week, month and year','Switch between today\'s habits and your weekly, monthly and yearly goals. Each period also shows its calendar.'],
-  ['li.todo .check','Tick it when it\'s done','Tap the box when you have done a habit. You earn XP and gold, and the streak grows by a day.'],
-  ['li.todo .more','Options for a habit','Edit it, freeze it during a holiday without losing the streak, or retire it once it runs on its own.'],
-  ['[data-act="new"][data-kind="daily"]','Add a habit','Keep it small. Give it an anchor, like "After morning coffee", so it is tied to something you already do.'],
-  ['.sfzl','Streak freezes','Missing one day keeps your streak. A freeze protects a second missed day. You earn one for every 7 perfect days. Tap i to read more.'],
-  ['.hbox [data-act="ev-new"]','Events today','Add appointments and plans for today. Tick them off when they are done; they give XP too.'],
-  ['.notepad','Notepad','One-off to-dos for today. Finished tasks give forge shards to upgrade your gear.'],
-  ['.nb[data-id="plan"]','Quests','Big goals with steps, small side quests, and projects with tasks and status updates.'],
-  ['.nb[data-id="hero"]','Hero','Your gear, stats and skills. Chests give new gear; equip what makes you stronger.'],
-  ['.nb[data-id="dungeon"]','Dungeon','Fight bosses that stand for bad habits, with the strength you build. It opens at level 3.'],
-  ['.nb[data-id="more"]','More','Journal, weekly log, achievements, analytics and settings. You can replay this tour in Settings.']
+  ['.card.hh','This is you','Well, the hero version. Every habit, goal and quest you finish gives XP, and you two level up together. Gear, bosses and loot unlock as you climb.'],
+  ['.seg2','Pick your timeframe','Day shows today\'s habits. Week, Month and Year hold your bigger goals, each with its own calendar. Plan on Sunday, grind on Monday.'],
+  ['li.todo .check','Tap it, claim it','Did the thing? Tick the box. XP, gold and +1 on your streak, right away. You can tick it without doing it, but then you\'re only speedrunning past yourself.'],
+  ['li.todo .more','The three dots','Edit a habit, freeze it while you\'re on holiday (the streak stays safe), or retire it once it runs on autopilot. Retiring pays out.'],
+  ['[data-act="new"][data-kind="daily"]','Add a habit','Start embarrassingly small. Pick a difficulty (harder pays more XP) and an anchor like "After morning coffee", so it rides along with something you already do.'],
+  ['.sfzl','Extra lives','Miss one day and your streak survives anyway. A streak freeze covers a second miss, and you earn one for every 7 perfect days. Tap the i for the fine print.'],
+  ['.hbox [data-act="ev-new"]','Today\'s events','Appointments and plans for today. Dentist at 3? Put it here. Ticking events off gives XP too, the only good thing about the dentist.'],
+  ['.notepad','Notepad','For random to-dos that don\'t deserve to be a habit. Finishing them drops forge shards, which upgrade your gear.'],
+  ['.nb[data-id="plan"]','Quests','Your big goals broken into steps, plus side quests and full projects. It explains itself the first time you open it.'],
+  ['.nb[data-id="hero"]','Hero','Gear, stats, skills and your companion. Chest loot lands here. Equip whatever makes the numbers go up.'],
+  ['.nb[data-id="dungeon"]','Dungeon','Bosses named after bad habits, starting with The Snooze Button. You beat them with the strength you build here. Opens at level 3.'],
+  ['.nb[data-id="more"]','More','Journal, focus timer, achievements, stats, settings, and a Guide with everything from this tour, in case you tapped through it a little fast.']
 ];
 var TR={on:false,i:0,el:null};
 function tourMaybe(){if(TR.on){setTimeout(tourPlace,30);return;}

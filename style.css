@@ -601,3 +601,15 @@ body.bub-on .toast{bottom:calc(110px + var(--bubh,56px) + var(--sa-bottom))}
 /* v140: progress toward each achievement */
 .achb{min-width:0;flex:1}
 .achp{display:flex;align-items:center;gap:10px;margin:6px 0 2px}.achp .bar{flex:1;margin:0;height:6px}.achp .num{white-space:nowrap;color:var(--muted)}
+
+/* v142: page intros and notices (bottom sheet), Guide lists */
+.sheet{position:fixed;inset:0;z-index:70;display:flex;align-items:flex-end;justify-content:center;background:rgba(6,6,12,0);transition:background .25s}
+.sheet.in{background:rgba(6,6,12,.45)}
+.sheet-card{width:min(520px,100%);margin:0 10px calc(10px + var(--sa-bottom));padding:20px 20px 16px;border-radius:24px;border:1px solid var(--line2);background:var(--panel);color:var(--fg);box-shadow:var(--shadow-lg);
+  transform:translateY(105%);transition:transform .3s cubic-bezier(.2,.9,.3,1.1)}
+.sheet.in .sheet-card{transform:none}
+.sheet-card h2{font-size:22px;margin:0 0 10px;text-wrap:balance}
+.sheet-card ul,.gl{margin:0 0 12px;padding-left:18px;display:grid;gap:7px;line-height:1.45}
+.sheet-card .small{margin:0 0 12px}
+.gl{margin:8px 0 0}
+@media (prefers-reduced-motion:reduce){.sheet,.sheet-card{transition:none}}

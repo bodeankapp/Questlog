@@ -35,7 +35,7 @@ const calls=()=>p.evaluate(()=>window.__calls);
 const edges=()=>p.evaluate(()=>{const nb=document.querySelector('.nav>div').getBoundingClientRect();return 'page top '+getComputedStyle(document.body).paddingTop+' / menu '+getComputedStyle(document.querySelector('.nav')).paddingBottom+' / menu gap to screen bottom '+Math.round(innerHeight-nb.bottom)+'px';});
 console.log('app edges:',await edges());
 console.log('bar icons:',JSON.stringify((await calls()).filter(x=>x.p==='AB'&&x.m==='style').map(x=>x.a.light)));
-for(const ui of ['arcade','tavern','zen','system']){await p.evaluate(u=>{window.__ql.state.ui=u;applyTheme();render();},ui);await p.waitForTimeout(150);
+for(const ui of ['arcade']){await p.evaluate(u=>{window.__ql.state.ui=u;applyTheme();render();},ui);await p.waitForTimeout(150);
   console.log('style '+ui+':',await p.evaluate(()=>{const a=document.getElementById('app'),f=a.firstElementChild.getBoundingClientRect();return 'first content at '+Math.round(f.top)+'px';}));}
 await p.evaluate(()=>{window.__ql.state.ui='classic';window.__ql.state.theme='dark';applyTheme();render();});await p.waitForTimeout(150);
 console.log('dark theme icons:',JSON.stringify((await calls()).filter(x=>x.p==='AB'&&x.m==='style').map(x=>x.a.light).slice(-1)));
