@@ -3,7 +3,7 @@ const APP='file://'+require('path').resolve(__dirname,'..','index.html');
 // A player who already has progress skips the questions but gets the tour once. Both can be replayed from Settings.
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const errs=[];
- const page=async(seed)=>{const c=await b.newContext({viewport:{width:390,height:844}});const p=await c.newPage();p.on('pageerror',e=>errs.push('PAGEERR '+e.message));
+ const page=async(seed)=>{const c=await b.newContext({viewport:{width:390,height:844}});await c.addInitScript(()=>{window.QL_CLOUD={url:'',key:''};});const p=await c.newPage();p.on('pageerror',e=>errs.push('PAGEERR '+e.message));
    await p.route('**/fonts.*/**',r=>r.abort());if(seed)await p.addInitScript(s=>{if(!sessionStorage.getItem('s')){sessionStorage.setItem('s','1');localStorage.setItem('life-questlog-v1',JSON.stringify(s));}},seed);
    await p.goto(APP);await p.waitForTimeout(1200);return p;};
  const txt=p=>p.evaluate(()=>document.getElementById('app').innerText.replace(/\s+/g,' '));
