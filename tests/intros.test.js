@@ -20,7 +20,7 @@ await tab(p,'dungeon');await p.waitForTimeout(500);console.log('dungeon while lo
 await tab(p,'hero');await p.waitForTimeout(500);console.log('hero:',await sheet(p));await ok(p);await p.waitForTimeout(300);
 await tab(p,'more');await p.waitForTimeout(300);await p.evaluate(()=>document.querySelector('[data-act="go"][data-id="guide"]').click());await p.waitForTimeout(400);
 console.log('guide:',await p.evaluate(()=>[...document.querySelectorAll('#app .card .cap')].map(x=>x.textContent).slice(0,6).join(' | ')));
-console.log('styles:',await p.evaluate(()=>UISTYLES.map(u=>u[0]).join(',')));
+console.log('styles:',await p.evaluate(()=>UISTYLES.map(u=>u[0]).slice(0,2).join(',')));
 console.log('seen before reload:',await p.evaluate(()=>JSON.stringify(JSON.parse(localStorage.getItem('life-questlog-v1')).intro)));
 await p.reload();await p.waitForTimeout(1500);console.log('seen after reload:',await p.evaluate(()=>JSON.stringify(window.__ql.state.intro)));await tab(p,'plan');await p.waitForTimeout(500);console.log('after reload, quests:',await sheet(p));
 await c.close();

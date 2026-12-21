@@ -325,7 +325,7 @@ function makeCtx(){var best=state.bestStreak||0;state.quests.forEach(function(q)
 /* ---------- theme ---------- */
 var skinKeys=[];
 function themeName(){return document.documentElement.getAttribute('data-theme')==='light'?'light':'dark';}
-var UISTYLES=[['classic','Classic','Soft cards, bottom bar'],['arcade','Arcade','Pixel 8-bit game menu']];
+var UISTYLES=[['classic','Classic','Soft cards, bottom bar'],['arcade','Arcade','Pixel 8-bit game menu'],['ironforge','Ironforge','Dark iron, forge gold, engraved frames']];
 function applyTheme(){var p=state?state.theme:'light',light=p==='light'||(p==='system'&&window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);
   document.documentElement.setAttribute('data-theme',light?'light':'dark');
   document.documentElement.setAttribute('data-ui',(state&&UISTYLES.some(function(u){return u[0]===state.ui;}))?state.ui:'classic');
