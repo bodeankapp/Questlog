@@ -32,7 +32,7 @@ var BGS=[
   {id:'void',name:'Void Rift',need:'boss_9',css:
     'radial-gradient(closest-side at 50% 42%,transparent 70%,rgba(190,120,255,.9) 74%,rgba(120,60,220,.4) 80%,transparent 88%) center/78% 70% no-repeat,radial-gradient(40% 35% at 50% 42%,rgba(140,70,255,.35),transparent 70%),'+BG_STARS+',linear-gradient(#030206,#0d0618)'},
   /* pixel-art scenes (bg/*.png, drawn by code) */
-  {id:'whisperwood',name:'Whisperwood',need:'level_10',px:1,css:"url('bg/whisperwood.png') center/cover no-repeat,#0b0b14"},
+  {id:'whisperwood',name:'Whisperwood',need:'level_10',px:1,css:"linear-gradient(160deg,rgba(8,8,16,.55),transparent 42%),url('bg/whisperwood.png') center/cover no-repeat,#0b0b14"},
   {id:'fallen',name:'Fallen Kingdom',need:'boss_1',px:1,css:"url('bg/fallen-kingdom.png') center/cover no-repeat,#0b0b14"},
   {id:'crystal',name:'Crystal Hollow',need:'quests_100',px:1,css:"url('bg/crystal-hollow.png') center/cover no-repeat,#0b0b14"},
   {id:'ember',name:'Ember Depths',need:'chests_25',px:1,css:"url('bg/ember-depths.png') center/cover no-repeat,#0b0b14"},
@@ -40,7 +40,10 @@ var BGS=[
   {id:'moonlake',name:'Moonlake Keep',need:'perfect_days_30',px:1,css:"url('bg/moonlake-keep.png') center/cover no-repeat,#0b0b14"},
   {id:'gravewatch',name:'Gravewatch',need:'streak_100',px:1,css:"url('bg/gravewatch.png') center/cover no-repeat,#0b0b14"},
   {id:'rust',name:'Rust Horizon',need:'focus_100h',px:1,css:"url('bg/rust-horizon.png') center/cover no-repeat,#0b0b14"},
-  {id:'frostspire',name:'Frostspire',need:'level_75',px:1,css:"url('bg/frostspire.png') center/cover no-repeat,#0b0b14"}
+  {id:'frostspire',name:'Frostspire',need:'level_75',px:1,css:"url('bg/frostspire.png') center/cover no-repeat,#0b0b14"},
+  {id:'valley',name:'Sunlit Valley',need:'first_weekly',px:1,css:"linear-gradient(160deg,rgba(8,8,16,.55),transparent 42%),url('bg/sunny-valley.png') center/cover no-repeat,#0b0b14"},
+  {id:'goldcave',name:'Golden Grotto',need:'legendary',px:1,css:"linear-gradient(160deg,rgba(8,8,16,.55),transparent 42%),url('bg/golden-cave.png') center/cover no-repeat,#0b0b14"},
+  {id:'amethyst',name:'Amethyst Cavern',need:'skill_25',px:1,css:"url('bg/amethyst-cave.png') center/cover no-repeat,#0b0b14"}
 ];
 (function(){var css=BGS.map(function(b){return '.stage3d[data-bg="'+b.id+'"],.bgsw[data-bg="'+b.id+'"]{background:'+b.css+(b.px?';image-rendering:pixelated':'')+'}';}).join('\n'),s=document.createElement('style');s.id='bg-css';s.textContent=css;document.head.appendChild(s);})();
 function bgById(id){return BGS.filter(function(b){return b.id===id;})[0]||null;}
