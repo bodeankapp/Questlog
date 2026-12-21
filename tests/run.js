@@ -67,6 +67,10 @@ const EXPECT = {
   'intros': [/home: none/, /quests first time: Quests: the long game/, /after got it: none/, /quests again: none/, /projects: Projects/, /dungeon while locked: none/, /hero: Your hero/,
              /guide: Home screen \| XP and difficulty \| Streaks \| Reminders \| Quests: the long game \| Projects/, /styles: classic,arcade/, /seen after reload: \{"plan":1,"projects":1,"hero":1\}/, /after reload, quests: none/,
              /android notice: Reminders are on \| asked: true \| reminder on: true \| scheduled: true/, /android second start: none \| asked again: 0/, /errors \[\]/],
+  'collection': [/start: chick Lv 1 bonus \+3% XP/, /after one habit: pet xp 10 from the habit/, /unlock card: ACHIEVEMENT UNLOCKED/, /level up: Lv 5 \| Level 5! My bonus is now \+3\.6% XP\./,
+             /bonus at 1\/10\/20\/30: \+3% XP \| \+4\.4% XP \| \+5\.9% XP \| \+7\.5% XP/, /fight share at 1\/30: 6% \/ 25%/, /fight: Ember Chick joins \| strikes logged: \d+ \| frames with pet damage: (\d+)\/\1/,
+             /win chance with\/without pet: true/, /backgrounds: Night Sky\*, Moonlit Forest\*, Mountain Dawn,/, /stage background: forest \| painted: true/,
+             /achievement reward line: Unlocks the Moonlit Forest background/, /errors \[\]/],
   'home-quests':    [/nav: Dungeon,Quests,Home,Hero,More/, /dentist done: true/, /picked day shows birthday: true/, /gym listed: true/,
                      /pgoto -> tab: monthly/, /QUESTS: title: Quests chips: Main\|Side\|Projects\|Log/, /habit from quests -> tab: home listed: true/,
                      /project created & shown: true/, /More has Projects: false/, /go projects -> plan Projects/, /ev-new from hero -> home form: true/, /errors \[\]/]

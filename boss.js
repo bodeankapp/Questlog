@@ -311,7 +311,14 @@ var BOSS = (function () {
         if (shield > 0) { var ab = Math.min(shield, d); shield -= ab; d -= ab; absorbed += ab; }
         bHp -= d; dealt += d;
       }
+      var pDealt = 0, pet = hero.pet;
+      if (pet && pet.pct > 0 && (bHp > 0 || pHp > 0)) { // your companion strikes too
+        var onP = pHp > 0, pd = dmg(hAtk, boss.def * (onP ? duo.def : defMul)) * pet.pct;
+        if (onP) pHp -= pd; else { if (shield > 0) { var ab2 = Math.min(shield, pd); shield -= ab2; pd -= ab2; } bHp -= pd; }
+        pDealt = pd;
+      }
       rl.push('You ' + (dealt > 0 ? 'hit for ' + r0(dealt) + (crits ? ' (CRIT x' + crits + '!)' : '') : (absorbed > 0 ? 'batter its shield for ' + r0(absorbed) : (miss ? 'swing at thin air' : 'barely scratch it'))) + (miss ? ', ' + miss + ' dodged' : ''));
+      if (pDealt > 0) rl.push(pet.name + ' strikes for ' + r0(pDealt));
       if (mThorn && dealt > 0) { var th = dealt * mThorn.value; hHp -= th; rl.push('thorns sting you for ' + r0(th)); }
       if (pHp <= 0 && duo && !duo.fell) { duo.fell = true; rl.push(duo.name + ' falls'); }
       for (var pi = 0; pi < phases.length; pi++) {
@@ -323,7 +330,7 @@ var BOSS = (function () {
         }
       }
       if (bHp <= 0 && pHp <= 0) { say('Round ' + rounds + ': ' + rl.join('; ') + '. ' + boss.name + ' falls!');
-        frames.push({ r: rounds, hDealt: r0(dealt), hCrit: crits > 0, hMiss: miss, hAbsorbed: r0(absorbed), bTaken: 0, bCrit: false, heroHp: Math.max(0, r0(hHp)), heroMax: r0(hMax), bossHp: 0, bossMax: r0(bossMax), shield: 0, enraged: enraged, end: 'boss' });
+        frames.push({ r: rounds, hDealt: r0(dealt), pDealt: r0(pDealt), hCrit: crits > 0, hMiss: miss, hAbsorbed: r0(absorbed), bTaken: 0, bCrit: false, heroHp: Math.max(0, r0(hHp)), heroMax: r0(hMax), bossHp: 0, bossMax: r0(bossMax), shield: 0, enraged: enraged, end: 'boss' });
         break; }
       // boss acts
       var bAtk = boss.atk * atkMul * (enraged ? 1 + enrageBonus : 1);
@@ -345,7 +352,7 @@ var BOSS = (function () {
       var potion = null, healed = 0;
       if (opts.heal && !healUsed && hHp > 0 && hHp < 0.35 * hMax) { healed = Math.min(hMax - hHp, (HEAL_PCT + (hero.healPct || 0)) * hMax); hHp += healed; healUsed = true; potion = 'heal'; rl.push('you drink a Health potion (+' + r0(healed) + ')'); }
       say('Round ' + rounds + ': ' + rl.join('; ') + '. [You ' + r0(Math.max(0, hHp)) + ' / It ' + r0(tot()) + ']');
-      frames.push({ r: rounds, hDealt: r0(dealt), hCrit: crits > 0, hMiss: miss, hAbsorbed: r0(absorbed), bTaken: r0(taken), bCrit: bcrits > 0, heroHp: Math.max(0, r0(hHp)), heroMax: r0(hMax), bossHp: r0(tot()), bossMax: r0(bossMax), shield: r0(Math.max(0, shield)), phase: phaseNow, partner: duo ? (pHp > 0 ? 1 : 0) : -1, enraged: enraged, enrageNow: enraged && rounds === Math.max(1, boss.enrageRound), potion: potion, healed: r0(healed), drain: mLife ? r0(Math.max(0, Math.min(mainMax, taken * mLife.value))) : 0, regen: mRegen ? 1 : 0, end: hHp <= 0 ? 'hero' : (tot() <= 0 ? 'boss' : null) });
+      frames.push({ r: rounds, hDealt: r0(dealt), pDealt: r0(pDealt), hCrit: crits > 0, hMiss: miss, hAbsorbed: r0(absorbed), bTaken: r0(taken), bCrit: bcrits > 0, heroHp: Math.max(0, r0(hHp)), heroMax: r0(hMax), bossHp: r0(tot()), bossMax: r0(bossMax), shield: r0(Math.max(0, shield)), phase: phaseNow, partner: duo ? (pHp > 0 ? 1 : 0) : -1, enraged: enraged, enrageNow: enraged && rounds === Math.max(1, boss.enrageRound), potion: potion, healed: r0(healed), drain: mLife ? r0(Math.max(0, Math.min(mainMax, taken * mLife.value))) : 0, regen: mRegen ? 1 : 0, end: hHp <= 0 ? 'hero' : (tot() <= 0 ? 'boss' : null) });
       phaseNow = null;
     }
     var win = tot() <= 0 && hHp > 0;

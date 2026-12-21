@@ -13,7 +13,7 @@ function fx(n,L){return Math.round(n*BOSS.xm(L||lvl()));}
 function fxs(n,L){var v=fx(n,L);return fmtN(v);}
 function logPush(text,amount,stat){state.log.unshift({t:Date.now(),text:text,amount:amount,stat:stat,m:BOSS.xm(lvl())});if(state.log.length>60)state.log.length=60;}
 function award(stat,amount,text){var sts=Array.isArray(stat)?stat:[stat],bL=lvl(),bS=sts.map(skillLv);
-  state.xp=Math.max(0,state.xp+amount);sts.forEach(function(k){state.stats[k]=Math.max(0,(state.stats[k]||0)+amount);});logPush(text,amount,sts[0]);
+  state.xp=Math.max(0,state.xp+amount);if(typeof petGain==='function')petGain(amount);sts.forEach(function(k){state.stats[k]=Math.max(0,(state.stats[k]||0)+amount);});logPush(text,amount,sts[0]);
   var aL=lvl(),ups=[];sts.forEach(function(k,i){if(skillLv(k)>bS[i])ups.push(statName(k)+' Lv '+skillLv(k));});
   if(amount>0){if(aL>bL){ui.flash=true;toast('Level up! You are Lv '+aL,true);}else toast('+'+fxs(amount,bL)+' XP \u00b7 '+sts.map(statName).join(' + ')+(ups.length?' \u00b7 '+ups.join(', '):''));}
   else if(amount<0)toast('-'+fxs(-amount,bL)+' XP');}
@@ -23,11 +23,13 @@ function checkAch(){if(checking||!state)return;checking=true;
     var cx=makeCtx();state.sbest=state.sbest||{};Object.keys(cx.streaks).forEach(function(k){state.sbest[k]=cx.streaks[k].best;});
     var r=FEAT.applyAchievements(state,cx,Date.now());state=r.state;
     if(r.newlyEarned.length){var sum=0;r.newlyEarned.forEach(function(a){sum+=a.xp;logPush('Achievement: '+a.name,a.xp,a.stat||'spirit');});
-      var extra='',n=achCount(),nc=compOpen(n),ns=COMP.unlockedSkins(n);
-      if(nc.length>bc){var c=COMP.LIST.filter(function(x){return x.id===nc[nc.length-1];})[0];extra+=' · New companion: '+(c?c.name:'');}
-      if(ns.length>bs)extra+=' · New armor skin';
-      if(lvl()>bL){ui.flash=true;extra+=' · Level up!';}
-      toast('Achievement: '+r.newlyEarned.map(function(a){return a.name;}).join(', ')+' (+'+fxs(sum)+' XP)'+extra,true);}
+      var gets=[],n=achCount(),nc=compOpen(n),ns=COMP.unlockedSkins(n);
+      r.newlyEarned.forEach(function(a){var bg=bgFor(a.id);if(bg)gets.push({bg:bg.id,text:'New background: '+bg.name});});
+      if(nc.length>bc){var c=COMP.LIST.filter(function(x){return x.id===nc[nc.length-1];})[0];if(c)gets.push({pet:c.id,text:'New companion: '+c.name});}
+      if(ns.length>bs){var sk=ns[ns.length-1];gets.push({text:'New armor skin'+(sk&&sk.name?': '+sk.name:'')});}
+      if(lvl()>bL)ui.flash=true;
+      var names=r.newlyEarned.map(function(a){return a.name;});
+      celebrate({cap:names.length>1?names.length+' achievements unlocked':'Achievement unlocked',title:names.join(', '),sub:'+'+fxs(sum)+' XP'+(gets.length?' · tap to close':''),gets:gets});}
   }finally{checking=false;}}
 
 /* ---------- quest actions ---------- */
@@ -207,6 +209,6 @@ function fightBoss(i){var preL=lvl(),b=BOSS.BOSSES[i],hero=heroObj(),useH=state.
   if(useP)state.potions.power--;if(res.usedHeal)state.potions.heal--;
   var modal={type:'fight',lv:preL,i:i,res:res,first:first&&!paid,rew:rew,chest:chest},ar=$('#arena');
   if(window.BATTLE&&ar&&res.frames&&res.frames.length){state.updatedAt=Date.now();save();ui.fighting=true;
-    var inst=BATTLE.play(ar,res.frames,{win:res.win,bossName:b.name,onDone:function(){ui.fighting=false;try{if(inst)inst.destroy();}catch(e){}ui.modal=modal;commit();}});return;}
+    var inst=BATTLE.play(ar,res.frames,{win:res.win,bossName:b.name,petName:hero.pet?hero.pet.name:'',onDone:function(){ui.fighting=false;try{if(inst)inst.destroy();}catch(e){}ui.modal=modal;commit();}});return;}
   ui.modal=modal;commit();}
 

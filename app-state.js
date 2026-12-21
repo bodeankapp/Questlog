@@ -44,7 +44,7 @@ function evById(id){return state.events.filter(function(e){return e.id===id;})[0
 function byId(id){return state.quests.filter(function(q){return q.id===id;})[0];}
 function statName(k){if(!k)return 'Overall';return (STATS.filter(function(s){return s[0]===k;})[0]||[0,k])[1];}
 function compOpen(n){var r=COMP.unlocked(n),o=(state&&state.compOwned)||[];o.forEach(function(id){if(r.indexOf(id)<0)r.push(id);});return r;} /* unlocked now, plus any you already had before the unlock counts went up */
-function cB(){try{if(compOpen(achCount()).indexOf(state.companion)<0)return {};return COMP.boostOf(state&&state.companion)||{};}catch(e){return {};}}
+function cB(){try{if(compOpen(achCount()).indexOf(state.companion)<0)return {};return (typeof petBoost==='function'?petBoost(state.companion):COMP.boostOf(state&&state.companion))||{};}catch(e){return {};}}
 function cbm(k){return 1+(cB()[k]||0)/100;} /* active companion boost as a multiplier */
 function unit(q){return UNIT[q.kind]*q.effort*cbm('xp');}
 function pad(n){return String(n).padStart(2,'0');}
@@ -301,7 +301,7 @@ function skillInfo(){var sl=skillLevels(),sb=skillBonus(),rows=Object.keys(SKB).
     for(st in (d.abs||{}))parts.push('+'+(st==='spd'?spdP(d.abs[st]*(sl[sk]-1)):(d.abs[st]*(sl[sk]-1)).toFixed(1)+'%')+' '+SKL[st]);
     return '<div class="upi"><b>'+d.label+' '+sl[sk]+'</b> <span>'+(sl[sk]>1?parts.join(' · '):'No bonus yet')+'</span></div>';}).join('');
   return '<div class="card"><div class="row sp"><span class="cap">Skill bonuses '+infoBtn('skills')+'</span></div>'+((ui.info&&ui.info.skills)?'<div class="infon upn" role="note"><div class="small muted">Each skill level gives a permanent bonus. Body: more health and attack. Craft: crit. Mind: speed and luck. Spirit: defence. Career: luck. They add on top of your gear. The total from all skills is capped: +30% health, +15% attack, +30% defence, +5% crit, +8% speed, +15% luck. A boss weak to a skill still gives +10% attack as well.</div>'+rows+'<div class="cap" style="margin:14px 0 0">Skill XP</div>'+skillXpCard()+'</div>':'<p class="small muted" style="margin:6px 0 0">Train a skill to get stronger. Tap i for the bonuses and your skill XP.</p>')+'</div>';}
-function heroObj(){return {level:lvl(),stats:heroStats(),skillLevels:skillLevels(),healPct:(cB().heal||0)/100};}
+function heroObj(){return {level:lvl(),stats:heroStats(),skillLevels:skillLevels(),healPct:(cB().heal||0)/100,pet:typeof petObj==='function'?petObj():null};}
 function achCount(){return Object.keys(state.achievements||{}).length;}
 /* ---------- streaks: log-in days, perfect days / weeks / months / years ---------- */
 function touchLogin(){var t=today(),l=state.login||(state.login={last:'',streak:0,best:0});if(l.last===t)return false;

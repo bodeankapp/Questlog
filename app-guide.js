@@ -46,10 +46,11 @@ var INTRO={
     'They refresh every day. Add one with a single tap.']},
   ach:{t:'Achievements',b:[
     'Each achievement gives XP, and the bar shows how close you are.',
-    'The more you earn, the more companions and armor skins you unlock.']},
-  coll:{t:'Companions and skins',b:[
-    'Pick one companion to bring along. Each one gives its own bonus.',
-    'Skins change the colour of your armor. Both unlock by earning achievements.']},
+    'Some unlock a background for your hero. The more you earn in total, the more companions and armor skins you get.']},
+  coll:{t:'Your collection',b:[
+    'Bring one companion along. It gives its bonus, earns XP with you and levels up to '+PET_MAX+'. Every level makes its bonus a bit bigger.',
+    'Your companion also fights next to you against bosses, and hits harder as it levels.',
+    'Pick a background for your hero and a colour for your armor. Both unlock with achievements.']},
   quotes:{t:'Quotes',b:[
     'Something to read when your motivation is on a coffee break.',
     'Save the ones that hit. Five saves unlocks an achievement.']},
