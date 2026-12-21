@@ -1,4 +1,5 @@
 const APP='file://'+require('path').resolve(__dirname,'..','index.html');
+require('./_http'); // served over http, not file:// (see _http.js)
 // First-visit intros per page (once), the Guide, and reminders switched on by default in the Android app.
 // Runs like a real player (no ql-skip-intro), with the home tour already done.
 const {chromium}=require('playwright');

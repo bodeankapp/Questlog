@@ -97,7 +97,9 @@ const EXPECT = {
                      /box: above the menu, inside screen: true/, /still up after 4 s: true/, /after 6 s: none/, /tick again: none \| seen tick$/m, /second moment same day: none \| seen tick$/m,
                      /next day: NEW LORE CARD! Smart move\. Tiny beats heroic.* \| seen tick,tiny/, /tapped: none/, /open moments: back,miss/, /streak moments: tick,s7/,
                      /lore section: Habit lore ?2\/14 found/, /found cards: Every rep is a vote \| Tiny beats heroic/, /locked cards: 12 all \?\?\? true \| first hint: /,
-                     /card sheet: Every rep is a vote \| .*Atomic Habits, 2018\) \| Lore card found/, /saved: seen tick,tiny \| texts ok: true/, /errors \[\]/]
+                     /card sheet: Every rep is a vote \| .*Atomic Habits, 2018\) \| Lore card found/, /saved: seen tick,tiny \| texts ok: true/, /errors \[\]/],
+  'save-durability': [/reloads: 36 lost: 0$/m, /gold kept: true/, /backup key: Dean:3/, /corrupt main: restored Dean:3:300 \| saved Dean:3:300 \| broken copy kept: true \| toast: true/,
+                     /missing main: restored Dean:3:300/, /blank over progress: saved Dean:3:300/, /broken quest: opens Dean:3:300/, /after wipe: Hero \| old hero in backup: false/, /errors \[\]/]
 };
 const FAIL = /PAGEERR|TypeError|ReferenceError|TimeoutError|SyntaxError|errors2? \[\s*['"{]/;
 

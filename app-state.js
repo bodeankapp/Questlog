@@ -161,6 +161,7 @@ function migrateItem(it,lv){ // old items: attack/defence/health x10 + new rarit
 function normalize(r){var s=JSON.parse(JSON.stringify(r));
   s.stats=Object.assign({body:0,mind:0,craft:0,career:0,spirit:0},s.stats||{});
   ['quests','log','inventory','bossesDefeated','savedQuotes','dismissedSuggestions','acceptedSuggestions'].forEach(function(k){if(!Array.isArray(s[k]))s[k]=[];});
+  s.quests=s.quests.filter(function(q){return q&&typeof q==='object';});s.inventory=s.inventory.filter(function(x){return x&&typeof x==='object';});
   s.quests.forEach(function(q){q.days=Array.isArray(q.days)?q.days.filter(function(x){return x>=0&&x<=6&&x%1===0;}):[];q.subs=Array.isArray(q.subs)?q.subs:[];q.fz=(Array.isArray(q.fz)?q.fz:[]).filter(function(z){return z&&/^\d{4}-\d\d-\d\d$/.test(z.f)&&/^\d{4}-\d\d-\d\d$/.test(z.t)&&z.f<=z.t;}).map(function(z){return {f:z.f,t:z.t};}).slice(-12);q.st=STAT_K[q.st]?q.st:'';q.ups=cleanUps(q.ups);q.subs.forEach(function(x){x.st=STAT_K[x.st]?x.st:'';x.ups=cleanUps(x.ups);});q.effort=+q.effort||1;if(!Array.isArray(q.stats)||!q.stats.length)q.stats=[q.stat||'mind'];q.lock=!!q.lock&&!!LOCKN[q.kind];q.req=(Array.isArray(q.req)?q.req:[]).filter(function(r){return r&&({count:1,after:1,date:1,streak:1})[r.t];}).slice(0,3);});
   if(!s.lockPerfect1){s.lockPerfect1=true;s.quests.forEach(function(q){if(LOCKN[q.kind]&&/perfect/i.test(q.title||'')&&!q.lock){q.lock=true;q.effort=5;q.stats=STATS.map(function(x){return x[0];});q.stat=q.stats[0];}});}
   s.sfz=Number.isFinite(+s.sfz)&&s.sfz!==undefined&&s.sfz!==null?Math.max(0,Math.min(SFZ_MAX,Math.floor(+s.sfz))):1;s.sfzProg=Math.max(0,Math.floor(+s.sfzProg||0));s.sfzDays=(s.sfzDays&&typeof s.sfzDays==='object')?s.sfzDays:{};if(!/^\d{4}-\d{2}-\d{2}$/.test(s.sfzSeen||''))s.sfzSeen=FEAT.addDays(today(),-1);
@@ -213,8 +214,23 @@ function normalize(r){var s=JSON.parse(JSON.stringify(r));
   if(!s.actBack){s.actBack=true;s.tasks.forEach(function(t){if(t.done)s.activity.push({d:t.date,t:new Date(t.date+'T12:00:00').getTime(),k:'task',key:'t'+t.id,title:t.title,xp:t.gxp||0,m:1,st:''});});s.events.forEach(function(e){if(e.done)s.activity.push({d:e.date,t:new Date(e.date+'T12:00:00').getTime(),k:'event',key:'e'+e.id,title:e.title,xp:e.gxp||0,m:1,st:''});});}
   s.ui=UISTYLES.some(function(u){return u[0]===s.ui;})?s.ui:'classic';s.themeChosen=!!s.themeChosen;if(!s.theme||(s.theme==='system'&&!s.themeChosen))s.theme='light';
   return s;}
-function load(){try{var t=localStorage.getItem(KEY);return t?normalize(JSON.parse(t)):null;}catch(e){return null;}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}if(typeof clSoon==='function')clSoon();if(typeof nativeAfter==='function')nativeAfter();}
+/* Saving safely: a save the app cannot read is never replaced by a blank hero without a copy, a blank hero is never
+   written over saved progress, and the last good save is kept under KEY+'-bak' to restore from when the main copy is missing or unreadable. */
+var BAK=KEY+'-bak',SAVE={bakAt:0,restored:false};
+function saveBlank(s){return !s||typeof s!=='object'||(!(+s.totalCompleted)&&!((s.activity||[]).length)&&!s.onb&&!s.tourDone);}
+function lsPut(k,t){try{localStorage.setItem(k,t);return true;}catch(e){return false;}}
+function readSave(k){var t=null;try{t=localStorage.getItem(k);}catch(e){return {err:e};}if(!t)return {raw:null};
+  try{var o=JSON.parse(t);if(!o||typeof o!=='object'||Array.isArray(o))throw new Error('not a save');return {raw:t,s:normalize(o)};}catch(e){return {raw:t,err:e};}}
+function load(){var m=readSave(KEY);if(m.s){if(!saveBlank(m.s)&&!lsPut(BAK,m.raw))try{localStorage.removeItem(BAK);}catch(e){}SAVE.bakAt=Date.now();return m.s;}
+  if(m.raw)lsPut(KEY+'-broken',m.raw); /* keep the unreadable copy instead of losing it */
+  var b=readSave(BAK);if(b.s){SAVE.restored=true;setTimeout(function(){if(typeof toast==='function')toast('Your progress was restored from the backup copy.');},1500);return b.s;}
+  return null;}
+function wipeSave(){try{localStorage.removeItem(KEY);localStorage.removeItem(BAK);}catch(e){}} /* signing out or deleting the account: no backup to come back from */
+function save(force){var t;try{t=JSON.stringify(state);}catch(e){return;}
+  if(!force&&saveBlank(state)){var cur=null;try{cur=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}if(cur&&!saveBlank(cur))t=null;} /* never a blank hero over saved progress */
+  if(t){if(!lsPut(KEY,t)){try{localStorage.removeItem(BAK);}catch(e){}if(!lsPut(KEY,t)){try{localStorage.setItem('ql-snaps',JSON.stringify(JSON.parse(localStorage.getItem('ql-snaps')||'[]').slice(0,1)));}catch(e){}if(!lsPut(KEY,t)&&typeof toast==='function')toast('The phone storage is full: your latest change could not be saved.');}}
+    else if(!saveBlank(state)&&Date.now()-SAVE.bakAt>60000){SAVE.bakAt=Date.now();if(!lsPut(BAK,t))try{localStorage.removeItem(BAK);}catch(e){}}}
+  if(typeof clSoon==='function')clSoon();if(typeof nativeAfter==='function')nativeAfter();}
 function capXp(){var c=BOSS.cumXp(lvlCap()),h=c*0.5;if(state.xp>c)state.xp=c;Object.keys(state.stats||{}).forEach(function(k){if(state.stats[k]>h)state.stats[k]=h;});}
 function lvlRoll(from,to){var old=String(from),nw=String(to),n=Math.max(old.length,nw.length),o=old.padStart(n,' '),w=nw.padStart(n,' '),h='';
   for(var i=0;i<n;i++){var a=o[i].trim(),b=w[i].trim();h+=a===b?'<span class="lvd"><span class="lvs">'+esc(b)+'</span></span>':'<span class="lvd"><span class="lvo">'+esc(a)+'</span><span class="lvn">'+esc(b)+'</span></span>';}

@@ -1,6 +1,7 @@
 // Most tests check one feature on an already set-up app, so they skip the first-start questions and the tour.
 // They also run without online accounts (no calls to the real Supabase project).
 // tests/onboarding.test.js and tests/accounts.test.js do not load this file: they test those screens.
+require('./_http'); // the app is served over http, not file:// (see _http.js)
 const pw=require('playwright');
 if(!pw.chromium.__qlPatched){
   const launch=pw.chromium.launch.bind(pw.chromium);

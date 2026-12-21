@@ -1,4 +1,5 @@
 const APP='file://'+require('path').resolve(__dirname,'..','index.html');
+require('./_http'); // served over http, not file:// (see _http.js)
 // Online accounts against a simulated Supabase server: sign up, first-start questions, saving online,
 // wrong password, signing in on a second phone, linking a phone that already has progress, choosing between
 // two progresses, offline saving, signing out and deleting the account.

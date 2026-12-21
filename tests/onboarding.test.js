@@ -1,4 +1,5 @@
 const APP='file://'+require('path').resolve(__dirname,'..','index.html');
+require('./_http'); // served over http, not file:// (see _http.js)
 // First start without online accounts: 3 multi-pick questions (Next stays off until something is picked), a pre-ticked
 // starter loadout of 5 to 6 habits worth about 60 minutes a day, then home with one pointer at the first checkbox.
 // The 12-step tour is skipped for new players but can be replayed. A player who already has progress skips the
