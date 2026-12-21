@@ -1,0 +1,139 @@
+/* console interface style: a modern game-console home screen.
+   Deep dark space with a soft coloured ambient glow, big rounded frosted tiles, a bright focus ring
+   with glow on whatever is selected, trophy-style popups, clean modern type and big numbers.
+   Light theme: a bright console-white variant. Every rule starts with :root[data-ui="console"] */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@500;600;700&display=swap');
+
+:root[data-ui="console"],
+:root[data-ui="console"][data-theme="dark"]{
+  --disp:"Outfit","Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --ui:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --bg:#070a14;--panel:rgba(30,38,62,.62);--panel2:rgba(44,54,86,.55);--line:rgba(160,180,255,.14);--line2:rgba(170,190,255,.30);
+  --fg:#f2f5ff;--muted:#a7b1cc;
+  --accent:#3b8cff;--accent-ink:#ffffff;--accent-text:#7fb2ff;--danger:#ff6b7a;--good:#3ddc97;--track:rgba(255,255,255,.08);
+  --body:#ff8a5c;--mind:#5cb2ff;--craft:#3ddcb4;--career:#b591ff;--spirit:#ff7eb6;
+  --ring:#ffffff;--glow:rgba(80,150,255,.55);--glass:blur(14px) saturate(140%);
+  --ambient:radial-gradient(90% 55% at 15% 0%,rgba(59,140,255,.30),transparent 70%),radial-gradient(70% 45% at 100% 35%,rgba(140,90,255,.22),transparent 70%),radial-gradient(80% 50% at 50% 110%,rgba(0,190,200,.14),transparent 70%);
+  --hero-bg-glow:rgba(80,150,255,.30);
+  --shadow:0 10px 30px rgba(0,0,0,.40);--shadow-lg:0 18px 50px rgba(0,0,0,.55);
+  --toast-bg:rgba(22,28,48,.92);--toast-fg:#f2f5ff;
+  color-scheme:dark;
+}
+:root[data-ui="console"][data-theme="light"]{
+  --bg:#eef2fa;--panel:rgba(255,255,255,.86);--panel2:rgba(236,241,252,.92);--line:rgba(30,50,110,.10);--line2:rgba(30,50,110,.22);
+  --fg:#0e1426;--muted:#4f5a75;
+  --accent:#0a62e8;--accent-ink:#ffffff;--accent-text:#0a56cc;--danger:#d02c43;--good:#0f9f68;--track:rgba(14,20,38,.08);
+  --body:#d9542a;--mind:#1d6fd8;--craft:#0e9c80;--career:#7a4fe0;--spirit:#d2417f;
+  --ring:#0a62e8;--glow:rgba(10,98,232,.35);
+  --ambient:radial-gradient(90% 55% at 15% 0%,rgba(10,98,232,.13),transparent 70%),radial-gradient(70% 45% at 100% 35%,rgba(122,79,224,.10),transparent 70%);
+  --hero-bg-glow:rgba(10,98,232,.22);
+  --shadow:0 8px 24px rgba(20,40,90,.10);--shadow-lg:0 16px 44px rgba(20,40,90,.18);
+  --toast-bg:rgba(14,20,38,.92);--toast-fg:#fff;
+  color-scheme:light;
+}
+
+/* base: big, clean, readable */
+:root[data-ui="console"] body{font:500 15.5px/1.5 var(--ui);background:var(--bg);background-image:var(--ambient);background-attachment:fixed}
+:root[data-ui="console"] .disp{font-family:var(--disp);text-transform:none;letter-spacing:-.01em;font-weight:700}
+:root[data-ui="console"] .top h1{font:800 30px/1.1 var(--disp);letter-spacing:-.02em;text-transform:none;color:var(--fg)}
+:root[data-ui="console"] h2.disp,:root[data-ui="console"] .phead h2{font-family:var(--disp);font-weight:800;letter-spacing:-.015em;text-transform:none}
+:root[data-ui="console"] .cap{font:700 11.5px/1.3 var(--ui);letter-spacing:.09em;color:var(--muted)}
+:root[data-ui="console"] .small{font-size:13.5px}
+:root[data-ui="console"] .qt,:root[data-ui="console"] .todo .qt{font:600 16px/1.35 var(--ui)}
+:root[data-ui="console"] :focus-visible{outline:2.5px solid var(--ring);outline-offset:3px;box-shadow:0 0 18px var(--glow)}
+
+/* tiles: frosted glass, big radius */
+:root[data-ui="console"] .card,
+:root[data-ui="console"] .boss,
+:root[data-ui="console"] .mo,
+:root[data-ui="console"] .item,
+:root[data-ui="console"] .q,
+:root[data-ui="console"] .ach{border-radius:22px;border:1px solid var(--line);background:var(--panel);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);box-shadow:var(--shadow)}
+:root[data-ui="console"] .hh{border-radius:26px}
+:root[data-ui="console"] .stage3d{border-radius:20px;border:1px solid var(--line2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05),0 0 40px var(--hero-bg-glow)}
+:root[data-ui="console"] .hname{font:800 20px/1.1 var(--disp)}
+/* the hero stage is always dark, so its level pill stays light in both themes */
+:root[data-ui="console"] .hp .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+:root[data-ui="console"] .hud .pill,:root[data-ui="console"] .hero3d .hp-id .pill{color:#fff;border-color:rgba(255,255,255,.6);background:rgba(8,12,28,.5)}
+:root[data-ui="console"] .pill{font:700 12px/1.6 var(--ui);letter-spacing:.06em;border-radius:999px;border:1.5px solid var(--accent-text);color:var(--accent-text);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+:root[data-ui="console"] .stat3 b{font:800 28px/1.15 var(--disp);letter-spacing:-.02em}
+:root[data-ui="console"] .stat3>div+div{border-left:1px solid var(--line)}
+:root[data-ui="console"] .todo+.todo,
+:root[data-ui="console"] .menu li+li,
+:root[data-ui="console"] .tsep{border-top:1px solid var(--line)}
+:root[data-ui="console"] .num,:root[data-ui="console"] .stat3 b{font-variant-numeric:tabular-nums}
+
+/* buttons: soft rounded, primary is a lit console button */
+:root[data-ui="console"] .btn{border-radius:14px;border:1px solid var(--line2);background:var(--panel2);color:var(--fg);font:600 14.5px var(--ui);transition:transform .12s,box-shadow .12s,border-color .12s}
+:root[data-ui="console"] .btn:hover{border-color:var(--ring);box-shadow:0 0 0 2px color-mix(in srgb,var(--ring) 35%,transparent)}
+:root[data-ui="console"] .btn:active{transform:scale(.97)}
+:root[data-ui="console"] .btn.pri{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 85%,#fff) 0%,var(--accent) 100%);border-color:transparent;color:var(--accent-ink);box-shadow:0 6px 20px var(--glow)}
+:root[data-ui="console"] .btn.pri:hover{box-shadow:0 0 0 2.5px var(--ring),0 6px 24px var(--glow)}
+:root[data-ui="console"] .btn.ghost{background:transparent;border-color:transparent}
+:root[data-ui="console"] .btn.dng{color:var(--danger)}
+:root[data-ui="console"] .btn[disabled]{box-shadow:none;opacity:.55}
+/* disabled main button ('Finish all steps to claim'): neutral and readable, not a faded blue */
+:root[data-ui="console"] .btn.pri[disabled]{background:var(--panel2);color:var(--muted);border:1.5px dashed var(--line2);box-shadow:none;opacity:1;cursor:default}
+
+/* chips and the Day / Week / Month / Year switch: the selected tab gets the focus ring */
+:root[data-ui="console"] .chip,:root[data-ui="console"] .sg{border-radius:999px;border:1px solid var(--line2);background:var(--panel2);color:var(--fg);font:600 13px var(--ui);text-transform:none;letter-spacing:0}
+:root[data-ui="console"] .chip[aria-pressed="true"],:root[data-ui="console"] .sg[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ring),0 0 16px var(--glow)}
+:root[data-ui="console"] .seg2{gap:6px;padding:6px;border-radius:20px;background:var(--panel2);border:1px solid var(--line)}
+:root[data-ui="console"] .sg2{border:0;border-radius:15px;background:transparent;color:var(--muted);font:700 14px var(--ui)}
+:root[data-ui="console"] .sg2 b{font-weight:600}
+:root[data-ui="console"] .sg2[aria-pressed="true"]{background:var(--fg);color:var(--bg);box-shadow:0 0 0 2px var(--ring),0 0 18px var(--glow)}
+
+/* checkmarks: rounded squares that light up */
+:root[data-ui="console"] .check::before{border-radius:9px;border:2px solid var(--line2);background:transparent}
+:root[data-ui="console"] .check[aria-pressed="true"]::before{background:var(--good);border-color:var(--good);box-shadow:0 0 14px color-mix(in srgb,var(--good) 60%,transparent)}
+:root[data-ui="console"] .check[aria-pressed="true"]{color:#04150d}
+:root[data-ui="console"] .todo.done .qt{color:var(--muted)}
+:root[data-ui="console"] .more{border-radius:12px}
+
+/* progress bars: thin, bright, glowing tip */
+:root[data-ui="console"] .bar{height:8px;border-radius:99px;background:var(--track)}
+:root[data-ui="console"] .bar i{border-radius:99px;background:var(--c,linear-gradient(90deg,var(--accent),#8f7bff));box-shadow:0 0 12px var(--glow)}
+
+/* forms */
+:root[data-ui="console"] input[type=text],:root[data-ui="console"] input[type=date],:root[data-ui="console"] input[type=time],:root[data-ui="console"] input[type=number]:not(.tmin),
+:root[data-ui="console"] input[type=datetime-local],:root[data-ui="console"] input[type=email],:root[data-ui="console"] input[type=password],:root[data-ui="console"] select,:root[data-ui="console"] textarea{
+  border-radius:14px;border:1px solid var(--line2);background:var(--panel2);color:var(--fg);font:500 15px var(--ui)}
+:root[data-ui="console"] input:focus,:root[data-ui="console"] select:focus,:root[data-ui="console"] textarea:focus{outline:0;border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in srgb,var(--ring) 30%,transparent),0 0 16px var(--glow)}
+
+/* menu rows */
+:root[data-ui="console"] .mrow{border-radius:16px;font:600 15px var(--ui)}
+:root[data-ui="console"] .mrow:active{background:var(--panel2)}
+:root[data-ui="console"] .mrow svg{color:var(--accent-text)}
+:root[data-ui="console"] .mo b{font:800 22px/1.15 var(--disp)}
+:root[data-ui="console"] .sech .cap{color:var(--fg)}
+
+/* bottom bar: a floating glass dock, the current tab is lit */
+:root[data-ui="console"] .nav>div{border-radius:28px;border:1px solid var(--line2);background:color-mix(in srgb,var(--bg) 70%,transparent);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);box-shadow:var(--shadow-lg)}
+:root[data-ui="console"] .nb{font:600 11px var(--ui);letter-spacing:.02em;border-radius:18px;color:var(--muted)}
+:root[data-ui="console"] .nb[aria-current="page"]:not(.mid){color:var(--fg);background:color-mix(in srgb,var(--fg) 10%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ring) 55%,transparent)}
+:root[data-ui="console"] .nb.mid{background:var(--fg);color:var(--bg);border:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--ring) 40%,transparent),0 8px 26px var(--glow)}
+:root[data-ui="console"] .nb.mid[aria-current="page"]{color:var(--bg);box-shadow:0 0 0 3px var(--ring),0 0 26px var(--glow)}
+
+/* trophy-style popups: toasts, companion box, unlock card, sheets, modals */
+:root[data-ui="console"] .toast{border-radius:16px;background:var(--toast-bg);color:var(--toast-fg);font:600 14px var(--ui);border:1px solid rgba(255,255,255,.10);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);box-shadow:var(--shadow-lg)}
+:root[data-ui="console"] .cbub{border-radius:18px;border:1px solid var(--line2);background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);font:600 14px var(--ui);box-shadow:var(--shadow-lg)}
+:root[data-ui="console"] .cbub-av{background:color-mix(in srgb,var(--accent) 22%,var(--panel2))}
+:root[data-ui="console"] .celeb{border-radius:18px;border:1px solid var(--line2);background:color-mix(in srgb,var(--bg) 85%,transparent);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);box-shadow:var(--shadow-lg),0 0 30px var(--glow)}
+:root[data-ui="console"] .celeb-ic{border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#e7a83a 60%,#9a6512);color:#3a2400;box-shadow:0 0 18px rgba(255,200,90,.55)}
+:root[data-ui="console"] .celeb .cap{color:var(--accent-text)}
+:root[data-ui="console"] .celeb-b b{font:800 17px/1.25 var(--disp)}
+:root[data-ui="console"] .sheet-card{border-radius:26px;border:1px solid var(--line2);background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);box-shadow:var(--shadow-lg)}
+:root[data-ui="console"] .sheet-card h2{font:800 24px/1.15 var(--disp);text-transform:none}
+:root[data-ui="console"] .sheet-card li::marker,:root[data-ui="console"] .gl li::marker{color:var(--accent-text)}
+:root[data-ui="console"] .modal>div{border-radius:24px;border:1px solid var(--line2);background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);box-shadow:var(--shadow-lg)}
+:root[data-ui="console"] .tour-tip{border-radius:20px}
+:root[data-ui="console"] .updb{border-radius:18px;box-shadow:0 6px 20px var(--glow)}
+
+/* quotes in sentence case */
+:root[data-ui="console"] .quote{border-radius:22px;border:1px solid var(--line)}
+:root[data-ui="console"] .quote p{font:800 22px/1.25 var(--disp);text-transform:none;letter-spacing:-.01em}
+:root[data-ui="console"] .quote.long p{font-size:19px}
+:root[data-ui="console"] .quote.qsm p{font-size:17px}
+:root[data-ui="console"] .quote.qsm.long p{font-size:15px}
+
+@media (prefers-reduced-motion:reduce){:root[data-ui="console"] .btn{transition:none}}

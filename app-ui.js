@@ -4,6 +4,7 @@
 function modalView(){var m=ui.modal;if(!m)return '';var body='';
   if(m.type==='status'){body=statusModal(m);}
   else if(m.type==='freeze'){body=freezeModal(m);}
+  else if(m.type==='pet'){body=petModal(m);}
   else if(m.type==='loot'){
     body=(typeof ITEMART!=='undefined'?'<div style="text-align:center;margin-bottom:6px">'+ITEMART.svg(/Monthly|Boss/.test(m.title||'')?'chest-gold':/Weekly|Echo/.test(m.title||'')?'chest-iron':'chest-wood',{size:96,open:true})+'</div>':'')+'<div class="cap" style="text-align:center;margin-bottom:10px">'+esc(m.title||'Chest opened')+' · '+m.ids.length+' item'+(m.ids.length>1?'s':'')+(m.note?' · '+esc(m.note):'')+'</div><div class="stack">'+m.ids.map(function(id,k){var i=findBag(id),ref=i>=0?state.inventory[i]:null;
       return '<div class="reveal" style="animation-delay:'+(k*0.25)+'s">'+(ref?itemHtml(ref,{vs:true,side:true,actions:'<div class="row" style="margin-top:10px"><button class="btn sm pri" data-act="equip" data-id="'+id+'">Equip</button></div>'}):'<p class="small muted">Already moved or equipped.</p>')+'</div>';}).join('')+'</div><button class="btn full" data-act="close" style="margin-top:12px">Keep all in bag</button>';}
@@ -70,6 +71,11 @@ function viewerSync(){var stage=$('#viewer3d');if(!stage||!viewerOk()){viewerDes
   }catch(e){viewerDestroy();stage.classList.remove('live');}}
 
 /* ---------- render ---------- */
+/* Unsaved text boxes: the input listener keeps their text in ui, so any render (timer, tick, commit, a button) puts it back. jKeep notes which one has focus and where the caret is; jRestore refills and refocuses after the page is rebuilt. */
+var JFIELDS={'j-text':'jDraft','j-tags':'jTags','je-text':'jEText','je-tags':'jETags'};
+function jKeep(){var a=document.activeElement;if(a&&JFIELDS[a.id]&&!ui.jFocus){try{ui.jFocus={id:a.id,s:a.selectionStart,e:a.selectionEnd};}catch(x){ui.jFocus={id:a.id};}}}
+function jRestore(){Object.keys(JFIELDS).forEach(function(id){var el=document.getElementById(id),v=ui[JFIELDS[id]];if(el&&typeof v==='string'&&el.value!==v)el.value=v;});
+  var f=ui.jFocus;ui.jFocus=null;if(!f)return;var el=document.getElementById(f.id);if(!el)return;try{el.focus({preventScroll:true});if(f.s!=null)el.setSelectionRange(f.s,f.e);}catch(x){}}
 function render(){
   if(!state){$('#app').innerHTML='<p class="muted">Loading your hero...</p>';return;}
   var gate=gateView();if(gate){viewerDetach();tourEnd(true);$('#app').innerHTML=gate;return;}
@@ -77,9 +83,10 @@ function render(){
   if(t==='more'&&sub){html={journal:journalView,weeklog:weeklogView,focus:focusView,ach:achView,coll:collView,quotes:quotesView,stats:statsView,suggest:sugView,settings:settingsView,shop:shopView,projects:projectsView,guide:guideView}[sub]();}
   else html={home:homeView,plan:planView,dungeon:dungeonView,hero:heroView,more:moreView}[t]();
   var navs=[['dungeon','Dungeon'],['plan','Quests'],['home','Home'],['hero','Hero'],['more','More']];
-  viewerDetach();
+  viewerDetach();jKeep();
   $('#app').innerHTML=timerBanner()+html+
    '<nav class="nav" aria-label="Main"><div>'+navs.map(function(n){var mid=n[0]==='home';var lk=n[0]==='dungeon'&&!unlocked('dungeon');return '<button class="nb'+(mid?' mid':'')+(lk?' lk':'')+'" data-act="tab" data-id="'+n[0]+'"'+(ui.tab===n[0]?' aria-current="page"':'')+' aria-label="'+n[1]+'">'+ic(n[0]==='plan'?'quests':n[0])+(mid?'':'<span>'+n[1]+'</span>')+'</button>';}).join('')+'</div></nav>'+modalView();
+  jRestore();
   tourMaybe();
   bubCheck();
   introCheck();

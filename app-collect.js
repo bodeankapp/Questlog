@@ -32,18 +32,18 @@ var BGS=[
   {id:'void',name:'Void Rift',need:'boss_9',css:
     'radial-gradient(closest-side at 50% 42%,transparent 70%,rgba(190,120,255,.9) 74%,rgba(120,60,220,.4) 80%,transparent 88%) center/78% 70% no-repeat,radial-gradient(40% 35% at 50% 42%,rgba(140,70,255,.35),transparent 70%),'+BG_STARS+',linear-gradient(#030206,#0d0618)'},
   /* pixel-art scenes (bg/*.png, drawn by code) */
-  {id:'whisperwood',name:'Whisperwood',need:'level_10',px:1,css:"linear-gradient(160deg,rgba(8,8,16,.55),transparent 42%),url('bg/whisperwood.png') center/cover no-repeat,#0b0b14"},
-  {id:'fallen',name:'Fallen Kingdom',need:'boss_1',px:1,css:"url('bg/fallen-kingdom.png') center/cover no-repeat,#0b0b14"},
-  {id:'crystal',name:'Crystal Hollow',need:'quests_100',px:1,css:"url('bg/crystal-hollow.png') center/cover no-repeat,#0b0b14"},
-  {id:'ember',name:'Ember Depths',need:'chests_25',px:1,css:"url('bg/ember-depths.png') center/cover no-repeat,#0b0b14"},
-  {id:'skytemple',name:'Sky Temples',need:'journal_50',px:1,css:"url('bg/sky-temples.png') center/cover no-repeat,#0b0b14"},
-  {id:'moonlake',name:'Moonlake Keep',need:'perfect_days_30',px:1,css:"url('bg/moonlake-keep.png') center/cover no-repeat,#0b0b14"},
+  {id:'whisperwood',name:'Whisperwood',need:'level_10',css:"linear-gradient(160deg,rgba(8,8,16,.55),transparent 42%),url('bg/whisperwood.png') center/cover no-repeat,#0b0b14"},
+  {id:'fallen',name:'Fallen Kingdom',need:'boss_1',css:"url('bg/fallen-kingdom.png') center/cover no-repeat,#0b0b14"},
+  {id:'crystal',name:'Crystal Hollow',need:'quests_100',css:"url('bg/crystal-hollow.png') center/cover no-repeat,#0b0b14"},
+  {id:'ember',name:'Ember Depths',need:'chests_25',css:"url('bg/ember-depths.png') center/cover no-repeat,#0b0b14"},
+  {id:'skytemple',name:'Sky Temples',need:'journal_50',css:"url('bg/sky-temples.png') center/cover no-repeat,#0b0b14"},
+  {id:'moonlake',name:'Moonlake Keep',need:'perfect_days_30',css:"url('bg/moonlake-keep.png') center/cover no-repeat,#0b0b14"},
   {id:'gravewatch',name:'Gravewatch',need:'streak_100',px:1,css:"url('bg/gravewatch.png') center/cover no-repeat,#0b0b14"},
   {id:'rust',name:'Rust Horizon',need:'focus_100h',px:1,css:"url('bg/rust-horizon.png') center/cover no-repeat,#0b0b14"},
-  {id:'frostspire',name:'Frostspire',need:'level_75',px:1,css:"url('bg/frostspire.png') center/cover no-repeat,#0b0b14"},
-  {id:'valley',name:'Sunlit Valley',need:'first_weekly',px:1,css:"linear-gradient(160deg,rgba(8,8,16,.55),transparent 42%),url('bg/sunny-valley.png') center/cover no-repeat,#0b0b14"},
-  {id:'goldcave',name:'Golden Grotto',need:'legendary',px:1,css:"linear-gradient(160deg,rgba(8,8,16,.55),transparent 42%),url('bg/golden-cave.png') center/cover no-repeat,#0b0b14"},
-  {id:'amethyst',name:'Amethyst Cavern',need:'skill_25',px:1,css:"url('bg/amethyst-cave.png') center/cover no-repeat,#0b0b14"}
+  {id:'frostspire',name:'Frostspire',need:'level_75',css:"url('bg/frostspire.png') center/cover no-repeat,#0b0b14"},
+  {id:'valley',name:'Sunlit Valley',need:'first_weekly',css:"linear-gradient(160deg,rgba(8,8,16,.55),transparent 42%),url('bg/sunny-valley.png') center/cover no-repeat,#0b0b14"},
+  {id:'goldcave',name:'Golden Grotto',need:'legendary',css:"linear-gradient(160deg,rgba(8,8,16,.55),transparent 42%),url('bg/golden-cave.png') center/cover no-repeat,#0b0b14"},
+  {id:'amethyst',name:'Amethyst Cavern',need:'skill_25',css:"url('bg/amethyst-cave.png') center/cover no-repeat,#0b0b14"}
 ];
 (function(){var css=BGS.map(function(b){return '.stage3d[data-bg="'+b.id+'"],.bgsw[data-bg="'+b.id+'"]{background:'+b.css+(b.px?';image-rendering:pixelated':'')+'}';}).join('\n'),s=document.createElement('style');s.id='bg-css';s.textContent=css;document.head.appendChild(s);})();
 function bgById(id){return BGS.filter(function(b){return b.id===id;})[0]||null;}
@@ -70,6 +70,39 @@ function petObj(){var id=state&&state.companion;if(!id||compOpen(achCount()).ind
 function petGain(amount){var id=state&&state.companion;if(!amount||!id||compOpen(achCount()).indexOf(id)<0)return;var cx=state.compXp||(state.compXp={}),b4=petLv(id);
   cx[id]=Math.max(0,(+cx[id]||0)+amount);var L=petLv(id);
   if(amount>0&&L>b4){var p=COMP.boostParts(petBoost(id)).join(', ');setTimeout(function(){bubSay('Level '+L+(L>=PET_MAX?', max level!':'!')+' My bonus is now '+p+'.'+(L%10===0?' I hit harder in boss fights too.':''));},900);}}
+/* called from fightBoss(): per-companion boss counters (fights, wins, total damage from its strikes) */
+function petFought(hero,res){var id=state&&state.companion;if(!id||!hero||!hero.pet||!res)return;var cs=state.compStats||(state.compStats={}),s=cs[id]||(cs[id]={fights:0,wins:0,dmg:0});
+  s.fights++;if(res.win)s.wins++;s.dmg+=Math.round((res.frames||[]).reduce(function(a,f){return a+(+f.pDealt||0);},0));}
+function petStat(id){var s=((state&&state.compStats)||{})[id]||{};return {fights:+s.fights||0,wins:+s.wins||0,dmg:+s.dmg||0};}
+
+/* ---------- companion detail (tap a companion in the Collection) ---------- */
+var PET_BIO={
+  chick:'A tiny fireball with feet. It cheeps at every boss like it is the final boss, and honestly, it believes that.',
+  fox:'Speedruns every errand and keeps a "finder\'s fee" on all your gold. The tail is on fire. That is normal. Please stop asking.',
+  wolf:'Plays solo queue on purpose. Howls at the moon, the fridge light and your streak counter, in that order.',
+  owl:'Stays up way past bedtime reading strategy guides. Knows every shop discount and will not stop telling you about them.',
+  hound:'Made of pure shadow and zero chill. Eats excuses for breakfast, and also your socks.',
+  lion:'Wears its mane like a crown and its crits like a personality. Will absolutely strike a pose after every hit.',
+  golem:'A walking wall with a crystal heart and the reaction time of a Monday. Tanks hits mostly by not noticing them.',
+  griffin:'Half eagle, half lion, fully convinced it is the main character. Refuses to walk anywhere it could fly dramatically.',
+  serpent:'A noodle made of lightning. Gets a bit zappier with every streak, and a lot smugger.',
+  phoenix:'Has died more times than your worst speedrun and came back every time with better hair. Your potions taste faintly of campfire now.',
+  dragon:'Sleeps on a pile of gold and calls it cardio. Counts every coin twice, just to be sure.',
+  kraken:'An ancient horror from past the edge of the map, here mostly for the vibes. Has eight arms and still asks you to carry the loot.'
+};
+function petModal(m){var c=COMP.LIST.filter(function(x){return x.id===m.id;})[0];if(!c)return '<button class="btn full" data-act="close">Close</button>';
+  var n=achCount(),ok=compOpen(n).indexOf(c.id)>=0,on=ok&&state.companion===c.id,L=petLv(c.id),xp=petXpOf(c.id),mx=L>=PET_MAX,a=petCum(L),z=mx?a:petCum(L+1),st=petStat(c.id);
+  var row=function(k,v){return '<div class="cpd-r"><span class="muted">'+k+'</span><b class="num">'+v+'</b></div>';};
+  var head='<div class="cpd-art'+(ok?'':' lockd')+'">'+COMP.render(c.id)+'</div><div class="disp cpd-n">'+(ok?esc(c.name):'???')+'</div>'+(ok?'<div class="cap cpd-t">'+esc(c.title)+'</div><p class="cpd-bio">'+esc(PET_BIO[c.id]||c.desc)+'</p>':'');
+  if(!ok)return head+'<p class="cpd-bio">Still a mystery. Unlock it to find out who this is.</p><div class="cpd-box"><span class="cap">How to unlock</span><div style="font-weight:600;margin-top:4px">'+esc(c.hint)+'</div>'+
+    '<div class="bar" style="margin:8px 0 4px"><i style="width:'+Math.min(100,Math.round(100*n/Math.max(1,c.unlockAt)))+'%"></i></div><div class="small muted num">'+Math.min(n,c.unlockAt)+' / '+c.unlockAt+' achievements</div></div>'+
+    '<div class="cpd-st">'+row('Bonus at level 1',esc(COMP.boostParts(c.boost).join(' · ')))+'</div><button class="btn full" data-act="close" style="margin-top:12px">Close</button>';
+  return head+'<div class="cpd-tag'+(on?' on':'')+'">'+(on?'With you':'Resting at camp')+'</div>'+
+    '<div class="cpd-box"><div class="row sp"><span class="cap">Level</span><b class="num cpd-lv">'+L+' / '+PET_MAX+'</b></div><div class="bar" style="margin:8px 0 4px"><i style="width:'+(mx?100:petProg(c.id).pct)+'%"></i></div>'+
+    '<div class="small muted num cpd-xp">'+(mx?'Max level':fmtN(Math.max(0,xp-a))+' / '+fmtN(z-a)+' XP to level '+(L+1))+'</div></div>'+
+    '<div class="cpd-st">'+row('Total XP',fmtN(xp))+row('Bonus',esc(COMP.boostParts(petBoost(c.id)).join(' · ')))+row('Bonus strength',Math.round(petMult(L)*100)+'% of base')+
+     row('Boss strike',Math.round(petPct(L)*100)+'% of your hit, every round')+row('Boss fights',fmtN(st.fights)+(st.fights?' · '+fmtN(st.wins)+' won':''))+row('Boss damage',fmtN(st.dmg))+'</div>'+
+    (on?'':'<button class="btn pri full" data-act="pet" data-id="'+c.id+'" style="margin-top:12px">Set as companion</button>')+'<button class="btn full" data-act="close" style="margin-top:8px">Close</button>';}
 
 /* ---------- the unlock card: what an achievement just gave you ---------- */
 var CEL={q:[],el:null,t:0,on:false};

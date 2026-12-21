@@ -1,4 +1,4 @@
-/* Life Questlog: Quests page, forms, dungeon, projects, More menu, weekly log, journal. Part 4 of 7, loaded in order by index.html; all parts share one global scope. */
+/* Life Questlog: Quests page, forms, dungeon, projects, More menu, adventure log, journal. Part 4 of 7, loaded in order by index.html; all parts share one global scope. */
 'use strict';
 /* ---------- plan ---------- */
 function evMenuHtml(e){if(ui.evMenu!==e.id)return '';
@@ -120,7 +120,7 @@ function heroView(){var L=lvl(),g=gearMap(),st=heroStats(),ci=FEAT.chestStatus(s
   if(bagSl)bag=bag.filter(function(r){return slotOf(r)===bagSl;});
   var pr=BOSS.progress(state.xp,lvlCap()),gs=0,SLI={weapon:'sword',helm:'helm',chest:'armor',legs:'legs',boots:'boots',trinket:'gem'};
   SLOTS.forEach(function(sl){if(g[sl])gs+=LOOT.itemScore(g[sl]);});gs=Math.round(gs);
-  var tiles=SLOTS.map(function(sl){var it=g[sl];return '<button class="tile'+(it?' has':'')+'" data-act="gear-jump"'+(it?' style="--rc:'+rc(it.rarity)+'"':'')+' aria-label="'+SLOTNAME[sl]+': '+(it?esc(it.name):'empty')+'">'+(it?GEARICON.svg(it):ic(SLI[sl]||'gem'))+'</button>';}).join('');
+  var tiles=SLOTS.map(function(sl){var it=g[sl];return '<button class="tile'+(it?' has':'')+'" data-act="gear-jump"'+(it?' style="--rc:'+rc(it.rarity)+'"':'')+' aria-label="'+SLOTNAME[sl]+': '+(it?esc(it.name):'empty')+'">'+(it?(typeof SPRITE!=='undefined'&&SPRITE.forItem(it)?SPRITE.img(it,'spr-t'):GEARICON.svg(it)):ic(SLI[sl]||'gem'))+'</button>';}).join('');
   var attrs=STATS.map(function(x){return '<div class="hrow"><span><i class="dot" style="--c:var(--'+x[0]+')"></i>'+x[1]+'</span><b class="num">'+skillLv(x[0])+'</b></div>';}).join('');
   var comb=SK.map(function(k){return '<div class="hrow"><span>'+SKL[k]+'</span><b class="num">'+(k==='spd'?spdP(st[k]):k==='crit'||k==='luck'?st[k].toFixed(1)+'%':fmtN(st[k]))+'</b></div>';}).join('');
   return '<div class="stage3d hero3d" data-bg="'+bgNow()+'" id="viewer3d" style="'+heroVarsStyle()+'"><div class="fb"><div class="fbh">'+heroSvg()+'</div></div>'+
@@ -219,59 +219,74 @@ function pjDetail(p){var g=pjProg(p),done=p.status==='done',tasks=p.tasks.filter
 function moreView(){return '<div class="top"><h1>More</h1></div>'+menuList();}
 function backBar(t){return '<div class="row" style="margin-bottom:14px"><button class="btn sm" data-act="go" data-id="">‹ Back</button><h2 class="disp" style="font-size:26px">'+t+'</h2></div>';}
 
-/* ---------- weekly log: every completed habit, goal, quest, task and event, plus the journal ---------- */
+/* ---------- adventure log (internal id weeklog): every completed habit, goal, quest, task and event, plus the journal, by month ---------- */
 var ACTK={habit:'Daily',goal:'Goal',quest:'Quest',task:'Task',event:'Event'},ACTN={habit:'daily habit',goal:'longer goal',quest:'quest',task:'task',event:'event'};
 function actLbl(e){return e.k==='goal'&&e.c?({weekly:'Weekly',monthly:'Monthly',yearly:'Yearly'}[e.c]||'Goal'):ACTK[e.k];}
 function actAdd(kind,key,title,xp,stat,c){if(!Array.isArray(state.activity))state.activity=[];state.activity.push({d:today(),t:Date.now(),k:kind,key:key,title:String(title||'').slice(0,120),xp:Math.max(0,Math.round(+xp||0)),m:BOSS.xm(lvl()),st:stat||'',c:c||''});if(state.activity.length>6000)state.activity.splice(0,state.activity.length-6000);}
 function actRemove(key){var a=state.activity||[],i;for(i=a.length-1;i>=0;i--)if(a[i].key===key){a.splice(i,1);return;}}
-function wlDays(mon){var o=[],i;for(i=0;i<7;i++)o.push(FEAT.addDays(mon,i));return o;}
-function wlRange(mon){var a=new Date(mon+'T12:00:00'),b=new Date(FEAT.addDays(mon,6)+'T12:00:00'),f=function(d,y){return d.toLocaleDateString(undefined,{day:'numeric',month:'short'});};return f(a)+' to '+f(b)+', '+b.getFullYear();}
-function wlData(mon){var days=wlDays(mon),acts=(state.activity||[]).filter(function(e){return days.indexOf(e.d)>=0;}),jr=(state.journal||[]).filter(function(e){return days.indexOf(e.date)>=0;}).sort(function(a,b){return a.t-b.t;}),
+function wlStats(days){var set={};days.forEach(function(k){set[k]=1;});var acts=(state.activity||[]).filter(function(e){return set[e.d];}),jr=(state.journal||[]).filter(function(e){return set[e.date];}).sort(function(a,b){return a.t-b.t;}),
   by={habit:0,goal:0,quest:0,task:0,event:0},perDay={},sk={},xp=0,tags={},mood=0;
   acts.forEach(function(e){by[e.k]=(by[e.k]||0)+1;perDay[e.d]=(perDay[e.d]||0)+1;xp+=Math.round((e.xp||0)*(e.m||1));(e.st||'').split(',').filter(Boolean).forEach(function(s){sk[s]=(sk[s]||0)+1;});});
   jr.forEach(function(e){mood+=e.mood||3;(e.tags||[]).forEach(function(t){tags[t]=(tags[t]||0)+1;});});
   var best=null,bi;for(bi in perDay)if(!best||perDay[bi]>perDay[best])best=bi;
   var topSk=Object.keys(sk).sort(function(a,b){return sk[b]-sk[a];})[0],topTags=Object.keys(tags).sort(function(a,b){return tags[b]-tags[a];}).slice(0,4);
-  return {mon:mon,days:days,acts:acts,jr:jr,by:by,perDay:perDay,total:acts.length,xp:xp,best:best,topSk:topSk,skN:topSk?sk[topSk]:0,active:Object.keys(perDay).length,avgMood:jr.length?mood/jr.length:0,topTags:topTags};}
+  return {days:days,acts:acts,jr:jr,by:by,perDay:perDay,total:acts.length,xp:xp,best:best,topSk:topSk,skN:topSk?sk[topSk]:0,active:Object.keys(perDay).length,avgMood:jr.length?mood/jr.length:0,topTags:topTags};}
+/* The log is sorted by month ('YYYY-MM'). Only counts are worked out for closed months; a month's entries are built only while it is open. */
+function wlMonthDays(ym){var o=[],d=ym+'-01';while(d.slice(0,7)===ym){o.push(d);d=FEAT.addDays(d,1);}return o;}
+function wlMonthName(ym,yr){return new Date(ym+'-01T12:00:00').toLocaleDateString(undefined,yr?{month:'long',year:'numeric'}:{month:'long'});}
+function wlCounts(){var m={},y={},add=function(k,f){if(typeof k!=='string'||!/^\d{4}-\d\d/.test(k))return;var ym=k.slice(0,7),yy=k.slice(0,4);(m[ym]=m[ym]||{n:0,j:0})[f]++;(y[yy]=y[yy]||{n:0,j:0})[f]++;};
+  (state.activity||[]).forEach(function(e){add(e.d,'n');});(state.journal||[]).forEach(function(e){add(e.date,'j');});return {m:m,y:y};}
 function wlPoint(e){var t=String(e.text||'').replace(/\s+/g,' ').trim(),m=t.match(/^(.{20,160}?[.!?])(\s|$)/),p=m?m[1]:t.slice(0,140)+(t.length>140?'...':'');return p;}
-function wlSummary(d){var L=[],dn=function(k){return new Date(k+'T12:00:00').toLocaleDateString(undefined,{weekday:'long'});},prev=wlData(FEAT.addDays(d.mon,-7));
-  if(!d.total)L.push('Nothing was ticked off this week.');
+function wlSummary(d,ym){var L=[],cur=today().slice(0,7),n=ym===cur?+today().slice(8):d.days.length,pm=FEAT.addDays(ym+'-01',-1).slice(0,7),prev=(wlCounts().m[pm]||{n:0}).n;
+  if(!d.total)L.push(ym===cur?'Nothing ticked off yet this month.':'Nothing was ticked off this month.');
   else{var parts=[];['habit','goal','quest','task','event'].forEach(function(k){if(d.by[k])parts.push(d.by[k]+' '+ACTN[k]+(d.by[k]===1?'':'s'));});
     L.push('You completed '+d.total+(d.total===1?' thing: ':' things: ')+parts.join(', ')+'.');
-    L.push('You were active on '+d.active+' of 7 days. Busiest day: '+dn(d.best)+' ('+d.perDay[d.best]+').');
+    L.push('You were active on '+d.active+' of '+n+' days. Busiest day: '+dayLabel(d.best,true)+' ('+d.perDay[d.best]+').');
     if(d.topSk)L.push('Most trained skill: '+statName(d.topSk)+' ('+d.skN+').');
     L.push('XP earned: '+fmtN(d.xp)+'.');
-    if(prev.total)L.push(d.total>prev.total?'That is '+(d.total-prev.total)+' more than the week before ('+prev.total+').':d.total<prev.total?'That is '+(prev.total-d.total)+' fewer than the week before ('+prev.total+').':'Same as the week before.');}
+    if(prev)L.push(d.total>prev?'That is '+(d.total-prev)+' more than the month before ('+prev+').':d.total<prev?'That is '+(prev-d.total)+' fewer than the month before ('+prev+').':'Same as the month before.');}
   return L;}
-function wlWeeks(){var set={},cur=FEAT.mondayOf(today());set[cur]=1;(state.activity||[]).forEach(function(e){set[FEAT.mondayOf(e.d)]=1;});(state.journal||[]).forEach(function(e){set[FEAT.mondayOf(e.date)]=1;});return Object.keys(set).sort().reverse();}
-function wlText(d){var out=['Week '+wlRange(d.mon)],dn=function(k){return new Date(k+'T12:00:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});};
-  out.push('');wlSummary(d).forEach(function(l){out.push(l);});out.push('');
+function wlText(d,ym){var out=['Adventure log: '+wlMonthName(ym,true)],dn=function(k){return dayLabel(k,false);};
+  out.push('');wlSummary(d,ym).forEach(function(l){out.push(l);});out.push('');
   d.days.forEach(function(k){var l=d.acts.filter(function(e){return e.d===k;});if(l.length){out.push(dn(k));l.forEach(function(e){out.push('- ['+actLbl(e)+'] '+e.title);});}});
   if(d.jr.length){out.push('');out.push('Journal ('+d.jr.length+' entries, average mood '+d.avgMood.toFixed(1)+'/5)');d.jr.forEach(function(e){out.push('- '+dn(e.date)+' (mood '+e.mood+'/5): '+String(e.text||'').replace(/\s+/g,' ').trim());});}
   return out.join('\n');}
-function weeklogView(){var mon=ui.wl||FEAT.mondayOf(today()),d=wlData(mon),thisW=FEAT.mondayOf(today()),
-  tile=function(n,l){return '<div class="wlt"><b class="num">'+n+'</b><span>'+l+'</span></div>';},
-  sum=wlSummary(d).map(function(l){return '<li>'+esc(l)+'</li>';}).join('');
-  var days=d.days.map(function(k){var l=d.acts.filter(function(e){return e.d===k;});if(!l.length)return '';
-    return '<div class="card" style="margin-top:10px"><div class="row sp"><b>'+dayLabel(k,true)+'</b><span class="small muted num">'+l.length+' done</span></div><ul class="wll">'+l.map(function(e){return '<li><span class="wlk">'+actLbl(e)+'</span><span>'+esc(e.title)+'</span></li>';}).join('')+'</ul></div>';}).join('');
-  var jr=d.jr.length?'<div class="card" style="margin-top:12px"><div class="row sp"><span class="cap">Journal</span><span class="small muted">'+d.jr.length+(d.jr.length===1?' entry':' entries')+' · mood '+d.avgMood.toFixed(1)+'/5</span></div>'+(d.topTags.length?'<p class="small muted" style="margin:6px 0 0">Themes: '+d.topTags.map(esc).join(', ')+'</p>':'')+
-    '<div class="cap" style="margin-top:10px">Key points</div><ul class="wll">'+d.jr.map(function(e){return '<li><span class="wlk">'+new Date(e.date+'T12:00:00').toLocaleDateString(undefined,{weekday:'short'})+'</span><span>'+esc(wlPoint(e))+'</span></li>';}).join('')+'</ul></div>':'<div class="card muted small" style="margin-top:12px">No journal entries this week.</div>';
-  var weeks=wlWeeks().map(function(w){var x=wlData(w);return '<button class="wlw'+(w===mon?' on':'')+'" data-act="wlopen" data-id="'+w+'"><span>'+wlRange(w)+(w===thisW?' (this week)':'')+'</span><b class="num">'+x.total+' done'+(x.jr.length?' · '+x.jr.length+' journal':'')+'</b></button>';}).join('');
-  return backBar('Weekly log')+'<div class="card"><div class="row sp"><button class="btn sm" data-act="wlweek" data-id="-7" aria-label="Previous week">‹</button><span class="cap" style="text-align:center">'+wlRange(mon)+(mon===thisW?'<br>this week':'')+'</span><button class="btn sm" data-act="wlweek" data-id="7" aria-label="Next week"'+(mon>=thisW?' disabled':'')+'>›</button></div>'+
-   '<div class="wlts">'+tile(d.by.habit,'daily habits')+tile(d.by.goal,'weekly and longer goals')+tile(d.by.task+d.by.quest,'tasks and quests')+tile(d.by.event,'events')+'</div></div>'+
-   '<div class="card" style="margin-top:12px"><span class="cap">Summary</span><ul class="wll" style="margin-top:6px">'+sum+'</ul><div class="row" style="margin-top:10px"><button class="btn sm" data-act="wlcopy">Copy this week</button><span class="small muted">Paste it into a chat with Claude for a deeper summary.</span></div></div>'+
-   jr+(days?'<div class="sech"><span class="cap">Day by day</span></div>'+days:'')+
-   '<div class="sech"><span class="cap">All weeks</span></div><div class="stack">'+weeks+'</div><p class="small muted" style="margin-top:10px">Goals are logged from the day this log was added. Earlier tasks and events were filled in from your checklist.</p>';}
+/* Open state lives in ui.wlOpen (key 'YYYY-MM' for a month, 'yYYYY' for a year). The current month is open until you close it. */
+function wlIsOpen(k){var o=ui.wlOpen||{};return k in o?!!o[k]:k===today().slice(0,7);}
+function wlCnt(c){return c.n+' done'+(c.j?' · '+c.j+' journal':'');}
+function wlMonthBody(ym){var d=wlStats(wlMonthDays(ym)),tile=function(n,l){return '<div class="wlt"><b class="num">'+n+'</b><span>'+l+'</span></div>';};
+  if(!d.total&&!d.jr.length)return '<p class="small muted" style="margin:0">Nothing logged yet this month. Tick off a habit, goal or quest and it shows up here.</p>';
+  var days=d.days.slice().reverse().map(function(k){var l=d.acts.filter(function(e){return e.d===k;}),j=d.jr.filter(function(e){return e.date===k;});if(!l.length&&!j.length)return '';
+    return '<div class="wld"><div class="row sp"><b>'+dayLabel(k,false)+'</b><span class="small muted num">'+(l.length?l.length+' done':'')+'</span></div><ul class="wll">'+
+      l.map(function(e){return '<li><span class="wlk">'+actLbl(e)+'</span><span>'+esc(e.title)+'</span></li>';}).join('')+
+      j.map(function(e){return '<li><span class="wlk">Journal</span><span>'+esc(wlPoint(e))+'</span></li>';}).join('')+'</ul></div>';}).join('');
+  return '<div class="wlts">'+tile(d.by.habit,'daily habits')+tile(d.by.goal,'weekly and longer goals')+tile(d.by.task+d.by.quest,'tasks and quests')+tile(d.by.event,'events')+'</div>'+
+   '<ul class="wll" style="margin-top:10px">'+wlSummary(d,ym).map(function(l){return '<li>'+esc(l)+'</li>';}).join('')+
+   (d.jr.length?'<li>Journal: '+d.jr.length+(d.jr.length===1?' entry':' entries')+', average mood '+d.avgMood.toFixed(1)+'/5'+(d.topTags.length?'. Themes: '+d.topTags.map(esc).join(', '):'')+'.</li>':'')+'</ul>'+
+   '<div class="row" style="margin:10px 0 4px"><button class="btn sm" data-act="wlcopy" data-id="'+ym+'">Copy this month</button><span class="small muted">Paste it into a chat with Claude for a deeper review.</span></div>'+days;}
+function wlMonth(ym,c,label){var open=wlIsOpen(ym);
+  return '<details class="fmore wlm"'+(open?' open':'')+'><summary data-act="wlmo" data-id="'+ym+'"><span>'+label+'</span><b class="wlc num">'+wlCnt(c)+'</b></summary>'+(open?wlMonthBody(ym):'')+'</details>';}
+function weeklogView(){var cnt=wlCounts(),cur=today().slice(0,7),cy=cur.slice(0,4),yms=Object.keys(cnt.m).sort().reverse(),
+  top=wlMonth(cur,cnt.m[cur]||{n:0,j:0},wlMonthName(cur,true))+yms.filter(function(ym){return ym!==cur&&ym.slice(0,4)===cy;}).map(function(ym){return wlMonth(ym,cnt.m[ym],wlMonthName(ym));}).join(''),
+  years=Object.keys(cnt.y).filter(function(y){return y!==cy;}).sort().reverse().map(function(y){var k='y'+y,open=wlIsOpen(k);
+    return '<details class="fmore wly"'+(open?' open':'')+'><summary data-act="wlmo" data-id="'+k+'"><span>'+y+'</span><b class="wlc num">'+wlCnt(cnt.y[y])+'</b></summary>'+
+     (open?'<div class="stack">'+yms.filter(function(ym){return ym.slice(0,4)===y;}).map(function(ym){return wlMonth(ym,cnt.m[ym],wlMonthName(ym));}).join('')+'</div>':'')+'</details>';}).join('');
+  return backBar('Adventure log')+'<p class="small muted" style="margin:-4px 0 12px">Everything you have done, month by month. Tap a month to open it.</p>'+top+
+   (years?'<div class="sech"><span class="cap">Earlier years</span></div>'+years:'')+'<p class="small muted" style="margin-top:10px">Goals are logged from the day this log was added. Earlier tasks and events were filled in from your checklist.</p>';}
 function journalView(){var t=today();ui.jDate=ui.jDate||t;var mon=FEAT.mondayOf(ui.jDate),days=[];for(var i=0;i<7;i++)days.push(FEAT.addDays(mon,i));
-  var DN=['MON','TUE','WED','THU','FRI','SAT','SUN'],st=FEAT.journalStreak(state,t),ent=FEAT.journalOn(state,ui.jDate),ed=ui.jEdit?state.journal.filter(function(e){return e.id===ui.jEdit;})[0]:null;
+  var DN=['MON','TUE','WED','THU','FRI','SAT','SUN'],st=FEAT.journalStreak(state,t),ent=FEAT.journalOn(state,ui.jDate);
+  function moodRow(act,cur){return '<div class="mood" style="margin:10px 0" role="group" aria-label="Mood">'+['😞','😕','😐','🙂','😄'].map(function(m,i){return '<button type="button" data-act="'+act+'" data-id="'+(i+1)+'" aria-pressed="'+(cur===i+1)+'" aria-label="Mood '+(i+1)+'">'+m+'</button>';}).join('')+'</div>';}
+  function editCard(e){var tg=e.tags&&e.tags.length;return '<div class="card jedit"><span class="small muted">'+new Date(e.t).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})+' · editing</span><form data-form="jedit" data-id="'+e.id+'" style="margin-top:8px"><textarea id="je-text" name="text" aria-label="Edit entry">'+esc(ui.jEText!=null?ui.jEText:e.text)+'</textarea>'+
+    (e.mood?moodRow('jemood',ui.jEMood||e.mood):'')+(tg?'<input type="text" id="je-tags" name="tags" placeholder="Tags, comma separated" value="'+esc(ui.jETags!=null?ui.jETags:e.tags.join(', '))+'" aria-label="Tags">':'')+
+    '<div class="row" style="margin-top:10px"><button class="btn pri" type="submit">Save</button><button class="btn" type="button" data-act="jcancel">Cancel</button></div></form></div>';}
   var week=days.map(function(d,i){var has=FEAT.journalOn(state,d).length>0;return '<button class="wd'+(has?' has':'')+'" data-act="jdate" data-id="'+d+'" aria-pressed="'+(d===ui.jDate)+'"><span>'+DN[i]+'</span><b>'+Number(d.slice(8))+'</b></button>';}).join('');
   var canWrite=ui.jDate<=t;
   return backBar('Journal')+'<div class="card"><div class="row sp"><button class="btn sm" data-act="jweek" data-id="-7" aria-label="Previous week">‹</button><span class="cap">'+new Date(mon+'T12:00:00').toLocaleDateString(undefined,{month:'long',year:'numeric'})+'</span><button class="btn sm" data-act="jweek" data-id="7" aria-label="Next week">›</button></div><div class="week" style="margin-top:10px">'+week+'</div></div>'+
    '<div class="card" style="margin-top:12px"><div class="row sp"><span class="cap">'+(ui.jDate===t?'Today\'s entry':ui.jDate)+'</span><span class="small muted">Streak '+st.current+' · best '+st.best+'</span></div>'+
-   (canWrite?'<p class="small" style="margin:8px 0;color:var(--accent-text)">'+esc(FEAT.journalPrompt(ui.jDate))+'</p><form data-form="journal">'+micBtn('j-text')+'<textarea id="j-text" name="text" placeholder="Write freely. 20+ characters on the first entry of the day earns XP." aria-label="Journal entry">'+esc(ed?ed.text:ui.jDraft)+'</textarea>'+
-   '<div class="mood" style="margin:10px 0" role="group" aria-label="Mood">'+['😞','😕','😐','🙂','😄'].map(function(m,i){return '<button type="button" data-act="mood" data-id="'+(i+1)+'" aria-pressed="'+((ed?ed.mood:ui.jMood)===i+1)+'" aria-label="Mood '+(i+1)+'">'+m+'</button>';}).join('')+'</div>'+
-   '<input type="text" id="j-tags" name="tags" placeholder="Tags, comma separated (guitar, work, family)" value="'+esc(ed?(ed.tags||[]).join(', '):ui.jTags)+'" aria-label="Tags"><div class="row" style="margin-top:10px"><button class="btn pri" type="submit">'+(ed?'Save changes':'Save entry')+'</button>'+(ed?'<button class="btn" type="button" data-act="jcancel">Cancel</button>':'')+'</div></form>':'<p class="small muted" style="margin-top:8px">You cannot write in the future.</p>')+'</div>'+
-   (ent.length?'<div class="stack" style="margin-top:12px">'+ent.map(function(e){return '<div class="card"><div class="row sp"><span class="small muted">'+new Date(e.t).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})+' · mood '+e.mood+'/5'+((e.tags&&e.tags.length)?' · '+esc(e.tags.join(', ')):'')+'</span><span class="row"><button class="btn sm" data-act="jedit" data-id="'+e.id+'">Edit</button><button class="btn sm dng" data-act="jdel" data-id="'+e.id+'">Delete</button></span></div><p style="margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere">'+esc(e.text)+'</p></div>';}).join('')+'</div>':'');}
+   (canWrite?'<p class="small" style="margin:8px 0;color:var(--accent-text)">'+esc(FEAT.journalPrompt(ui.jDate))+'</p><form data-form="journal">'+micBtn('j-text')+'<textarea id="j-text" name="text" placeholder="Write freely. 20+ characters on the first entry of the day earns XP." aria-label="Journal entry">'+esc(ui.jDraft)+'</textarea>'+
+   moodRow('mood',ui.jMood)+
+   '<input type="text" id="j-tags" name="tags" placeholder="Tags, comma separated (guitar, work, family)" value="'+esc(ui.jTags)+'" aria-label="Tags"><div class="row" style="margin-top:10px"><button class="btn pri" type="submit">Save entry</button></div></form>':'<p class="small muted" style="margin-top:8px">You cannot write in the future.</p>')+'</div>'+
+   (ent.length?'<div class="stack" style="margin-top:12px">'+ent.map(function(e){if(e.id===ui.jEdit)return editCard(e);return '<div class="card"><div class="row sp"><span class="small muted">'+new Date(e.t).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})+' · mood '+e.mood+'/5'+((e.tags&&e.tags.length)?' · '+esc(e.tags.join(', ')):'')+'</span><span class="row"><button class="btn sm" data-act="jedit" data-id="'+e.id+'">Edit</button><button class="btn sm dng" data-act="jdel" data-id="'+e.id+'">Delete</button></span></div><p style="margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere">'+esc(e.text)+'</p></div>';}).join('')+'</div>':'');}
 
 function readTimer(){try{var t=localStorage.getItem(TKEY);return t?JSON.parse(t):null;}catch(e){return null;}}
 function writeTimer(t){try{if(t)localStorage.setItem(TKEY,JSON.stringify(t));else localStorage.removeItem(TKEY);}catch(e){}}
@@ -307,7 +322,7 @@ function achView(){var got=state.achievements||{},n=achCount(),P=FEAT.achProgres
 function collView(){var n=achCount(),un=compOpen(n),us=COMP.unlockedSkins(n).map(function(s){return s.id||s;}),cur=bgNow();
   return backBar('Collection')+'<p class="small muted" style="margin-bottom:12px">Achievements unlock companions, armor skins and backgrounds. '+n+' earned so far. The companion you bring along earns XP with you, levels up to '+PET_MAX+', and fights next to you against bosses.</p>'+
    '<div class="sech"><span class="cap">Companions</span></div><div class="grid2">'+COMP.LIST.map(function(c){var ok=un.indexOf(c.id)>=0,on=state.companion===c.id,pg=ok?petProg(c.id):null;
-     return '<button class="card petc'+(on?' on':'')+'" data-act="pet" data-id="'+c.id+'" '+(ok?'':'disabled')+'><div class="petav'+(ok?'':' lockd')+'">'+COMP.render(c.id)+'</div><div style="font-weight:700;margin-top:6px">'+(ok?esc(c.name):'???')+'</div>'+
+     return '<button class="card petc'+(on?' on':'')+'" data-act="pet-info" data-id="'+c.id+'"'+(ok?'':' aria-label="Locked companion"')+'><div class="petav'+(ok?'':' lockd')+'">'+COMP.render(c.id)+'</div><div style="font-weight:700;margin-top:6px">'+(ok?esc(c.name):'???')+'</div>'+
        (ok?'<div class="petlv"><span class="small num">Lv '+pg.L+(pg.L>=PET_MAX?' · max':'')+'</span><div class="bar"><i style="width:'+pg.pct+'%"></i></div></div>':'<div class="small muted">'+esc(c.hint)+'</div>')+
        '<div class="small" style="margin-top:6px;font-weight:600">'+esc(COMP.boostParts(ok?petBoost(c.id):c.boost).join(' · '))+'</div>'+(on?'<div class="small" style="color:var(--accent-text);margin-top:4px">With you</div>':'')+'</button>';}).join('')+'</div>'+
    '<div class="sech"><span class="cap">Backgrounds</span></div><div class="grid2">'+BGS.map(function(b){var ok=bgOpen(b);

@@ -71,9 +71,23 @@ const EXPECT = {
              /bonus at 1\/10\/20\/30: \+3% XP \| \+4\.4% XP \| \+5\.9% XP \| \+7\.5% XP/, /fight share at 1\/30: 6% \/ 25%/, /fight: Ember Chick joins \| strikes logged: \d+ \| frames with pet damage: (\d+)\/\1/,
              /win chance with\/without pet: true/, /backgrounds: Night Sky\*, Moonlit Forest\*, Mountain Dawn,/, /stage background: forest \| painted: true/,
              /achievement reward line: Unlocks the Moonlit Forest background/, /errors \[\]/],
+  'companion-detail': [/counters after one fight: 1 fights, dmg matches frames: true/, /cards tappable: 12\/12/, /chick: Ember Chick \| art true \| tag With you \| bio true/,
+             /level ok: true 5 \/ 30 \| xp ok: true 40 \/ 87 XP to level 6 \| bar ok: true/, /rows ok: true \| set button on active: false/,
+             /fox: Ashtail Fox \| tag Resting at camp \| set button true \| bios differ true/, /after set: fox \| tag With you \| button gone true/,
+             /locked: \?\?\? .*HOW TO UNLOCK Earn 70 achievements/, /all bios unique: true/, /errors \[\]/],
   'home-quests':    [/nav: Dungeon,Quests,Home,Hero,More/, /dentist done: true/, /picked day shows birthday: true/, /gym listed: true/,
                      /pgoto -> tab: monthly/, /QUESTS: title: Quests chips: Main\|Side\|Projects\|Log/, /habit from quests -> tab: home listed: true/,
-                     /project created & shown: true/, /More has Projects: false/, /go projects -> plan Projects/, /ev-new from hero -> home form: true/, /errors \[\]/]
+                     /project created & shown: true/, /More has Projects: false/, /go projects -> plan Projects/, /ev-new from hero -> home form: true/, /errors \[\]/],
+  'adventure-log':  [/menu: Adventure log/, /header: Adventure log/, /rows: December 2026 4 done · 1 journal \[open\] \| November 3 done \| September 2 done · 1 journal \| 2025 3 done · 1 journal$/m,
+                     /built only for open months: \{ open: 4, closed: 0 \}/, /december days: 4 journal line: true/, /empty october hidden: true/, /november entries: Pay rent,Finish the shed/,
+                     /after closing december: December 2026 4 done · 1 journal \| November 3 done \[open\] .* december body gone: true/,
+                     /after re-render: December 2026 4 done · 1 journal \| November 3 done \[open\] \| September/, /2025 months: December 2 done \| June 1 done · 1 journal \| any 2025 month open: 0/,
+                     /june 2025: entries \+ journal/, /copy text: Adventure log: November 2026/, /guide: true old name left: false/, /errors \[\]/],
+  'journal-draft':  [/after render: Half a new note \| focus j-text caret 4/, /after commit: Half a new note$/m, /banner: 1 \| text Half a new note about the timer/,
+                     /after mark done: Half a new note about the timer \| tags work/, /inline: jedit \| main box Half a new note about the timer \| edit box Morning run felt heavy\. \| tags run \| focus je-text/,
+                     /edit after render: Morning run felt heavy, but I finished it\. \| main Half a new note/,
+                     /saved: \[\{"id":"j1","text":"Morning run felt heavy, but I finished it\.","mood":4,"tags":\["run","proud"\]\}\] \| edit box gone \(none\)/,
+                     /after cancel: Morning run felt heavy, but I finished it\.$/m, /new entry: \[.*"Half a new note about the timer"\] \| box now ""/, /errors \[\]/]
 };
 const FAIL = /PAGEERR|TypeError|ReferenceError|TimeoutError|SyntaxError|errors2? \[\s*['"{]/;
 

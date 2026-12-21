@@ -6,26 +6,17 @@
 var INTRO={
   plan:{t:'Quests: the long game',b:[
     'Main quests are your big goals. Break them into steps; every step you tick gives XP.',
-    'Side quests are smaller one-offs that don\'t need a whole plan.',
-    'Projects are for the big stuff with tasks, steps and status updates. Think "emailed the landlord, waiting for a reply".',
-    'Log shows everything you\'ve finished. Scroll it when you need a little self-flex.']},
+    'Side quests are one-offs. Projects are the big stuff, with tasks and status updates. Log shows everything you\'ve finished.']},
   projects:{t:'Projects',b:[
-    'Make a project for anything bigger than a to-do list: moving house, a renovation, launching something.',
-    'Add tasks, then steps under each task. Tick them off as you go.',
-    'Stuck on someone else? Add a status update to the task so you know where it stands next week.',
-    'Finished tasks and steps count toward the Taskmaster achievement.']},
+    'For anything bigger than a to-do list: moving house, a renovation, launching something.',
+    'Add tasks, then steps under each one. Waiting on someone? Drop a status update on the task.']},
   dungeon:{t:'Welcome to the Dungeon',b:[
-    'Every boss is a bad habit with a recommended level. Check the win chance before you charge in.',
-    'Your attack, defence and health come from your level, gear and skills. Train a boss\'s weak skill for +10% attack.',
-    'Your first win against a boss pays XP, gold and a boss chest with gear. Losing costs nothing except a bit of pride.',
-    'Potions get used automatically when you have them, unless you switch them off.',
-    'Each of the nine bosses drops a key piece. Collect all nine to open the door beyond level 99.']},
+    'Every boss is a bad habit. Check the win chance before you charge in. Losing costs nothing but a bit of pride.',
+    'Your level, gear and skills set your attack, defence and health. Train a boss\'s weak skill for +10% attack. Potions are used automatically.',
+    'A first win pays XP, gold and a chest with gear. Each of the nine bosses drops a key piece; all nine open the door beyond level 99.']},
   hero:{t:'Your hero',b:[
-    'Tap a gear slot to see what you\'re wearing and swap it for something from your bag.',
-    'Chests come from finishing your weekly goals, perfect days and boss wins. Loot lands in your bag.',
-    'Forge shards from tasks and events upgrade your gear.',
-    'Skills (Body, Mind, Craft, Career, Spirit) grow from the habits you tag with them.',
-    'Your companion gives a bonus. More companions unlock as you earn achievements.']},
+    'Tap a gear slot to swap what you\'re wearing. Chests from weekly goals, perfect days and boss wins drop loot in your bag.',
+    'Skills grow from the habits you tag with them. Forge shards upgrade your gear. Your companion gives a bonus.']},
   shop:{t:'The Shop',b:[
     'Spend gold on gear, potions and forge shards. You earn gold from quests, chests and bosses.',
     'Gear changes every day, shards restock every Monday.',
@@ -34,13 +25,13 @@ var INTRO={
     'Write how your day went and rate your mood. Two sentences count.',
     'Writing on days in a row builds a journal streak, and there are achievements for it.',
     'You can\'t write in the future. We checked.']},
-  weeklog:{t:'Weekly log',b:[
-    'Everything you finished this week in one place: habits, goals, quests, tasks and events, plus your journal.',
-    'Copy the report and paste it into a chat with Claude for a proper weekly review.']},
+  weeklog:{t:'Adventure log',b:[
+    'A full record of everything you\'ve done: habits, goals, quests, tasks and events, plus your journal.',
+    'This month is open at the top. Earlier months and years fold away; tap one to open it.',
+    'Copy a month and paste it into a chat with Claude for a proper review.']},
   focus:{t:'Focus mode',b:[
     'Pick a timer, pick the skill you\'re training, and go. XP per minute, and sessions of 45 minutes or more pay 25% extra.',
-    'The timer keeps running while your phone sleeps. Under 5 minutes earns nothing, so no speedruns.',
-    'Focus XP has a daily cap, so leaving the timer running all night won\'t work either.']},
+    'It keeps running while your phone sleeps. Under 5 minutes earns nothing, and there\'s a daily cap, so no overnight AFK farming.']},
   suggest:{t:'Quest ideas',b:[
     'Suggestions based on the quests you keep and the skills you\'ve been ignoring.',
     'They refresh every day. Add one with a single tap.']},
@@ -48,8 +39,7 @@ var INTRO={
     'Each achievement gives XP, and the bar shows how close you are.',
     'Some unlock a background for your hero. The more you earn in total, the more companions and armor skins you get.']},
   coll:{t:'Your collection',b:[
-    'Bring one companion along. It gives its bonus, earns XP with you and levels up to '+PET_MAX+'. Every level makes its bonus a bit bigger.',
-    'Your companion also fights next to you against bosses, and hits harder as it levels.',
+    'Bring one companion along. It gives a bonus, fights bosses next to you and levels up to '+PET_MAX+'. Every level makes it stronger.',
     'Pick a background for your hero and a colour for your armor. Both unlock with achievements.']},
   quotes:{t:'Quotes',b:[
     'Something to read when your motivation is on a coffee break.',
@@ -95,7 +85,7 @@ function introCheck(){if(introBlocked())return;
 function introBlocked2(){return !state||TR.on||!!document.getElementById('lvup')||ui.modal||ui.fighting;}
 
 /* reminders: on by default in the Android app, once, with a heads-up */
-function remAutoDue(){return isNative()&&!state.remAuto&&state.tourDone&&ui.tab==='home'&&!!nPlug('LocalNotifications');}
+function remAutoDue(){return isNative()&&!state.remAuto&&state.tourDone&&!state.tickHint&&ui.tab==='home'&&!!nPlug('LocalNotifications');} /* not before the first tick */
 function remAuto(){var L=nPlug('LocalNotifications'),r=remCfg();state.remAuto=1;save();
   if(r.on)return;
   L.requestPermissions().then(function(p){var ok=p&&p.display==='granted';
@@ -107,6 +97,6 @@ function remAuto(){var L=nPlug('LocalNotifications'),r=remCfg();state.remAuto=1;
 
 /* More > Guide */
 function guideView(){var sec=function(t,lines){return '<div class="card"><span class="cap">'+esc(t)+'</span><ul class="gl">'+lines.map(function(l){return '<li>'+esc(l)+'</li>';}).join('')+'</ul></div>';};
-  return backBar('Guide')+'<div class="card"><span class="cap">Home screen</span><p class="small muted" style="margin:6px 0 10px">The walk-through of the Home screen and the menu at the bottom.</p><button class="btn sm pri" data-act="tour-again">Replay the tour</button></div>'+
-   '<div class="stack">'+GUIDE_RULES.map(function(r){return sec(r[0],r[1]);}).join('')+
+  return backBar('Guide')+'<div class="stack"><div class="card"><span class="cap">Home screen</span><p class="small muted" style="margin:6px 0 10px">The walk-through of the Home screen and the menu at the bottom.</p><button class="btn sm pri" data-act="tour-again">Replay the tour</button></div>'+
+   GUIDE_RULES.map(function(r){return sec(r[0],r[1]);}).join('')+
    Object.keys(INTRO).map(function(k){return sec(INTRO[k].t,INTRO[k].b);}).join('')+'</div>';}

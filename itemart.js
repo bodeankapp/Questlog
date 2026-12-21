@@ -123,6 +123,7 @@ var ITEMART = (function () {
     return '';
   }
   function svg(kind, opts) {
+    if (/^chest-/.test(kind) && typeof SPRITE !== 'undefined') { var sp = SPRITE.chest(kind, opts); if (sp) return sp; } // pixel-art chest sprites
     var o = opts || {}, sz = o.size || 40, inner = raw(kind, o);
     if (!inner) return '';
     return '<span class="ia ia-' + kind + (o.open ? ' ia-open' : '') + (o.cls ? ' ' + o.cls : '') + '" style="width:' + sz + 'px;height:' + sz + 'px"' + (o.label ? ' role="img" aria-label="' + String(o.label).replace(/"/g, '&quot;') + '"' : ' aria-hidden="true"') + '>' + inner + '</span>';
