@@ -378,6 +378,7 @@ var FEAT = (function () {
     for (k in sl) if (sl.hasOwnProperty(k) && sl[k] > maxSkill) maxSkill = sl[k];
     var subs = 0;
     questsOf(state).forEach(function (q) { arr(q.subs).forEach(function (s) { if (s.done) subs++; }); });
+    arr(state.projects).forEach(function (p) { arr(p.tasks).forEach(function (k) { if (k.done) subs++; arr(k.subs).forEach(function (s) { if (s.done) subs++; }); }); });
     var stx = state.stats || {}, statsUsed = 0;
     ['body', 'mind', 'craft', 'career', 'spirit'].forEach(function (s) { if ((stx[s] || 0) > 0) statsUsed++; });
     var weeklies = questsOf(state, ['weekly']), wk = mondayOf(nowKeyDefault());
@@ -398,22 +399,22 @@ var FEAT = (function () {
   /* ---------- 4. ACHIEVEMENTS ---------- */
   function A(id, name, desc, icon, xp, stat, fn) { return { id: id, name: name, desc: desc, icon: icon, xp: xp, stat: stat, test: fn }; }
   F.ACHIEVEMENTS = [
-    A('first_quest', 'First Blood', 'Complete your first quest.', 'sword', 10, 'spirit', function (s, c) { return metrics(s, c).comp >= 1; }),
-    A('quests_10', 'Apprentice', 'Complete 10 quests.', 'scroll', 20, 'career', function (s, c) { return metrics(s, c).comp >= 10; }),
-    A('quests_50', 'Adventurer', 'Complete 50 quests.', 'scroll', 40, 'career', function (s, c) { return metrics(s, c).comp >= 50; }),
-    A('quests_100', 'Veteran', 'Complete 100 quests.', 'shield', 70, 'career', function (s, c) { return metrics(s, c).comp >= 100; }),
-    A('quests_500', 'Warlord', 'Complete 500 quests.', 'crown', 150, 'career', function (s, c) { return metrics(s, c).comp >= 500; }),
-    A('streak_3', 'Spark', 'Reach a 3-day streak.', 'flame', 10, 'spirit', function (s, c) { return metrics(s, c).bestStreak >= 3; }),
-    A('streak_7', 'Burning Week', 'Reach a 7-day streak.', 'flame', 25, 'spirit', function (s, c) { return metrics(s, c).bestStreak >= 7; }),
-    A('streak_30', 'Unbroken Month', 'Reach a 30-day streak.', 'flame', 80, 'spirit', function (s, c) { return metrics(s, c).bestStreak >= 30; }),
-    A('streak_100', 'Century Flame', 'Reach a 100-day streak.', 'flame', 150, 'spirit', function (s, c) { return metrics(s, c).bestStreak >= 100; }),
-    A('streak_365', 'Eternal Flame', 'Reach a 365-day streak.', 'crown', 200, 'spirit', function (s, c) { return metrics(s, c).bestStreak >= 365; }),
-    A('perfect_day', 'Clean Sweep', 'Finish every daily quest in one day.', 'star', 15, 'spirit', function (s, c) { return metrics(s, c).fullDays >= 1; }),
-    A('perfect_days_7', 'Perfect Seven', 'Have 7 perfect daily days.', 'star', 40, 'spirit', function (s, c) { return metrics(s, c).fullDays >= 7; }),
-    A('perfect_days_30', 'Flawless Month', 'Have 30 perfect daily days.', 'star', 120, 'spirit', function (s, c) { return metrics(s, c).fullDays >= 30; }),
+    A('first_quest', 'First Blood', 'Tick off your first habit, goal or quest.', 'sword', 10, 'spirit', function (s, c) { return metrics(s, c).comp >= 1; }),
+    A('quests_10', 'Apprentice', 'Tick off 10 habits, goals or quests in total.', 'scroll', 20, 'career', function (s, c) { return metrics(s, c).comp >= 10; }),
+    A('quests_50', 'Adventurer', 'Tick off 50 habits, goals or quests in total.', 'scroll', 40, 'career', function (s, c) { return metrics(s, c).comp >= 50; }),
+    A('quests_100', 'Veteran', 'Tick off 100 habits, goals or quests in total.', 'shield', 70, 'career', function (s, c) { return metrics(s, c).comp >= 100; }),
+    A('quests_500', 'Warlord', 'Tick off 500 habits, goals or quests in total.', 'crown', 150, 'career', function (s, c) { return metrics(s, c).comp >= 500; }),
+    A('streak_3', 'Spark', 'Reach a 3-day streak on a habit.', 'flame', 10, 'spirit', function (s, c) { return metrics(s, c).bestStreak >= 3; }),
+    A('streak_7', 'Burning Week', 'Reach a 7-day streak on a habit.', 'flame', 25, 'spirit', function (s, c) { return metrics(s, c).bestStreak >= 7; }),
+    A('streak_30', 'Unbroken Month', 'Reach a 30-day streak on a habit.', 'flame', 80, 'spirit', function (s, c) { return metrics(s, c).bestStreak >= 30; }),
+    A('streak_100', 'Century Flame', 'Reach a 100-day streak on a habit.', 'flame', 150, 'spirit', function (s, c) { return metrics(s, c).bestStreak >= 100; }),
+    A('streak_365', 'Eternal Flame', 'Reach a 365-day streak on a habit.', 'crown', 200, 'spirit', function (s, c) { return metrics(s, c).bestStreak >= 365; }),
+    A('perfect_day', 'Clean Sweep', 'Finish all your daily habits on one day.', 'star', 15, 'spirit', function (s, c) { return metrics(s, c).fullDays >= 1; }),
+    A('perfect_days_7', 'Seven Sweeps', 'Finish all your daily habits on 7 days (they do not need to be in a row).', 'star', 40, 'spirit', function (s, c) { return metrics(s, c).fullDays >= 7; }),
+    A('perfect_days_30', 'Thirty Sweeps', 'Finish all your daily habits on 30 days (they do not need to be in a row).', 'star', 120, 'spirit', function (s, c) { return metrics(s, c).fullDays >= 30; }),
     A('first_weekly', 'Weekly Warrior', 'Complete a weekly goal.', 'banner', 15, 'spirit', function (s, c) { return metrics(s, c).weeklyEver; }),
-    A('week_cleared', 'Week Cleared', 'Complete all weekly goals in the current week.', 'banner', 30, 'spirit', function (s, c) { return metrics(s, c).weekCleared; }),
-    A('chests_1', 'Treasure Hunter', 'Open your first weekly chest.', 'chest', 25, 'spirit', function (s, c) { return metrics(s, c).chests >= 1; }),
+    A('week_cleared', 'Week Cleared', 'Complete all your weekly goals in one week.', 'banner', 30, 'spirit', function (s, c) { return metrics(s, c).weekCleared; }),
+    A('chests_1', 'Treasure Hunter', 'Open your first chest.', 'chest', 25, 'spirit', function (s, c) { return metrics(s, c).chests >= 1; }),
     A('chests_5', 'Loot Goblin', 'Open 5 chests.', 'chest', 60, 'spirit', function (s, c) { return metrics(s, c).chests >= 5; }),
     A('chests_25', 'Dragon Hoard', 'Open 25 chests.', 'chest', 150, 'spirit', function (s, c) { return metrics(s, c).chests >= 25; }),
     A('journal_1', 'Dear Diary', 'Write your first journal entry.', 'book', 10, 'mind', function (s, c) { return metrics(s, c).journal >= 1; }),
@@ -434,19 +435,19 @@ var FEAT = (function () {
     A('skill_50', 'Master', 'Get any skill to level 50.', 'gem', 120, 'spirit', function (s, c) { return metrics(s, c).maxSkill >= 50; }),
     A('all_skills_10', 'Well Rounded', 'Get all five skills to level 10.', 'gem', 80, 'spirit', function (s, c) { return metrics(s, c).minSkill >= 10; }),
     A('boss_1', 'Giant Slayer', 'Defeat your first boss.', 'skull', 25, 'spirit', function (s, c) { return metrics(s, c).bosses >= 1; }),
-    A('boss_3', 'Boss Hunter', 'Defeat 5 bosses.', 'skull', 50, 'spirit', function (s, c) { return metrics(s, c).bosses >= 5; }),
-    A('boss_5', 'Dungeon Crawler', 'Defeat 15 bosses.', 'skull', 90, 'spirit', function (s, c) { return metrics(s, c).bosses >= 15; }),
-    A('boss_9', 'Bane of Titans', 'Defeat 36 bosses.', 'skull', 200, 'spirit', function (s, c) { return metrics(s, c).bosses >= 36; }),
+    A('boss_3', 'Boss Hunter', 'Defeat 5 different bosses.', 'skull', 50, 'spirit', function (s, c) { return metrics(s, c).bosses >= 5; }),
+    A('boss_5', 'Dungeon Crawler', 'Defeat 15 different bosses.', 'skull', 90, 'spirit', function (s, c) { return metrics(s, c).bosses >= 15; }),
+    A('boss_9', 'Bane of Titans', 'Defeat 36 different bosses.', 'skull', 200, 'spirit', function (s, c) { return metrics(s, c).bosses >= 36; }),
     A('legendary', 'Legendary Find', 'Discover a legendary item.', 'relic', 100, 'spirit', function (s, c) { return metrics(s, c).legendary; }),
     A('quote_saver', 'Wise Words', 'Save 5 quotes.', 'quote', 15, 'mind', function (s, c) { return metrics(s, c).saved >= 5; }),
     A('well_rounded', 'All Trades', 'Earn XP in all five skills.', 'compass', 40, 'spirit', function (s, c) { return metrics(s, c).statsUsed >= 5; }),
     A('deep_dive', 'Deep Dive', 'Complete a single focus session of 45+ minutes.', 'hourglass', 30, 'mind', function (s, c) { return metrics(s, c).longestFocus >= 45; }),
     A('main_event', 'Main Event', 'Complete a main quest.', 'sword', 60, 'career', function (s, c) { return metrics(s, c).mainDone; }),
-    A('taskmaster', 'Taskmaster', 'Tick off 10 sub-tasks.', 'checklist', 25, 'craft', function (s, c) { return metrics(s, c).subs >= 10; })
+    A('taskmaster', 'Taskmaster', 'Tick off 10 steps or project tasks.', 'checklist', 25, 'craft', function (s, c) { return metrics(s, c).subs >= 10; })
   ];
   /* Streak achievements: log-in days, then perfect days, weeks, months and years in a row. Counters read ctx.streaks[cat].best. */
   F.STREAKCATS = [
-    { id: 'login', label: 'Daily log-in', unit: 'day', steps: [1, 7, 30, 60, 90, 180, 365, 630, 1000], xp: [5, 15, 40, 60, 80, 120, 200, 300, 500], text: 'Open the app {n} {u} in a row.', one: 'Open the app for the first time on a day.', names: ['Checked In', 'Regular', 'Devoted', 'Committed', 'Season Pass', 'Half-Year Hero', 'Year at the Gate', 'Long Haul', 'Thousand Mornings'] },
+    { id: 'login', label: 'Daily log-in', unit: 'day', steps: [1, 7, 30, 60, 90, 180, 365, 630, 1000], xp: [5, 15, 40, 60, 80, 120, 200, 300, 500], text: 'Open the app {n} {u} in a row.', one: 'Open the app.', names: ['Checked In', 'Regular', 'Devoted', 'Committed', 'Season Pass', 'Half-Year Hero', 'Year at the Gate', 'Long Haul', 'Thousand Mornings'] },
     { id: 'pday', label: 'Perfect days', unit: 'day', steps: [1, 7, 30, 60, 90, 180, 365, 630, 1000], xp: [10, 30, 80, 120, 160, 250, 400, 600, 1000], text: 'Have {n} perfect {u} in a row.', one: 'Have a perfect day: all your daily habits done (3 or more due).', names: ['Flawless Day', 'Seven Flawless', 'Flawless Month', 'Two Flawless Months', 'Flawless Quarter', 'Flawless Half-Year', 'Flawless Year', 'Unbroken Discipline', 'Thousand Flawless'] },
     { id: 'pweek', label: 'Perfect weeks', unit: 'week', steps: [1, 2, 4, 8, 12, 24, 36, 52, 78, 104], xp: [20, 40, 80, 140, 200, 320, 450, 600, 800, 1200], text: 'Have {n} perfect {u} in a row.', one: 'Have a perfect week: 5 perfect days.', names: ['Perfect Week', 'Two in a Row', 'Month of Weeks', 'Eight Weeks Strong', 'Quarter of Steel', 'Half-Year of Steel', 'Thirty-Six Weeks', 'Year of Steel', 'Seventy-Eight Weeks', 'Two Years of Steel'] },
     { id: 'pmonth', label: 'Perfect months', unit: 'month', steps: [1, 2, 4, 8, 12, 18, 24], xp: [60, 120, 200, 300, 420, 600, 900], text: 'Have {n} perfect {u} in a row.', one: 'Have a perfect month: 3 perfect weeks.', names: ['Perfect Month', 'Two Perfect Months', 'Perfect Season', 'Eight Perfect Months', 'Twelve in a Row', 'Eighteen Months', 'Two-Year Run'] },
@@ -458,6 +459,34 @@ var FEAT = (function () {
       a.cat = cat.id; a.target = n; F.ACHIEVEMENTS.push(a);
     });
   });
+
+  /* Progress toward each achievement: id -> [what is counted, goal, unit]. Yes/no achievements have none. */
+  var PROG = {
+    first_quest: ['comp', 1], quests_10: ['comp', 10], quests_50: ['comp', 50], quests_100: ['comp', 100], quests_500: ['comp', 500],
+    streak_3: ['bestStreak', 3], streak_7: ['bestStreak', 7], streak_30: ['bestStreak', 30], streak_100: ['bestStreak', 100], streak_365: ['bestStreak', 365],
+    perfect_day: ['fullDays', 1], perfect_days_7: ['fullDays', 7], perfect_days_30: ['fullDays', 30],
+    chests_1: ['chests', 1], chests_5: ['chests', 5], chests_25: ['chests', 25],
+    journal_1: ['journal', 1], journal_10: ['journal', 10], journal_50: ['journal', 50], journal_streak_7: ['jStreak', 7],
+    focus_1h: ['focusMin', 60, 'h'], focus_10h: ['focusMin', 600, 'h'], focus_100h: ['focusMin', 6000, 'h'],
+    level_5: ['level', 5], level_10: ['level', 10], level_25: ['level', 25], level_50: ['level', 50], level_75: ['level', 75], level_99: ['level', 99],
+    skill_10: ['maxSkill', 10], skill_25: ['maxSkill', 25], skill_50: ['maxSkill', 50], all_skills_10: ['minSkill', 10],
+    boss_1: ['bosses', 1], boss_3: ['bosses', 5], boss_5: ['bosses', 15], boss_9: ['bosses', 36],
+    quote_saver: ['saved', 5], well_rounded: ['statsUsed', 5], deep_dive: ['longestFocus', 45, 'min'], taskmaster: ['subs', 10]
+  };
+  /* id -> { cur, goal, pct, text } for every achievement that counts something */
+  F.achProgressAll = function (state, ctx) {
+    var m = metrics(state, ctx), out = {};
+    F.ACHIEVEMENTS.forEach(function (a) {
+      var cur, goal, u = '';
+      if (a.cat) { cur = (ctx && ctx.streaks && ctx.streaks[a.cat] && ctx.streaks[a.cat].best) || 0; goal = a.target; }
+      else if (PROG[a.id]) { cur = +m[PROG[a.id][0]] || 0; goal = PROG[a.id][1]; u = PROG[a.id][2] || ''; }
+      else return;
+      if (cur < 0) cur = 0;
+      var shown = Math.min(cur, goal), text = u === 'h' ? (Math.floor(shown / 6) / 10) + ' / ' + (goal / 60) + ' hours' : u === 'min' ? shown + ' / ' + goal + ' min' : shown + ' / ' + goal;
+      out[a.id] = { cur: cur, goal: goal, pct: Math.min(100, Math.round(100 * cur / goal)), text: text };
+    });
+    return out;
+  };
 
   F.checkAchievements = function (state, ctx) {
     var have = (state && state.achievements) || {}, out = [];

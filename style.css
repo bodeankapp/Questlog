@@ -597,3 +597,7 @@ form[data-form=pjnew]{display:flex;flex-direction:column;gap:10px}
 .cbub-t{min-width:0;text-wrap:pretty}
 body.bub-on .toast{bottom:calc(110px + var(--bubh,56px) + var(--sa-bottom))}
 @media (prefers-reduced-motion:reduce){.cbub{transition:opacity .2s;transform:translate(-50%,0)}}
+
+/* v140: progress toward each achievement */
+.achb{min-width:0;flex:1}
+.achp{display:flex;align-items:center;gap:10px;margin:6px 0 2px}.achp .bar{flex:1;margin:0;height:6px}.achp .num{white-space:nowrap;color:var(--muted)}

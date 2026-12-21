@@ -84,7 +84,7 @@ function rollSet(n,weekly,mods,force){var items=[],i,L=lvl(),lk=heroStats().luck
   var good=items.some(function(x){return !lowR(x);});
   if(!good&&(force||state.pity.chestsSinceRare>=PITY_WEEK))items[n-1]=LOOT.rollChest(L,lk,null,{chestsSinceRare:99,need:1},wm);
   state.pity.chestsSinceRare=items.some(function(x){return !lowR(x);})?0:state.pity.chestsSinceRare+1;
-  items.forEach(function(it){if(it.rarity==='legendary')state.legendaryFound=true;state.chestsOpened++;});return items;}
+  items.forEach(function(it){if(it.rarity==='legendary')state.legendaryFound=true;});return items;}
 function rollOne(){return rollSet(1)[0];}
 function bossChestKind(b){return b.tier==='minor'?'minor':(b.tier==='echo'?'echo':'major');}
 function oddsRows(mods){var L=lvl(),lk=heroStats().luck,R=['common','uncommon','rare','ultra','legendary'],rows=[],k,o,my;
@@ -119,9 +119,9 @@ function bchestInfo(){var L=lvl(),lk=heroStats().luck,N=['Common','Uncommon','Ra
   return 'Small chest (minor boss): 1 item, Rare or better. '+f(LOOT.MINOR_MODS)+'. Boss chest (big boss): 3 items, Rare or better with a better Ultra and Legendary share, and the boss mythic. '+f(LOOT.BOSS_MODS)+'. Each item also has a small chance to be a mythic ('+LOOT.mythicOdds(L,lk,null).toFixed(2)+'%). Odds at your level '+L+' with your Luck.';}
 function bchestCard(c){return '<div class="card" style="margin-top:10px"><div class="row sp"><div><b>'+bcName(c.kind)+' earned</b><div class="small muted">'+bcDesc(c)+'</div></div><button class="btn pri sm" data-act="open-bchest" data-id="'+c.id+'">Open</button></div></div>';}
 function openBossChest(id){var ix=-1,k;for(k=0;k<state.bossChests.length;k++)if(state.bossChests[k].id===id){ix=k;break;}if(ix<0)return;
-  var c=state.bossChests.splice(ix,1)[0],L=lvl(),lk=heroStats().luck,ct=chestTier(c),n=ct.n,mods=ct.mods,items=[],ids=[],j;
+  var c=state.bossChests.splice(ix,1)[0];state.chestsOpened++;var L=lvl(),lk=heroStats().luck,ct=chestTier(c),n=ct.n,mods=ct.mods,items=[],ids=[],j;
   if(c.m){bagAdd(c.m);ids.push(itemId(c.m));}
-  for(j=0;j<n;j++){var it=LOOT.rollChest(L,lk,null,null,mods);if(it.rarity==='legendary')state.legendaryFound=true;state.chestsOpened++;bagAdd(it);ids.push(itemId(it));}
+  for(j=0;j<n;j++){var it=LOOT.rollChest(L,lk,null,null,mods);if(it.rarity==='legendary')state.legendaryFound=true;bagAdd(it);ids.push(itemId(it));}
   ui.modal={type:'loot',ids:ids,title:bcName(c.kind),note:''};commit();}
 var PITY_WEEK=3,PITY_DAY=5;
 var DAYMODS='daily',POTMAX=5,POTS={heal:{name:'Health potion',price:40,desc:'Auto-drunk in a boss fight when your HP drops below 35%. Heals 30% of your max HP, once per fight.',ic:'M9 3h6M10 3v5l-4 9a3 3 0 003 4h6a3 3 0 003-4l-4-9V3'},power:{name:'Power elixir',price:60,desc:'+20% attack for one boss fight. Used up when you fight.',ic:'M13 2L4 14h7l-1 8 9-12h-7z'}};
@@ -173,10 +173,10 @@ function monthChest(ym){var w=perfWeeks(ym),opened=!!(state.mchests&&state.mches
 function prevMonth(ym){var y=+ym.slice(0,4),m=+ym.slice(5,7)-1;if(m<1){m=12;y--;}return y+'-'+pad(m);}
 function monthName(ym){return ['January','February','March','April','May','June','July','August','September','October','November','December'][+ym.slice(5,7)-1]+' '+ym.slice(0,4);}
 function openMonthChest(ym){var st=monthChest(ym);if(!st.eligible)return;
-  var items=rollSet(4,false,LOOT.MONTHLY_MODS,true),gold=250+lvl()*12;state.mchests=state.mchests||{};state.mchests[ym]={opened:true,t:Date.now()};state.gold+=gold;
+  var items=rollSet(4,false,LOOT.MONTHLY_MODS,true),gold=250+lvl()*12;state.mchests=state.mchests||{};state.mchests[ym]={opened:true,t:Date.now()};state.chestsOpened++;state.gold+=gold;
   items.forEach(function(it){bagAdd(it);});ui.modal={type:'loot',ids:items.map(itemId),title:'Monthly chest',note:'+'+gold+' gold'};commit();}
 function openWeekChest(wk){var st=FEAT.chestStatus(state,wk,today());if(!st.eligible)return;
-  var items=rollSet(3,true),gold=80+lvl()*4;state=FEAT.openChestMark(state,wk,Date.now());state.gold+=gold;
+  var items=rollSet(3,true),gold=80+lvl()*4;state=FEAT.openChestMark(state,wk,Date.now());state.chestsOpened++;state.gold+=gold;
   items.forEach(function(it){bagAdd(it);});ui.modal={type:'loot',ids:items.map(itemId),title:'Weekly chest',note:'+'+gold+' gold'};commit();}
 
 /* ---------- item html ---------- */
