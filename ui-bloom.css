@@ -1,0 +1,136 @@
+/* bloom interface style: cozy garden RPG. Soft and warm like a farming game, but grown-up:
+   blush paper with raspberry-rose and sage in light, a moonlit plum garden in dark; rounded type,
+   pill buttons with a "pressable" bottom edge, round checkmarks that turn sage, dashed journal lines.
+   Every rule starts with :root[data-ui="bloom"] */
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap');
+
+:root[data-ui="bloom"],
+:root[data-ui="bloom"][data-theme="light"]{
+  --disp:"Nunito","Quicksand",ui-rounded,"SF Pro Rounded","Segoe UI Variable","Segoe UI",system-ui,sans-serif;
+  --ui:"Nunito","Quicksand",ui-rounded,"SF Pro Rounded","Segoe UI Variable","Segoe UI",system-ui,sans-serif;
+  --bg:#fbf1f5;--panel:#ffffff;--panel2:#fdf1f5;--line:#f1d8e3;--line2:#e2b9cb;--fg:#3a2340;--muted:#7b5e82;
+  --accent:#c23a72;--accent-ink:#fff;--accent-text:#b2336a;--danger:#c4303f;--good:#3f9a78;--track:#f6e0ea;
+  --body:#dd6447;--mind:#4f86d8;--craft:#2f9d80;--career:#8f6bd4;--spirit:#d4508a;
+  --peach:#f4a37c;--leaf:#4fa283;--puff:#a52e5f;--puff-soft:#efd3df;
+  --hero-bg-glow:rgba(207,69,126,.25);
+  --shadow:0 3px 0 var(--puff-soft),0 10px 24px rgba(165,46,95,.07);
+  --shadow-lg:0 5px 0 var(--puff-soft),0 18px 38px rgba(165,46,95,.14);
+  --dots:radial-gradient(rgba(207,69,126,.09) 1.2px,transparent 1.5px);
+  --toast-bg:#3a2340;--toast-fg:#fff;
+  color-scheme:light;
+}
+:root[data-ui="bloom"][data-theme="dark"]{
+  --bg:#1b1220;--panel:#261a2e;--panel2:#2f2238;--line:#3c2c47;--line2:#5a4364;--fg:#f8eaf2;--muted:#bea6c4;
+  --accent:#f28cb8;--accent-ink:#2b0d1c;--accent-text:#f7a6c9;--danger:#ff8f8f;--good:#7fd6b0;--track:#150d19;
+  --body:#f08a6c;--mind:#7fb0f2;--craft:#62d0b0;--career:#b99af0;--spirit:#f28cb8;
+  --peach:#f7b08e;--leaf:#7fd6b0;--puff:#b4527f;--puff-soft:#130c17;
+  --hero-bg-glow:rgba(242,140,184,.25);
+  --shadow:0 3px 0 #120b16,0 12px 28px rgba(0,0,0,.32);
+  --shadow-lg:0 5px 0 #120b16,0 18px 40px rgba(0,0,0,.45);
+  --dots:radial-gradient(rgba(242,140,184,.07) 1.2px,transparent 1.5px);
+  --toast-bg:#f28cb8;--toast-fg:#2b0d1c;
+  color-scheme:dark;
+}
+
+/* base */
+:root[data-ui="bloom"] body{font:15px/1.5 var(--ui);font-weight:600;background:var(--bg);background-image:var(--dots);background-size:22px 22px}
+:root[data-ui="bloom"] .disp{text-transform:none;letter-spacing:-.005em;font-weight:900}
+:root[data-ui="bloom"] .top h1{font:900 13px/1 var(--ui);letter-spacing:.16em;color:var(--accent-text)}
+:root[data-ui="bloom"] .cap{font:800 11px/1.3 var(--ui);letter-spacing:.12em;color:var(--muted)}
+:root[data-ui="bloom"] .small{font-weight:600}
+:root[data-ui="bloom"] .qt,:root[data-ui="bloom"] .todo .qt{font-weight:800}
+:root[data-ui="bloom"] :focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:2px}
+:root[data-ui="bloom"] h2.disp,:root[data-ui="bloom"] .phead h2{letter-spacing:-.01em}
+
+/* panels: soft pillows with a pressed-paper bottom edge */
+:root[data-ui="bloom"] .card,
+:root[data-ui="bloom"] .boss,
+:root[data-ui="bloom"] .mo,
+:root[data-ui="bloom"] .item{border-radius:26px;border:1.5px solid var(--line);box-shadow:var(--shadow)}
+:root[data-ui="bloom"] .q,
+:root[data-ui="bloom"] .ach{border-radius:22px;border:1.5px solid var(--line);box-shadow:var(--shadow)}
+:root[data-ui="bloom"] .hh{border-radius:30px}
+:root[data-ui="bloom"] .stage3d{border-radius:24px;border:1.5px solid var(--line);box-shadow:inset 0 0 0 1px rgba(255,255,255,.04)}
+:root[data-ui="bloom"] .hname{font-weight:900}
+:root[data-ui="bloom"] .tag{font-weight:800;color:var(--accent-text)}
+:root[data-ui="bloom"] .pill{font:800 11px/1.6 var(--ui);letter-spacing:.14em;border-width:1.5px}
+:root[data-ui="bloom"] .stat3 b{font:900 24px/1.2 var(--ui);letter-spacing:0}
+:root[data-ui="bloom"] .stat3>div+div{border-left:1.5px dashed var(--line)}
+
+/* journal lines between habits */
+:root[data-ui="bloom"] .todo+.todo,
+:root[data-ui="bloom"] .menu li+li,
+:root[data-ui="bloom"] .tsep{border-top:1.5px dashed var(--line)}
+
+/* buttons: pills you can press */
+:root[data-ui="bloom"] .btn{border-radius:999px;border:1.5px solid var(--line);background:var(--panel);font-weight:800;box-shadow:0 3px 0 var(--line2);transition:transform .08s,box-shadow .08s}
+:root[data-ui="bloom"] .btn:hover{border-color:var(--line2)}
+:root[data-ui="bloom"] .btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line2)}
+:root[data-ui="bloom"] .btn.pri{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 92%,#fff) 0%,var(--accent) 60%);border-color:transparent;color:var(--accent-ink);box-shadow:0 4px 0 var(--puff),0 10px 20px color-mix(in srgb,var(--accent) 28%,transparent)}
+:root[data-ui="bloom"] .btn.pri:active{box-shadow:0 1px 0 var(--puff),0 4px 10px color-mix(in srgb,var(--accent) 22%,transparent)}
+:root[data-ui="bloom"] .btn.ghost{background:transparent;box-shadow:none}
+:root[data-ui="bloom"] .btn.dng{color:var(--danger)}
+:root[data-ui="bloom"] .btn[disabled]{box-shadow:none}
+
+/* chips and the Day / Week / Month / Year switch */
+:root[data-ui="bloom"] .chip,:root[data-ui="bloom"] .sg{border-radius:999px;border:1.5px solid var(--line);background:var(--panel);color:var(--muted);font:800 12px var(--ui);letter-spacing:.04em;text-transform:none}
+:root[data-ui="bloom"] .chip[aria-pressed="true"],:root[data-ui="bloom"] .sg[aria-pressed="true"]{background:var(--accent);border-color:transparent;color:var(--accent-ink);box-shadow:0 3px 0 var(--puff)}
+:root[data-ui="bloom"] .seg2{gap:4px;padding:5px;border-radius:22px;background:var(--panel2);border:1.5px solid var(--line)}
+:root[data-ui="bloom"] .sg2{border:0;border-radius:17px;background:transparent;color:var(--muted);font:800 13px var(--ui)}
+:root[data-ui="bloom"] .sg2 b{font-weight:700;opacity:.8}
+:root[data-ui="bloom"] .sg2[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);box-shadow:0 3px 0 var(--puff)}
+:root[data-ui="bloom"] .sg2[aria-pressed="true"] b{opacity:1}
+
+/* round checkmarks that bloom sage when done */
+:root[data-ui="bloom"] .check::before{border-radius:50%;border:2px solid var(--line2);background:var(--panel);box-shadow:inset 0 -2px 0 var(--puff-soft)}
+:root[data-ui="bloom"] .check[aria-pressed="true"]::before{background:var(--good);border-color:var(--good);box-shadow:0 3px 0 color-mix(in srgb,var(--good) 55%,#000 25%)}
+:root[data-ui="bloom"] .check[aria-pressed="true"]{color:#fff}
+:root[data-ui="bloom"][data-theme="dark"] .check[aria-pressed="true"]{color:#12261d}
+:root[data-ui="bloom"] .todo.done .qt{text-decoration-color:color-mix(in srgb,var(--good) 70%,transparent);text-decoration-thickness:2px}
+:root[data-ui="bloom"] .more{border-radius:50%}
+
+/* progress bars: candy rose to peach, with a little shine */
+:root[data-ui="bloom"] .bar{height:10px;background:var(--track);box-shadow:inset 0 1px 2px rgba(0,0,0,.06)}
+:root[data-ui="bloom"] .bar i{background:var(--c,linear-gradient(90deg,var(--accent),var(--peach)));box-shadow:inset 0 3px 0 rgba(255,255,255,.28)}
+
+/* forms */
+:root[data-ui="bloom"] input[type=text],:root[data-ui="bloom"] input[type=date],:root[data-ui="bloom"] input[type=time],:root[data-ui="bloom"] input[type=number]:not(.tmin),
+:root[data-ui="bloom"] input[type=datetime-local],:root[data-ui="bloom"] input[type=email],:root[data-ui="bloom"] input[type=password],:root[data-ui="bloom"] select,:root[data-ui="bloom"] textarea{
+  border-radius:16px;border:1.5px solid var(--line);background:var(--panel2);font-weight:700}
+:root[data-ui="bloom"] input:focus,:root[data-ui="bloom"] select:focus,:root[data-ui="bloom"] textarea:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+:root[data-ui="bloom"] input::placeholder,:root[data-ui="bloom"] textarea::placeholder{color:color-mix(in srgb,var(--muted) 75%,transparent)}
+
+/* menu rows and tiles */
+:root[data-ui="bloom"] .mrow{border-radius:18px;font-weight:800}
+:root[data-ui="bloom"] .mrow:active{background:var(--panel2)}
+:root[data-ui="bloom"] .mrow svg{color:var(--accent-text)}
+:root[data-ui="bloom"] .mo b{font-weight:900}
+:root[data-ui="bloom"] .sech .cap{color:var(--accent-text)}
+
+/* bottom bar: a floating capsule, the current tab sits on a soft petal */
+:root[data-ui="bloom"] .nav>div{border-radius:32px;border:1.5px solid var(--line);background:color-mix(in srgb,var(--panel) 95%,transparent);box-shadow:var(--shadow-lg)}
+:root[data-ui="bloom"] .nb{font:800 10px var(--ui);letter-spacing:.06em;border-radius:20px}
+:root[data-ui="bloom"] .nb[aria-current="page"]:not(.mid){color:var(--accent-text);background:color-mix(in srgb,var(--accent) 13%,transparent)}
+:root[data-ui="bloom"] .nb.mid{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 92%,#fff),var(--accent));border:0;color:var(--accent-ink);box-shadow:0 4px 0 var(--puff),0 10px 22px color-mix(in srgb,var(--accent) 38%,transparent)}
+:root[data-ui="bloom"] .nb.mid[aria-current="page"]{color:var(--accent-ink)}
+
+/* toasts, the companion's floating box, the unlock card, sheets and modals */
+:root[data-ui="bloom"] .toast{border-radius:999px;background:var(--toast-bg);color:var(--toast-fg);font-weight:800;box-shadow:var(--shadow-lg)}
+:root[data-ui="bloom"] .cbub{border-radius:24px;border:1.5px solid var(--line2);font-weight:800;box-shadow:var(--shadow-lg)}
+:root[data-ui="bloom"] .cbub-av{background:color-mix(in srgb,var(--accent) 14%,var(--panel2))}
+:root[data-ui="bloom"] .celeb{border:2px solid var(--accent);border-radius:26px;box-shadow:var(--shadow-lg),0 0 0 5px color-mix(in srgb,var(--accent) 14%,transparent)}
+:root[data-ui="bloom"] .celeb-ic{border-radius:50%;background:linear-gradient(160deg,var(--peach),var(--accent));color:#fff}
+:root[data-ui="bloom"] .celeb-b b{font-weight:900}
+:root[data-ui="bloom"] .sheet-card{border-radius:30px;border:1.5px solid var(--line2);box-shadow:var(--shadow-lg)}
+:root[data-ui="bloom"] .sheet-card h2{color:var(--accent-text);text-transform:none;font-weight:900}
+:root[data-ui="bloom"] .sheet-card li::marker,:root[data-ui="bloom"] .gl li::marker{color:var(--accent)}
+:root[data-ui="bloom"] .modal>div{border-radius:28px;border:1.5px solid var(--line2);box-shadow:var(--shadow-lg)}
+:root[data-ui="bloom"] .tour-tip{border-radius:24px}
+:root[data-ui="bloom"] .updb{border-radius:22px;box-shadow:0 4px 0 var(--puff)}
+
+/* quotes: friendly sentence case instead of the classic poster caps */
+:root[data-ui="bloom"] .quote{border-radius:26px;border:1.5px solid var(--line)}
+:root[data-ui="bloom"] .quote p{font:900 22px/1.25 var(--ui);text-transform:none;letter-spacing:-.005em}
+:root[data-ui="bloom"] .quote.long p{font-size:19px}
+:root[data-ui="bloom"] .quote.qsm p{font-size:17px}
+:root[data-ui="bloom"] .quote.qsm.long p{font-size:15px}

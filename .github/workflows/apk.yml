@@ -42,6 +42,7 @@ jobs:
           cp *.html *.js *.css *.png *.webmanifest www/
 
       - name: Create the Capacitor Android project
+        id: cap
         run: |
           npm init -y >/dev/null
           npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/filesystem@7 @capacitor/share@7 @capacitor/local-notifications@7 @capgo/capacitor-updater@lts-v7
@@ -54,6 +55,8 @@ jobs:
           JSON
           # the same web files as a zip: phones with the app download it to update themselves
           (cd www && zip -qr ../web.zip .) && unzip -l web.zip | grep -E " (index.html|capacitor.js|app-boot.js)$"
+          # the updater only installs a download whose SHA-256 matches this
+          echo "websha=$(sha256sum web.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           npx cap add android
           # the app's own Android parts: home-screen widget, the bridge that feeds it, reminder icon, portrait only
           python3 android-build/native/install.py
@@ -100,7 +103,7 @@ jobs:
             LifeQuestlog.apk
             web.zip
           body: |
-            Newest test build: app version v${{ steps.ver.outputs.app }}, native version n${{ steps.ver.outputs.native }}, build ${{ github.run_number }} (commit ${{ github.sha }}).
+            Newest test build: app version v${{ steps.ver.outputs.app }}, native version n${{ steps.ver.outputs.native }}, web sha256 ${{ steps.cap.outputs.websha }}, build ${{ github.run_number }} (commit ${{ github.sha }}).
 
             How to install on Android:
             1. Open this page on your phone and tap LifeQuestlog.apk.

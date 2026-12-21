@@ -64,10 +64,18 @@ function updCheck(force){if(!isNative()||!navigator.onLine)return;var last=+(loc
     var body=j.body||'',wm=/app version v(\d+)/.exec(body),nm=/native version n([0-9a-f]+)/.exec(body),web=wm?+wm[1]:0;
     if(nm&&mine&&nm[1]!==mine){NV.upd=web||1;render();return;}   /* the Android part changed: a new APK is needed */
     if(!mine){if(web>APP_VER){NV.upd=web;render();}return;}     /* an APK from before automatic updates */
-    var U=nPlug('CapacitorUpdater'),a=(j.assets||[]).filter(function(x){return x.name==='web.zip';})[0];if(!U||!a||web<=APP_VER)return;
-    var stamp=String(a.updated_at||a.id);if(localStorage.getItem('ql-live')===stamp)return;   /* this download is already waiting */
-    U.download({url:a.browser_download_url,version:'v'+web+'-'+stamp.replace(/\D/g,'')}).then(function(b){return U.next({id:b.id});}).then(function(){try{localStorage.setItem('ql-live',stamp);}catch(e){}}).catch(function(){});
-  }).catch(function(){});}
+    var U=nPlug('CapacitorUpdater'),a=(j.assets||[]).filter(function(x){return x.name==='web.zip';})[0],sha=/web sha256 ([0-9a-f]{64})/.exec(body);
+    if(web<=APP_VER){updNote('Up to date');return;}
+    if(!U||!a||!sha){updNote('Version '+web+' is out, but it can\'t be downloaded automatically');return;}
+    var stamp=String(a.updated_at||a.id);if(localStorage.getItem('ql-live')===stamp){updNote('Version '+web+' is ready. It switches over when you leave and reopen the app');return;}
+    updNote('Downloading version '+web+'…');
+    U.download({url:a.browser_download_url,version:'1.'+web+'.'+stamp.replace(/\D/g,''),checksum:sha[1]}).then(function(b){return U.next({id:b.id});})
+      .then(function(){try{localStorage.setItem('ql-live',stamp);}catch(e){}updNote('Version '+web+' is ready. It switches over when you leave and reopen the app');})
+      .catch(function(e){updNote('Download failed: '+String(e&&e.message||e).slice(0,120));});
+  }).catch(function(){updNote('Could not reach the update server');});}
+function updNote(s){NV.updMsg=s+' · '+new Date().toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});if(ui.tab==='more'&&ui.sub==='settings')render();}
+function updCard(){if(!isNative())return '';return '<div class="card" style="margin-top:12px"><span class="cap">App updates</span><p class="small" style="margin:6px 0 8px">Version '+APP_VER+(NV.updMsg?' · '+esc(NV.updMsg):'')+'</p><button class="btn sm" data-act="upd-now">Check now</button></div>';}
+document.addEventListener('click',function(e){if(e.target.closest('[data-act="upd-now"]')){updNote('Checking…');updCheck(true);}});
 /* after an update took over: say so once */
 function liveNote(){if(!isNative())return;var was=+(localStorage.getItem('ql-ver')||0);try{localStorage.setItem('ql-ver',String(APP_VER));}catch(e){}if(was&&APP_VER>was)setTimeout(function(){toast('Updated to the newest version.');},1800);}
 function updBanner(){if(!NV.upd||ui.tab!=='home')return '';return '<a class="updb" href="https://github.com/bodeankapp/Questlog/releases/latest/download/LifeQuestlog.apk" target="_blank" rel="noopener"><b>New version ready</b><span class="small">Tap to download version '+NV.upd+', then install it over this one. Your progress is kept.</span></a>';}
