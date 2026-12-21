@@ -30,6 +30,10 @@ jobs:
         run: |
           V=$(grep -o "questlog-v[0-9]*" sw.js | head -1 | grep -o "[0-9]*")
           echo "app=$V" >> "$GITHUB_OUTPUT"
+          # fingerprint of the Android parts: when it changes, phones need a new APK; otherwise the app updates its content itself
+          N=$( (cat android-build/native/*.java android-build/native/install.py; find android-build/native/res -type f | sort | xargs cat; grep -E "npm install @capacitor|appId" .github/workflows/apk.yml) | sha1sum | cut -c1-8)
+          echo "native=$N" >> "$GITHUB_OUTPUT"
+          echo "Native fingerprint n$N"
           echo "Building app version v$V, build ${{ github.run_number }}"
 
       - name: Stage the web app (bundled inside the APK, works offline)
@@ -40,14 +44,16 @@ jobs:
       - name: Create the Capacitor Android project
         run: |
           npm init -y >/dev/null
-          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/filesystem@7 @capacitor/share@7 @capacitor/local-notifications@7
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/filesystem@7 @capacitor/share@7 @capacitor/local-notifications@7 @capgo/capacitor-updater@lts-v7
           # the Capacitor bridge script loads before the app scripts, only inside the APK
           cp node_modules/@capacitor/core/dist/capacitor.js www/capacitor.js
           sed -i 's#<script src="viewer3d.js#<script src="capacitor.js"></script>\n<script src="viewer3d.js#' www/index.html
           grep -q 'src="capacitor.js"' www/index.html
           cat > capacitor.config.json <<'JSON'
-          {"appId":"app.lifequestlog","appName":"Life Questlog","webDir":"www","backgroundColor":"#0f131b","android":{"allowMixedContent":false},"plugins":{"LocalNotifications":{"smallIcon":"ic_stat_quest","iconColor":"#E7B33F"}}}
+          {"appId":"app.lifequestlog","appName":"Life Questlog","webDir":"www","backgroundColor":"#0f131b","android":{"allowMixedContent":false},"plugins":{"LocalNotifications":{"smallIcon":"ic_stat_quest","iconColor":"#E7B33F"},"CapacitorUpdater":{"autoUpdate":false,"statsUrl":"","channelUrl":"","appReadyTimeout":10000,"autoDeletePrevious":true}}}
           JSON
+          # the same web files as a zip: phones with the app download it to update themselves
+          (cd www && zip -qr ../web.zip .) && unzip -l web.zip | grep -E " (index.html|capacitor.js|app-boot.js)$"
           npx cap add android
           # the app's own Android parts: home-screen widget, the bridge that feeds it, reminder icon, portrait only
           python3 android-build/native/install.py
@@ -58,7 +64,7 @@ jobs:
         run: |
           G=android/app/build.gradle
           sed -i "s/versionCode [0-9]*/versionCode ${{ github.run_number }}/" $G
-          sed -i "s/versionName \"[^\"]*\"/versionName \"1.${{ steps.ver.outputs.app }}.${{ github.run_number }}\"/" $G
+          sed -i "s/versionName \"[^\"]*\"/versionName \"1.${{ steps.ver.outputs.app }}.${{ github.run_number }}-n${{ steps.ver.outputs.native }}\"/" $G
           grep -E "versionCode|versionName" $G
           command -v convert >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick >/dev/null)
           R=android/app/src/main/res
@@ -90,9 +96,11 @@ jobs:
           tag_name: apk-latest
           name: Life Questlog test build
           make_latest: true
-          files: LifeQuestlog.apk
+          files: |
+            LifeQuestlog.apk
+            web.zip
           body: |
-            Newest test build: app version v${{ steps.ver.outputs.app }}, build ${{ github.run_number }} (commit ${{ github.sha }}).
+            Newest test build: app version v${{ steps.ver.outputs.app }}, native version n${{ steps.ver.outputs.native }}, build ${{ github.run_number }} (commit ${{ github.sha }}).
 
             How to install on Android:
             1. Open this page on your phone and tap LifeQuestlog.apk.
@@ -100,4 +108,4 @@ jobs:
             3. Open Life Questlog. Your data stays on your phone. Back up with Settings > Export, or sign in once accounts are on.
             4. Optional: Settings > Daily reminder, and long-press your home screen > Widgets > Life Questlog.
 
-            Updating: install the newer APK over the old one. Your data is kept.
+            Updating: the app updates its content by itself. When the Android part changes, it shows "New version ready": install the newer APK over the old one. Your data is kept.

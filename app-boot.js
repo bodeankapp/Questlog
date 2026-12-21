@@ -8,5 +8,6 @@ document.addEventListener('input',function(e){var t=e.target;if(!t||!t.id||t.id.
 setInterval(tmCheck,1000);document.addEventListener('visibilitychange',function(){tmCheck();if(!document.hidden&&state&&touchLogin())commit();});tmCheck();
 if('serviceWorker' in navigator&&!isNative())window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});
 if(cloudOn()&&CL.session)clSync(false);
-setTimeout(function(){nativeAfter();updCheck();},1500);
+liveReady();liveNote();
+setTimeout(function(){nativeAfter();updCheck(true);},1500);
 window.__ql={get state(){return state;},set state(v){state=v;},render:render,commit:commit};

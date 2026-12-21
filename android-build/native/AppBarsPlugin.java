@@ -55,6 +55,17 @@ public class AppBarsPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void info(PluginCall call) {
+        JSObject r = new JSObject();
+        try {
+            r.put("versionName", getContext().getPackageManager().getPackageInfo(getContext().getPackageName(), 0).versionName);
+        } catch (Exception e) {
+            r.put("versionName", "");
+        }
+        call.resolve(r);
+    }
+
+    @PluginMethod
     public void style(PluginCall call) {
         final boolean light = Boolean.TRUE.equals(call.getBoolean("light", false));
         getActivity().runOnUiThread(() -> {

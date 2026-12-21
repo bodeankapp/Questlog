@@ -52,10 +52,24 @@ function snapCard(){var l=snapList();if(!l.length)return '';
   return '<div class="card" style="margin-top:12px"><span class="cap">Automatic backups</span><p class="small muted" style="margin:4px 0 8px">One copy a day on this device, the last 7 days.'+(docsOk()?' A readable copy is also saved per weekday in Documents › Life Questlog on your phone.':'')+'</p><div class="stack">'+
    l.map(function(s,i){return '<div class="row sp"><span class="small">'+dayLabel(s.d,true)+' · level '+s.lv+' · '+s.done+' done</span>'+(ui.snapAsk===i?'<span class="row"><button class="btn sm dng" data-act="snap-yes" data-id="'+i+'">Replace my progress</button><button class="btn sm" data-act="snap-no">Cancel</button></span>':'<button class="btn sm" data-act="snap-ask" data-id="'+i+'">Restore</button>')+'</div>';}).join('')+'</div></div>';}
 
-/* ---------- update check for test builds ---------- */
-function updCheck(){if(!isNative()||!navigator.onLine)return;var last=+(localStorage.getItem('ql-updchk')||0);if(Date.now()-last<6*3600e3&&NV.upd===null)return;
+/* ---------- updates in the Android app ----------
+   Content (all the app's own files) updates itself: a newer version is downloaded in the background and takes
+   over when the app is next in the background or restarted. When the Android part changes (its fingerprint in the
+   release differs from the installed APK's), the app shows "New version ready" to install the new APK instead. */
+function nativeId(){var B=nPlug('AppBars');try{return B.info().then(function(r){var m=/-n([0-9a-f]+)$/.exec(r&&r.versionName||'');return m?m[1]:'';},function(){return '';});}catch(e){return Promise.resolve('');}}
+function liveReady(){var U=nPlug('CapacitorUpdater');if(U)U.notifyAppReady().catch(function(){});}
+function updCheck(force){if(!isNative()||!navigator.onLine)return;var last=+(localStorage.getItem('ql-updchk')||0);if(!force&&Date.now()-last<10*60e3)return;
   try{localStorage.setItem('ql-updchk',String(Date.now()));}catch(e){}
-  fetch('https://api.github.com/repos/bodeankapp/Questlog/releases/tags/apk-latest').then(function(r){return r.ok?r.json():null;}).then(function(j){var m=j&&/app version v(\d+)/.exec(j.body||'');if(m&&+m[1]>APP_VER){NV.upd=+m[1];render();}}).catch(function(){});}
+  Promise.all([fetch('https://api.github.com/repos/bodeankapp/Questlog/releases/tags/apk-latest').then(function(r){return r.ok?r.json():null;}),nativeId()]).then(function(res){var j=res[0],mine=res[1];if(!j)return;
+    var body=j.body||'',wm=/app version v(\d+)/.exec(body),nm=/native version n([0-9a-f]+)/.exec(body),web=wm?+wm[1]:0;
+    if(nm&&mine&&nm[1]!==mine){NV.upd=web||1;render();return;}   /* the Android part changed: a new APK is needed */
+    if(!mine){if(web>APP_VER){NV.upd=web;render();}return;}     /* an APK from before automatic updates */
+    var U=nPlug('CapacitorUpdater'),a=(j.assets||[]).filter(function(x){return x.name==='web.zip';})[0];if(!U||!a||web<=APP_VER)return;
+    var stamp=String(a.updated_at||a.id);if(localStorage.getItem('ql-live')===stamp)return;   /* this download is already waiting */
+    U.download({url:a.browser_download_url,version:'v'+web+'-'+stamp.replace(/\D/g,'')}).then(function(b){return U.next({id:b.id});}).then(function(){try{localStorage.setItem('ql-live',stamp);}catch(e){}}).catch(function(){});
+  }).catch(function(){});}
+/* after an update took over: say so once */
+function liveNote(){if(!isNative())return;var was=+(localStorage.getItem('ql-ver')||0);try{localStorage.setItem('ql-ver',String(APP_VER));}catch(e){}if(was&&APP_VER>was)setTimeout(function(){toast('Updated to the newest version.');},1800);}
 function updBanner(){if(!NV.upd||ui.tab!=='home')return '';return '<a class="updb" href="https://github.com/bodeankapp/Questlog/releases/latest/download/LifeQuestlog.apk" target="_blank" rel="noopener"><b>New version ready</b><span class="small">Tap to download version '+NV.upd+', then install it over this one. Your progress is kept.</span></a>';}
 
 /* ---------- full screen in the Android app ---------- */

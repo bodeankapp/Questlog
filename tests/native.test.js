@@ -5,7 +5,7 @@ require('./_setup');
 const {chromium}=require('playwright');
 const fake=`window.__calls=[];(function(){var rec=function(p){return new Proxy({},{get:function(o,m){if(m==='then')return undefined;return function(a){window.__calls.push({p:p,m:m,a:JSON.parse(JSON.stringify(a||{}))});
   if(m==='requestPermissions')return Promise.resolve({display:'granted'});return Promise.resolve({});};}});};
-  window.Capacitor={isNativePlatform:function(){return true;},Plugins:{LocalNotifications:rec('LN'),WidgetBridge:rec('WB'),Filesystem:rec('FS'),Share:rec('SH'),AppBars:{get:function(){window.__calls.push({p:'AB',m:'get',a:{}});return Promise.resolve({top:32,bottom:24,left:0,right:0});},style:function(a){window.__calls.push({p:'AB',m:'style',a:a});return Promise.resolve();}}}};})();`;
+  window.Capacitor={isNativePlatform:function(){return true;},Plugins:{CapacitorUpdater:rec('CU'),LocalNotifications:rec('LN'),WidgetBridge:rec('WB'),Filesystem:rec('FS'),Share:rec('SH'),AppBars:{info:function(){return Promise.resolve({versionName:'1.140.14-n'+(window.__nat||'aaa11111')});},get:function(){window.__calls.push({p:'AB',m:'get',a:{}});return Promise.resolve({top:32,bottom:24,left:0,right:0});},style:function(a){window.__calls.push({p:'AB',m:'style',a:a});return Promise.resolve();}}}};})();`;
 (async()=>{const b=await chromium.launch();const errs=[];
 // ---- website: no bridge ----
 let c=await b.newContext({viewport:{width:390,height:844}});let p=await c.newPage();p.on('pageerror',e=>errs.push('PAGEERR '+e.message));
@@ -29,7 +29,7 @@ c=await b.newContext({viewport:{width:390,height:844},userAgent:'Mozilla/5.0 (Li
 await c.addInitScript(fake);
 p=await c.newPage();p.on('pageerror',e=>errs.push('PAGEERR '+e.message));
 await p.route('**/fonts.*/**',r=>r.abort());
-await p.route('https://api.github.com/**',r=>r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({body:'Newest test build: app version v999, build 50'})}));
+await p.route('https://api.github.com/**',r=>r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({body:'Newest test build: app version v999, native version nbbb22222, build 50',assets:[{name:'web.zip',browser_download_url:'https://github.com/bodeankapp/Questlog/releases/download/apk-latest/web.zip',updated_at:'2026-12-21T08:00:00Z'}]})}));
 await p.goto(APP);await p.waitForTimeout(2500);
 const calls=()=>p.evaluate(()=>window.__calls);
 const edges=()=>p.evaluate(()=>{const nb=document.querySelector('.nav>div').getBoundingClientRect();return 'page top '+getComputedStyle(document.body).paddingTop+' / menu '+getComputedStyle(document.querySelector('.nav')).paddingBottom+' / menu gap to screen bottom '+Math.round(innerHeight-nb.bottom)+'px';});
@@ -63,6 +63,18 @@ const w=JSON.parse(cs.filter(x=>x.p==='WB').pop().a.json);console.log('widget no
 await p.evaluate(()=>{document.querySelector('.nb[data-id="more"]').click();});await p.waitForTimeout(200);await p.evaluate(()=>document.querySelector('[data-act="go"][data-id="settings"]').click());await p.waitForTimeout(300);
 await p.evaluate(()=>document.querySelector('[data-act="rem-off"]').click());await p.waitForTimeout(500);
 cs=await calls();const lastLN=cs.filter(x=>x.p==='LN').pop();console.log('turned off, last call:',lastLN.m,lastLN.a.notifications.length);
+await c.close();
+// ---- automatic content update: same Android part, newer content -> downloaded quietly, no banner ----
+c=await b.newContext({viewport:{width:390,height:844},userAgent:'Mozilla/5.0 (Linux; Android 14; Pixel 7) Chrome/131.0 Mobile'});
+await c.addInitScript(fake);await c.addInitScript(()=>{window.__nat='ccc33333';});
+p=await c.newPage();p.on('pageerror',e=>errs.push('PAGEERR '+e.message));await p.route('**/fonts.*/**',r=>r.abort());
+await p.route('https://api.github.com/**',r=>r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({body:'Newest test build: app version v999, native version nccc33333, build 51',assets:[{name:'LifeQuestlog.apk',browser_download_url:'x'},{name:'web.zip',browser_download_url:'https://github.com/bodeankapp/Questlog/releases/download/apk-latest/web.zip',updated_at:'2026-12-21T08:00:00Z'}]})}));
+await p.goto(APP);await p.waitForTimeout(2800);
+let cu=(await calls()).filter(x=>x.p==='CU');
+console.log('app ready reported:',cu.some(x=>x.m==='notifyAppReady'));
+console.log('content update:',cu.filter(x=>x.m==='download').map(x=>x.a.url+' as '+x.a.version).join(' | '),'| then next:',cu.some(x=>x.m==='next'),'| banner:',await p.evaluate(()=>!!document.querySelector('.updb')));
+await p.evaluate(()=>updCheck(true));await p.waitForTimeout(800);
+console.log('downloads after second check:',(await calls()).filter(x=>x.p==='CU'&&x.m==='download').length);
 await c.close();
 // ---- Android 10: no Documents copy (it would ask for storage permission) ----
 c=await b.newContext({viewport:{width:390,height:844},userAgent:'Mozilla/5.0 (Linux; Android 10; SM-G960F) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36'});
