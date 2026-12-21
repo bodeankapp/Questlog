@@ -30,9 +30,19 @@ var BGS=[
   {id:'hall',name:'Golden Hall',need:'level_50',css:
     svgBg("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='none'><g fill='#2a210c'><rect x='18' y='40' width='34' height='260'/><rect x='348' y='40' width='34' height='260'/><rect x='86' y='70' width='24' height='230'/><rect x='290' y='70' width='24' height='230'/></g><g fill='#d9a632' opacity='.6'><rect x='18' y='40' width='3' height='260'/><rect x='348' y='40' width='3' height='260'/><rect x='86' y='70' width='2' height='230'/><rect x='290' y='70' width='2' height='230'/></g></svg>")+' center/100% 100% no-repeat,radial-gradient(55% 55% at 50% 45%,rgba(255,205,90,.45),transparent 70%),linear-gradient(#1a1306,#2f2309)'},
   {id:'void',name:'Void Rift',need:'boss_9',css:
-    'radial-gradient(closest-side at 50% 42%,transparent 70%,rgba(190,120,255,.9) 74%,rgba(120,60,220,.4) 80%,transparent 88%) center/78% 70% no-repeat,radial-gradient(40% 35% at 50% 42%,rgba(140,70,255,.35),transparent 70%),'+BG_STARS+',linear-gradient(#030206,#0d0618)'}
+    'radial-gradient(closest-side at 50% 42%,transparent 70%,rgba(190,120,255,.9) 74%,rgba(120,60,220,.4) 80%,transparent 88%) center/78% 70% no-repeat,radial-gradient(40% 35% at 50% 42%,rgba(140,70,255,.35),transparent 70%),'+BG_STARS+',linear-gradient(#030206,#0d0618)'},
+  /* pixel-art scenes (bg/*.png, drawn by code) */
+  {id:'whisperwood',name:'Whisperwood',need:'level_10',px:1,css:"url('bg/whisperwood.png') center/cover no-repeat,#0b0b14"},
+  {id:'fallen',name:'Fallen Kingdom',need:'boss_1',px:1,css:"url('bg/fallen-kingdom.png') center/cover no-repeat,#0b0b14"},
+  {id:'crystal',name:'Crystal Hollow',need:'quests_100',px:1,css:"url('bg/crystal-hollow.png') center/cover no-repeat,#0b0b14"},
+  {id:'ember',name:'Ember Depths',need:'chests_25',px:1,css:"url('bg/ember-depths.png') center/cover no-repeat,#0b0b14"},
+  {id:'skytemple',name:'Sky Temples',need:'journal_50',px:1,css:"url('bg/sky-temples.png') center/cover no-repeat,#0b0b14"},
+  {id:'moonlake',name:'Moonlake Keep',need:'perfect_days_30',px:1,css:"url('bg/moonlake-keep.png') center/cover no-repeat,#0b0b14"},
+  {id:'gravewatch',name:'Gravewatch',need:'streak_100',px:1,css:"url('bg/gravewatch.png') center/cover no-repeat,#0b0b14"},
+  {id:'rust',name:'Rust Horizon',need:'focus_100h',px:1,css:"url('bg/rust-horizon.png') center/cover no-repeat,#0b0b14"},
+  {id:'frostspire',name:'Frostspire',need:'level_75',px:1,css:"url('bg/frostspire.png') center/cover no-repeat,#0b0b14"}
 ];
-(function(){var css=BGS.map(function(b){return '.stage3d[data-bg="'+b.id+'"],.bgsw[data-bg="'+b.id+'"]{background:'+b.css+'}';}).join('\n'),s=document.createElement('style');s.id='bg-css';s.textContent=css;document.head.appendChild(s);})();
+(function(){var css=BGS.map(function(b){return '.stage3d[data-bg="'+b.id+'"],.bgsw[data-bg="'+b.id+'"]{background:'+b.css+(b.px?';image-rendering:pixelated':'')+'}';}).join('\n'),s=document.createElement('style');s.id='bg-css';s.textContent=css;document.head.appendChild(s);})();
 function bgById(id){return BGS.filter(function(b){return b.id===id;})[0]||null;}
 function bgOpen(b){return !b.need||!!(state&&state.achievements&&state.achievements[b.need]);}
 function bgNow(){var b=bgById(state&&state.bg);return b&&bgOpen(b)?b.id:'dusk';}
