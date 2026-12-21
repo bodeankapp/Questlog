@@ -1,0 +1,43 @@
+/* Life Questlog: pixel-art sprites for gear and chests (sprites/*.png, cut from Dean's gear sheet).
+   SPRITE.forItem(item) picks a sprite by slot, item kind (GEARICON.kind) and rarity: fancier art for higher rarities.
+   It returns null when the sheet has nothing that fits (legs, boots, hammers, hoodies...), and callers then keep
+   the GEARICON line icon. SPRITE.chest(kind, opts) draws chest-wood / chest-iron / chest-gold for ITEMART.svg. ES5. */
+'use strict';
+var SPRITE = (function () {
+  var R = ['common', 'uncommon', 'rare', 'ultra', 'legendary', 'mythic'];
+  /* per rarity (common..mythic) the sprites to pick from; the item id picks one when there are several.
+     swords: 1 steel, 2 ice, 3 fire, 4 violet, 5 thorn, 6 frost, 7 gold winged, 8 blood, 9 jade, 10 amethyst, 11 gold, 12 void
+     armor: 1 iron, 2 blue mantle, 3 red demon, 4 leaf, 5 purple mantle, 6 bone, 7 gold winged, 8 void
+     helm: 1 steel, 2 crown, 3 demon, 4 laurel, 5 wizard hat, 6 horned skull, 7 horned violet */
+  var SETS = {
+    sword: [['sword-1'], ['sword-5'], ['sword-2', 'sword-6'], ['sword-4', 'sword-10', 'sword-9'], ['sword-7', 'sword-11', 'sword-3'], ['sword-12', 'sword-8']],
+    armor: [['armor-1'], ['armor-4'], ['armor-2'], ['armor-5', 'armor-8'], ['armor-7'], ['armor-6', 'armor-3']],
+    helm: [['helm-1'], ['helm-1'], ['helm-3'], ['helm-7'], ['helm-6'], ['helm-6', 'helm-3']],
+    crown: [['helm-2']], band: [['helm-4']], hat: [['helm-5']],
+    ring: [['ring-3'], ['ring-3'], ['ring-1'], ['ring-1'], ['ring-2'], ['ring-2']],
+    amulet: [['amulet-3'], ['amulet-3'], ['amulet-1'], ['amulet-2'], ['charm-1', 'charm-2'], ['charm-1', 'charm-2']],
+    charm: [['charm-2', 'charm-1']]
+  };
+  /* GEARICON kind -> set; kinds not listed keep the line icon, except on legendary/mythic items (see DEF) */
+  var KIND = {
+    weapon: { sword: 'sword', dagger: 'sword' },
+    chest: { armor: 'armor', robe: 'armor', vest: 'armor', jacket: 'armor' },
+    helm: { helm: 'helm', visor: 'helm', crown: 'crown', band: 'band', hat: 'hat', hood: 'hat' },
+    trinket: { ring: 'ring', amulet: 'amulet', orb: 'charm', sigil: 'charm' }
+  };
+  var DEF = { chest: 'armor', helm: 'helm', trinket: 'amulet' };
+  function hash(s) { var h = 0; s = String(s || ''); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
+  function forItem(it) {
+    if (!it || !it.slot || !KIND[it.slot]) return null;
+    var r = Math.max(0, R.indexOf(it.rarity)), k = typeof GEARICON !== 'undefined' ? GEARICON.kind(it) : '', set = KIND[it.slot][k];
+    if (!set && r >= 4) set = DEF[it.slot];
+    if (!set) return null;
+    var S = SETS[set], opts = S[Math.min(r, S.length - 1)];
+    return 'sprites/' + opts[hash(it.id || it.name) % opts.length] + '.png';
+  }
+  function img(it, cls) { var f = forItem(it); return f ? '<img class="spr' + (/\/sword-/.test(f) ? ' spr-sword' : '') + (cls ? ' ' + cls : '') + '" src="' + f + '" alt="" aria-hidden="true" decoding="async" onerror="this.style.visibility=\'hidden\'">' : ''; }
+  var CHEST = { 'chest-wood': 'chest-1', 'chest-iron': 'chest-2', 'chest-gold': 'chest-3', 'chest-boss': 'chest-7', 'chest-void': 'chest-8' };
+  function chest(kind, o) { o = o || {}; var f = CHEST[kind]; if (!f) return ''; var sz = o.size || 40;
+    return '<span class="ia ia-spr ia-' + kind + (o.open ? ' ia-open' : '') + (o.cls ? ' ' + o.cls : '') + '" style="width:' + sz + 'px;height:' + sz + 'px"' + (o.label ? ' role="img" aria-label="' + String(o.label).replace(/"/g, '&quot;') + '"' : ' aria-hidden="true"') + '><img src="sprites/' + f + '.png" alt="" decoding="async"></span>'; }
+  return { forItem: forItem, img: img, chest: chest };
+})();
