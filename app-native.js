@@ -58,9 +58,18 @@ function updCheck(){if(!isNative()||!navigator.onLine)return;var last=+(localSto
   fetch('https://api.github.com/repos/bodeankapp/Questlog/releases/tags/apk-latest').then(function(r){return r.ok?r.json():null;}).then(function(j){var m=j&&/app version v(\d+)/.exec(j.body||'');if(m&&+m[1]>APP_VER){NV.upd=+m[1];render();}}).catch(function(){});}
 function updBanner(){if(!NV.upd||ui.tab!=='home')return '';return '<a class="updb" href="https://github.com/bodeankapp/Questlog/releases/latest/download/LifeQuestlog.apk" target="_blank" rel="noopener"><b>New version ready</b><span class="small">Tap to download version '+NV.upd+', then install it over this one. Your progress is kept.</span></a>';}
 
+/* ---------- full screen in the Android app ---------- */
+/* The notification bar is hidden (MainActivity); the page fills the screen, so it keeps its content clear of the
+   camera cutout and the navigation bar using the sizes the app reports. */
+function barsSync(){var B=nPlug('AppBars');if(!B)return;B.get().then(function(r){var s=document.documentElement.style;
+  ['top','bottom','left','right'].forEach(function(k){s.setProperty('--nat-'+k,Math.max(0,Math.round(+r[k]||0))+'px');});}).catch(function(){});}
+function barsStyle(light){var B=nPlug('AppBars');if(B)B.style({light:!!light}).catch(function(){});}
+var barsT=0;window.addEventListener('resize',function(){clearTimeout(barsT);barsT=setTimeout(barsSync,150);});
+if(isNative()){barsSync();setTimeout(barsSync,600);setTimeout(barsSync,2000);}
+
 /* ---------- after every change ---------- */
 function nativeAfter(){try{snapTake();}catch(e){}if(!isNative())return;try{remPlan();}catch(e){}try{widgetPush();}catch(e){}}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b||!state)return;var a=b.dataset.act;
   if(a==='rem-off')remSet(false);else if(a==='snap-ask'){ui.snapAsk=+b.dataset.id;render();}else if(a==='snap-no'){ui.snapAsk=null;render();}else if(a==='snap-yes')snapRestore(+b.dataset.id);});
 document.addEventListener('submit',function(e){var f=e.target;if(!f||f.dataset.form!=='rem')return;e.preventDefault();remSet(true,f.elements.time.value||'19:00');},true);
-document.addEventListener('visibilitychange',function(){if(!document.hidden&&state){NV.lastRem='';NV.lastWidget='';nativeAfter();updCheck();}});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&state){NV.lastRem='';NV.lastWidget='';nativeAfter();updCheck();barsSync();}});

@@ -143,7 +143,7 @@
 
 /* bottom nav: fat arcade buttons */
 :root[data-ui="arcade"] .nav{padding:0;bottom:0}
-:root[data-ui="arcade"] .nav>div{max-width:none;width:100%;border-radius:0;border:0;border-top:var(--px) solid var(--accent);background:var(--panel);background-image:var(--scan);backdrop-filter:none;box-shadow:0 -4px 0 var(--edge);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));gap:6px;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch}
+:root[data-ui="arcade"] .nav>div{max-width:none;width:100%;border-radius:0;border:0;border-top:var(--px) solid var(--accent);background:var(--panel);background-image:var(--scan);backdrop-filter:none;box-shadow:0 -4px 0 var(--edge);padding:8px 8px calc(8px + var(--sa-bottom));gap:6px;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch}
 :root[data-ui="arcade"] .nb{border-radius:0;border:var(--px) solid var(--edge);background:var(--panel2);color:var(--fg);min-height:58px;padding:6px 0;gap:4px;font:400 7px/1 var(--pix);letter-spacing:0;box-shadow:inset 0 3px 0 rgba(255,255,255,.2),inset 0 -3px 0 rgba(0,0,0,.3),3px 3px 0 var(--edge);align-content:center}
 :root[data-ui="arcade"] .nb svg{width:24px;height:24px;shape-rendering:crispEdges}
 :root[data-ui="arcade"] .nb:active{transform:translate(3px,3px);box-shadow:inset 0 3px 0 rgba(0,0,0,.25)}
@@ -154,7 +154,7 @@
 :root[data-ui="arcade"] .nb.mid[aria-current="page"]{background:var(--accent);color:var(--accent-ink);box-shadow:inset 0 3px 0 rgba(255,255,255,.4),inset 0 -3px 0 rgba(0,0,0,.3),0 0 0 3px var(--fg),3px 3px 0 3px var(--edge)}
 
 /* toast + modal */
-:root[data-ui="arcade"] .toast{border-radius:0;border:var(--px) solid var(--edge);box-shadow:4px 4px 0 var(--edge);font:400 10px/1.5 var(--pix);bottom:calc(98px + env(safe-area-inset-bottom,0px));z-index:200}
+:root[data-ui="arcade"] .toast{border-radius:0;border:var(--px) solid var(--edge);box-shadow:4px 4px 0 var(--edge);font:400 10px/1.5 var(--pix);bottom:calc(98px + var(--sa-bottom));z-index:200}
 :root[data-ui="arcade"] .modal{z-index:150;background:rgba(0,0,12,.8)}
 :root[data-ui="arcade"] .modal>div{border-radius:0;border:var(--px) solid var(--accent);background:var(--panel);box-shadow:6px 6px 0 var(--edge);padding:16px}
 

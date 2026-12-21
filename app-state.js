@@ -330,6 +330,7 @@ function applyTheme(){var p=state?state.theme:'light',light=p==='light'||(p==='s
   document.documentElement.setAttribute('data-theme',light?'light':'dark');
   document.documentElement.setAttribute('data-ui',(state&&UISTYLES.some(function(u){return u[0]===state.ui;}))?state.ui:'classic');
   var mc=document.querySelector('meta[name=theme-color]');if(mc)mc.setAttribute('content',light?'#f3f2fb':'#0a0a0d');
+  if(typeof barsStyle==='function')barsStyle(light);
   skinKeys.forEach(function(k){document.documentElement.style.removeProperty(k);});skinKeys=[];
   if(state){var v=COMP.skinVars(state.skin,themeName())||{};Object.keys(v).forEach(function(k){document.documentElement.style.setProperty(k,v[k]);skinKeys.push(k);});}}
 if(window.matchMedia)matchMedia('(prefers-color-scheme: light)').addEventListener('change',function(){applyTheme();if(state)render();});

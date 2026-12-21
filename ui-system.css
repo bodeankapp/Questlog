@@ -35,7 +35,8 @@
     linear-gradient(rgba(10,95,176,.09) 1px,transparent 1px) 0 0/28px 28px,
     linear-gradient(90deg,rgba(10,95,176,.09) 1px,transparent 1px) 0 0/28px 28px,
     var(--bg);background-attachment:fixed}
-:root[data-ui="system"] #app{padding-top:calc(var(--navh) + 20px + env(safe-area-inset-top,0px));padding-bottom:36px;overflow-x:clip}
+:root[data-ui="system"] body{padding-top:0}
+:root[data-ui="system"] #app{padding-top:calc(var(--navh) + 20px + var(--sa-top));padding-bottom:36px;overflow-x:clip}
 :root[data-ui="system"] .top h1,
 :root[data-ui="system"] .cap{font:600 11px/1.3 var(--mono);letter-spacing:.22em;color:var(--accent-text)}
 :root[data-ui="system"] .cap::before{content:"// ";opacity:.6}
@@ -46,7 +47,7 @@
 :root[data-ui="system"] .small{font-size:12px}
 
 /* top nav HUD strip */
-:root[data-ui="system"] .nav{top:0;bottom:auto;padding:calc(8px + env(safe-area-inset-top,0px)) 8px 8px;
+:root[data-ui="system"] .nav{top:0;bottom:auto;padding:calc(8px + var(--sa-top)) 8px 8px;
   background:linear-gradient(var(--bg) 70%,transparent)}
 :root[data-ui="system"] .nav>div{max-width:504px;height:var(--navh);padding:3px;gap:3px;border-radius:0;
   background:color-mix(in srgb,var(--panel) 92%,transparent);border:1px solid var(--line2);
@@ -211,6 +212,6 @@
 :root[data-ui="system"] .hud .pill{border-radius:0}
 
 @media (max-width:380px){
-  :root[data-ui="system"] #app{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+  :root[data-ui="system"] #app{padding-left:max(12px,var(--sa-left));padding-right:max(12px,var(--sa-right))}
   :root[data-ui="system"] .nb,:root[data-ui="system"] .nb.mid{font-size:9px;letter-spacing:.08em}
 }
