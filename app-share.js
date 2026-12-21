@@ -8,13 +8,32 @@ function dayMood(){var t=today(),hs=agenda(t).all.filter(function(i){return i.t=
   if(!state.quests.some(function(q){return q.kind==='daily';}))msg='Add a habit and I\'ll cheer you on.';
   else if(!n)msg='Nothing due today. Rest counts too.';
   else if(d===n)msg='All done today! I\'m proud of you.';
-  else if(slip&&!d)msg='Yesterday slipped. Today counts, and your streak is safe.';
-  else if(d>0)msg=d+' of '+n+' done. Keep the momentum going!';
-  else if(h<12)msg='Good morning! One small habit to start?';
-  else if(h<18)msg='Ready when you are. Start with the easiest one.';
+  else if(slip&&!d)msg='Yesterday slipped. Your streak is safe.';
+  else if(d>0)msg=d+' of '+n+' done. Keep going!';
+  else if(h<12)msg='Good morning! One small habit?';
+  else if(h<18)msg='Start with the easiest one.';
   else msg='Still time for one small win today.';
   return {msg:msg,lv:lv,done:n>0&&d===n};}
-function moodBubble(){var m=dayMood();return '<div class="hbub" role="status"><span>'+esc(m.msg)+'</span></div>';}
+/* The companion speaks now and then, not all the time:
+   - when Home opens and it has been quiet for BUB_GAP (a greeting that fits the day),
+   - at three moments per day, each once: first habit done, halfway, everything done.
+   A message stays for BUB_SHOW, then fades; tapping it closes it. Re-drawing Home (switching
+   Day/Week/Month, ticking things) never brings it back or replays its entrance. */
+var BUB={msg:'',until:0,anim:false,t:0,opened:false},BUB_GAP=4*3600e3,BUB_SHOW=6000,BUB_RANK={start:0,first:1,half:2,done:3};
+function bubGet(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}}
+function bubPut(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+function bubSay(msg){BUB.msg=msg;BUB.until=Date.now()+BUB_SHOW;BUB.anim=true;bubPut('ql-bub',String(Date.now()));clearTimeout(BUB.t);BUB.t=setTimeout(bubHide,BUB_SHOW);}
+function bubHide(){clearTimeout(BUB.t);BUB.until=0;var el=document.querySelector('.hbub');if(el){el.classList.add('out');setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},350);}}
+function bubCheck(){var t=today(),hs=agenda(t).all.filter(function(i){return i.t==='h';}),n=hs.length,d=hs.filter(function(i){return i.done;}).length,
+    step=!n?'':d===n?'done':d*2>=n?'half':d>0?'first':'start',seen=bubGet('ql-bubm').split('|'),best=seen[0]===t?(BUB_RANK[seen[1]]||0):0;
+  if(step&&BUB_RANK[step]>best){bubPut('ql-bubm',t+'|'+step);
+    if(BUB.opened){bubSay(step==='done'?'All done today! I\'m proud of you.':step==='half'?d+' of '+n+' done. Keep going!':'First one done. Nice start!');return;}}
+  if(!BUB.opened){BUB.opened=true;if(Date.now()-(+bubGet('ql-bub')||0)>=BUB_GAP)bubSay(dayMood().msg);}}
+function moodBubble(){bubCheck();if(Date.now()>=BUB.until)return '';var a=BUB.anim;BUB.anim=false;
+  return '<button type="button" class="hbub'+(a?'':' still')+'" data-act="bub-x" aria-label="Close message"'+(a?' role="status"':'')+'><span>'+esc(BUB.msg)+'</span></button>';}
+document.addEventListener('click',function(e){if(e.target.closest('[data-act="bub-x"]'))bubHide();});
+/* back in the app after a long break: Home may greet again (the Android app stays open in the background) */
+document.addEventListener('visibilitychange',function(){if(document.hidden||!state||gateView())return;if(Date.now()-(+bubGet('ql-bub')||0)>=BUB_GAP){BUB.opened=false;if(ui.tab==='home')render();}});
 function moodClass(){var m=dayMood();return ' mood'+m.lv+(m.done?' proud':'');}
 
 /* ---------- share cards: a picture made on the phone, shared with the phone's own share sheet ---------- */

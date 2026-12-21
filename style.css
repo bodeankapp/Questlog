@@ -570,8 +570,10 @@ form[data-form=pjnew]{display:flex;flex-direction:column;gap:10px}
 .tile.has svg{color:var(--rc)}
 
 /* v132: the companion's speech bubble and the hero glow that grows with today's habits */
-.hbub{position:absolute;right:104px;bottom:22px;z-index:4;max-width:min(58%,230px);background:var(--panel);color:var(--fg,inherit);border-radius:14px 14px 4px 14px;padding:8px 11px;font-size:12.5px;line-height:1.35;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.25);pointer-events:none;animation:pop .35s both}
-.hbub::after{content:"";position:absolute;right:-6px;bottom:6px;border:6px solid transparent;border-left-color:var(--panel);border-bottom-color:var(--panel)}
+.hbub{position:absolute;right:8px;bottom:146px;z-index:4;width:max-content;max-width:calc(50% - 60px);background:#f7f4ec;color:#1d1a14;border:0;border-radius:14px 14px 14px 4px;padding:7px 10px;font:600 12px/1.3 var(--ui);text-align:left;text-wrap:balance;box-shadow:0 6px 18px rgba(0,0,0,.28);cursor:pointer;transform-origin:20px 100%;animation:pop .35s both;transition:opacity .3s,transform .3s}
+.hbub.still{animation:none}
+.hbub.out{animation:none;opacity:0;transform:translateY(6px) scale(.96)}
+.hbub::after{content:"";position:absolute;left:12px;bottom:-7px;border:7px solid transparent;border-bottom:0;border-left-color:#f7f4ec;border-top-color:#f7f4ec}
 .stage3d.home3d{transition:box-shadow .6s ease}
 .stage3d.mood1{box-shadow:var(--shadow),inset 0 0 40px color-mix(in srgb,var(--accent) 18%,transparent)}
 .stage3d.mood2{box-shadow:var(--shadow),inset 0 0 60px color-mix(in srgb,var(--accent) 30%,transparent)}
