@@ -37,8 +37,8 @@ const URL_=globalThis.URL;
  console.log('gate:',(await txt(p)).slice(0,60),'| nav hidden:',await p.evaluate(()=>!document.querySelector('.nav')));
  await fill(p,{name:'Sam',email:'sam@test.dev',password:'123'});console.log('short password:',(await txt(p)).match(/Choose a password[^.]*\./)?.[0]);
  await fill(p,{name:'Sam',email:'sam@test.dev',password:'secret1'});
- console.log('after sign up:',(await txt(p)).slice(0,50));
- for(const id of ['habits','mind','2']){await p.evaluate(id=>document.querySelector('[data-act="onb-pick"][data-id="'+id+'"]').click(),id);await p.waitForTimeout(200);}
+ console.log('after sign up:',(await txt(p)).replace(/^.*?(?=QUESTION 1)/,'').slice(0,50));
+ for(const id of ['habits','mind','am']){await p.evaluate(id=>{document.querySelector('[data-act="onb-pick"][data-id="'+id+'"]').click();document.querySelector('[data-act="onb-next"]').click();},id);await p.waitForTimeout(200);}
  await p.evaluate(()=>document.querySelector('[data-act="onb-done"]').click());await p.waitForTimeout(5500);
  let row=db.saves.u1;console.log('saved online:',!!row,'compressed:',!!(row&&row.data.gz),'content:',row&&JSON.stringify((({name,onb,quests})=>({name,onb,quests:quests.length}))(unpack(row.data))));
  // tick a habit; it is uploaded a few seconds later

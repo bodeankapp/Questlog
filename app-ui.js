@@ -89,6 +89,7 @@ function render(){
   jRestore();
   tourMaybe();
   bubCheck();
+  if(typeof loreCheck==='function')loreCheck();
   introCheck();
   ui.flash=false;
   if(ui.focusPj){var fp=document.getElementById(ui.focusPj);if(fp)fp.focus();ui.focusPj=null;}

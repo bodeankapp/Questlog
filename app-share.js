@@ -22,7 +22,7 @@ function dayMood(){var t=today(),hs=agenda(t).all.filter(function(i){return i.t=
 var BUB={t:0,rt:0,opened:false,el:null,msg:'',pending:null,pendAt:0},BUB_GAP=4*3600e3,BUB_SHOW=3000,BUB_RANK={start:0,first:1,half:2,done:3};
 function bubGet(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}}
 function bubPut(k,v){try{localStorage.setItem(k,v);}catch(e){}}
-function bubBlocked(){return !state||!!gateView()||TR.on||(typeof SHEET!=='undefined'&&SHEET.open)||!!document.getElementById('lvup');}
+function bubBlocked(){return !state||!!gateView()||TR.on||!!state.tickHint||/* first-tick pointer is up */(typeof SHEET!=='undefined'&&SHEET.open)||!!document.getElementById('lvup');}
 function bubBox(){if(BUB.el)return BUB.el;var e=document.createElement('button');e.type='button';e.id='cbub';e.className='cbub';e.hidden=true;e.addEventListener('click',bubHide);document.body.appendChild(e);return (BUB.el=e);}
 /* the level-up screen or the tour is showing: keep the message and show it once they are gone (within 30 s) */
 function bubWait(msg){BUB.pending=msg;BUB.pendAt=Date.now();clearTimeout(BUB.rt);if(state&&!gateView())BUB.rt=setTimeout(bubCheck,700);}
@@ -31,7 +31,9 @@ function bubSay(msg){if(bubBlocked()){bubWait(msg);return;}BUB.msg=msg;var e=bub
   e.setAttribute('aria-label',msg+' Tap to close.');e.hidden=false;void e.offsetWidth;e.classList.add('in');
   document.body.style.setProperty('--bubh',e.offsetHeight+'px');document.body.classList.add('bub-on');
   clearTimeout(BUB.t);BUB.t=setTimeout(bubHide,BUB_SHOW);}
-function bubHide(){clearTimeout(BUB.t);var e=BUB.el;document.body.classList.remove('bub-on');if(!e||e.hidden)return;e.classList.remove('in');setTimeout(function(){if(!e.classList.contains('in'))e.hidden=true;},320);}
+function bubHide(){clearTimeout(BUB.t);var e=BUB.el;if(!e||e.hidden){document.body.classList.remove('bub-on');return;}e.classList.remove('in');
+  /* a toast stays lifted until the box has fully faded, so it never drops onto the fading box */
+  setTimeout(function(){if(!e.classList.contains('in')){e.hidden=true;document.body.classList.remove('bub-on');}},320);}
 /* runs after every screen update */
 function bubCheck(){if(bubBlocked()){if(BUB.el&&!BUB.el.hidden){bubHide();bubWait(BUB.msg);}else if(BUB.pending)bubWait(BUB.pending);return;}
   if(BUB.pending){var pm=BUB.pending,fresh=Date.now()-BUB.pendAt<30000;BUB.pending=null;if(fresh)bubSay(pm);}

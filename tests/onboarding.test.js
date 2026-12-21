@@ -19,7 +19,7 @@ const {chromium}=require('playwright');
  let p=await page();
  const t0=await txt(p);
  console.log('first screen is question 1:',/QUESTION 1 OF 3/i.test(t0),'| name step gone:',!(await p.evaluate(()=>!!document.querySelector('[data-form=onbname]'))),'| nav hidden:',await p.evaluate(()=>!document.querySelector('.nav')));
- console.log('q1:',t0.slice(t0.search(/QUESTION/i),t0.search(/QUESTION/i)+90));
+ console.log('q1:',t0.slice(t0.search(/QUESTION 1/),t0.search(/QUESTION 1/)+90));
  console.log('next disabled with nothing picked:',await nextOff(p));
  await next(p);console.log('disabled next does nothing:',/QUESTION 1 OF 3/i.test(await txt(p)));
  await pick(p,'habits');console.log('after one pick, next disabled:',await nextOff(p));
@@ -30,9 +30,12 @@ const {chromium}=require('playwright');
  console.log('q3 next disabled:',await nextOff(p));await pick(p,'am');await pick(p,'pm');await next(p);
  let pl=await plan(p);console.log('1 area plan: '+pl.length+' habits, all ticked: '+pl.every(x=>x.startsWith('[x]'))+' | '+(await tot(p)));
  console.log('  '+pl.join('\n  '));
+ const startVis=()=>p.evaluate(()=>{const r=document.querySelector('[data-act="onb-done"]').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;});
+ console.log('start visible without scrolling:',await startVis());
  console.log('start button:',await p.evaluate(()=>[...document.querySelectorAll('[data-act="onb-done"]')].map(b=>b.textContent).join('|')),'| form fields:',await p.evaluate(()=>document.querySelectorAll('#app input,#app select,#app textarea').length));
  await click(p,'.onbh[data-id="1"]');console.log('untick one:',(await plan(p))[1].slice(0,4),'| total now:',await tot(p));
  await click(p,'[data-act="onb-done"]');await p.waitForTimeout(600);
+ console.log('achievement popup before first tick:',await p.evaluate(()=>{const e=document.getElementById('celeb');return e&&!e.hidden?'shown':'held';}));
  const st=await p.evaluate(()=>({onb:window.__ql.state.onb,tourDone:window.__ql.state.tourDone,tickHint:window.__ql.state.tickHint,ans:window.__ql.state.onbAnswers,q:window.__ql.state.quests.map(q=>q.kind+':'+q.title)}));
  console.log('state:',JSON.stringify(st));
  await p.waitForTimeout(1200);
@@ -41,6 +44,7 @@ const {chromium}=require('playwright');
    return 'ring on first checkbox: '+(Math.abs(r.left+5-c.left)<2&&Math.abs(r.top+5-c.top)<2)+' | checkbox on screen: '+(c.top>=0&&c.bottom<=innerHeight)+' | tip on screen: '+(t.left>=0&&t.right<=innerWidth&&t.bottom<=innerHeight)+' | '+h.querySelector('.thint-tip').innerText.replace(/\s+/g,' ');});
  console.log('hint:',hint);
  await click(p,'#app li.todo .check[data-act="toggle"]');await p.waitForTimeout(600);
+ await p.waitForTimeout(1200);console.log('achievement popup after first tick:',await p.evaluate(()=>{const e=document.getElementById('celeb');return e&&!e.hidden?'shown':'held';}));
  console.log('after first tick: hint',await p.evaluate(()=>{const h=document.getElementById('tickhint');return h&&!h.hidden?'shown':'gone';}),'tickHint',await p.evaluate(()=>window.__ql.state.tickHint),'done',await p.evaluate(()=>window.__ql.state.totalCompleted));
  await p.reload();await p.waitForTimeout(1500);console.log('after reload: questions',/QUESTION 1/i.test(await txt(p)),'hint',await p.evaluate(()=>{const h=document.getElementById('tickhint');return h&&!h.hidden?'shown':'gone';}),'tour',await tip(p));
  // the scaling rules, checked over every combination of answers
@@ -60,6 +64,7 @@ const {chromium}=require('playwright');
  pl=await plan(p);const mins=await p.evaluate(()=>ui.onbList.reduce((s,h)=>s+h.min,0));
  console.log('3 area plan: '+pl.length+' habits, all ticked: '+pl.every(x=>x.startsWith('[x]'))+' | '+(await tot(p))+' | minutes '+mins);
  console.log('  '+pl.join('\n  '));
+ console.log('start visible on 6-habit loadout:',await startVis(),'| big goal tag:',await p.evaluate(()=>ui.onbList.filter(h=>/big goal/.test(h.title)).map(h=>statName(h.stat)).join(',')));
  console.log('areas covered:',await p.evaluate(()=>[...new Set(ui.onbList.map(h=>h.stat))].sort().join(',')));
  await click(p,'[data-act="onb-done"]');await p.waitForTimeout(600);
  console.log('replay keeps progress: done',await p.evaluate(()=>window.__ql.state.totalCompleted),'| habits',await p.evaluate(()=>window.__ql.state.quests.length),'| hint',await p.evaluate(()=>window.__ql.state.tickHint||0));
@@ -72,6 +77,10 @@ const {chromium}=require('playwright');
    await click(p,'[data-tour="next"]');await p.waitForTimeout(350);}
  console.log('tour steps:',seen.length,'|',seen.join(' / '));
  console.log('tour done:',await p.evaluate(()=>window.__ql.state.tourDone),'overlay gone:',await tip(p));
+ // a brand-new player with 3 picks: all 6 starter habits are on home, none folded away
+ p=await page();for(const q of [['habits','goal','feel'],['body','craft','career'],['am','pm','bed']]){for(const id of q)await pick(p,id);await next(p);}
+ const six=await p.evaluate(()=>ui.onbList.map(h=>h.title));await click(p,'[data-act="onb-done"]');await p.waitForTimeout(1400);
+ console.log('home shows all 6 starter habits:',await p.evaluate(six=>{const on=[...document.querySelectorAll('#app li.todo .qt')].map(x=>x.textContent);return six.filter(t=>on.includes(t)).length+' of '+six.length+' | fold button: '+!!document.querySelector('[data-act="fold"][data-id="habits"]');},six));
  // a player with progress: no questions, tour once
  p=await page({xp:3000,totalCompleted:40,quests:[{id:'a',kind:'daily',title:'Gym',stat:'body',stats:['body'],effort:1,created:1,lastDone:null,streak:0,subs:[],days:[],req:[]}]});
  console.log('existing player: questions shown:',/Question 1/i.test(await txt(p)),'| home:',/DAILY HABITS/i.test(await txt(p)),'| hint:',await p.evaluate(()=>{const h=document.getElementById('tickhint');return h&&!h.hidden?'shown':'none';}));

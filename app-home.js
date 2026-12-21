@@ -160,7 +160,7 @@ function menuList(){var rows=[['shop','chest','Shop'],['journal','journal','Jour
   return '<div class="card" style="margin-top:12px"><ul class="menu">'+rows.map(function(r){var lk=r[0]==='shop'&&!unlocked('shop');return '<li><button class="mrow'+(lk?' lk':'')+'" data-act="go" data-id="'+r[0]+'">'+ic(r[1])+'<span>'+r[2]+'</span>'+(lk?'<span class="small muted">'+ic('lock')+' Lv '+UNLOCK.shop[0]+'</span>':'<span class="chev">'+ic('chev')+'</span>')+'</button></li>';}).join('')+'</ul></div>';}
 
 /* ---------- notepad (one-off tasks for the day) ---------- */
-var FOLD=5;
+var FOLD=6; /* 6 = the most starter habits a new player gets, so none are folded away */
 function undoneFirst(l,isD){var u=[],d=[];l.forEach(function(x){(isD(x)?d:u).push(x);});return u.concat(d);}
 function foldList(items,key,render){var open=!!(ui.open&&ui.open[key]),more=items.length-FOLD,vis=(open||more<=0)?items:items.slice(0,FOLD);
   return {html:vis.map(render).join(''),btn:more>0?'<button class="foldb" data-act="fold" data-id="'+key+'" aria-expanded="'+open+'">'+(open?'Show less':'Show '+more+' more')+ic('chev')+'</button>':''};}
