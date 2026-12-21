@@ -102,24 +102,26 @@ function chestList(){var t=today(),L=[],mon=monday(),cym=t.slice(0,7);
   [mon,FEAT.addDays(mon,-7)].forEach(function(wk,i){if(FEAT.chestStatus(state,wk,t).eligible)L.push({key:'ch-w'+wk,act:'open-chest',id:wk,title:'Weekly chest',sub:(i?'Last week':'This week')+' \u00b7 3 items',mods:LOOT.WEEKLY_MODS,head:'3 items.',note:'If 3 weekly chests in a row have nothing Rare or better, the next one guarantees a Rare or better.'});});
   dayChestList().forEach(function(dk){L.push({key:'ch-d'+dk,act:'open-day',id:dk,title:'Daily chest',sub:'For '+dayLabel(dk)+' \u00b7 1 item and gold',mods:DAYMODS,head:'1 item and gold.',note:'If 5 daily chests in a row have nothing Rare or better, the next one guarantees a Rare or better.'});});
   return L;}
+/* painted item art (itemart.js) with the old icon as fallback */
+function iaArt(k,o,fb){return typeof ITEMART!=='undefined'?ITEMART.svg(k,o):(fb||'');}
 function chestSlider(){var L=chestList();if(!L.length)return '';
-  return '<div class="cs'+(L.length>1?' multi':'')+'" role="group" aria-label="Chests ready">'+L.map(function(c){return '<div class="cs-i"><button class="banner" data-act="'+c.act+'" data-id="'+c.id+'">'+ic('chest')+'<span><b>'+esc(c.title)+' ready</b><br><span class="small">'+esc(c.sub)+'. Tap to open</span></span><span class="chev">'+ic('chev')+'</span></button>'+infoBtn(c.key)+'</div>';}).join('')+'</div>'+
+  return '<div class="cs'+(L.length>1?' multi':'')+'" role="group" aria-label="Chests ready">'+L.map(function(c){return '<div class="cs-i"><button class="banner" data-act="'+c.act+'" data-id="'+c.id+'">'+iaArt(typeof ITEMART!=='undefined'?ITEMART.chestKind(c.act):'',{size:46,cls:'ia-bob'},ic('chest'))+'<span><b>'+esc(c.title)+' ready</b><br><span class="small">'+esc(c.sub)+'. Tap to open</span></span><span class="chev">'+ic('chev')+'</span></button>'+infoBtn(c.key)+'</div>';}).join('')+'</div>'+
     (L.length>1?'<div class="small muted" style="text-align:center;margin:-4px 0 10px">'+L.length+' chests ready. Swipe to choose which one to open</div>':'')+L.map(function(c){return oddsBox(c.key,c.mods,c.head,c.note);}).join('');}
 var SLOTIC={weapon:'M21 3l-1.5 5.5L11 17l-4-4 8.5-8.5zM5.5 11.5l7 7M9 15l-5 5',helm:'M5 15v-4a7 7 0 0114 0v4M5 15l2 4h10l2-4M8 12h8M12 12v7',chest:'M8 4L4 7l2 4 2-1v10h8V10l2 1 2-4-4-3c-1 2-2 3-4 3S9 6 8 4z',legs:'M7 3h10l1 18h-5l-1-10-1 10H6z',boots:'M8 3h6v9l6 3v4H6v-5l2-1z',trinket:'M7 3c0 6 2 8 5 8s5-2 5-8M12 11v2M12 13a4 4 0 100 8 4 4 0 000-8z'};
 function pdIcon(d,sw){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(sw||1.7)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';}
 function pdCell(g,sl){var it=g[sl],on=ui.eqSel===sl;return '<button class="pd-c'+(it?' has':'')+(on?' on':'')+'" data-act="eqsel" data-id="'+sl+'" style="--rc:'+(it?rc(it.rarity):'var(--line)')+'" aria-pressed="'+on+'" aria-label="'+SLOTNAME[sl]+': '+(it?esc(it.name):'empty')+'">'+pdIcon(it?GEARICON.path(it):SLOTIC[sl])+(it?'<span class="pd-l">'+(it.ilvl||'')+'</span>':'<span class="pd-e">'+SLOTNAME[sl]+'</span>')+'</button>';}
-function pdInfo(ic2,txt,act){return '<'+(act?'button data-act="'+act+'"':'div')+' class="pd-c pd-x">'+pdIcon(ic2,1.5)+'<span class="pd-l">'+txt+'</span></'+(act?'button':'div')+'>';}
+function pdInfo(ic2,txt,act,art){return '<'+(act?'button data-act="'+act+'"':'div')+' class="pd-c pd-x">'+(art&&typeof ITEMART!=='undefined'?ITEMART.svg(art,{size:28}):pdIcon(ic2,1.5))+'<span class="pd-l">'+txt+'</span></'+(act?'button':'div')+'>';}
 function pdHtml(g){var pots=state.potions||{heal:0,power:0};
   return '<div class="pd" role="group" aria-label="Equipment">'+pdCell(g,'trinket')+pdCell(g,'helm')+pdInfo('M6 8h12l1 12H5zM9 8V6a3 3 0 016 0v2',state.inventory.length+'/'+MAXBAG,'bag-jump')+
-    pdCell(g,'weapon')+pdCell(g,'chest')+pdInfo(POTS.heal.ic,pots.heal||0)+
-    '<div class="pd-g"></div>'+pdCell(g,'legs')+pdInfo(POTS.power.ic,pots.power||0)+
+    pdCell(g,'weapon')+pdCell(g,'chest')+pdInfo(POTS.heal.ic,pots.heal||0,null,'potion-heal')+
+    '<div class="pd-g"></div>'+pdCell(g,'legs')+pdInfo(POTS.power.ic,pots.power||0,null,'potion-power')+
     '<div class="pd-g"></div>'+pdCell(g,'boots')+'<div class="pd-g"></div></div>';}
 function bcName(k){return k==='minor'?'Small chest':(k==='echo'?'Echo chest':'Boss chest');}
 function bcDesc(c){var t=chestTier(c);return t.n+(t.n===1?' item: Rare or better':' items: Rare or better, with more Ultra and Legendary')+(c.m?', plus a guaranteed mythic':'');}
 function bchestInfo(){var L=lvl(),lk=heroStats().luck,N=['Common','Uncommon','Rare','Ultra','Legendary'];
   function f(m){return LOOT.odds(L,lk,m).map(function(x,k){return N[k]+' '+x.toFixed(1)+'%';}).join(', ');}
   return 'Small chest (minor boss): 1 item, Rare or better. '+f(LOOT.MINOR_MODS)+'. Boss chest (big boss): 3 items, Rare or better with a better Ultra and Legendary share, and the boss mythic. '+f(LOOT.BOSS_MODS)+'. Each item also has a small chance to be a mythic ('+LOOT.mythicOdds(L,lk,null).toFixed(2)+'%). Odds at your level '+L+' with your Luck.';}
-function bchestCard(c){return '<div class="card" style="margin-top:10px"><div class="row sp"><div><b>'+bcName(c.kind)+' earned</b><div class="small muted">'+bcDesc(c)+'</div></div><button class="btn pri sm" data-act="open-bchest" data-id="'+c.id+'">Open</button></div></div>';}
+function bchestCard(c){return '<div class="card" style="margin-top:10px"><div class="row sp"><div class="row" style="gap:12px;flex-wrap:nowrap">'+iaArt(typeof ITEMART!=='undefined'?ITEMART.chestKind('',c.kind):'',{size:52,cls:'ia-bob'})+'<div><b>'+bcName(c.kind)+' earned</b><div class="small muted">'+bcDesc(c)+'</div></div></div><button class="btn pri sm" data-act="open-bchest" data-id="'+c.id+'">Open</button></div></div>';}
 function openBossChest(id){var ix=-1,k;for(k=0;k<state.bossChests.length;k++)if(state.bossChests[k].id===id){ix=k;break;}if(ix<0)return;
   var c=state.bossChests.splice(ix,1)[0];state.chestsOpened++;var L=lvl(),lk=heroStats().luck,ct=chestTier(c),n=ct.n,mods=ct.mods,items=[],ids=[],j;
   if(c.m){bagAdd(c.m);ids.push(itemId(c.m));}
