@@ -21,12 +21,17 @@ export const RARITY=[
 const NOISE=`
 float qh(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float qn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(qh(i),qh(i+vec3(1,0,0)),f.x),mix(qh(i+vec3(0,1,0)),qh(i+vec3(1,1,0)),f.x),f.y),mix(mix(qh(i+vec3(0,0,1)),qh(i+vec3(1,0,1)),f.x),mix(qh(i+vec3(0,1,1)),qh(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
-function paint(m){m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vQ;').replace('#include <begin_vertex>','#include <begin_vertex>\nvQ=position;');
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vQ;'+NOISE).replace('#include <color_fragment>','#include <color_fragment>\nfloat qv=qn(vQ*vec3(9.,5.,9.))*.6+qn(vQ*vec3(26.,14.,26.))*.4;diffuseColor.rgb*=.84+.32*qv;');};m.customProgramCacheKey=()=>'qpaint';return m;}
+function paint(m,edge){m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vQ;varying vec3 vB;').replace('#include <begin_vertex>','#include <begin_vertex>\nvQ=position;int bi=gl_VertexID%3;vB=vec3(bi==0?1.:0.,bi==1?1.:0.,bi==2?1.:0.);');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vQ;varying vec3 vB;'+NOISE).replace('#include <color_fragment>',`#include <color_fragment>
+  /* brush strokes: broad patches, long dry strokes and speckle; worn light edges between facets */
+  float qa=qn(vQ*vec3(6.,4.,6.)),qb=qn(vec3(vQ.x*34.+vQ.y*9.,vQ.y*7.,vQ.z*34.)),qc=qn(vQ*60.);
+  float qv=qa*.5+qb*.35+qc*.15;vec3 qw=diffuseColor.rgb;diffuseColor.rgb*=.70+.60*qv;
+  diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.12,1.0,.84),smoothstep(.45,.8,qa));
+  vec3 fw=fwidth(vB);vec3 e3=smoothstep(vec3(0.),fw*1.6+.012,vB);float ed=1.-min(min(e3.x,e3.y),e3.z);diffuseColor.rgb+=qw*ed*${edge}*(.35+.65*qb);`);};m.customProgramCacheKey=()=>'qpaint'+edge;return m;}
 let M=null;
 export function mats(){if(!M)M={
-  matte:paint(new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.92,metalness:0,side:THREE.DoubleSide})),
-  metal:paint(new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.42,metalness:.35,side:THREE.DoubleSide})),
+  matte:paint(new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.95,metalness:0,side:THREE.DoubleSide}),'.20'),
+  metal:paint(new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.38,metalness:.30,side:THREE.DoubleSide}),'.45'),
   glow:new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,toneMapped:false}),
   haze:new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.35,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,toneMapped:false})};return M;}
 export function dropMats(){if(M)Object.values(M).forEach(m=>m.dispose());M=null;}
