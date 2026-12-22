@@ -16,9 +16,7 @@ var BGS=[
     'radial-gradient(80% 45% at 50% 100%,rgba(255,110,30,.75),transparent 70%),radial-gradient(50% 30% at 50% 100%,rgba(255,200,90,.6),transparent 70%),linear-gradient(#120806,#2a0f08)'},
   {id:'stars',name:'Starfall',need:'level_25',css:
     BG_STARS+',radial-gradient(1px 1px at 160px 60px,#fff,transparent) 0 0/170px 170px,radial-gradient(1.3px 1.3px at 40px 100px,#ffe9ff,transparent) 0 0/130px 130px,radial-gradient(70% 50% at 30% 35%,rgba(190,80,220,.35),transparent 70%),radial-gradient(60% 50% at 75% 70%,rgba(80,120,255,.3),transparent 70%),linear-gradient(#06041a,#1a0f3c)'},
-  {id:'blossom',name:'Blossom Hill',need:'journal_10',css:
-    'radial-gradient(4px 3px at 18% 30%,#ffd1e1,transparent),radial-gradient(3px 2px at 70% 22%,#ffc2d6,transparent),radial-gradient(4px 3px at 84% 46%,#ffe0ea,transparent),radial-gradient(3px 2px at 36% 58%,#ffb6cc,transparent),radial-gradient(3px 2px at 58% 40%,#ffd6e4,transparent),'+
-    svgBg("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='none'><path fill='#8a3f6a' d='M0 300V215c60-40 120-45 190-20s140 15 210-25V300z'/><path fill='#5c2449' d='M0 300V250c80-35 170-30 250-5s110 5 150-10V300z'/></svg>")+' bottom/100% 60% no-repeat,radial-gradient(70% 50% at 50% 30%,rgba(255,170,200,.35),transparent 70%),linear-gradient(#2e1634,#9c4f78 70%,#d98aa8)'},
+  {id:'blossom',name:'Blossom Hill',need:'journal_10',fit:1,img:'bg/sky-temples-b.webp',fill:'bg/sky-temples-b-fill.webp',pos:'center'},
   {id:'aurora',name:'Aurora',need:'perfect_days_7',css:
     svgBg("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='none'><path fill='#0d2a38' d='M0 300V230c70-25 130-20 200 0s140 15 200-10V300z'/></svg>")+' bottom/100% 50% no-repeat,radial-gradient(60% 18% at 35% 30%,rgba(90,255,180,.5),transparent 70%),radial-gradient(55% 16% at 62% 40%,rgba(120,255,200,.4),transparent 70%),radial-gradient(50% 20% at 70% 24%,rgba(170,110,255,.4),transparent 70%),'+BG_STARS+',linear-gradient(#030d17,#08202d)'},
   {id:'temple',name:'Sunken Temple',need:'boss_3',css:
@@ -36,7 +34,8 @@ var BGS=[
   {id:'fallen',name:'Fallen Kingdom',need:'boss_1',css:"url('bg/fallen-kingdom.png') center/cover no-repeat,#0b0b14"},
   {id:'crystal',name:'Crystal Hollow',need:'quests_100',css:"url('bg/crystal-hollow.png') center/cover no-repeat,#0b0b14"},
   {id:'ember',name:'Ember Depths',need:'chests_25',css:"url('bg/ember-depths.png') center/cover no-repeat,#0b0b14"},
-  {id:'skytemple',name:'Sky Temples',need:'journal_50',css:"url('bg/sky-temples.png') center/cover no-repeat,#0b0b14"},
+  /* fit:1 = show the whole picture (contain) on any stage shape; the leftover space is a blurred, darkened copy (fill) */
+  {id:'skytemple',name:'Sky Temples',need:'journal_50',fit:1,img:'bg/sky-temples.webp',fill:'bg/sky-temples-fill.webp',pos:'center'},
   {id:'moonlake',name:'Moonlake Keep',need:'perfect_days_30',css:"url('bg/moonlake-keep.png') center/cover no-repeat,#0b0b14"},
   {id:'gravewatch',name:'Gravewatch',need:'streak_100',px:1,css:"url('bg/gravewatch.png') center/cover no-repeat,#0b0b14"},
   {id:'rust',name:'Rust Horizon',need:'focus_100h',px:1,css:"url('bg/rust-horizon.png') center/cover no-repeat,#0b0b14"},
@@ -45,7 +44,9 @@ var BGS=[
   {id:'goldcave',name:'Golden Grotto',need:'legendary',css:"linear-gradient(160deg,rgba(8,8,16,.55),transparent 42%),url('bg/golden-cave.png') center/cover no-repeat,#0b0b14"},
   {id:'amethyst',name:'Amethyst Cavern',need:'skill_25',css:"url('bg/amethyst-cave.png') center/cover no-repeat,#0b0b14"}
 ];
-(function(){var css=BGS.map(function(b){return '.stage3d[data-bg="'+b.id+'"],.bgsw[data-bg="'+b.id+'"]{background:'+b.css+(b.px?';image-rendering:pixelated':'')+'}';}).join('\n'),s=document.createElement('style');s.id='bg-css';s.textContent=css;document.head.appendChild(s);})();
+BGS.forEach(function(b){if(b.fit)b.css="url('"+b.img+"') "+(b.pos||'center')+"/contain no-repeat,url('"+b.fill+"') center/cover no-repeat,#0b0b14";});
+(function(){var css=BGS.map(function(b){var sel='[data-bg="'+b.id+'"]';return '.stage3d'+sel+',.bgsw'+sel+'{background:'+b.css+(b.px?';image-rendering:pixelated':'')+'}'+
+  (b.fit&&b.heroPos&&b.heroPos!==(b.pos||'center')?'\n.stage3d.hero3d'+sel+'{background-position:'+b.heroPos+',center}':'');}).join('\n'),s=document.createElement('style');s.id='bg-css';s.textContent=css;document.head.appendChild(s);})();
 function bgById(id){return BGS.filter(function(b){return b.id===id;})[0]||null;}
 function bgOpen(b){return !b.need||!!(state&&state.achievements&&state.achievements[b.need]);}
 function bgNow(){var b=bgById(state&&state.bg);return b&&bgOpen(b)?b.id:'dusk';}
