@@ -83,14 +83,27 @@ jobs:
 
       - name: Build the APK (signed with the repo's fixed key so updates install over the old one)
         run: |
-          mkdir -p ~/.android
-          cp android-build/debug.keystore ~/.android/debug.keystore
+          # sign every build with the same key: point the debug signing config at the repo keystore explicitly
+          # (copying it to ~/.android was ignored and each run made a random key, so updates would not install)
+          KS="$PWD/android-build/debug.keystore"
+          python3 - "$KS" <<'PY'
+          import re,sys
+          p='android/app/build.gradle';s=open(p).read()
+          cfg="signingConfigs {\n        debug {\n            storeFile file('%s')\n            storePassword 'android'\n            keyAlias 'androiddebugkey'\n            keyPassword 'android'\n        }\n    }\n    " % sys.argv[1]
+          s=re.sub(r'android\s*\{', lambda m: m.group(0)+'\n    '+cfg, s, count=1)
+          open(p,'w').write(s)
+          PY
+          grep -n "storeFile" android/app/build.gradle
           cd android
           # compile errors also go out as annotations, so they can be read on the run page
           ./gradlew assembleDebug --no-daemon -q > ../build.log 2>&1 || { cat ../build.log; grep -E "error:|\.java:[0-9]+|AAPT|What went wrong" ../build.log | head -15 | while IFS= read -r l; do echo "::error::$l"; done; exit 1; }
           cp app/build/outputs/apk/debug/app-debug.apk ../LifeQuestlog.apk
           cd .. && unzip -l LifeQuestlog.apk | grep -E "assets/public/(index.html|app-boot.js|app-native.js|capacitor.js)|res/layout/quest_widget.xml"
           ls -la LifeQuestlog.apk
+          # refuse to publish an APK that is not signed with the fixed key
+          WANT=$(keytool -list -v -keystore android-build/debug.keystore -storepass android | grep -m1 "SHA256:" | awk '{print $2}')
+          GOT=$(keytool -printcert -jarfile LifeQuestlog.apk | grep -m1 "SHA256:" | awk '{print $2}')
+          echo "key want $WANT got $GOT"; test -n "$WANT" && test "$WANT" = "$GOT"
 
       - uses: actions/upload-artifact@v4
         with: { name: LifeQuestlog-apk, path: LifeQuestlog.apk }
