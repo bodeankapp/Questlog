@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['config.js', '.github/workflows/cloud-check.yml']
+    paths: ['config.js', '.github/workflows/cloud-check.yml', 'supabase/**']
 permissions:
   contents: read
 jobs:
@@ -32,4 +32,14 @@ jobs:
           f=$(curl -s -m 20 -X POST -H "apikey: $KEY" -H "Content-Type: application/json" -d '{}' "$URL/rest/v1/rpc/delete_my_account")
           echo "delete function, signed out: $f"
           if echo "$f" | grep -q '42501'; then echo "::notice::OK: delete_my_account exists and is closed to signed-out visitors"; else echo "::error::delete_my_account problem: $f"; fail=1; fi
+          # Google Calendar (supabase/GCAL-SETUP.md): warnings only, so a half-finished setup does not fail the check
+          if echo "$s" | grep -q '"google":true'; then echo "::notice::OK: Google sign-in is on"; else echo "::warning::Google sign-in is off in Supabase (Authentication > Sign In / Providers > Google)"; fi
+          g=$(curl -s -m 20 -H "apikey: $KEY" "$URL/rest/v1/google_tokens?select=user_id&limit=1")
+          echo "google_tokens table, signed out: $g"
+          if echo "$g" | grep -q '42501'; then echo "::notice::OK: google_tokens exists and is closed to the app"; else echo "::warning::google_tokens missing or open: run supabase/google_tokens.sql ($g)"; fi
+          c=$(curl -s -m 20 -H "apikey: $KEY" -H "Origin: https://bodeankapp.github.io" "$URL/functions/v1/gcal/events")
+          echo "gcal function, signed out: $c"
+          if echo "$c" | grep -q 'not_signed_in'; then echo "::notice::OK: gcal function is deployed, checks the sign-in itself, secrets set"
+          elif echo "$c" | grep -q 'server_not_configured'; then echo "::warning::gcal function is deployed but GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET are not set"
+          else echo "::warning::gcal function missing, or Verify JWT is still on: $c"; fi
           exit $fail

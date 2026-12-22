@@ -54,8 +54,9 @@ function emptyBox(t,l){return '<div class="empty"><p>'+t+'</p><button class="btn
 function timeChip(t){return t?'<span class="tchip">'+esc(t)+'</span>':'';}
 function cmpTime(a,b){var x=a.time||'99:99',y=b.time||'99:99';return x<y?-1:x>y?1:0;}
 function dayLabel(d,long){return new Date(d+'T12:00:00').toLocaleDateString(undefined,long?{weekday:'long',day:'numeric',month:'long'}:{weekday:'short',day:'numeric',month:'short'});}
-function evsOn(d){return state.events.filter(function(e){return e.date===d;}).sort(cmpTime);}
-function hasEv(d){return state.events.some(function(e){return e.date===d;});}
+/* the player's own events plus the cached Google Calendar events of that day (app-gcal.js), merged and sorted */
+function evsOn(d){return state.events.filter(function(e){return e.date===d;}).concat(gcalFor(d)).sort(cmpTime);}
+function hasEv(d){return state.events.some(function(e){return e.date===d;})||gcalFor(d).length>0;}
 function agenda(d){var out=[];
   if(d===today())state.quests.forEach(function(q){if(q.kind==='daily'&&dueToday(q))out.push({t:'h',time:q.time||'',q:q,done:isDone(q),title:q.title});});
   evsOn(d).forEach(function(e){out.push({t:'e',time:e.time||'',e:e,done:e.done,title:e.title});});
@@ -119,9 +120,9 @@ function goalsCard(ag,t){var extra='',k=ui.hGoal||'daily',hs=ag.all.filter(funct
     (off.length?'<details class="fmore ndt"'+(ui.ndtOpen?' open':'')+'><summary data-act="ndt">Not due today ('+off.length+')</summary><div class="stack">'+off.map(recCard).join('')+'</div></details>':'')+
     '<div class="row" style="margin-top:8px"><button class="btn sm pri" data-act="new" data-kind="daily">+ Habit</button></div>'+
     '';
-    extra='<section class="card hbox"><div class="sech" style="margin:0 0 8px"><span class="cap">Events today</span><span class="row" style="gap:10px"><span class="small num"><b>'+ed+'</b> of '+es.length+' done</span>'+gcBtn()+'</span></div>'+
+    extra='<section class="card hbox"><div class="sech" style="margin:0 0 8px"><span class="cap">Events today</span><span class="row" style="gap:10px"><span class="small num"><b>'+ed+'</b> of '+es.length+' done</span>'+gcalSyncBtn()+'</span></div>'+gcalNotice()+
     (es.length?'<div class="stack">'+fe.html+'</div>'+fe.btn:'<p class="small muted" style="margin:6px 0">No events today.</p>')+
-    '<div class="row" style="margin-top:8px"><button class="btn sm" data-act="ev-new" data-date="'+t+'">+ Event</button></div>'+
+    '<div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="btn sm" data-act="ev-new" data-date="'+t+'">+ Event</button>'+gcalConnectBtn()+'</div>'+
     '</section><section class="card hbox">'+notepad()+'</section>';
   }else{
     var l=state.quests.filter(function(q){return q.kind===k;}),dn=l.filter(isDone).length,cs=k==='weekly'?FEAT.chestStatus(state,monday(),t):null,mcs=k==='monthly'?monthChest(t.slice(0,7)):null;
@@ -140,7 +141,7 @@ function calMonth(){var t=today(),pm=ui.pMonth,y=+pm.slice(0,4),mo=+pm.slice(5)-
   for(var d=1;d<=n;d++){var k=pm+'-'+pad(d);cells+='<button class="md'+(hasEv(k)?' has':'')+(k===t?' tod':'')+'" data-act="pdate" data-id="'+k+'" aria-pressed="'+(k===ui.pDate)+'" aria-label="'+dayLabel(k,true)+(hasEv(k)?', has events':'')+'">'+d+'</button>';}
   return '<div class="sech" style="margin-top:18px"><span class="cap">Calendar</span></div><div class="card">'+navRow(new Date(y,mo,1).toLocaleDateString(undefined,{month:'long',year:'numeric'}),'pmonth',1)+'<div class="cal" style="margin-top:10px">'+cells+'</div></div>'+evList(ui.pDate);}
 function calYear(){var t=today(),y=ui.pYear,MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
-  grid=MN.map(function(m,i){var k=y+'-'+pad(i+1),c=state.events.filter(function(e){return e.date.slice(0,7)===k;}).length;return '<button class="mo'+(k===t.slice(0,7)?' tod':'')+'" data-act="pgoto" data-id="'+k+'" aria-label="'+m+' '+y+', '+c+' events"><span class="cap">'+m+'</span><b class="num">'+c+'</b><span class="small muted">event'+(c===1?'':'s')+'</span></button>';}).join('');
+  grid=MN.map(function(m,i){var k=y+'-'+pad(i+1),c=state.events.filter(function(e){return e.date.slice(0,7)===k;}).length+gcalMonth(k);return '<button class="mo'+(k===t.slice(0,7)?' tod':'')+'" data-act="pgoto" data-id="'+k+'" aria-label="'+m+' '+y+', '+c+' events"><span class="cap">'+m+'</span><b class="num">'+c+'</b><span class="small muted">event'+(c===1?'':'s')+'</span></button>';}).join('');
   return '<div class="sech" style="margin-top:18px"><span class="cap">Months at a glance</span></div><div class="card">'+navRow(String(y),'pyear',1)+'</div><div class="mgrid">'+grid+'</div>';}
 function homeView(){var L=lvl(),p=BOSS.progress(state.xp,lvlCap()),t=today(),ag=agenda(t);ui.pDate=ui.pDate||t;ui.pMonth=ui.pMonth||t.slice(0,7);ui.pYear=ui.pYear||+t.slice(0,4);
   var chest=FEAT.chestStatus(state,monday(),t).eligible||FEAT.chestStatus(state,FEAT.addDays(monday(),-7),t).eligible||monthChest(t.slice(0,7)).eligible||monthChest(prevMonth(t.slice(0,7))).eligible;

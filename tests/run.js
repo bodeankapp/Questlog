@@ -112,7 +112,20 @@ const EXPECT = {
                      /background end: app alarm: false \| notification still up: true \| banner: true/, /after opening: pending 0/,
                      /startup: pending looked up: true \| stale cancelled: true \| stale gone: true \| other notification kept: true \| running rescheduled at end: true/,
                      /rang while closed: banner true \| app alarm: false \| its notification cleared: true/, /exact off: asked 1 time\(s\) \| settings opened: 1 \| rescheduled after granting: true/,
-                     /web: timer running true \| native plugin false/, /errors \[\]/]
+                     /web: timer running true \| native plugin false/, /errors \[\]/],
+  'gcal':           [/gate: sign-up screen with Continue with Google/, /authorize: provider google \| scopes https:\/\/www\.googleapis\.com\/auth\/calendar\.events\.readonly \| access_type offline \| prompt consent \| pkce s256/,
+                     /signed out connect: user dean@gmail\.com \| pkce exchanged 1 \| url clean true/, /local kept: \{"name":"Dean","done":80,.* uploaded: \{"name":"Dean","totalCompleted":80\} \| choice asked: false/,
+                     /token to function: g-refresh-\d+ \| kept in the browser: false/, /^events: Dentist 09:00 \| \[G\] Team standup 10:00–10:30 \| \[G\] Dinner with Mia 19:00–21:00$/m,
+                     /events card button: Connect Google Calendar \| events before: Dentist 09:00$/m, /link call: GET \/auth\/v1\/user\/identities\/authorize auth=true skip=true \| same account: u2 \| google linked: email\+google \| choice asked: false/,
+                     /pulled: connect, events .* \| window true/, /google card: menu false check gc-tick location true \| in save: 0/, /week strip marks tomorrow: true/, /month view, trip day: Trip to Lisbon/,
+                     /tick: copy g:standup@\S+ done=true sh=\d \| xp gained true \| shown once: 1/, /after refresh shown once: 1/, /untick: copies 0 \| xp back true \| still shown: true/,
+                     /server error: events Dentist 09:00 \| \[G\] Team standup/, /offline: settings says Google Calendar Connected as sam\.cal@gmail\.com · Disconnect Offline or unreachable/, /offline: events Dentist 09:00 \| \[G\] Team standup/,
+                     /reconnect: home Google Calendar needs you to sign in again\. Reconnect \| events kept true/, /reconnect: settings Google Calendar Google sign-in expired\. Reconnect Disconnect/,
+                     /reconnected via: GET \/auth\/v1\/authorize \| status ok \| account u2/, /settings row: Google Calendar Connected as sam\.cal@gmail\.com · Disconnect/,
+                     /disconnect: server token gone \| cache null \| row Google Calendar Not connected/, /after disconnect events: Dentist 09:00 \| \[G\] Dinner with Mia 19:00–21:00 \| connect button back: true/, /after reload events: Dentist 09:00 \| \[G\] Dinner with Mia 19:00–21:00$/m,
+                     /implicit: pkce none \| user kim@gmail\.com \| url clean true \| connected ok \| progress kept 80 \| events 3/,
+                     /native open: system browser true \| redirect_to app\.lifequestlog:\/\/auth-callback \| still in app http:/, /deep link back: app\.lifequestlog:\/\/auth-callback\?code=… \| browser closed true \| connected ok \| events 3/,
+                     /old APK: Install the newest version of the app first/, /errors \[\]/]
 };
 const FAIL = /PAGEERR|TypeError|ReferenceError|TimeoutError|SyntaxError|errors2? \[\s*['"{]/;
 

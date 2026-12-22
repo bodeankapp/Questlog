@@ -46,7 +46,7 @@ jobs:
         id: cap
         run: |
           npm init -y >/dev/null
-          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/filesystem@7 @capacitor/share@7 @capacitor/local-notifications@7 @capgo/capacitor-updater@lts-v7
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/filesystem@7 @capacitor/share@7 @capacitor/local-notifications@7 @capacitor/app@7 @capacitor/browser@7 @capgo/capacitor-updater@lts-v7
           # the Capacitor bridge script loads before the app scripts, only inside the APK
           cp node_modules/@capacitor/core/dist/capacitor.js www/capacitor.js
           sed -i 's#<script src="viewer3d.js#<script src="capacitor.js"></script>\n<script src="viewer3d.js#' www/index.html
@@ -59,10 +59,13 @@ jobs:
           # the updater only installs a download whose SHA-256 matches this
           echo "websha=$(sha256sum web.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           npx cap add android
-          # the app's own Android parts: home-screen widget, the bridge that feeds it, reminder icon, timer alarm sound and exact-alarm permissions, portrait only
+          # the app's own Android parts: home-screen widget, the bridge that feeds it, reminder icon, timer alarm sound and exact-alarm permissions, portrait only,
+          # and the app.lifequestlog://auth-callback link that brings Google sign-in back from the system browser
           python3 android-build/native/install.py
           npx cap sync android
           grep -q 'QuestWidget' android/app/src/main/AndroidManifest.xml
+          grep -q 'android:scheme="app.lifequestlog" android:host="auth-callback"' android/app/src/main/AndroidManifest.xml
+          grep -q 'capacitor-browser' android/capacitor.settings.gradle && grep -q 'capacitor-app' android/capacitor.settings.gradle
           grep -q 'USE_EXACT_ALARM' android/app/src/main/AndroidManifest.xml && test -s android/app/src/main/res/raw/ql_alarm.wav
 
       - name: Version, icon and orientation

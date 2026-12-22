@@ -707,3 +707,17 @@ body.bub-on .toast{bottom:calc(110px + var(--bubh,56px) + var(--sa-bottom))}
 :root[data-ui="classic"] .sstrip,:root[data-ui="classic"] .fs{box-shadow:inset 0 1px 0 color-mix(in srgb,var(--fg) 5%,transparent)}
 :root[data-ui="classic"] .pd{background:var(--card-bg);border-color:var(--card-line);box-shadow:var(--card-shadow)}
 :root[data-ui="classic"] .pd-c:not(.has){background:var(--tile-bg);border-color:var(--tile-line)}
+
+/* Google Calendar (app-gcal.js): tag on Google events, connect buttons, Settings › Account row */
+.gtag{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:600;line-height:1.5;padding:0 6px 0 4px;border-radius:999px;border:1px solid var(--line);color:var(--muted);vertical-align:1px}
+.gtag svg{flex:none}
+.q.gev{border-left:3px solid #4285F4}
+.gloc{overflow-wrap:anywhere}
+.gcbtn{display:inline-flex;align-items:center;gap:6px}.gcbtn svg{width:14px;height:14px;flex:none}
+.gcnote{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:0 0 8px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,#c0392b 9%,transparent)}
+.gcnote span{display:inline-flex;align-items:center;gap:6px}
+.gcform{display:grid;gap:6px;justify-items:start;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.gcrow{margin:0 0 12px;padding:10px 0 0;border-top:1px solid var(--line)}
+.gch{display:flex;align-items:center;gap:6px}.gch svg{width:14px;height:14px}
+.gcb{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;margin-top:4px}.gcb .linkb{padding:4px 0;min-height:0}.gcb .autherr{padding:4px 8px}
+.gcauth{display:grid;gap:8px;justify-items:center;margin-top:12px;text-align:center}.gcauth .gcbtn{justify-content:center}

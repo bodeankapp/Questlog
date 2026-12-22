@@ -1,4 +1,4 @@
-"""Adds the app's native Android parts (widget, widget bridge, reminder icon, timer alarm sound and permissions) to the Capacitor project.
+"""Adds the app's native Android parts (widget, widget bridge, reminder icon, timer alarm sound and permissions, the Google sign-in return link) to the Capacitor project.
 Run from the repo root after `npx cap add android`."""
 import math, pathlib, shutil, struct, sys, wave
 src = pathlib.Path('android-build/native')
@@ -40,6 +40,16 @@ receiver = '''        <receiver android:name=".QuestWidget" android:exported="fa
 assert t.count('</application>') == 1
 t = t.replace('</application>', receiver)
 t = t.replace('<activity', '<activity android:screenOrientation="portrait"', 1)
+# Google Calendar sign-in comes back from the system browser through app.lifequestlog://auth-callback (app-gcal.js).
+# The activity is singleTask (Capacitor's default), so the link reaches the running app and @capacitor/app reports it.
+assert t.count('</activity>') == 1 and 'android:launchMode="singleTask"' in t
+t = t.replace('</activity>', '''    <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="app.lifequestlog" android:host="auth-callback" />
+            </intent-filter>
+        </activity>''')
 # exact timer alarms: Android 12 asks for SCHEDULE_EXACT_ALARM (on by default there), 13+ grants USE_EXACT_ALARM to timer apps.
 # POST_NOTIFICATIONS comes with the local-notifications plugin.
 assert t.count('</manifest>') == 1
