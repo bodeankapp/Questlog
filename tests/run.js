@@ -105,7 +105,14 @@ const EXPECT = {
                      /body: \{"user_id":null,"mood":4,"area":"dungeon","message":"The dungeon button is hard to find\.","app_version":"\d+","ui_style":"arcade","platform":"web"\}/,
                      /box holds: 2000/, /signed in: toast Sent! A real human reads every one\. \| queue 0 \| auth Bearer tok \| body \{"user_id":"11111111/, /empty send: requests 1 \| disabled true/, /errors \[\]/],
   'save-durability': [/reloads: 36 lost: 0$/m, /gold kept: true/, /backup key: Dean:3/, /corrupt main: restored Dean:3:300 \| saved Dean:3:300 \| broken copy kept: true \| toast: true/,
-                     /missing main: restored Dean:3:300/, /blank over progress: saved Dean:3:300/, /broken quest: opens Dean:3:300/, /after wipe: Hero \| old hero in backup: false/, /errors \[\]/]
+                     /missing main: restored Dean:3:300/, /blank over progress: saved Dean:3:300/, /broken quest: opens Dean:3:300/, /after wipe: Hero \| old hero in backup: false/, /errors \[\]/],
+  'timer-alarm':    [/stable: true \| clear of reminders: true/, /start: ⏰ Read 10 pages: time's up! \| channel ql-timer \| idle true \| at end: true \| sound ql_alarm\.wav \| exact checked: true \| channel looked up: true \| dialogs 0/,
+                     /pause: cancelled true \| pending 0/, /resume: rescheduled at new end: true \| pending 1/, /reset: cancelled true \| pending 0/, /edit: pending 1 -> 0/, /done early: pending 1 -> 0/, /deleted: pending 1 -> 0/,
+                     /foreground end: scheduled 1 pending 1 -> in last seconds 0 \| at end: pending 0 \| app alarm: true \| banner: true \| schedules after hand-back: 0/,
+                     /background end: app alarm: false \| notification still up: true \| banner: true/, /after opening: pending 0/,
+                     /startup: pending looked up: true \| stale cancelled: true \| stale gone: true \| other notification kept: true \| running rescheduled at end: true/,
+                     /rang while closed: banner true \| app alarm: false \| its notification cleared: true/, /exact off: asked 1 time\(s\) \| settings opened: 1 \| rescheduled after granting: true/,
+                     /web: timer running true \| native plugin false/, /errors \[\]/]
 };
 const FAIL = /PAGEERR|TypeError|ReferenceError|TimeoutError|SyntaxError|errors2? \[\s*['"{]/;
 

@@ -59,10 +59,11 @@ jobs:
           # the updater only installs a download whose SHA-256 matches this
           echo "websha=$(sha256sum web.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           npx cap add android
-          # the app's own Android parts: home-screen widget, the bridge that feeds it, reminder icon, portrait only
+          # the app's own Android parts: home-screen widget, the bridge that feeds it, reminder icon, timer alarm sound and exact-alarm permissions, portrait only
           python3 android-build/native/install.py
           npx cap sync android
           grep -q 'QuestWidget' android/app/src/main/AndroidManifest.xml
+          grep -q 'USE_EXACT_ALARM' android/app/src/main/AndroidManifest.xml && test -s android/app/src/main/res/raw/ql_alarm.wav
 
       - name: Version, icon and orientation
         run: |

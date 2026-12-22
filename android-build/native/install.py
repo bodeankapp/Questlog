@@ -1,6 +1,6 @@
-"""Adds the app's native Android parts (widget, widget bridge, reminder icon) to the Capacitor project.
+"""Adds the app's native Android parts (widget, widget bridge, reminder icon, timer alarm sound and permissions) to the Capacitor project.
 Run from the repo root after `npx cap add android`."""
-import pathlib, shutil, sys
+import math, pathlib, shutil, struct, sys, wave
 src = pathlib.Path('android-build/native')
 app = pathlib.Path('android/app/src/main')
 pkg = app / 'java/app/lifequestlog'
@@ -11,6 +11,25 @@ for f in (src / 'res').rglob('*.xml'):
     dest = app / 'res' / f.relative_to(src / 'res')
     dest.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy(f, dest)
+# timer alarm sound (res/raw/ql_alarm.wav), made here from sine tones: three rising beeps, a pause, for about 8 seconds
+raw = app / 'res/raw'
+raw.mkdir(parents=True, exist_ok=True)
+R = 22050
+pcm = bytearray()
+def tone(f, ms):
+    n = int(R * ms / 1000)
+    for i in range(n):
+        env = min(1.0, i / 220, (n - i) / 220)
+        s = math.sin(2 * math.pi * f * i / R) + 0.35 * math.sin(4 * math.pi * f * i / R) + 0.15 * math.sin(6 * math.pi * f * i / R)
+        pcm.extend(struct.pack('<h', int(s / 1.5 * 30000 * env)))
+def gap(ms):
+    pcm.extend(b'\0\0' * int(R * ms / 1000))
+for _ in range(6):
+    for f in (1047, 1319, 1568):
+        tone(f, 150); gap(60)
+    gap(650)
+with wave.open(str(raw / 'ql_alarm.wav'), 'wb') as w:
+    w.setnchannels(1); w.setsampwidth(2); w.setframerate(R); w.writeframes(bytes(pcm))
 m = app / 'AndroidManifest.xml'
 t = m.read_text()
 receiver = '''        <receiver android:name=".QuestWidget" android:exported="false" android:label="Life Questlog">
@@ -21,5 +40,11 @@ receiver = '''        <receiver android:name=".QuestWidget" android:exported="fa
 assert t.count('</application>') == 1
 t = t.replace('</application>', receiver)
 t = t.replace('<activity', '<activity android:screenOrientation="portrait"', 1)
+# exact timer alarms: Android 12 asks for SCHEDULE_EXACT_ALARM (on by default there), 13+ grants USE_EXACT_ALARM to timer apps.
+# POST_NOTIFICATIONS comes with the local-notifications plugin.
+assert t.count('</manifest>') == 1
+t = t.replace('</manifest>', '''    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+</manifest>''')
 m.write_text(t)
 print('native parts installed:', sorted(p.name for p in pkg.glob('*.java')))

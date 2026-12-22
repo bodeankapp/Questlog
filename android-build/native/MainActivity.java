@@ -1,5 +1,10 @@
 package app.lifequestlog;
 
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.media.AudioAttributes;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.WindowManager;
@@ -22,6 +27,30 @@ public class MainActivity extends BridgeActivity {
             getWindow().setAttributes(lp);
         }
         hideStatusBar();
+        timerChannel();
+    }
+
+    /** The channel timer alarms ring on: alarm sound on the alarm volume (also when the ringer is on vibrate or
+     *  silent), vibration, high importance, shown in full on the lock screen. A channel can't change once made. */
+    void timerChannel() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
+        try {
+            NotificationManager nm = getSystemService(NotificationManager.class);
+            if (nm == null || nm.getNotificationChannel("ql-timer") != null) return;
+            NotificationChannel ch = new NotificationChannel("ql-timer", "Timer alarms", NotificationManager.IMPORTANCE_HIGH);
+            ch.setDescription("Rings when a timer reaches 0, also with the phone locked");
+            ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+            ch.enableVibration(true);
+            ch.setVibrationPattern(new long[] { 0, 700, 300, 700, 300, 1200 });
+            AudioAttributes a = new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ALARM)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build();
+            ch.setSound(Uri.parse("android.resource://" + getPackageName() + "/raw/ql_alarm"), a);
+            nm.createNotificationChannel(ch);
+        } catch (Exception e) {
+            // no alarm channel: timer notifications fall back to the default channel
+        }
     }
 
     @Override

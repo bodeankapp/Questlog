@@ -80,6 +80,49 @@ document.addEventListener('click',function(e){if(e.target.closest('[data-act="up
 function liveNote(){if(!isNative())return;var was=+(localStorage.getItem('ql-ver')||0);try{localStorage.setItem('ql-ver',String(APP_VER));}catch(e){}if(was&&APP_VER>was)setTimeout(function(){toast('Updated to the newest version.');},1800);}
 function updBanner(){if(!NV.upd||ui.tab!=='home')return '';return '<a class="updb" href="https://github.com/bodeankapp/Questlog/releases/latest/download/LifeQuestlog.apk" target="_blank" rel="noopener"><b>New version ready</b><span class="small">Tap to download version '+NV.upd+', then install it over this one. Your progress is kept.</span></a>';}
 
+/* ---------- timer alarms (Android app) ----------
+   A running timer is also scheduled as an exact, alarm-style notification at its end time, so it rings with the
+   phone locked or the app closed. Its channel "ql-timer" (alarm sound and volume, vibration, lock screen) is made
+   by MainActivity. While the app is open, the last seconds are left to the in-app alarm, so it never rings twice.
+   TA.sched remembers per timer the end time it is scheduled for (also across restarts), 'fg' if the app rings it. */
+var TA={sched:{},ready:false,busy:false,again:false,perm:false,ch:false,denied:false,FG:2500};
+try{TA.sched=JSON.parse(localStorage.getItem('ql-tmal')||'{}')||{};}catch(e){}
+function taId(k){var h=0,i;for(i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))|0;return 1000000+Math.abs(h)%1000000000;}   /* stable, far from the reminder ids */
+function taKeep(){try{localStorage.setItem('ql-tmal',JSON.stringify(TA.sched));}catch(e){}}
+function taWant(){var o={},k,r,it;for(k in state.timers){r=state.timers[k];if(!r||!r.end)continue;it=tmItem(k);if(it&&!taDone(k,it))o[k]=r.end;}return o;}
+function taDone(k,it){return k.charAt(0)==='q'?isDone(it):!!it.done;}   /* finished early: habits and quests count as done for today */
+function taNote(k,e){var it=tmItem(k),n={id:taId(k),title:'\u23F0 '+(it&&it.title||'Timer')+': time\'s up!',body:'Your '+((it&&it.tmin)|0)+'-minute timer is done. Tap to open Life Questlog.',
+  sound:'ql_alarm.wav',autoCancel:true,schedule:{at:new Date(e),allowWhileIdle:true},extra:{ql:'timer',key:k,end:e}};if(TA.ch)n.channelId='ql-timer';return n;}
+/* the native notification already rang for this timer (the app was in the background), so the app stays quiet */
+function taRang(k,e){return isNative()&&!TA.denied&&TA.sched[k]===e&&(document.hidden||Date.now()-e>1500);}
+/* app start: drop timer notifications that no longer belong to a running timer; running ones are scheduled again */
+function taStartup(L){return Promise.all([
+    L.listChannels().then(function(r){TA.ch=((r&&r.channels)||[]).some(function(c){return c.id==='ql-timer';});},function(){TA.ch=false;}),
+    L.getPending().then(function(r){return (r&&r.notifications)||[];},function(){return [];})]).then(function(res){
+    var want=taWant(),now=Date.now(),drop=[],keep={},k;
+    res[1].forEach(function(n){var x=n.extra||{};if(x.ql==='timer'||n.id>=1000000)drop.push({id:n.id});});
+    for(k in TA.sched)if(typeof TA.sched[k]==='number'&&want[k]===TA.sched[k]&&TA.sched[k]<=now)keep[k]=TA.sched[k];   /* rang while the app was closed */
+    TA.sched=keep;TA.ready=true;taKeep();
+    return drop.length?L.cancel({notifications:drop}).catch(function(){}):null;});}
+function taSync(){var L=nPlug('LocalNotifications');if(!L||!state)return;if(TA.busy){TA.again=true;return;}TA.busy=true;
+  (TA.ready?Promise.resolve():taStartup(L)).then(function(){var want=taWant(),now=Date.now(),vis=!document.hidden,add=[],del=[],k,e;
+    for(k in TA.sched)if(!(k in want)){e=TA.sched[k];if(!vis&&typeof e==='number'&&e<=now)continue;   /* it is ringing in the background: leave it until the app is opened */
+      if(e!=='fg')del.push({id:taId(k)});delete TA.sched[k];}
+    for(k in want){e=want[k];if(e<=now)continue;   /* ending right now: the app rings it, or it already rang */
+      if(vis&&e-now<=TA.FG){if(TA.sched[k]!=='fg'){if(TA.sched[k])del.push({id:taId(k)});TA.sched[k]='fg';}}
+      else if(TA.sched[k]!==e){add.push(taNote(k,e));TA.sched[k]=e;}}
+    taKeep();if(add.length&&!TA.perm){TA.perm=true;taPerm(L);}
+    return (del.length?L.cancel({notifications:del}).catch(function(){}):Promise.resolve()).then(function(){if(add.length)return L.schedule({notifications:add}).catch(function(){});});
+  }).catch(function(){}).then(function(){TA.busy=false;if(TA.again){TA.again=false;taSync();}});}
+/* first timer of a session: notification permission, then exact alarms (Android 12+); if those are off, ask once */
+function taPerm(L){L.checkPermissions().then(function(p){if(p&&p.display&&p.display!=='granted')return L.requestPermissions().then(function(q){TA.denied=!(q&&q.display==='granted');});}).catch(function(){})
+  .then(function(){return L.checkExactNotificationSetting();}).then(function(r){if(!r||r.exact_alarm!=='denied'||localStorage.getItem('ql-exact-ask'))return;
+    try{localStorage.setItem('ql-exact-ask','1');}catch(e){}
+    if(!window.confirm('Timers can ring a few minutes late while the phone sleeps. To ring right on time, allow "Alarms & reminders" for Life Questlog. Open that setting now?'))return;
+    return L.changeExactNotificationSetting().then(function(s){if(s&&s.exact_alarm==='granted'){for(var k in TA.sched)if(typeof TA.sched[k]==='number')delete TA.sched[k];taSync();}});}).catch(function(){});}
+setInterval(function(){if(!state||document.hidden||!isNative())return;var now=Date.now(),k;for(k in TA.sched)if(typeof TA.sched[k]==='number'&&TA.sched[k]-now<=TA.FG&&TA.sched[k]>now){taSync();return;}},500);
+document.addEventListener('visibilitychange',function(){if(document.hidden&&state&&isNative())taSync();});   /* leaving the app: the last seconds ring natively again */
+
 /* ---------- full screen in the Android app ---------- */
 /* The notification bar is hidden (MainActivity); the page fills the screen, so it keeps its content clear of the
    camera cutout and the navigation bar using the sizes the app reports. */
@@ -90,7 +133,7 @@ var barsT=0;window.addEventListener('resize',function(){clearTimeout(barsT);bars
 if(isNative()){barsSync();setTimeout(barsSync,600);setTimeout(barsSync,2000);}
 
 /* ---------- after every change ---------- */
-function nativeAfter(){try{snapTake();}catch(e){}if(!isNative())return;try{remPlan();}catch(e){}try{widgetPush();}catch(e){}}
+function nativeAfter(){try{snapTake();}catch(e){}if(!isNative())return;try{remPlan();}catch(e){}try{widgetPush();}catch(e){}try{taSync();}catch(e){}}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b||!state)return;var a=b.dataset.act;
   if(a==='rem-off')remSet(false);else if(a==='snap-ask'){ui.snapAsk=+b.dataset.id;render();}else if(a==='snap-no'){ui.snapAsk=null;render();}else if(a==='snap-yes')snapRestore(+b.dataset.id);});
 document.addEventListener('submit',function(e){var f=e.target;if(!f||f.dataset.form!=='rem')return;e.preventDefault();remSet(true,f.elements.time.value||'19:00');},true);
