@@ -20,8 +20,8 @@ console.log('opened',JSON.stringify(await S()),'modal',await p.evaluate(()=>(doc
 await p.evaluate(()=>document.querySelector('[data-act=close]').click());await p.waitForTimeout(100);
 console.log('banner gone',await p.evaluate(()=>!/Daily chest ready/.test(document.body.innerText)));
 // shop
-await p.click('.nb[data-id=more]');await p.waitForTimeout(150);
-await p.evaluate(()=>[...document.querySelectorAll('[data-act=go]')].find(b=>/shop/i.test(b.innerText)).click());await p.waitForTimeout(300);
+await p.click('.nb[data-id=hero]');await p.waitForTimeout(150); // the Shop opens from the Hero tab (no longer a More row)
+await p.evaluate(()=>document.querySelector('.hshop').click());await p.waitForTimeout(300);
 console.log('shop items',await p.locator('[data-act=buy-gear]').count());
 await p.screenshot({path:require('os').tmpdir()+'/shop.png',fullPage:false});
 await p.click('[data-act=buy-gear]');await p.waitForTimeout(200);console.log('after buy gear',JSON.stringify(await S()));

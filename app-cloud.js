@@ -125,3 +125,43 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-act]
 document.addEventListener('submit',function(e){var f=e.target;if(!f||f.dataset.form!=='auth')return;e.preventDefault();clSubmit(f);},true);
 document.addEventListener('visibilitychange',function(){if(!cloudOn()||!CL.session)return;if(document.hidden)clPush();else clSync(false);});
 window.addEventListener('online',function(){if(cloudOn()&&CL.session)clSync(false);});
+
+/* ---------- feedback (More › Send feedback) ----------
+   One row per message in table "feedback": mood, area, message, app version, interface style, web or android, and the account id
+   when signed in. Nothing else is sent. The database lets anyone add a row and nobody read rows with the app's key. It is sent with
+   Prefer: return=minimal, so adding a row needs no read rights. A message that cannot be sent (offline, server down) waits in
+   localStorage (ql-fb-queue, at most 20) and goes out on the next start or when the connection comes back. */
+var FB={p:null,MAX:2000,KEEP:20,MOODS:[['😞','Unhappy'],['😐','Okay'],['🙂','Happy'],['😍','Love it']],AREAS:[['habits','Habits'],['quests','Quests'],['dungeon','Dungeon'],['hero','Hero'],['other','Other']]};
+function fbQueue(){var q=clGet('ql-fb-queue');return Array.isArray(q)?q:[];}
+function fbUid(){return CL.session&&CL.session.user&&CL.session.user.id||null;}
+/* the account id goes along only if the same account is still signed in when it is sent */
+function fbRow(it){var u=fbUid();return {user_id:u&&u===it.uid?u:null,mood:it.mood||null,area:it.area||null,message:it.message,app_version:it.app_version,ui_style:it.ui_style,platform:it.platform};}
+function fbSendOne(it){return (CL.session?clFresh().catch(function(){}):Promise.resolve()).then(function(){return clFetch('/rest/v1/feedback',{method:'POST',headers:{'Prefer':'return=minimal'},body:fbRow(it)});});}
+/* sends the waiting messages one by one, oldest first, and stops at the first failure; resolves with how many went out */
+function fbFlush(){if(FB.p)return FB.p;if(!cloudOn()||!fbQueue().length)return Promise.resolve(0);var sent=0;
+  var next=function(){var l=fbQueue();if(!l.length)return Promise.resolve();var it=l[0];
+    return fbSendOne(it).then(function(){var rest=fbQueue().filter(function(x){return x.qid!==it.qid;});clSet('ql-fb-queue',rest.length?rest:null);sent++;return next();});};
+  FB.p=next().catch(function(){}).then(function(){FB.p=null;return sent;});return FB.p;}
+function fbSubmit(){var msg=String(ui.fbText||'').trim().slice(0,FB.MAX);if(!msg){toast('Write a few words first.');var ta=$('#fb-text');if(ta)ta.focus();return;}
+  var it={qid:rid(),t:Date.now(),uid:fbUid(),mood:ui.fbMood||null,area:ui.fbArea||null,message:msg,app_version:String(typeof APP_VER!=='undefined'?APP_VER:''),ui_style:String(state.ui||'classic'),platform:isNative()?'android':'web'};
+  var q=fbQueue();q.push(it);clSet('ql-fb-queue',q.slice(-FB.KEEP));
+  ui.fbText='';ui.fbMood=0;ui.fbArea=null;ui.sub=null;ui.tab=ui.backTab||'more';ui.backTab=null;window.scrollTo(0,0);render();
+  fbFlush().then(function(){var waiting=fbQueue().some(function(x){return x.qid===it.qid;});
+    toast(waiting?'Saved! It sends as soon as you are online. A real human reads every one.':'Sent! A real human reads every one.',true);});}
+function feedbackView(){var n=String(ui.fbText||'').length,w=fbQueue().length;
+  return backBar('Send feedback')+'<form class="card" data-form="feedback" novalidate>'+
+   '<p class="small muted" style="margin:0 0 12px">A bug, an idea, or a part you love? Tell us. Only what you fill in here is sent, plus the app version, your interface style and web or Android'+(CL.session?', and that it came from your account':'')+'.</p>'+
+   '<span class="cap">How is the app for you? (optional)</span><div class="mood" style="margin:8px 0 14px" role="group" aria-label="How is the app for you">'+FB.MOODS.map(function(m,i){return '<button type="button" data-act="fb-mood" data-id="'+(i+1)+'" aria-pressed="'+(ui.fbMood===i+1)+'" aria-label="'+m[1]+'">'+m[0]+'</button>';}).join('')+'</div>'+
+   '<label class="f"><span class="cap">Your feedback</span><textarea id="fb-text" name="message" maxlength="'+FB.MAX+'" placeholder="What should we fix, add or keep?" aria-describedby="fb-count">'+esc(ui.fbText||'')+'</textarea></label>'+
+   '<p class="small muted num" id="fb-count" style="margin:4px 0 12px;text-align:right">'+n+' / '+FB.MAX+'</p>'+
+   '<span class="cap">What were you doing? (optional)</span><div class="chips" style="margin:8px 0 16px;flex-wrap:wrap" role="group" aria-label="What were you doing">'+FB.AREAS.map(function(a){return '<button type="button" class="chip" data-act="fb-area" data-id="'+a[0]+'" aria-pressed="'+(ui.fbArea===a[0])+'">'+a[1]+'</button>';}).join('')+'</div>'+
+   '<button class="btn pri full" type="submit" id="fb-send"'+(String(ui.fbText||'').trim()?'':' disabled')+'>Send</button>'+
+   (w?'<p class="small muted" style="margin:10px 0 0">'+w+(w===1?' message waits':' messages wait')+' to be sent. They go out when you are online.</p>':'')+'</form>';}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b||!state)return;var a=b.dataset.act,id=b.dataset.id;
+  if(a==='fb-mood'){ui.fbMood=ui.fbMood===+id?0:+id;render();}
+  else if(a==='fb-area'){ui.fbArea=ui.fbArea===id?null:id;render();}});
+document.addEventListener('input',function(e){var t=e.target;if(!t||t.id!=='fb-text')return;ui.fbText=t.value;
+  var c=document.getElementById('fb-count'),s=document.getElementById('fb-send');if(c)c.textContent=t.value.length+' / '+FB.MAX;if(s)s.disabled=!t.value.trim();});
+document.addEventListener('submit',function(e){var f=e.target;if(!f||f.dataset.form!=='feedback')return;e.preventDefault();fbSubmit();},true);
+window.addEventListener('online',function(){fbFlush();});
+setTimeout(function(){fbFlush();},2500); /* retry what is waiting from an earlier session */

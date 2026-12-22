@@ -13,7 +13,10 @@ const { chromium } = require('playwright');
  // the Dungeon and Shop open with level; this test player gets enough XP for both
  await p.evaluate(()=>{window.__ql.state.xp=BOSS.cumXp(6);window.__ql.commit();});await p.waitForTimeout(3200);
  for(const t of ['plan','hero','dungeon','more']){await p.click('.nb[data-id='+t+']');await p.waitForTimeout(250);await p.screenshot({path:require('os').tmpdir()+'/s_'+t+'.png',fullPage:true});}
- for(const s of ['journal','focus','ach','coll','quotes','stats','suggest','settings']){await p.click('.nb[data-id=more]');await p.click('button.mrow[data-id='+s+']');await p.waitForTimeout(200);await p.screenshot({path:require('os').tmpdir()+'/s_sub_'+s+'.png',fullPage:true});}
+ // every More row, then the tabs inside the shared pages (Journal: weeklog, quotes; Trophies: coll, stats), then Quest ideas from the Quests tab
+ for(const s of ['journal','focus','ach','guide','settings','feedback']){await p.click('.nb[data-id=more]');await p.click('button.mrow[data-id='+s+']');await p.waitForTimeout(200);await p.screenshot({path:require('os').tmpdir()+'/s_sub_'+s+'.png',fullPage:true});}
+ for(const [row,tab] of [['journal','weeklog'],['journal','quotes'],['ach','coll'],['ach','stats']]){await p.click('.nb[data-id=more]');await p.click('button.mrow[data-id='+row+']');await p.click('.sg[data-id='+tab+']');await p.waitForTimeout(200);await p.screenshot({path:require('os').tmpdir()+'/s_sub_'+tab+'.png',fullPage:true});}
+ await p.click('.nb[data-id=plan]');await p.click('.idea[data-id=suggest]');await p.waitForTimeout(200);await p.screenshot({path:require('os').tmpdir()+'/s_sub_suggest.png',fullPage:true});
  // fight boss 1 via dungeon
  await p.click('.nb[data-id=dungeon]');await p.click('[data-act=enter]');await p.click('button[data-act=fight]');await p.waitForTimeout(1200);await p.screenshot({path:require('os').tmpdir()+'/s_fight.png'});
  const st=await p.evaluate(()=>({xp:window.__ql.state.xp,level:1,inv:window.__ql.state.inventory.length,def:window.__ql.state.bossesDefeated}));

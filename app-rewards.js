@@ -169,7 +169,7 @@ function shardShopHtml(){shardSync();var mon=new Date(weekMon(today())+'T12:00:0
     if(lock)return '<div class="card muted"><div class="row sp"><b>'+d.n+' '+(d.n===1?TIERN[i].toLowerCase().replace('shards','shard'):TIERN[i].toLowerCase())+'</b><span class="small num">Unlocks at level '+d.lv+'</span></div></div>';
     return '<div class="card"><div class="row sp"><b>'+d.n+' '+(d.n===1?TIERN[i].toLowerCase().replace('shards','shard'):TIERN[i].toLowerCase())+'</b><span class="small muted num">'+(out?'sold out':rest+' left this week')+'</span></div><div class="row" style="margin-top:8px"><button class="btn sm'+(out||state.gold<p?' ghost':' pri')+'" data-act="buy-shard" data-id="'+i+'"'+(out||state.gold<p?' disabled':'')+'>Buy for '+p+' gold</button></div></div>';}).join('')+'</div>';}
 function buyGear(id){shopSync();var it=shopStock().filter(function(x){return x.id===id;})[0];if(!it||state.shop.sold.indexOf(id)>=0)return;var p=shopPrice(it);
-  if(state.gold<p){toast('Not enough gold');return;}if(state.inventory.length>=MAXBAG){toast('Bag is full. Sell something first.');return;}
+  if(state.gold<p){toast('Not enough gold');return;}if(state.inventory.length>=MAXBAG){toast('Storage is full. Sell something first.');return;}
   state.gold-=p;state.shop.sold.push(id);bagAdd(it);toast('Bought '+it.name);commit();}
 function buyPot(k){var P=POTS[k];if(!P)return;if(state.potions[k]>=POTMAX){toast('You can carry '+POTMAX);return;}if(state.gold<potPrice(k)){toast('Not enough gold');return;}
   state.gold-=potPrice(k);state.potions[k]++;toast('Bought '+P.name);commit();}

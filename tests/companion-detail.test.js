@@ -12,7 +12,7 @@ const fight=await p.evaluate(()=>{fightBoss(0);const r=window.__ql.state.compSta
 console.log('counters after one fight:',fight);
 await p.evaluate(()=>{window.__ql.state.compOwned.push('fox');window.__ql.commit();});
 await p.evaluate(()=>document.querySelector('.nb[data-id="more"]').click());await p.waitForTimeout(200);
-await p.evaluate(()=>document.querySelector('[data-act="go"][data-id="coll"]').click());await p.waitForTimeout(300);
+await p.evaluate(()=>{document.querySelector('[data-act="go"][data-id="ach"]').click();document.querySelector('[data-act="go"][data-id="coll"]').click();});await p.waitForTimeout(300);
 console.log('cards tappable:',await p.evaluate(()=>[...document.querySelectorAll('.petc')].filter(x=>!x.disabled&&x.dataset.act==='pet-info').length+'/'+COMP.LIST.length));
 const read=()=>p.evaluate(()=>{const d=document.querySelector('.modal [role=dialog]');if(!d)return null;const t=s=>{const e=d.querySelector(s);return e?e.textContent.trim():'';};
   return {art:!!d.querySelector('.cpd-art svg'),name:t('.cpd-n'),bio:t('.cpd-bio'),tag:t('.cpd-tag'),lv:t('.cpd-lv'),xp:t('.cpd-xp'),bar:(d.querySelector('.cpd-box .bar i')||{style:{}}).style.width,

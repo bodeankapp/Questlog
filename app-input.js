@@ -6,8 +6,8 @@ document.addEventListener('click',function(e){
   var b=e.target.closest('[data-act]');if(!b||!state||b.tagName==='INPUT')return;
   var a=b.dataset.act,id=b.dataset.id,q;
   if(a==='close-bg'){if(e.target!==b)return;ui.modal=null;render();return;}
-  if(a==='tab'){ui.tab=id;ui.arena=null;ui.sub=null;ui.menuId=null;ui.confirmId=null;ui.form=false;ui.evForm=null;ui.evMenu=null;ui.evConfirm=null;window.scrollTo(0,0);render();}
-  else if(a==='go'){if(id==='shop'&&!unlocked('shop')){toast('The Shop opens at level '+UNLOCK.shop[0]+'. You are level '+lvl()+'.');return;}if(id==='projects'){ui.projId=null;ui.tab='plan';ui.sub=null;ui.qtab='projects';}else if(id===''){ui.sub=null;ui.tab='more';}else{ui.tab='more';ui.sub=id;}window.scrollTo(0,0);render();}
+  if(a==='tab'){ui.tab=id;ui.arena=null;ui.sub=null;ui.backTab=null;ui.menuId=null;ui.confirmId=null;ui.form=false;ui.evForm=null;ui.evMenu=null;ui.evConfirm=null;window.scrollTo(0,0);render();}
+  else if(a==='go'){if(id==='shop'&&!unlocked('shop')){toast('The Shop opens at level '+UNLOCK.shop[0]+'. You are level '+lvl()+'.');return;}if(id==='projects'){ui.projId=null;ui.tab='plan';ui.sub=null;ui.qtab='projects';}else if(id===''){ui.sub=null;ui.tab=ui.backTab||'more';ui.backTab=null;}else{if(ui.tab!=='more')ui.backTab=ui.tab;else if(!ui.sub)ui.backTab=null;ui.tab='more';ui.sub=id;}window.scrollTo(0,0);render();} /* Back returns to the tab a page was opened from (Shop from Hero, Quest ideas from Quests), else to More */
   else if(a==='qtab'){ui.qtab=id;ui.form=false;ui.menuId=null;if(id==='projects'){ui.projId=null;ui.pjNew=false;}render();}
   else if(a==='seg'){ui.seg=id;ui.form=false;ui.evForm=null;ui.menuId=null;ui.evMenu=null;ui.confirmId=null;ui.evConfirm=null;if(id==='month')ui.pMonth=(ui.pDate||today()).slice(0,7);if(id==='week'||id==='month')ui.pDate=ui.pDate||today();render();}
   else if(a==='new'){var nk=b.dataset.kind;if(ui.tab!=='plan'&&ui.tab!=='home'){ui.tab=nk&&CAD[nk]?'home':'plan';ui.sub=null;}
@@ -54,7 +54,7 @@ document.addEventListener('click',function(e){
   else if(a==='sell-junk'){if(ui.junk)sellJunk();else{ui.junk=true;render();setTimeout(function(){if(ui.junk){ui.junk=false;softRender();}},4000);}}
   else if(a==='lo-heal'){ui.noHeal=!ui.noHeal;render();}
   else if(a==='lo-power'){ui.noPower=!ui.noPower;render();}
-  else if(a==='bagf'){ui.bagF=id;render();}else if(a==='eqsel'){ui.eqSel=(ui.eqSel===id)?null:id;ui.bagF=null;render();}else if(a==='bag-jump'){var bs2=document.getElementById('bag-sec');if(bs2)bs2.scrollIntoView({behavior:'smooth',block:'start'});}else if(a==='gear-jump'){var gs2=document.getElementById('gear-sec');if(gs2)gs2.scrollIntoView({behavior:'smooth',block:'start'});}
+  else if(a==='bagf'){ui.bagF=id;render();}else if(a==='sopen'){ui.sOpen=ui.sOpen===id?null:id;render();}else if(a==='eqsel'){ui.eqSel=(ui.eqSel===id)?null:id;ui.bagF=null;render();}else if(a==='bag-jump'){var bs2=document.getElementById('bag-sec');if(bs2)bs2.scrollIntoView({behavior:'smooth',block:'start'});}else if(a==='gear-jump'){var gs2=document.getElementById('gear-sec');if(gs2)gs2.scrollIntoView({behavior:'smooth',block:'start'});}
   else if(a==='fold'){ui.open=ui.open||{};ui.open[id]=!ui.open[id];render();}
   else if(a==='gc-off'){gcOff();}
   else if(a==='ics-export'){saveFile('questlog-events.ics',icsExport(),'text/calendar');ui.icsMsg='Calendar file saved to your downloads.';render();}

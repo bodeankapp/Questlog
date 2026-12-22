@@ -231,3 +231,6 @@
 @media (prefers-reduced-motion:reduce){:root[data-ui="arcade"] *{animation:none!important;transition:none!important}}
 :root[data-ui="arcade"] .hud .pill{margin-right:8px;vertical-align:middle}
 :root[data-ui="arcade"] .hud .hname+*{margin-top:4px}
+
+/* Hero stage: the title and XP line stay on one line each, so they do not run into the Attributes panel */
+:root[data-ui="arcade"] .hero3d .hp-id .small{font-size:15px;line-height:1.15;white-space:nowrap}

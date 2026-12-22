@@ -10,13 +10,16 @@ const ck=async s=>{await p.evaluate(s=>document.querySelector(s).click(),s);awai
 console.log('level',await lv());
 await ck('.nb[data-id="dungeon"]');console.log('dungeon locked:',await p.evaluate(()=>!!document.querySelector('.lockc')&&/opens at level 3/i.test(document.body.innerText)),'nav dimmed:',await p.evaluate(()=>document.querySelector('.nb[data-id="dungeon"]').classList.contains('lk')));
 await ck('.nb[data-id="hero"]');console.log('hero shop button:',await p.evaluate(()=>!!document.querySelector('.hshop')),'forge locked:',await p.evaluate(()=>!!document.querySelector('.forge.lockmini')));
-await ck('.nb[data-id="more"]');console.log('more shop row locked:',await p.evaluate(()=>document.querySelector('.mrow[data-id="shop"]').classList.contains('lk')));
-await ck('.mrow[data-id="shop"]');console.log('shop blocked:',await p.evaluate(()=>!document.querySelector('[data-act="buy-pot"]')),'toast:',await p.evaluate(()=>(document.querySelector('.toast')||{}).textContent||''));
+// the Shop lives on the Hero tab, not in More; a link to it (old id "shop") still checks the level
+await ck('.nb[data-id="more"]');console.log('more has no shop row:',await p.evaluate(()=>!document.querySelector('.mrow[data-id="shop"]')));
+await p.evaluate(()=>{const x=document.createElement('button');x.dataset.act='go';x.dataset.id='shop';x.id='shoplink';document.body.appendChild(x);});
+await ck('#shoplink');console.log('shop blocked:',await p.evaluate(()=>!document.querySelector('[data-act="buy-pot"]')),'toast:',await p.evaluate(()=>(document.querySelector('.toast')||{}).textContent||''));
 // reach level 5: Dungeon and Shop open, with a message
 await p.evaluate(()=>{window.__ql.state.xp=BOSS.cumXp(5);window.__ql.commit();});await p.waitForTimeout(3600);
 console.log('level',await lv(),'toast:',await p.evaluate(()=>(document.querySelector('.toast')||{}).textContent||''));
 await ck('.nb[data-id="dungeon"]');console.log('dungeon open:',await p.evaluate(()=>!document.querySelector('.lockc')&&!!document.querySelector('[data-act="enter"]')));
-await ck('.nb[data-id="more"]');await ck('.mrow[data-id="shop"]');console.log('shop open:',await p.evaluate(()=>!!document.querySelector('[data-act="buy-pot"]')));
+await ck('.nb[data-id="hero"]');await ck('.hshop');console.log('shop open:',await p.evaluate(()=>!!document.querySelector('[data-act="buy-pot"]')));
+await ck('[data-act="go"][data-id=""]');console.log('shop back goes to:',await p.evaluate(()=>ui.tab+(ui.sub?'/'+ui.sub:'')));
 await ck('.nb[data-id="hero"]');console.log('forge still locked:',await p.evaluate(()=>!!document.querySelector('.forge.lockmini')));
 await p.evaluate(()=>{window.__ql.state.xp=BOSS.cumXp(8);window.__ql.commit();});await p.waitForTimeout(3600);
 await ck('.nb[data-id="hero"]');console.log('forge open:',await p.evaluate(()=>!!document.querySelector('.forge')&&!document.querySelector('.forge.lockmini')));

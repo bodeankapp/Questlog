@@ -23,9 +23,12 @@ const ev=(f,a)=>p.evaluate(f,a);
 const rows=()=>ev(()=>[...document.querySelectorAll('#app details')].filter(d=>!d.parentElement.closest('details')).map(d=>d.querySelector('summary').innerText.replace(/\s+/g,' ').trim()+(d.open?' [open]':'')).join(' | '));
 const tap=id=>ev(id=>document.querySelector('[data-act="wlmo"][data-id="'+id+'"]').click(),id);
 await ev(()=>document.querySelector('.nb[data-id=more]').click());await p.waitForTimeout(300);
+// the log is a tab of the Journal page (More › Journal › Adventure log)
+console.log('more row:',await ev(()=>{const r=document.querySelector('.mrow[data-id="journal"]');return r?r.innerText.replace(/\s+/g,' ').trim():'missing';}));
+await ev(()=>document.querySelector('.mrow[data-id="journal"]').click());await p.waitForTimeout(300);
 console.log('menu:',await ev(()=>{const r=document.querySelector('[data-act="go"][data-id="weeklog"]');return r?r.innerText.trim():'missing';}));
 await ev(()=>document.querySelector('[data-act="go"][data-id="weeklog"]').click());await p.waitForTimeout(300);
-console.log('header:',await ev(()=>document.querySelector('#app h2').textContent));
+console.log('header:',await ev(()=>document.querySelector('#app h2').textContent+' · tab '+document.querySelector('.sg[aria-pressed="true"]').textContent));
 console.log('rows:',await rows());
 console.log('built only for open months:',await ev(()=>({open:document.querySelectorAll('details[open] .wld').length,closed:document.querySelectorAll('details:not([open]) .wld, details:not([open]) .wll').length})));
 console.log('december days:',await ev(()=>[...document.querySelectorAll('details[open] .wld b')].map(x=>x.textContent).length),'journal line:',await ev(()=>/Journal\s+Budget done for the month, finally on track\./i.test(document.querySelector("details[open]").innerText)));

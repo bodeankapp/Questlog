@@ -20,7 +20,7 @@
   color-scheme:light;
 }
 :root[data-ui="bloom"][data-theme="dark"]{
-  --bg:#1b1220;--panel:#261a2e;--panel2:#2f2238;--line:#3c2c47;--line2:#5a4364;--fg:#f8eaf2;--muted:#bea6c4;
+  --bg:#1b1220;--panel:#2d2036;--panel2:#3a2b45;--line:#4a3757;--line2:#5a4364;--fg:#f8eaf2;--muted:#bea6c4;
   --accent:#f28cb8;--accent-ink:#2b0d1c;--accent-text:#f7a6c9;--danger:#ff8f8f;--good:#7fd6b0;--track:#150d19;
   --body:#f08a6c;--mind:#7fb0f2;--craft:#62d0b0;--career:#b99af0;--spirit:#f28cb8;
   --peach:#f7b08e;--leaf:#7fd6b0;--puff:#b4527f;--puff-soft:#130c17;
@@ -134,3 +134,7 @@
 :root[data-ui="bloom"] .quote.long p{font-size:19px}
 :root[data-ui="bloom"] .quote.qsm p{font-size:17px}
 :root[data-ui="bloom"] .quote.qsm.long p{font-size:15px}
+
+/* dark garden: cards lift off the night page with a faint moonlit top edge (colour/shadow only) */
+:root[data-ui="bloom"][data-theme="dark"] .card{background:linear-gradient(180deg,#33253d,var(--panel) 150px);box-shadow:inset 0 1px 0 rgba(255,220,240,.07),var(--shadow)}
+:root[data-ui="bloom"][data-theme="dark"] .sstrip,:root[data-ui="bloom"][data-theme="dark"] .fs{background:var(--panel2);border-color:var(--line)}

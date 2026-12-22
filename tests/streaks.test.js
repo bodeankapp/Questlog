@@ -53,7 +53,7 @@ const tick=(p,id)=>p.evaluate(id=>document.querySelector('li.todo [data-act="tog
  await p.evaluate(()=>document.querySelector('li.todo .more[data-id="n"]').click());await p.waitForTimeout(250);
  console.log('new habit can be mastered:',await p.evaluate(()=>!!document.querySelector('[data-act="master-ask"]')));
  await p.evaluate(()=>{window.__ql.state;document.querySelector('.nb[data-id="more"]').click();});await p.waitForTimeout(250);
- await p.evaluate(()=>document.querySelector('[data-act="go"][data-id="stats"]').click());await p.waitForTimeout(300);
+ await p.evaluate(()=>{document.querySelector('[data-act="go"][data-id="ach"]').click();document.querySelector('[data-act="go"][data-id="stats"]').click();});await p.waitForTimeout(300);
  console.log('analytics:',await p.evaluate(()=>/Automatic habits \(1\)/i.test(document.body.innerText)));
  await p.evaluate(()=>document.querySelector('[data-act="unmaster"]').click());await p.waitForTimeout(300);
  console.log('brought back:',await p.evaluate(()=>window.__ql.state.quests.filter(q=>q.title==='Meditate').map(q=>q.anchor+'|'+q.streak).join(',')),'mastered left:',await p.evaluate(()=>window.__ql.state.mastered.length));

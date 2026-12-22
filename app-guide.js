@@ -15,41 +15,47 @@ var INTRO={
     'Your level, gear and skills set your attack, defence and health. Train a boss\'s weak skill for +10% attack. Potions are used automatically.',
     'A first win pays XP, gold and a chest with gear. Each of the nine bosses drops a key piece; all nine open the door beyond level 99.']},
   hero:{t:'Your hero',b:[
-    'Tap a gear slot to swap what you\'re wearing. Chests from weekly goals, perfect days and boss wins drop loot in your bag.',
-    'Skills grow from the habits you tag with them. Forge shards upgrade your gear. Your companion gives a bonus.']},
+    'Tap a gear slot to swap what you\'re wearing. Chests from weekly goals, perfect days and boss wins drop loot into Storage.',
+    'Skills grow from the habits you tag with them. Forge shards upgrade your gear: the Forge lives at the top of Storage, and you upgrade an item from its own row. Your companion gives a bonus.']},
   shop:{t:'The Shop',b:[
     'Spend gold on gear, potions and forge shards. You earn gold from quests, chests and bosses.',
     'Gear changes every day, shards restock every Monday.',
-    'Short on gold? Sell gear you don\'t need from your bag on the Hero tab.']},
+    'Short on gold? Sell gear you don\'t need from Storage on the Hero tab.']},
   journal:{t:'Journal',b:[
     'Write how your day went and rate your mood. Two sentences count.',
     'Writing on days in a row builds a journal streak, and there are achievements for it.',
-    'You can\'t write in the future. We checked.']},
+    'The tabs at the top hold your Adventure log and the Quotes. You can\'t write in the future. We checked.']},
   weeklog:{t:'Adventure log',b:[
     'A full record of everything you\'ve done: habits, goals, quests, tasks and events, plus your journal.',
     'This month is open at the top. Earlier months and years fold away; tap one to open it.',
     'Copy a month and paste it into a chat with Claude for a proper review.']},
+  quotes:{t:'Quotes',b:[
+    'Something to read when your motivation is on a coffee break.',
+    'Save the ones that hit. Five saves unlocks an achievement.']},
   focus:{t:'Focus mode',b:[
     'Pick a timer, pick the skill you\'re training, and go. XP per minute, and sessions of 45 minutes or more pay 25% extra.',
     'It keeps running while your phone sleeps. Under 5 minutes earns nothing, and there\'s a daily cap, so no overnight AFK farming.']},
   suggest:{t:'Quest ideas',b:[
     'Suggestions based on the quests you keep and the skills you\'ve been ignoring.',
     'They refresh every day. Add one with a single tap.']},
-  ach:{t:'Achievements',b:[
-    'Each achievement gives XP, and the bar shows how close you are.',
-    'Some unlock a background for your hero. The more you earn in total, the more companions and armor skins you get.']},
+  ach:{t:'Trophies',b:[
+    'Everything you\'ve earned in one place. Achievements first: each one gives XP, and the bar shows how close you are.',
+    'Some unlock a background for your hero. The more you earn in total, the more companions and armor skins you get.',
+    'The tabs at the top hold your Collection and your Stats.']},
   coll:{t:'Your collection',b:[
     'Bring one companion along. It gives a bonus, fights bosses next to you and levels up to '+PET_MAX+'. Every level makes it stronger.',
-    'Pick a background for your hero and a colour for your armor. Both unlock with achievements.']},
-  quotes:{t:'Quotes',b:[
-    'Something to read when your motivation is on a coffee break.',
-    'Save the ones that hit. Five saves unlocks an achievement.']},
-  stats:{t:'Analytics',b:[
-    'Your progress in numbers: XP over time, streaks, skills and mood.',
+    'Pick a background for your hero and a colour for your armor. Both unlock with achievements. Lore cards you find are here too.']},
+  stats:{t:'Stats',b:[
+    'Your progress in numbers: this week\'s habits, skills, your roadmap, mood and all-time totals.',
     'If the line goes up, keep doing what you\'re doing.']}
 };
 /* rules worth knowing, shown in the Guide */
 var GUIDE_RULES=[
+  ['Where things are',[
+    'Journal: write today\'s entry, read your Adventure log and browse the Quotes.',
+    'Trophies: your achievements, your collection (companions, backgrounds, armor skins, lore cards) and your stats.',
+    'The Shop is on the Hero tab. Quest ideas are behind the Ideas button on the Quests tab.',
+    'Found a bug or have an idea? More › Send feedback. A real human reads every one.']],
   ['XP and difficulty',[
     'Every habit, goal and quest has a difficulty. Medium pays 2× an Easy one, Hard 3× and Epic 5×.',
     'Be honest about it. Nobody checks, but nobody else levels up either.',

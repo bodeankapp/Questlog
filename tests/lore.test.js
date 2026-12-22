@@ -42,7 +42,7 @@ console.log('open moments:',await p.evaluate(()=>{const S=window.__ql.state,q=S.
 console.log('streak moments:',await p.evaluate(()=>{const S=window.__ql.state,q=S.quests.find(x=>x.id==='h3'),prev=loreSnap();q.lastDone=today();q.streak=7;const m=loreMoments(prev,loreSnap());q.lastDone=null;q.streak=0;return Object.keys(m).join(',');}));
 // the collection: found cards open a sheet, the rest show ??? and a hint
 await p.evaluate(()=>document.querySelector('.nb[data-id="more"]').click());await p.waitForTimeout(200);
-await p.evaluate(()=>document.querySelector('[data-act="go"][data-id="coll"]').click());await p.waitForTimeout(300);
+await p.evaluate(()=>{document.querySelector('[data-act="go"][data-id="ach"]').click();document.querySelector('[data-act="go"][data-id="coll"]').click();});await p.waitForTimeout(300);
 console.log('lore section:',await p.evaluate(()=>{const h=[...document.querySelectorAll('.sech')].find(x=>/Habit lore/i.test(x.textContent));return h?h.textContent.replace(/\s+/g,' '):'missing';}));
 console.log('found cards:',await p.evaluate(()=>[...document.querySelectorAll('.lore-c:not(.lk) b')].map(x=>x.textContent).join(' | ')));
 console.log('locked cards:',await p.evaluate(()=>{const l=[...document.querySelectorAll('.lore-c.lk')];return l.length+' all ??? '+l.every(x=>x.querySelector('b').textContent==='???')+' | first hint: '+l[0].querySelector('.small').textContent;}));

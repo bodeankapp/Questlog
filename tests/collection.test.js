@@ -23,7 +23,7 @@ console.log('win chance with/without pet:',await p.evaluate(()=>{window.__ql.sta
 await p.evaluate(()=>{const S=window.__ql.state;const q=S.quests.find(x=>x.kind==='daily');q.streak=7;q.lastDone=today();S.bestStreak=7;window.__ql.commit();});await p.waitForTimeout(800);
 console.log('streak card:',await p.evaluate(()=>{const e=document.getElementById('celeb');return e&&!e.hidden?e.innerText.replace(/\s+/g,' ').trim():'none';}));
 await p.evaluate(()=>{const e=document.getElementById('celeb');if(e)e.click();});await p.waitForTimeout(400);
-await p.evaluate(()=>document.querySelector('.nb[data-id="more"]').click());await p.waitForTimeout(200);await p.evaluate(()=>document.querySelector('[data-act="go"][data-id="coll"]').click());await p.waitForTimeout(300);
+await p.evaluate(()=>document.querySelector('.nb[data-id="more"]').click());await p.waitForTimeout(200);await p.evaluate(()=>{document.querySelector('[data-act="go"][data-id="ach"]').click();document.querySelector('[data-act="go"][data-id="coll"]').click();});await p.waitForTimeout(300);
 console.log('backgrounds:',await p.evaluate(()=>[...document.querySelectorAll('.bgc')].map(x=>x.querySelector('b').textContent+(x.disabled?'':'*')).join(', ')));
 await p.evaluate(()=>document.querySelector('.bgc[data-id="forest"]').click());await p.waitForTimeout(300);
 await p.evaluate(()=>document.querySelector('.nb[data-id="home"]').click());await p.waitForTimeout(400);
