@@ -1,6 +1,6 @@
 const APP='file://'+require('path').resolve(__dirname,'..','index.html');
 require('./_setup');
-// New players: the Dungeon opens at level 3, the Shop at 5, the Forge at 8. Reaching a level opens them with a message.
+// New players: the Dungeon is open from level 1, the Shop at 5, the Forge at 8. Reaching a level opens them with a message.
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];p.on('pageerror',e=>errs.push('PAGEERR '+e.message));
 await p.route('**/fonts.*/**',r=>r.abort());
@@ -8,7 +8,7 @@ await p.goto(APP);await p.waitForTimeout(1500);
 const lv=()=>p.evaluate(()=>BOSS.levelFor(window.__ql.state.xp,99));
 const ck=async s=>{await p.evaluate(s=>document.querySelector(s).click(),s);await p.waitForTimeout(300);};
 console.log('level',await lv());
-await ck('.nb[data-id="dungeon"]');console.log('dungeon locked:',await p.evaluate(()=>!!document.querySelector('.lockc')&&/opens at level 3/i.test(document.body.innerText)),'nav dimmed:',await p.evaluate(()=>document.querySelector('.nb[data-id="dungeon"]').classList.contains('lk')));
+await ck('.nb[data-id="dungeon"]');console.log('dungeon at level 1:',await p.evaluate(()=>!document.querySelector('.lockc')&&!document.querySelector('.nb[data-id="dungeon"]').classList.contains('lk')),'first boss win chance over 85%:',await p.evaluate(()=>BOSS.winChance(heroObj(),BOSS.ORDER[0],300)>0.85));
 await ck('.nb[data-id="hero"]');console.log('hero shop button:',await p.evaluate(()=>!!document.querySelector('.hshop')),'forge locked:',await p.evaluate(()=>!!document.querySelector('.forge.lockmini')));
 // the Shop lives on the Hero tab, not in More; a link to it (old id "shop") still checks the level
 await ck('.nb[data-id="more"]');console.log('more has no shop row:',await p.evaluate(()=>!document.querySelector('.mrow[data-id="shop"]')));

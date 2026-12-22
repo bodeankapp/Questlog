@@ -185,6 +185,9 @@ function normalize(r){var s=JSON.parse(JSON.stringify(r));
     Object.keys(s.stats).forEach(function(k){s.stats[k]=n2&&n2.os&&n2.stats&&n2.os[k]===s.stats[k]?+n2.stats[k]||0:BOSS.carryXp(s.stats[k],0.5);});
     s.xp=n2&&n2.ox===s.xp?+n2.xp||0:BOSS.carryXp(s.xp);s.curve=2;}
   delete s.n2;
+  /* early rewards: people who already play keep their place (their active days count), new players start at 0 */
+  if(!s.starter||typeof s.starter!=='object'||!Array.isArray(s.starter.open)){var ad={},al='';(Array.isArray(s.activity)?s.activity:[]).forEach(function(e){if(e&&e.d){ad[e.d]=1;if(e.d>al)al=e.d;}});s.starter={n:Object.keys(ad).length||(+s.totalCompleted?7:0),last:al,open:[]};}
+  s.starter.n=Math.min(7,Math.max(0,+s.starter.n||0));if(!(+s.lvGift>=1))s.lvGift=Math.max(1,Math.min(10,BOSS.levelFor(s.xp,99)));
   s.pots=(s.pots&&typeof s.pots==='object'&&!Array.isArray(s.pots))?s.pots:{};
   if(!s.slotFix1){ /* one-time: any empty gear slot gets the best piece from the bag (the Golem reset had emptied the chest slot) */
     ['weapon','helm','chest','legs','boots','trinket'].forEach(function(sl){if(s.equipped[sl])return;var best=-1,bs=-1;
@@ -199,8 +202,9 @@ function normalize(r){var s=JSON.parse(JSON.stringify(r));
   s.bossesDefeated.forEach(function(bi){if(Number.isInteger(bi)&&bi>=0&&bi<9&&!s.trophies.some(function(t){return t.boss===bi;}))s.trophies.push({boss:bi,date:'',level:0,rounds:0});});
   var mlv=BOSS.levelFor(+s.xp||0,99);s.inventory.forEach(function(x){migrateItem(x,mlv);});Object.keys(s.equipped).forEach(function(k){migrateItem(s.equipped[k],mlv);});s.gold=+s.gold||0;s.shards=Math.max(0,Math.floor(+s.shards||0));s.gxp=(s.gxp&&typeof s.gxp==='object'&&s.gxp.day)?{day:String(s.gxp.day),xp:Math.max(0,+s.gxp.xp||0)}:{day:'',xp:0};s.shards2=Math.max(0,Math.floor(+s.shards2||0));s.shards3=Math.max(0,Math.floor(+s.shards3||0));s.shDay=(s.shDay&&typeof s.shDay==='object'&&s.shDay.day)?{day:String(s.shDay.day),n:Math.max(0,+s.shDay.n||0)}:{day:'',n:0};s.potions={heal:Math.max(0,Math.min(5,+(s.potions&&s.potions.heal)||0)),power:Math.max(0,Math.min(5,+(s.potions&&s.potions.power)||0))};s.dayChests=(s.dayChests&&typeof s.dayChests==='object')?s.dayChests:{};s.shop=(s.shop&&typeof s.shop==='object'&&Array.isArray(s.shop.sold))?{day:String(s.shop.day||''),sold:s.shop.sold.slice(0,40)}:{day:'',sold:[]};s.pity=s.pity||{chestsSinceRare:0};s.dayPity=Math.max(0,Math.floor(+s.dayPity||0));s.chestsOpened=+s.chestsOpened||0;if(!s.chFix){var bp=Array.isArray(s.bossPaid)?s.bossPaid:[];s.chestsOpened=Object.keys(s.chests||{}).filter(function(w){return s.chests[w]&&s.chests[w].opened;}).length+Object.keys(s.mchests||{}).filter(function(m){return s.mchests[m]&&s.mchests[m].opened;}).length+Math.max(0,(Array.isArray(s.bossesDefeated)?s.bossesDefeated:[]).filter(function(i){return bp.indexOf(i)<0;}).length-(Array.isArray(s.bossChests)?s.bossChests.length:0));s.chFix=1;} /* once: chests used to be counted per item */;
   s.totalCompleted=+s.totalCompleted||0;s.xp=+s.xp||0;s.name=s.name||'Hero';s.updatedAt=+s.updatedAt||0;
-  if(!Object.keys(s.equipped).length&&!s.inventory.length&&!s.chestsOpened){
-    ['weapon','helm','chest','legs','boots'].forEach(function(sl){var it=LOOT.makeItem(sl,'common',5,function(){return 0.5;});it.flavour='Your starting kit. Better gear comes from weekly chests and bosses.';s.equipped[sl]=it;});}
+  /* the starting kit. The one-time gift chest piece above used to block it, so new players began with four empty slots */
+  if(!s.inventory.length&&!s.chestsOpened&&Object.keys(s.equipped).every(function(k){return !s.equipped[k]||String(s.equipped[k].id||'').indexOf('gift')===0;})){
+    ['weapon','helm','chest','legs','boots'].forEach(function(sl){if(s.equipped[sl])return;var it=LOOT.makeItem(sl,'common',5,function(){return 0.5;});it.flavour='Your starting kit. Better gear comes from weekly chests and bosses.';s.equipped[sl]=it;});}
   s.companion=s.companion||'chick';s.skin=s.skin||COMP.SKINS[0].id;
   if(!Array.isArray(s.bossPaid))s.bossPaid=[];
   if(!s.bossReset1){s.bossReset1=true;s.bossesDefeated=s.bossesDefeated.filter(function(bi){var bb=BOSS.BOSSES[bi];if(bi>=9&&bb&&bb.recLevel>=23){if(s.bossPaid.indexOf(bi)<0)s.bossPaid.push(bi);return false;}return true;});if(typeof s.lightShown==='number')s.lightShown=Math.min(s.lightShown,s.bossesDefeated.length);}
@@ -243,19 +247,22 @@ function lvlRoll(from,to){var old=String(from),nw=String(to),n=Math.max(old.leng
   for(var i=0;i<n;i++){var a=o[i].trim(),b=w[i].trim();h+=a===b?'<span class="lvd"><span class="lvs">'+esc(b)+'</span></span>':'<span class="lvd"><span class="lvo">'+esc(a)+'</span><span class="lvn">'+esc(b)+'</span></span>';}
   return h;}
 var LVUP=null;
-function showLevelUp(from,to){var old=document.getElementById('lvup');if(old)old.remove();clearTimeout(LVUP);
+var LVHOLD=null; /* a level-up waits until an open chest, fight result or other window is closed, so nothing overlaps */
+function lvHeld(){if(!LVHOLD||ui.modal)return;var h=LVHOLD;LVHOLD=null;showLevelUp(h.from,h.to,h.gift);}
+function showLevelUp(from,to,gift){if(ui.modal||ui.fighting){LVHOLD={from:LVHOLD?LVHOLD.from:from,to:to,gift:[LVHOLD&&LVHOLD.gift,gift].filter(Boolean).join('<br>')};return;}
+  var old=document.getElementById('lvup');if(old)old.remove();clearTimeout(LVUP);
   var el=document.createElement('div');el.id='lvup';if(to<=10)el.className='fly'; /* the first levels come fast: shorter, and taps go straight through */el.setAttribute('role','status');el.setAttribute('aria-live','polite');
-  el.innerHTML='<div class="lvcard"><div class="lvcap">Level up</div><div class="lvnum disp" aria-label="Level '+to+'">'+lvlRoll(from,to)+'</div><div class="lvsub">You reached level '+to+'</div></div>';
+  el.innerHTML='<div class="lvcard"><div class="lvcap">Level up</div><div class="lvnum disp" aria-label="Level '+to+'">'+lvlRoll(from,to)+'</div><div class="lvsub">You reached level '+to+(gift?'<br><b>'+gift+'</b>':'')+'</div></div>';
   document.body.appendChild(el);
   var end=function(){clearTimeout(LVUP);el.classList.add('off');setTimeout(function(){if(el.parentNode)el.remove();},500);};
   requestAnimationFrame(function(){requestAnimationFrame(function(){el.classList.add('on');});});
   el.addEventListener('click',end);LVUP=setTimeout(end,to<=10?1500:2600);}
 /* New players meet the deeper systems one at a time; anyone at or past the level has them open */
-var UNLOCK={dungeon:[3,'the Dungeon','Fight bosses that stand for bad habits, and earn chests and gear.'],shop:[5,'the Shop','Spend your gold on potions, forge shards and gear.'],forge:[8,'the Forge','Upgrade your gear with the shards you collect. It lives in Storage on the Hero tab.']};
+var UNLOCK={dungeon:[1,'the Dungeon','Fight bosses that stand for bad habits, and earn chests and gear.'],shop:[5,'the Shop','Spend your gold on potions, forge shards and gear.'],forge:[8,'the Forge','Upgrade your gear with the shards you collect. It lives in Storage on the Hero tab.']};
 function unlocked(k){return lvl()>=UNLOCK[k][0];}
 function lockedCard(k){var u=UNLOCK[k],L=lvl(),p=BOSS.progress(state.xp,lvlCap()),pct=Math.min(100,Math.round(100*(L-1+(p.pct||0)/100)/Math.max(1,u[0]-1)));
   return '<section class="card lockc"><div class="lockic">'+ic('lock')+'</div><div class="disp" style="font-size:22px">'+capF(u[1])+' opens at level '+u[0]+'</div><p class="small muted" style="margin:6px 0 10px">'+esc(u[2])+' You are level '+L+'. Complete habits and goals to get there.</p><div class="bar"><i style="width:'+pct+'%"></i></div></section>';}
-function commit(){capXp();checkAch();capXp();state.updatedAt=Date.now();save();var L=lvl();if(ui.seenLv!=null&&L>ui.seenLv){showLevelUp(ui.seenLv,L);var from=ui.seenLv,news=Object.keys(UNLOCK).filter(function(k){return from<UNLOCK[k][0]&&L>=UNLOCK[k][0];});if(news.length)setTimeout(function(){toast('New: '+news.map(function(k){return UNLOCK[k][1];}).join(' and ')+(news.length>1?' are':' is')+' open!');},3000);}ui.seenLv=L;render();}
+function commit(){capXp();checkAch();capXp();var gift=levelGift();state.updatedAt=Date.now();save();var L=lvl();if(ui.seenLv!=null&&L>ui.seenLv){showLevelUp(ui.seenLv,L,gift);var from=ui.seenLv,news=Object.keys(UNLOCK).filter(function(k){return from<UNLOCK[k][0]&&L>=UNLOCK[k][0];});if(news.length)setTimeout(function(){toast('New: '+news.map(function(k){return UNLOCK[k][1];}).join(' and ')+(news.length>1?' are':' is')+' open!');},3000);}ui.seenLv=L;render();}
 
 /* ---------- derived hero ---------- */
 function lvlCap(){return state.doorOpen?BOSS.MAX_LEVEL:BOSS.BASE_MAX;}

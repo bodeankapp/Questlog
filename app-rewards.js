@@ -31,7 +31,7 @@ function potTrim(raw,stat){var pay=potTake({},raw),cut=raw-pay;if(cut>0){state.x
 function award(stat,amount,text){var sts=Array.isArray(stat)?stat:[stat],bL=lvl(),bS=sts.map(skillLv);
   state.xp=Math.max(0,state.xp+amount);if(typeof petGain==='function')petGain(amount);sts.forEach(function(k){state.stats[k]=Math.max(0,(state.stats[k]||0)+amount);});logPush(text,amount,sts[0]);
   var aL=lvl(),ups=[];sts.forEach(function(k,i){if(skillLv(k)>bS[i])ups.push(statName(k)+' Lv '+skillLv(k));});
-  if(amount>0){if(aL>bL){ui.flash=true;toast('Level up! You are Lv '+aL,true);}else toast('+'+fxs(amount,bL)+' XP \u00b7 '+sts.map(statName).join(' + ')+(ups.length?' \u00b7 '+ups.join(', '):''));}
+  if(amount>0){if(aL>bL)ui.flash=true;toast('+'+fxs(amount,bL)+' XP \u00b7 '+sts.map(statName).join(' + ')+(ups.length?' \u00b7 '+ups.join(', '):''));}
   else if(amount<0)toast('-'+fxs(-amount,bL)+' XP');}
 function afterApply(oldXp,oldLv,text,amount,stat){if(amount>0)logPush(text,amount,stat);if(lvl()>oldLv){ui.flash=true;toast('Level up! You are Lv '+lvl(),true);}else if(amount>0)toast('+'+fxs(amount,oldLv)+' XP · '+text);}
 function checkAch(){if(checking||!state)return;checking=true;
@@ -110,13 +110,43 @@ function oddsRows(mods){var L=lvl(),lk=heroStats().luck,R=['common','uncommon','
   else{o=LOOT.odds(L,lk,mods);my=LOOT.mythicOdds(L,lk,mods);for(k=0;k<5;k++)rows.push([R[k],o[k]*(1-my/100)]);rows.push(['mythic',my]);}
   return rows.filter(function(r){return r[1]>=0.05;});}
 function oddsBox(key,mods,head,note){if(!(ui.info&&ui.info[key]))return '';
-  return '<div class="infon upn" role="note"><div class="small muted">'+head+' Chance per item at level '+lvl()+(mods&&mods.monthly?':':', with your luck:')+'</div>'+oddsRows(mods).map(function(r){return '<div class="upi"><b style="color:'+rc(r[0])+'">'+rlabel(r[0])+'</b> <span class="num">'+r[1].toFixed(1)+'%</span></div>';}).join('')+(note?'<div class="small muted" style="margin-top:6px">'+note+'</div>':'')+'</div>';}
+  return '<div class="infon upn" role="note"><div class="small muted">'+head+(mods===null?'':' Chance per item at level '+lvl()+(mods&&mods.monthly?':':', with your luck:'))+'</div>'+(mods===null?[]:oddsRows(mods)).map(function(r){return '<div class="upi"><b style="color:'+rc(r[0])+'">'+rlabel(r[0])+'</b> <span class="num">'+r[1].toFixed(1)+'%</span></div>';}).join('')+(note?'<div class="small muted" style="margin-top:6px">'+note+'</div>':'')+'</div>';}
 function chestTier(c){var b=BOSS.BOSSES[c.boss],rl=b?b.recLevel:1; /* minor bosses: harder ones give more items and better odds */
   if(c.kind!=='minor')return {n:3,mods:LOOT.BOSS_MODS};return rl>=100?{n:3,mods:LOOT.MINOR_HIGH}:rl>=50?{n:2,mods:LOOT.MINOR_MID}:{n:1,mods:LOOT.MINOR_MODS};}
+/* ---------- early rewards: a guaranteed chest on each of the first 7 active days, gifts for levels 2 to 10, and a comeback bonus ---------- */
+var START={d1:{it:['rare']},d2:{it:['rare'],heal:1},d3:{it:['rare','rare']},d4:{it:['ultra'],power:1},d5:{it:['rare','ultra']},d6:{it:['ultra'],sh:20},d7:{it:['legendary','ultra']},
+  l5:{it:['rare','rare']},l10:{it:['rare','ultra']}},START_DAYS=7,GIFT_LV=10;
+/* gold in every chest is random between two limits, each kind its own; [low, high, growth per level] */
+var CHEST_GOLD={start:[40,160,0.05],level:[60,200,0.05],day:[8,26,0.075],week:[45,130,0.045],month:[150,380,0.045],minor:[20,60,0.05],major:[80,240,0.05],echo:[150,400,0.02]};
+function chestGold(k){var g=CHEST_GOLD[k],m=1+g[2]*(lvl()-1);return Math.round((g[0]+Math.random()*(g[1]-g[0]))*m);}
+function startTitle(k){return k.charAt(0)==='l'?'Level '+k.slice(1)+' chest':'Starter chest \u00b7 day '+k.slice(1)+' of '+START_DAYS;}
+/* called from actAdd on every completed thing: the first one of a day may earn a starter chest and the comeback bonus */
+function dayFirst(){var t=today(),s=state.starter,cb=comeback();
+  if(s&&s.n<START_DAYS&&s.last!==t){s.n++;s.last=t;s.open.push('d'+s.n);}
+  if(cb){state.wb=t;state.xp+=cb.xp;state.gold+=cb.gold;if(typeof petGain==='function')petGain(cb.xp);logPush('Comeback bonus',cb.xp,'');
+    celebrate([{cap:'Welcome back',title:'Comeback bonus',sub:'+'+fxs(cb.xp)+' XP and +'+cb.gold+' gold. Everyone misses a day. You came back, and that is the hard part.'}]);}}
+/* due after at least one missed day with habits planned, once a week at most, until the first thing done today */
+function comeback(){var t=today(),y=FEAT.addDays(t,-1),a=state.activity||[],last='',i,d;
+  for(i=a.length-1;i>=0;i--){if(a[i].d===t)return null;if(a[i].d>last&&a[i].d<t)last=a[i].d;}
+  if(!last||last>=y||(state.wb&&state.wb>FEAT.addDays(t,-7)))return null;
+  for(d=FEAT.addDays(last,1),i=0;d<=y&&i<30;d=FEAT.addDays(d,1),i++)if(state.quests.some(function(q){return q.kind==='daily'&&dueOn(q,d);}))return {xp:25,gold:goldFor(25)*2};
+  return null;}
+function comebackBanner(){var c=comeback();return c?'<div class="banner cback">'+iaArt('gold-pile',{size:46},ic('gift'))+'<span><b>Welcome back! Good to see you.</b><br><span class="small">Tick any one thing for a comeback bonus: +'+fxs(c.xp)+' XP and +'+c.gold+' gold</span></span></div>':'';}
+function levelGift(){var L=Math.min(GIFT_LV,lvl()),g=0,ch=false;while((state.lvGift||1)<L){state.lvGift=(state.lvGift||1)+1;g+=state.lvGift*10;if(START['l'+state.lvGift]){state.starter.open.push('l'+state.lvGift);ch=true;}}
+  state.gold+=g;return g?'+'+g+' gold'+(ch?' and a chest':''):'';}
+function openStart(k){var s=state.starter,ix=s?s.open.indexOf(k):-1,x=START[k];if(ix<0||!x)return;s.open.splice(ix,1);state.chestsOpened++;
+  var g=gearMap(),used={},ids=[];
+  x.it.forEach(function(r){var sl=LOOT.SLOTS.filter(function(a){return !used[a];}).sort(function(a,b){return (g[a]?LOOT.itemScore(g[a]):0)-(g[b]?LOOT.itemScore(g[b]):0);})[0];used[sl]=1; /* fills your weakest slot, so it is always an upgrade */
+    var it=LOOT.makeItem(sl,r,lvl());if(it.rarity==='legendary')state.legendaryFound=true;bagAdd(it);ids.push(itemId(it));});
+  var gd=chestGold(k.charAt(0)==='l'?'level':'start');state.gold+=gd;state.shards+=x.sh||0;state.potions=state.potions||{heal:0,power:0};if(x.heal)state.potions.heal=Math.min(POTMAX,(state.potions.heal||0)+x.heal);if(x.power)state.potions.power=Math.min(POTMAX,(state.potions.power||0)+x.power);
+  var ex=['+'+gd+' gold'];if(x.sh)ex.push('+'+x.sh+' shards');if(x.heal)ex.push('+1 health potion');if(x.power)ex.push('+1 power elixir');
+  var n=k.charAt(0)==='d'?+k.slice(1):0,tip=n===1?'Equip it, then go beat your first boss in the Dungeon. Tomorrow there is another chest.':n===START_DAYS-1?'One more to go. The last one is the best.':n&&n<START_DAYS?'Come back tomorrow, the next one is waiting. They keep getting better.':'';
+  ui.modal={type:'loot',ids:ids,title:startTitle(k),note:ex.join(', '),tip:tip};commit();}
 function chestList(){var t=today(),L=[],mon=monday(),cym=t.slice(0,7);
-  [cym,prevMonth(cym)].forEach(function(ym,i){if(monthChest(ym).eligible)L.push({key:'ch-m'+ym,act:'open-mchest',id:ym,title:'Monthly chest',sub:(i?'Last month':monthName(ym).split(' ')[0])+' \u00b7 4 items, the best odds',mods:LOOT.MONTHLY_MODS,head:'4 items, plus gold.',note:'Fixed odds: your level and luck do not change them. No Common, Uncommon or Rare.'});});
-  [mon,FEAT.addDays(mon,-7)].forEach(function(wk,i){if(FEAT.chestStatus(state,wk,t).eligible)L.push({key:'ch-w'+wk,act:'open-chest',id:wk,title:'Weekly chest',sub:(i?'Last week':'This week')+' \u00b7 3 items',mods:LOOT.WEEKLY_MODS,head:'3 items.',note:'If 3 weekly chests in a row have nothing Rare or better, the next one guarantees a Rare or better.'});});
-  dayChestList().forEach(function(dk){L.push({key:'ch-d'+dk,act:'open-day',id:dk,title:'Daily chest',sub:'For '+dayLabel(dk)+' \u00b7 1 item and gold',mods:DAYMODS,head:'1 item and gold.',note:'If 5 daily chests in a row have nothing Rare or better, the next one guarantees a Rare or better.'});});
+  (state.starter?state.starter.open:[]).forEach(function(k){if(START[k])L.push({key:'ch-s'+k,act:'open-start',id:k,title:startTitle(k),sub:k.charAt(0)==='l'?'You earned this one':'What could be inside?',mods:null,head:'A surprise, and always gear for your weakest slots.',note:'You get one on each of your first '+START_DAYS+' active days. They do not have to be in a row.'});});
+  [cym,prevMonth(cym)].forEach(function(ym,i){if(monthChest(ym).eligible)L.push({key:'ch-m'+ym,act:'open-mchest',id:ym,title:'Monthly chest',sub:(i?'Last month':monthName(ym).split(' ')[0])+' \u00b7 the big one',mods:LOOT.MONTHLY_MODS,head:'4 items, plus gold.',note:'Fixed odds: your level and luck do not change them. No Common, Uncommon or Rare.'});});
+  [mon,FEAT.addDays(mon,-7)].forEach(function(wk,i){if(FEAT.chestStatus(state,wk,t).eligible)L.push({key:'ch-w'+wk,act:'open-chest',id:wk,title:'Weekly chest',sub:i?'Last week':'This week',mods:LOOT.WEEKLY_MODS,head:'3 items.',note:'If 3 weekly chests in a row have nothing Rare or better, the next one guarantees a Rare or better.'});});
+  dayChestList().forEach(function(dk){L.push({key:'ch-d'+dk,act:'open-day',id:dk,title:'Daily chest',sub:'For '+dayLabel(dk),mods:DAYMODS,head:'1 item and gold.',note:'If 5 daily chests in a row have nothing Rare or better, the next one guarantees a Rare or better.'});});
   return L;}
 /* painted item art (itemart.js) with the old icon as fallback */
 function iaArt(k,o,fb){return typeof ITEMART!=='undefined'?ITEMART.svg(k,o):(fb||'');}
@@ -133,16 +163,16 @@ function pdHtml(g){var pots=state.potions||{heal:0,power:0};
     '<div class="pd-g"></div>'+pdCell(g,'legs')+pdInfo(POTS.power.ic,pots.power||0,null,'potion-power')+
     '<div class="pd-g"></div>'+pdCell(g,'boots')+'<div class="pd-g"></div></div>';}
 function bcName(k){return k==='minor'?'Small chest':(k==='echo'?'Echo chest':'Boss chest');}
-function bcDesc(c){var t=chestTier(c);return t.n+(t.n===1?' item: Rare or better':' items: Rare or better, with more Ultra and Legendary')+(c.m?', plus a guaranteed mythic':'');}
+function bcDesc(c){return c.m?'It is heavy, and it glows.':c.kind==='minor'?'Something rattles inside.':'This one is hard to lift.';}
 function bchestInfo(){var L=lvl(),lk=heroStats().luck,N=['Common','Uncommon','Rare','Ultra','Legendary'];
   function f(m){return LOOT.odds(L,lk,m).map(function(x,k){return N[k]+' '+x.toFixed(1)+'%';}).join(', ');}
   return 'Small chest (minor boss): 1 item, Rare or better. '+f(LOOT.MINOR_MODS)+'. Boss chest (big boss): 3 items, Rare or better with a better Ultra and Legendary share, and the boss mythic. '+f(LOOT.BOSS_MODS)+'. Each item also has a small chance to be a mythic ('+LOOT.mythicOdds(L,lk,null).toFixed(2)+'%). Odds at your level '+L+' with your Luck.';}
 function bchestCard(c){return '<div class="card" style="margin-top:10px"><div class="row sp"><div class="row" style="gap:12px;flex-wrap:nowrap">'+iaArt(typeof ITEMART!=='undefined'?ITEMART.chestKind('',c.kind):'',{size:52,cls:'ia-bob'})+'<div><b>'+bcName(c.kind)+' earned</b><div class="small muted">'+bcDesc(c)+'</div></div></div><button class="btn pri sm" data-act="open-bchest" data-id="'+c.id+'">Open</button></div></div>';}
 function openBossChest(id){var ix=-1,k;for(k=0;k<state.bossChests.length;k++)if(state.bossChests[k].id===id){ix=k;break;}if(ix<0)return;
-  var c=state.bossChests.splice(ix,1)[0];state.chestsOpened++;var L=lvl(),lk=heroStats().luck,ct=chestTier(c),n=ct.n,mods=ct.mods,items=[],ids=[],j;
+  var c=state.bossChests.splice(ix,1)[0];state.chestsOpened++;var L=lvl(),lk=heroStats().luck,ct=chestTier(c),n=ct.n,mods=ct.mods,items=[],ids=[],j,gd=chestGold(c.kind==='minor'||c.kind==='echo'?c.kind:'major');state.gold+=gd;
   if(c.m){bagAdd(c.m);ids.push(itemId(c.m));}
   for(j=0;j<n;j++){var it=LOOT.rollChest(L,lk,null,null,mods);if(it.rarity==='legendary')state.legendaryFound=true;bagAdd(it);ids.push(itemId(it));}
-  ui.modal={type:'loot',ids:ids,title:bcName(c.kind),note:''};commit();}
+  ui.modal={type:'loot',ids:ids,title:bcName(c.kind),note:'+'+gd+' gold'};commit();}
 var PITY_WEEK=3,PITY_DAY=5;
 var DAYMODS='daily',POTMAX=5,POTS={heal:{name:'Health potion',price:40,desc:'Auto-drunk in a boss fight when your HP drops below 35%. Heals 30% of your max HP, once per fight.',ic:'M9 3h6M10 3v5l-4 9a3 3 0 003 4h6a3 3 0 003-4l-4-9V3'},power:{name:'Power elixir',price:60,desc:'+20% attack for one boss fight. Used up when you fight.',ic:'M13 2L4 14h7l-1 8 9-12h-7z'}};
 function xpToggle(o,label){var t=today(),g=state.gxp&&state.gxp.day===t?state.gxp:{day:t,xp:0};
@@ -164,7 +194,7 @@ function goldFor(xp){return Math.max(2,Math.round(Math.max(2,xp*0.3)*goldLf()*cb
 function taskGold(units){return Math.max(1,Math.round(units*0.5*goldLf()*cbm('gold')));}
 function potPrice(k){return Math.round(POTS[k].price*(1+(goldLf()-1)*0.5));}
 function dayChestList(){return FEAT.dayChests(state,today());}
-function openDayChest(dk){if(dayChestList().indexOf(dk)<0)return;var it=LOOT.rollChest(lvl(),heroStats().luck,null,{chestsSinceRare:state.dayPity|0,need:PITY_DAY},DAYMODS),gold=15+Math.round(lvl()*1.2);state.dayPity=lowR(it)?(state.dayPity|0)+1:0;
+function openDayChest(dk){if(dayChestList().indexOf(dk)<0)return;var it=LOOT.rollChest(lvl(),heroStats().luck,null,{chestsSinceRare:state.dayPity|0,need:PITY_DAY},DAYMODS),gold=chestGold('day');state.dayPity=lowR(it)?(state.dayPity|0)+1:0;
   bagAdd(it);state.gold+=gold;state=FEAT.openDayMark(state,dk,Date.now());ui.modal={type:'loot',ids:[itemId(it)],title:'Daily chest · '+dayLabel(dk),note:'+'+gold+' gold'};commit();}
 function hashStr(t){var h=2166136261;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
 function shopPrice(it){return Math.max(12,Math.round(LOOT.itemScore(it)*2.4));}
@@ -193,10 +223,10 @@ function monthChest(ym){var w=perfWeeks(ym),opened=!!(state.mchests&&state.mches
 function prevMonth(ym){var y=+ym.slice(0,4),m=+ym.slice(5,7)-1;if(m<1){m=12;y--;}return y+'-'+pad(m);}
 function monthName(ym){return ['January','February','March','April','May','June','July','August','September','October','November','December'][+ym.slice(5,7)-1]+' '+ym.slice(0,4);}
 function openMonthChest(ym){var st=monthChest(ym);if(!st.eligible)return;
-  var items=rollSet(4,false,LOOT.MONTHLY_MODS,true),gold=250+lvl()*12;state.mchests=state.mchests||{};state.mchests[ym]={opened:true,t:Date.now()};state.chestsOpened++;state.gold+=gold;
+  var items=rollSet(4,false,LOOT.MONTHLY_MODS,true),gold=chestGold('month');state.mchests=state.mchests||{};state.mchests[ym]={opened:true,t:Date.now()};state.chestsOpened++;state.gold+=gold;
   items.forEach(function(it){bagAdd(it);});ui.modal={type:'loot',ids:items.map(itemId),title:'Monthly chest',note:'+'+gold+' gold'};commit();}
 function openWeekChest(wk){var st=FEAT.chestStatus(state,wk,today());if(!st.eligible)return;
-  var items=rollSet(3,true),gold=80+lvl()*4;state=FEAT.openChestMark(state,wk,Date.now());state.chestsOpened++;state.gold+=gold;
+  var items=rollSet(3,true),gold=chestGold('week');state=FEAT.openChestMark(state,wk,Date.now());state.chestsOpened++;state.gold+=gold;
   items.forEach(function(it){bagAdd(it);});ui.modal={type:'loot',ids:items.map(itemId),title:'Weekly chest',note:'+'+gold+' gold'};commit();}
 
 /* ---------- item html ---------- */

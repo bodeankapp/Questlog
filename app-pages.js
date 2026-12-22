@@ -247,7 +247,7 @@ function subBar(id){var g=SUBTABS[subHome(id)];return backBar(g.t)+'<div class="
 /* ---------- adventure log (internal id weeklog): every completed habit, goal, quest, task and event, plus the journal, by month ---------- */
 var ACTK={habit:'Daily',goal:'Goal',quest:'Quest',task:'Task',event:'Event'},ACTN={habit:'daily habit',goal:'longer goal',quest:'quest',task:'task',event:'event'};
 function actLbl(e){return e.k==='goal'&&e.c?({weekly:'Weekly',monthly:'Monthly',yearly:'Yearly'}[e.c]||'Goal'):ACTK[e.k];}
-function actAdd(kind,key,title,xp,stat,c){if(!Array.isArray(state.activity))state.activity=[];state.activity.push({d:today(),t:Date.now(),k:kind,key:key,title:String(title||'').slice(0,120),xp:Math.max(0,Math.round(+xp||0)),m:BOSS.xm(lvl()),st:stat||'',c:c||''});if(state.activity.length>6000)state.activity.splice(0,state.activity.length-6000);}
+function actAdd(kind,key,title,xp,stat,c){if(!Array.isArray(state.activity))state.activity=[];dayFirst();state.activity.push({d:today(),t:Date.now(),k:kind,key:key,title:String(title||'').slice(0,120),xp:Math.max(0,Math.round(+xp||0)),m:BOSS.xm(lvl()),st:stat||'',c:c||''});if(state.activity.length>6000)state.activity.splice(0,state.activity.length-6000);}
 function actRemove(key){var a=state.activity||[],i;for(i=a.length-1;i>=0;i--)if(a[i].key===key){a.splice(i,1);return;}}
 function wlStats(days){var set={};days.forEach(function(k){set[k]=1;});var acts=(state.activity||[]).filter(function(e){return set[e.d];}),jr=(state.journal||[]).filter(function(e){return set[e.date];}).sort(function(a,b){return a.t-b.t;}),
   by={habit:0,goal:0,quest:0,task:0,event:0},perDay={},sk={},xp=0,tags={},mood=0;

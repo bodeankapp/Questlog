@@ -149,7 +149,7 @@ function homeView(){var L=lvl(),p=BOSS.progress(state.xp,lvlCap()),t=today(),ag=
     '<div class="hud"><div class="hid"><div class="hname">'+esc(state.name)+'</div><div class="row" style="gap:8px"><span class="pill">Lv '+L+'</span><span class="small">'+heroTitle()+'</span></div></div><span class="gold num" aria-label="'+state.gold+' gold"><i class="coin"></i>'+state.gold+'</span></div></div>'+
     '<div class="xpl"><div class="row sp small muted num"><span>XP</span><span>'+fxs(p.into)+' / '+(p.need?fxs(p.need):'max')+'</span></div><div class="bar"><i style="width:'+p.pct+'%"></i></div></div>'+
     '<div class="row sp" style="margin-top:10px">'+loginStrip()+'</div></section>';
-  var banner=chestSlider();
+  var banner=comebackBanner()+chestSlider();
   var todayCard=goalsCard(ag,t);
   return updBanner()+(ui.form?formHtml():'')+(ui.evForm?eventForm():'')+head+banner+todayCard+
    quoteHtml(FEAT.quoteOfDay(t),true,true);}

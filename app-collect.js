@@ -108,7 +108,7 @@ function petModal(m){var c=COMP.LIST.filter(function(x){return x.id===m.id;})[0]
 /* ---------- the unlock card: what an achievement just gave you ---------- */
 var CEL={q:[],el:null,t:0,on:false};
 function celebrate(items){CEL.q.push(items);celNext();}
-function celBlocked(){return !state||!!gateView()||TR.on||!!state.tickHint||/* held until the first tick or the pointer is dismissed */!!document.getElementById('lvup')||(typeof SHEET!=='undefined'&&SHEET.open);}
+function celBlocked(){return !state||!!ui.modal||!!ui.fighting||(typeof LVHOLD!=='undefined'&&!!LVHOLD)||!!gateView()||TR.on||!!state.tickHint||/* held until the first tick or the pointer is dismissed */!!document.getElementById('lvup')||(typeof SHEET!=='undefined'&&SHEET.open);}
 function celNext(){if(CEL.on||!CEL.q.length)return;if(celBlocked()){clearTimeout(CEL.t);CEL.t=setTimeout(celNext,800);return;}
   var c=CEL.q.shift(),e=CEL.el;if(!e){e=document.createElement('button');e.type='button';e.id='celeb';e.className='celeb';e.hidden=true;e.addEventListener('click',celHide);document.body.appendChild(e);CEL.el=e;}
   e.innerHTML='<span class="celeb-ic">'+ic('trophy')+'</span><span class="celeb-b"><span class="cap">'+esc(c.cap)+'</span><b>'+esc(c.title)+'</b>'+(c.sub?'<span class="small">'+esc(c.sub)+'</span>':'')+

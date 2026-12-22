@@ -509,7 +509,7 @@ form[data-form=task]{flex-wrap:wrap;gap:8px}form[data-form=task] input[name=titl
 @keyframes lvin{from{transform:translateY(-110%) rotateX(60deg);opacity:0}30%{opacity:1}to{transform:translateY(0) rotateX(0);opacity:1}}
 #lvup.on .lvnum{animation:lvpulse .7s ease 1.8s}@keyframes lvpulse{50%{transform:scale(1.08);text-shadow:0 0 40px rgba(245,200,90,.9)}}
 .lvsub{font-size:14px;opacity:.9}
-#lvup.fly{pointer-events:none}#lvup.fly.on{background:rgba(14,10,36,.12);-webkit-backdrop-filter:none;backdrop-filter:none}#lvup.fly.on .lvo{animation-duration:.4s;animation-delay:.25s}#lvup.fly.on .lvn{animation-duration:.5s;animation-delay:.35s}#lvup.fly.on .lvnum{animation-delay:.8s}
+#lvup.fly{pointer-events:none}#lvup.fly.on{background:rgba(14,10,36,.12);-webkit-backdrop-filter:none;backdrop-filter:none}#lvup.fly .lvcard{background:linear-gradient(160deg,#2a2150,#15102c);border:1px solid rgba(245,200,90,.55);border-radius:26px;padding:20px 38px;box-shadow:0 18px 50px rgba(0,0,0,.45)}#lvup.fly.on .lvo{animation-duration:.4s;animation-delay:.25s}#lvup.fly.on .lvn{animation-duration:.5s;animation-delay:.35s}#lvup.fly.on .lvnum{animation-delay:.8s}
 @media (prefers-reduced-motion:reduce){#lvup.on .lvo{animation:none;opacity:0}#lvup.on .lvn{animation:none;opacity:1;transform:none}}
 /* closing (also when tapped early): the new level stays on screen while it fades, never the old one */
 #lvup.off .lvo{animation:none;opacity:0}#lvup.off .lvn{animation:none;opacity:1;transform:none}
@@ -722,3 +722,5 @@ body.bub-on .toast{bottom:calc(110px + var(--bubh,56px) + var(--sa-bottom))}
 .gch{display:flex;align-items:center;gap:6px}.gch svg{width:14px;height:14px}
 .gcb{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;margin-top:4px}.gcb .linkb{padding:4px 0;min-height:0}.gcb .autherr{padding:4px 8px}
 .gcauth{display:grid;gap:8px;justify-items:center;margin-top:12px;text-align:center}.gcauth .gcbtn{justify-content:center}
+
+.banner.cback{cursor:default}
