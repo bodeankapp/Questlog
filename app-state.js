@@ -141,7 +141,7 @@ function statChips(q){return qStats(q).map(function(k){return '<i class="dot" st
 function mk(kind,title,stat,effort){return {id:rid(),kind:kind,title:title,stat:stat,stats:[stat],effort:effort,due:'',created:Date.now(),lastDone:null,streak:0,lastXp:0,subs:[],done:false,doneAt:null,awarded:0};}
 function seed(){var big=mk('main','Choose one big goal for this year','mind',3);
   big.subs=[{id:rid(),title:'Write down why it matters to you',done:false}];
-  return {v:2,updatedAt:0,name:'Hero',xp:0,quests:[mk('daily','Read 10 pages','mind',1),mk('daily','Move for 20 minutes','body',1),mk('weekly','Weekly review: plan the next week','mind',2),big]};}
+  return {v:2,curve:2,updatedAt:0,name:'Hero',xp:0,quests:[mk('daily','Read 10 pages','mind',1),mk('daily','Move for 20 minutes','body',1),mk('weekly','Weekly review: plan the next week','mind',2),big]};}
 var RM_OLD=[1,1.2,1.5,1.9,2.5],RM_NEW=[0.62,0.97,1.5,2.33,3.6],RIDS=['common','uncommon','rare','ultra','legendary'];
 function lfOld(l){return 1+3*(l-1)/98;}
 function migrateItem(it,lv){ // old items: attack/defence/health x10 + new rarity steps (num 2), then the steeper item level curve (num 3)
@@ -179,6 +179,13 @@ function normalize(r){var s=JSON.parse(JSON.stringify(r));
     if(gi>=0){var gb=BOSS.BOSSES[3];s.bossesDefeated.splice(gi,1);s.xp=Math.max(0,(+s.xp||0)-gb.reward.xp);if(s.stats)s.stats[gb.weakness]=Math.max(0,(+s.stats[gb.weakness]||0)-gb.reward.xp);s.gold=Math.max(0,(+s.gold||0)-gb.reward.gold);
       s.inventory=(s.inventory||[]).filter(function(x){return x.mythic!=='m_golem';});Object.keys(s.equipped||{}).forEach(function(k){if(s.equipped[k]&&s.equipped[k].mythic==='m_golem')delete s.equipped[k];});}
     s.bossUndo30=1;}
+  if(s.curve!==2){ /* one-time: the steeper level curve (v160). Everyone keeps the level, skill levels and progress they had */
+    var n2=s.n2&&typeof s.n2==='object'?s.n2:null; /* n2: the exact numbers in an online copy, see clWire */
+    if(!n2&&+s.xp>600)s.curveNote=1;
+    Object.keys(s.stats).forEach(function(k){s.stats[k]=n2&&n2.os&&n2.stats&&n2.os[k]===s.stats[k]?+n2.stats[k]||0:BOSS.carryXp(s.stats[k],0.5);});
+    s.xp=n2&&n2.ox===s.xp?+n2.xp||0:BOSS.carryXp(s.xp);s.curve=2;}
+  delete s.n2;
+  s.pots=(s.pots&&typeof s.pots==='object'&&!Array.isArray(s.pots))?s.pots:{};
   if(!s.slotFix1){ /* one-time: any empty gear slot gets the best piece from the bag (the Golem reset had emptied the chest slot) */
     ['weapon','helm','chest','legs','boots','trinket'].forEach(function(sl){if(s.equipped[sl])return;var best=-1,bs=-1;
       (s.inventory||[]).forEach(function(r,i){var rs=r.mythic?MYTHIC.byId(r.mythic).slot:r.slot;if(rs!==sl)return;var sc=LOOT.itemScore(r.mythic?MYTHIC.resolve(r,BOSS.levelFor(+s.xp||0,99)):r);if(sc>bs){bs=sc;best=i;}});
@@ -200,7 +207,7 @@ function normalize(r){var s=JSON.parse(JSON.stringify(r));
   if(typeof s.lightShown!=='number')s.lightShown=Array.isArray(s.bossesDefeated)?s.bossesDefeated.length:0;
   if(!Array.isArray(s.events))s.events=[];s.events=s.events.filter(function(e){return e&&e.title&&/^\d{4}-\d{2}-\d{2}$/.test(e.date||'');}).map(function(e){return {id:e.id||rid(),title:String(e.title),date:e.date,time:/^\d{2}:\d{2}$/.test(e.time||'')?e.time:'',done:!!e.done,note:e.note||'',uid:e.uid||'',src:e.src==='google'?'google':'',sh:Math.max(0,+e.sh||0),shDay:e.shDay||'',gold:Math.max(0,+e.gold||0),gxp:Math.max(0,+e.gxp||0),gxpDay:e.gxpDay||'',mins:Math.min(1440,Math.max(0,Math.round(+e.mins||0))),tmin:Math.min(600,Math.max(0,Math.round(+e.tmin||0)))};});
   s.projects=(Array.isArray(s.projects)?s.projects:[]).filter(function(p){return p&&p.title;}).slice(0,60).map(function(p){var sub=function(a){return (Array.isArray(a)?a:[]).filter(function(u){return u&&u.title;}).slice(0,30).map(function(u){return {id:u.id||rid(),title:String(u.title).slice(0,80),done:!!u.done};});};
-    return {id:p.id||rid(),title:String(p.title).slice(0,80),goal:String(p.goal||'').slice(0,600),status:PJST[p.status]?p.status:'active',due:/^\d{4}-\d{2}-\d{2}$/.test(p.due||'')?p.due:'',created:+p.created||Date.now(),stat:STATS.some(function(x){return x[0]===p.stat;})?p.stat:'mind',effort:[1,2,3,5].indexOf(+p.effort)>=0?+p.effort:3,doneAt:+p.doneAt||0,awarded:+p.awarded||0,goldAwarded:+p.goldAwarded||0,ups:cleanUps(p.ups),
+    return {id:p.id||rid(),title:String(p.title).slice(0,80),goal:String(p.goal||'').slice(0,600),status:PJST[p.status]?p.status:'active',due:/^\d{4}-\d{2}-\d{2}$/.test(p.due||'')?p.due:'',created:+p.created||Date.now(),stat:STATS.some(function(x){return x[0]===p.stat;})?p.stat:'mind',effort:[1,2,3,5].indexOf(+p.effort)>=0?+p.effort:3,doneAt:+p.doneAt||0,awarded:+p.awarded||0,px:p.px&&p.px.key?p.px:undefined,goldAwarded:+p.goldAwarded||0,ups:cleanUps(p.ups),
       tasks:(Array.isArray(p.tasks)?p.tasks:[]).filter(function(t){return t&&t.title;}).slice(0,200).map(function(t){return {id:t.id||rid(),title:String(t.title).slice(0,120),done:!!t.done,st:STAT_K[t.st]?t.st:'',due:/^\d{4}-\d{2}-\d{2}$/.test(t.due||'')?t.due:'',subs:sub(t.subs),ups:cleanUps(t.ups)};})};});
   s.tasks=(Array.isArray(s.tasks)?s.tasks:[]).filter(function(t){return t&&t.title&&/^\d{4}-\d{2}-\d{2}$/.test(t.date||'');}).map(function(t){return {id:t.id||rid(),title:String(t.title).slice(0,120),date:t.date,done:!!t.done,size:(t.size==='q'||t.size==='b')?t.size:'n',sh:Math.max(0,+t.sh||0),shDay:t.shDay||'',gold:Math.max(0,+t.gold||0),gxp:Math.max(0,+t.gxp||0),gxpDay:t.gxpDay||'',tmin:Math.min(600,Math.max(0,Math.round(+t.tmin||0))),subs:(Array.isArray(t.subs)?t.subs:[]).filter(function(u){return u&&u.title;}).slice(0,20).map(function(u){return {id:u.id||rid(),title:String(u.title).slice(0,80),done:!!u.done};})};});
   if(!s.timers||typeof s.timers!=='object'||Array.isArray(s.timers))s.timers={};
@@ -237,12 +244,12 @@ function lvlRoll(from,to){var old=String(from),nw=String(to),n=Math.max(old.leng
   return h;}
 var LVUP=null;
 function showLevelUp(from,to){var old=document.getElementById('lvup');if(old)old.remove();clearTimeout(LVUP);
-  var el=document.createElement('div');el.id='lvup';el.setAttribute('role','status');el.setAttribute('aria-live','polite');
+  var el=document.createElement('div');el.id='lvup';if(to<=10)el.className='fly'; /* the first levels come fast: shorter, and taps go straight through */el.setAttribute('role','status');el.setAttribute('aria-live','polite');
   el.innerHTML='<div class="lvcard"><div class="lvcap">Level up</div><div class="lvnum disp" aria-label="Level '+to+'">'+lvlRoll(from,to)+'</div><div class="lvsub">You reached level '+to+'</div></div>';
   document.body.appendChild(el);
   var end=function(){clearTimeout(LVUP);el.classList.add('off');setTimeout(function(){if(el.parentNode)el.remove();},500);};
   requestAnimationFrame(function(){requestAnimationFrame(function(){el.classList.add('on');});});
-  el.addEventListener('click',end);LVUP=setTimeout(end,2600);}
+  el.addEventListener('click',end);LVUP=setTimeout(end,to<=10?1500:2600);}
 /* New players meet the deeper systems one at a time; anyone at or past the level has them open */
 var UNLOCK={dungeon:[3,'the Dungeon','Fight bosses that stand for bad habits, and earn chests and gear.'],shop:[5,'the Shop','Spend your gold on potions, forge shards and gear.'],forge:[8,'the Forge','Upgrade your gear with the shards you collect. It lives in Storage on the Hero tab.']};
 function unlocked(k){return lvl()>=UNLOCK[k][0];}

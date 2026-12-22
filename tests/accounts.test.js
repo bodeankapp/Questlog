@@ -49,7 +49,7 @@ const URL_=globalThis.URL;
  await p.reload();await p.waitForTimeout(5500);const before=db.log.filter(x=>x==='POST /rest/v1/saves').length;await p.reload();await p.waitForTimeout(5500);
  console.log('reopen uploads:',db.log.filter(x=>x==='POST /rest/v1/saves').length-before,'still signed in:',!/Create your account|Welcome back/i.test(await txt(p)));
  // offline: progress stays on the phone, goes online when back
- offline=true;await p.evaluate(()=>document.querySelector('li.todo:not(.done) .check').click());await p.waitForTimeout(5500);
+ offline=true;await p.evaluate(()=>document.querySelector('li.todo:not(.done) .check').click());await p.waitForTimeout(9000);
  await p.evaluate(()=>{document.querySelector('.nb[data-id="more"]').click();});await p.waitForTimeout(200);await p.evaluate(()=>document.querySelector('[data-act="go"][data-id="settings"]').click());await p.waitForTimeout(200);
  console.log('offline status:',await p.evaluate(()=>document.getElementById('cl-status').textContent),'| online still:',unpack(db.saves.u1.data).totalCompleted);
  offline=false;await p.evaluate(()=>window.dispatchEvent(new Event('online')));await p.waitForTimeout(1500);

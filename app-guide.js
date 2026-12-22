@@ -60,6 +60,7 @@ var GUIDE_RULES=[
     'Every habit, goal and quest has a difficulty. Medium pays 2× an Easy one, Hard 3× and Epic 5×.',
     'Be honest about it. Nobody checks, but nobody else levels up either.',
     'Streaks pay extra: +10% XP for every day in a row, up to +50%.',
+    'Everything you finish pays, always. On a monster day the extra XP counts for a little less, so marking it all Epic is no shortcut. Showing up tomorrow is.',
     'Gold comes with every bit of XP. Tasks and events also drop forge shards, with a daily limit.']],
   ['Streaks',[
     'Miss one day of a habit and its streak survives, once every '+GRACE_GAP+' days.',

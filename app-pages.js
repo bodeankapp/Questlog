@@ -11,7 +11,7 @@ function tRange(e){return e.time?e.time+(e.mins?'–'+hm(e.time,e.mins):''):'';}
 function evCard(e,showDate){var g=e.src==='google',act=e.gc?'gc-tick':'ev-toggle';return '<div class="stack"><article class="q ev'+(e.done?' done':'')+(g?' gev':'')+'"><button class="check" data-act="'+act+'" data-id="'+esc(e.id)+'" aria-pressed="'+e.done+'"'+(e.date>today()&&!e.done?' aria-disabled="true"':'')+' aria-label="Mark done: '+esc(e.title)+'">'+ic('check')+'</button>'+
    '<div><div class="qt">'+esc(e.title)+'</div><div class="qm"><span>'+(g?gcalTag():'')+'Event'+(e.mins?' · '+durTxt(e.mins):'')+'</span>'+(showDate?'<span>'+dayLabel(e.date)+'</span>':'')+timeChip(tRange(e))+'</div>'+(e.loc?'<div class="qm"><span class="gloc">'+esc(e.loc)+'</span></div>':'')+'<div class="qm"><span>'+shTag(e)+'</span></div>'+timerHtml('e',e)+'</div>'+
    (e.gc?'<span></span>':'<button class="more" data-act="ev-menu" data-id="'+e.id+'" aria-label="Event options">⋯</button>')+'</article>'+(e.gc?'':evMenuHtml(e))+'</div>';}
-function miniRec(q){var d=isDone(q);return '<article class="q mini'+(d?' done':'')+'"><button class="check"'+(lockOn(q)?' aria-disabled="true"':'')+' data-act="toggle" data-id="'+q.id+'" aria-pressed="'+d+'" aria-label="Mark done: '+esc(q.title)+'">'+ic('check')+'</button><div><div class="qt">'+esc(q.title)+'</div><div class="qm"><span>+'+fxs(unit(q))+' XP</span>'+lockChip(q)+'</div></div><span></span></article>';}
+function miniRec(q){var d=isDone(q);return '<article class="q mini'+(d?' done':'')+'"><button class="check"'+(lockOn(q)?' aria-disabled="true"':'')+' data-act="toggle" data-id="'+q.id+'" aria-pressed="'+d+'" aria-label="Mark done: '+esc(q.title)+'">'+ic('check')+'</button><div><div class="qt">'+esc(q.title)+'</div><div class="qm"><span>+'+fxs(tickXp(q))+' XP</span>'+lockChip(q)+'</div></div><span></span></article>';}
 function goalBlock(kind,title,current,full){var l=state.quests.filter(function(q){return q.kind===kind;});
   if(!l.length)return '<div class="sech"><span class="cap">'+title+'</span></div><p class="small muted">No '+kind+' goals yet. <button class="linkb" data-act="new" data-kind="'+kind+'">Add one</button></p>';
   return '<div class="sech"><span class="cap">'+title+'</span>'+(current?'<span class="cap">'+l.filter(isDone).length+'/'+l.length+' done</span>':'<span class="cap">repeats</span>')+'</div>'+
@@ -193,9 +193,9 @@ function pjDue(d,done){if(!d)return '';var over=!done&&d<today();return '<span'+
 function pjNext(p){var o=p.tasks.filter(function(t){return !t.done;});return o.filter(function(t){return t.st==='doing';})[0]||o[0]||null;}
 function pjLog(p,txt){p.ups=(p.ups||[]).concat([{ts:Date.now(),st:'',txt:txt}]).slice(-40);}
 function pjFinish(id){var p=pjById(id);if(!p||p.status==='done')return;var o=pjProg(p).open;if(o>0){toast(o+' open '+(o===1?'task':'tasks')+' left. Finish or remove '+(o===1?'it':'them')+' first');return;}
-  p.status='done';p.doneAt=Date.now();p.awarded=unit({kind:'main',effort:p.effort});p.goldAwarded=goldFor(p.awarded);state.gold+=p.goldAwarded;pjLog(p,'Project finished');
+  p.status='done';p.doneAt=Date.now();p.awarded=potTake(p,unit({kind:'main',effort:p.effort}),true);p.goldAwarded=goldFor(p.awarded);state.gold+=p.goldAwarded;pjLog(p,'Project finished');
   award([p.stat],p.awarded,'Project complete: '+p.title);actAdd('quest','p'+p.id,p.title,p.awarded,p.stat);commit();}
-function pjReopen(p,st){if(p.status!=='done')return;award([p.stat],-p.awarded,'Reopened: '+p.title);state.gold=Math.max(0,state.gold-(p.goldAwarded||0));p.goldAwarded=0;p.awarded=0;p.doneAt=0;actRemove('p'+p.id);p.status=st;pjLog(p,'Reopened as '+PJST[st]);commit();}
+function pjReopen(p,st){if(p.status!=='done')return;award([p.stat],-potBack(p,p.awarded),'Reopened: '+p.title);state.gold=Math.max(0,state.gold-(p.goldAwarded||0));p.goldAwarded=0;p.awarded=0;p.doneAt=0;actRemove('p'+p.id);p.status=st;pjLog(p,'Reopened as '+PJST[st]);commit();}
 function projectsView(){var p=ui.projId?pjById(ui.projId):null;return p?pjDetail(p):pjList();}
 function pjCard(p){var g=pjProg(p),nx=pjNext(p),lu=p.ups&&p.ups.length?p.ups[p.ups.length-1]:null;
   return '<button class="card pjc" data-act="pj-open" data-id="'+p.id+'"><div class="row sp"><b class="pjn">'+esc(p.title)+'</b><span class="stp s-'+(p.status==='active'?'doing':p.status==='paused'?'wait':'todo')+'">'+PJST[p.status]+'</span></div>'+
@@ -229,7 +229,7 @@ function pjDetail(p){var g=pjProg(p),done=p.status==='done',tasks=p.tasks.filter
    '<div class="card"><div class="disp" style="font-size:24px;overflow-wrap:anywhere">'+esc(p.title)+'</div>'+(p.goal?'<p class="small muted" style="margin:6px 0 0;white-space:pre-wrap">'+esc(p.goal)+'</p>':'')+
    '<div style="margin-top:12px">'+chips+'</div><div class="bar" style="margin:12px 0 6px"><i style="width:'+g.pct+'%"></i></div>'+
    '<div class="row sp small muted num"><span>'+(g.n?g.d+' of '+g.n+' tasks done':'No tasks yet')+'</span><span>'+(p.due?pjDue(p.due,done):'')+'</span></div>'+
-   (done?'<p class="small" style="margin:10px 0 0">Finished '+dayLabel(new Date(p.doneAt).toISOString().slice(0,10))+' \u00b7 +'+fxs(p.awarded)+' XP</p>':'<button class="btn pri full" data-act="pj-finish" data-id="'+p.id+'" style="margin-top:12px"'+(g.n&&!g.open?'':' disabled')+'>'+(g.open?'Finish project (open tasks: '+g.open+')':g.n?'Finish project +'+fxs(unit({kind:'main',effort:p.effort}))+' XP':'Add tasks to finish')+'</button>')+
+   (done?'<p class="small" style="margin:10px 0 0">Finished '+dayLabel(new Date(p.doneAt).toISOString().slice(0,10))+' \u00b7 +'+fxs(p.awarded)+' XP</p>':'<button class="btn pri full" data-act="pj-finish" data-id="'+p.id+'" style="margin-top:12px"'+(g.n&&!g.open?'':' disabled')+'>'+(g.open?'Finish project (open tasks: '+g.open+')':g.n?'Finish project +'+fxs(potPeek(unit({kind:'main',effort:p.effort}),true))+' XP':'Add tasks to finish')+'</button>')+
    '<button class="small linkb" data-act="pj-det" style="margin-top:10px">'+(ui.pjDet?'Hide details':'Edit details')+'</button>'+det+'</div>'+
    '<div class="card" style="margin-top:12px"><span class="cap">Tasks</span>'+
    '<form class="row" data-form="pjtask" data-pid="'+p.id+'" style="margin:10px 0 4px;gap:6px"><input type="text" name="title" maxlength="120" autocomplete="off" placeholder="Add a task" aria-label="Add a task" id="pjt-in" style="flex:1;min-width:0"><input type="date" name="due" aria-label="Due date" style="width:128px"><button class="btn" type="submit">Add</button></form>'+
@@ -329,7 +329,7 @@ function fStart(){var pre=FEAT.focusConfig.filter(function(p){return p.id===ui.f
 function fFinish(full){var tm=readTimer();if(!tm)return;var now=Date.now(),m=full?tm.minutes:Math.floor((now-tm.start-pausedMs(tm,now))/60000);m=Math.min(m,tm.minutes);writeTimer(null);
   if(m<5){toast('Under 5 minutes: no XP');render();return;}
   var oL=lvl(),oX=state.xp,r=FEAT.applyFocusSession(state,{minutes:m,stat:tm.stat,label:tm.label||'Focus'},now);state=r.state;
-  afterApply(oX,oL,m+' min focus'+(r.capped?' (daily cap)':''),r.xp,tm.stat);commit();}
+  afterApply(oX,oL,m+' min focus',r.xp>0?potTrim(r.xp,tm.stat):0,tm.stat);commit();}
 
 function streakCard(got){var S=streaks();
   return '<div class="card" style="margin-bottom:12px"><span class="cap">Streaks</span>'+FEAT.STREAKCATS.map(function(c){var nx=null,i;for(i=0;i<c.steps.length;i++)if(!got['sk_'+c.id+'_'+c.steps[i]]){nx=c.steps[i];break;}var cur=S[c.id].cur;

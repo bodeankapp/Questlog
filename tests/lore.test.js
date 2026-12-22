@@ -11,7 +11,7 @@ await p.route('**/fonts.*/**',r=>r.abort());
 const bub=()=>p.evaluate(()=>{const e=document.getElementById('cbub');return e&&!e.hidden&&e.classList.contains('in')?e.querySelector('.cbub-t').innerText.replace(/\s+/g,' ').trim():'none';});
 const seen=()=>p.evaluate(()=>Object.keys((window.__ql.state.lore||{}).seen||{}).join(',')||'-');
 const APP='file://'+require('path').resolve(__dirname,'..','index.html');
-await p.goto(APP);await p.waitForTimeout(1500);
+await p.goto(APP);await p.evaluate(()=>{showLevelUp=function(){};});await p.waitForTimeout(1500);
 await p.evaluate(()=>{const S=window.__ql.state;S.quests=S.quests.filter(q=>q.kind!=='daily');S.activity=[];S.totalCompleted=0;
   S.quests.push({id:'h1',kind:'daily',title:'Read',done:{},xp:10,effort:1,streak:0},{id:'h2',kind:'daily',title:'Walk',done:{},xp:10,effort:1,streak:0},{id:'h3',kind:'daily',title:'Stretch',done:{},xp:10,effort:1,streak:0});
   localStorage.setItem('ql-bub',String(Date.now()-60000));window.__ql.commit();});

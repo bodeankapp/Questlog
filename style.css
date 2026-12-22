@@ -509,6 +509,7 @@ form[data-form=task]{flex-wrap:wrap;gap:8px}form[data-form=task] input[name=titl
 @keyframes lvin{from{transform:translateY(-110%) rotateX(60deg);opacity:0}30%{opacity:1}to{transform:translateY(0) rotateX(0);opacity:1}}
 #lvup.on .lvnum{animation:lvpulse .7s ease 1.8s}@keyframes lvpulse{50%{transform:scale(1.08);text-shadow:0 0 40px rgba(245,200,90,.9)}}
 .lvsub{font-size:14px;opacity:.9}
+#lvup.fly{pointer-events:none}#lvup.fly.on{background:rgba(14,10,36,.12);-webkit-backdrop-filter:none;backdrop-filter:none}#lvup.fly.on .lvo{animation-duration:.4s;animation-delay:.25s}#lvup.fly.on .lvn{animation-duration:.5s;animation-delay:.35s}#lvup.fly.on .lvnum{animation-delay:.8s}
 @media (prefers-reduced-motion:reduce){#lvup.on .lvo{animation:none;opacity:0}#lvup.on .lvn{animation:none;opacity:1;transform:none}}
 /* closing (also when tapped early): the new level stays on screen while it fades, never the old one */
 #lvup.off .lvo{animation:none;opacity:0}#lvup.off .lvn{animation:none;opacity:1;transform:none}

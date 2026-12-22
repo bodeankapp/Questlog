@@ -12,6 +12,22 @@ function toast(msg,big){if(typeof gateView==='function'&&state&&gateView())retur
 function fx(n,L){return Math.round(n*BOSS.xm(L||lvl()));}
 function fxs(n,L){var v=fx(n,L);return fmtN(v);}
 function logPush(text,amount,stat){state.log.unshift({t:Date.now(),text:text,amount:amount,stat:stat,m:BOSS.xm(lvl())});if(state.log.length>60)state.log.length=60;}
+/* Balance (v160): XP pays in full up to a limit, then a tenth. Habits, steps, focus and journal share
+   a daily limit; big wins (quests, projects, weekly, monthly and yearly goals, mastered habits) share a weekly one, so a big finish
+   never eats the day. No message about it: every tick just pays. Tasks and events keep their own daily limit; bosses and achievements pay once and always in full.
+   potTake pays for raw XP and remembers it on o; potBack gives back exactly what that item paid. */
+/* t: at most this much more past the limit; after that every item still pays 1 */
+var POT={d:350,w:750,after:0.1,td:25,tw:150},BIG={main:1,monthly:1,yearly:1,weekly:1,side:1};
+function potPay(k,t){var c=POT[k];return t<=c?t:c+Math.min(POT['t'+k],(t-c)*POT.after);}
+function r2(x){return Math.round(x*100)/100;}
+function potOf(k){var key=k==='w'?monday():today(),ps=state.pots||(state.pots={}),p=ps[k];if(!p||p.key!==key||!(p.t>=0)||!(p.g>=0))p=ps[k]={key:key,t:0,g:0};return p;}
+function potPeek(raw,big){var k=big?'w':'d',p=potOf(k);return r2(Math.max(Math.min(1,raw),Math.min(raw,potPay(k,p.t+raw)-p.g)));} /* what raw XP pays right now: buttons show this, so they never promise too much */
+function potTake(o,raw,big,sk){var k=big?'w':'d',p=potOf(k),pay=potPeek(raw,big);p.t=r2(p.t+raw);p.g=r2(p.g+pay);o.px={k:k,key:p.key,r:raw,p:pay};if(sk)o.px.s=sk.slice();return pay;}
+function tickXp(q){return isDone(q)&&q.lastXp?q.lastXp:BIG[q.kind]?potPeek(unit(q),true):unit(q);} /* number on a habit or goal card */
+function potSk(o,now){return o.px&&Array.isArray(o.px.s)&&o.px.s.length?o.px.s:now;} /* undo takes XP from the skills that got it, also after an edit */
+function potBack(o,old){var x=o.px,p;delete o.px;if(!x||!(x.p>=0))return old||0;p=potOf(x.k);if(p.key===x.key){p.t=Math.max(0,r2(p.t-x.r));p.g=Math.max(0,r2(p.g-x.p));}return x.p;}
+/* focus and journal XP is added by features.js in full: pay it through the daily limit and take the rest back */
+function potTrim(raw,stat){var pay=potTake({},raw),cut=raw-pay;if(cut>0){state.xp=Math.max(0,state.xp-cut);if(stat in state.stats)state.stats[stat]=Math.max(0,state.stats[stat]-cut);if(state.log[0])state.log[0].amount=pay;}return pay;}
 function award(stat,amount,text){var sts=Array.isArray(stat)?stat:[stat],bL=lvl(),bS=sts.map(skillLv);
   state.xp=Math.max(0,state.xp+amount);if(typeof petGain==='function')petGain(amount);sts.forEach(function(k){state.stats[k]=Math.max(0,(state.stats[k]||0)+amount);});logPush(text,amount,sts[0]);
   var aL=lvl(),ups=[];sts.forEach(function(k,i){if(skillLv(k)>bS[i])ups.push(statName(k)+' Lv '+skillLv(k));});
@@ -35,24 +51,24 @@ function checkAch(){if(checking||!state)return;checking=true;
 /* ---------- quest actions ---------- */
 function toggleRec(id){var q=byId(id);if(!q)return;sfzProcess();
   if(lockOn(q)){toast('Locked: '+lockInfo(q).msg);return;}
-  if(isDone(q)){award(qStats(q),-q.lastXp,'Undid: '+q.title);state.gold=Math.max(0,state.gold-(q.lastGold||0));q.lastGold=0;
+  if(isDone(q)){award(potSk(q,qStats(q)),-potBack(q,q.lastXp),'Undid: '+q.title);state.gold=Math.max(0,state.gold-(q.lastGold||0));q.lastGold=0;
     if(q.undo&&q.undo.day===q.lastDone){q.streak=q.undo.streak;q.lastDone=q.undo.lastDone;q.graceAt=q.undo.graceAt;q.undo=null;}else{q.streak=Math.max(0,q.streak-1);q.lastDone=q.streak>0?prevOf(q):null;}q.lastXp=0;state.totalCompleted=Math.max(0,state.totalCompleted-1);actRemove('q'+q.id);}
   else{var sst=q.kind==='daily'?streakState(q):null,ns=(q.kind==='daily'?(sst.alive?q.streak:0):(q.lastDone===prevOf(q)?q.streak:0))+1;
     if(q.kind==='daily'){q.undo={day:keyFor('daily'),streak:q.streak,lastDone:q.lastDone,graceAt:q.graceAt||null};if(sst.grace)q.graceAt=sst.missed;}
-    var xp=Math.round(unit(q)*(1+Math.min(ns-1,5)*0.1)*100)/100;
+    var xp=potTake(q,Math.round(unit(q)*(1+Math.min(ns-1,5)*0.1)*100)/100,BIG[q.kind],qStats(q));
     q.streak=ns;q.lastDone=keyFor(q.kind);q.lastXp=xp;q.lastGold=goldFor(xp);state.gold+=q.lastGold;state.totalCompleted++;state.bestStreak=Math.max(state.bestStreak||0,ns);award(qStats(q),xp,q.title);actAdd(q.kind==='daily'?'habit':'goal','q'+q.id,q.title,xp,qStats(q).join(','),q.kind);}
   state=FEAT.recordDay(state,today());commit();}
 function masterXp(q,ag){return Math.round(unit(q)*Math.min(ag.days,HABIT_DAYS)/6.6);}
-function masterHabit(id){var q=byId(id);if(!q||q.kind!=='daily')return;var ag=habitAge(q),xp=masterXp(q,ag);
+function masterHabit(id){var q=byId(id);if(!q||q.kind!=='daily')return;var ag=habitAge(q),xp=potTake({},masterXp(q,ag),true);
   state.mastered=(state.mastered||[]).concat([{title:q.title,stat:q.stat,stats:qStats(q),effort:q.effort,anchor:q.anchor||'',days:ag.days,done:ag.done,at:today()}]);
   state.quests=state.quests.filter(function(x){return x.id!==id;});state.gold+=goldFor(xp);state.totalCompleted++;
   award(qStats(q),xp,'Habit mastered: '+q.title);actAdd('goal','m'+q.id,'Habit mastered: '+q.title,xp,qStats(q).join(','),'daily');ui.masterAsk=null;ui.menuId=null;commit();}
 function toggleSub(id,sid,on){var q=byId(id);if(!q)return;var s=q.subs.filter(function(x){return x.id===sid;})[0];if(!s)return;
-  s.done=!!on;award(qStats(q),s.done?SUB_XP:-SUB_XP,(s.done?'Step: ':'Undid step: ')+s.title);commit();}
+  if(s.done===!!on)return;s.done=!!on;award(qStats(q),s.done?potTake(s,SUB_XP):-potBack(s,SUB_XP),(s.done?'Step: ':'Undid step: ')+s.title);commit();}
 function claim(id){var q=byId(id);if(!q||q.done||q.subs.some(function(s){return !s.done;}))return;
   if(lockOn(q)){toast('Locked: '+lockInfo(q).msg);return;}
-  q.done=true;q.doneAt=Date.now();q.awarded=unit(q);q.goldAwarded=goldFor(q.awarded);state.gold+=q.goldAwarded;state.totalCompleted++;award(qStats(q),q.awarded,'Quest complete: '+q.title);actAdd('quest','q'+q.id,q.title,q.awarded,qStats(q).join(','));commit();}
-function reopen(id){var q=byId(id);if(!q||!q.done)return;award(qStats(q),-q.awarded,'Reopened: '+q.title);state.gold=Math.max(0,state.gold-(q.goldAwarded||0));q.goldAwarded=0;q.done=false;q.doneAt=null;q.awarded=0;state.totalCompleted=Math.max(0,state.totalCompleted-1);actRemove('q'+q.id);commit();}
+  q.done=true;q.doneAt=Date.now();q.awarded=potTake(q,unit(q),BIG[q.kind],qStats(q));q.goldAwarded=goldFor(q.awarded);state.gold+=q.goldAwarded;state.totalCompleted++;award(qStats(q),q.awarded,'Quest complete: '+q.title);actAdd('quest','q'+q.id,q.title,q.awarded,qStats(q).join(','));commit();}
+function reopen(id){var q=byId(id);if(!q||!q.done)return;award(potSk(q,qStats(q)),-potBack(q,q.awarded),'Reopened: '+q.title);state.gold=Math.max(0,state.gold-(q.goldAwarded||0));q.goldAwarded=0;q.done=false;q.doneAt=null;q.awarded=0;state.totalCompleted=Math.max(0,state.totalCompleted-1);actRemove('q'+q.id);commit();}
 
 /* ---------- loot ---------- */
 function rc(r){return r==='mythic'?MYTHIC_COLOR:'var(--rarity-'+r+')';}
@@ -142,7 +158,7 @@ function shardToggle(o,label){ // tasks and events give Forge shards plus a litt
   xpToggle(o,label);
   var t=today(),g=state.shDay&&state.shDay.day===t?state.shDay:{day:t,n:0};
   if(o.done){var give=Math.min(shFor(o,label),Math.max(0,SH_CAP-g.n));if(give>0){var gg=taskGold(give);state.shards+=give;g.n+=give;state.shDay=g;o.sh=give;o.shDay=t;o.gold=gg;state.gold+=gg;toast('+'+give+' Forge shards, +'+gg+' gold'+(o.gxp?'':' · daily XP limit reached'));}else toast('Daily shard limit reached ('+SH_CAP+')');}
-  else if(o.sh){state.shards=Math.max(0,state.shards-o.sh);state.gold=Math.max(0,state.gold-(o.gold||0));o.gold=0;if(o.shDay===g.day){g.n=Math.max(0,g.n-o.sh);state.shDay=g;}o.sh=0;o.shDay='';}}
+  else if(o.sh){var bk=Math.min(state.shards,o.sh);state.shards-=bk;state.gold=Math.max(0,state.gold-(o.gold||0));o.gold=0;if(o.shDay===g.day){g.n=Math.max(0,g.n-bk);state.shDay=g;}o.sh=0;o.shDay='';}}
 function goldLf(){return LOOT.levelFactor(lvl());} /* gold grows with level like gear prices do */
 function goldFor(xp){return Math.max(2,Math.round(Math.max(2,xp*0.3)*goldLf()*cbm('gold')));}
 function taskGold(units){return Math.max(1,Math.round(units*0.5*goldLf()*cbm('gold')));}

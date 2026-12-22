@@ -170,7 +170,7 @@ document.addEventListener('submit',function(e){var f=e.target;e.preventDefault()
   else if(kind==='journal'){var text=f.elements.text.value.trim();if(!text){f.elements.text.focus();return;}
     var tags=f.elements.tags.value.split(',').map(function(s){return s.trim();}).filter(Boolean),dk=ui.jDate||today(),mood=ui.jMood;
     var at=dk===today()?Date.now():new Date(dk+'T12:00:00').getTime();state=FEAT.journalAdd(state,text,mood,tags,at);
-    var oL=lvl(),oX=state.xp,r=FEAT.applyJournalXp(state,dk,Date.now());state=r.state;if(r.award)afterApply(oX,oL,'Journal entry',r.award.xp,r.award.stat);ui.jDraft='';ui.jTags='';
+    var oL=lvl(),oX=state.xp,r=FEAT.applyJournalXp(state,dk,Date.now());state=r.state;if(r.award)afterApply(oX,oL,'Journal entry',potTrim(r.award.xp,r.award.stat),r.award.stat);ui.jDraft='';ui.jTags='';
     commit();}
   else if(kind==='jedit'){var etx=f.elements.text.value.trim();if(!etx){f.elements.text.focus();return;}var pt={text:etx};if(ui.jEMood)pt.mood=ui.jEMood;if(f.elements.tags)pt.tags=f.elements.tags.value.split(',').map(function(s){return s.trim();}).filter(Boolean);
     state=FEAT.journalEdit(state,f.dataset.id,pt);ui.jEdit=null;ui.jEText=null;ui.jETags=null;ui.jEMood=null;commit();}});

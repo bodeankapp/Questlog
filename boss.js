@@ -3,16 +3,28 @@ var BOSS = (function () {
   var FORM_SPREAD = 0.14; // each fight the boss is between 14% weaker and 14% stronger
   var HEAL_PCT = 0.3; // a health potion restores 30% of max HP, once per fight
   var MAX_LEVEL = 149, BASE_MAX = 99, MAX_ROUNDS = 45; // levels 100 to 149 are Beyond, unlocked by the key and the door
-  var C1 = 33.45, C2 = 1.283;          // cumXp(L) = round5(C1*x + C2*x^2), x = L-1. Level 99 = 9,653 XP, level 149 = 18,278 XP
   var SKILL_FACTOR = 0.5;              // skill curve needs half the XP
 
+  /* XP to go from level L to L+1. Levels 1 to 10 fly by (12, 15, ... 36); from there each level costs about 5.5% more than the
+     one before, until a level costs 1,500 (from level 77). 60,000 XP to level 99. Picked from 38 simulated curve and limit
+     settings with 12,000 players each: a casual player keeps levelling, a steady player needs about a year, all-Epic no shortcut. */
+  function stepXp(L) { return L < 10 ? 9 + 3 * L : Math.min(1500, Math.round(40 * Math.exp(0.05341489 * (L - 9)))); }
+  function oldCum(L) { var x = L - 1; return 49 * x + x * (x + 1) / 2; } // the curve before v160, used to carry levels over
   var CUM = [0, 0];
-  (function () {
-    for (var L = 2; L <= MAX_LEVEL + 1; L++) {
-      var x = L - 1;
-      CUM[L] = 49 * x + x * (x + 1) / 2; // flat curve: 50 XP for level 1 to 2, 51 for the next, and so on (147 for 98 to 99)
-    }
-  })();
+  (function () { for (var L = 2; L <= MAX_LEVEL + 1; L++) CUM[L] = CUM[L - 1] + stepXp(L - 1); })();
+  /* The other way round: what a device that still runs an older version should see (same level, same bar). */
+  function backXp(xp, f) {
+    f = f || 1; xp = Math.max(0, +xp || 0) / f;
+    var L = searchLevel(xp, 1), p = Math.min(1, (xp - CUM[L]) / (CUM[L + 1] - CUM[L]));
+    return Math.floor((oldCum(L) + p * (oldCum(L + 1) - oldCum(L))) * f * 100) / 100;
+  }
+  /* Saves from before v160: the XP that gives the same level and the same progress bar on the new curve (f = 0.5 for skills). */
+  function carryXp(xp, f) {
+    xp = Math.max(0, +xp || 0) / (f || 1);
+    var L = 1; while (L < MAX_LEVEL && oldCum(L + 1) <= xp) L++;
+    var part = Math.min(1, (xp - oldCum(L)) / (oldCum(L + 1) - oldCum(L)));
+    return Math.ceil((CUM[L] + part * (CUM[L + 1] - CUM[L])) * (f || 1) * 100) / 100;
+  }
 
   function clampL(L) { L = Math.floor(L); return L < 1 ? 1 : (L > MAX_LEVEL + 1 ? MAX_LEVEL + 1 : L); }
   function cumXp(L) { return CUM[clampL(L)]; }
@@ -214,7 +226,7 @@ var BOSS = (function () {
 
   // order inside the dungeon: by recommended level (the ids above keep saves valid)
   var ORDER = BOSSES.map(function (_, i) { return i; }).sort(function (a, b) { return (BOSSES[a].recLevel - BOSSES[b].recLevel) || (a - b); });
-  function costAt(L) { return 49 + L; } // base XP from one level to the next
+  function costAt(L) { return 49 + L; } // base for boss XP rewards (not the level curve: rewards stayed the same when levels got steeper in v160)
 
   // rewards in base XP (the app multiplies for display): a minor is worth a fraction of a level, a big boss most of one
   BOSSES.forEach(function (bb, i) {
@@ -391,7 +403,7 @@ var BOSS = (function () {
   }
 
   function xm(L) { return 10 * Math.exp(0.0265 * (Math.max(1, L || 1) - 1)); } // display multiplier: XP numbers grow with level, pacing stays the same
-  return { pressure: pressure, ORDER: ORDER, STAT: STAT, HEAL_PCT: HEAL_PCT, costAt: costAt, xm: xm, MAX_LEVEL: MAX_LEVEL, BASE_MAX: BASE_MAX, MAX_ROUNDS: MAX_ROUNDS, cumXp: cumXp, levelFor: levelFor, progress: progress,
+  return { pressure: pressure, ORDER: ORDER, STAT: STAT, HEAL_PCT: HEAL_PCT, costAt: costAt, xm: xm, MAX_LEVEL: MAX_LEVEL, BASE_MAX: BASE_MAX, MAX_ROUNDS: MAX_ROUNDS, cumXp: cumXp, carryXp: carryXp, backXp: backXp, levelFor: levelFor, progress: progress,
            skillLevelFor: skillLevelFor, baseStats: baseStats, BOSSES: BOSSES, fight: fight, power: power,
            winChance: winChance, nextBoss: nextBoss, canFightHint: canFightHint, makeRng: makeRng };
 })();

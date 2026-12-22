@@ -3,7 +3,7 @@ require('./_setup');
 // The companion reacts to today's habits; share cards are made and saved; gear shows an icon for its kind.
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844},acceptDownloads:true});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push('PAGEERR '+e.message));
-await p.route('**/fonts.*/**',r=>r.abort());await p.goto(APP);await p.waitForTimeout(1500);
+await p.route('**/fonts.*/**',r=>r.abort());await p.goto(APP);await p.evaluate(()=>{showLevelUp=function(){};});await p.waitForTimeout(1500);
 const bub=()=>p.evaluate(()=>{const e=document.getElementById('cbub');return (e&&!e.hidden?e.querySelector('.cbub-t').innerText:'none')+' | '+document.querySelector('.stage3d.home3d').className.replace(' live','');});
 console.log('start:',await bub());
 await p.evaluate(()=>document.querySelector('li.todo .check').click());await p.waitForTimeout(400);console.log('one done:',await bub());

@@ -4,7 +4,7 @@ require('./_setup');
 // and the unlock card that shows what an achievement gave you.
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844}});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push('PAGEERR '+e.message));
-await p.route('**/fonts.*/**',r=>r.abort());await p.goto(APP);await p.waitForTimeout(1500);
+await p.route('**/fonts.*/**',r=>r.abort());await p.goto(APP);await p.evaluate(()=>{showLevelUp=function(){};});await p.waitForTimeout(1500);
 console.log('start:',await p.evaluate(()=>window.__ql.state.companion+' Lv '+petLv(window.__ql.state.companion)+' bonus '+COMP.boostParts(petBoost(window.__ql.state.companion)).join(',')));
 // ticking a habit: the companion earns the same XP; the first achievement shows the unlock card
 await p.evaluate(()=>document.querySelector('.card.today li.todo .check').click());await p.waitForTimeout(700);

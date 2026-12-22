@@ -45,7 +45,7 @@ const {chromium}=require('playwright');
    return 'ring on first checkbox: '+(Math.abs(r.left+5-c.left)<2&&Math.abs(r.top+5-c.top)<2)+' | checkbox on screen: '+(c.top>=0&&c.bottom<=innerHeight)+' | tip on screen: '+(t.left>=0&&t.right<=innerWidth&&t.bottom<=innerHeight)+' | '+h.querySelector('.thint-tip').innerText.replace(/\s+/g,' ');});
  console.log('hint:',hint);
  await click(p,'#app li.todo .check[data-act="toggle"]');await p.waitForTimeout(600);
- await p.waitForTimeout(1200);console.log('achievement popup after first tick:',await p.evaluate(()=>{const e=document.getElementById('celeb');return e&&!e.hidden?'shown':'held';}));
+ await p.waitForTimeout(2600);console.log('achievement popup after first tick:',await p.evaluate(()=>{const e=document.getElementById('celeb');return e&&!e.hidden?'shown':'held';}));
  console.log('after first tick: hint',await p.evaluate(()=>{const h=document.getElementById('tickhint');return h&&!h.hidden?'shown':'gone';}),'tickHint',await p.evaluate(()=>window.__ql.state.tickHint),'done',await p.evaluate(()=>window.__ql.state.totalCompleted));
  await p.reload();await p.waitForTimeout(1500);console.log('after reload: questions',/QUESTION 1/i.test(await txt(p)),'hint',await p.evaluate(()=>{const h=document.getElementById('tickhint');return h&&!h.hidden?'shown':'gone';}),'tour',await tip(p));
  // the scaling rules, checked over every combination of answers

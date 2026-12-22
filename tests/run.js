@@ -20,6 +20,7 @@ const EXPECT = {
   'status-updates': [/card\? true/, /"st":"wait"/, /errors \[\]/],
   'projects':       [/"status":"done"/, /errors \[\]/],
   'notepad-steps':  [/t1:true:false t2:true:true/, /errors \[\]/],
+  'level-curve':    [/first ten quick: true \| never drops: true \| total to 99: 59999/, /carried: level 37 bar (49|50) body 20 \| again: true/, /reload keeps xp: true/, /habit still pays: 1\d/, /limit: 300 55 10 10 1 \| big wins: 500 275 \| undo and redo: \w+/, /tick and undo is even: true/, /ten Epic habits: 377/, /online copy: true true true true/, /claim and reopen: body 0 mind 0/, /errors \[\]/],
   'level-up':       [/You reached level/, /gone/, /errors \[\]/],
   'forms-naming':   [/glb requests: 0/, /habit form: label= Habit name submit= Add habit more open= false/, /after kind=weekly: label= Goal name/,
                      /quests tab: Quests daily habits here= false/, /plan form: kind= main label= Quest name submit= Add quest/, /saved: \{"kind":"daily","tmin":5/, /edit: more open= true/, /floor lines: 1/, /errors: \[\]/],

@@ -6,7 +6,7 @@ await p.route('**/fonts.*/**',r=>r.abort());
 await p.goto(APP);await p.waitForTimeout(800);
 const need=await p.evaluate(()=>BOSS.cumXp(27));
 await p.addInitScript(n=>{if(localStorage.getItem('x'))return;localStorage.setItem('x','1');const k=v=>String(v).padStart(2,'0'),T=new Date();
- localStorage.setItem('life-questlog-v1',JSON.stringify({xp:n-1,gold:0,quests:[{id:'a',kind:'daily',title:'Habit',stat:'mind',stats:['mind'],effort:3,due:'',created:1,lastDone:null,streak:0,lastXp:0,subs:[],done:false,doneAt:null,awarded:0,days:[],req:[]}]}));},need);
+ localStorage.setItem('life-questlog-v1',JSON.stringify({curve:2,xp:n-1,gold:0,quests:[{id:'a',kind:'daily',title:'Habit',stat:'mind',stats:['mind'],effort:3,due:'',created:1,lastDone:null,streak:0,lastXp:0,subs:[],done:false,doneAt:null,awarded:0,days:[],req:[]}]}));},need);
 await p.goto(APP);await p.waitForTimeout(900);
 console.log('overlay at load:',await p.evaluate(()=>!!document.getElementById('lvup')),'lvl',await p.evaluate(()=>BOSS.levelFor(JSON.parse(localStorage.getItem('life-questlog-v1')).xp,99)));
 

@@ -31,12 +31,15 @@ function clFresh(){if(!CL.session)return Promise.reject(new Error('Signed out'))
 
 /* ---------- compressing the saved data ---------- */
 function clB64(buf){var b=new Uint8Array(buf),s='',i;for(i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(s);}
+/* The online copy keeps XP on the old curve, with the exact new numbers beside it in n2. A phone that has not updated yet then shows
+   the right level and cannot damage the save; normalize() puts the new numbers back (or carries over what the old phone added). */
+function clWire(s){var o=JSON.parse(JSON.stringify(s)),k;o.n2={xp:s.xp,ox:BOSS.backXp(s.xp),stats:JSON.parse(JSON.stringify(s.stats)),os:{}};o.xp=o.n2.ox;for(k in s.stats)o.n2.os[k]=o.stats[k]=BOSS.backXp(s.stats[k],0.5);delete o.curve;return o;}
 function clPack(obj){var txt=JSON.stringify(obj);if(typeof CompressionStream!=='function')return Promise.resolve(obj);
   return new Response(new Blob([txt]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer().then(function(ab){return {v:1,gz:clB64(ab)};},function(){return obj;});}
 function clUnpack(d){if(!d||typeof d.gz!=='string')return Promise.resolve(d);var bin=atob(d.gz),u=new Uint8Array(bin.length),i;for(i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
   return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text().then(function(t){return JSON.parse(t);});}
 /* fingerprint of the progress without the "last saved" time, so opening the app does not count as a change */
-function clHash(){var n=normalize(state);n.updatedAt=0;var s=JSON.stringify(n),h=5381,i;for(i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return h+':'+s.length;}
+function clHash(){var n=normalize(state);n.updatedAt=0;delete n.login;delete n.pots;delete n.curveNote;var s=JSON.stringify(n),h=5381,i;for(i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return h+':'+s.length;}
 function clFreshState(s){return !s||(!(+s.totalCompleted)&&!((s.activity||[]).length)&&!s.onb);} /* no progress and no starter plan yet */
 
 /* ---------- saving and loading ---------- */
@@ -44,7 +47,7 @@ function clRow(){var uid=CL.session.user.id;return clFetch('/rest/v1/saves?selec
 function clPush(){if(!cloudOn()||!CL.session||CL.choice)return Promise.resolve();var h=clHash(),sy=clGet('ql-sync')||{};
   if(sy.uid===CL.session.user.id&&sy.hash===h)return Promise.resolve();
   CL.status='saving';clBadge();
-  return clFresh().then(function(){return clPack(state);}).then(function(data){var cu=Date.now();
+  return clFresh().then(function(){return clPack(clWire(state));}).then(function(data){var cu=Date.now();
     return clFetch('/rest/v1/saves',{method:'POST',headers:{'Prefer':'resolution=merge-duplicates,return=minimal'},body:{user_id:CL.session.user.id,data:data,client_updated:cu}}).then(function(){clSet('ql-sync',{uid:CL.session.user.id,hash:h,cu:cu});CL.status='saved';CL.lastOk=Date.now();clBadge();});})
    .catch(function(e){CL.status=e.offline?'offline':'error';CL.err=e.message;clBadge();});}
 function clSoon(){if(!cloudOn()||!CL.session)return;clearTimeout(CL.timer);CL.timer=setTimeout(clPush,4000);}
@@ -101,7 +104,7 @@ function authView(){var m=CL.mode,b=CL.busy,ttl={signup:'Create your account',si
    (m==='check'?'<button class="btn pri full" data-act="au-mode" data-id="signin">I confirmed it, sign in</button>':f)+((m==='signup'||m==='signin')&&typeof gcalAuthBtn==='function'?gcalAuthBtn():'')+
    '<div class="authlinks">'+(m==='signup'?'<button class="linkb" data-act="au-mode" data-id="signin">I already have an account</button>':'')+(m==='signin'?'<button class="linkb" data-act="au-mode" data-id="signup">Create a new account</button><button class="linkb" data-act="au-mode" data-id="forgot">Forgot your password?</button>':'')+((m==='forgot'||m==='reset')?'<button class="linkb" data-act="au-mode" data-id="signin">Back to sign in</button>':'')+'</div>'+
    '<p class="small muted authp">Your progress is saved in your account, so you keep it on a new phone. Only you can see it.</p></section></div>';}
-function choiceView(){var c=CL.choice.cloud,lp=BOSS.levelFor(state.xp,99),lc=BOSS.levelFor(+c.xp||0,99),n=function(s){return (s.quests||[]).length;};
+function choiceView(){var c=CL.choice.cloud,lp=BOSS.levelFor(state.xp,99),lc=BOSS.levelFor(c.curve===2?+c.xp||0:BOSS.carryXp(c.xp),99),n=function(s){return (s.quests||[]).length;};
   return '<div class="authw"><section class="card authc"><h1 class="disp">Which progress do you want to keep?</h1><p class="small muted">'+(CL.choice.both?'Your progress changed on this phone and on another device while one of them was offline.':'This phone and your account both have progress.')+' Pick one; the other is replaced.</p>'+
    '<div class="stack" style="margin-top:12px"><button class="btn full chb" data-act="cl-keep" data-id="phone"><b>This phone</b><span class="small">Level '+lp+' · '+n(state)+' habits and quests · '+(+state.totalCompleted||0)+' completed</span></button>'+
    '<button class="btn full chb" data-act="cl-keep" data-id="cloud"><b>My account</b><span class="small">Level '+lc+' · '+n(c)+' habits and quests · '+(+c.totalCompleted||0)+' completed</span></button></div></section></div>';}
