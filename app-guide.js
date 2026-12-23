@@ -63,6 +63,7 @@ var GUIDE_RULES=[
     'Everything you finish pays, always. On a monster day the extra XP counts for a little less, so marking it all Epic is no shortcut. Showing up tomorrow is.',
     'Gold comes with every bit of XP. Tasks and events also drop forge shards, with a daily limit.']],
   ['Streaks',[
+    'Your daily streak grows on the first open of each day. One missed day will not end it, once every '+GRACE_GAP+' days. Two becomes a habit.',
     'Miss one day of a habit and its streak survives, once every '+GRACE_GAP+' days.',
     'A second missed day would end it, unless you have a streak freeze. Freezes are used automatically and protect every habit for that day.',
     'You earn a freeze for every '+SFZ_EVERY+' perfect days and can hold '+SFZ_MAX+'.']],

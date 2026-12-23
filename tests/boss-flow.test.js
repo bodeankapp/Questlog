@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
  console.log('boss1',JSON.stringify(res));
  // 2) equip mythic from hero tab, compare stats at level 10 and 40
  const eq=await p.evaluate(()=>{var q=window.__ql;document.querySelector('.nb[data-id=hero]').click();var btn=document.querySelector('button[data-act=equip]');btn&&btn.click();
-   var s=q.state;var m1=MYTHIC.resolve(s.equipped.weapon||{mythic:'m_snooze'},10).stats;s.xp=BOSS.cumXp(40);q.commit();var m2=MYTHIC.resolve({mythic:'m_snooze'},40).stats;
+   var s=q.state;var m1=MYTHIC.resolve(s.equipped.weapon&&s.equipped.weapon.mythic?s.equipped.weapon:{mythic:'m_snooze'},10).stats;s.xp=BOSS.cumXp(40);q.commit();var m2=MYTHIC.resolve({mythic:'m_snooze'},40).stats;
    return {equipped:Object.keys(s.equipped).map(k=>k+':'+(s.equipped[k].mythic||s.equipped[k].name)),atkL10:m1.atk,atkL40:m2.atk,spdL10:m1.spd,spdL40:m2.spd};});
  console.log('mythic',JSON.stringify(eq));
  // 3) last week's chest: weekly snapshot + 5 perfect days

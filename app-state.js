@@ -167,7 +167,7 @@ function normalize(r){var s=JSON.parse(JSON.stringify(r));
   s.sfz=Number.isFinite(+s.sfz)&&s.sfz!==undefined&&s.sfz!==null?Math.max(0,Math.min(SFZ_MAX,Math.floor(+s.sfz))):1;s.sfzProg=Math.max(0,Math.floor(+s.sfzProg||0));s.sfzDays=(s.sfzDays&&typeof s.sfzDays==='object')?s.sfzDays:{};if(!/^\d{4}-\d{2}-\d{2}$/.test(s.sfzSeen||''))s.sfzSeen=FEAT.addDays(today(),-1);
   if(s.onb===undefined)s.onb=(+s.totalCompleted||(s.activity||[]).length)?1:0;
   s.mastered=Array.isArray(s.mastered)?s.mastered.slice(0,200):[];s.quests.forEach(function(q){q.anchor=String(q.anchor||'').slice(0,60);});
-  s.login=(s.login&&typeof s.login==='object')?{last:String(s.login.last||''),streak:+s.login.streak||0,best:+s.login.best||0}:{last:'',streak:0,best:0};
+  s.login=(s.login&&typeof s.login==='object')?{last:String(s.login.last||''),streak:+s.login.streak||0,best:+s.login.best||0,graceAt:typeof s.login.graceAt==='string'?s.login.graceAt:undefined}:{last:'',streak:0,best:0};
   if(!Array.isArray(s.compOwned))s.compOwned=[];
   if(!s.compGrand){s.compGrand=true;COMP.oldUnlocked(Object.keys(s.achievements||{}).length).forEach(function(id){if(s.compOwned.indexOf(id)<0)s.compOwned.push(id);});}
   s.sbest=(s.sbest&&typeof s.sbest==='object'&&!Array.isArray(s.sbest))?s.sbest:{};
@@ -248,8 +248,9 @@ function lvlRoll(from,to){var old=String(from),nw=String(to),n=Math.max(old.leng
   return h;}
 var LVUP=null;
 var LVHOLD=null; /* a level-up waits until an open chest, fight result or other window is closed, so nothing overlaps */
-function lvHeld(){if(!LVHOLD||ui.modal)return;var h=LVHOLD;LVHOLD=null;showLevelUp(h.from,h.to,h.gift);}
-function showLevelUp(from,to,gift){if(ui.modal||ui.fighting){LVHOLD={from:LVHOLD?LVHOLD.from:from,to:to,gift:[LVHOLD&&LVHOLD.gift,gift].filter(Boolean).join('<br>')};return;}
+function lvHeld(){if(!LVHOLD||ui.modal||document.querySelector('#lvup.stk'))return;var h=LVHOLD;LVHOLD=null;showLevelUp(h.from,h.to,h.gift);}
+function showLevelUp(from,to,gift){if(typeof streakCheck==='function')streakCheck(); /* the streak card goes first */
+  if(ui.modal||ui.fighting||document.querySelector('#lvup.stk')){LVHOLD={from:LVHOLD?LVHOLD.from:from,to:to,gift:[LVHOLD&&LVHOLD.gift,gift].filter(Boolean).join('<br>')};return;}
   var old=document.getElementById('lvup');if(old)old.remove();clearTimeout(LVUP);
   var el=document.createElement('div');el.id='lvup';if(to<=10)el.className='fly'; /* the first levels come fast: shorter, and taps go straight through */el.setAttribute('role','status');el.setAttribute('aria-live','polite');
   el.innerHTML='<div class="lvcard"><div class="lvcap">Level up</div><div class="lvnum disp" aria-label="Level '+to+'">'+lvlRoll(from,to)+'</div><div class="lvsub">You reached level '+to+(gift?'<br><b>'+gift+'</b>':'')+'</div></div>';
@@ -333,7 +334,10 @@ function heroObj(){return {level:lvl(),stats:heroStats(),skillLevels:skillLevels
 function achCount(){return Object.keys(state.achievements||{}).length;}
 /* ---------- streaks: log-in days, perfect days / weeks / months / years ---------- */
 function touchLogin(){var t=today(),l=state.login||(state.login={last:'',streak:0,best:0});if(l.last===t)return false;
-  l.streak=(l.last===FEAT.addDays(t,-1))?(l.streak||0)+1:1;l.best=Math.max(l.best||0,l.streak);l.last=t;return true;}
+  /* one missed day keeps the streak alive, once every GRACE_GAP days (the missed day itself does not count) */
+  var was=l.last?(l.streak||0):0,next=l.last===FEAT.addDays(t,-1),mis=FEAT.addDays(t,-1),kept=!next&&was>1&&l.last===FEAT.addDays(t,-2)&&(!l.graceAt||daysApart(l.graceAt,mis)>=GRACE_GAP);
+  if(kept)l.graceAt=mis;l.streak=next||kept?was+1:1;l.best=Math.max(l.best||0,l.streak);l.last=t;
+  ui.streakNew={to:l.streak,kept:kept,lost:!next&&!kept&&was>1?was:0};return true;}
 function runStats(f){var best=0,run=0,i,cur=0;for(i=0;i<f.length;i++){if(f[i]){run++;if(run>best)best=run;}else run=0;}
   i=f.length-1;if(i>=0&&!f[i])i--;while(i>=0&&f[i]){cur++;i--;}return {cur:cur,best:best};} /* a period that is not perfect yet does not break the streak */
 function nextMonth(ym){var y=+ym.slice(0,4),m=+ym.slice(5,7)+1;if(m>12){m=1;y++;}return y+'-'+pad(m);}

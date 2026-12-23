@@ -1,0 +1,23 @@
+/* Life Questlog: the daily streak moment. On the first open of a new day the streak counter rolls up like a level-up. After one missed
+   day the same card says that one day is fine and two becomes a habit, and the streak survives (once every GRACE_GAP days).
+   touchLogin() in app-state.js fills ui.streakNew; render() calls streakCheck(); the evening notification is in remPlan (app-native.js). */
+'use strict';
+var STK_LINES=['You showed up. That is most of the work.','Another day, another brick in the wall.','Your future self just did a tiny fist pump.','Look at you, being all consistent.','Showing up is the real boss fight. You won.','The habit monsters are getting nervous.','Still going. This is how it is done.'];
+var STK_SKIP=(function(){try{return !!localStorage.getItem('ql-skip-intro')&&!localStorage.getItem('ql-streak');}catch(e){return false;}})();
+/* yesterday had habits planned and nothing at all was done */
+function idleYesterday(){var y=FEAT.addDays(today(),-1),a=state.activity||[],i;for(i=a.length-1;i>=0;i--)if(a[i].d===y)return false;return a.length>0&&state.quests.some(function(q){return q.kind==='daily'&&dueOn(q,y);});}
+function streakBlocked(){return STK_SKIP||!state||!state.onb||!!gateView()||TR.on||!!state.tickHint||SHEET.open||!!ui.modal||!!ui.form||!!ui.evForm||ui.fighting||!!document.getElementById('lvup');}
+function streakCheck(){var s=ui.streakNew;if(!s||streakBlocked())return;ui.streakNew=null;
+  var miss=s.kept||(!s.lost&&idleYesterday());if(s.to<2&&!s.lost&&!miss)return; /* day one belongs to the intro */
+  streakShow(s,miss);}
+function streakShow(s,miss){var n=s.to,cat=FEAT.STREAKCATS.filter(function(c){return c.id==='login';})[0],nx=cat?cat.steps.filter(function(x){return x>n;})[0]:null,cb=comeback(),fill=(n-1)%7+1,dots='',i,back=s.lost>0;
+  for(i=1;i<=7;i++)dots+='<i class="'+(i<fill?'on':i===fill?'on now':'')+'"></i>';
+  var stay=miss||back,line=miss?'One missed day is fine.<br>Two becomes a habit.':back?'A new streak starts today.':esc(STK_LINES[n%STK_LINES.length]),
+    sub=miss?(s.kept?'Your '+n+'-day streak is still alive. ':'')+(cb?'Tick one thing today for your comeback bonus.':'Tick one thing today and you are right back on track.'):back?'Your best is '+Math.max(state.login.best||0,s.lost)+' days. '+(cb?'Tick one thing for your comeback bonus.':'Let\'s go beat it.'):(nx?(nx-n===1?'Tomorrow':'In '+(nx-n)+' days')+' you hit '+nx+' and unlock an achievement':'');
+  var old=document.getElementById('lvup');if(old)old.remove();clearTimeout(LVUP);
+  var el=document.createElement('div');el.id='lvup';el.className='stk'+(stay?' stay':'');el.setAttribute('role','status');el.setAttribute('aria-live','polite');
+  el.innerHTML='<div class="lvcard"><div class="stkf" aria-hidden="true">'+ic('flame')+'</div><div class="lvnum disp" aria-label="'+n+' day streak">'+(n>1&&!back?lvlRoll(n-1,n):lvlRoll(n,n))+'</div><div class="lvcap">day'+(n===1?'':'s')+' in a row</div><div class="stkd" aria-hidden="true">'+dots+'</div><div class="stkl'+(miss?' big':'')+'">'+line+'</div>'+(sub?'<div class="stks">'+sub+'</div>':'')+(stay?'<button class="btn pri stkb" type="button">Let\'s go</button>':'')+'</div>';
+  document.body.appendChild(el);
+  var done=false,end=function(){if(done)return;done=true;clearTimeout(LVUP);el.classList.add('off');setTimeout(function(){if(el.parentNode)el.remove();render();},450);};
+  requestAnimationFrame(function(){requestAnimationFrame(function(){el.classList.add('on');});});
+  el.addEventListener('click',end);if(!stay)LVUP=setTimeout(end,3400);}
