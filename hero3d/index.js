@@ -5,7 +5,7 @@
 import {THREE,C,group,bake,unify,free,dropMats,hash} from './kit.js';
 import {rig,body} from './body.js';
 import {figure,fit as reshape} from './figure.js';
-import {dropFx} from './fx.js';export {fx,TYPES as FX} from './fx.js';
+import {dropFx} from './fx.js';import {aura} from './aura.js';export {fx,TYPES as FX} from './fx.js';
 export {BUILDS,SKINS} from './figure.js';
 import * as helm from './parts/helm.js';import * as chest from './parts/chest.js';import * as legs from './parts/legs.js';import * as boots from './parts/boots.js';
 import * as weapon from './parts/weapon.js';import * as trinket from './parts/trinket.js';import * as pets from './parts/pets.js';import * as ground from './parts/ground.js';
@@ -23,7 +23,7 @@ export function character(cfg){C.skin=(cfg.look&&cfg.look.skin)||'#d19a6b';const
     Object.keys(p.add||{}).forEach(a=>{if(J[a])[].concat(p.add[a]).forEach(m=>{if(m){m.userData.part=1;J[a].add(m);}});});if(p.tick)ticks.push(p.tick);if(p.pose)p.pose(J,fig);});
   /* the hero always wears something on the head: without a helm he gets the starter hood */
   if(!eq.helm&&helm.starterHood){try{const p=helm.starterHood(colors,eq,fig.female),a=p&&p.add||{head:p};((p&&p.hide)||[]).forEach(h=>{hide[h]=1;});Object.keys(a).forEach(n=>{if(J[n])[].concat(a[n]).forEach(m=>{if(m&&m.isObject3D){m.userData.part=1;J[n].add(m);}});});if(p&&p.tick)ticks.push(p.tick);}catch(x){console.warn('starter hood',x&&x.message);}}
-  try{const w=trinket.aura&&trinket.aura(eq);if(w){Object.keys(w.add||{}).forEach(n=>[].concat(w.add[n]).forEach(m=>{if(m&&J[n]){m.userData.part=1;J[n].add(m);}}));if(w.tick)ticks.push(w.tick);}}catch(x){console.warn('aura',x&&x.message);}
+  try{const w=aura(eq);if(w){Object.keys(w.add||{}).forEach(n=>[].concat(w.add[n]).forEach(m=>{if(m&&J[n]){m.userData.part=1;J[n].add(m);}}));if(w.tick)ticks.push(w.tick);}}catch(x){console.warn('aura',x&&x.message);}
   const B=body(colors,grip,fig.female);Object.keys(B).forEach(n=>{if(!hide[n])B[n].forEach(([a,m])=>{m.userData.part=1;J[a].add(m);});});
   /* bake every joint's pieces into a few meshes; joints keep moving */
   Object.keys(J).forEach(n=>{const j=J[n],own=j.children.filter(c=>c.userData.part);if(!own.length)return;const tmp=new THREE.Group();own.forEach(c=>tmp.add(c));const b=bake(tmp);free(tmp);if(look.build||look.female)reshape(n,b,fig);unify(b);j.add(b);});

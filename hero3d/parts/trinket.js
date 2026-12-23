@@ -1,5 +1,6 @@
 /* trinket pieces, drawn 2-3 times too big so they read on a phone. build({kind,r,name,seed,colors,eq}) -> {add:{joint:[..]}, hide:[], tick(t)}
-   Pendants hang on the chest (torso z about .49), belt charms on the hero's left hip, orb and sigil float by the left shoulder. aura(eq): full-body effect for a strong set. */
+   Pendants hang on the chest (torso z about .49), belt charms on the hero's left hip, orb and sigil float by the left shoulder. */
+import {gild} from '../legend.js';
 import {THREE,C,rng,loft,geo,plate,box,gem,rock,ring,mesh as kitMesh,group,place,bake} from '../kit.js';
 export const KINDS=['amulet','ring','watch','coin','medal','compass','hourglass','key','bookmark','wristband','orb','sigil'];
 /* body = the trinket's own material, edge = its trim, face = dials and inlays, dark = recesses, gem = stone colour, lit = the stone gives light */
@@ -162,21 +163,11 @@ function chest(kids,r,ticks){const y=.60,z=.495,p=[[.012,y,z],[.14,.715,.468],[.
 function belt(kids,r,ticks,drop=.1){const A=[.385,-.02-drop,.315];const f=live(kids,A,[-.04,.38,0]);ticks.push(t=>{f.i.rotation.z=Math.sin(t*1.5+1)*.045;f.i.rotation.x=Math.sin(t*1.1)*.02;});
   return{belt:[...line([[.12,.02,.292],[.20,-.055,.325],[.30,-.045,.325],[.335,.055,.25]],r,{size:.85}),...line([[.335,.055,.25],[.375,.0,.30],A],r,{size:.95}),mesh(box(.075,.10,.05),PAL[r].body,{kind:'metal',at:[.325,.03,.235],rot:[0,.85,0]})]
     .concat(f.o)};}
-export function build(o){const kind=KINDS.includes(o.kind)?o.kind:'amulet',r=Math.max(0,Math.min(5,o.r|0)),e={...o,kind,r,seed:o.seed>>>0||1},ticks=[];let add;
+/* legendary gets its wings, suns and golden dust from legend.js */
+export function build(o){return (o.r|0)===4?gild("trinket",make(o),o):make(o);}
+function make(o){const kind=KINDS.includes(o.kind)?o.kind:'amulet',r=Math.max(0,Math.min(5,o.r|0)),e={...o,kind,r,seed:o.seed>>>0||1},ticks=[];let add;
   if(kind==='amulet')add=chest(amulet(e,ticks),r,ticks);else if(kind==='compass')add=chest(compass(e,ticks),r,ticks);
   else if(kind==='medal'){add={torso:[place(group(medal(e,ticks)),[.20,.585,.455],[-.03,.30,-.03],1.12)]};}
   else if(kind==='ring')add=ringPart(e,ticks);else if(kind==='wristband')add=wristband(e,ticks);else if(kind==='orb')add=orb(e,ticks);else if(kind==='sigil')add=sigil(e,ticks);
   else add=belt({watch,coin,hourglass,key,bookmark}[kind](e,ticks),r,ticks,{watch:.13,coin:.06,hourglass:.10,key:.10,bookmark:.08}[kind]);
   return{add,hide:[],tick:t=>ticks.forEach(f=>f(t))};}
-/* ---- full-body effect for a strong set. eq = {slot:{r}|null}. One moving mesh (motes or embers), never in front of the face ---- */
-export function aura(eq){const L=Object.keys(eq||{}).map(k=>eq[k]).filter(Boolean),R=e=>e.r!==undefined?e.r:e.rarity|0,myth=L.filter(e=>R(e)>=5).length>=3;if(!myth&&L.filter(e=>R(e)>=4).length<3)return null;
-  const q=rng(myth?77:55),N=myth?20:13,W=myth?14:0,base=new THREE.OctahedronGeometry(1,0).attributes.position,nv=base.count,M=N*nv,A=new Float32Array((M+W*12)*3),col=new Float32Array(A.length),c=new THREE.Color(),P=[];
-  for(let i=0;i<N;i++){P.push({a:q()*T,d:.66+q()*.34,h:(i+q()*.8)/N,v:myth?.13+q()*.12:.035+q()*.03,s:myth?.015+q()*.017:.022+q()*.016,w:(q()-.5)*(myth?.5:.22),f:q()*T});c.set(myth?['#e8300a','#ff4c0e','#ff7018'][i%3]:['#ffae2a','#ffc040','#ffd870'][i%3]);for(let j=0;j<nv;j++)c.toArray(col,(i*nv+j)*3);}
-  /* mythic: a low rim of ember light around the feet, fading inwards over the ground and upwards to ankle height */
-  const LV=[0,1,0],ORD=[[0,0],[0,1],[1,1],[0,0],[1,1],[1,0]];/* brightness per height step; corner order of one panel: [side, step] */
-  for(let i=0;i<W;i++)for(let l=0;l<2;l++)ORD.forEach(([e,u],j)=>{const k=(i+e)%W,a=k/W*T,n=l+u,h=[.012,.03,.27+.09*Math.sin(k*2.4)][n],d=[.62,1,1.12][n];A.set([Math.cos(a)*.62*d,h,Math.sin(a)*.50*d+.05],(M+(i*2+l)*6+j)*3);});
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(A,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));const m=new THREE.Mesh(g,light());m.userData.k='haze';m.frustumCulled=false;const o=group(m);o.userData.live=true;
-  const tick=t=>{for(let i=0;i<N;i++){const p=P[i],u=(p.h+t*p.v)%1,a=p.a+t*p.w+(myth?u*1.2:0),d=p.d*(myth?1-u*.18:1),y=(myth?.05:.35)+u*(myth?2.5:2.6),s=p.s*Math.min(1,u*7,(1-u)*4)*(.8+.2*Math.sin(t*(myth?7:2)+p.f)),x=Math.cos(a)*d+Math.sin(t*1.1+p.f)*.04,z=Math.sin(a)*d*.85;for(let j=0;j<nv;j++){const k=(i*nv+j)*3;A[k]=x+base.getX(j)*s;A[k+1]=y+base.getY(j)*s*1.7;A[k+2]=z+base.getZ(j)*s;}}
-    for(let i=0;i<W;i++)for(let l=0;l<2;l++)ORD.forEach(([e,u],j)=>{const f=(.10+.035*Math.sin(t*2.3+(i+e)%W*1.8))*LV[l+u],k=(M+(i*2+l)*6+j)*3;col[k]=f;col[k+1]=f*.24;col[k+2]=f*.03;});
-    g.attributes.position.needsUpdate=true;if(W)g.attributes.color.needsUpdate=true;};
-  tick(0);return{add:{root:[o]},tick};}

@@ -1,10 +1,12 @@
 /* node dev/shot.mjs out.png '[{"equipped":{"helm":{"kind":"hood","rarity":2,"name":"x"}},"companion":"fox","az":0.4}, ...]' [cellW cellH] [cols]
    Renders each config as one cell of a contact sheet with the current source (own temporary build, never touches ../viewer3d.js).
    Optional per config: az (camera angle, radians), zoom (1 = whole hero, 2 = twice as close), ty (height in the middle when zoomed, default 1.58), world (id: light and ground bits of that world), bg (css colour), label. */
-import {build} from 'esbuild';import {createRequire} from 'module';import fs from 'fs';import os from 'os';import path from 'path';import {execSync} from 'child_process';
+import './turn.mjs';import {build} from 'esbuild';import {createRequire} from 'module';import fs from 'fs';import os from 'os';import path from 'path';import {execSync} from 'child_process';
 const req=createRequire(execSync('npm root -g').toString().trim()+'/x.js'),{chromium}=req('playwright'),here=new URL('..',import.meta.url).pathname;
 const [out,cfgs,w='330',h='440',cols='4']=process.argv.slice(2),list=JSON.parse(cfgs[0]==='@'?fs.readFileSync(cfgs.slice(1)):cfgs),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'h3d-'));
-await build({entryPoints:[here+'index.js'],bundle:true,format:'iife',globalName:'VIEWER',target:'es2017',outfile:tmp+'/v.js'});
+/* NOMYTH=1: leaves the mythic models out (while others are working on them) */
+const plugins=process.env.NOMYTH?[{name:'nomyth',setup(b){b.onLoad({filter:/mythic\/index\.js$/},()=>({contents:'export const MYTH={};'}));}}]:[];
+await build({plugins,entryPoints:[here+'index.js'],bundle:true,format:'iife',globalName:'VIEWER',target:'es2017',outfile:tmp+'/v.js'});
 fs.writeFileSync(tmp+'/i.html','<body style="margin:0;background:#111"><script src="v.js"></script></body>');
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--allow-file-access-from-files']}),p=await b.newPage();p.on('console',m=>{if(m.type()!=='log')console.log('page:',m.text());});p.on('pageerror',e=>console.log('PAGE ERROR',e.message));await p.goto('file://'+tmp+'/i.html');
 const url=await p.evaluate(async([list,w,h,cols])=>{const s=document.createElement('canvas');s.width=w*cols;s.height=h*Math.ceil(list.length/cols);const x=s.getContext('2d');let tris=[];for(let i=0;i<list.length;i++){const c=list[i],d=document.createElement('div');d.style.cssText='width:'+w+'px;height:'+h+'px';document.body.appendChild(d);const v=VIEWER.create(d);v.pause();v.set(c);const g=v._dbg();v.setAzimuth(c.az||0);

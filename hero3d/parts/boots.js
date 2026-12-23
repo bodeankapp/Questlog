@@ -1,6 +1,7 @@
 /* boots pieces. build({kind,r,name,seed,colors,eq}) -> {add:{joint:[Mesh|Group]}, hide:[body piece names], tick?(t)}
    One leg is drawn (the hero's left, outside = +x) and flipped for the right. Two surfaces carry everything: the shaft round the shin (angle, height) and the
    last round the foot (arch -3..3, length). Plates, straps, cuffs and cracks are laid ON those surfaces, so they always follow the boot and never sink in. */
+import {gild} from '../legend.js';
 import {THREE,C,RARITY,rng,geo,plate,box,gem,ring,loft,mesh,group,place} from '../kit.js';
 export const KINDS=['boot','sneaker','cleats','slipper'];
 const PI=Math.PI,N=8,lerp=(a,b,t)=>a+(b-a)*t;
@@ -32,9 +33,8 @@ function on(P,u,w,off,o,roll=0){const p=new THREE.Vector3(...P(u,w,off)),q=new T
 const spikeG=(h,r,bend=0)=>{const b=[[r,0,0],[0,0,r],[-r,0,0],[0,0,-r]],t=[0,h,bend],v=[];if(bend){const m=b.map(p=>[p[0]*.62,h*.5,p[2]*.62+bend*.22]);for(let i=0;i<4;i++){const j=(i+1)%4;quad(v,b[i],b[j],m[j],m[i],i%2);v.push(...m[i],...m[j],...t);}}else for(let i=0;i<4;i++)v.push(...b[i],...b[(i+1)%4],...t);return geo(v);};
 /* faceted stud along +z */
 const studG=(r,h=r*.7)=>{const v=[],a=i=>[Math.cos(i*PI/2+PI/4)*r,Math.sin(i*PI/2+PI/4)*r,0];for(let i=0;i<4;i++)v.push(...a(i),...a(i+1),0,0,h);return geo(v);};
-/* block without a back (buckles, lugs) and a one-sheet feather with a raised spine along +x */
+/* block without a back (buckles, lugs) */
 const tile=(w,h,d)=>{const x=w/2,y=h/2,z=d/2,B=[[-x,-y,-z],[x,-y,-z],[x,y,-z],[-x,y,-z]],T=B.map(p=>[p[0]*.9,p[1]*.9,z]),v=[];quad(v,T[0],T[1],T[2],T[3],0);for(let i=0;i<4;i++){const j=(i+1)%4;quad(v,B[i],B[j],T[j],T[i],0);}return geo(v);};
-const feather=l=>{const p=[[0,-.034,0],[l*.55,-.058,0],[l,.016,0],[l*.6,.048,0],[0,.034,0]],m=[l*.45,-.002,.022],v=[];p.forEach((a,i)=>v.push(...a,...p[(i+1)%5],...m));return geo(v);};
 const FR=[-PI/2,-PI/4,0,PI/4,PI/2];
 
 /* ---- one leg ---- */
@@ -47,8 +47,6 @@ function leg({kind,r,name,seed,colors},live){
   const jewel=(P,u,w,off,sz)=>[on(P,u,w,off,X(studG(sz*1.75,sz*.6),R.trim),PI/4),on(P,u,w,off+sz*.35,G(gem(sz,1.5)))];
   const flame=(P,at,h,w,lean=-.3)=>{const m=mesh(loft([{y:0,rx:w*.55,rz:w*.55},{y:h*.28,rx:w,rz:w*.8},{y:h*.62,rx:w*.55,rz:w*.5,z:lean*h*.35},{y:h,rx:.003,rz:.003,z:lean*h}],{n:4,rot:.4,cap:false,jag:.10,seed:live.length+3}),C.ember,{kind:'glow'}),p=m.geometry.attributes.position,c=m.geometry.attributes.color,a=new THREE.Color('#ffe08a'),b=new THREE.Color('#ff7a1e'),d=new THREE.Color('#b32408'),o=new THREE.Color();for(let i=0;i<p.count;i++){const y=p.getY(i)/h;y<.4?o.copy(a).lerp(b,y/.4):o.copy(b).lerp(d,(y-.4)/.6);c.setXYZ(i,o.r,o.g,o.b);}
     m.position.set(...at);m.userData.live=true;live.push(m);P.push(m);};
-  /* swept wing: feathers fan from the heel, back and outward */
-  const wing=(at,ry,k=1,n=4)=>{const fe=[[.50,1.12],[.46,.78],[.37,.44],[.26,.10]].slice(0,n).map(([l,a],i)=>place(group(X(feather(l),i===0?R.trim:i%2?R.main:R.main2,{seed:i+2,grad:.3})),[0,.015*(3-i),-.012*i],[0,0,a]));return place(group(...fe,place(X(gem(.052,1.1),R.trim),[0,.02,.0])),at,[0,ry,0],k);};
   const crack=(P,pts,w,off)=>G(strip(P,pts,w,off,{vert:pts.map((_,i)=>i===0||i===pts.length-1?.25:1)}),i5());const i5=()=>q()<.5?'#ff8a2e':'#ff5a14';
   const sole=(P,{th=.06,off=.018,heel=true,c=SOLE,welt=null}={})=>{const y=P.yb,z0=P.T[0][0],z1=P.T[P.T.length-1][0];f(M(slab(P,z0,z1,off,y-th*.45,y+.012),welt||c));if(heel){f(M(slab(P,z0,-.02,off+.006,y-th,y-th*.4,{in0:-.008}),c),M(slab(P,.09,z1-.02,off+.004,y-th,y-th*.4,{in0:-.004}),c));}};
   /* linen strips round the ankle: low shoes only */
@@ -85,7 +83,7 @@ function leg({kind,r,name,seed,colors},live){
         X(patch(S,FR.map(a=>a*.90),(i)=>[[-.275,-.205],[-.245,-.115],[-.265,-.165],[-.245,-.115],[-.275,-.205]][i],(i,j)=>.100+(i===2?.012:0)),R.trim),X(patch(S,[-.34,0,.34],(i)=>[[-.225,-.165],[-.30,-.015],[-.225,-.165]][i],(i,j)=>i===1?.134:.102),R.trim),jewel(S,0,-.225,.132,.038),
         X(strip(S,[[-1.1,-.40],[-.6,-.445],[0,-.50],[.6,-.445],[1.1,-.40]],.034,.090),R.trim),X(strapG(S,-.585,.045,.026,.0),R.trim));
       f(X(hull(F,.25,.45,.024),R.main),X(patch(F,[-2.95,-2,-1,0,1,2,2.95],i=>[[.215,.255],[.22,.26],[.23,.275],[.24,.335],[.23,.275],[.22,.26],[.215,.255]][i],.036),R.trim),X(patch(F,[-2.95,-1.8,0,1.8,2.95],i=>[[-.03,.17],[.0,.19],[.06,.22],[.0,.19],[-.03,.17]][i],(i,j)=>j?.034:.018),R.main),jewel(F,0,.13,.028,.022));
-      f(wing([.115,.06,-.10],PI*.20,1.0),wing([-.115,.06,-.10],PI*.66,.72,3));
+      
     }else{cuff(-.33,.050,.052,cuffC,{jit:.2});
       s(X(patch(S,FR.map(a=>a*.92),(i)=>[[-.46,-.35,-.20],[-.54,-.37,-.13],[-.59,-.36,-.17],[-.52,-.34,-.10],[-.46,-.35,-.22]][i],(i,j)=>[.046,.080,.096][j]+(i===2?.018:0)),R.main,{jit:.2}),
         crack(S,[[0,-.57],[.10,-.49],[-.08,-.42],[.12,-.34],[-.02,-.26],[.05,-.19]],.032,.116),crack(S,[[.12,-.34],[.42,-.31],[.62,-.25]],.026,.100),crack(S,[[-.08,-.42],[-.40,-.38],[-.66,-.31]],.026,.096),crack(S,[[1.0,-.50],[1.22,-.41],[1.04,-.34],[1.30,-.25]],.026,.092),crack(S,[[-1.05,-.48],[-1.25,-.38],[-1.08,-.27]],.024,.092),
@@ -118,7 +116,7 @@ function leg({kind,r,name,seed,colors},live){
         /* swept speed fins */
         ...[[.105,.02,.27,.0],[.115,-.045,.20,.0]].flatMap(([x,y,l],i)=>[1,-1].map(d=>place(X(plate([[0,-.036],[l*.6,.0],[l,.10-i*.03],[l*.45,.055],[0,.036]],.022),i?R.trim:R.main,{grad:.3}),[d*x,y,-.06],[0,PI*.5-d*.62*1,0]))));
       s(X(patch(A,FR,i=>[[-.50,-.44],[-.50,-.42],[-.505,-.33],[-.50,-.42],[-.50,-.44]][i],(i)=>.036+(i===2?.02:0)),R.main),jewel(A,0,-.425,.060,.030),X(strapG(A,-.515,.034,.026),R.trim));}
-    if(r===4){heel(R.trim,.022,X);f(...[1,-1].map(d=>X(patch(F,[d*1.2,d*2,d*2.8],i=>[[.12,.20],[.02,.08],[-.05,-.01]][i],.030),R.trim)),X(patch(F,[-2.95,-2,-1,0,1,2,2.95],i=>[[.26,.30],[.26,.30],[.25,.30],[.23,.32],[.25,.30],[.26,.30],[.26,.30]][i],.030),R.trim),wing([.12,.05,-.09],PI*.20,.95),wing([-.12,.05,-.09],PI*.66,.72,3));
+    if(r===4){heel(R.trim,.022,X);f(...[1,-1].map(d=>X(patch(F,[d*1.2,d*2,d*2.8],i=>[[.12,.20],[.02,.08],[-.05,-.01]][i],.030),R.trim)),X(patch(F,[-2.95,-2,-1,0,1,2,2.95],i=>[[.26,.30],[.26,.30],[.25,.30],[.23,.32],[.25,.30],[.26,.30],[.26,.30]][i],.030),R.trim));
       s(X(patch(A,FR,i=>[[-.50,-.44],[-.50,-.41],[-.505,-.31],[-.50,-.41],[-.50,-.44]][i],(i)=>.036+(i===2?.02:0)),R.trim),jewel(A,0,-.42,.060,.032));}
     if(r===5){heel(R.main,.024,X);f(G(slab(F,-.17,.43,.030,-.128,-.108)),crack(F,[[2.6,-.02],[1.9,.05],[2.3,.12],[1.6,.20],[2.2,.27]],.028,.022),crack(F,[[-2.6,-.02],[-1.9,.05],[-2.3,.12],[-1.6,.20],[-2.2,.27]],.028,.022),...[-.07,0,.07].map((x,i)=>place(X(spikeG(.10+(i===1?.03:0),.032,.03),R.metal),[x-.02,.02,.36],[1.0,0,-x*3])),...[1,-1].map(d=>place(X(plate([[0,-.04],[.16,.02],[.24,.13],[.09,.06],[0,.04]],.024),R.metal),[d*.11,.0,-.08],[0,PI*.5-d*.6,0])));
       s(X(patch(A,FR,i=>[[-.51,-.42],[-.50,-.34],[-.51,-.39],[-.50,-.31],[-.51,-.42]][i],(i)=>.036+(i===2?.018:0)),R.main,{jit:.2}),crack(A,[[-1.0,-.47],[-.4,-.42],[0,-.47],[.45,-.41],[1.0,-.45]],.026,.060));
@@ -146,7 +144,7 @@ function leg({kind,r,name,seed,colors},live){
         [[PI,-.52,.17],[PI,-.43,.20],[PI*.72,-.46,.15],[-PI*.72,-.46,.15]].map(([a,y,h])=>on(A,a,y,.0,place(X(spikeG(h,.042,.06),R.trim),[0,0,0],[PI/2-.55,0,0]))));f(G(slab(F,-.17,.43,.033,-.071,-.056)));}
     if(r===4){f(X(hull(F,.26,.43,.022),R.main),X(patch(F,[-2.95,-2,-1,0,1,2,2.95],i=>[[.23,.27],[.23,.275],[.24,.285],[.25,.34],[.24,.285],[.23,.275],[.23,.27]][i],.034),R.trim),over(.07,.17,.024,R.main,X),jewel(F,0,.12,.026,.022));
       s(X(patch(A,FR,i=>[[-.49,-.40],[-.53,-.38],[-.58,-.34],[-.53,-.38],[-.49,-.40]][i],i=>.036+(i===2?.02:0)),R.main),X(patch(A,[-1.5,-.75,0,.75,1.5],i=>[[-.42,-.34],[-.41,-.34],[-.42,-.22],[-.41,-.34],[-.42,-.34]][i],i=>.048+(i===2?.03:0)),R.trim),jewel(A,0,-.375,.078,.030));
-      f(wing([.12,.07,-.10],PI*.20,.9),wing([-.12,.07,-.10],PI*.66,.68,3));}
+      }
     if(r===5){f(X(hull(F,.24,.43,.022),R.main,{jit:.2}),over(.06,.17,.026,R.metal,X),G(slab(F,-.17,.43,.034,-.072,-.052)),crack(F,[[-2.4,.29],[-1.2,.33],[0,.28],[1.2,.33],[2.4,.29]],.024,.030));
       s(X(patch(A,FR,i=>[[-.49,-.36],[-.55,-.30],[-.58,-.34],[-.55,-.27],[-.49,-.36]][i],i=>.038+(i===2?.02:0)),R.main,{jit:.2}),crack(A,[[-.7,-.38],[-.2,-.46],[.15,-.40],[.6,-.45]],.026,.064),crack(A,[[-.05,-.44],[.05,-.52],[0,-.565]],.022,.064),
         [[PI*.62,-.46,.17],[-PI*.62,-.46,.17],[PI,-.50,.19]].map(([a,y,h])=>on(A,a,y,.0,place(X(spikeG(h,.045,.06),R.metal),[0,0,0],[PI/2-.6,0,0]))));
@@ -170,7 +168,7 @@ function leg({kind,r,name,seed,colors},live){
       if(r===2)s(X(patch(A,[-.75,0,.75],i=>[[-.50,-.42],[-.56,-.36],[-.50,-.42]][i],.030),R.main),studs(A,[[0,-.46]],.032,.030));
       if(r>2){const c=r===4?R.trim:R.main;f(X(patch(F,[-2.4,-1.2,0,1.2,2.4],i=>[[.185,.25],[.17,.265],[.15,.28],[.17,.265],[.185,.25]][i],.032),c),jewel(F,0,.215,.032,.026));s(X(patch(A,FR,i=>[[-.50,-.42],[-.54,-.39],[-.59,-r*.01-.26],[-.54,-.39],[-.50,-.42]][i],i=>.032+(i===2?.022:0)),r===4?R.main:R.main),X(strip(A,[[-1.5,-.41],[-.75,-.385],[0,-.30],[.75,-.385],[1.5,-.41]],.030,.058),R.trim),jewel(A,0,-.43,.058,.028));}
       if(r===3)f(...[1,-1].map(d=>place(X(plate([[0,-.034],[.15,.02],[.24,.12],[.10,.055],[0,.034]],.022),R.trim),[d*.09,.04,-.06],[0,PI*.5-d*.62,0])));
-      if(r===4)f(wing([.105,.07,-.08],PI*.20,.95),wing([-.105,.07,-.08],PI*.66,.72,3));
+      
       if(r===5){s(crack(A,[[-.7,-.50],[-.2,-.52],[.1,-.36],[.5,-.44]],.022,.062));flame(foot,[.10,-.06,-.15],.24,.055,-.5);flame(foot,[-.06,-.06,-.17],.19,.046,-.6);flame(shin,[.13,-.34,-.10],.18,.044,-.3);}
       return;}
     if(t==='clog'){
@@ -185,7 +183,7 @@ function leg({kind,r,name,seed,colors},live){
       if(r===2)f(X(hull(F,.35,.47,.018),R.main),...[1,-1].map(d=>X(patch(F,[d*2.95,d*2,d*1.2],[-.18,-.04],.018),R.main)),studs(F,[[1.5,.13],[-1.5,.13]],.022,.028));
       if(r>2){f(X(hull(F,.36,.47,.020),r===5?R.metal:R.trim),jewel(F,0,.165,.028,.030),...[1,-1].map(d=>X(patch(F,[d*2.95,d*2,d*1.0],i=>[[-.18,.02],[-.18,-.02],[-.18,-.08]][i],.022),r===4?R.trim:R.main)));}
       if(r===3)f(place(X(spikeG(.20,.045,-.10),R.trim),[-.03,.07,.47],[.55,0,0]),G(strip(F,[[2.2,.0],[1.6,.12],[2.0,.24],[1.4,.33]],.024,.026)),G(strip(F,[[-2.2,.0],[-1.6,.12],[-2.0,.24],[-1.4,.33]],.024,.026)));
-      if(r===4)f(X(strip(F,[[-1.9,.26],[-1.2,.33],[-.6,.26],[0,.34],[.6,.26],[1.2,.33],[1.9,.26]],.034,.012),R.trim),wing([.135,.01,-.09],PI*.20,.95),wing([-.135,.01,-.09],PI*.66,.72,3));
+      if(r===4)f(X(strip(F,[[-1.9,.26],[-1.2,.33],[-.6,.26],[0,.34],[.6,.26],[1.2,.33],[1.9,.26]],.034,.012),R.trim));
       if(r===5){f(crack(F,[[2.4,.0],[1.6,.10],[2.0,.20],[1.0,.27],[1.4,.35]],.032,.012),crack(F,[[-2.4,.0],[-1.6,.10],[-2.0,.20],[-1.0,.27],[-1.4,.35]],.032,.012),crack(F,[[1.0,.27],[0,.23],[-1.0,.27]],.026,.012),G(slab(F,-.18,.40,.004,-.125,-.105)),...[-.08,0,.08].map(x=>place(X(spikeG(.12,.036,.05),R.metal),[x-.02,.085+.02*(x===0),.38],[.6,0,-x*4])));flame(foot,[.12,-.02,-.15],.25,.06,-.5);flame(foot,[-.08,-.02,-.19],.20,.05,-.6);flame(foot,[.02,.06,-.17],.17,.045,-.6);}
       return;}
     if(t==='moccasin'){
@@ -201,7 +199,7 @@ function leg({kind,r,name,seed,colors},live){
       if(r===2)s(X(patch(A,[-.75,0,.75],i=>[[-.52,-.45],[-.57,-.42],[-.52,-.45]][i],i=>.030+(i===1?.014:0)),R.trim),...[-1,1].map(d=>on(A,d*1.5,-.50,.012,X(studG(.045,.028),R.main),PI/4))),f(X(hull(F,.33,.42,.016),R.main));
       if(r>2){f(X(hull(F,.33,.42,.018),r===5?R.metal:R.trim),jewel(F,0,.215,.016,.028));s([-1,1].map(d=>on(A,d*1.35,top-.02,.052,X(studG(.062,.036),R.trim),PI/4)),jewel(A,0,top-.01,.062,.030));}
       if(r===3)[[.6,.20],[1.1,.23],[-.9,.18]].forEach(([a,h],i)=>s(on(A,a+PI*.55*(a<0?-1:1),-.42,.02,place(X(plate([[-.022,0],[.022,0],[.030,h*.7],[0,h],[-.026,h*.55]],.012),i%2?R.main:R.trim),[0,0,0],[.42,0,0]))));
-      if(r===4)f(wing([.12,.05,-.09],PI*.20,.95),wing([-.12,.05,-.09],PI*.66,.72,3));
+      
       if(r===5){f(G(slab(F,-.17,.42,.016,-.150,-.134)),crack(F,[[2.4,-.05],[1.8,.05],[2.3,.13],[1.9,.22]],.026,.012),crack(F,[[-2.4,-.05],[-1.8,.05],[-2.3,.13],[-1.9,.22]],.026,.012));flame(foot,[.10,.0,-.17],.26,.06,-.45);flame(foot,[-.07,-.02,-.19],.20,.05,-.5);flame(shin,[.14,-.38,-.12],.19,.046,-.3);}
       return;}
     if(t==='loafer'){
@@ -216,7 +214,7 @@ function leg({kind,r,name,seed,colors},live){
       if(r===2){f(X(hull(F,.33,.45,.018),R.main),...[1,-1].map(d=>X(patch(F,[d*2.95,d*2,d*1.0],[-.17,-.05],.018),R.main)),buckle(F,0,.153,.036,.046));}
       if(r>2)f(X(hull(F,.32,.45,.018),r===5?R.metal:R.trim),jewel(F,0,.155,.036,.034),...[1,-1].map(d=>X(patch(F,[d*2.95,d*2,d*1.0],i=>[[-.17,.03],[-.17,-.03],[-.17,-.08]][i],.020),r===4?R.trim:R.main)));
       if(r===3)f(...[1,-1].map(d=>place(X(plate([[0,-.034],[.15,.03],[.22,.15],[.09,.065],[0,.034]],.022),R.trim),[d*.10,.02,-.09],[0,PI*.5-d*.62,0])),G(slab(F,-.17,.45,.022,-.096,-.082)));
-      if(r===4)f(wing([.115,.03,-.10],PI*.20,.95),wing([-.115,.03,-.10],PI*.66,.72,3));
+      
       if(r===5){f(G(slab(F,-.17,.45,.022,-.098,-.080)),crack(F,[[2.4,.0],[1.7,.08],[2.2,.19],[1.3,.26],[1.7,.32]],.026,.014),crack(F,[[-2.4,.0],[-1.7,.08],[-2.2,.19],[-1.3,.26],[-1.7,.32]],.026,.014));flame(foot,[.10,-.02,-.17],.25,.058,-.5);flame(foot,[-.07,-.02,-.19],.20,.05,-.6);flame(foot,[.02,.04,-.16],.18,.045,-.5);}
       return;}
     /* slipper: plump cloth shoe with a curled toe and a thick fur collar */
@@ -232,12 +230,14 @@ function leg({kind,r,name,seed,colors},live){
     if(r===2)f(...[[0,.26],[1.1,.23],[-1.1,.23],[1.6,.33],[-1.6,.33]].map(([u,z])=>on(F,u,z,.008,X(studG(.030,.022),R.trim))),...[1,-1].map(d=>X(patch(F,[d*2.95,d*2,d*1.2],[-.18,-.05],.016),R.main)),X(patch(F,[-1.4,0,1.4],i=>[[.10,.19],[.07,.225],[.10,.19]][i],.030),R.main));
     if(r>2)f(X(patch(F,[-1.9,-1,0,1,1.9],i=>[[.12,.20],[.10,.24],[.07,.32],[.10,.24],[.12,.20]][i],.030),r===4?R.trim:r===5?R.metal:R.main),jewel(F,0,.16,.034,.034),...[1,-1].map(d=>X(patch(F,[d*2.95,d*2,d*1.0],i=>[[-.18,.05],[-.18,-.01],[-.18,-.07]][i],.020),r===4?R.main:r===3?R.trim:R.main)));
     if(r===3)f(G(strip(F,[[2.6,.19],[1.9,.28],[2.5,.34]],.022,.010)),G(strip(F,[[-2.6,.19],[-1.9,.28],[-2.5,.34]],.022,.010)));
-    if(r===4)f(X(strip(F,[[-2.6,.22],[-1.9,.31],[-1.2,.27]],.026,.010),R.trim),X(strip(F,[[2.6,.22],[1.9,.31],[1.2,.27]],.026,.010),R.trim),wing([.13,.02,-.10],PI*.20,.95),wing([-.13,.02,-.10],PI*.66,.72,3));
+    if(r===4)f(X(strip(F,[[-2.6,.22],[-1.9,.31],[-1.2,.27]],.026,.010),R.trim),X(strip(F,[[2.6,.22],[1.9,.31],[1.2,.27]],.026,.010),R.trim));
     if(r===5){f(G(slab(F,-.18,.44,.020,-.128,-.108)),crack(F,[[2.5,.20],[1.7,.26],[2.2,.32],[1.2,.36]],.028,.010),crack(F,[[-2.5,.20],[-1.7,.26],[-2.2,.32],[-1.2,.36]],.028,.010));flame(foot,[.12,-.02,-.16],.25,.058,-.5);flame(foot,[-.08,-.02,-.20],.20,.05,-.6);flame(foot,[tip[0],tip[1]+.01,tip[2]],.15,.040,-.3);}
   }
   return {shin,foot};}
 
-export function build(o){const live=[],r=Math.max(0,Math.min(5,o.r|0)),k=KINDS.includes(o.kind)?o.kind:'boot',p={...o,r,kind:k,seed:(o.seed>>>0)||1},A=leg(p,live),B=leg(p,live),flip=l=>place(group(l),null,null,[-1,1,1]);
+/* legendary gets its wings, suns and golden dust from legend.js */
+export function build(o){return (o.r|0)===4?gild("boots",make(o),o):make(o);}
+function make(o){const live=[],r=Math.max(0,Math.min(5,o.r|0)),k=KINDS.includes(o.kind)?o.kind:'boot',p={...o,r,kind:k,seed:(o.seed>>>0)||1},A=leg(p,live),B=leg(p,live),flip=l=>place(group(l),null,null,[-1,1,1]);
   const out={add:{shinL:[group(A.shin)],footL:[group(A.foot)],shinR:[flip(B.shin)],footR:[flip(B.foot)]},hide:['foot']};
   /* small flames lick and lean; each has its own beat */
   if(live.length)out.tick=t=>live.forEach((m,i)=>{const b=m.userData.b||(m.userData.b={s:m.scale.clone(),z:m.rotation.z,x:m.rotation.x}),w=i*2.3,h=1+.20*Math.sin(t*7.1+w)+.12*Math.sin(t*12.7+w*1.7);m.scale.set(b.s.x*(1.06-.16*(h-1)),b.s.y*h,b.s.z);m.rotation.z=b.z+.13*Math.sin(t*4.3+w);m.rotation.x=b.x+.08*Math.sin(t*5.2+w);});
