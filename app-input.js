@@ -2,7 +2,7 @@
 'use strict';
 /* ---------- events ---------- */
 document.addEventListener('click',function(e){
-  if(state&&state.timers&&tmRunKeys().length&&(!TMS.au||TMS.au.paused)&&!ui.timerAlert.length){try{tmKeepAlive();}catch(x){}}
+  if(state&&state.timers&&tmRunKeys().length&&!tmSilent()&&(!TMS.au||TMS.au.paused)&&!ui.timerAlert.length){try{tmKeepAlive();}catch(x){}}
   var b=e.target.closest('[data-act]');if(!b||!state||b.tagName==='INPUT')return;
   var a=b.dataset.act,id=b.dataset.id,q;
   if(a==='close-bg'){if(e.target!==b)return;ui.modal=null;render();return;}

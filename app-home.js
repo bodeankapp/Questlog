@@ -81,7 +81,9 @@ function tmUrls(){if(TMS.urls)return TMS.urls;var r=8000,q=[],i;for(i=0;i<r*2;i+
   TMS.urls={keep:wavUrl(q,r),alarm:wavUrl(a,R)};return TMS.urls;}
 function tmAudio(){if(!TMS.au){TMS.au=new Audio();TMS.au.loop=true;TMS.au.addEventListener('timeupdate',tmCheck);}return TMS.au;}
 function tmRunKeys(){var o=[],k;for(k in state.timers)if(state.timers[k]&&state.timers[k].end)o.push(k);return o;}
-function tmKeepAlive(){var run=tmRunKeys().length,au=TMS.au;
+/* the silent sound keeps a browser tab awake, but it also takes the speaker: Android then turns other music down. In the app the phone's own alarm rings, so no sound is needed */
+function tmSilent(){return typeof isNative==='function'&&isNative()&&!!nPlug('LocalNotifications')&&!TA.denied;}
+function tmKeepAlive(){var run=tmRunKeys().length&&!tmSilent(),au=TMS.au;
   if(run&&!ui.timerAlert.length){au=tmAudio();var u=tmUrls().keep;if(au.dataset.k!=='keep'){au.src=u;au.dataset.k='keep';}au.volume=1;var p=au.play();if(p&&p.catch)p.catch(function(){});tmMedia();}
   else if(au&&au.dataset.k==='keep'){au.pause();au.removeAttribute('src');au.dataset.k='';if('mediaSession' in navigator){try{navigator.mediaSession.metadata=null;}catch(x){}}}}
 function tmMedia(){if(!('mediaSession' in navigator))return;var k=tmRunKeys()[0],it=k&&tmItem(k);try{navigator.mediaSession.metadata=new MediaMetadata({title:it?it.title:'Timer',artist:'Life Questlog timer'});
@@ -94,7 +96,7 @@ function tmFmt(ms){var s=Math.ceil(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%
 function tmStart(key){var it=tmItem(key);if(!it||!it.tmin)return;var r=state.timers[key],left=r&&r.left!=null?r.left:tmTotal(key);if(left<=0)left=tmTotal(key);
   state.timers[key]={end:Date.now()+left,left:null};
   try{if(window.Notification&&Notification.permission==='default')Notification.requestPermission();}catch(x){}
-  tmUrls();tmAudio().dataset.k='';tmKeepAlive();}
+  tmUrls();if(!tmSilent())tmAudio().dataset.k='';tmKeepAlive();}
 function tmPause(key){var r=state.timers[key];if(r&&r.end){state.timers[key]={end:0,left:Math.max(1000,r.end-Date.now())};}}
 function tmStopAlarm(){if(TMS.alarmT){clearTimeout(TMS.alarmT);TMS.alarmT=0;}var au=TMS.au;if(au&&au.dataset.k==='alarm'){au.pause();au.removeAttribute('src');au.dataset.k='';}}
 function tmFire(key){var it=tmItem(key),r0=state.timers[key],quiet=!!(r0&&typeof taRang==='function'&&taRang(key,r0.end));delete state.timers[key];if(!it)return;if(it.done||(key.charAt(0)==='q'&&isDone(it)))return;if(ui.timerAlert.indexOf(key)<0)ui.timerAlert.push(key);

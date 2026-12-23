@@ -46,6 +46,7 @@ let n=await mark();await tap('tm-toggle',Q.key);await p.waitForTimeout(500);
 let s=(await since(n,'schedule')).pop(),x=s&&s.a.notifications.find(o=>o.id===Q.nid),end=await endOf(Q.key);
 console.log('start:',x&&x.title,'| channel',x&&x.channelId,'| idle',x&&x.schedule.allowWhileIdle,'| at end:',!!x&&new Date(x.schedule.at).getTime()===end,'| sound',x&&x.sound,
   '| exact checked:',(await since(n)).some(o=>o.m==='checkExact'),'| channel looked up:',(await ln()).some(o=>o.m==='listChannels'),'| dialogs',dialogs.length);
+console.log('music stays loud: no sound while it runs',await p.evaluate(()=>!TMS.au||TMS.au.paused));
 // pause
 n=await mark();await tap('tm-toggle',Q.key);await p.waitForTimeout(500);
 console.log('pause: cancelled',(await since(n,'cancel')).some(o=>o.a.notifications.some(y=>y.id===Q.nid)),'| pending',Object.keys(await pend()).length);
