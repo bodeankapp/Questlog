@@ -5,7 +5,8 @@
      the Android app also writes a readable copy per weekday to Documents/Life Questlog on the phone.
    - Update check for testers (Android app): shows a banner when a newer test build is published. */
 'use strict';
-var APP_VER=(function(){var s=document.querySelector('script[src*="app-boot.js"]'),m=s&&/[?&]v=(\d+)/.exec(s.getAttribute('src'));return m?+m[1]:0;})();
+/* from this file's own address: the app-boot tag comes later in the page and does not exist yet at this point (that made this 0 up to v170) */
+var APP_VER=(function(){var s=document.currentScript,m=s&&/[?&]v=(\d+)/.exec(s.getAttribute('src')||'');return m?+m[1]:0;})();
 var NV={upd:null,lastWidget:'',lastRem:'',snapDay:''};
 
 /* ---------- daily reminder ---------- */
