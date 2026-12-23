@@ -137,4 +137,4 @@
 
 /* dark garden: cards lift off the night page with a faint moonlit top edge (colour/shadow only) */
 :root[data-ui="bloom"][data-theme="dark"] .card{background:linear-gradient(180deg,#33253d,var(--panel) 150px);box-shadow:inset 0 1px 0 rgba(255,220,240,.07),var(--shadow)}
-:root[data-ui="bloom"][data-theme="dark"] .sstrip,:root[data-ui="bloom"][data-theme="dark"] .fs{background:var(--panel2);border-color:var(--line)}
+:root[data-ui="bloom"][data-theme="dark"] .fs{background:var(--panel2);border-color:var(--line)}

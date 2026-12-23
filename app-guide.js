@@ -16,8 +16,8 @@ var INTRO={
     'Real life counts here: everything you finish today fires you up for +3% attack, up to +15%, until midnight.',
     'A first win pays XP, gold and a chest with gear. Each of the nine bosses drops a key piece; all nine open the door beyond level 99.']},
   hero:{t:'Your hero',b:[
-    'Tap a gear slot to swap what you\'re wearing. Chests from weekly goals, perfect days and boss wins drop loot into Storage.',
-    'Skills grow from the habits you tag with them. Forge shards upgrade your gear: the Forge lives at the top of Storage, and you upgrade an item from its own row. Your companion gives a bonus.']},
+    'Tap a gear slot to swap what you\'re wearing, or put on everything better with one button. Chests and boss wins drop loot into Storage.',
+    'Skills grow from the habits you tag with them. Forge shards upgrade your gear: the Forge lives at the top of Storage, and you upgrade an item after tapping it. Your companion gives a bonus.']},
   shop:{t:'The Shop',b:[
     'Spend gold on gear, potions and forge shards. You earn gold from quests, chests and bosses.',
     'Gear changes every day, shards restock every Monday.',

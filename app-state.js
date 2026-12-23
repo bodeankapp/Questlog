@@ -281,7 +281,7 @@ var UPB=[8,10,12,15,20,25],UPF=[1,0.4,0.25],TIERN=['Basic shards','Refined shard
 function upCost(r){var ri=r.mythic?5:Math.max(0,LOOT.RARITIES.map(function(x){return x.id;}).indexOf(r.rarity));return Math.max(1,Math.round(UPB[ri]*UPF[Math.min(2,r.up|0)]));}
 function upTier(r){return Math.min(2,r.up|0);}
 function convertShards(n){var f=TIERK[n],t=TIERK[n+1],c=CONV[n];if(state[f]<c){toast('Need '+c+' '+TIERN[n].toLowerCase());return;}state[f]-=c;state[t]+=1;toast('1 '+TIERN[n+1].replace('shards','shard').toLowerCase()+' forged');commit();}
-/* the Forge (shard counts and conversions) is the strip at the top of Storage: storeStrip() in app-pages.js */
+/* the Forge (shard counts and conversions) is the supplies line at the top of Storage: storeStrip() in app-pages.js */
 function upRef(id){if(id.indexOf('e:')===0)return state.equipped[id.slice(2)]||null;var i=findBag(id);return i>=0?state.inventory[i]:null;}
 function upgradeItem(id){var r=upRef(id);if(!r||(r.up|0)>=3)return;var c=upCost(r);var tk=TIERK[upTier(r)];if(state[tk]<c){toast('Need '+c+' '+TIERN[upTier(r)].toLowerCase());return;}
   state[tk]-=c;r.up=(r.up|0)+1;toast('Upgraded to +'+r.up);commit();}
@@ -291,7 +291,7 @@ function upInfo(r,id){var n=Math.min(3,r.up|0),L=lvl(),cur=resolveItem(r,L),k,ro
   for(k=n+1;k<=3;k++){var c={},p;for(p in r)if(Object.prototype.hasOwnProperty.call(r,p))c[p]=r[p];c.up=k;var nx=resolveItem(c,L),
     ch=SK.filter(function(x){return cur.stats[x];}).map(function(x){return SKL[x]+' '+fv(x,nx.stats[x]);}).join(' · '),cost=Math.max(1,Math.round(UPB[r.mythic?5:Math.max(0,LOOT.RARITIES.map(function(y){return y.id;}).indexOf(r.rarity))]*UPF[k-1]));
     rows+='<div class="upi"><b>+'+k+'</b> <span>'+ch+'</span><small>Costs '+cost+' '+TIERN[k-1].toLowerCase()+' · stats +'+Math.round(UPG[k]*100)+'% in total</small></div>';}
-  return '<div class="infon upn" role="note">'+(n>=3?'This piece is fully upgraded. Stats are +'+Math.round(UPG[3]*100)+'% from the base.':'<div class="small muted">Stats after each upgrade (perks stay the same):</div><div class="upi"><b>Now</b> <span>'+SK.filter(function(x){return cur.stats[x];}).map(function(x){return SKL[x]+' '+fv(x,cur.stats[x]);}).join(' · ')+'</span></div>'+rows)+'<div class="small muted" style="margin-top:6px">Upgrades add to the base stats. Even a maxed piece stays weaker than the next rarity on average. Make Refined and Perfect shards at the top of Storage on the Hero tab.</div>'+prestigeInfo(r)+'</div>';}
+  return '<div class="infon upn" role="note">'+(n>=3?'This piece is fully upgraded. Stats are +'+Math.round(UPG[3]*100)+'% from the base.':'<div class="small muted">Stats after each upgrade (perks stay the same):</div><div class="upi"><b>Now</b> <span>'+SK.filter(function(x){return cur.stats[x];}).map(function(x){return SKL[x]+' '+fv(x,cur.stats[x]);}).join(' · ')+'</span></div>'+rows)+'<div class="small muted" style="margin-top:6px">Upgrades add to the base stats. Even a maxed piece stays weaker than the next rarity on average. Make refined and perfect shards under Forge, at the top of Storage.</div>'+prestigeInfo(r)+'</div>';}
 var PRESTIGE_COST=8;
 function prestigeItem(id){var r=upRef(id);if(!r||!r.mythic||!MYTHIC.canPrestige(r))return;if(lvl()<99){toast('Prestige unlocks at level 99');return;}
   if(state.shards3<PRESTIGE_COST){toast('Need '+PRESTIGE_COST+' perfect shards');return;}
@@ -304,7 +304,8 @@ function prestigeInfo(r){if(!r.mythic||!MYTHIC.canPrestige(r))return '';
 function prestigeHtml(r,id){if(!r.mythic)return '';var d=MYTHIC.byId(r.mythic);if(!d||d.boss>=9)return '';
   if(!MYTHIC.canPrestige(r))return '<div class="small muted" style="margin-top:6px">Prestiged: this piece has the power of the final boss mythic.</div>';
   var ok=lvl()>=99;
-  return '<button class="btn sm'+(ok&&state.shards3>=PRESTIGE_COST?' pri':' ghost')+'" data-act="prestige" data-id="'+id+'" style="margin-top:6px">'+(ok?'Prestige · '+PRESTIGE_COST+' perfect':'Prestige unlocks at level 99')+'</button>';}
+  if(!ok)return '<p class="small muted" style="margin:0 0 6px">Prestige opens at level 99.</p>';
+  return '<button class="btn sm'+(state.shards3>=PRESTIGE_COST?' pri':' ghost')+'" data-act="prestige" data-id="'+id+'" style="margin-top:6px">'+'Prestige · '+PRESTIGE_COST+' perfect'+'</button>';}
 function upHtml(r,id){var n=Math.min(3,r.up|0),pips='',i;for(i=0;i<3;i++)pips+='<i class="pip'+(i<n?' on':'')+'"></i>';
   return '<div class="row sp upr"><span class="pips" aria-label="Upgrade level '+n+' of 3">'+pips+infoBtn('u'+id)+'</span>'+(n>=3?'<span class="small muted">Max upgraded</span>':'<button class="btn sm'+(state[TIERK[n]]>=upCost(r)?'':' ghost')+'" data-act="upgrade" data-id="'+id+'">Upgrade +'+(n+1)+' · '+upCost(r)+' '+TIERN[n].split(' ')[0].toLowerCase()+'</button>')+'</div>'+upInfo(r,id)+prestigeHtml(r,id);}
 function slotOf(r){return r.mythic?MYTHIC.byId(r.mythic).slot:r.slot;}

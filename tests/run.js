@@ -15,7 +15,7 @@ const EXPECT = {
   'battle':         [/BATTLE object/, /^\[\]$/m],
   'dungeon':        [/modal true \[\]/],
   'boss-chest':     [/loot modal .*inv after 1/, /^\[\]$/m],
-  'paperdoll':      [/cells 9/, /errors \[\]/],
+  'paperdoll':      [/cells 6 \| old panels: 0/, /worn: .*Equipped|worn: .*equipped/, /empty: Trinket Nothing equipped/, /button: Equip 2 upgrades \+\d+ power \| arrows 2 \| weak: Sell 1 weak item$/m, /upgrade in place: 1 \| sheet open: true/, /equipped both: true \| button gone: true \| power up: true/, /stats sheet: 6 stats, 5 attributes, bonuses true/, /companion tapped: pet \| drag opens nothing: true \| double tap straightens: true/, /nothing sticks out: true/, /errors \[\]/],
   'freeze':         [/after freeze: q off \| Gym/, /menu btn while frozen: Unfreeze/, /Gym:0:0/, /errors \[\]/],
   'status-updates': [/card\? true/, /"st":"wait"/, /errors \[\]/],
   'projects':       [/"status":"done"/, /errors \[\]/],

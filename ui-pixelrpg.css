@@ -141,8 +141,6 @@
 :root[data-ui="pixelrpg"] .md.tod{box-shadow:0 0 0 2px var(--accent)}
 :root[data-ui="pixelrpg"] .iname{font:700 16px/1.25 var(--pix)}
 :root[data-ui="pixelrpg"] .rar{font:600 12px var(--pix);letter-spacing:.04em}
-:root[data-ui="pixelrpg"] .slotbtn{border-radius:3px;border:0;background:var(--track);box-shadow:inset 2px 2px 0 var(--lo),0 0 0 2px var(--edge)}
-:root[data-ui="pixelrpg"] .slotbtn.has{background:var(--panel2);box-shadow:var(--bev-s)}
 :root[data-ui="pixelrpg"] .uichoice b{font:700 16px var(--pix)}
 :root[data-ui="pixelrpg"] .uichoice[aria-pressed="true"]{box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 var(--lo),0 0 0 2px var(--edge),0 0 0 4px var(--accent)}
 :root[data-ui="pixelrpg"] .timer{font:700 56px/1.1 var(--pix)}
@@ -151,14 +149,6 @@
 :root[data-ui="pixelrpg"] .bc-go,:root[data-ui="pixelrpg"] .fightbtn{border-radius:3px;font-family:var(--pix);font-weight:700}
 
 /* fix pass: hero gear, step checkboxes, disabled buttons, level-up window */
-:root[data-ui="pixelrpg"] .pd{border:0;border-radius:4px;background:var(--panel);box-shadow:var(--bev)}
-:root[data-ui="pixelrpg"] .pd-c{border:0;border-radius:3px;background:var(--track);box-shadow:inset 2px 2px 0 var(--lo),0 0 0 2px var(--edge)}
-:root[data-ui="pixelrpg"] .pd-c.has{background:color-mix(in srgb,var(--rc) 18%,var(--panel2));box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 var(--lo),0 0 0 2px var(--edge),0 0 0 4px var(--rc)}
-:root[data-ui="pixelrpg"] .pd-x{background:var(--panel2);box-shadow:var(--bev-s)}
-:root[data-ui="pixelrpg"] .pd-e{font:500 10px var(--pix);letter-spacing:.05em;color:var(--fg);opacity:.85}
-:root[data-ui="pixelrpg"] .pd-l{font:700 13px var(--pix)}
-:root[data-ui="pixelrpg"] .tile{border-radius:3px}
-:root[data-ui="pixelrpg"] .hshop,:root[data-ui="pixelrpg"] .hadj{border-radius:3px;border:0;background:rgba(10,14,34,.85);font:700 13px var(--pix);letter-spacing:.03em;box-shadow:inset 2px 2px 0 rgba(255,255,255,.18),0 0 0 2px var(--hero-accent)}
 :root[data-ui="pixelrpg"] input[type=checkbox]{appearance:none;-webkit-appearance:none;width:24px;height:24px;margin:0;border-radius:2px;background:var(--track);box-shadow:inset 2px 2px 0 var(--lo),0 0 0 2px var(--edge);cursor:pointer;display:inline-grid;place-items:center}
 :root[data-ui="pixelrpg"][data-theme="light"] input[type=checkbox]{background:#fff}
 :root[data-ui="pixelrpg"] input[type=checkbox]:checked{background:linear-gradient(180deg,#8ef0b0,var(--good));box-shadow:inset 2px 2px 0 #c9ffd9,inset -2px -2px 0 #1f7a45,0 0 0 2px var(--edge)}

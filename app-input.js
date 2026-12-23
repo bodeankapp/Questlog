@@ -53,12 +53,13 @@ document.addEventListener('click',function(e){
   else if(a==='sell-junk'){if(ui.junk)sellJunk();else{ui.junk=true;render();setTimeout(function(){if(ui.junk){ui.junk=false;softRender();}},4000);}}
   else if(a==='lo-heal'){ui.noHeal=!ui.noHeal;render();}
   else if(a==='lo-power'){ui.noPower=!ui.noPower;render();}
-  else if(a==='bagf'){ui.bagF=id;render();}else if(a==='sopen'){ui.sOpen=ui.sOpen===id?null:id;render();}else if(a==='eqsel'){ui.eqSel=(ui.eqSel===id)?null:id;ui.bagF=null;render();}else if(a==='bag-jump'){var bs2=document.getElementById('bag-sec');if(bs2)bs2.scrollIntoView({behavior:'smooth',block:'start'});}else if(a==='gear-jump'){var gs2=document.getElementById('gear-sec');if(gs2)gs2.scrollIntoView({behavior:'smooth',block:'start'});}
+  else if(a==='sopen'){ui.modal={type:'item',id:id};render();}
+  else if(a==='eqsel'){ui.modal={type:'item',id:'e:'+id};render();}
+  else if(a==='hstats'){ui.modal={type:'hstats'};render();}
+  else if(a==='equip-ups')equipUps();
   else if(a==='fold'){ui.open=ui.open||{};ui.open[id]=!ui.open[id];render();}
   else if(a==='ics-export'){saveFile('questlog-events.ics',icsExport(),'text/calendar');ui.icsMsg='Calendar file saved to your downloads.';render();}
   else if(a==='hgoal'){ui.hGoal=id;ui.menuId=null;ui.confirmId=null;ui.evMenu=null;var td=today();ui.pDate=td;ui.pMonth=td.slice(0,7);ui.pYear=+td.slice(0,4);render();}
-  else if(a==='v-reset'){if(V.inst&&V.inst.resetView)V.inst.resetView();ui.vRot=true;var vr=$('#v-rot');if(vr)vr.setAttribute('aria-pressed','true');}
-  else if(a==='v-rot'){ui.vRot=!ui.vRot;if(V.inst&&V.inst.setAutoRotate)V.inst.setAutoRotate(ui.vRot);b.setAttribute('aria-pressed',String(ui.vRot));}
   else if(a==='toggle')toggleRec(id);
   else if(a==='claim')claim(id);
   else if(a==='reopen')reopen(id);
@@ -84,7 +85,6 @@ document.addEventListener('click',function(e){
   else if(a==='fav')favToggle(id);
   else if(a==='door'){if(baseDone()>=9){var firstOpen=!state.doorOpen;state.doorOpen=true;ui.modal={type:'door',first:firstOpen};commit();}}
   else if(a==='trophy'){ui.modal={type:'trophy',i:+id};render();}
-  else if(a==='better'){ui.modal={type:'better',slot:id};render();}
   else if(a==='pj-open'){ui.projId=id;window.scrollTo(0,0);render();}
   else if(a==='pj-back'){ui.projId=null;ui.pjDel=null;window.scrollTo(0,0);render();}
   else if(a==='pj-new'){ui.pjNew=!ui.pjNew;ui.focusPj=ui.pjNew?'pj-title':null;render();}
