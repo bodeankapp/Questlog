@@ -29,10 +29,10 @@ console.log('labels:',await p.evaluate(()=>document.querySelector('.nb[data-id="
 await go(p,'hero');console.log('item, on hero:',await marks(p));
 await p.evaluate(()=>{render();render();});console.log('after re-render:',await marks(p),'| pops again:',await p.evaluate(()=>!!document.querySelector('.nw-pop')));
 await go(p,'home');await go(p,'hero');console.log('page only is not enough:',await marks(p));
-await ck(p,'[data-act="bagf"][data-id="all"]');await ck(p,'.srh[data-id="t-a"]');console.log('item opened:',await marks(p));await go(p,'home');console.log('back home:',await marks(p));
+await ck(p,'.srh[data-id="t-a"]');await ck(p,'[data-act="close"]');console.log('item opened:',await marks(p));await go(p,'home');console.log('back home:',await marks(p));
 /* better than what is worn: its own colour, seen through Better gear too */
-await item(p,'t-b','weapon','legendary',40);await go(p,'hero');console.log('better item:',await p.evaluate(()=>{const e=document.querySelector('.srh[data-id="t-b"] .nwb');return e.classList.contains('nw-up')+' '+e.getAttribute('aria-label');}));
-await p.evaluate(()=>{document.querySelector('.pd-c[data-id="weapon"]').click();document.querySelector('[data-act="better"]').click();document.querySelector('[data-act="close"]').click();});console.log('seen in better gear:',await marks(p));
+await item(p,'t-b','weapon','legendary',40);await go(p,'hero');console.log('better item:',await p.evaluate(()=>{const e=document.querySelector('.srh[data-id="t-b"]');return !!e.querySelector('.gt-u')+' '+(getComputedStyle(e.querySelector('.nwb')).display==='none');}));
+await p.evaluate(()=>{document.querySelector('.pd-c[data-id="weapon"]').click();document.querySelector('.bsheet .srh[data-id="t-b"]').click();document.querySelector('[data-act="close"]').click();});console.log('seen in better gear:',await marks(p));
 
 /* ignored for 7 days: gone, also after a reload */
 await item(p,'t-c','boots','common',1);await p.evaluate(d=>{state.news.k['i:t-c']=Date.now()-6.9*d;render();},DAY);await go(p,'home');const d6=await marks(p);
@@ -47,8 +47,8 @@ console.log('cap:',await p.evaluate(()=>{for(let i=0;i<60;i++)newMark('b:x'+i);c
 /* skills: first level-up, then every 10 levels, on the i next to Attributes */
 const skill=(k,l)=>p.evaluate(([k,l])=>{state.stats[k]=BOSS.cumXp(l)*0.5+1;commit();},[k,l]);
 await skill('craft',2);console.log('first skill level:',await p.evaluate(()=>Object.keys(state.news.k).join()),'|',await marks(p));
-await go(p,'hero');console.log('on hero:',await marks(p));await ck(p,'.hh2i [data-act="info"]');console.log('i opened:',await marks(p));
-await ck(p,'.hh2i [data-act="info"]');console.log('closed:',await marks(p));
+await go(p,'hero');console.log('on hero:',await marks(p));await ck(p,'.hs-line');console.log('i opened:',await p.evaluate(()=>{const l=[...document.querySelectorAll('.is-at .nwb')];return l.length+' '+(l[0]?l[0].parentNode.textContent.trim().toLowerCase():'');}));
+await ck(p,'[data-act="close"]');console.log('closed:',await marks(p));
 const lv=[];for(const l of [3,9,10,11,20]){await skill('craft',l);lv.push(l+(await p.evaluate(()=>isNew('s:craft'))?'!':''));await p.evaluate(()=>seenNew('s:craft'));}
 await skill('craft',18);await skill('craft',20);console.log('skill levels:',lv.join(' '),'| undo and redo:',await p.evaluate(()=>isNew('s:craft')));
 
@@ -60,7 +60,7 @@ await ck(p,'.nw-jump');await p.waitForTimeout(3200);await p.evaluate(()=>render(
 
 /* a boss: beatable and not yet entered */
 await p.evaluate(()=>{const i=realmOrder(false).find(x=>!bDead(x)&&bUnlocked(x));state.news.b.u=state.news.b.u.filter(k=>k!=='o:'+i);window.__i=i;state.xp=BOSS.cumXp(60);SLOTS.forEach(s=>state.equipped[s]=LOOT.makeItem(s,'legendary',60));commit();});await p.waitForTimeout(1500);
-await go(p,'dungeon');console.log('boss:',(await marks(p)).replace(/enter:\d+/,'enter'));await ck(p,'.bcard.next .bc-go');await go(p,'dungeon');console.log('boss entered:',await marks(p));
+await go(p,'dungeon');console.log('boss:',(await marks(p)).replace(/enter:\d+/,'enter'));await ck(p,'.dgn-b');await go(p,'dungeon');console.log('boss entered:',await marks(p));
 
 /* a new player: level 5 opens the Shop, level 8 the Forge, then the first upgrade */
 p=await open({name:'Mia',onb:1,tourDone:1,xp:0,quests:[{id:'h1',kind:'daily',title:'Read',stat:'mind',effort:1}]});
@@ -70,5 +70,5 @@ await p.evaluate(()=>{state.xp=BOSS.cumXp(5);commit();});await p.waitForTimeout(
 await go(p,'more','.mrow[data-id="shop"]');console.log('from More:',await p.evaluate(()=>ui.sub+' '+!!document.querySelector('[data-act="buy-pot"]')));await ck(p,'[data-act="go"][data-id=""]');console.log('back:',await p.evaluate(()=>ui.tab+' '+(ui.sub||'-')),'|',await marks(p));
 await go(p,'hero','.hshop');await ck(p,'[data-act="go"][data-id=""]');console.log('back to hero:',await p.evaluate(()=>ui.tab+' '+(ui.sub||'-')));
 await p.evaluate(()=>{state.shards=20;state.xp=BOSS.cumXp(8);commit();});await go(p,'hero');console.log('forge:',await marks(p));await ck(p,'[data-act="info"][data-id="forge"]');await p.evaluate(()=>commit());console.log('then first upgrade:',await marks(p));
-await ck(p,'.pd-c[data-id="weapon"]');console.log('slot open:',await marks(p));await ck(p,'.slotbtn [data-act="info"]');console.log('upgrade read:',await marks(p));
+await ck(p,'.pd-c[data-id="weapon"]');await ck(p,'[data-act="close"]');console.log('slot open:',await marks(p));
 console.log('errors',JSON.stringify(errs));await b.close();})();

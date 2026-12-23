@@ -63,7 +63,7 @@ function newPut(el,pos,key,better){if(el.querySelector('.nwb'))return;var pk=key
   var a=el.getAttribute('aria-label');if(a){el.setAttribute('data-nwl',a);el.setAttribute('aria-label',a+', new');}}
 /* runs after every screen update, and may run again on the same screen */
 function newPaint(){var app=$('#app');if(!app)return;
-  [].forEach.call(app.querySelectorAll('.nwb,.nw-jump'),function(e){e.remove();});
+  [].forEach.call(app.querySelectorAll('.nwb,.nw-jump'),function(e){if(!e.closest('.is-at'))e.remove();}); /* the ones in the stats sheet are drawn with it */
   [].forEach.call(app.querySelectorAll('[data-nwl]'),function(e){e.setAttribute('aria-label',e.getAttribute('data-nwl'));e.removeAttribute('data-nwl');});
   if(NW.io){NW.io.disconnect();NW.io=null;}
   if(!state||TR.on||state.tickHint||gateView())return; /* first the tour and the first tick */

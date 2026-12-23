@@ -23,7 +23,7 @@ const tick=(p,id)=>p.evaluate(id=>document.querySelector('li.todo [data-act="tog
  await tick(p,'a');await p.waitForTimeout(300);console.log('Read after tick:',JSON.stringify(await Q(p,'a')));
  await tick(p,'g');await p.waitForTimeout(300);console.log('Gym after tick:',JSON.stringify(await Q(p,'g')));
  await tick(p,'w');await p.waitForTimeout(300);console.log('Walk after tick:',JSON.stringify(await Q(p,'w')));
- await tick(p,'a');await p.waitForTimeout(300);console.log('Read after undo:',JSON.stringify(await Q(p,'a')));
+ await p.waitForTimeout(400);await tick(p,'a');await p.waitForTimeout(300);console.log('Read after undo:',JSON.stringify(await Q(p,'a')));
  all.push(...errs);await p.close();
  // 2) without a freeze, two missed days end the streak; the free pass works once per 7 days
  ({p,errs}=await open(b,{xp:3000,sfz:0,sfzSeen:off(-3),quests:[

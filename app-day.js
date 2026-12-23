@@ -15,7 +15,7 @@ function dayBar(d,n){var g=dayGoal(n),won=!!g&&d>=g,full=n>0&&d>=n,b=segBar(d,n)
   if(g)b=b.replace('<span class="sgs">','<span class="sgw"><span class="sgs">').replace('</span><b class="num">','</span><button class="dch'+(won?' won':'')+'" style="left:'+(g/n*100).toFixed(1)+'%" data-act="info" data-id="dchest" aria-expanded="'+!!(ui.info&&ui.info.dchest)+'" aria-label="Daily chest: '+(won?'earned, opens tomorrow':'at '+g+' of '+n+' habits')+'">'+iaArt('chest-wood',{size:30},ic('chest'))+'</button></span><b class="num">').replace('role="img" ','');
   if(full)b=b.replace('class="segs','class="segs fire');if(g)b=b.replace('class="segs','class="segs hasch');
   return b+(ui.info&&ui.info.dchest?'<p class="small muted infon" role="note">Do '+g+' of your '+n+' habits today and you earn a daily chest. It opens tomorrow. Any day with '+FEAT.DAY_CHEST_MIN+' habits or more counts.</p>':'')+
-    (won?'<p class="dcl">'+(p?esc(p.name)+' is off to fetch your chest. Back tomorrow!':'Chest earned! It opens tomorrow.')+'</p>':'');}
+    (won&&!Object.keys(HOLD.ids).length?'<p class="dcl">'+(p?esc(p.name)+' is off to fetch your chest. Back tomorrow!':'Chest earned! It opens tomorrow.')+'</p>':'');}
 /* called after every commit: the companion says goodbye once, at the moment the chest is earned */
 function daySync(){if(!state)return;var t=today(),w=dayWon();if(DAY.day===t&&w&&!DAY.won&&petObj()&&DAY.said!==t){DAY.said=t;setTimeout(function(){bubSay('Chest earned! I\'ll go and get it for you.');},1500);}DAY.day=t;DAY.won=w;}
 var DAY={day:'',won:false,said:''};

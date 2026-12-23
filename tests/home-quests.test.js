@@ -18,7 +18,7 @@ await shot('day',true);
 await p.evaluate(()=>{[...document.querySelectorAll('[data-act="ev-toggle"]')].find(b=>b.closest('article,li,div').textContent.includes('Dentist')).click();});await p.waitForTimeout(400);
 console.log('dentist done:',await p.evaluate(()=>window.__ql.state.events.find(e=>e.id==='ev1').done));
 // a ticked habit stays put for a moment, then folds away behind "n done today"; the flame opens the streak card with the freezes
-console.log('ticked row:',await p.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),b=document.querySelector('.todos.open .check'),id=b.dataset.id,at=()=>{const e=document.querySelector('.todos.open [data-act="toggle"][data-id="'+id+'"]');return e?Math.round(e.getBoundingClientRect().top):'folded';},y=at();b.click();await w(60);const y2=at();await w(1700);
+console.log('ticked row:',await p.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),b=document.querySelector('.todos.open .check'),id=b.dataset.id,at=()=>{const e=document.querySelector('.todos.open [data-act="toggle"][data-id="'+id+'"]');return e?Math.round(e.closest('li').getBoundingClientRect().top):'folded';},y=at();b.click();await w(60);const y2=at();await w(1700);
   return 'stays '+(y2===y)+' then '+at()+' | '+document.querySelector('.donef summary').textContent+' | open list '+!!document.querySelector('.todos.open .todo:not(.done)');}));
 await p.evaluate(()=>{const l=document.getElementById('lvup');if(l)l.remove();document.querySelector('[data-act="streak"]').click();});console.log('streak card:',await p.evaluate(()=>{const e=document.getElementById('lvup'),t=e.innerText.replace(/\s+/g,' ');e.remove();return t;}));
 // Week tab
