@@ -117,7 +117,7 @@ function chestTier(c){var b=BOSS.BOSSES[c.boss],rl=b?b.recLevel:1; /* minor boss
 var START={d1:{it:['rare']},d2:{it:['rare'],heal:1},d3:{it:['rare','rare']},d4:{it:['ultra'],power:1},d5:{it:['rare','ultra']},d6:{it:['ultra'],sh:20},d7:{it:['legendary','ultra']},
   l5:{it:['rare','rare']},l10:{it:['rare','ultra']}},START_DAYS=7,GIFT_LV=10;
 /* gold in every chest is random between two limits, each kind its own; [low, high, growth per level] */
-var CHEST_GOLD={start:[40,160,0.05],level:[60,200,0.05],day:[8,26,0.075],week:[45,130,0.045],month:[150,380,0.045],minor:[20,60,0.05],major:[80,240,0.05],echo:[150,400,0.02]};
+var CHEST_GOLD={start:[40,160,0.05],level:[60,200,0.05],day:[8,26,0.075],week:[45,130,0.045],month:[150,380,0.045],minor:[20,60,0.05],major:[80,240,0.05],echo:[150,400,0.02],bounty:[10,45,0.05]};
 function chestGold(k){var g=CHEST_GOLD[k],m=1+g[2]*(lvl()-1);return Math.round((g[0]+Math.random()*(g[1]-g[0]))*m);}
 function startTitle(k){return k.charAt(0)==='l'?'Level '+k.slice(1)+' chest':'Starter chest \u00b7 day '+k.slice(1)+' of '+START_DAYS;}
 /* called from actAdd on every completed thing: the first one of a day may earn a starter chest and the comeback bonus */
@@ -147,7 +147,7 @@ function chestList(){var t=today(),L=[],mon=monday(),cym=t.slice(0,7);
   [cym,prevMonth(cym)].forEach(function(ym,i){if(monthChest(ym).eligible)L.push({key:'ch-m'+ym,act:'open-mchest',id:ym,title:'Monthly chest',sub:(i?'Last month':monthName(ym).split(' ')[0])+' \u00b7 the big one',mods:LOOT.MONTHLY_MODS,head:'4 items, plus gold.',note:'Fixed odds: your level and luck do not change them. No Common, Uncommon or Rare.'});});
   [mon,FEAT.addDays(mon,-7)].forEach(function(wk,i){if(FEAT.chestStatus(state,wk,t).eligible)L.push({key:'ch-w'+wk,act:'open-chest',id:wk,title:'Weekly chest',sub:i?'Last week':'This week',mods:LOOT.WEEKLY_MODS,head:'3 items.',note:'If 3 weekly chests in a row have nothing Rare or better, the next one guarantees a Rare or better.'});});
   dayChestList().forEach(function(dk){L.push({key:'ch-d'+dk,act:'open-day',id:dk,title:'Daily chest',sub:'For '+dayLabel(dk),mods:DAYMODS,head:'1 item and gold.',note:'If 5 daily chests in a row have nothing Rare or better, the next one guarantees a Rare or better.'});});
-  return L;}
+  return L.concat(bountyChests());}
 /* painted item art (itemart.js) with the old icon as fallback */
 function iaArt(k,o,fb){return typeof ITEMART!=='undefined'?ITEMART.svg(k,o):(fb||'');}
 function chestSlider(){var L=chestList();if(!L.length)return '';
@@ -248,8 +248,8 @@ function itemHtml(ref,opt){opt=opt||{};var L=lvl(),it=resolveItem(ref,L);if(!it)
     '<div class="iname">'+(typeof SPRITE!=='undefined'&&SPRITE.forItem(it)?SPRITE.img(it,'spr-n'):GEARICON.svg(it,'gi-n'))+'<span>'+esc(it.name)+'</span></div><div class="stt">'+st+'</div>'+cmp+perks+(it.flavour?'<div class="perk"><i>“'+esc(it.flavour)+'”</i></div>':'')+(opt.actions||'')+'</div>';}
 
 /* ---------- boss ---------- */
-function winFor(i){var h=heroObj(),k=JSON.stringify([h.level,h.stats,h.skillLevels,h.healPct,i]);if(!winCache[k]){winCache={};}return winCache[k]||(winCache[k]=BOSS.winChance(h,i));}
-function fightBoss(i){var preL=lvl(),b=BOSS.BOSSES[i],hero=heroObj(),useH=state.potions.heal>0&&!ui.noHeal,useP=state.potions.power>0&&!ui.noPower,res=BOSS.fight(hero,i,null,{heal:useH,power:useP}),first=state.bossesDefeated.indexOf(i)<0,rew=null,chest=null;
+function winFor(i){var h=fightHero(),k=JSON.stringify([h.level,h.stats,h.skillLevels,h.healPct,i]);if(!winCache[k]){winCache={};}return winCache[k]||(winCache[k]=BOSS.winChance(h,i));}
+function fightBoss(i){var preL=lvl(),b=BOSS.BOSSES[i],hero=fightHero(),useH=state.potions.heal>0&&!ui.noHeal,useP=state.potions.power>0&&!ui.noPower,res=BOSS.fight(hero,i,null,{heal:useH,power:useP}),first=state.bossesDefeated.indexOf(i)<0,rew=null,chest=null;
   var paid=state.bossPaid.indexOf(i)>=0;petFought(hero,res);
   if(res.win&&first&&paid)state.bossesDefeated.push(i);
   if(res.win&&first&&!paid){rew=b.reward;state.bossesDefeated.push(i);if(i<9)state.trophies.push({boss:i,date:today(),level:lvl(),rounds:res.rounds});award(b.weakness,rew.xp,'Defeated '+b.name);state.gold+=rew.gold;

@@ -13,6 +13,7 @@ var INTRO={
   dungeon:{t:'Welcome to the Dungeon',b:[
     'Every boss is a bad habit. Check the win chance before you charge in. Losing costs nothing but a bit of pride.',
     'Your level, gear and skills set your attack, defence and health. Train a boss\'s weak skill for +10% attack. Potions are used automatically.',
+    'Real life counts here: everything you finish today fires you up for +3% attack, up to +15%, until midnight.',
     'A first win pays XP, gold and a chest with gear. Each of the nine bosses drops a key piece; all nine open the door beyond level 99.']},
   hero:{t:'Your hero',b:[
     'Tap a gear slot to swap what you\'re wearing. Chests from weekly goals, perfect days and boss wins drop loot into Storage.',
@@ -61,6 +62,7 @@ var GUIDE_RULES=[
     'Be honest about it. Nobody checks, but nobody else levels up either.',
     'Streaks pay extra: +10% XP for every day in a row, up to +50%.',
     'Everything you finish pays, always. On a monster day the extra XP counts for a little less, so marking it all Epic is no shortcut. Showing up tomorrow is.',
+    'The daily bounty on Home is one small goal from what you already planned. Finish it for a small chest. Miss it and nothing happens.',
     'Gold comes with every bit of XP. Tasks and events also drop forge shards, with a daily limit.']],
   ['Streaks',[
     'Miss one day of a habit and its streak survives, once every '+GRACE_GAP+' days.',

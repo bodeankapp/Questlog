@@ -300,6 +300,7 @@ var BOSS = (function () {
     function say(s, force) { if (log.length < (force ? MAXLOG : MAXLOG - 2)) log.push(s); }
     if (pen < 1) say('Level pressure: you are ' + (boss.recLevel - hero.level) + ' levels under the recommended level, so your attack, defence and health are cut to ' + r0(pen * 100) + '%.');
     say('A wild ' + boss.name + ' appears! (' + boss.title + ').' + (weak ? ' Your ' + boss.weakness + ' training exploits its weakness (+10% attack).' : ''));
+    if (hero.fired) say('You are fired up by what you did today: +' + hero.fired + '% attack.');
     var enraged = false, phaseNow = null;
 
     if (duo) say(duo.name + ' fights at its side!');
