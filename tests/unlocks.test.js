@@ -10,8 +10,8 @@ const ck=async s=>{await p.evaluate(s=>document.querySelector(s).click(),s);awai
 console.log('level',await lv());
 await ck('.nb[data-id="dungeon"]');console.log('dungeon at level 1:',await p.evaluate(()=>!document.querySelector('.lockc')&&!document.querySelector('.nb[data-id="dungeon"]').classList.contains('lk')),'first boss win chance over 85%:',await p.evaluate(()=>BOSS.winChance(heroObj(),BOSS.ORDER[0],300)>0.85));
 await ck('.nb[data-id="hero"]');console.log('hero shop button:',await p.evaluate(()=>!!document.querySelector('.hshop')),'forge locked:',await p.evaluate(()=>!!document.querySelector('.forge.lockmini')));
-// the Shop lives on the Hero tab, not in More; a link to it (old id "shop") still checks the level
-await ck('.nb[data-id="more"]');console.log('more has no shop row:',await p.evaluate(()=>!document.querySelector('.mrow[data-id="shop"]')));
+// the Shop row in More is there from the start and says when it opens; tapping it before that only shows a message
+await ck('.nb[data-id="more"]');console.log('more shop row:',await p.evaluate(()=>{const r=document.querySelector('.mrow[data-id="shop"]');return (r.classList.contains('lk')?'locked, ':'open, ')+r.querySelector('.small').textContent;}));
 await p.evaluate(()=>{const x=document.createElement('button');x.dataset.act='go';x.dataset.id='shop';x.id='shoplink';document.body.appendChild(x);});
 await ck('#shoplink');console.log('shop blocked:',await p.evaluate(()=>!document.querySelector('[data-act="buy-pot"]')),'toast:',await p.evaluate(()=>(document.querySelector('.toast')||{}).textContent||''));
 // reach level 5: Dungeon and Shop open, with a message

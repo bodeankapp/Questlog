@@ -55,7 +55,8 @@ var GUIDE_RULES=[
   ['Where things are',[
     'Journal: write today\'s entry, read your Adventure log and browse the Quotes.',
     'Trophies: your achievements, your collection (companions, backgrounds, armor skins, lore cards) and your stats.',
-    'The Shop is on the Hero tab. Quest ideas are behind the Ideas button on the Quests tab.',
+    'The Shop is in More, and behind the Shop button on the Hero tab. Quest ideas are behind the Ideas button on the Quests tab.',
+    'A small ! means something new: loot, a skill bonus, an unlock. Follow it and open the thing to clear it.',
     'Found a bug or have an idea? More › Send feedback. A real human reads every one.']],
   ['XP and difficulty',[
     'Every habit, goal and quest has a difficulty. Medium pays 2× an Easy one, Hard 3× and Epic 5×.',

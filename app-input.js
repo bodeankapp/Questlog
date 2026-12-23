@@ -53,7 +53,7 @@ document.addEventListener('click',function(e){
   else if(a==='sell-junk'){if(ui.junk)sellJunk();else{ui.junk=true;render();setTimeout(function(){if(ui.junk){ui.junk=false;softRender();}},4000);}}
   else if(a==='lo-heal'){ui.noHeal=!ui.noHeal;render();}
   else if(a==='lo-power'){ui.noPower=!ui.noPower;render();}
-  else if(a==='bagf'){ui.bagF=id;render();}else if(a==='sopen'){ui.sOpen=ui.sOpen===id?null:id;render();}else if(a==='eqsel'){ui.eqSel=(ui.eqSel===id)?null:id;ui.bagF=null;render();}else if(a==='bag-jump'){var bs2=document.getElementById('bag-sec');if(bs2)bs2.scrollIntoView({behavior:'smooth',block:'start'});}else if(a==='gear-jump'){var gs2=document.getElementById('gear-sec');if(gs2)gs2.scrollIntoView({behavior:'smooth',block:'start'});}
+  else if(a==='bagf'){ui.bagF=id;render();}else if(a==='sopen'){ui.sOpen=ui.sOpen===id?null:id;render();}else if(a==='eqsel'){ui.eqSel=(ui.eqSel===id)?null:id;ui.bagF=null;render();}else if(a==='bag-jump'){if(newJump('i:'))return;var bs2=document.getElementById('bag-sec');if(bs2)bs2.scrollIntoView({behavior:'smooth',block:'start'});}else if(a==='boss-jump'){var bj=document.querySelector('.bcard.next');if(bj)bj.scrollIntoView({behavior:'smooth',block:'center'});}else if(a==='gear-jump'){var gs2=document.getElementById('gear-sec');if(gs2)gs2.scrollIntoView({behavior:'smooth',block:'start'});}
   else if(a==='fold'){ui.open=ui.open||{};ui.open[id]=!ui.open[id];render();}
   else if(a==='ics-export'){saveFile('questlog-events.ics',icsExport(),'text/calendar');ui.icsMsg='Calendar file saved to your downloads.';render();}
   else if(a==='hgoal'){ui.hGoal=id;ui.menuId=null;ui.confirmId=null;ui.evMenu=null;var td=today();ui.pDate=td;ui.pMonth=td.slice(0,7);ui.pYear=+td.slice(0,4);render();}

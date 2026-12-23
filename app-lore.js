@@ -89,7 +89,7 @@ function loreTry(){clearTimeout(LR.t);var p=LR.pend;if(!p||!state)return;var S=l
   if(S.day===t||S.seen[p.id]||Date.now()-p.at>LORE_TTL){LR.pend=null;return;}
   var wait=(+bubGet('ql-bub')||0)+BUB_SHOW+400-Date.now(),vis=BUB.el&&!BUB.el.hidden&&BUB.el.classList.contains('in');
   if(loreBusy()||vis||wait>0||LR.until>Date.now()){LR.t=setTimeout(loreTry,Math.max(800,wait));return;}
-  var L=loreById(p.id);LR.pend=null;S.seen[p.id]=t;S.day=t;save();
+  var L=loreById(p.id);LR.pend=null;S.seen[p.id]=t;S.day=t;if(typeof newCheck==='function'){newCheck();newPaint();}save();
   LR.msg=(p.v&&p.v!==1&&L[p.v])||L.say;bubSay(LR.msg);}
 
 /* the companion's box shows a tip longer (LORE_SHOW, or until tapped) with a "New lore card!" tag; messages that come

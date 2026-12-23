@@ -750,3 +750,22 @@ button.bty{cursor:pointer}.bty.ok{min-height:44px;border-style:solid;border-colo
 .lootx{text-align:center;font-size:26px;line-height:1.3;margin:4px 0}
 .todo.here{animation:here 1.2s ease-in-out 2}@keyframes here{50%{background:color-mix(in srgb,var(--accent) 22%,transparent);box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 22%,transparent);border-radius:8px}}
 :root[data-ui="arcade"] .bty,:root[data-ui="blocky"] .bty{border-radius:0}:root[data-ui="pixelrpg"] .bty{border-radius:4px}
+/* new things (app-new.js): one small "!" badge per element. --nwr is the ring that lifts it off whatever it sits on */
+.nwb{--nwr:var(--panel);display:inline-grid;place-items:center;flex:none;box-sizing:border-box;width:16px;height:16px;border-radius:50%;background:var(--accent);color:var(--accent-ink);box-shadow:0 0 0 2px var(--nwr);font:800 11px/16px system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:0;text-shadow:none;text-transform:none;vertical-align:middle;pointer-events:none}
+.nwb::before{content:"!"}
+.nwb.nw-up{background:#58c98a;color:#06210f}:root[data-theme="light"] .nwb.nw-up{background:#147a48;color:#fff}
+:root[data-ui="blocky"] .nwb:not(.nw-up){background:#ffd13b;color:#1c1c1c}
+:root[data-ui="console"][data-theme="dark"] .nwb:not(.nw-up){background:#1f6fe6}
+.nw-pop{animation:nwpop .34s cubic-bezier(.3,1.5,.6,1) both}@keyframes nwpop{from{transform:scale(0)}to{transform:scale(1)}}
+.nw-nav,.nw-cor,.nw-cell,.nw-card,.nw-low,.nw-out{position:absolute;z-index:4}
+.nb,.petc,.bgc,.bc-go,[data-act="skin"]{position:relative}.nw-sk{scroll-margin-top:calc(var(--sa-top) + 12px)}
+.nw-nav{top:3px;left:calc(50% + 6px)}
+.nw-cor{--nwr:#0c0c14;top:-7px;right:3px}.nw-cell{top:4px;right:4px}.nw-card{top:8px;right:8px}.nw-low{bottom:12px;right:12px}.nw-out{top:-11px;right:-11px}.hh2i .nw-out{--nwr:#14141f}
+.nw-in{margin-left:7px}.bc-go .nw-cor{right:-6px}.sg[aria-pressed="true"] .nwb,.chip.on .nwb{--nwr:var(--accent-ink)}
+.mrow .nw-row{margin-left:auto}.mrow .nw-row+.chev{margin-left:0}.nw-end{margin-left:auto}.tnext .nw-cap{margin-right:7px}
+.nw-jump{display:flex;align-items:center;gap:8px;margin:0 auto 12px;padding:9px 14px;min-height:40px;border:1px solid var(--line2);border-radius:999px;background:var(--panel);color:var(--fg);font:600 13px var(--ui);cursor:pointer}.nw-jump svg{width:14px;height:14px;transform:rotate(90deg)}
+.tnext{display:grid;justify-items:end;gap:2px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:right;cursor:pointer}.tnext b{font-weight:700}
+.stage3d .hshop{border-color:transparent;background:var(--hero-accent);color:#14110a;font-weight:700;padding:10px 15px;box-shadow:0 2px 12px rgba(0,0,0,.45)}.stage3d .hshop svg{width:16px;height:16px;stroke-width:2.2}
+:root[data-ui="blocky"] .stage3d .hshop,:root[data-ui="pixelrpg"] .stage3d .hshop{background:#ffd13b;color:#1c1c1c;text-shadow:none}:root[data-ui="blocky"] .stage3d .hshop{border-color:#000}
+/* the convert buttons wrap instead of pushing the info button off the card in the wide pixel fonts */
+.sstrip{grid-template-columns:minmax(0,1fr)}.ssc{flex-wrap:wrap}.ssc .btn{flex:1 1 auto}
