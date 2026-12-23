@@ -11,7 +11,9 @@ await p.evaluate(()=>{window.__ql.state.quests;});
 await p.evaluate(()=>{document.querySelector('.nb[data-id=plan]').click();});await p.waitForTimeout(400);
 await p.evaluate(()=>{var s=[].slice.call(document.querySelectorAll('[data-act]')).filter(x=>/seg|pseg/.test(x.dataset.act)&&/quest/i.test(x.dataset.id+x.textContent))[0];if(s)s.click();});await p.waitForTimeout(400);
 console.log('card?',await p.evaluate(()=>!!document.querySelector('.q.big')));
-// step status
+// step status (a closed card shows only the next step)
+console.log('closed: steps',await p.evaluate(()=>document.querySelectorAll('.qc [data-act=sub]').length),'claim button',await p.evaluate(()=>!!document.querySelector('.qc [data-act=claim]')));
+await p.evaluate(()=>document.querySelector('.qc-h').click());await p.waitForTimeout(200);
 await p.evaluate(()=>document.querySelector('[data-act=status][data-sid=s1]').click());await p.waitForTimeout(300);
 await p.evaluate(()=>{document.querySelector('input[name=st][value=wait]').checked=true;document.getElementById('st-txt').value='Emailed Anna to renegotiate the payment terms';document.querySelector('[data-form=stup]').dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}));});await p.waitForTimeout(400);
 await p.evaluate(()=>document.querySelector('[data-act=status][data-sid=s1]').click());await p.waitForTimeout(300);

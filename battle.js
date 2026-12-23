@@ -140,7 +140,7 @@ var BATTLE = (function () {
       lunge(hero, 100, -70, 1.1);
       at(function () {
         var hitHp = Math.max(0, prev.bossHp - f.hDealt - (f.pDealt || 0));
-        if (f.pDealt > 0) at(function () { pop('pet', (opts.petName || 'Companion') + ' ' + fn(f.pDealt), boss, 58, -30); }, D * .16);
+        if (f.pDealt > 0) at(function () { pop('pet', (opts.petName || 'Companion') + ' ' + fn(f.pDealt), boss, -10, -34); }, D * .16);
         if (f.end === 'boss') hitHp = 0;
         if (f.hDealt > 0) {
           hitFlash(boss); recoil(boss, f.hCrit ? 14 : 8, 0);

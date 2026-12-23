@@ -108,12 +108,11 @@ function choiceView(){var c=CL.choice.cloud,lp=BOSS.levelFor(state.xp,99),lc=BOS
   return '<div class="authw"><section class="card authc"><h1 class="disp">Which progress do you want to keep?</h1><p class="small muted">'+(CL.choice.both?'Your progress changed on this phone and on another device while one of them was offline.':'This phone and your account both have progress.')+' Pick one; the other is replaced.</p>'+
    '<div class="stack" style="margin-top:12px"><button class="btn full chb" data-act="cl-keep" data-id="phone"><b>This phone</b><span class="small">Level '+lp+' · '+n(state)+' habits and quests · '+(+state.totalCompleted||0)+' completed</span></button>'+
    '<button class="btn full chb" data-act="cl-keep" data-id="cloud"><b>My account</b><span class="small">Level '+lc+' · '+n(c)+' habits and quests · '+(+c.totalCompleted||0)+' completed</span></button></div></section></div>';}
-function accountCard(){if(!cloudOn())return '<div class="card" style="margin-top:12px"><span class="cap">Account</span><p class="small muted" style="margin:6px 0 0">Online accounts are not set up for this app yet. Your progress is saved on this device; export backups below.</p></div>';
-  if(!CL.session)return '';var u=CL.session.user||{};
-  return '<div class="card" style="margin-top:12px"><span class="cap">Account</span><p style="margin:6px 0 2px"><b>'+esc(u.email||'')+'</b></p><p class="small muted" id="cl-status" style="margin:0 0 10px">'+esc(clStatusText())+'</p>'+(typeof gcalRow==='function'?gcalRow():'')+
-   '<div class="row" style="flex-wrap:wrap"><button class="btn sm" data-act="cl-sync">Save online now</button><button class="btn sm" data-act="cl-out">Sign out</button><button class="btn sm dng" data-act="cl-del-ask">Delete account</button></div>'+
-   (ui.clDelAsk?'<div class="row" style="margin-top:10px;flex-wrap:wrap"><span class="small">Delete your account and all its progress for good?</span><button class="btn sm dng" data-act="cl-del">Delete for good</button><button class="btn sm" data-act="cl-del-no">Keep it</button></div>':'')+
-   (CL.err&&ui.sub==='settings'?'<p class="small autherr" style="margin-top:8px">'+esc(CL.err)+'</p>':'')+'</div>';}
+function accountCard(){if(!cloudOn()||!CL.session)return '';var u=CL.session.user||{};
+  return '<div class="set-r col"><div class="set-t"><b>'+esc(u.email||'')+'</b><span class="small muted" id="cl-status">'+esc(clStatusText())+'</span></div>'+
+   setBtns('<button class="btn sm" data-act="cl-sync">Save online now</button><button class="btn sm" data-act="cl-out">Sign out</button><button class="linkb qc-del" data-act="cl-del-ask">Delete account</button>')+
+   (ui.clDelAsk?'<p class="small">Delete your account and all its progress for good?</p>'+setBtns('<button class="btn sm dng" data-act="cl-del">Delete for good</button><button class="btn sm" data-act="cl-del-no">Keep it</button>'):'')+
+   (CL.err&&ui.sub==='settings'?'<p class="small autherr">'+esc(CL.err)+'</p>':'')+'</div>'+(typeof gcalRow==='function'?gcalRow():'');}
 
 /* ---------- taps and forms on these screens ---------- */
 document.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b)return;var a=b.dataset.act,id=b.dataset.id;
