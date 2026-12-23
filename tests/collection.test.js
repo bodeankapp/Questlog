@@ -27,7 +27,7 @@ await p.evaluate(()=>document.querySelector('.nb[data-id="more"]').click());awai
 console.log('backgrounds:',await p.evaluate(()=>[...document.querySelectorAll('.bgc')].map(x=>x.querySelector('b').textContent+(x.disabled?'':'*')).join(', ')));
 await p.evaluate(()=>document.querySelector('.bgc[data-id="forest"]').click());await p.waitForTimeout(300);
 await p.evaluate(()=>document.querySelector('.nb[data-id="home"]').click());await p.waitForTimeout(400);
-console.log('stage background:',await p.evaluate(()=>document.querySelector('.stage3d').dataset.bg+' | painted: '+(getComputedStyle(document.querySelector('.stage3d')).backgroundImage.length>200)));
+console.log('stage background:',await p.evaluate(()=>document.querySelector('.stage3d').dataset.bg+' | painted: '+/w-forest\.webp/.test(getComputedStyle(document.querySelector('.stage3d')).backgroundImage)));
 await p.evaluate(()=>document.querySelector('.nb[data-id="more"]').click());await p.waitForTimeout(200);await p.evaluate(()=>document.querySelector('[data-act="go"][data-id="ach"]').click());await p.waitForTimeout(300);
 console.log('achievement reward line:',await p.evaluate(()=>{const r=[...document.querySelectorAll('.ach')].find(x=>x.querySelector('.achb>div').textContent==='Burning Week');return r&&r.querySelector('.achrw')?r.querySelector('.achrw').textContent:'none';}));
 console.log('errors',JSON.stringify(errs));await b.close();})();

@@ -3,55 +3,51 @@
 'use strict';
 
 /* ---------- backgrounds ---------- */
-function svgBg(svg){return "url('data:image/svg+xml,"+encodeURIComponent(svg).replace(/'/g,'%27')+"')";}
-var BG_STARS='radial-gradient(1.2px 1.2px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 120px 80px,#cfd8ff,transparent),radial-gradient(1.4px 1.4px at 200px 20px,#fff,transparent),radial-gradient(1px 1px at 280px 110px,#fff,transparent),radial-gradient(1px 1px at 60px 140px,#dfe6ff,transparent)';
+/* every background is a world built from the hero's own low-poly kit and rendered with his camera and light (hero3d/worlds/<id>.js,
+   node hero3d/dev/world.mjs <id> -> bg/w-<id>.webp, and -s.webp for the lists). WPIC says where in such a picture the hero stands: x,y = the point between his feet,
+   u = pixels per unit there (he is 3.2 units tall). bgPut() lays the picture so that this point and size match the 3D hero. */
+var WPIC={w:1600,h:960,u:160,x:800,y:756};
 var BGS=[
-  {id:'dusk',name:'Night Sky',need:'',css:'radial-gradient(120% 90% at 50% 25%,#2a2650 0%,#0b0b14 72%)'},
-  {id:'forest',name:'Moonlit Forest',need:'streak_7',css:
-    svgBg("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='none'><path fill='#1d3b52' d='M0 300V190l20-40 20 40 15-55 22 55 18-35 18 35 20-70 24 70 16-45 18 45 22-60 22 60 16-38 18 38 20-62 22 62 18-44 20 44 14-30 17 30V300z'/><path fill='#07111b' d='M0 300V235l18-52 20 52 14-34 16 34 22-70 24 70 14-30 16 30 24-62 22 62 18-40 16 40 22-58 20 58 16-36 18 36 22-66 24 66 V300z'/></svg>")+' bottom/100% 70% no-repeat,radial-gradient(34px 34px at 76% 22%,#eef4ff 0 60%,rgba(238,244,255,.25) 70%,transparent 72%),radial-gradient(90% 60% at 76% 22%,rgba(140,180,230,.28),transparent 60%),'+BG_STARS+',linear-gradient(#0b1828 0%,#1f4460 70%,#33627e 100%)'},
-  {id:'dawn',name:'Mountain Dawn',need:'quests_50',css:
-    svgBg("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='none'><path fill='#4a2a4f' d='M0 300V170l60-60 50 45 70-95 60 70 40-30 60 55 60-40V300z'/><path fill='#26152e' d='M0 300V220l70-50 60 40 60-55 70 60 50-35 90 55V300z'/></svg>")+' bottom/100% 75% no-repeat,radial-gradient(60% 40% at 50% 62%,rgba(255,196,120,.75),transparent 70%),linear-gradient(#2a1838 0%,#7b3557 46%,#e27d5a 78%,#f2a96a 100%)'},
-  {id:'forge',name:'Ember Forge',need:'chests_5',css:
-    'radial-gradient(3px 3px at 30% 70%,#ffb14a,transparent),radial-gradient(2px 2px at 62% 54%,#ffd27a,transparent),radial-gradient(2.5px 2.5px at 44% 38%,#ff8a3d,transparent),radial-gradient(2px 2px at 78% 64%,#ffc16b,transparent),radial-gradient(2px 2px at 18% 46%,#ff9a4a,transparent),'+
-    'radial-gradient(80% 45% at 50% 100%,rgba(255,110,30,.75),transparent 70%),radial-gradient(50% 30% at 50% 100%,rgba(255,200,90,.6),transparent 70%),linear-gradient(#120806,#2a0f08)'},
-  {id:'stars',name:'Starfall',need:'level_25',css:
-    BG_STARS+',radial-gradient(1px 1px at 160px 60px,#fff,transparent) 0 0/170px 170px,radial-gradient(1.3px 1.3px at 40px 100px,#ffe9ff,transparent) 0 0/130px 130px,radial-gradient(70% 50% at 30% 35%,rgba(190,80,220,.35),transparent 70%),radial-gradient(60% 50% at 75% 70%,rgba(80,120,255,.3),transparent 70%),linear-gradient(#06041a,#1a0f3c)'},
-  {id:'blossom',name:'Blossom Hill',need:'journal_10',fit:1,img:'bg/sky-temples-b.webp',fill:'bg/sky-temples-b-fill.webp',pos:'center'},
-  {id:'aurora',name:'Aurora',need:'perfect_days_7',css:
-    svgBg("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='none'><path fill='#0d2a38' d='M0 300V230c70-25 130-20 200 0s140 15 200-10V300z'/></svg>")+' bottom/100% 50% no-repeat,radial-gradient(60% 18% at 35% 30%,rgba(90,255,180,.5),transparent 70%),radial-gradient(55% 16% at 62% 40%,rgba(120,255,200,.4),transparent 70%),radial-gradient(50% 20% at 70% 24%,rgba(170,110,255,.4),transparent 70%),'+BG_STARS+',linear-gradient(#030d17,#08202d)'},
-  {id:'temple',name:'Sunken Temple',need:'boss_3',css:
-    svgBg("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='none'><g fill='#06303a'><rect x='30' y='120' width='26' height='180'/><rect x='92' y='150' width='22' height='150'/><rect x='290' y='140' width='24' height='160'/><rect x='348' y='110' width='28' height='190'/><rect x='20' y='110' width='46' height='12'/><rect x='338' y='100' width='48' height='12'/></g></svg>")+' bottom/100% 85% no-repeat,repeating-linear-gradient(105deg,rgba(255,255,255,.05) 0 14px,transparent 14px 46px),radial-gradient(60% 40% at 50% 0%,rgba(140,255,240,.35),transparent 70%),linear-gradient(#0a4a52,#032026)'},
-  {id:'lava',name:'Lava Peaks',need:'streak_30',css:
-    svgBg("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='none'><path fill='#160504' d='M0 300V180l50-50 40 40 60-90 55 80 45-50 55 60 45-40 50 50V300z'/><path fill='#ff5a1f' opacity='.85' d='M0 300V270c60-10 120 10 200-4s150 6 200-6V300z'/></svg>")+' bottom/100% 80% no-repeat,radial-gradient(70% 40% at 50% 100%,rgba(255,90,30,.65),transparent 70%),linear-gradient(#1a0503 0%,#5a1408 55%,#a3300f 100%)'},
-  {id:'ocean',name:'Ocean Sunset',need:'focus_10h',css:
-    'repeating-linear-gradient(transparent 0 7px,rgba(255,200,150,.10) 7px 9px) bottom/100% 38% no-repeat,linear-gradient(#123552,#0a2238) bottom/100% 38% no-repeat,radial-gradient(40px 40px at 80% 58%,#ffd38a 0 62%,transparent 66%),radial-gradient(55% 30% at 80% 60%,rgba(255,170,100,.6),transparent 70%),linear-gradient(#1c2b4d,#b55a58 62%,#f0a35f)'},
-  {id:'hall',name:'Golden Hall',need:'level_50',css:
-    svgBg("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' preserveAspectRatio='none'><g fill='#2a210c'><rect x='18' y='40' width='34' height='260'/><rect x='348' y='40' width='34' height='260'/><rect x='86' y='70' width='24' height='230'/><rect x='290' y='70' width='24' height='230'/></g><g fill='#d9a632' opacity='.6'><rect x='18' y='40' width='3' height='260'/><rect x='348' y='40' width='3' height='260'/><rect x='86' y='70' width='2' height='230'/><rect x='290' y='70' width='2' height='230'/></g></svg>")+' center/100% 100% no-repeat,radial-gradient(55% 55% at 50% 45%,rgba(255,205,90,.45),transparent 70%),linear-gradient(#1a1306,#2f2309)'},
-  {id:'void',name:'Void Rift',need:'boss_9',css:
-    'radial-gradient(closest-side at 50% 42%,transparent 70%,rgba(190,120,255,.9) 74%,rgba(120,60,220,.4) 80%,transparent 88%) center/78% 70% no-repeat,radial-gradient(40% 35% at 50% 42%,rgba(140,70,255,.35),transparent 70%),'+BG_STARS+',linear-gradient(#030206,#0d0618)'},
-  /* pixel-art scenes (bg/*.png, drawn by code) */
-  {id:'whisperwood',name:'Whisperwood',need:'level_10',css:"linear-gradient(160deg,rgba(8,8,16,.55),transparent 42%),url('bg/whisperwood.png') center/cover no-repeat,#0b0b14"},
-  {id:'fallen',name:'Fallen Kingdom',need:'boss_1',css:"url('bg/fallen-kingdom.png') center/cover no-repeat,#0b0b14"},
-  {id:'crystal',name:'Crystal Hollow',need:'quests_100',css:"url('bg/crystal-hollow.png') center/cover no-repeat,#0b0b14"},
-  {id:'ember',name:'Ember Depths',need:'chests_25',fit:1,img:'bg/ember-depths.webp',fill:'bg/ember-depths-fill.webp',pos:'center'},
-  /* fit:1 = show the whole picture (contain) on any stage shape; the leftover space is a blurred, darkened copy (fill).
-     shade:1 = bright picture: a soft dark fade behind the name, level and gold at the top of the stage (not on the swatch) */
-  {id:'skytemple',name:'Sky Temples',need:'journal_50',fit:1,img:'bg/sky-temples.webp',fill:'bg/sky-temples-fill.webp',pos:'center'},
-  {id:'moonlake',name:'Moonlake Keep',need:'perfect_days_30',fit:1,shade:1,img:'bg/moonlake-keep.webp',fill:'bg/moonlake-keep-fill.webp',pos:'center'},
-  {id:'terrace',name:'Sunset Terrace',need:'all_skills_10',fit:1,shade:1,img:'bg/sunset-terrace.webp',fill:'bg/sunset-terrace-fill.webp',pos:'center'},
-  {id:'gravewatch',name:'Gravewatch',need:'streak_100',px:1,css:"url('bg/gravewatch.png') center/cover no-repeat,#0b0b14"},
-  {id:'rust',name:'Rust Horizon',need:'focus_100h',px:1,css:"url('bg/rust-horizon.png') center/cover no-repeat,#0b0b14"},
-  {id:'frostspire',name:'Frostspire',need:'level_75',css:"url('bg/frostspire.png') center/cover no-repeat,#0b0b14"},
-  {id:'valley',name:'Sunlit Valley',need:'first_weekly',fit:1,shade:1,img:'bg/sunlit-valley.webp',fill:'bg/sunlit-valley-fill.webp',pos:'center'},
-  {id:'pier',name:'Lantern Pier',need:'journal_streak_7',fit:1,shade:1,img:'bg/lantern-pier.webp',fill:'bg/lantern-pier-fill.webp',pos:'center'},
-  {id:'goldcave',name:'Golden Grotto',need:'legendary',css:"linear-gradient(160deg,rgba(8,8,16,.55),transparent 42%),url('bg/golden-cave.png') center/cover no-repeat,#0b0b14"},
-  {id:'amethyst',name:'Amethyst Cavern',need:'skill_25',css:"url('bg/amethyst-cave.png') center/cover no-repeat,#0b0b14"}
+  {id:'dusk',name:'Night Sky',need:''},
+  {id:'forest',name:'Moonlit Forest',need:'streak_7'},
+  {id:'dawn',name:'Mountain Dawn',need:'quests_50'},
+  {id:'temple-sky',name:'Skylight Temple',need:'streak_3'},
+  {id:'temple-crystal',name:'Emerald Sanctum',need:'sk_login_7'},
+  {id:'temple-path',name:'Path of Elements',need:'boss_5'},
+  {id:'temple-ivy',name:'Ivy Throne',need:'sk_login_30'},
+  {id:'temple-night',name:'Hall of Night Fires',need:'quests_500'},
+  {id:'forge',name:'Ember Forge',need:'chests_5'},
+  {id:'stars',name:'Starfall',need:'level_25'},
+  {id:'blossom',name:'Blossom Hill',need:'journal_10'},
+  {id:'aurora',name:'Aurora',need:'perfect_days_7'},
+  {id:'temple',name:'Sunken Temple',need:'boss_3'},
+  {id:'lava',name:'Lava Peaks',need:'streak_30'},
+  {id:'ocean',name:'Ocean Sunset',need:'focus_10h'},
+  {id:'hall',name:'Golden Hall',need:'level_50'},
+  {id:'void',name:'Void Rift',need:'boss_9'},
+  {id:'whisperwood',name:'Whisperwood',need:'level_10'},
+  {id:'fallen',name:'Fallen Kingdom',need:'boss_1'},
+  {id:'crystal',name:'Crystal Hollow',need:'quests_100'},
+  {id:'ember',name:'Ember Depths',need:'chests_25'},
+  {id:'skytemple',name:'Sky Temples',need:'journal_50'},
+  {id:'moonlake',name:'Moonlake Keep',need:'perfect_days_30'},
+  {id:'terrace',name:'Sunset Terrace',need:'all_skills_10'},
+  {id:'gravewatch',name:'Gravewatch',need:'streak_100'},
+  {id:'rust',name:'Rust Horizon',need:'focus_100h'},
+  {id:'frostspire',name:'Frostspire',need:'level_75'},
+  {id:'valley',name:'Sunlit Valley',need:'first_weekly'},
+  {id:'pier',name:'Lantern Pier',need:'journal_streak_7'},
+  {id:'goldcave',name:'Golden Grotto',need:'legendary'},
+  {id:'amethyst',name:'Amethyst Cavern',need:'skill_25'}
 ];
-BGS.forEach(function(b){if(b.fit)b.css="url('"+b.img+"') "+(b.pos||'center')+"/contain no-repeat,url('"+b.fill+"') center/cover no-repeat,#0b0b14";});
-/* on the tall Hero stage the labels reach lower (XP text), so the fade does too */
-function bgShade(a,z){return 'linear-gradient(rgba(8,8,16,.5),rgba(8,8,16,.45) '+a+'px,transparent '+z+'px),';}
-(function(){var css=BGS.map(function(b){var sel='[data-bg="'+b.id+'"]';return '.stage3d'+sel+',.bgsw'+sel+'{background:'+b.css+(b.px?';image-rendering:pixelated':'')+'}'+(b.shade?'\n.stage3d'+sel+'{background:'+bgShade(56,110)+b.css+'}\n.stage3d.hero3d'+sel+'{background:'+bgShade(100,170)+b.css+'}':'')+
-  (b.fit&&b.heroPos&&b.heroPos!==(b.pos||'center')?'\n.stage3d.hero3d'+sel+'{background-position:'+(b.shade?'0 0,':'')+b.heroPos+',center}':'');}).join('\n'),s=document.createElement('style');s.id='bg-css';s.textContent=css;document.head.appendChild(s);})();
+BGS.forEach(function(b){b.img='bg/w-'+b.id+'.webp';b.css="#14122a url('"+b.img+"') 50% 62%/cover no-repeat";/* small copy for the lists */b.sw="#14122a url('bg/w-"+b.id+"-s.webp') center/cover no-repeat";});
+(function(){var css=BGS.map(function(b){var sel='[data-bg="'+b.id+'"]';return '.stage3d'+sel+'{background:'+b.css+'}.bgsw'+sel+'{background:'+b.sw+'}';}).join('\n'),s=document.createElement('style');s.id='bg-css';s.textContent=css;document.head.appendChild(s);})();
+/* put the picture on the stage: v = {u,x,y} as the 3D viewer reports it (pixels per unit, feet), counted from the inside of the stage border */
+function bgPut(st,v){var k=v.u/WPIC.u;st.style.backgroundSize=(WPIC.w*k).toFixed(2)+'px '+(WPIC.h*k).toFixed(2)+'px';st.style.backgroundPosition=(v.x-WPIC.x*k).toFixed(2)+'px '+(v.y-WPIC.y*k).toFixed(2)+'px';}
+/* without 3D: the flat hero stands on the same spot of the same picture */
+function bgFlat(){var st=document.getElementById('viewer3d'),sv=st&&!st.classList.contains('live')&&st.querySelector('.fbh svg');if(!sv)return;var a=st.getBoundingClientRect(),r=sv.getBoundingClientRect();if(!r.height)return;
+  bgPut(st,{u:r.height*.9/3.2,x:r.left+r.width/2-a.left-st.clientLeft,y:r.bottom-r.height*.055-a.top-st.clientTop});}
+window.addEventListener('resize',function(){bgFlat();});
 function bgById(id){return BGS.filter(function(b){return b.id===id;})[0]||null;}
 function bgOpen(b){return !b.need||!!(state&&state.achievements&&state.achievements[b.need]);}
 function bgNow(){var b=bgById(state&&state.bg);return b&&bgOpen(b)?b.id:'dusk';}

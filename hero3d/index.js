@@ -1,12 +1,15 @@
 /* VIEWER: the 3D hero. VIEWER.create(host,{theme}) -> {set, resetView, setAutoRotate, setAzimuth, pause, resume, snapshot, destroy}
-   set({tier, equipped:{slot:{kind,rarity,name,seed}|null}, companion, colors:{accent,cloth,cloth2,metal}, theme}) */
-import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
+   set({tier, equipped:{slot:{kind,rarity,name,seed}|null}, companion, colors:{accent,cloth,cloth2,metal}, theme, world})
+   The camera never moves: hero and companion stand on a turntable. opts.onView({u,x,y}) tells the app how big one unit is (in pixels) and where the
+   feet stand in the host, so it can lay the picture of the world (worlds/, ../bg/w-<id>.webp) exactly under them. */
 import {THREE,C,group,bake,free,dropMats,hash} from './kit.js';
 import {rig,body} from './body.js';
-import {figure,fit} from './figure.js';
+import {figure,fit as reshape} from './figure.js';
 export {BUILDS,SKINS} from './figure.js';
 import * as helm from './parts/helm.js';import * as chest from './parts/chest.js';import * as legs from './parts/legs.js';import * as boots from './parts/boots.js';
-import * as weapon from './parts/weapon.js';import * as trinket from './parts/trinket.js';import * as pets from './parts/pets.js';import * as stage from './parts/stage.js';
+import * as weapon from './parts/weapon.js';import * as trinket from './parts/trinket.js';import * as pets from './parts/pets.js';import * as ground from './parts/ground.js';
+import {rig as lightRig,fit,project,shadow,PIC,CAM} from './worlds/light.js';import {WORLDS} from './worlds/index.js';
+export {PIC,WORLDS};export const place=(w,h,pet)=>fit(w,h,pet);
 export const PARTS={helm,chest,legs,boots,weapon,trinket};
 export const SLOTS=['chest','legs','boots','helm','weapon','trinket'],RAR=['common','uncommon','rare','ultra','legendary','mythic'];
 let ok=null;
@@ -21,7 +24,7 @@ export function character(cfg){C.skin=(cfg.look&&cfg.look.skin)||'#d19a6b';const
   try{const w=trinket.aura&&trinket.aura(eq);if(w){Object.keys(w.add||{}).forEach(n=>[].concat(w.add[n]).forEach(m=>{if(m&&J[n]){m.userData.part=1;J[n].add(m);}}));if(w.tick)ticks.push(w.tick);}}catch(x){console.warn('aura',x&&x.message);}
   const B=body(colors,grip,fig.female);Object.keys(B).forEach(n=>{if(!hide[n])B[n].forEach(([a,m])=>{m.userData.part=1;J[a].add(m);});});
   /* bake every joint's pieces into a few meshes; joints keep moving */
-  Object.keys(J).forEach(n=>{const j=J[n],own=j.children.filter(c=>c.userData.part);if(!own.length)return;const tmp=new THREE.Group();own.forEach(c=>tmp.add(c));const b=bake(tmp);free(tmp);if(look.build||look.female)fit(n,b,fig);j.add(b);});
+  Object.keys(J).forEach(n=>{const j=J[n],own=j.children.filter(c=>c.userData.part);if(!own.length)return;const tmp=new THREE.Group();own.forEach(c=>tmp.add(c));const b=bake(tmp);free(tmp);if(look.build||look.female)reshape(n,b,fig);j.add(b);});
   return {root:J.root,joints:J,ticks,eq};}
 /* idle: breathing, slow looks around with a rest in between, weight from one leg to the other, cloth in the wind.
    Any piece with userData.live and userData.sway={x,y,z radians, s speed, p phase, one: outwards only} swings on its own hinge */
@@ -34,27 +37,38 @@ export function idle(J,t){if(!J.base){J.base={};J.sway=[];Object.keys(J).forEach
   for(const [o,r,c] of J.sway){const p=t*(c.s||1)+(c.p||0),k=c.one?gust*(.5+.36*S(p)+.14*S(p*2.3)):gust*(.75*S(p)+.25*S(p*2.1+1));o.rotation.set(r.x+(c.x||0)*k,r.y+(c.y||0)*k,r.z+(c.z||0)*k);}}
 export function lights(scene){const D=(c,i,x,y,z)=>{const l=new THREE.DirectionalLight(c,i);l.position.set(x,y,z);return l;},g=new THREE.Group();g.add(D('#ffe0b0',3.6,-3.2,5,3.6),D('#7f93c4',.75,4,1,3),D('#ffb870',3.4,3,3.4,-4.5),D('#8fa2ff',1.0,-4,1.5,-4));scene.add(g,new THREE.HemisphereLight('#b9c2dc','#3a2c1c',.85));return g;}
 export function create(host,opts={}){if(!host||!supported())return null;let R;try{R=new THREE.WebGLRenderer({alpha:true,antialias:true});}catch(e){return null;}
-  R.setClearColor(0,0);R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.12;const cv=R.domElement;cv.style.cssText='display:block;width:100%;height:100%;touch-action:pan-y;outline:none;-webkit-tap-highlight-color:transparent';cv.setAttribute('aria-label','3D hero viewer');host.appendChild(cv);
-  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.1,60),L=lights(scene),ctl=new OrbitControls(cam,cv),PHI=Math.PI/2-.04,TY=1.58;
-  ctl.enablePan=false;ctl.enableDamping=true;ctl.dampingFactor=.09;ctl.rotateSpeed=.8;ctl.autoRotate=true;ctl.autoRotateSpeed=1.4;ctl.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_PAN};ctl.mouseButtons={LEFT:THREE.MOUSE.ROTATE,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:null};cv.style.touchAction='pan-y';ctl.target.set(0,TY,0);
-  let hero=null,pet=null,floor=null,sig='',psig='',cfg=null,alive=true,paused=false,seen=true,vis=!document.hidden,raf=0,last=0,t=0,lost=false,dist=8,spin=true,user=false;
-  ctl.addEventListener('start',()=>{user=true;ctl.autoRotate=false;});
-  /* fit hero, ground and room for a raised weapon (y 3.6, x +-1.45) into any box; spare height goes above and below */
-  function frame(){const h=Math.tan(THREE.MathUtils.degToRad(cam.fov/2)),H=h*.975,e=Math.PI/2-PHI,c=Math.cos(e),n=Math.sin(e),off=cam.position.clone().sub(ctl.target),up=(y,z,T,D)=>((y-T)*c-z*n)/(D-(y-T)*n-z*c);
-    let d=(pet?1.56:1.45)/(cam.aspect*H)+.3,T=TY;const fit=D=>{let a=.5,b=3;for(let i=0;i<22;i++){T=(a+b)/2;up(3.6,.1,T,D)>-up(-.12,.95,T,D)?a=T:b=T;}return up(3.6,.1,T,D);};if(fit(d)>H){let a=d,b=40;for(let i=0;i<22;i++){d=(a+b)/2;fit(d)>H?a=d:b=d;}fit(d);}
-    const k=user?off.length()/dist:1;dist=d;ctl.target.y=T;ctl.minDistance=d*.55;ctl.maxDistance=d*1.25;const s=new THREE.Spherical().setFromVector3(off);s.radius=d*k;s.phi=PHI;cam.position.setFromSpherical(s).add(ctl.target);ctl.minPolarAngle=ctl.maxPolarAngle=PHI;ctl.update();}
-  function size(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();frame();draw();}
-  function put(o,on){if(o){scene.remove(o.root);free(o.root);}if(on)scene.add(on.root);return on;}
-  function apply(c){cfg=c;const s=JSON.stringify([c.tier,c.equipped,c.colors,c.look]);if(s!==sig){sig=s;hero=put(hero,character(c));}
-    const p=c.companion+'|'+JSON.stringify(c.colors);if(p!==psig){psig=p;let q=null;try{q=c.companion?pets.build(c.companion,c.colors||{}):null;}catch(e){console.warn('pet',e&&e.message);}pet=put(pet,q);}
-    if(!floor)floor=put(null,stage.build(c.colors||{}));}
-  function draw(){if(!alive||lost||!hero||!cv.width)return;try{L.rotation.y=ctl.getAzimuthalAngle();idle(hero.joints,t);hero.ticks.forEach(f=>f(t));if(pet&&pet.tick)pet.tick(t);if(floor&&floor.tick)floor.tick(t);R.render(scene,cam);}catch(e){}}
-  const go=()=>alive&&!paused&&seen&&vis&&!lost;function loop(n){raf=0;if(!go()){last=0;return;}raf=requestAnimationFrame(loop);const dt=last?Math.min((n-last)/1e3,.1):.016;last=n;t+=dt;ctl.update(dt);draw();}
+  R.setClearColor(0,0);R.toneMapping=THREE.ACESFilmicToneMapping;R.autoClear=false;R.info.autoReset=false;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;R.shadowMap.autoUpdate=false;const cv=R.domElement;cv.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;touch-action:pan-y;outline:none;-webkit-tap-highlight-color:transparent';cv.setAttribute('aria-label','3D hero viewer');host.appendChild(cv);
+  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(),L=lightRig(scene),turn=new THREE.Group(),shade=ground.shade(),pools=ground.pools(),veil=ground.veil(),TWO=Math.PI*2,SPEED=1.4/60*TWO;shadow(L.key,768,3.4,3.2);turn.add(pools);scene.add(turn,shade);
+  let hero=null,pet=null,near=null,sig='',psig='',wsig=null,look=L.set(null),cfg=null,alive=true,paused=false,seen=true,vis=!document.hidden,raf=0,last=0,t=0,lost=false,spin=true,auto=true,yaw=0,vel=0,zoom=1,W=0,H=0,ptr=new Map(),pinch=0;
+  /* one view for picture and hero: the host's own padding is the room the hero has to keep free */
+  function frame(){const s=getComputedStyle(host),p=k=>parseFloat(s['padding'+k])||0,l=p('Left'),o=p('Top'),f=fit(W-l-p('Right'),H-o-p('Bottom'),!!pet),cx=l+f.x,cy=o+f.y-1.75*f.u;const u=f.u*zoom,x=cx,y=cy+1.75*u;project(cam,W,H,u,x,y);if(opts.onView)opts.onView({u,x,y});}
+  function size(){W=host.clientWidth;H=host.clientHeight;if(!W||!H)return;R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));R.setSize(W,H,false);frame();draw();}
+  const solid=o=>o.traverse(m=>{if(m.isMesh&&(m.userData.k==='matte'||m.userData.k==='metal'))m.castShadow=true;});
+  function put(o,on,to){if(o){to.remove(o.root);free(o.root);}if(on){solid(on.root);to.add(on.root);}return on;}
+  function apply(c){cfg=c;const s=JSON.stringify([c.tier,c.equipped,c.colors,c.look]);if(s!==sig){sig=s;hero=put(hero,character(c),turn);}
+    const p=c.companion+'|'+JSON.stringify(c.colors);if(p!==psig){psig=p;let q=null;try{q=c.companion?pets.build(c.companion,c.colors||{}):null;}catch(e){console.warn('pet',e&&e.message);}const had=!!pet;pet=put(pet,q,turn);if(had!==!!pet&&W)frame();}
+    const w=c.world||'';if(w!==wsig){wsig=w;const D=WORLDS[w];look=L.set(D&&D.look);R.toneMappingExposure=look.exp;shade.material.color.set(look.shade[0]);shade.material.opacity=look.shade[1];shade.visible=look.shade[1]>0;pools.material.color.set(look.shade[0]);pools.material.opacity=look.pool;veil.material.uniforms.k.value=look.reflect||0;
+      let n=null;try{n=D&&D.near?D.near():null;}catch(e){console.warn('world',w,e&&e.message);}near=put(near,n,scene);}}
+  function draw(){if(!alive||lost||!hero||!cv.width)return;try{turn.rotation.y=yaw;idle(hero.joints,t);hero.ticks.forEach(f=>f(t));if(pet&&pet.tick)pet.tick(t);if(near&&near.tick)near.tick(t);
+      R.info.reset();R.clear();if(look.reflect){const v=[shade.visible,near&&near.root.visible];shade.visible=pools.visible=false;if(near)near.root.visible=false;turn.scale.y=-1;R.render(scene,cam);turn.scale.y=1;turn.visible=false;scene.add(veil);R.render(scene,cam);scene.remove(veil);turn.visible=pools.visible=true;shade.visible=v[0];if(near)near.root.visible=v[1];R.clearDepth();}
+      R.shadowMap.needsUpdate=true;R.render(scene,cam);}catch(e){}}
+  const go=()=>alive&&!paused&&seen&&vis&&!lost;function loop(n){raf=0;if(!go()){last=0;return;}raf=requestAnimationFrame(loop);const dt=last?Math.min((n-last)/1e3,.1):.016;last=n;t+=dt;
+    if(!ptr.size){if(auto)yaw+=SPEED*dt;if(vel){yaw+=vel;vel*=Math.pow(.91,dt*60);if(Math.abs(vel)<1e-4)vel=0;}}yaw%=TWO;draw();}
   function start(){if(go()&&!raf){last=0;raf=requestAnimationFrame(loop);}}function stop(){if(raf)cancelAnimationFrame(raf);raf=0;}
+  /* drag turns the turntable and lets it run out; two fingers or the wheel come closer (the picture comes along through onView) */
+  const zoomTo=z=>{zoom=Math.max(1,Math.min(1.8,z));if(W){frame();if(!raf)draw();}},gap=()=>{const a=[...ptr.values()];return Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);};
+  const down=e=>{if(e.button>0)return;ptr.set(e.pointerId,[e.clientX,e.clientY]);auto=false;vel=0;try{cv.setPointerCapture(e.pointerId);}catch(x){}if(ptr.size===2)pinch=gap()/zoom;},
+    move=e=>{const q=ptr.get(e.pointerId);if(!q)return;const dx=e.clientX-q[0];q[0]=e.clientX;q[1]=e.clientY;if(ptr.size===2){zoomTo(gap()/pinch);return;}if(ptr.size>1)return;const a=TWO*dx/Math.max(1,H)*.8;yaw+=a;vel=vel*.4+a*.35;if(!raf)draw();},
+    up=e=>{ptr.delete(e.pointerId);},wheel=e=>{e.preventDefault();auto=false;zoomTo(zoom*Math.exp(-e.deltaY*.0012));};
+  cv.addEventListener('pointerdown',down);cv.addEventListener('pointermove',move);['pointerup','pointercancel','lostpointercapture'].forEach(n=>cv.addEventListener(n,up));cv.addEventListener('wheel',wheel,{passive:false});
   let ro=null,io=null;try{ro=new ResizeObserver(size);ro.observe(host);}catch(e){window.addEventListener('resize',size);}try{io=new IntersectionObserver(e=>{seen=e[e.length-1].isIntersecting;if(seen)start();});io.observe(host);}catch(e){}
-  const onVis=()=>{vis=!document.hidden;if(vis)start();},onLost=e=>{e.preventDefault();lost=true;stop();},onBack=()=>{lost=false;sig=psig='';if(floor){put(floor,null);floor=null;}if(cfg)apply(cfg);start();};document.addEventListener('visibilitychange',onVis);cv.addEventListener('webglcontextlost',onLost);cv.addEventListener('webglcontextrestored',onBack);
-  cam.position.set(0,TY,8);size();
-  return {_dbg:()=>({scene,cam,R,hero}),set(c){if(!alive)return;try{apply(c||{});}catch(e){console.warn('VIEWER set failed',e&&e.message);}if(!raf)draw();start();},
-    resetView(){user=false;cam.position.setFromSpherical(new THREE.Spherical(dist,PHI,0)).add(ctl.target);ctl.autoRotate=spin;ctl.update();draw();},setAutoRotate(v){spin=!!v;ctl.autoRotate=spin;if(spin)user=false;},setAzimuth(a){const s=new THREE.Spherical().setFromVector3(cam.position.clone().sub(ctl.target));s.theta=a;cam.position.setFromSpherical(s).add(ctl.target);ctl.update();draw();},
+  const onVis=()=>{vis=!document.hidden;if(vis)start();},onLost=e=>{e.preventDefault();lost=true;stop();},onBack=()=>{lost=false;sig=psig='';wsig=null;if(cfg)apply(cfg);start();};document.addEventListener('visibilitychange',onVis);cv.addEventListener('webglcontextlost',onLost);cv.addEventListener('webglcontextrestored',onBack);
+  size();
+  return {_dbg:()=>({scene,cam,R,hero,turn,near}),set(c){if(!alive)return;try{apply(c||{});}catch(e){console.warn('VIEWER set failed',e&&e.message);}if(!raf)draw();start();},
+    /* lay the picture again (after the stage was rebuilt or moved) */
+    refit(){if(!alive)return;if(host.clientWidth!==W||host.clientHeight!==H)size();else if(W)frame();},
+    /* a point that turns along with hero and companion, as pixels from the top left of the host */
+    spot(x,y,z){const p=new THREE.Vector3(x,y,z).applyAxisAngle(new THREE.Vector3(0,1,0),yaw).project(cam);return [(p.x+1)/2*W,(1-p.y)/2*H];},
+    resetView(){yaw=0;vel=0;zoom=1;auto=spin;if(W)frame();draw();},setAutoRotate(v){spin=!!v;auto=spin;},setAzimuth(a){yaw=-a;vel=0;draw();},
     pause(){paused=true;stop();},resume(){paused=false;start();},snapshot(){try{draw();return cv.toDataURL('image/png');}catch(e){return '';}},
-    destroy(){if(!alive)return;alive=false;stop();try{ro&&ro.disconnect();io&&io.disconnect();}catch(e){}window.removeEventListener('resize',size);document.removeEventListener('visibilitychange',onVis);ctl.dispose();[hero,pet,floor].forEach(o=>o&&free(o.root));dropMats();try{R.dispose();R.forceContextLoss();}catch(e){}cv.remove();}};}
+    destroy(){if(!alive)return;alive=false;stop();try{ro&&ro.disconnect();io&&io.disconnect();}catch(e){}window.removeEventListener('resize',size);document.removeEventListener('visibilitychange',onVis);[hero,pet,near].forEach(o=>o&&free(o.root));[shade,pools,veil].forEach(m=>{m.geometry.dispose();m.material.dispose();});dropMats();try{R.dispose();R.forceContextLoss();}catch(e){}cv.remove();}};}

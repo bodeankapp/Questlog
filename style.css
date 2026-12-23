@@ -224,7 +224,8 @@ label.f{display:grid;gap:4px}
 .stage3d .fbh{width:68%}.stage3d .fbh svg{display:block;width:100%;height:auto}
 .stage3d .fbp{position:absolute;right:12px;bottom:10px;width:84px}
 .stage3d.live .fb{visibility:hidden}
-.v3host{position:absolute;inset:0}
+/* the 3D canvas covers the whole stage; its padding is the room the hero keeps free (labels) */
+.v3host{position:absolute;inset:0;overflow:hidden}
 .tl .tchip{display:none}
 
 /* ---------- Home ----------
@@ -234,7 +235,7 @@ label.f{display:grid;gap:4px}
 #app>.card.hh{margin:0 calc(-1*max(var(--pad),var(--sa-right))) 0 calc(-1*max(var(--pad),var(--sa-left)));padding:0;border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 #app>.card.hh:first-child{margin-top:calc(-1*var(--pad))}
 .stage3d.home3d{height:276px;margin:0;border:0;border-radius:0 0 var(--r-l) var(--r-l);box-shadow:none}
-.home3d .v3host,.home3d .fb{top:46px}
+.home3d .v3host{padding:46px 0 0}.home3d .fb{top:46px}
 .home3d .fbh{width:auto;height:100%}.home3d .fbh svg{width:auto;height:100%}.home3d .fbp{right:18%;width:64px}
 .hud{position:absolute;left:0;right:0;top:0;z-index:3;display:flex;align-items:center;gap:10px;height:72px;padding:0 var(--pad) 8px;color:#f4f1ff;background:linear-gradient(rgba(10,9,24,.72),rgba(10,9,24,.5) 60%,transparent);pointer-events:none}
 .lvr{position:relative;flex:none;width:48px;height:48px;display:grid;place-items:center}
@@ -890,8 +891,9 @@ button.fl{cursor:pointer;touch-action:manipulation}.fl:focus-visible{outline:3px
 /* framed styles: a little wider than the text column, so the hero keeps his room between the tiles */
 :root:is([data-ui="arcade"],[data-ui="blocky"]) .stage3d.hstage{margin:0 -10px 6px}:root[data-ui="pixelrpg"] .stage3d.hstage{margin:0 -4px 14px}
 /* the hero stands between the top line and the power number */
-.hstage .v3host,.hstage .fb{inset:20px 0 68px}.hstage .fbh{width:auto;height:100%}.hstage .fbh svg{width:auto;height:100%;max-width:100%}
-.hs-sh{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(8,7,18,.86),rgba(8,7,18,.5) 52px,transparent 100px),linear-gradient(0deg,rgba(8,7,18,.82),transparent 108px)}
+.hstage .v3host{padding:20px 0 68px}.hstage .fb{inset:20px 0 68px}.hstage .fbh{width:auto;height:100%}.hstage .fbh svg{width:auto;height:100%;max-width:100%}
+/* lies over world and hero alike, so they never differ in light */
+.hs-sh{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(8,7,18,.62),rgba(8,7,18,.34) 40px,transparent 76px),linear-gradient(0deg,rgba(8,7,18,.72),rgba(8,7,18,.4) 40px,transparent 84px)}
 .hs-top{position:absolute;z-index:3;left:var(--hx);right:var(--hx);top:10px;display:flex;align-items:center;gap:10px;pointer-events:none;text-shadow:0 1px 3px rgba(0,0,0,.7)}
 .hs-lv{flex:none;width:48px;height:48px;display:grid;place-items:center;border-radius:calc(var(--hr)*4);background:conic-gradient(#f5c85a var(--p),rgba(255,255,255,.2) 0)}
 .hs-lv b{width:38px;height:38px;display:grid;place-items:center;border-radius:inherit;background:#14122a;font:600 calc(22px*var(--nk))/1 var(--nf)}

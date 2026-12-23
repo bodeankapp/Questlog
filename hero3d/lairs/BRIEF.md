@@ -1,0 +1,16 @@
+# Lairs: the place where each boss lives
+The owner: "The tower backgrounds for the bosses don't look intimidating at all. Be creative, make it look like an actual lair where the boss resides. All boss lairs should be unique to the different bosses."
+
+One 3D scene per boss: `hero3d/lairs/<id>.js` exporting `look` and `build({echo})` -> {root}, made with worlds/_kit.js and worlds/light.js. Read worlds/BRIEF.md (space, camera, light, helpers) and one good world (worlds/lava.js, worlds/gravewatch.js); helpers of your own in lairs/_<you>.js. The same picture is used three times: as the room behind the boss on his tower floor, in his pop-up and in the fight.
+
+**Rules**
+1. It is HIS place. Look at the boss picture (../bosses3d/<id>.webp) and his file hero3d/bosses/<id>.js, then ask: where does he sleep, what has he hoarded, what did he do to those who came before? Tell his story with things: nests, thrones, trophies, bones, claw marks, broken gear of beaten heroes, chains, cages, altars, gigantic versions of his joke object turned to horror. Someone must guess whose lair it is with the boss gone.
+2. INTIMIDATING. Dark, deep, oppressive: strong shadows, one or two threatening light sources (from below, from behind, through a crack), mist, things half seen in the dark, a huge scale (towering walls, looming shapes). No cosy bookshelf, no blue sky, no friendly room, nothing cute. It is an indoor or underground place in a tower: chamber, cave, crypt, pit, hall, nest; an opening to a hellish sky is allowed.
+3. All 55 are clearly different in place, colour and light. Within your set: different architecture, never the same room with other props.
+4. The boss (and the hero to his left) must stand out: composition like a frame around the middle; a glow or haze patch behind the boss, in a colour that contrasts with HIS colours; no bright busy detail behind his head. Walls and floor darker than he is.
+5. Space: boss stands at the origin, about 3.4 units tall and up to 2.6 wide, floor y=0. The picture shows x -3.1..3.1 and y -1..4.4 at his depth; the tower floor shows only the band y -0.3..3.3, so the lair must read in that band already; big things rise higher for pop-up and fight. Ground flat within 2 units.
+6. Style: the same low-poly, hand-painted, faceted look, three layers of detail. No words, no pixel art, no copies of existing games.
+Echoes (the nine big bosses, `+echo`): the same lair, dead and torn loose: violet-magenta light, pieces floating in the void, colder and stranger. Export `lookEcho` for its light and use the echo flag in build.
+
+**Tool:** `cd /home/claude/rel/hero3d && node dev/lair.mjs m1 m2 --quick` draws and shows them with the boss inside (dev/out/lair-<first>.png; use --out <you>-1.png). Without --quick for the final picture. Judge the small tower band first.
+**Working rules:** first version of ALL yours early, one sheet, then improve the weakest first, at least two critical passes each. Would you turn around at the door? 2 cores, about ten agents: one render at a time, no loops; temporary files only in /tmp/<you>/. Only create your own files in hero3d/lairs/ (and the pictures the tool writes). Commit only those: `git add <files> && git commit -m .. -- <files>`; never push. Final report: at most 5 lines plus the path of a contact sheet.

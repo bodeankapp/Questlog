@@ -57,15 +57,17 @@ function heroVarsStyle(){var c=heroFixed();return '--hero-accent:'+c.accent+';--
 function cssVar(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
 /* what the 3D hero wears: per slot the kind of item (GEARICON), rarity, name and a seed that stays the same for that item */
 function heroCfg(){var g=gearMap(),eq={};SLOTS.forEach(function(s){var it=g[s];eq[s]=it?{kind:GEARICON.kind(it),rarity:it.rarity,name:it.name,seed:it.mythic||it.name}:null;});
-  return {tier:HERO.tierForLevel(lvl()),equipped:eq,companion:ui.tab==='home'&&petAway()?null:state.companion,theme:'dark',look:lookCfg(),colors:heroFixed()};}
+  return {tier:HERO.tierForLevel(lvl()),equipped:eq,companion:ui.tab==='home'&&petAway()?null:state.companion,theme:'dark',world:bgNow(),look:lookCfg(),colors:heroFixed()};}
 /* set() only logs its own errors, so look whether a hero really stands there */
 function viewerDrew(inst){try{return !inst._dbg||!!inst._dbg().hero;}catch(e){return false;}}
 function viewerLive(on){var st=$('#viewer3d');if(st)st.classList.toggle('live',on);}
 function vSpin(){return !!ui.vRot&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);}
 /* is this point on the companion? It always stands at the same spot beside the hero (SPOT in hero3d/parts/pets) */
-function vOnPet(x,y){try{var c=V.inst._dbg().cam,r=V.host.getBoundingClientRect(),P=function(h){var p=c.position.clone().set(1.04,h,.41).project(c);return [r.left+(p.x+1)/2*r.width,r.top+(1-p.y)/2*r.height];},a=P(.5),b=P(1.05);
-  return Math.hypot(x-a[0],y-a[1])<Math.max(24,Math.hypot(a[0]-b[0],a[1]-b[1]));}catch(e){return false;}}
-/* touch on the hero: drag turns him (OrbitControls), he starts turning again by himself after a while. On the Hero tab a tap on the
+function vOnPet(x,y){try{var r=V.host.getBoundingClientRect(),a=V.inst.spot(1.04,.5,.41),b=V.inst.spot(1.04,1.05,.41);
+  return Math.hypot(x-r.left-a[0],y-r.top-a[1])<Math.max(24,Math.hypot(a[0]-b[0],a[1]-b[1]));}catch(e){return false;}}
+/* the picture of the world lies exactly under the 3D hero, also when he comes closer */
+function vView(v){var st=V.host&&V.host.closest('.stage3d')||V.mount;if(st)bgPut(st,v);}
+/* touch on the hero: drag turns him, he starts turning again by himself after a while. On the Hero tab a tap on the
    companion opens its window and a double tap puts him straight; zooming is off there, so he never grows under the gear tiles */
 function vTouch(host){var d=null,last=0,on=function(){return !!host.closest('.hstage');};
   host.addEventListener('wheel',function(e){if(on())e.stopPropagation();},true);
@@ -76,17 +78,18 @@ function vTouch(host){var d=null,last=0,on=function(){return !!host.closest('.hs
     if(last&&e.timeStamp-last<350){last=0;V.inst.setAutoRotate(vSpin());V.inst.resetView();}else last=e.timeStamp;});});}
 function viewerSync(){var stage=$('#viewer3d');if(!stage||!viewerOk()){viewerDestroy();return;}
   try{
-    if(!V.inst){var host=document.createElement('div');host.className='v3host';stage.appendChild(host);
-      var inst=VIEWER.create(host,{theme:'dark'});
+    if(!V.inst){var host=document.createElement('div');host.className='v3host';stage.appendChild(host);V.mount=stage;
+      var inst=VIEWER.create(host,{theme:'dark',onView:vView});V.mount=null;
       if(!inst){V.bad++;host.parentNode&&host.parentNode.removeChild(host);return;}
       V.inst=inst;V.host=host;V.lost=false;if(inst.setAutoRotate)inst.setAutoRotate(vSpin());vTouch(host);
       /* the phone can take the graphics memory back: show the flat hero until it returns */
-      host.addEventListener('webglcontextlost',function(){if(V.host===host){V.lost=true;viewerLive(false);}},true);
-      host.addEventListener('webglcontextrestored',function(){if(V.host===host){V.lost=false;viewerLive(true);}},true);}
+      host.addEventListener('webglcontextlost',function(){if(V.host===host){V.lost=true;viewerLive(false);bgFlat();}},true);
+      host.addEventListener('webglcontextrestored',function(){if(V.host===host){V.lost=false;viewerLive(true);V.inst.refit();}},true);}
     else stage.appendChild(V.host);
-    V.inst.set(heroCfg());
+    V.inst.set(heroCfg());if(V.inst.refit)V.inst.refit();
     if(!viewerDrew(V.inst))throw new Error('no hero');
     if(!V.lost)viewerLive(true);
+<<<<<<< HEAD
   }catch(e){V.bad++;viewerDestroy();viewerLive(false);}}
 /* a still picture of the 3D hero, turned towards the boss, for the tower and the arena ([data-hero]). Made once per outfit, after the screen is up; the flat hero stands in when it fails */
 function heroPicSync(){var all=function(){return [].slice.call(document.querySelectorAll('[data-hero]'));};if(!all().length)return;
@@ -97,6 +100,18 @@ function heroPicSync(){var all=function(){return [].slice.call(document.querySel
   setTimeout(function(){V.picWait=0;if(V.inst||!all().length)return;var h=document.createElement('div'),i=null;h.style.cssText='position:fixed;left:-999px;top:0;width:200px;height:260px;visibility:hidden';document.body.appendChild(h);
     try{i=VIEWER.create(h,{theme:'dark'});if(i){i.pause();i.setAutoRotate(false);i.set(c);i.setAzimuth(-.6);var u=viewerDrew(i)?i.snapshot():'';V.pic=/^data:image\/png/.test(u)?u:null;}else V.pic=null;}catch(e){V.pic=null;}V.picSig=sig;put(V.pic);
     try{if(i)i.destroy();}catch(e){}h.remove();},ui.arena!=null?60:700);} /* on the tower the page comes first, then the hero steps in */
+=======
+  }catch(e){V.bad++;viewerDestroy();viewerLive(false);bgFlat();}}
+/* a still picture of the 3D hero, turned towards the boss, for the battle screen. Made once per outfit, after the screen is up; the flat hero stays when it fails */
+function heroPicSync(){var box=document.querySelector('.a-hero');if(!box||!viewerOk())return;
+  var c=heroCfg();c.companion=null;c.world='';var sig=JSON.stringify(c);
+  function put(){var b=document.querySelector('.a-hero');if(b&&V.pic)b.innerHTML='<img class="a-h3d" src="'+V.pic+'" alt="">';}
+  if(V.picSig===sig){if(V.pic)put();return;}
+  if(box.dataset.wait)return;box.dataset.wait='1';
+  setTimeout(function(){if(V.inst||!document.querySelector('.a-hero'))return;var h=document.createElement('div'),i=null;h.style.cssText='position:fixed;left:-999px;top:0;width:200px;height:260px;visibility:hidden';document.body.appendChild(h);
+    try{i=VIEWER.create(h,{theme:'dark'});if(i){i.pause();i.setAutoRotate(false);i.set(c);i.setAzimuth(-.6);var u=viewerDrew(i)?i.snapshot():'';V.pic=/^data:image\/png/.test(u)?u:null;V.picSig=sig;put();}}catch(e){V.picSig=sig;V.pic=null;}
+    try{if(i)i.destroy();}catch(e){}h.remove();},60);}
+>>>>>>> 1657157e4493d4ad536303d1627a4a5a5edb2146
 
 /* ---------- render ---------- */
 /* Unsaved text boxes: the input listener keeps their text in ui, so any render (timer, tick, commit, a button) puts it back. jKeep notes which one has focus and where the caret is; jRestore refills and refocuses after the page is rebuilt. */
@@ -136,7 +151,11 @@ function render(){
   if(ui.focusTsub){var ti2=document.getElementById('tsub-in');if(ti2)ti2.focus();ui.focusTsub=null;}
   if(ui.focusTask){var ti=document.querySelector('[data-form=task] input');if(ti)ti.focus();ui.focusTask=false;}
   if(DICT.on){if(!$('#'+DICT.target))dictStop();else dictSync();}
+<<<<<<< HEAD
   if((ui.tab==='hero'||ui.tab==='home')&&!ui.sub)viewerSync();else{viewerDestroy();if(ui.tab==='dungeon'&&!ui.sub)heroPicSync();}
+=======
+  if((ui.tab==='hero'||ui.tab==='home')&&!ui.sub){viewerSync();bgFlat();}else{viewerDestroy();if(ui.tab==='dungeon'&&!ui.sub&&ui.arena!=null)heroPicSync();}
+>>>>>>> 1657157e4493d4ad536303d1627a4a5a5edb2146
   var sg=document.querySelector('.sg[aria-pressed=true]'),sc=document.querySelector('.seg');if(sg&&sc)sc.scrollLeft=Math.max(0,sg.offsetLeft-(sc.clientWidth-sg.offsetWidth)/2);
   if(ui.evForm){var ef=$('#e-title');if(ef&&!ef.dataset.focused){ef.focus();ef.dataset.focused=1;}}
   if(ui.form){var f=$('#f-title');if(f&&!f.dataset.focused){f.focus();f.dataset.focused=1;}updatePrev();}
