@@ -111,11 +111,11 @@ window.addEventListener('scroll',hintPlace,{passive:true});window.addEventListen
 /* ---------- guided tour: a box around each button with a short explanation ---------- */
 var TOUR=[
   ['.card.hh','This is you','Well, the hero version. Every habit, goal and quest you finish gives XP, and you two level up together. Gear, bosses and loot unlock as you climb.'],
-  ['.seg2','Pick your timeframe','Day shows today\'s habits. Week, Month and Year hold your bigger goals, each with its own calendar. Plan on Sunday, grind on Monday.'],
+  ['.seg2','Pick your timeframe','Today shows today\'s habits. Week, Month and Year hold your bigger goals, each with its own calendar. Plan on Sunday, grind on Monday.'],
   ['li.todo .check','Tap it, claim it','Did the thing? Tick the box. XP, gold and +1 on your streak, right away. You can tick it without doing it, but then you\'re only speedrunning past yourself.'],
   ['li.todo .more','The three dots','Edit a habit, freeze it while you\'re on holiday (the streak stays safe), or retire it once it runs on autopilot. Retiring pays out.'],
   ['[data-act="new"][data-kind="daily"]','Add a habit','Start embarrassingly small. Pick a difficulty (harder pays more XP) and an anchor like "After morning coffee", so it rides along with something you already do.'],
-  ['.sfzl','Extra lives','Miss one day and your streak survives anyway. A streak freeze covers a second miss, and you earn one for every 7 perfect days. Tap the i for the fine print.'],
+  ['.hstk','Extra lives','Your days in a row. Miss one and your streak survives anyway. A streak freeze covers a second miss, and you earn one for every 7 perfect days. Tap the flame to see them.'],
   ['.hbox [data-act="ev-new"]','Today\'s events','Appointments and plans for today. Dentist at 3? Put it here. Ticking events off gives XP too, the only good thing about the dentist.'],
   ['.notepad','Notepad','For random to-dos that don\'t deserve to be a habit. Finishing them drops forge shards, which upgrade your gear.'],
   ['.nb[data-id="plan"]','Quests','Your big goals broken into steps, plus side quests and full projects. It explains itself the first time you open it.'],

@@ -44,9 +44,9 @@
 :root[data-ui="blocky"] html,:root[data-ui="blocky"]{background:var(--bg)}
 :root[data-ui="blocky"] body{font:16px/1.45 var(--ui);background:var(--bgtex),var(--bg);color:var(--fg)}
 :root[data-ui="blocky"][data-theme="light"] body{background:linear-gradient(#6aa83b 0 10px,#4f8a2a 10px 14px,transparent 14px) top/100% 14px no-repeat fixed,var(--bgtex),var(--bg)}
-:root[data-ui="blocky"] #app{padding:16px 14px 128px;max-width:480px}
+:root[data-ui="blocky"] #app{--pad:14px;max-width:480px}
 :root[data-ui="blocky"] .top h1{font:400 24px/1.2 var(--pix);letter-spacing:.02em;color:#fff;text-shadow:3px 3px 0 #000}
-:root[data-ui="blocky"] .cap{font:800 12px/1.4 var(--ui);letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+:root[data-ui="blocky"] .cap{font:700 14px/1.4 var(--ui);color:var(--muted)}
 :root[data-ui="blocky"] .disp{font-family:var(--pix);font-weight:400;letter-spacing:.01em;line-height:1.25}
 :root[data-ui="blocky"] h2.disp{color:var(--fg)}
 :root[data-ui="blocky"] .backbar h2,:root[data-ui="blocky"] #app>.row>h2.disp{color:#fff!important;text-shadow:3px 3px 0 #000}
@@ -87,7 +87,6 @@
 :root[data-ui="blocky"] .btn,
 :root[data-ui="blocky"] .chip,
 :root[data-ui="blocky"] .sg,
-:root[data-ui="blocky"] .sg2,
 :root[data-ui="blocky"] .skillpick span,
 :root[data-ui="blocky"] .mood button{
   border-radius:0;border:2px solid #000;background:var(--tex),#727272;color:#fff;
@@ -95,23 +94,22 @@
   box-shadow:inset 0 3px 0 rgba(255,255,255,.35),inset 0 -4px 0 rgba(0,0,0,.4);transition:none
 }
 :root[data-ui="blocky"] .btn{min-height:46px;padding:10px 16px}
-:root[data-ui="blocky"] .btn:hover,:root[data-ui="blocky"] .chip:hover,:root[data-ui="blocky"] .sg2:hover{border-color:#fff;filter:none}
-:root[data-ui="blocky"] .btn:active,:root[data-ui="blocky"] .chip:active,:root[data-ui="blocky"] .sg2:active{box-shadow:inset 0 -3px 0 rgba(255,255,255,.2),inset 0 4px 0 rgba(0,0,0,.45);transform:translateY(1px)}
+:root[data-ui="blocky"] .btn:hover,:root[data-ui="blocky"] .chip:hover{border-color:#fff;filter:none}
+:root[data-ui="blocky"] .btn:active,:root[data-ui="blocky"] .chip:active{box-shadow:inset 0 -3px 0 rgba(255,255,255,.2),inset 0 4px 0 rgba(0,0,0,.45);transform:translateY(1px)}
 :root[data-ui="blocky"] .btn.pri{background:var(--tex),var(--accent);color:#fff}
 :root[data-ui="blocky"] .btn.ghost{background:rgba(0,0,0,.2);box-shadow:none;border-color:var(--line2)}
 :root[data-ui="blocky"] .btn.dng{background:var(--tex),#8f2a22;color:#fff}
 :root[data-ui="blocky"] .btn.sm{font-size:14px;padding:7px 12px;min-height:38px}
 :root[data-ui="blocky"] .btn svg{width:18px;height:18px;filter:drop-shadow(1px 1px 0 rgba(0,0,0,.6))}
 :root[data-ui="blocky"] .btn:disabled{background:#3c3c3c;color:#a0a0a0;text-shadow:none;box-shadow:none}
-:root[data-ui="blocky"] .chip,:root[data-ui="blocky"] .sg,:root[data-ui="blocky"] .sg2{min-height:40px;padding:6px 12px}
-:root[data-ui="blocky"] .sg2 b{font:800 13px/1.3 var(--ui)}
-:root[data-ui="blocky"] .chip[aria-pressed="true"],:root[data-ui="blocky"] .sg[aria-pressed="true"],:root[data-ui="blocky"] .sg2[aria-pressed="true"],
+:root[data-ui="blocky"] .chip,:root[data-ui="blocky"] .sg{min-height:40px;padding:6px 12px}
+:root[data-ui="blocky"] .chip[aria-pressed="true"],:root[data-ui="blocky"] .sg[aria-pressed="true"],
 :root[data-ui="blocky"] .skillpick input:checked+span,:root[data-ui="blocky"] .mood button[aria-pressed="true"]{
   background:var(--tex),var(--accent);color:#fff;border-color:#fff;box-shadow:0 0 0 2px #000,inset 0 3px 0 rgba(255,255,255,.35),inset 0 -4px 0 rgba(0,0,0,.35)
 }
-:root[data-ui="blocky"] .chips,:root[data-ui="blocky"] .seg2{gap:8px}
+:root[data-ui="blocky"] .chips{gap:8px}
 :root[data-ui="blocky"] .pill,:root[data-ui="blocky"] .tag{border-radius:0;border:2px solid #000;background:#ffd13b;color:#1c1c1c;font:800 12px/1.5 var(--ui);letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;text-shadow:none;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
-:root[data-ui="blocky"] .tag{background:transparent;border:0;box-shadow:none;color:inherit}
+:root[data-ui="blocky"] .tag{background:transparent;border:0;box-shadow:none;color:inherit;padding:0;font:700 14px/1.4 var(--ui);letter-spacing:0;text-transform:none}
 :root[data-ui="blocky"] .linkb{font:700 15px var(--ui);color:var(--accent-text)}
 :root[data-ui="blocky"] .more,:root[data-ui="blocky"] .x,:root[data-ui="blocky"] .save{color:var(--fg)}
 :root[data-ui="blocky"] .idea{border-radius:0;border:2px solid #000;background:#ffd13b;color:#1c1c1c;font:700 14px var(--ui);box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
@@ -145,10 +143,7 @@
 :root[data-ui="blocky"] .hh .hname,:root[data-ui="blocky"] .hname{font:400 16px/1.3 var(--pix);letter-spacing:.04em;text-transform:uppercase;text-shadow:2px 2px 0 #000}
 :root[data-ui="blocky"] .halo{border-radius:0}
 :root[data-ui="blocky"] .gold{font:800 15px var(--ui);text-shadow:2px 2px 0 #000}
-:root[data-ui="blocky"] .banner{border-radius:0;border:2px solid #000;background:var(--tex),#ffd13b;color:#1c1c1c;font:800 14px/1.4 var(--ui);box-shadow:inset 3px 3px 0 rgba(255,255,255,.5),inset -3px -3px 0 rgba(0,0,0,.25),0 4px 0 rgba(0,0,0,.45)}
-:root[data-ui="blocky"] .banner *{color:inherit}
-:root[data-ui="blocky"] .tm,:root[data-ui="blocky"] .tchip{border-radius:0;border:2px solid #000;font:700 13px var(--ui)}
-:root[data-ui="blocky"] .todo{min-height:54px}
+:root[data-ui="blocky"] .tchip{border-radius:0;border:2px solid #000;font:700 13px var(--ui)}:root[data-ui="blocky"] .hbox .tchip{border:0}
 
 /* ---------- quote ---------- */
 :root[data-ui="blocky"] .quote p{font:600 16px/1.5 var(--ui);text-transform:none;letter-spacing:0}
@@ -160,16 +155,6 @@
 :root[data-ui="blocky"] .mrow:active{background:var(--accent);color:#fff}
 
 /* ---------- bottom nav: the hotbar ---------- */
-:root[data-ui="blocky"] .nav{padding:0 8px calc(8px + var(--sa-bottom));bottom:0}
-:root[data-ui="blocky"] .nav>div{border-radius:0;border:2px solid #000;background:rgba(18,18,18,.92);backdrop-filter:none;padding:4px;gap:4px;box-shadow:inset 2px 2px 0 rgba(255,255,255,.12),0 4px 0 rgba(0,0,0,.5)}
-:root[data-ui="blocky"] .nb{border-radius:0;border:2px solid #000;background:#8b8b8b;color:#1c1c1c;min-height:58px;font:800 10.5px/1 var(--ui);letter-spacing:0;gap:4px;padding-left:2px;padding-right:2px;
-  box-shadow:inset 3px 3px 0 #373737,inset -3px -3px 0 #ffffff}
-:root[data-ui="blocky"] .nb svg{width:24px;height:24px}
-:root[data-ui="blocky"] .nb[aria-current="page"]{background:#b5b5b5;color:#000;outline:3px solid #fff;outline-offset:-1px;box-shadow:0 0 0 3px #000,inset 3px 3px 0 #555,inset -3px -3px 0 #fff;z-index:1}
-:root[data-ui="blocky"] .nb.mid{width:auto;height:auto;min-height:58px;margin:0;border-radius:0;background:var(--tex),var(--accent);color:#fff;box-shadow:inset 3px 3px 0 rgba(255,255,255,.4),inset -3px -3px 0 rgba(0,0,0,.4)}
-:root[data-ui="blocky"] .nb.mid svg{width:28px;height:28px;filter:drop-shadow(2px 2px 0 rgba(0,0,0,.5))}
-:root[data-ui="blocky"] .nb.mid[aria-current="page"]{outline:3px solid #fff;box-shadow:0 0 0 3px #000,inset 3px 3px 0 rgba(255,255,255,.4),inset -3px -3px 0 rgba(0,0,0,.4)}
-:root[data-ui="blocky"] .nb.lk{opacity:.55}
 
 /* ---------- toast, modal, sheet, floating box, unlock card ---------- */
 :root[data-ui="blocky"] .toast{border-radius:0;border:2px solid #000;background:rgba(16,16,16,.95);color:#fff;font:600 15px/1.35 var(--ui);box-shadow:inset 2px 2px 0 rgba(255,255,255,.15),0 4px 0 rgba(0,0,0,.5)}
@@ -228,6 +213,18 @@
 :root[data-ui="blocky"] .hadj,:root[data-ui="blocky"] .hshop{border-radius:0;border:2px solid #000;background:var(--tex),#727272;color:#fff;font:700 14px var(--ui);text-shadow:1px 1px 0 rgba(0,0,0,.7);box-shadow:inset 0 3px 0 rgba(255,255,255,.35),inset 0 -4px 0 rgba(0,0,0,.4)}
 
 /* ---------- strip under the hotbar so list text does not show through the gap ---------- */
-:root[data-ui="blocky"] .nav{background:linear-gradient(transparent 0 40%,var(--bg) 40%)}
 
 @media (prefers-reduced-motion:reduce){:root[data-ui="blocky"] *{transition:none!important}}
+
+/* Home and the menu bar: the scene runs edge to edge, the list sits on one stone panel, the menu is a flat hotbar */
+:root[data-ui="blocky"] .stage3d.home3d{border:0;border-bottom:3px solid #000;border-radius:0;box-shadow:none}
+:root[data-ui="blocky"] .lvr b{font-size:17px}:root[data-ui="blocky"] .hstk,:root[data-ui="blocky"] .hud .gold{font:800 16px var(--ui);text-shadow:2px 2px 0 #000;color:#fff}:root[data-ui="blocky"] .who .small{text-shadow:1px 1px 0 #000}:root[data-ui="blocky"] .hud .hname{font:400 16px/1.3 var(--pix);text-shadow:2px 2px 0 #000}
+:root[data-ui="blocky"] .cs{margin-top:14px;padding:6px 14px;border:2px solid var(--edge);background:var(--tex),var(--panel);box-shadow:inset var(--bw) var(--bw) 0 var(--hi),inset calc(-1*var(--bw)) calc(-1*var(--bw)) 0 var(--lo),0 4px 0 rgba(0,0,0,.45)}
+:root[data-ui="blocky"] #app>.card.today,:root[data-ui="blocky"] #app>.card.hbox{margin-top:14px;padding:8px 14px}
+:root[data-ui="blocky"] .sg2[aria-pressed="true"],:root[data-ui="blocky"] .shd h2{font-weight:800}
+:root[data-ui="blocky"] .seg2{gap:clamp(8px,2.8vw,14px)}:root[data-ui="blocky"] .addb{padding:0 11px;border-radius:0;border:2px solid #000;background:var(--tex),#727272;color:#fff;text-shadow:1px 1px 0 rgba(0,0,0,.7);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(0,0,0,.4)}
+:root[data-ui="blocky"] .sgs{gap:3px}:root[data-ui="blocky"] .sgs i{height:12px;border-radius:0;background:var(--track);box-shadow:0 0 0 1px #000}:root[data-ui="blocky"] .sgs i.on{background:var(--good);box-shadow:inset 0 3px 0 rgba(255,255,255,.45),0 0 0 1px #000}
+:root[data-ui="blocky"] #app .todos .check::before,:root[data-ui="blocky"] #app .hbox .check::before{border-width:2px;border-radius:0}:root[data-ui="blocky"] .alld svg{border-radius:0}
+:root[data-ui="blocky"] .nav{border-top:3px solid #000;background:var(--tex),var(--panel);box-shadow:inset 0 3px 0 var(--hi)}:root[data-ui="blocky"] .nb{font-weight:700}
+:root[data-ui="blocky"] .nbi{width:46px;height:36px;border-radius:0;border:2px solid #000;background:var(--slot);box-shadow:inset 2px 2px 0 var(--slot-lo),inset -2px -2px 0 var(--slot-hi);color:#e8e8e8}:root[data-ui="blocky"] .nb{gap:3px}
+:root[data-ui="blocky"] .nb[aria-current="page"] .nbi{background:var(--tex),var(--accent);color:#fff;outline:2px solid #fff;box-shadow:inset 2px 2px 0 rgba(255,255,255,.4),inset -2px -2px 0 rgba(0,0,0,.4)}

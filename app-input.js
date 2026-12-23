@@ -59,10 +59,12 @@ document.addEventListener('click',function(e){
   else if(a==='hgoal'){ui.hGoal=id;ui.menuId=null;ui.confirmId=null;ui.evMenu=null;var td=today();ui.pDate=td;ui.pMonth=td.slice(0,7);ui.pYear=+td.slice(0,4);render();}
   else if(a==='v-reset'){if(V.inst&&V.inst.resetView)V.inst.resetView();ui.vRot=true;var vr=$('#v-rot');if(vr)vr.setAttribute('aria-pressed','true');}
   else if(a==='v-rot'){ui.vRot=!ui.vRot;if(V.inst&&V.inst.setAutoRotate)V.inst.setAutoRotate(ui.vRot);b.setAttribute('aria-pressed',String(ui.vRot));}
-  else if(a==='toggle')toggleRec(id);
+  else if(a==='toggle'){if(ui.tab==='home'&&b.closest('.card.today')){holdRow(id);bountyHold();}toggleRec(id);}
   else if(a==='claim')claim(id);
   else if(a==='reopen')reopen(id);
   else if(a==='ndt'){ui.ndtOpen=!ui.ndtOpen;}
+  else if(a==='hdone'){ui.hdOpen=!ui.hdOpen;}
+  else if(a==='streak'){if(!document.getElementById('lvup'))streakShow({from:loginDays(),to:loginDays()},false,true);}
   else if(a==='master-ask'){ui.masterAsk=id;render();}
   else if(a==='master-no'){ui.masterAsk=null;render();}
   else if(a==='master'){masterHabit(id);}

@@ -35,9 +35,9 @@
 /* base */
 :root[data-ui="arcade"] body{font:22px/1.2 var(--ui);letter-spacing:.01em;background:var(--bg);image-rendering:pixelated}
 :root[data-ui="arcade"] body::before{content:"";position:fixed;inset:0;z-index:100;pointer-events:none;background:var(--scan);opacity:.55}
-:root[data-ui="arcade"] #app{padding:14px 14px 128px;max-width:480px;overflow-x:hidden}
-:root[data-ui="arcade"] .top h1{font:400 11px/1.4 var(--pix);letter-spacing:.08em;color:var(--accent-text)}
-:root[data-ui="arcade"] .cap{font:400 9px/1.5 var(--pix);letter-spacing:.04em;color:var(--muted)}
+:root[data-ui="arcade"] #app{--pad:14px;max-width:480px}
+:root[data-ui="arcade"] .top h1{font:400 16px/1.4 var(--pix);letter-spacing:.08em;color:var(--accent-text)}
+:root[data-ui="arcade"] .cap{font:400 21px/1.1 var(--ui);color:var(--muted)}
 :root[data-ui="arcade"] .disp{font-family:var(--pix);letter-spacing:0;line-height:1.3}
 :root[data-ui="arcade"] .small{font-size:19px}
 :root[data-ui="arcade"] .muted{color:var(--muted)}
@@ -74,7 +74,7 @@
 /* buttons: pressable */
 :root[data-ui="arcade"] .btn{border-radius:0;border:var(--px) solid var(--edge);background:var(--panel2);color:var(--fg);font:400 10px/1.4 var(--pix);letter-spacing:.02em;text-transform:uppercase;box-shadow:inset 0 3px 0 rgba(255,255,255,.22),inset 0 -3px 0 rgba(0,0,0,.3),4px 4px 0 var(--edge);min-height:48px;padding:10px 14px;transition:none}
 :root[data-ui="arcade"] .btn:hover{border-color:var(--edge);filter:brightness(1.1)}
-:root[data-ui="arcade"] .btn:active,:root[data-ui="arcade"] .chip:active,:root[data-ui="arcade"] .sg:active,:root[data-ui="arcade"] .sg2:active,:root[data-ui="arcade"] .bc-go:active{transform:translate(4px,4px);box-shadow:inset 0 3px 0 rgba(0,0,0,.25),0 0 0 var(--edge)}
+:root[data-ui="arcade"] .btn:active,:root[data-ui="arcade"] .chip:active,:root[data-ui="arcade"] .sg:active,:root[data-ui="arcade"] .bc-go:active{transform:translate(4px,4px);box-shadow:inset 0 3px 0 rgba(0,0,0,.25),0 0 0 var(--edge)}
 :root[data-ui="arcade"] .btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--edge)}
 :root[data-ui="arcade"] .btn.ghost{background:transparent;box-shadow:none;border-color:var(--line)}
 :root[data-ui="arcade"] .btn.ghost:active{transform:none}
@@ -82,20 +82,18 @@
 :root[data-ui="arcade"] .btn.sm{font-size:9px;padding:6px 12px}
 :root[data-ui="arcade"] .btn svg{width:18px;height:18px}
 :root[data-ui="arcade"] .pill{border-radius:0;border:2px solid var(--accent);font:400 8px/1.6 var(--pix);letter-spacing:.04em;padding:3px 8px;background:color-mix(in srgb,var(--accent) 14%,transparent)}
-:root[data-ui="arcade"] .chip,:root[data-ui="arcade"] .sg,:root[data-ui="arcade"] .sg2{border-radius:0;border:var(--px) solid var(--edge);background:var(--panel2);color:var(--fg);font:400 9px/1.4 var(--pix);letter-spacing:0;text-transform:uppercase;box-shadow:inset 0 3px 0 rgba(255,255,255,.18),3px 3px 0 var(--edge);min-height:44px}
-:root[data-ui="arcade"] .sg2 b{font:400 8px var(--pix)}
-:root[data-ui="arcade"] .chip[aria-pressed="true"],:root[data-ui="arcade"] .sg[aria-pressed="true"],:root[data-ui="arcade"] .sg2[aria-pressed="true"],:root[data-ui="arcade"] .skillpick input:checked+span,:root[data-ui="arcade"] .mood button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--edge)}
+:root[data-ui="arcade"] .chip,:root[data-ui="arcade"] .sg{border-radius:0;border:var(--px) solid var(--edge);background:var(--panel2);color:var(--fg);font:400 9px/1.4 var(--pix);letter-spacing:0;text-transform:uppercase;box-shadow:inset 0 3px 0 rgba(255,255,255,.18),3px 3px 0 var(--edge);min-height:44px}
+:root[data-ui="arcade"] .chip[aria-pressed="true"],:root[data-ui="arcade"] .sg[aria-pressed="true"],:root[data-ui="arcade"] .skillpick input:checked+span,:root[data-ui="arcade"] .mood button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--edge)}
 :root[data-ui="arcade"] .chips{padding:2px 6px 8px 2px;gap:10px}
 :root[data-ui="arcade"] .seg{gap:10px;padding:2px 16px 8px}
-:root[data-ui="arcade"] .seg2{gap:8px}
 :root[data-ui="arcade"] .skillpick span{border-radius:0;border:var(--px) solid var(--edge);background:var(--panel2);color:var(--fg);font:400 9px var(--pix);min-height:44px;display:inline-flex;align-items:center;letter-spacing:0;text-transform:uppercase}
-:root[data-ui="arcade"] .linkb{font:400 9px var(--pix);color:var(--accent-text)}
+:root[data-ui="arcade"] .linkb{font:400 21px var(--ui);color:var(--accent-text)}
 :root[data-ui="arcade"] .more,:root[data-ui="arcade"] .x,:root[data-ui="arcade"] .save{color:var(--fg)}
 
 /* inputs */
 :root[data-ui="arcade"] input[type=text],:root[data-ui="arcade"] input[type=date],:root[data-ui="arcade"] input[type=time],:root[data-ui="arcade"] input[type=number]:not(.tmin),:root[data-ui="arcade"] input[type=datetime-local],:root[data-ui="arcade"] select,:root[data-ui="arcade"] textarea{border-radius:0;border:var(--px) solid var(--line);background:var(--track);color:var(--fg);font:22px/1.2 var(--ui);box-shadow:inset 3px 3px 0 rgba(0,0,0,.35)}
 :root[data-ui="arcade"][data-theme="light"] input[type=text],:root[data-ui="arcade"][data-theme="light"] input[type=date],:root[data-ui="arcade"][data-theme="light"] input[type=time],:root[data-ui="arcade"][data-theme="light"] input[type=number]:not(.tmin),:root[data-ui="arcade"][data-theme="light"] input[type=datetime-local],:root[data-ui="arcade"][data-theme="light"] select,:root[data-ui="arcade"][data-theme="light"] textarea{background:#fffdf3;box-shadow:inset 3px 3px 0 rgba(43,29,77,.15)}
-:root[data-ui="arcade"] label.f .cap,:root[data-ui="arcade"] label.f span{font-size:9px}
+:root[data-ui="arcade"] label.f .cap,:root[data-ui="arcade"] label.f span{font-size:20px}
 :root[data-ui="arcade"] input[type=checkbox]{width:24px;height:24px;border-radius:0}
 :root[data-ui="arcade"] .check::before{border-radius:0;border:var(--px) solid var(--fg);width:26px;height:26px;background:var(--track)}
 :root[data-ui="arcade"] .check[aria-pressed="true"]::before{background:var(--good);border-color:var(--edge);box-shadow:inset 0 0 0 3px var(--accent)}
@@ -113,22 +111,16 @@
 
 /* hero header on Home */
 :root[data-ui="arcade"] .hh .hname,:root[data-ui="arcade"] .hname{font:400 13px/1.4 var(--pix);letter-spacing:.04em;padding-left:0;text-transform:uppercase}
-:root[data-ui="arcade"] .hud .hname{font-size:12px}
-:root[data-ui="arcade"] .tag{font:400 8px/1.5 var(--pix);letter-spacing:.04em}
+:root[data-ui="arcade"] .tag{font:400 19px/1.2 var(--ui)}
 :root[data-ui="arcade"] .halo{border-radius:0;border:var(--px) solid var(--accent);box-shadow:4px 4px 0 var(--edge);clip-path:none}
 :root[data-ui="arcade"] .gold{font:400 11px var(--pix)}
 :root[data-ui="arcade"] .coin{border-radius:0;width:12px;height:12px;box-shadow:inset 0 0 0 3px #f6d77c;background:#e7b33f}
 :root[data-ui="arcade"] .idea{border-radius:0;border:var(--px) solid var(--edge);background:var(--accent);color:var(--accent-ink);font:400 9px var(--pix);box-shadow:3px 3px 0 var(--edge)}
 :root[data-ui="arcade"] .idea b{font-weight:400}
-:root[data-ui="arcade"] .hh{margin-bottom:18px}
 
 /* home layout: banner (mission) first, goals before hero card tweaks */
-:root[data-ui="arcade"] .banner{border-radius:0;border:var(--px) solid var(--edge);background:var(--accent);color:var(--accent-ink);box-shadow:5px 5px 0 var(--edge);margin:0 var(--px) 18px;width:calc(100% - 2*var(--px));font:400 10px/1.5 var(--pix);text-transform:uppercase}
-:root[data-ui="arcade"] .banner>svg,:root[data-ui="arcade"] .banner .chev{color:var(--accent-ink)}
-:root[data-ui="arcade"] .banner *{color:inherit}
-:root[data-ui="arcade"] .tm,:root[data-ui="arcade"] .tchip{border-radius:0;font:400 17px var(--ui);padding:1px 8px;border:2px solid var(--accent)}
-:root[data-ui="arcade"] .todo{min-height:52px}
-:root[data-ui="arcade"] .todo .qt{font-size:20px}
+:root[data-ui="arcade"] .tchip{border-radius:0;font:400 17px var(--ui);padding:1px 8px;border:2px solid var(--accent)}
+:root[data-ui="arcade"] .hbox .tchip{border:0;padding:0;font-size:19px}
 
 /* quote */
 :root[data-ui="arcade"] .quote{border-radius:0;border:var(--px) solid var(--accent);box-shadow:5px 5px 0 var(--edge);margin:18px var(--px) 0;background:var(--panel2);background-image:var(--scan)}
@@ -142,16 +134,6 @@
 :root[data-ui="arcade"] .mrow:active{background:var(--accent);color:var(--accent-ink)}
 
 /* bottom nav: fat arcade buttons */
-:root[data-ui="arcade"] .nav{padding:0;bottom:0}
-:root[data-ui="arcade"] .nav>div{max-width:none;width:100%;border-radius:0;border:0;border-top:var(--px) solid var(--accent);background:var(--panel);background-image:var(--scan);backdrop-filter:none;box-shadow:0 -4px 0 var(--edge);padding:8px 8px calc(8px + var(--sa-bottom));gap:6px;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch}
-:root[data-ui="arcade"] .nb{border-radius:0;border:var(--px) solid var(--edge);background:var(--panel2);color:var(--fg);min-height:58px;padding:6px 0;gap:4px;font:400 7px/1 var(--pix);letter-spacing:0;box-shadow:inset 0 3px 0 rgba(255,255,255,.2),inset 0 -3px 0 rgba(0,0,0,.3),3px 3px 0 var(--edge);align-content:center}
-:root[data-ui="arcade"] .nb svg{width:24px;height:24px;shape-rendering:crispEdges}
-:root[data-ui="arcade"] .nb:active{transform:translate(3px,3px);box-shadow:inset 0 3px 0 rgba(0,0,0,.25)}
-:root[data-ui="arcade"] .nb[aria-current="page"]{background:var(--accent);color:var(--accent-ink);border-color:var(--edge)}
-:root[data-ui="arcade"] .nb.mid{width:auto;height:auto;min-height:58px;margin:0;border-radius:0;border:var(--px) solid var(--edge);background:var(--danger);color:#fff;box-shadow:inset 0 3px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(0,0,0,.3),3px 3px 0 var(--edge);display:grid;place-items:center}
-:root[data-ui="arcade"][data-theme="light"] .nb.mid{background:var(--accent);color:#fff}
-:root[data-ui="arcade"] .nb.mid svg{width:30px;height:30px}
-:root[data-ui="arcade"] .nb.mid[aria-current="page"]{background:var(--accent);color:var(--accent-ink);box-shadow:inset 0 3px 0 rgba(255,255,255,.4),inset 0 -3px 0 rgba(0,0,0,.3),0 0 0 3px var(--fg),3px 3px 0 3px var(--edge)}
 
 /* toast + modal */
 :root[data-ui="arcade"] .toast{border-radius:0;border:var(--px) solid var(--edge);box-shadow:4px 4px 0 var(--edge);font:400 10px/1.5 var(--pix);bottom:calc(98px + var(--sa-bottom));z-index:200}
@@ -177,7 +159,7 @@
 /* loot / achievements */
 :root[data-ui="arcade"] .item{padding:10px;border-color:var(--rc,var(--line))}
 :root[data-ui="arcade"] .iname{font:400 10px/1.5 var(--pix)}
-:root[data-ui="arcade"] .rar{font:400 7px var(--pix);letter-spacing:0}
+:root[data-ui="arcade"] .rar{font:400 18px/1.1 var(--ui)}
 :root[data-ui="arcade"] .stt{font-size:19px}
 :root[data-ui="arcade"] .perk{font-size:18px}
 :root[data-ui="arcade"] .slotbtn{border-radius:0;border:var(--px) dashed var(--line);min-height:68px}
@@ -201,9 +183,7 @@
 
 /* 3D stage / boss / arena: keep fixed dark look, pixel frame only */
 :root[data-ui="arcade"] .stage3d{border-radius:0;border:var(--px) solid var(--accent);box-shadow:5px 5px 0 var(--edge);margin:0 var(--px)}
-:root[data-ui="arcade"] .stage3d.home3d{border-radius:0}
 :root[data-ui="arcade"] .stage,:root[data-ui="arcade"] .stage.sm{border-radius:0}
-:root[data-ui="arcade"] .hud .small{font-size:18px}
 :root[data-ui="arcade"] .towercard{border-radius:0;border:var(--px) solid var(--accent);box-shadow:5px 5px 0 var(--edge);margin:0 var(--px)}
 :root[data-ui="arcade"] .tinfo{box-shadow:none;border:0;border-top:var(--px) solid var(--accent);background-image:none;margin:0}
 :root[data-ui="arcade"] .bcard{border-radius:0;border-width:var(--px);box-shadow:5px 5px 0 var(--edge);margin:0 var(--px) 14px;width:calc(100% - 2*var(--px))}
@@ -223,14 +203,35 @@
 :root[data-ui="arcade"] .fightbtn{font:400 10px var(--pix);letter-spacing:0}
 
 @media (max-width:380px){
-  :root[data-ui="arcade"] #app{padding-left:10px;padding-right:10px}
-  :root[data-ui="arcade"] .nb{font-size:6px}
+  :root[data-ui="arcade"] .hud{padding-left:12px;padding-right:12px}
+  :root[data-ui="arcade"] .who .small{font-size:17px}
+  :root[data-ui="arcade"] #app{--pad:10px}
   :root[data-ui="arcade"] .btn{padding:8px 10px;font-size:9px}
   :root[data-ui="arcade"] .quote p{font-size:12px}
 }
 @media (prefers-reduced-motion:reduce){:root[data-ui="arcade"] *{animation:none!important;transition:none!important}}
-:root[data-ui="arcade"] .hud .pill{margin-right:8px;vertical-align:middle}
-:root[data-ui="arcade"] .hud .hname+*{margin-top:4px}
 
 /* Hero stage: the title and XP line stay on one line each, so they do not run into the Attributes panel */
 :root[data-ui="arcade"] .hero3d .hp-id .small{font-size:15px;line-height:1.15;white-space:nowrap}
+
+/* Home and the menu bar: flat, one panel for the list, VT323 for everything you read */
+:root[data-ui="arcade"] #app>.card.hh{margin-left:calc(-1*var(--pad));margin-right:calc(-1*var(--pad))}
+:root[data-ui="arcade"] .stage3d.home3d{margin:0;border:0;border-bottom:var(--px) solid var(--accent);border-radius:0;box-shadow:none}
+:root[data-ui="arcade"] .hud{gap:8px}:root[data-ui="arcade"] .hud .hname{font:400 12px/1.5 var(--pix)}:root[data-ui="arcade"] .who .small{font-size:19px;line-height:1.1}
+:root[data-ui="arcade"] .lvr b{font-size:13px}:root[data-ui="arcade"] .lvr circle{stroke-width:5}:root[data-ui="arcade"] .lvr .p{stroke:var(--accent);stroke-linecap:butt}:root[data-ui="arcade"][data-theme="light"] .lvr .p{stroke:#ffd400}
+:root[data-ui="arcade"] .hstk,:root[data-ui="arcade"] .hud .gold{font:400 23px/1 var(--ui);color:#fff}
+:root[data-ui="arcade"] .cs{padding:6px 12px;margin:14px var(--px) 0;border:var(--px) solid var(--line);background:var(--panel);box-shadow:5px 5px 0 var(--edge)}
+:root[data-ui="arcade"] .bt b{font-weight:400;font-size:23px;line-height:1.05}:root[data-ui="arcade"] .bt .small{font-size:19px;line-height:1.1}
+:root[data-ui="arcade"] #app>.card.today,:root[data-ui="arcade"] #app>.card.hbox{margin-top:16px;padding:8px 12px}
+:root[data-ui="arcade"] .sg2{font:400 21px var(--ui)}:root[data-ui="arcade"] .sg2[aria-pressed="true"]{font:400 27px var(--ui);color:var(--accent-text);letter-spacing:0}:root[data-ui="arcade"] .seg2{gap:13px}
+:root[data-ui="arcade"] .shd h2{font:400 27px/1.1 var(--ui);letter-spacing:0}
+:root[data-ui="arcade"] .addb{border-radius:0;border:2px solid var(--accent);font:400 21px var(--ui);padding:0 10px}
+:root[data-ui="arcade"] .segs b{font-size:20px;font-weight:400}:root[data-ui="arcade"] .sgs i{height:12px;border-radius:0}
+:root[data-ui="arcade"] .bty{font-size:19px;line-height:1.1;gap:6px}:root[data-ui="arcade"] .bty-k,:root[data-ui="arcade"] .bty-n,:root[data-ui="arcade"] .bty.ok{font-weight:400}
+:root[data-ui="arcade"] .todo .qt,:root[data-ui="arcade"] .hbox .qt{font-size:23px;line-height:1.1}:root[data-ui="arcade"] .todo .qm,:root[data-ui="arcade"] .hbox .qm{font-size:19px;line-height:1.15}:root[data-ui="arcade"] .xp{font-weight:400;font-size:22px}
+:root[data-ui="arcade"] #app .todos .check::before,:root[data-ui="arcade"] #app .hbox .check::before{border-radius:0;border-width:var(--px)}
+:root[data-ui="arcade"] .alld svg,:root[data-ui="arcade"] .nbi{border-radius:0}
+:root[data-ui="arcade"] #app :is(.today,.hbox) .fmore>summary,:root[data-ui="arcade"] .shd+.small,:root[data-ui="arcade"] .hbox .small.muted{font-size:20px;font-weight:400}
+:root[data-ui="arcade"] .nav{border-top:var(--px) solid var(--accent);background:var(--panel);background-image:var(--scan)}
+:root[data-ui="arcade"] .nb{font:400 18px/1 var(--ui)}:root[data-ui="arcade"] .nb[aria-current="page"]{color:var(--accent-text)}:root[data-ui="arcade"] .nb[aria-current="page"] .nbi{background:var(--accent);color:var(--accent-ink)}
+:root[data-ui="arcade"] .szb{font-size:18px;border-radius:0}
