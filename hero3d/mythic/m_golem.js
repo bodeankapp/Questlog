@@ -63,5 +63,5 @@ export function build(o){const X=kit(o),{put,both}=X,T='torso',M=mesh,q=rng(7);
   [.74,-.74,1.55,-1.55].forEach((a,i)=>{put(J,slab(a,-.12,.27,.20,.045,S.stone,i+31),slab(a,-.305,.23,.19,.045,S.stone2,i+41));const e=hem(-.12,.095);const g=lit(gem(.028,1.5),S.lo,S.hi,{at:[Math.sin(a)*e.rx,-.13,Math.cos(a)*e.rz]});put(J,g);});
   put(J,slab(2.35,-.13,.27,.20,.045,S.stone2,51),slab(-2.35,-.13,.27,.20,.045,S.stone2,52));
   X.fx(T,fx('ember',{color:'#fff2b8',color2:'#ff9430',n:12,at:[0,.30,.50],size:[.62,.30,.04],dir:[0,-.10,.10],speed:.55,scale:.55,seed:3}));
-  X.fx('back',fx('shard',{color:'#c8fff0',color2:'#1f9c98',n:5,at:[0,.34,.12],r:.62,size:[1,.30,.7],scale:.62,speed:.7,seed:5}));
+  X.fx('back',fx('shard',{color:'#c8fff0',color2:'#1f9c98',n:5,at:[0,-.42,.26],r:.86,size:[1,.34,.8],scale:.62,speed:.7,seed:5}));
   return X.out(['torso','upper','fore','skirt','scarf','beltbase']);}
