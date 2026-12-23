@@ -96,7 +96,7 @@ function heroPicSync(){var all=function(){return [].slice.call(document.querySel
   if(V.picWait)return;V.picWait=1;
   setTimeout(function(){V.picWait=0;if(V.inst||!all().length)return;var h=document.createElement('div'),i=null;h.style.cssText='position:fixed;left:-999px;top:0;width:200px;height:260px;visibility:hidden';document.body.appendChild(h);
     try{i=VIEWER.create(h,{theme:'dark'});if(i){i.pause();i.setAutoRotate(false);i.set(c);i.setAzimuth(-.6);var u=viewerDrew(i)?i.snapshot():'';V.pic=/^data:image\/png/.test(u)?u:null;}else V.pic=null;}catch(e){V.pic=null;}V.picSig=sig;put(V.pic);
-    try{if(i)i.destroy();}catch(e){}h.remove();},60);}
+    try{if(i)i.destroy();}catch(e){}h.remove();},ui.arena!=null?60:700);} /* on the tower the page comes first, then the hero steps in */
 
 /* ---------- render ---------- */
 /* Unsaved text boxes: the input listener keeps their text in ui, so any render (timer, tick, commit, a button) puts it back. jKeep notes which one has focus and where the caret is; jRestore refills and refocuses after the page is rebuilt. */

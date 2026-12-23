@@ -14,7 +14,8 @@ await p.evaluate(()=>window.scrollTo(0,0));await p.waitForTimeout(300);const awa
 // the window of the floor you are on
 await p.click('.fl.now');await p.waitForTimeout(400);
 console.log('next fight:',await p.evaluate(()=>{const x=document.querySelector('.bossm [role=dialog]'),g=x.querySelector('.dgn-go'),r=g.getBoundingClientRect();return x.querySelector('.bw-k').textContent+' | '+g.textContent+' | '+x.querySelector('.winc').textContent+' | fired line '+!!x.querySelector('.fired')+' | on screen '+(r.bottom<innerHeight)+' | loud buttons '+x.querySelectorAll('.btn.pri').length;}));
-await p.click('.bw-n.nx');await p.waitForTimeout(200);
+const box=()=>p.evaluate(()=>{const r=document.querySelector('.bossm>div').getBoundingClientRect();return Math.round(r.top)+'/'+Math.round(r.height);});const b0=await box();await p.click('.bw-f');await p.waitForTimeout(150);console.log('more: fired line',await p.isVisible('.bw-x .fired'));await p.click('.bw-f');
+await p.click('.bw-n.nx');await p.waitForTimeout(200);console.log('window stays put:',b0===await box());
 console.log('locked:',await p.evaluate(()=>{const x=document.querySelector('.bossm [role=dialog]');return x.querySelector('h2').textContent+' | '+x.querySelector('.bw-t').textContent+' | fight '+!!x.querySelector('[data-act^=fight]')+' | leaks '+x.outerHTML.includes(BOSS.BOSSES[22].name);}));
 await p.click('.bw-n.nx');await p.waitForTimeout(200);console.log('two up:',await p.evaluate(()=>document.querySelector('.bw-t').textContent+' | leaks '+[22,23].some(i=>document.querySelector('.bossm').outerHTML.includes(BOSS.BOSSES[i].name))));
 for(let i=0;i<3;i++){await p.click('.bw-n.pv');await p.waitForTimeout(150);}

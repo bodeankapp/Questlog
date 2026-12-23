@@ -108,7 +108,7 @@ function bfit(img){var box=img.parentNode;if(!box||!box.hasAttribute||!box.hasAt
       var a=function(l,len,min){var i=0,j=len-1;while(i<len&&!(l[i]>=min))i++;while(j>i&&!(l[j]>=min))j--;return [i/len,(j+1)/len];},v=a(row,h,2),q=a(cl,w,2);if(v[1]-v[0]>.1&&q[1]-q[0]>.05)m=[q[0],v[0],q[1],v[1]];}catch(e){}TW.fit[k]=m;}
   var W=box.clientWidth,H=box.clientHeight,hd=box.getAttribute('data-fit')==='head';if(!W||!H)return;n=img.naturalWidth?img.naturalWidth/img.naturalHeight:+img.getAttribute('width')/+img.getAttribute('height');if(!n)return;
   var ih=Math.min(H/(m[3]-m[1]),W/(n*(m[2]-m[0]))),iw;if(hd)ih=H/(m[3]-m[1])/.56;iw=ih*n;
-  img.style.height=ih/H*100+'%';img.style.width=iw/W*100+'%';img.style.left=(50-(m[0]+m[2])/2*iw/W*100)+'%';img.style.bottom=(hd?100-6-(1-m[1])*ih/H*100:-(1-m[3])*ih/H*100)+'%';img.classList.add('ok');}
+  img.style.height=ih/H*100+'%';img.style.width=iw/W*100+'%';img.style.left=(50-(m[0]+m[2])/2*iw/W*100)+'%';img.style.bottom=(hd?100-6-(1-m[1])*ih/H*100:-(1-m[3])*ih/H*100)+'%';img.style.setProperty('--ft',m[3]*100+'%');img.classList.add('ok');}
 document.addEventListener('load',function(e){if(e.target&&e.target.tagName==='IMG')bfit(e.target);},true);
 
 /* ---------- a boss's window ---------- */
@@ -118,14 +118,14 @@ function bossSheet(i){var b=BOSS.BOSSES[i],st=twSt(i),lock=st==='locked',by=!!b.
   return '<div class="bw-a '+st+'" style="--acc:'+bacc(i)+'"><i class="bw-bg"></i><i class="bw-gr"></i><span class="bw-b" data-fit>'+bart(i,true)+(lock?'':bart(i))+'</span>'+
      nav(all[at-1],'pv','One floor down')+nav(all[at+1],'nx','One floor up')+'<button class="is-x" data-act="close" aria-label="Close">'+pdIcon('M6 6l12 12M18 6L6 18',2.6)+'</button>'+
      (st==='done'?'<span class="bw-ok">'+ic('check')+'Beaten</span>':'')+'</div>'+
-   '<div class="bw-in"><p class="bw-k">'+(by?'Beyond ':'Floor ')+(k+1)+' \u00b7 level '+b.recLevel+'</p><h2>'+(lock?'???':esc(b.name))+'</h2>'+
+   '<div class="bw-in'+(lock?' lk':'')+'"><p class="bw-k">'+(by?'Beyond ':'Floor ')+(k+1)+' \u00b7 level '+b.recLevel+'</p><h2>'+(lock?'???':esc(b.name))+'</h2>'+
    (lock?'<p class="bw-t">'+(prev!=null&&bUnlocked(prev)?'Beat '+esc(b1(BOSS.BOSSES[prev].name))+' first.':'Beat '+(by?'rock ':'floor ')+k+' first.')+'</p>':
      '<p class="bw-t">'+esc(b.title)+'</p><div class="bw-w">'+winHtml(i)+'</div>'+weakHtml(b)+
      '<p class="bw-m"><b>Attacks</b> '+b.mechanics.map(function(x){return '<span>'+esc(x.name)+'</span>';}).join('')+(b.duo?'<span>'+esc(b.duo.name)+'</span>':'')+'</p>'+potChips()+
      (st==='done'?'':'<p class="bw-r"><b>First win</b> '+(paid?'<span>Already paid out</span>':'<span class="num">+'+fxs(rw.xp||0)+' XP</span><span class="num">+'+(rw.gold||0)+' gold</span><span>'+bcName(bossChestKind(b))+'</span>'+(i<9?'<span>'+KEYIC+'Key piece</span>':'')+(m?'<span style="color:'+MYTHIC_COLOR+'">Mythic item</span>':''))+'</p>')+
-     firedHtml()+'<button class="btn pri full dgn-go" data-act="fight-go" data-id="'+i+'">'+(st==='done'?'Fight again':fightLbl(b))+'</button>'+
+     '<button class="btn pri full dgn-go" data-act="fight-go" data-id="'+i+'">'+(st==='done'?'Fight again':fightLbl(b))+'</button>'+
      '<button class="linkb bw-f" data-act="fold" data-id="boss" aria-expanded="'+open+'">'+(open?'Show less':'More about this boss')+'</button>'+
-     (open?'<div class="bw-x"><p>'+esc(b.lore)+'</p><ul class="ar-m">'+b.mechanics.map(function(x){return bLine(x.name,x.desc);}).join('')+(b.duo?bLine(b.duo.name,'Fights at its side and hits you every round. Strike it first.'):'')+(b.phases&&b.phases.length?bLine((b.phases.length+1)+' phases','It changes form as its health drops, and gets more dangerous.'):'')+'</ul>'+
+     (open?'<div class="bw-x">'+firedHtml()+'<p>'+esc(b.lore)+'</p><ul class="ar-m">'+b.mechanics.map(function(x){return bLine(x.name,x.desc);}).join('')+(b.duo?bLine(b.duo.name,'Fights at its side and hits you every round. Strike it first.'):'')+(b.phases&&b.phases.length?bLine((b.phases.length+1)+' phases','It changes form as its health drops, and gets more dangerous.'):'')+'</ul>'+
        (P<1?'<p class="ar-p"><b>Level pressure:</b> you are '+(b.recLevel-lvl())+' levels under this boss, so your attack, defence and health are cut to '+Math.round(P*100)+'%.</p>':'')+(m?'<p>Drops <b style="color:'+MYTHIC_COLOR+'">'+esc(m.name)+'</b></p>':'')+'</div>':''))+'</div>';}
 function bLine(t,d){return '<li><b>'+esc(t)+'</b> <span class="muted">'+esc(d)+'</span></li>';}
 function b1(n){return n.replace(/,.*$/,'');}
