@@ -2,7 +2,7 @@
    set({tier, equipped:{slot:{kind,rarity,name,seed}|null}, companion, colors:{accent,cloth,cloth2,metal}, theme, world})
    The camera never moves: hero and companion stand on a turntable. opts.onView({u,x,y}) tells the app how big one unit is (in pixels) and where the
    feet stand in the host, so it can lay the picture of the world (worlds/, ../bg/w-<id>.webp) exactly under them. */
-import {THREE,C,group,bake,free,dropMats,hash} from './kit.js';
+import {THREE,C,group,bake,unify,free,dropMats,hash} from './kit.js';
 import {rig,body} from './body.js';
 import {figure,fit as reshape} from './figure.js';
 import {dropFx} from './fx.js';export {fx,TYPES as FX} from './fx.js';
@@ -26,7 +26,7 @@ export function character(cfg){C.skin=(cfg.look&&cfg.look.skin)||'#d19a6b';const
   try{const w=trinket.aura&&trinket.aura(eq);if(w){Object.keys(w.add||{}).forEach(n=>[].concat(w.add[n]).forEach(m=>{if(m&&J[n]){m.userData.part=1;J[n].add(m);}}));if(w.tick)ticks.push(w.tick);}}catch(x){console.warn('aura',x&&x.message);}
   const B=body(colors,grip,fig.female);Object.keys(B).forEach(n=>{if(!hide[n])B[n].forEach(([a,m])=>{m.userData.part=1;J[a].add(m);});});
   /* bake every joint's pieces into a few meshes; joints keep moving */
-  Object.keys(J).forEach(n=>{const j=J[n],own=j.children.filter(c=>c.userData.part);if(!own.length)return;const tmp=new THREE.Group();own.forEach(c=>tmp.add(c));const b=bake(tmp);free(tmp);if(look.build||look.female)reshape(n,b,fig);j.add(b);});
+  Object.keys(J).forEach(n=>{const j=J[n],own=j.children.filter(c=>c.userData.part);if(!own.length)return;const tmp=new THREE.Group();own.forEach(c=>tmp.add(c));const b=bake(tmp);free(tmp);if(look.build||look.female)reshape(n,b,fig);unify(b);j.add(b);});
   return {root:J.root,joints:J,ticks,eq};}
 /* idle: breathing, slow looks around with a rest in between, weight from one leg to the other, cloth in the wind.
    Any piece with userData.live and userData.sway={x,y,z radians, s speed, p phase, one: outwards only} swings on its own hinge */
@@ -45,7 +45,7 @@ export function create(host,opts={}){if(!host||!supported())return null;let R;tr
   /* one view for picture and hero: the host's own padding is the room the hero has to keep free */
   function frame(){const s=getComputedStyle(host),p=k=>parseFloat(s['padding'+k])||0,l=p('Left'),o=p('Top'),f=fit(W-l-p('Right'),H-o-p('Bottom'),!!pet),cx=l+f.x,cy=o+f.y-1.75*f.u;const u=f.u*zoom,x=cx,y=cy+1.75*u;project(cam,W,H,u,x,y);if(opts.onView)opts.onView({u,x,y});}
   function size(){W=host.clientWidth;H=host.clientHeight;if(!W||!H)return;R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));R.setSize(W,H,false);frame();draw();}
-  const solid=o=>o.traverse(m=>{if(m.isMesh&&(m.userData.k==='matte'||m.userData.k==='metal'))m.castShadow=true;});
+  const solid=o=>o.traverse(m=>{if(m.isMesh&&(['matte','metal','all'].includes(m.userData.k)))m.castShadow=true;});
   function put(o,on,to){if(o){to.remove(o.root);free(o.root);}if(on){solid(on.root);to.add(on.root);}return on;}
   function apply(c){cfg=c;const s=JSON.stringify([c.tier,c.equipped,c.colors,c.look]);if(s!==sig){sig=s;hero=put(hero,character(c),turn);}
     const p=c.companion+'|'+JSON.stringify(c.colors);if(p!==psig){psig=p;let q=null;try{q=c.companion?pets.build(c.companion,c.colors||{}):null;}catch(e){console.warn('pet',e&&e.message);}const had=!!pet;pet=put(pet,q,turn);if(had!==!!pet&&W)frame();}

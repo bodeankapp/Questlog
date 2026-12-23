@@ -35,10 +35,15 @@ export function paint(m,edge,far){m.onBeforeCompile=s=>{s.uniforms.airA=AIR.amb;
   /* shadows stay warm and readable; facets that turn away from the camera catch a little warm light */
   .replace('#include <opaque_fragment>',`float qr=1.-abs(dot(normal,normalize(vViewPosition)));outgoingLight+=diffuseColor.rgb*(airA+airE*qr*qr*qr);
 #include <opaque_fragment>`);};m.customProgramCacheKey=()=>'qpaint'+edge+(far?'far':'');return m;}
+/* the three solid materials in one, chosen per vertex (aK: 0 matte, 1 metal, 2 glow): a whole joint of the hero is one draw call. Same look as the separate ones */
+function paintAll(m){paint(m,'.20');const f=m.onBeforeCompile;m.onBeforeCompile=s=>{f(s);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float aK;varying float vK;').replace('#include <begin_vertex>','#include <begin_vertex>\nvK=aK;');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vK;').replace('mix(.86,1.14,','mix(mix(.86,.95,isM),mix(1.14,1.06,isM),').replace('/* gouache look','float isM=step(.5,vK);/* gouache look').replace("ed*.20*(.15+1.5*smoothstep(.42,.72,qb))","ed*mix(.20*(.15+1.5*smoothstep(.42,.72,qb)),.45*(.25+.75*smoothstep(.42,.72,qb)),isM)")
+    .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.95,.38,isM);').replace('#include <metalnessmap_fragment>','float metalnessFactor=.30*isM;').replace('#include <tonemapping_fragment>','#include <tonemapping_fragment>\nif(vK>1.5)gl_FragColor.rgb=vColor.rgb;');};m.customProgramCacheKey=()=>'qpaintall';return m;}
 let M=null;
 export function mats(){if(!M)M={
   matte:paint(new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.95,metalness:0,side:THREE.DoubleSide}),'.20'),
   metal:paint(new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.38,metalness:.30,side:THREE.DoubleSide}),'.45'),
+  all:paintAll(new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.95,metalness:0,side:THREE.DoubleSide})),
   glow:new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,toneMapped:false}),
   haze:new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.35,depthWrite:false,blending:THREE.CustomBlending,blendEquation:THREE.AddEquation,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor,side:THREE.DoubleSide,toneMapped:false})};return M;}
 export function dropMats(){if(M)Object.values(M).forEach(m=>m.dispose());M=null;}
@@ -72,6 +77,10 @@ export function mirror(o){const g=new THREE.Group();const c=o.clone(true);g.add(
 /* join everything that does not move into a few meshes (one per material): fast on phones. Objects with userData.live stay separate */
 export function bake(root){root.updateMatrixWorld(true);const inv=root.matrixWorld.clone().invert(),by={},live=[];const walk=o=>{if(o!==root&&o.userData.live){live.push(o);return;}if(o.isMesh){const g=o.geometry.clone(),m=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld);g.applyMatrix4(m);
       if(m.determinant()<0){const p=g.attributes.position.array,c=g.attributes.color.array;for(const a of [p,c])for(let i=0;i<a.length;i+=9)for(let j=0;j<3;j++){const t=a[i+3+j];a[i+3+j]=a[i+6+j];a[i+6+j]=t;}}g.computeVertexNormals();(by[o.userData.k]=by[o.userData.k]||[]).push(g);}o.children.slice().forEach(walk);};walk(root);
-  const out=new THREE.Group();Object.keys(by).forEach(k=>{const m=new THREE.Mesh(mergeGeometries(by[k]),mats()[k]);m.userData.k=k;out.add(m);by[k].forEach(g=>g.dispose());});
+  const out=new THREE.Group();out.userData.baked=1;Object.keys(by).forEach(k=>{const m=new THREE.Mesh(mergeGeometries(by[k]),mats()[k]);m.userData.k=k;out.add(m);by[k].forEach(g=>g.dispose());});
   live.forEach(o=>{const m=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld);out.add(o);m.decompose(o.position,o.quaternion,o.scale);});return out;}
+/* last step for a finished hero: the matte, metal and glow mesh of one baked group become one mesh. Groups that bake() did not make are left alone */
+const AK={matte:0,metal:1,glow:2};
+export function unify(root){const G=[];root.traverse(o=>{if(o.userData.baked)G.push(o);});G.forEach(o=>{const l=o.children.filter(m=>m.isMesh&&!m.userData.live&&!m.children.length&&m.userData.k in AK&&m.material===mats()[m.userData.k]&&m.visible);if(l.length<2)return;
+  const g=mergeGeometries(l.map(m=>{m.updateMatrix();const q=m.geometry.clone().applyMatrix4(m.matrix);q.setAttribute('aK',new THREE.BufferAttribute(new Float32Array(q.attributes.position.count).fill(AK[m.userData.k]),1));return q;}));if(!g)return;const n=new THREE.Mesh(g,mats().all);n.userData.k='all';l.forEach(m=>{o.remove(m);m.geometry.dispose();});o.add(n);});return root;}
 export function free(o){o.traverse(x=>{if(x.geometry)x.geometry.dispose();});}

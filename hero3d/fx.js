@@ -12,7 +12,7 @@ const SH={dot:0,petal:1,flake:2,mist:3,bolt:4,bubble:5,star:6,smoke:7,ray:8,shar
 /* life, part of the time visible (duty), size at birth -> end, drift [x,y,z] with spread, curl [width, turns], wind, spin, twinkle, solid (0 = pure light), alpha */
 const P={
  ember:{c:'#ffc45a',d:'#e02c08',n:14,sz:[.17,.7,.22],sh:['ember'],life:2.1,s:[.082,.022],v:[0,.52,0],j:[.10,.22,.10],curl:[.10,1.5],wind:.10,spin:2.2,tw:.35,solid:.30,a:1},
- spark:{c:'#fff6d2',d:'#ff9a2e',n:8,sz:[.2,.2,.2],sh:['star','dot'],life:.55,duty:.30,s:[.15,.03],v:[0,.12,0],j:[.62,.62,.62],fall:-.9,curl:[0,0],wind:0,spin:3,tw:0,solid:.15,a:1},
+ spark:{c:'#fff6d2',d:'#ff9a2e',n:8,sz:[.2,.2,.2],sh:['star','dot'],life:.6,duty:.42,s:[.15,.03],v:[0,.12,0],j:[.62,.62,.62],fall:-.9,curl:[0,0],wind:0,spin:3,tw:0,solid:.15,a:1},
  mote:{c:'#ffe9a8',d:'#ffbf4a',n:10,sz:[.9,.9,.7],sh:['dot','dot','star'],life:5,s:[.064,.064],v:[0,0,0],j:[0,0,0],orbit:.42,curl:[.05,1],wind:0,spin:.6,tw:.5,solid:.12,a:.95},
  petal:{c:'#f7b7c8',d:'#d9718f',n:9,sz:[.5,.2,.3],sh:['petal'],life:4.2,s:[.105,.085],v:[0,-.36,0],j:[.10,.10,.10],curl:[.13,1.3],wind:.16,spin:2.4,tw:0,solid:1,a:1},
  feather:{c:'#fff7e6',d:'#e2cfa4',n:6,sz:[.5,.3,.2],sh:['feather'],life:5,s:[.19,.165],v:[0,-.27,0],j:[.08,.06,.08],curl:[.19,1.1],wind:.12,spin:1.0,tw:0,solid:1,a:1},
@@ -21,7 +21,7 @@ const P={
  bubble:{c:'#c8fbff',d:'#58c4d8',n:9,sz:[.4,.3,.3],sh:['bubble'],life:3.4,s:[.045,.105],v:[0,.34,0],j:[.06,.12,.06],curl:[.07,2.2],wind:.06,spin:0,tw:0,solid:.40,a:.95},
  stardust:{c:'#ffffff',d:'#8f7bff',n:16,sz:[.4,.4,.3],sh:['star','dot','dot'],life:2.8,s:[.105,.03],v:[0,-.12,0],j:[.10,.10,.10],curl:[.08,1],wind:.13,spin:.8,tw:.7,solid:.12,a:1},
  smoke:{c:'#5b4d66',d:'#1d1826',n:7,sz:[.2,.1,.2],sh:['smoke'],life:2.8,s:[.11,.34],v:[0,.34,0],j:[.06,.08,.06],curl:[.08,1],wind:.14,spin:.5,tw:0,solid:.9,a:.42},
- sunray:{c:'#fff0b8',d:'#ffb13a',n:7,sz:[.02,.02,.02],sh:['ray'],life:6,s:[.95,1.1],v:[0,0,0],j:[0,0,0],curl:[0,0],wind:0,spin:.10,tw:.4,solid:0,a:.34},
+ sunray:{c:'#fff0b8',d:'#ffb13a',n:7,sz:[.02,.02,.02],sh:['ray'],life:6,s:[1.5,1.7],v:[0,0,0],j:[0,0,0],curl:[0,0],wind:0,spin:.10,tw:.4,solid:0,a:.5},
  shard:{c:'#c9f2ff',d:'#5a8fe0',n:6,sz:[1,.5,.8],sh:['shard'],life:6,s:[.125,.125],v:[0,0,0],j:[0,0,0],orbit:.55,curl:[.05,1],wind:0,spin:1.3,tw:0,solid:1,a:1}};
 const U={T:{value:0},root:{value:new THREE.Matrix3()}};
 const VS=`uniform float T;uniform mat3 root;attribute vec3 aP,aJ,aV,aC,aD;attribute vec4 aM,aW,aS,aK;
@@ -32,7 +32,7 @@ void main(){q=position.xy;float x=T/aM.x*aW.z+aM.y,c=mod(floor(x),997.),u=fract(
   float s=mix(aS.x,aS.y,u),al=smoothstep(0.,.12,u)*(1.-smoothstep(.55,1.,u)),rot=w*3.+T*aS.z*(h(5.)>.5?1.:-1.),flip=1.;
   if(aM.w!=0.){float a=aM.w*T;st=vec3(st.x*cos(a)+st.z*sin(a),st.y+aW.x*sin(T*1.1+w),st.z*cos(a)-st.x*sin(a));al=1.;}
   else{float g=u*aM.x;d=aV*g;d.y+=.5*aS.w*g*g;d+=vec3(sin(u*aW.y*6.2832+w)-sin(w),.35*sin(u*aW.y*9.+w*2.)-.35*sin(w*2.),cos(u*aW.y*6.2832+w)-cos(w))*aW.x*(.35+.65*u);
-    d+=vec3(.55,.05,-.85)*aW.w*g*u*(.8+.35*sin(T*.6)+.2*sin(T*1.7+w));}
+    d+=vec3(.60,.05,-.40)*aW.w*g*u*(.8+.35*sin(T*.6)+.2*sin(T*1.7+w));}
   if(aK.x>3.5&&aK.x<4.5){rot=h(c+7.)*6.2832;al=1.-u*u;}
   if(aK.x>7.5&&aK.x<8.5){rot=aM.y*6.2832+T*aS.z;al=.55+.45*sin(T*.9+w*2.);s*=.8+.2*sin(T*.7+w);}
   al*=1.-aK.w*(.5+.5*sin(T*(5.+4.*h(9.))+w*4.));
@@ -40,7 +40,7 @@ void main(){q=position.xy;float x=T/aM.x*aW.z+aM.y,c=mod(floor(x),997.),u=fract(
   if(aK.x>10.5)rot=sin(T*1.1+w)*.9+.4;
   if(aK.x>8.5&&aK.x<9.5)rot=.30*sin(T*.7+w)+.22*sin(w*5.);
   vec4 p=viewMatrix*(modelMatrix*vec4(st,1.)+vec4(root*d,0.));p.xyz*=1.-.10/max(1.,-p.z);/* a hand's breadth towards the camera: not lost inside the plate they come from */float cr=cos(rot),sr=sin(rot);vec2 e=q*s*live;
-  if(aK.x>.5&&aK.x<1.5||aK.x>10.5)e.x*=.30+.70*abs(flip);
+  if(aK.x>.5&&aK.x<1.5||aK.x>10.5)e.x*=.45+.55*abs(flip);
   if(aK.x>7.5&&aK.x<8.5)e=vec2(q.x*.13,q.y+.98)*s*.5;
   p.xy+=vec2(e.x*cr-e.y*sr,e.x*sr+e.y*cr);gl_Position=projectionMatrix*p;
   col=mix(aC,aD,smoothstep(.05,.95,aM.w!=0.?.5+.5*sin(T*.8+w):u));k=vec4(aK.x,aK.y,aK.z*al*live,flip);sd=aM.z*31.+c*7.;if(aK.x>8.5&&aK.x<9.5)k.w=T*aS.z+w;}`;
@@ -60,7 +60,7 @@ void main(){float a=0.,b=1.,r=length(q);vec3 c=col;float s=k.x;vec2 p=abs(q);flo
   else if(s<8.5){float y=q.y*.5+.5;a=smoothstep(1.,.0,p.x/(.25+.75*y))*(1.-y)*(1.-y)*smoothstep(0.,.06,y);}
   else if(s<9.5){float d=1.-p.x*2.1-p.y*.98;a=edge(d);float t=sin(k.w),m=q.x+t*.30*(1.-p.y);b=(m>0.?.70+.35*abs(t):1.22-.25*abs(t))*(q.y>.05*t?1.12:.80);b+=smoothstep(.93,1.,abs(cos(k.w*.5)))*.5;b+=(1.-smoothstep(0.,.16,d))*.25;}
   else if(s<10.5){float d=1.-p.x*1.55-p.y;a=edge(d-.38)+smoothstep(0.,.7,d)*.42;a=max(a,exp(-r*r*5.)*.32*smoothstep(1.,.7,r));b=.95+.75*smoothstep(.45,.85,d)+(q.x>0.?.12:-.08);}
-  else{float bend=.10*sin(q.y*2.2),x=q.x-bend,w=.30*pow(max(0.,1.-q.y*q.y),.55)*(.85+.25*q.y);float nt=step(.78,fract(q.y*4.2+abs(x)*1.6))*step(.55,abs(x)/max(w,.01));a=edge(w-abs(x))*(1.-nt);a=max(a,edge(.035-abs(x))*step(-.98,q.y)*step(q.y,.9));b=(x*k.w>0.?1.06:.86)-(abs(x)<.04?.18:0.);}
+  else{float bend=.16*q.y*q.y-.08,x=q.x-bend,w=.36*pow(max(0.,1.-q.y*q.y),.55)*(.85+.25*q.y);float nt=step(.80,fract(q.y*2.1+abs(x)*1.4+.3))*step(.45,abs(x)/max(w,.01));a=edge(w-abs(x))*(1.-nt);a=max(a,edge(.035-abs(x))*step(-.98,q.y)*step(q.y,.9));b=(x*k.w>0.?1.06:.86)-(abs(x)<.04?.18:0.);}
   a=min(a,1.)*k.z;if(a<.004)discard;c*=b;gl_FragColor=vec4(min(c,vec3(1.35))*a,a*solid);}`;
 let M=null;
 const material=()=>M||(M=new THREE.ShaderMaterial({uniforms:U,vertexShader:VS,fragmentShader:FS,transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false,blending:THREE.CustomBlending,blendEquation:THREE.AddEquation,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.OneFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor}));
