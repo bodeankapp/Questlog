@@ -21,7 +21,7 @@ const { chromium } = require('playwright');
    s.weekly=s.weekly||{};s.weekly[lm]={done:1,total:1};q.commit();return JSON.stringify(FEAT.chestStatus(q.state,lm,FEAT.dateKey(Date.now())));});
  console.log('chest',ch);
  await p.click('.nb[data-id=hero]');const btn=await p.$('button[data-act=open-chest]');console.log('open button present',!!btn);
- if(btn){await btn.click();await p.waitForTimeout(300);await p.screenshot({path:require('os').tmpdir()+'/f_loot.png'});const n=await p.evaluate(()=>({opened:window.__ql.state.chestsOpened,inv:window.__ql.state.inventory.length}));console.log('after open',JSON.stringify(n));
+ if(btn){await btn.click();await p.waitForTimeout(400);await p.click('#jchest');await p.waitForTimeout(300);await p.click('#jchest');await p.waitForTimeout(500);/* tap to open, tap to skip */await p.screenshot({path:require('os').tmpdir()+'/f_loot.png'});const n=await p.evaluate(()=>({opened:window.__ql.state.chestsOpened,inv:window.__ql.state.inventory.length}));console.log('after open',JSON.stringify(n));
    await p.click('.modal [data-act=close]').catch(()=>{});await p.click('.nb[data-id=hero]');const again=await p.$('button[data-act=open-chest]');console.log('can open same chest twice',!!again);}
  // 4) light theme via settings
  await p.evaluate(()=>{document.querySelector('.nb[data-id=more]').click();});await p.click('button.mrow[data-id=settings]');await p.click('button.chip[data-id=light]');await p.waitForTimeout(200);

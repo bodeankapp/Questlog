@@ -57,7 +57,7 @@ function toggleRec(id){var q=byId(id);if(!q)return;sfzProcess();
     if(q.kind==='daily'){q.undo={day:keyFor('daily'),streak:q.streak,lastDone:q.lastDone,graceAt:q.graceAt||null};if(sst.grace)q.graceAt=sst.missed;}
     var xp=potTake(q,Math.round(unit(q)*(1+Math.min(ns-1,5)*0.1)*100)/100,BIG[q.kind],qStats(q));
     q.streak=ns;q.lastDone=keyFor(q.kind);q.lastXp=xp;q.lastGold=goldFor(xp);state.gold+=q.lastGold;state.totalCompleted++;state.bestStreak=Math.max(state.bestStreak||0,ns);award(qStats(q),xp,q.title);actAdd(q.kind==='daily'?'habit':'goal','q'+q.id,q.title,xp,qStats(q).join(','),q.kind);}
-  state=FEAT.recordDay(state,today());commit();}
+  if(typeof juiceTick==='function')juiceTick('q'+q.id,isDone(q),q.lastXp,q.kind==='daily');state=FEAT.recordDay(state,today());commit();}
 function masterXp(q,ag){return Math.round(unit(q)*Math.min(ag.days,HABIT_DAYS)/6.6);}
 function masterHabit(id){var q=byId(id);if(!q||q.kind!=='daily')return;var ag=habitAge(q),xp=potTake({},masterXp(q,ag),true);
   state.mastered=(state.mastered||[]).concat([{title:q.title,stat:q.stat,stats:qStats(q),effort:q.effort,anchor:q.anchor||'',days:ag.days,done:ag.done,at:today()}]);
@@ -188,7 +188,8 @@ function shardToggle(o,label){ // tasks and events give Forge shards plus a litt
   xpToggle(o,label);
   var t=today(),g=state.shDay&&state.shDay.day===t?state.shDay:{day:t,n:0};
   if(o.done){var give=Math.min(shFor(o,label),Math.max(0,SH_CAP-g.n));if(give>0){var gg=taskGold(give);state.shards+=give;g.n+=give;state.shDay=g;o.sh=give;o.shDay=t;o.gold=gg;state.gold+=gg;toast('+'+give+' Forge shards, +'+gg+' gold'+(o.gxp?'':' · daily XP limit reached'));}else toast('Daily shard limit reached ('+SH_CAP+')');}
-  else if(o.sh){var bk=Math.min(state.shards,o.sh);state.shards-=bk;state.gold=Math.max(0,state.gold-(o.gold||0));o.gold=0;if(o.shDay===g.day){g.n=Math.max(0,g.n-bk);state.shDay=g;}o.sh=0;o.shDay='';}}
+  else if(o.sh){var bk=Math.min(state.shards,o.sh);state.shards-=bk;state.gold=Math.max(0,state.gold-(o.gold||0));o.gold=0;if(o.shDay===g.day){g.n=Math.max(0,g.n-bk);state.shDay=g;}o.sh=0;o.shDay='';}
+  if(typeof juiceTick==='function')juiceTick(o.uid?'g'+o.uid:(label==='Task'?'t':'e')+o.id,!!o.done,o.gxp||0);}
 function goldLf(){return LOOT.levelFactor(lvl());} /* gold grows with level like gear prices do */
 function goldFor(xp){return Math.max(2,Math.round(Math.max(2,xp*0.3)*goldLf()*cbm('gold')));}
 function taskGold(units){return Math.max(1,Math.round(units*0.5*goldLf()*cbm('gold')));}

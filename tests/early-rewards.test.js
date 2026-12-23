@@ -8,7 +8,7 @@ console.log('new player:',await p.evaluate(()=>state.starter.n+' chests '+state.
 await p.evaluate(()=>document.querySelector('li.todo .check').click());await p.waitForTimeout(900);await p.screenshot({path:SHOTS+'/early-0-levelup.png'});
 console.log('level-up shows gift:',await p.evaluate(()=>{const e=document.querySelector('#lvup .lvsub');return e?e.innerText.replace(/\s+/g,' '):'none';}));await p.waitForTimeout(2500);
 console.log('banner:',await p.evaluate(()=>{const e=document.querySelector('[data-act="open-start"]');return e?e.innerText.replace(/\s+/g,' '):'none';}));await p.screenshot({path:SHOTS+'/early-1-home.png'});
-await p.waitForTimeout(4500);await p.evaluate(()=>document.querySelector('[data-act="open-start"]').click());await p.waitForTimeout(900);await p.screenshot({path:SHOTS+'/early-2-chest.png'});
+await p.waitForTimeout(4500);await p.evaluate(()=>document.querySelector('[data-act="open-start"]').click());await p.waitForTimeout(400);await p.click('#jchest');await p.waitForTimeout(300);await p.click('#jchest');await p.waitForTimeout(500);/* tap to open, tap to skip */await p.screenshot({path:SHOTS+'/early-2-chest.png'});
 console.log('opened:',await p.evaluate(()=>document.querySelector('.modal').innerText.replace(/\s+/g,' ').slice(0,260)),'| rare:',await p.evaluate(()=>state.inventory.some(r=>r.rarity==='rare')));
 console.log('nothing over the open chest:',await p.evaluate(()=>!document.getElementById('lvup')&&(!CEL.el||CEL.el.hidden||!CEL.on)));
 await p.evaluate(()=>{ui.modal=null;render();});

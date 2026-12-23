@@ -8,6 +8,6 @@ await p.click('.nb[data-id=dungeon]');await p.waitForTimeout(300);
 await p.click('.bcard .bc-go');await p.click('.fightbtn');await p.waitForTimeout(25000);
 console.log('modal',await p.evaluate(()=>(document.querySelector('.modal')||{}).innerText?.replace(/\s+/g,' ').slice(0,300)));
 console.log('chests',await p.evaluate(()=>window.__ql.state.bossChests.length),'inv before',await p.evaluate(()=>window.__ql.state.inventory.length));
-await p.click('[data-act=open-bchest]');await p.waitForTimeout(600);
+await p.click('[data-act=open-bchest]');await p.waitForTimeout(400);await p.click('#jchest');await p.waitForTimeout(300);await p.click('#jchest');await p.waitForTimeout(500);/* tap to open, tap to skip */
 console.log('loot modal',await p.evaluate(()=>(document.querySelector('.modal .cap')||{}).innerText),'chests',await p.evaluate(()=>window.__ql.state.bossChests.length),'inv after',await p.evaluate(()=>window.__ql.state.inventory.length));
 console.log(e);await b.close()})();
