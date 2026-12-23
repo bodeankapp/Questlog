@@ -84,16 +84,19 @@ function webCheck(){if(!navigator.onLine||!/^http/.test(location.protocol)||Date
   fetch('sw.js?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){var m=/questlog-v(\d+)/.exec(t);if(m&&+m[1]>APP_VER)updPop('web',+m[1]);}).catch(function(){});}
 /* "New version ready": shown once per version each time the app is opened, never on top of something else.
    live = downloaded, only needs a restart; apk = the Android part changed; web = reload the page */
-function updPop(kind,ver,id){if(NV.popped===ver)return;clearTimeout(NV.popT);
+function updPop(kind,ver,id){if(NV.popped===ver)return;
+  /* tapped Update now for this version before and still on the old one: no going round in circles, offer the full install */
+  var again=kind==='live'&&localStorage.getItem('ql-upd-try')===String(ver);if(again){kind='apk';id='';}
+ clearTimeout(NV.popT);
   if(!state||!state.onb||!!gateView()||TR.on||SHEET.open||ui.modal||ui.form||ui.evForm||ui.fighting||ui.streakNew&&!STK_SKIP||document.getElementById('lvup')||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'')){NV.popT=setTimeout(function(){updPop(kind,ver,id);},1500);return;}
   NV.popped=ver;if(kind==='apk'&&id)try{localStorage.setItem('ql-apk-asked',id);}catch(e){}var old=document.getElementById('updp');if(old)old.remove();
   var el=document.createElement('div');el.id='updp';el.className='modal';el.innerHTML='<div role="dialog" aria-modal="true" aria-labelledby="updt"><div class="updi" aria-hidden="true">'+iaArt('chest-wood',{size:72},ic('chest'))+'</div><h2 id="updt">'+(kind==='apk'&&id?'Better widget available':'New version ready')+'</h2><p class="muted">'+
-    (kind==='apk'?(id?'There is a new Android part, for example to tick habits on the widget. Download it, open the file and tap Install. You can also skip this.':'Version '+ver+' needs a quick install over this one. Download it, open the file and tap Install.')+' Your progress is kept.':'Version '+ver+' is here. It takes a second and your progress is kept.')+'</p>'+
+    (kind==='apk'?(again?'The quick update to version '+ver+' did not work on this phone. Install it once instead: download it, open the file and tap Install.':id?'There is a new Android part, for example to tick habits on the widget. Download it, open the file and tap Install. You can also skip this.':'Version '+ver+' needs a quick install over this one. Download it, open the file and tap Install.')+' Your progress is kept.':'Version '+ver+' is here. It takes a second and your progress is kept.')+'</p>'+
     (kind==='apk'?'<a class="btn pri full" data-u="go" href="https://github.com/bodeankapp/Questlog/releases/latest/download/LifeQuestlog.apk" target="_blank" rel="noopener">Download</a>':'<button class="btn pri full" type="button" data-u="go">Update now</button>')+'<button class="linkb" type="button" data-u="later">Later</button></div>';
   document.body.appendChild(el);
   el.addEventListener('click',function(e){var b=e.target.closest('[data-u]');e.stopPropagation();if(!b)return;
     if(b.dataset.u==='later'||kind==='apk'){el.remove();return;}
-    b.disabled=true;b.textContent='Updating…';save();
+    b.disabled=true;b.textContent='Updating…';save();if(kind==='live')try{localStorage.setItem('ql-upd-try',String(ver));}catch(x){}
     if(kind==='web'){location.reload();return;}
     var U=nPlug('CapacitorUpdater'),fail=function(){el.querySelector('p').textContent='Almost there: close the app and open it again.';b.remove();el.querySelector('[data-u="later"]').textContent='Okay';};
     if(!U||!id)fail();else Promise.resolve(U.set({id:id})).catch(fail);});}

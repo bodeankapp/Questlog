@@ -21,6 +21,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 } # tools/old-apps.mjs reads the older versions
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: actions/setup-java@v4
@@ -115,6 +116,22 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: LifeQuestlog-apk, path: LifeQuestlog.apk }
 
+      - name: Write the release text, and check that every older version can still update itself
+        run: |
+          cat > release.md <<'TXT'
+          Newest test build: app version v${{ steps.ver.outputs.app }}, Android part k${{ steps.ver.outputs.native }}, web sha256 ${{ steps.cap.outputs.websha }}, build ${{ github.run_number }} (commit ${{ github.sha }}).
+
+          How to install on Android:
+          1. Open this page on your phone and tap LifeQuestlog.apk.
+          2. When Android asks, allow installs from this source (your browser or Files app).
+          3. Open Life Questlog. Your data stays on your phone. Back up with Settings > Export, or sign in once accounts are on.
+          4. Optional: Settings > Daily reminder, and long-press your home screen > Widgets > Life Questlog.
+
+          Updating: the app updates its content by itself. A newer APK is only needed for new Android parts such as the widget: install it over the old one. Your data is kept.
+          TXT
+          node tools/old-apps.mjs --selftest
+          node tools/old-apps.mjs release.md web.zip   # stops here when a phone would get stuck: nothing is published
+
       - name: Publish the test build
         uses: softprops/action-gh-release@v2
         with:
@@ -124,13 +141,4 @@ jobs:
           files: |
             LifeQuestlog.apk
             web.zip
-          body: |
-            Newest test build: app version v${{ steps.ver.outputs.app }}, Android part k${{ steps.ver.outputs.native }}, web sha256 ${{ steps.cap.outputs.websha }}, build ${{ github.run_number }} (commit ${{ github.sha }}).
-
-            How to install on Android:
-            1. Open this page on your phone and tap LifeQuestlog.apk.
-            2. When Android asks, allow installs from this source (your browser or Files app).
-            3. Open Life Questlog. Your data stays on your phone. Back up with Settings > Export, or sign in once accounts are on.
-            4. Optional: Settings > Daily reminder, and long-press your home screen > Widgets > Life Questlog.
-
-            Updating: the app updates its content by itself. A newer APK is only needed for new Android parts such as the widget: install it over the old one. Your data is kept.
+          body_path: release.md

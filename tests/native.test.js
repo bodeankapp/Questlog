@@ -87,6 +87,7 @@ await p.screenshot({path:'/tmp/pop.png'});
 await p.evaluate(()=>document.querySelector('#updp [data-u=later]').click());await p.evaluate(()=>updCheck(true));await p.waitForTimeout(1800);console.log('after later:',await pop());
 await p.evaluate(()=>{NV.popped=0;localStorage.setItem('ql-live-id','b77');updCheck(true);});await p.waitForTimeout(1800);await p.evaluate(()=>document.querySelector('#updp [data-u=go]').click());await p.waitForTimeout(300);
 console.log('update now:',(await calls()).filter(x=>x.p==='CU'&&x.m==='set').map(x=>x.a.id).join());
+console.log('did not take:',await p.evaluate(()=>{NV.popped=0;const d=document.getElementById('updp');if(d)d.remove();updPop('live',999,'b77');return '';})+await pop());
 // content up to date, Android part older: offered once, never again
 const once=async()=>{await p.evaluate(()=>{NV.popped=0;const d=document.getElementById('updp');if(d)d.remove();window.__v=APP_VER;APP_VER=999;updCheck(true);});await p.waitForTimeout(1200);return pop();};
 console.log('new part:',await once(),'| again:',await once());await p.evaluate(()=>{APP_VER=window.__v;});
