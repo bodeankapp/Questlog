@@ -19,5 +19,5 @@ console.log('kinds:',await p.evaluate(()=>['Planner Blade','Habit Hammer','Timer
 await p.evaluate(()=>{const S=window.__ql.state;S.xp=BOSS.cumXp(10);S.equipped.weapon=LOOT.makeItem('weapon','rare',10);S.inventory.push(LOOT.makeItem('boots','ultra',10));window.__ql.commit();});await p.waitForTimeout(3500);
 await p.evaluate(()=>document.querySelector('.nb[data-id="hero"]').click());await p.waitForTimeout(500);
 console.log('weapon tile icon matches item:',await p.evaluate(()=>{const w=window.__ql.state.equipped.weapon,cell=document.querySelector('[data-act="eqsel"][data-id="weapon"]'),sp=typeof SPRITE!=='undefined'&&SPRITE.forItem(w);if(sp){if(/^icons3d/.test(sp)&&!/^icons3d\/weapon-[a-z]+-2\.webp$/.test(sp))return false;const im=cell.querySelector('img.spr');return !!im&&im.getAttribute('src')===sp;}const d=cell.querySelector('path').getAttribute('d');return d===GEARICON.path(w);}),
- '| storage row icon:',await p.evaluate(()=>!!document.querySelector('.srow .sic svg.gico, .srow .sic img.spr')));
+ '| storage row icon:',await p.evaluate(()=>{document.querySelector('.hd-store').click();return !!document.querySelector('.srow .sic svg.gico, .srow .sic img.spr');}));
 console.log('errors',JSON.stringify(errs));await b.close();})();

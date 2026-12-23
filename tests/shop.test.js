@@ -28,7 +28,7 @@ await p.click('[data-act=buy-gear]');await p.waitForTimeout(200);console.log('af
 await p.click('[data-act=buy-pot][data-id=heal]');await p.click('[data-act=buy-pot][data-id=power]');await p.waitForTimeout(200);console.log('after potions',JSON.stringify(await S()));
 // sell junk
 await p.evaluate(()=>{for(let i=0;i<2;i++)bagAdd(LOOT.makeItem('helm','common',1));commit();});
-await p.click('.nb[data-id=hero]');await p.waitForTimeout(300);
+await p.click('.nb[data-id=hero]');await p.click('.hd-store');await p.waitForTimeout(300);
 console.log('junk btn',await p.evaluate(()=>(document.querySelector('[data-act=sell-junk]')||{}).innerText));
 await p.click('[data-act=sell-junk]');await p.waitForTimeout(150);await p.click('[data-act=sell-junk]');await p.waitForTimeout(200);console.log('after sell',JSON.stringify(await S()));
 // fight with potions (no BATTLE yet -> fallback)
