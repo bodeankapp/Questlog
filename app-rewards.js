@@ -35,14 +35,13 @@ function award(stat,amount,text){var sts=Array.isArray(stat)?stat:[stat],bL=lvl(
   else if(amount<0)toast('-'+fxs(-amount,bL)+' XP');}
 function afterApply(oldXp,oldLv,text,amount,stat){if(amount>0)logPush(text,amount,stat);if(lvl()>oldLv){ui.flash=true;toast('Level up! You are Lv '+lvl(),true);}else if(amount>0)toast('+'+fxs(amount,oldLv)+' XP · '+text);}
 function checkAch(){if(checking||!state)return;checking=true;
-  try{touchLogin();sfzProcess();var bL=lvl(),bc=compOpen(achCount()).length,bs=COMP.unlockedSkins(achCount()).length;
+  try{touchLogin();sfzProcess();var bL=lvl(),bc=compOpen(achCount()).length;
     var cx=makeCtx();state.sbest=state.sbest||{};Object.keys(cx.streaks).forEach(function(k){state.sbest[k]=cx.streaks[k].best;});
     var r=FEAT.applyAchievements(state,cx,Date.now());state=r.state;
     if(r.newlyEarned.length){var sum=0;r.newlyEarned.forEach(function(a){sum+=a.xp;logPush('Achievement: '+a.name,a.xp,a.stat||'spirit');});
-      var gets=[],n=achCount(),nc=compOpen(n),ns=COMP.unlockedSkins(n);
+      var gets=[],n=achCount(),nc=compOpen(n);
       r.newlyEarned.forEach(function(a){var bg=bgFor(a.id);if(bg)gets.push({bg:bg.id,text:'New background: '+bg.name});});
       if(nc.length>bc){var c=COMP.LIST.filter(function(x){return x.id===nc[nc.length-1];})[0];if(c)gets.push({pet:c.id,text:'New companion: '+c.name});}
-      if(ns.length>bs){var sk=ns[ns.length-1];gets.push({text:'New armor skin'+(sk&&sk.name?': '+sk.name:'')});}
       if(lvl()>bL)ui.flash=true;
       var names=r.newlyEarned.map(function(a){return a.name;});
       celebrate({cap:names.length>1?names.length+' achievements unlocked':'Achievement unlocked',title:names.join(', '),sub:'+'+fxs(sum)+' XP'+(gets.length?' · tap to close':''),gets:gets});}
@@ -79,7 +78,7 @@ var PSTAT={atk:'attack',def:'defence',hp:'health',spd:'speed',crit:'crit chance'
 function fmtP(k,v){return fmtS(k,v)+' '+(PSTAT[k]||k);} /* perk value with the stat it boosts, e.g. +0.7% luck */
 function fmtS(k,v){return k==='spd'?'+'+spdP(Number(v)):(k==='crit'||k==='luck')?'+'+Number(v).toFixed(1)+'%':'+'+fmtN(v);}
 function salvageValue(it){return Math.max(1,Math.round(LOOT.itemScore(resolveItem(it,lvl()))*0.6));}
-function bagAdd(ref){state.inventory.push(ref);if(typeof newMark==='function')newMark('i:'+itemId(ref));
+function bagAdd(ref){state.inventory.push(ref);seenAdd(state,ref);if(typeof newMark==='function')newMark('i:'+itemId(ref));
   while(state.inventory.length>MAXBAG){var worst=-1,ws=1e9;state.inventory.forEach(function(r,i){if(r.mythic||r.fav)return;var s=LOOT.itemScore(r);if(s<ws){ws=s;worst=i;}});
     if(worst<0)break;state.gold+=salvageValue(state.inventory[worst]);state.inventory.splice(worst,1);}}
 function itemId(r){return r.mythic||r.id;}

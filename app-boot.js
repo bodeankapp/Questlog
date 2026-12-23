@@ -7,6 +7,7 @@ document.addEventListener('input',function(e){var t=e.target;if(!t||!t.id||t.id.
 setInterval(tmCheck,1000);document.addEventListener('visibilitychange',function(){tmCheck();if(!document.hidden&&state&&touchLogin())commit();});tmCheck();
 if('serviceWorker' in navigator&&!isNative())window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});
 if(cloudOn()&&CL.session)clSync(false);
+try{localStorage.removeItem(TKEY);}catch(e){} /* left by the old focus timer */
 liveReady();liveNote();
 if(state.curveNote)setTimeout(function(){delete state.curveNote;save();toast('Levels are bigger now. You kept your level and your progress.',true);},3500);
 setTimeout(function(){widgetTicks();nativeAfter();updCheck(true);},1500);

@@ -18,17 +18,17 @@ await ck('.nb[data-id="more"]');
 console.log('rows:',await ev(()=>[...document.querySelectorAll('.mrow')].map(r=>r.dataset.id).join(',')),'| groups:',await ev(()=>document.querySelectorAll('#app .card ul.menu').length));
 console.log('labels:',await ev(()=>[...document.querySelectorAll('.mrow > span:not(.chev) > span:first-child')].map(x=>x.textContent).join(' | ')));
 // every page id a link or old menu row could use
-const ids=['journal','weeklog','quotes','focus','ach','coll','stats','guide','settings','feedback','shop','suggest'];const out=[];
+const ids=['journal','weeklog','quotes','pets','bgs','ach','troph','stats','guide','settings','feedback','shop','suggest'];const out=[];
 for(const id of ids){await ck('.nb[data-id="more"]');await ev(id=>{const x=document.createElement('button');x.dataset.act='go';x.dataset.id=id;x.id='lnk';document.body.appendChild(x);x.click();x.remove();},id);await p.waitForTimeout(120);out.push(id+'='+(await where()).replace(/^more\/\S+ /,''));}
 console.log('routes:',out.join(' | '));
 // tabs switch inside a page, and Back from any tab goes to More
-await ck('.nb[data-id="more"]');await ck('.mrow[data-id="ach"]');await ck('.sg[data-id="coll"]');await ck('.sg[data-id="stats"]');console.log('tabs:',await where());
+await ck('.nb[data-id="more"]');await ck('.mrow[data-id="ach"]');await ck('.sg[data-id="troph"]');await ck('.sg[data-id="stats"]');console.log('tabs:',await where());
 await ck('[data-act="go"][data-id=""]');console.log('back from tab:',await where());
 // pages that left the menu: reached from their own tab, Back returns there
 await ck('.nb[data-id="hero"]');await ck('.hshop');console.log('shop from hero:',await where());await ck('[data-act="go"][data-id=""]');console.log('shop back:',await where());
 await ck('.nb[data-id="more"]');await ck('.mrow[data-id="shop"]');console.log('shop from more:',await where());await ck('[data-act="go"][data-id=""]');console.log('shop back to more:',await where());
 await ck('.nb[data-id="plan"]');await ck('.idea[data-id="suggest"]');console.log('ideas from quests:',await where());await ck('[data-act="go"][data-id=""]');console.log('ideas back:',await where());
-await ck('.nb[data-id="home"]');await ck('[data-act="go"][data-id="focus"]');await ck('[data-act="go"][data-id=""]');console.log('focus back:',await where());
+
 // the nav button always gives the plain More menu, even after a page opened from another tab
 await ck('.nb[data-id="hero"]');await ck('.hshop');await ck('.nb[data-id="more"]');await ck('.mrow[data-id="journal"]');await ck('[data-act="go"][data-id=""]');console.log('nav then back:',await where());
 console.log('guide map:',await ev(()=>{ui.sub='guide';render();const g=[...document.querySelectorAll('#app .card')].find(x=>/Where things are/.test(x.textContent));return g?g.querySelectorAll('li').length+' lines':'missing';}));

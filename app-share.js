@@ -27,7 +27,7 @@ function bubBox(){if(BUB.el)return BUB.el;var e=document.createElement('button')
 /* the level-up screen or the tour is showing: keep the message and show it once they are gone (within 30 s) */
 function bubWait(msg){BUB.pending=msg;BUB.pendAt=Date.now();clearTimeout(BUB.rt);if(state&&!gateView())BUB.rt=setTimeout(bubCheck,700);}
 function bubSay(msg){if(bubBlocked()){bubWait(msg);return;}BUB.msg=msg;var e=bubBox();bubPut('ql-bub',String(Date.now()));
-  e.innerHTML='<span class="cbub-av" aria-hidden="true">'+COMP.render(state.companion)+'</span><span class="cbub-t" role="status">'+esc(msg)+'</span>';
+  e.innerHTML='<span class="cbub-av" aria-hidden="true">'+petPic(state.companion)+'</span><span class="cbub-t" role="status">'+esc(msg)+'</span>';
   e.setAttribute('aria-label',msg+' Tap to close.');e.hidden=false;void e.offsetWidth;e.classList.add('in');
   document.body.style.setProperty('--bubh',e.offsetHeight+'px');document.body.classList.add('bub-on');
   clearTimeout(BUB.t);BUB.t=setTimeout(bubHide,BUB_SHOW);}

@@ -4,7 +4,7 @@
 
    state.news = {k:{key:time marked}, b:{u:[every unlock already known], s:{skill:highest level handled}, o:1 once bosses are known}}
    b is the starting point: a save without it (from before this system) only gets b filled in, so nothing starts out marked.
-   Keys: i:<item id>  s:<skill>  u:up (an upgrade is affordable)  c:<companion>  b:<background>  k:<armor skin>  l:<lore card>
+   Keys: i:<item id>  s:<skill>  u:up (an upgrade is affordable)  c:<companion>  b:<background>  l:<lore card>
          o:<boss>  f:shop  f:forge  f:door */
 'use strict';
 var NEW_DAYS=7,NEW_MAX=40,NEW_WIN=0.6;
@@ -22,12 +22,12 @@ function newBadge(cls,label){return '<span class="nwb'+(cls?' '+cls:'')+'" role=
 /* ---------- what counts as new ---------- */
 function newUpSlot(){var r=null;if(!unlocked('forge'))return r;SLOTS.some(function(sl){var it=state.equipped[sl];if(it&&(it.up|0)<3&&state[TIERK[upTier(it)]]>=upCost(it)){r=sl;return true;}return false;});return r;}
 function newUnlocks(){var n=achCount(),o=compOpen(n).map(function(id){return 'c:'+id;});
-  BGS.forEach(function(b){if(bgOpen(b))o.push('b:'+b.id);});COMP.unlockedSkins(n).forEach(function(s){o.push('k:'+(s.id||s));});
+  BGS.forEach(function(b){if(bgOpen(b))o.push('b:'+b.id);});
   Object.keys(loreSt().seen).forEach(function(id){o.push('l:'+id);});
   if(unlocked('shop'))o.push('f:shop');if(unlocked('forge'))o.push('f:forge');if(baseDone()>=9)o.push('f:door');
   var b=newSt().b;if((!b||b.u.indexOf('f:forge')>=0)&&!isNew('f:forge')&&(newUpSlot()||state.inventory.concat(SLOTS.map(function(s){return state.equipped[s];})).some(function(r){return r&&r.up;})))o.push('u:up'); /* the Forge first, then its first upgrade */
   return o;}
-function newGone(key){var p=key.charAt(0),id=key.slice(2);return !isNew(key)||(p==='i'&&findBag(id)<0)||(p==='o'&&bDead(+id))||(key==='f:door'&&!!state.doorOpen);}
+function newGone(key){var p=key.charAt(0),id=key.slice(2);return !isNew(key)||p==='k'||(p==='i'&&findBag(id)<0)||(p==='o'&&bDead(+id))||(key==='f:door'&&!!state.doorOpen);}
 /* runs on every commit: marks what opened since the last one */
 function newCheck(){if(!state)return;var n=newSt(),lv=skillLevels(),cur=newUnlocks(),b=n.b;
   Object.keys(n.k).forEach(function(k){if(newGone(k))delete n.k[k];});
@@ -54,8 +54,8 @@ function newPath(key){var p=key.charAt(0),id=key.slice(2),at=[],app=$('#app'),he
   if(key==='f:shop'){q('.hshop',null,'cor');if(hero)return {tab:'more',at:at,also:true};q('.mrow','shop','row');return {tab:'more',at:at};}
   if(p==='o'){q('.fl',id,'cell');return {tab:'dungeon',at:at};}
   if(key==='f:door'){q('[data-act="door"]',null,'in');return {tab:'dungeon',at:at};}
-  if(ui.sub==='coll')q({c:'.petc',b:'.bgc',k:'[data-act="skin"]',l:'.lore-c'}[p],id,p==='l'?'end':p==='k'?'low':'card');
-  else if(!q('.mrow','ach','row'))q('.sg','coll','in');
+  var pg={c:'pets',b:'bgs',l:'troph'}[p];if(ui.sub===pg)q({c:'.petc',b:'.bgc',l:'.lore-c'}[p],id,p==='l'?'end':'card');
+  else if(!q('.mrow',p==='l'?'ach':'pets','row'))q('.sg',pg,'in');
   return {tab:'more',at:at};}
 function newPut(el,pos,key,better){if(el.querySelector('.nwb'))return;var pk=key+'|'+(el.getAttribute('data-act')||pos)+pos,h=document.createElement('span');
   h.innerHTML=newBadge('nw-'+pos+(better?' nw-up':'')+(NW.pop[pk]?'':' nw-pop'),better?'New, better than what you wear':'New');NW.pop[pk]=1;
@@ -73,11 +73,11 @@ function newPaint(){var app=$('#app');if(!app)return;
   var better={};keys.forEach(function(k){if(k.charAt(0)!=='i')return;var id=k.slice(2),i=findBag(id);if(i>=0&&betterFor(slotOf(state.inventory[i])).some(function(r){return itemId(r)===id;}))better[k]=1;});
   keys.sort(function(a,b){return (better[b]||0)-(better[a]||0);}).forEach(function(k){if(newGone(k))return;var P=newPath(k),n,last;if(!P)return;
     P.at.forEach(function(x){newPut(x[0],x[1],k,!!better[k]);});
-    if(P.at.length&&!P.also){last=P.at[P.at.length-1][0];if(ui.sub==='coll'){if(/^[bk]/.test(k))watch.push([last,k]);if(!first||last.getBoundingClientRect().top<first.getBoundingClientRect().top)first=last;}}
+    if(P.at.length&&!P.also){last=P.at[P.at.length-1][0];if(ui.sub==='bgs'||ui.sub==='pets'||ui.sub==='troph'){if(/^b/.test(k))watch.push([last,k]);if(!first||last.getBoundingClientRect().top<first.getBoundingClientRect().top)first=last;}}
     if(!P.at.length||P.also||ui.tab!==P.tab){n=app.querySelector('.nb[data-id="'+P.tab+'"]');if(n)newPut(n,'nav',k);}});
   if(first&&first.getBoundingClientRect().top+window.scrollY>innerHeight-120){var g=app.querySelector('.seg');if(g)g.insertAdjacentHTML('afterend','<button class="nw-jump" data-act="new-jump">'+newBadge()+'Show me what is new'+ic('chev')+'</button>');}
   newWatch(watch);}
-/* backgrounds and armor skins have nothing to open: they count as seen after a moment in full view */
+/* backgrounds have nothing to open: they count as seen after a moment in full view */
 function newWatch(l){if(!l.length||!window.IntersectionObserver)return;var t={};
   NW.io=new IntersectionObserver(function(es){es.forEach(function(e){var k=e.target.getAttribute('data-nwk');clearTimeout(t[k]);if(e.isIntersecting)t[k]=setTimeout(function(){if(document.contains(e.target))seenNew(k);},1500);});},{threshold:0.9,rootMargin:'0px 0px -80px 0px'});
   l.forEach(function(x){x[0].setAttribute('data-nwk',x[1]);NW.io.observe(x[0]);});}
@@ -97,7 +97,7 @@ document.addEventListener('click',function(e){if(!state||!e.target.closest)retur
   else if(a==='hstats'){NW.sk=newKeys('s:').map(function(k){return k.slice(2);});STATS.forEach(function(s){seenNew('s:'+s[0]);});}
   else if(a==='eqsel'&&id===newUpSlot())seenNew('u:up');
   else if(a==='upgrade')seenNew('u:up');
-  else if(a==='pet-info')seenNew('c:'+id);else if(a==='bg')seenNew('b:'+id);else if(a==='skin')seenNew('k:'+id);
+  else if(a==='pet-info')seenNew('c:'+id);else if(a==='bg')seenNew('b:'+id);
   else if(a==='enter'||a==='fight-go')seenNew('o:'+id);else if(a==='door')seenNew('f:door');
   else if(a==='go'&&id==='shop'&&unlocked('shop'))seenNew('f:shop');
   else if(a==='new-jump')newJump();},true);

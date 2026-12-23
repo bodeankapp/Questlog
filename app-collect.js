@@ -22,7 +22,7 @@ var BGS=[
   {id:'aurora',name:'Aurora',need:'perfect_days_7'},
   {id:'temple',name:'Sunken Temple',need:'boss_3'},
   {id:'lava',name:'Lava Peaks',need:'streak_30'},
-  {id:'ocean',name:'Ocean Sunset',need:'focus_10h'},
+  {id:'ocean',name:'Ocean Sunset',need:'quests_250',old:'focus_10h'},
   {id:'hall',name:'Golden Hall',need:'level_50'},
   {id:'void',name:'Void Rift',need:'boss_9'},
   {id:'whisperwood',name:'Whisperwood',need:'level_10'},
@@ -33,7 +33,7 @@ var BGS=[
   {id:'moonlake',name:'Moonlake Keep',need:'perfect_days_30'},
   {id:'terrace',name:'Sunset Terrace',need:'all_skills_10'},
   {id:'gravewatch',name:'Gravewatch',need:'streak_100'},
-  {id:'rust',name:'Rust Horizon',need:'focus_100h'},
+  {id:'rust',name:'Rust Horizon',need:'quests_1000',old:'focus_100h'},
   {id:'frostspire',name:'Frostspire',need:'level_75'},
   {id:'valley',name:'Sunlit Valley',need:'first_weekly'},
   {id:'pier',name:'Lantern Pier',need:'journal_streak_7'},
@@ -49,7 +49,7 @@ function bgFlat(){var st=document.getElementById('viewer3d'),sv=st&&!st.classLis
   bgPut(st,{u:r.height*.9/3.2,x:r.left+r.width/2-a.left-st.clientLeft,y:r.bottom-r.height*.055-a.top-st.clientTop});}
 window.addEventListener('resize',function(){bgFlat();});
 function bgById(id){return BGS.filter(function(b){return b.id===id;})[0]||null;}
-function bgOpen(b){return !b.need||!!(state&&state.achievements&&state.achievements[b.need]);}
+function bgOpen(b){return !b.need||!!(state&&state.achievements&&(state.achievements[b.need]||b.old&&state.achievements[b.old]));}
 function bgNow(){var b=bgById(state&&state.bg);return b&&bgOpen(b)?b.id:'dusk';}
 function bgFor(achId){return BGS.filter(function(b){return b.need===achId;})[0]||null;}
 function achNameOf(id){var a=FEAT.ACHIEVEMENTS.filter(function(x){return x.id===id;})[0];return a?a.name:id;}
@@ -95,7 +95,7 @@ var PET_BIO={
 function petModal(m){var c=COMP.LIST.filter(function(x){return x.id===m.id;})[0];if(!c)return '<button class="btn full" data-act="close">Close</button>';
   var n=achCount(),ok=compOpen(n).indexOf(c.id)>=0,on=ok&&state.companion===c.id,L=petLv(c.id),xp=petXpOf(c.id),mx=L>=PET_MAX,a=petCum(L),z=mx?a:petCum(L+1),st=petStat(c.id);
   var row=function(k,v){return '<div class="cpd-r"><span class="muted">'+k+'</span><b class="num">'+v+'</b></div>';};
-  var head='<div class="cpd-art'+(ok?'':' lockd')+'">'+COMP.render(c.id)+'</div><div class="disp cpd-n">'+(ok?esc(c.name):'???')+'</div>'+(ok?'<div class="cap cpd-t">'+esc(c.title)+'</div><p class="cpd-bio">'+esc(PET_BIO[c.id]||c.desc)+'</p>':'');
+  var head='<div class="cpd-art'+(ok?'':' lockd')+'">'+petPic(c.id)+'</div><div class="disp cpd-n">'+(ok?esc(c.name):'???')+'</div>'+(ok?'<div class="cap cpd-t">'+esc(c.title)+'</div><p class="cpd-bio">'+esc(PET_BIO[c.id]||c.desc)+'</p>':'');
   if(!ok)return head+'<p class="cpd-bio">Still a mystery. Unlock it to find out who this is.</p><div class="cpd-box"><span class="cap">How to unlock</span><div style="font-weight:600;margin-top:4px">'+esc(c.hint)+'</div>'+
     '<div class="bar" style="margin:8px 0 4px"><i style="width:'+Math.min(100,Math.round(100*n/Math.max(1,c.unlockAt)))+'%"></i></div><div class="small muted num">'+Math.min(n,c.unlockAt)+' / '+c.unlockAt+' achievements</div></div>'+
     '<div class="cpd-st">'+row('Bonus at level 1',esc(COMP.boostParts(c.boost).join(' · ')))+'</div><button class="btn full" data-act="close" style="margin-top:12px">Close</button>';
@@ -113,7 +113,7 @@ function celBlocked(){return !state||!!ui.modal||!!ui.fighting||(typeof LVHOLD!=
 function celNext(){if(CEL.on||!CEL.q.length)return;if(celBlocked()){clearTimeout(CEL.t);CEL.t=setTimeout(celNext,800);return;}
   var c=CEL.q.shift(),e=CEL.el;if(!e){e=document.createElement('button');e.type='button';e.id='celeb';e.className='celeb';e.hidden=true;e.addEventListener('click',celHide);document.body.appendChild(e);CEL.el=e;}
   e.innerHTML='<span class="celeb-ic">'+ic('trophy')+'</span><span class="celeb-b"><span class="cap">'+esc(c.cap)+'</span><b>'+esc(c.title)+'</b>'+(c.sub?'<span class="small">'+esc(c.sub)+'</span>':'')+
-    (c.gets&&c.gets.length?'<span class="celeb-g">'+c.gets.map(function(g){return '<span class="celeb-r">'+(g.bg?'<i class="bgsw" data-bg="'+g.bg+'"></i>':g.pet?'<i class="celeb-pet">'+COMP.render(g.pet)+'</i>':'')+esc(g.text)+'</span>';}).join('')+'</span>':'')+'</span>';
+    (c.gets&&c.gets.length?'<span class="celeb-g">'+c.gets.map(function(g){return '<span class="celeb-r">'+(g.bg?'<i class="bgsw" data-bg="'+g.bg+'"></i>':g.pet?'<i class="celeb-pet">'+petPic(g.pet)+'</i>':'')+esc(g.text)+'</span>';}).join('')+'</span>':'')+'</span>';
   e.setAttribute('aria-label',c.cap+': '+c.title+'. Tap to close.');e.hidden=false;CEL.on=true;void e.offsetWidth;e.classList.add('in');
   clearTimeout(CEL.t);CEL.t=setTimeout(celHide,c.gets&&c.gets.length?5500:4000);}
 function celHide(){clearTimeout(CEL.t);var e=CEL.el;if(!e||!CEL.on)return;e.classList.remove('in');setTimeout(function(){e.hidden=true;CEL.on=false;celNext();},320);}

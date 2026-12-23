@@ -4,7 +4,7 @@
 function quoteBy(q){return '— '+esc(q.by)+(q.from?', '+esc(q.from):'');}
 function quoteHtml(q,withBtn,small){var w=q.text.trim().split(' '),last=w.pop();
   var on=state.savedQuotes.indexOf(q.id)>=0;
-  return '<div class="quote'+(q.text.length>95?' long':'')+(small?' qsm':'')+'" style="position:relative">'+(withBtn&&q.id?'<button class="save qfav" data-act="saveq" data-id="'+q.id+'" aria-pressed="'+on+'" aria-label="'+(on?'Remove from favourites':'Add to favourites')+'">'+(on?'★':'☆')+'</button>':'')+'<p>'+esc(w.join(' '))+' <em>'+esc(last)+'</em></p><span class="tag">'+quoteBy(q)+'</span>'+(withBtn?'<div style="margin-top:14px"><button class="btn" data-act="go" data-id="focus">Lock in: focus mode</button></div>':'')+'</div>';}
+  return '<div class="quote'+(q.text.length>95?' long':'')+(small?' qsm':'')+'" style="position:relative">'+(withBtn&&q.id?'<button class="save qfav" data-act="saveq" data-id="'+q.id+'" aria-pressed="'+on+'" aria-label="'+(on?'Remove from favourites':'Add to favourites')+'">'+(on?'★':'☆')+'</button>':'')+'<p>'+esc(w.join(' '))+' <em>'+esc(last)+'</em></p><span class="tag">'+quoteBy(q)+'</span>'+'</div>';}
 function heroSvg(){var g={};SLOTS.forEach(function(s){var r=state.equipped[s];g[s]=r?((r.mythic||r.rarity==='mythic')?'legendary':r.rarity):null;});return HERO.render({tier:HERO.tierForLevel(lvl()),equipped:g,glow:true});}
 function fzChip(q){if(q.kind!=='daily'||!q.fz||!q.fz.length)return '';var t=today(),z=q.fz.filter(function(x){return x.t>=t;}).sort(function(a,b){return a.f<b.f?-1:1;})[0];if(!z)return '';return z.f<=t?'<span class="stp s-wait">Frozen until '+dayLabel(z.t)+'</span>':'<span class="stp s-todo">Freeze from '+dayLabel(z.f)+'</span>';}
 function freezeModal(m){var q=byId(m.id);if(!q)return '<div class="cap">Freeze</div><button class="btn full" data-act="close">Close</button>';var t=today(),e=FEAT.addDays(t,13);
@@ -181,11 +181,11 @@ function shopView(){shopSync();var stock=shopStock(),sold=state.shop.sold;
    shardShopHtml()+
    '<div class="sech"><span class="cap">Gear for sale</span><span class="cap">refreshes daily</span></div><div class="stack">'+stock.map(function(it){var p=shopPrice(it),gone=sold.indexOf(it.id)>=0;return gone?'<div class="card muted small">Sold out: '+esc(it.name)+'</div>':itemHtml(it,{vs:true,side:true,actions:'<div class="row" style="margin-top:10px"><button class="btn sm pri" data-act="buy-gear" data-id="'+it.id+'"'+(state.gold<p?' disabled':'')+'>Buy for '+p+' gold</button></div>'});}).join('')+'</div>';}
 /* The More menu: seven rows in two groups (your stuff, then help). Pages that were rows of their own now sit inside these:
-   Journal holds the Adventure log (weeklog) and Quotes; Trophies (id ach) holds the Collection (coll) and Stats (stats).
+   Journal holds the Adventure log (weeklog) and Quotes; Progress (id ach) holds Trophies (troph) and Stats (stats); Customize (id pets) holds Backgrounds (bgs).
    The Shop also has a button on the Hero tab; Quest ideas (suggest) live on the Quests tab. Old ids still open their page, see SUBTABS. */
 ICONS.shop='M6 8h12l1 12H5zM9 8V6a3 3 0 0 1 6 0v2';
 if(!ICONS.chat)ICONS.chat='M4 5h16v11H10l-4 4v-4H4z';
-var MENU=[[['journal','journal','Journal','Write · Adventure log · Quotes'],['focus','focus','Focus mode','A timer that earns XP'],['shop','shop','Shop','Potions · Forge shards · Gear'],['ach','trophy','Trophies','Achievements · Collection · Stats']],
+var MENU=[[['journal','journal','Journal','Write · Adventure log · Quotes'],['shop','shop','Shop','Potions · Forge shards · Gear'],['pets','paw','Customize','Companions · Backgrounds'],['ach','trophy','Progress','Achievements · Trophies · Stats']],
   [['guide','quests','Guide','How everything works'],['settings','gear','Settings','Account, reminders, look, backup'],['feedback','chat','Send feedback','Tell us what to fix or add']]];
 function menuList(){return MENU.map(function(g){return '<div class="card" style="margin-top:12px"><ul class="menu">'+g.map(function(r){var lk=r[0]==='shop'&&!unlocked('shop');return '<li><button class="mrow'+(lk?' lk':'')+'" data-act="go" data-id="'+r[0]+'">'+ic(r[1])+'<span style="display:grid;gap:2px;min-width:0"><span>'+r[2]+'</span><span class="small muted">'+(lk?'Opens at level '+UNLOCK.shop[0]:r[3])+'</span></span><span class="chev">'+ic('chev')+'</span></button></li>';}).join('')+'</ul></div>';}).join('');}
 

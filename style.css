@@ -1041,3 +1041,19 @@ button.fl{cursor:pointer;touch-action:manipulation}.fl:focus-visible{outline:3px
 
 /* new version pop-up (app-native.js) */
 #updp{z-index:95}#updp>div{width:100%;max-width:340px;padding:22px 20px 12px;text-align:center}.updi{display:grid;place-items:center;margin-bottom:8px}#updp h2{font:700 20px/1.25 var(--ui)}#updp p{margin:6px 0 16px;font-size:15px;line-height:1.4}#updp .linkb{width:100%;min-height:48px;margin-top:4px}
+
+/* companions as pictures of their 3D models */
+.petav img,.cpd-art img,.cbub-av img,.celeb-pet img{display:block;width:100%;height:auto}.petav{width:130px;max-width:100%}.cpd-art{width:190px}.cbub-av img{width:44px}.celeb-pet img{height:100%;object-fit:contain}.petav.lockd,.cpd-art.lockd{filter:brightness(0);opacity:.38}:root[data-theme=dark] .petav.lockd,:root[data-theme=dark] .cpd-art.lockd{filter:brightness(0) invert(.55);opacity:.4}
+
+/* the Hero page fills the screen: the world takes what the two doors and the menu leave */
+:root[data-ui] .stage3d.hstage{height:clamp(424px,calc(100svh - var(--sa-top) - var(--sa-bottom) - 186px - var(--hsx,0px)),760px)}:root[data-ui] .stage3d.hstage.ups{--hsx:72px}
+.hs-g{gap:14px;top:76px}
+.hdoors{margin-top:14px}.hd{grid-template-columns:46px 1fr;grid-template-rows:auto auto;column-gap:10px;row-gap:0;justify-items:start;align-items:center;text-align:left;min-height:76px;padding:10px 12px;border-radius:20px}.hd-a{grid-row:1/3;height:46px;width:46px;margin:0}.hd-a svg,.hd-a img,.hd-pic{width:46px;height:46px}.hd>b{align-self:end;font-size:calc(17px*var(--uk))}.hd>.num{align-self:start;font-size:calc(13px*var(--uk))}.hs-eq{margin-top:14px;min-height:58px}
+/* Forge and item sheet: what the next upgrade gives */
+.upx{display:flex;flex-wrap:wrap;gap:6px 16px;margin-bottom:12px;font-size:calc(16px*var(--uk))}.upx>span{display:inline-flex;align-items:center;gap:5px;color:var(--muted)}.upx .sti{margin-right:0}.upx i{font-style:normal;opacity:.7}.upx b{color:var(--good)}
+.fg-d{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:calc(14px*var(--uk));color:var(--good)}.fg-d>span{display:inline-flex;align-items:center}.fg-d b{font-size:inherit!important}
+/* wear the look */
+.lk-h{margin:22px 0 2px;font:600 calc(17px*var(--uk))/1.3 var(--ui)}.lk-p{margin-bottom:10px}.lk-s{grid-template-columns:repeat(6,1fr);margin-bottom:12px;background:color-mix(in srgb,var(--fg) 7%,transparent)}.lk-s button{position:relative;color:color-mix(in srgb,var(--fg) 72%,transparent)}.lk-s button[aria-pressed=true]{color:var(--accent-ink)}.lk-s button:disabled{opacity:.3}.lk-on{position:absolute;right:8px;top:7px;width:7px;height:7px;border-radius:50%;background:var(--good)}
+.lk-g{grid-template-columns:repeat(5,minmax(0,1fr))}.lk-t{padding:0;border:0;background:none;color:var(--muted);font:500 calc(12px*var(--uk))/1.2 var(--ui);cursor:pointer}.lk-t .gt{display:grid}.lk-t.on .gt{outline:3px solid var(--accent);outline-offset:2px}.lk-t>span:last-child:not(.gt){display:block;margin-top:6px}
+/* favourites */
+.fvw{position:relative;display:grid}.grid2>.fvw>.card,.grid2>.card{margin:0}.fvs{position:absolute;z-index:3;left:4px;top:4px;width:44px;height:44px;display:grid;place-items:center;border:0;background:none;cursor:pointer}.fvs svg{width:23px;height:23px;fill:rgba(0,0,0,.35);stroke:#fff;stroke-width:1.7;stroke-linejoin:round;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}.fvs.on svg{fill:#ffd257;stroke:#8a5a00}.fvs:active svg{transform:scale(1.25)}

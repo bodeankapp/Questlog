@@ -15,6 +15,7 @@ export function draw(id,W,H,opt={}){const mod=LIST[id],echo=!!opt.echo,o=mod.bui
   if(opt.zoom){const t=T.clone();t.y+=(opt.ty||0)*sz*.5;cam.position.copy(t).addScaledVector(dir,D/opt.zoom);cam.lookAt(t);}cam.updateMatrixWorld();R.render(S,cam);
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d'),feet=!opt.zoom;const bottom=0;
   const main=document.createElement('canvas');main.width=W;main.height=H;main.getContext('2d').drawImage(R.domElement,0,0);
+  if(opt.plain){S.remove(root);free(root);return {cv:main,tris,acc};}
   /* bloom: only the glowing pieces, hidden behind solid ones where they are behind them */
   const seen=new Set();root.traverse(m=>{if(m.isMesh&&m.userData.k!=='glow'&&m.userData.k!=='haze'&&!seen.has(m.material)){seen.add(m.material);m.material.colorWrite=false;}});R.render(S,cam);seen.forEach(m=>{m.colorWrite=true;});
   const gl=document.createElement('canvas');gl.width=W;gl.height=H;gl.getContext('2d').drawImage(R.domElement,0,0);

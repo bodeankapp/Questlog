@@ -33,19 +33,18 @@ var INTRO={
   quotes:{t:'Quotes',b:[
     'Something to read when your motivation is on a coffee break.',
     'Save the ones that hit. Five saves unlocks an achievement.']},
-  focus:{t:'Focus mode',b:[
-    'Pick a timer, pick the skill you\'re training, and go. XP per minute, and sessions of 45 minutes or more pay 25% extra.',
-    'It keeps running while your phone sleeps. Under 5 minutes earns nothing, and there\'s a daily cap, so no overnight AFK farming.']},
   suggest:{t:'Quest ideas',b:[
     'Suggestions based on the quests you keep and the skills you\'ve been ignoring.',
     'They refresh every day. Add one with a single tap.']},
-  ach:{t:'Trophies',b:[
-    'Everything you\'ve earned in one place. Achievements first: each one gives XP, and the bar shows how close you are.',
-    'Some unlock a background for your hero. The more you earn in total, the more companions and armor skins you get.',
-    'The tabs at the top hold your Collection and your Stats.']},
-  coll:{t:'Your collection',b:[
-    'Bring one companion along. It gives a bonus, fights bosses next to you and levels up to '+PET_MAX+'. Every level makes it stronger.',
-    'Pick a background for your hero and a colour for your armor. Both unlock with achievements. Lore cards you find are here too.']},
+  ach:{t:'Progress',b:[
+    'Every achievement gives XP, and the bar shows how close you are.',
+    'Many unlock something: a background or a companion. You find those under Customize.']},
+  troph:{t:'Trophies',b:[
+    'Every big boss you beat leaves a trophy here. The lore cards you find are below them.']},
+  pets:{t:'Your companions',b:[
+    'Bring one companion along. It gives a bonus, fights bosses next to you and levels up to '+PET_MAX+'. Every level makes it stronger.']},
+  bgs:{t:'Backgrounds',b:[
+    'Pick the world your hero stands in. Each one unlocks with an achievement.']},
   stats:{t:'Stats',b:[
     'Your progress in numbers: this week\'s habits, skills, your roadmap, mood and all-time totals.',
     'If the line goes up, keep doing what you\'re doing.']}
@@ -54,7 +53,7 @@ var INTRO={
 var GUIDE_RULES=[
   ['Where things are',[
     'Journal: write today\'s entry, read your Adventure log and browse the Quotes.',
-    'Trophies: your achievements, your collection (companions, backgrounds, armor skins, lore cards) and your stats.',
+    'Customize: your companions and backgrounds. Progress: your achievements, trophies, lore cards and stats.',
     'The Shop is in More, and behind the Shop button on the Hero tab. Quest ideas are behind the Ideas button on the Quests tab.',
     'A small ! means something new: loot, a skill bonus, an unlock. Follow it and open the thing to clear it.',
     'Found a bug or have an idea? More › Send feedback. A real human reads every one.']],

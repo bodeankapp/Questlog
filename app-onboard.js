@@ -121,7 +121,7 @@ var TOUR=[
   ['.nb[data-id="plan"]','Quests','Your big goals broken into steps, plus side quests and full projects. It explains itself the first time you open it.'],
   ['.nb[data-id="hero"]','Hero','Gear, stats, skills and your companion. Chest loot lands here. Equip whatever makes the numbers go up.'],
   ['.nb[data-id="dungeon"]','Dungeon','Bosses named after bad habits, starting with The Snooze Button. You beat them with the strength you build here. The first one is ready for you right away.'],
-  ['.nb[data-id="more"]','More','Journal, focus timer, achievements, stats, settings, and a Guide with everything from this tour, in case you tapped through it a little fast.']
+  ['.nb[data-id="more"]','More','Journal, companions, backgrounds, achievements, settings, and a Guide with everything from this tour, in case you tapped through it a little fast.']
 ];
 var TR={on:false,i:0,el:null};
 function tourMaybe(){hintMaybe();if(TR.on){setTimeout(tourPlace,30);return;}

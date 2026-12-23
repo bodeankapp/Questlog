@@ -156,6 +156,7 @@ function migrateItem(it,lv){ // old items: attack/defence/health x10 + new rarit
   (it.perks||[]).forEach(function(p){var v=(+p.value||0)*g;p.value=p.stat==='spd'?Math.round(v*100)/100:(p.stat==='crit'||p.stat==='luck')?Math.round(v*10)/10:Math.round(v);});
   it.num=3;return it;}
 function normalize(r){var s=JSON.parse(JSON.stringify(r));
+  ['favPets','favBgs'].forEach(function(k){if(!Array.isArray(s[k]))s[k]=[];});
   s.look=lookClean(s.look);if(!s.lookMid){s.lookMid=1;if(s.look.b==='bruiser')s.look.b='mid';} /* once: heroes that became a bruiser by default get the balanced build; choosing bruiser again stays */
   s.stats=Object.assign({body:0,mind:0,craft:0,career:0,spirit:0},s.stats||{});
   ['quests','log','inventory','bossesDefeated','savedQuotes','dismissedSuggestions','acceptedSuggestions'].forEach(function(k){if(!Array.isArray(s[k]))s[k]=[];});
@@ -204,7 +205,7 @@ function normalize(r){var s=JSON.parse(JSON.stringify(r));
   /* the starting kit. The one-time gift chest piece above used to block it, so new players began with four empty slots */
   if(!s.inventory.length&&!s.chestsOpened&&Object.keys(s.equipped).every(function(k){return !s.equipped[k]||String(s.equipped[k].id||'').indexOf('gift')===0;})){
     ['weapon','helm','chest','legs','boots'].forEach(function(sl){if(s.equipped[sl])return;var it=LOOT.makeItem(sl,'common',5,function(){return 0.5;});it.flavour='Your starting kit. Better gear comes from weekly chests and bosses.';s.equipped[sl]=it;});}
-  s.companion=s.companion||'chick';s.skin=s.skin||COMP.SKINS[0].id;
+  s.companion=s.companion||'chick';s.skin=COMP.SKINS[0].id;
   if(!Array.isArray(s.bossPaid))s.bossPaid=[];
   if(!s.bossReset1){s.bossReset1=true;s.bossesDefeated=s.bossesDefeated.filter(function(bi){var bb=BOSS.BOSSES[bi];if(bi>=9&&bb&&bb.recLevel>=23){if(s.bossPaid.indexOf(bi)<0)s.bossPaid.push(bi);return false;}return true;});if(typeof s.lightShown==='number')s.lightShown=Math.min(s.lightShown,s.bossesDefeated.length);}
   if(typeof s.lightShown!=='number')s.lightShown=Array.isArray(s.bossesDefeated)?s.bossesDefeated.length:0;
@@ -224,7 +225,7 @@ function normalize(r){var s=JSON.parse(JSON.stringify(r));
       while(need>0){var q=names.shift();s.activity.push({d:dk,t:new Date(dk+'T12:00:00').getTime(),k:'goal',key:q?'q'+q.id:'',title:q?q.title:'Weekly goal (name not saved)',xp:0,m:1,st:q?(q.stats&&q.stats.length?q.stats:[q.stat]).join(','):'',c:'weekly'});need--;}});}
   if(!s.actBack){s.actBack=true;s.tasks.forEach(function(t){if(t.done)s.activity.push({d:t.date,t:new Date(t.date+'T12:00:00').getTime(),k:'task',key:'t'+t.id,title:t.title,xp:t.gxp||0,m:1,st:''});});s.events.forEach(function(e){if(e.done)s.activity.push({d:e.date,t:new Date(e.date+'T12:00:00').getTime(),k:'event',key:'e'+e.id,title:e.title,xp:e.gxp||0,m:1,st:''});});}
   s.ui=UISTYLES.some(function(u){return u[0]===s.ui;})?s.ui:'classic';s.themeChosen=!!s.themeChosen;if(!s.theme||(s.theme==='system'&&!s.themeChosen))s.theme='light';
-  return s;}
+  seenAll(s);return s;}
 /* Saving safely: a save the app cannot read is never replaced by a blank hero without a copy, a blank hero is never
    written over saved progress, and the last good save is kept under KEY+'-bak' to restore from when the main copy is missing or unreadable. */
 var BAK=KEY+'-bak',SAVE={bakAt:0,restored:false};
@@ -290,7 +291,7 @@ function upInfo(r,id){var n=Math.min(3,r.up|0),L=lvl(),cur=resolveItem(r,L),k,ro
   for(k=n+1;k<=3;k++){var c={},p;for(p in r)if(Object.prototype.hasOwnProperty.call(r,p))c[p]=r[p];c.up=k;var nx=resolveItem(c,L),
     ch=SK.filter(function(x){return cur.stats[x];}).map(function(x){return SKL[x]+' '+fv(x,nx.stats[x]);}).join(' · '),cost=Math.max(1,Math.round(UPB[r.mythic?5:Math.max(0,LOOT.RARITIES.map(function(y){return y.id;}).indexOf(r.rarity))]*UPF[k-1]));
     rows+='<div class="upi"><b>+'+k+'</b> <span>'+ch+'</span><small>Costs '+cost+' '+TIERN[k-1].toLowerCase()+' · stats +'+Math.round(UPG[k]*100)+'% in total</small></div>';}
-  return '<div class="infon upn" role="note">'+(n>=3?'This piece is fully upgraded. Stats are +'+Math.round(UPG[3]*100)+'% from the base.':'<div class="small muted">Stats after each upgrade (perks stay the same):</div><div class="upi"><b>Now</b> <span>'+SK.filter(function(x){return cur.stats[x];}).map(function(x){return SKL[x]+' '+fv(x,cur.stats[x]);}).join(' · ')+'</span></div>'+rows)+'<div class="small muted" style="margin-top:6px">Upgrades add to the base stats. Even a maxed piece stays weaker than the next rarity on average. Make refined and perfect shards under Forge, at the top of Storage.</div>'+prestigeInfo(r)+'</div>';}
+  return '<div class="infon upn" role="note">'+(n>=3?'This piece is fully upgraded. Stats are +'+Math.round(UPG[3]*100)+'% from the base.':'<div class="small muted">Stats after each upgrade (perks stay the same):</div><div class="upi"><b>Now</b> <span>'+SK.filter(function(x){return cur.stats[x];}).map(function(x){return SKL[x]+' '+fv(x,cur.stats[x]);}).join(' · ')+'</span></div>'+rows)+'<div class="small muted" style="margin-top:6px">Upgrades add to the base stats. Even a maxed piece stays weaker than the next rarity on average. Make refined and perfect shards in the Forge.</div>'+prestigeInfo(r)+'</div>';}
 var PRESTIGE_COST=8;
 function prestigeItem(id){var r=upRef(id);if(!r||!r.mythic||!MYTHIC.canPrestige(r))return;if(lvl()<99){toast('Prestige unlocks at level 99');return;}
   if(state.shards3<PRESTIGE_COST){toast('Need '+PRESTIGE_COST+' perfect shards');return;}
@@ -305,8 +306,12 @@ function prestigeHtml(r,id){if(!r.mythic)return '';var d=MYTHIC.byId(r.mythic);i
   var ok=lvl()>=99;
   if(!ok)return '<p class="small muted" style="margin:0 0 6px">Prestige opens at level 99.</p>';
   return '<button class="btn sm'+(state.shards3>=PRESTIGE_COST?' pri':' ghost')+'" data-act="prestige" data-id="'+id+'" style="margin-top:6px">'+'Prestige · '+PRESTIGE_COST+' perfect'+'</button>';}
+/* what the next upgrade changes: [[stat, now, then], ..], biggest first */
+function upSteps(r){var n=Math.min(3,r.up|0),L=lvl(),c={},p,a,b;if(n>=3)return [];for(p in r)if(Object.prototype.hasOwnProperty.call(r,p))c[p]=r[p];c.up=n+1;a=resolveItem(r,L).stats;b=resolveItem(c,L).stats;
+  return ['atk','def','hp','spd','crit','luck'].filter(function(k){return (b[k]||0)>(a[k]||0)&&statV(k,a[k])!==statV(k,b[k]);}).map(function(k){return [k,a[k],b[k]];});}
+function upNext(r){var l=upSteps(r);return l.length?'<div class="upx" aria-label="After the next upgrade">'+l.map(function(x){return '<span>'+stI(x[0])+'<span class="num">'+statV(x[0],x[1])+'</span><i aria-hidden="true">\u2192</i><b class="num">'+statV(x[0],x[2])+'</b></span>';}).join('')+'</div>':'';}
 function upHtml(r,id){var n=Math.min(3,r.up|0),pips='',i;for(i=0;i<3;i++)pips+='<i class="pip'+(i<n?' on':'')+'"></i>';
-  return '<div class="row sp upr"><span class="pips" aria-label="Upgrade level '+n+' of 3">'+pips+infoBtn('u'+id)+'</span>'+(n>=3?'<span class="small muted">Max upgraded</span>':'<button class="btn sm'+(state[TIERK[n]]>=upCost(r)?'':' ghost')+'" data-act="upgrade" data-id="'+id+'">Upgrade +'+(n+1)+' · '+upCost(r)+' '+TIERN[n].split(' ')[0].toLowerCase()+'</button>')+'</div>'+upInfo(r,id)+prestigeHtml(r,id);}
+  return upNext(r)+'<div class="row sp upr"><span class="pips" aria-label="Upgrade level '+n+' of 3">'+pips+infoBtn('u'+id)+'</span>'+(n>=3?'<span class="small muted">Max upgraded</span>':'<button class="btn sm'+(state[TIERK[n]]>=upCost(r)?' pri':' ghost')+'" data-act="upgrade" data-id="'+id+'">Upgrade +'+(n+1)+' · '+upCost(r)+' '+TIERN[n].split(' ')[0].toLowerCase()+'</button>')+'</div>'+upInfo(r,id)+prestigeHtml(r,id);}
 function slotOf(r){return r.mythic?MYTHIC.byId(r.mythic).slot:r.slot;}
 function gearMap(){var L=lvl(),m={};SLOTS.forEach(function(sl){m[sl]=resolveItem(state.equipped[sl],L)||null;});return m;}
 /* Skill bonuses: pct = percent of your total per skill level, abs = flat points per skill level */

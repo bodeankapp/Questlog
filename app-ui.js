@@ -56,7 +56,7 @@ function heroFixed(){var v=(COMP.skinVars(state.skin,'dark'))||{};return {accent
 function heroVarsStyle(){var c=heroFixed();return '--hero-accent:'+c.accent+';--hero-cloth:'+c.cloth+';--hero-cloth-2:'+c.cloth2+';--hero-metal:'+c.metal+';';}
 function cssVar(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
 /* what the 3D hero wears: per slot the kind of item (GEARICON), rarity, name and a seed that stays the same for that item */
-function heroCfg(){var g=gearMap(),eq={};SLOTS.forEach(function(s){var it=g[s];eq[s]=it?{kind:GEARICON.kind(it),rarity:it.rarity,name:it.name,id:it.mythic||'',seed:it.mythic||it.name}:null;});
+function heroCfg(){var g=gearMap(),eq={};SLOTS.forEach(function(s){var it=g[s];var w=it&&wornLook(s);if(w)it={slot:s,name:w.n,rarity:w.r,mythic:w.m||''};eq[s]=it?{kind:GEARICON.kind(it),rarity:it.rarity,name:it.name,id:it.mythic||'',seed:it.mythic||it.name}:null;});
   return {tier:HERO.tierForLevel(lvl()),equipped:eq,companion:ui.tab==='home'&&petAway()?null:state.companion,theme:'dark',world:bgNow(),look:lookCfg(),colors:heroFixed()};}
 /* set() only logs its own errors, so look whether a hero really stands there */
 function viewerDrew(inst){try{return !inst._dbg||!!inst._dbg().hero;}catch(e){return false;}}
@@ -116,7 +116,7 @@ function render(){
   if(!state){$('#app').innerHTML='<p class="muted">Loading your hero...</p>';return;}
   var gate=gateView();if(gate){viewerDetach();tourEnd(true);$('#app').innerHTML=gate;return;}
   var t=ui.tab,sub=ui.sub,html='';
-  if(t==='more'&&sub){html={journal:journalView,weeklog:weeklogView,focus:focusView,ach:achView,coll:collView,quotes:quotesView,stats:statsView,suggest:sugView,settings:settingsView,shop:shopView,projects:projectsView,guide:guideView,feedback:feedbackView}[sub]();}
+  if(t==='more'&&sub){html={journal:journalView,weeklog:weeklogView,ach:achView,troph:trophView,pets:petsView,bgs:bgsView,quotes:quotesView,stats:statsView,suggest:sugView,settings:settingsView,shop:shopView,projects:projectsView,guide:guideView,feedback:feedbackView}[sub]();}
   else html={home:homeView,plan:planView,dungeon:dungeonView,hero:heroView,more:moreView}[t]();
   var navs=[['dungeon','Dungeon'],['plan','Quests'],['home','Home'],['hero','Hero'],['more','More']];
   viewerDetach();jKeep();
@@ -142,8 +142,6 @@ function render(){
   var sg=document.querySelector('.sg[aria-pressed=true]'),sc=document.querySelector('.seg');if(sg&&sc)sc.scrollLeft=Math.max(0,sg.offsetLeft-(sc.clientWidth-sg.offsetWidth)/2);
   if(ui.evForm){var ef=$('#e-title');if(ef&&!ef.dataset.focused){ef.focus();ef.dataset.focused=1;}}
   if(ui.form){var f=$('#f-title');if(f&&!f.dataset.focused){f.focus();f.dataset.focused=1;}updatePrev();}
-  clearInterval(tick);var tm=(sub==='focus'&&t==='more')?readTimer():null;
-  if(tm)tick=setInterval(function(){var now=Date.now(),x=readTimer();if(!x){clearInterval(tick);return;}var rem=FEAT.remaining(x.start,x.minutes,now,pausedMs(x,now)),c=$('#clock');if(c)c.textContent=FEAT.fmtClock(rem);if(rem<=0&&!x.pausedAt){clearInterval(tick);fFinish(true);}},1000);
 }
 function updatePrev(){var f=$('[data-form=quest]');if(!f)return;var kind=f.elements.kind.value,xp=UNIT[kind]*(+f.elements.effort.value),p=$('#f-prev');
   if(p)p.textContent=CAD[kind]?'Reward: '+fxs(xp)+' XP each '+PER[kind]+' (every chosen skill gets the full amount), up to +50% with a streak.':'Reward: '+fxs(xp)+' XP when you claim it, plus '+fxs(SUB_XP)+' XP per step.';

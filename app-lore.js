@@ -117,5 +117,5 @@ function loreSection(){if(!state)return '';loreCss();var s=loreSt().seen;
    LORE_ORDER.map(loreById).map(function(L){var ok=!!s[L.id];return ok?'<button type="button" class="card lore-c" data-lore="'+L.id+'"><span class="lore-i" aria-hidden="true">\u2605</span><span><b>'+esc(L.t)+'</b><span class="small muted">Tap to read</span></span></button>':
      '<div class="card lore-c lk" aria-label="Locked lore card. '+esc(L.hint)+'"><span class="lore-i" aria-hidden="true">?</span><span><b>???</b><span class="small muted">'+esc(L.hint)+'</span></span></div>';}).join('')+'</div>';}
 function loreOpen(id){var L=loreById(id);if(!L||!loreSt().seen[id])return;sheetShow(L.t,[L.b],'Nice');
-  var n=SHEET.el&&SHEET.el.querySelector('.sheet-card>p.small');if(n)n.textContent='Lore card found '+dayLabel(loreSt().seen[id],true)+'. All of them live in More \u203a Trophies \u203a Collection.';}
+  var n=SHEET.el&&SHEET.el.querySelector('.sheet-card>p.small');if(n)n.textContent='Lore card found '+dayLabel(loreSt().seen[id],true)+'. All of them live in More \u203a Progress \u203a Trophies.';}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-lore]');if(b&&state)loreOpen(b.getAttribute('data-lore'));});

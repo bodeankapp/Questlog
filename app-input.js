@@ -56,6 +56,10 @@ document.addEventListener('click',function(e){
   else if(a==='sopen'){ui.modal={type:'item',id:id};render();}
   else if(a==='eqsel'){ui.modal={type:'item',id:'e:'+id};render();}
   else if(a==='look'){ui.sub='';ui.tab='hero';ui.modal={type:'look'};render();window.scrollTo(0,0);}
+  else if(a==='lk-slot'){ui.lkSlot=id;render();}
+  else if(a==='lk-wear')lookWear(id);
+  else if(a==='lk-open'){ui.lkSlot=id;ui.sub=null;ui.modal={type:'look'};render();}
+  else if(a==='fav-p'||a==='fav-b'){var fk=a==='fav-p'?'favPets':'favBgs',fl=state[fk],fi=fl.indexOf(id);if(fi<0)fl.push(id);else fl.splice(fi,1);commit();}
   else if(a==='look-f'||a==='look-b'||a==='look-s')lookSet(a.slice(5),id);
   else if(a==='hsub'){ui.tab='hero';ui.sub=id||null;ui.modal=null;ui.junk=false;if(!id)ui.stSlot='';window.scrollTo(0,0);render();}
   else if(a==='st-slot'){ui.stSlot=id;render();}
@@ -122,7 +126,6 @@ document.addEventListener('click',function(e){
   else if(a==='pet-info'){ui.modal={type:'pet',id:id};render();}
   else if(a==='pet'){if(compOpen(achCount()).indexOf(id)<0)return;state.companion=id;var pc=COMP.LIST.filter(function(x){return x.id===id;})[0];toast((pc?pc.name+' joins you · ':'')+COMP.boostParts(petBoost(id)).join(' · '));commit();}
   else if(a==='bg'){var bb=bgById(id);if(bb&&bgOpen(bb)){state.bg=id;toast('Background: '+bb.name);commit();}}
-  else if(a==='skin'){state.skin=id;applyTheme();commit();}
   else if(a==='cq'){ui.cq=id;render();}
   else if(a==='saveq'){state=FEAT.toggleSaveQuote(state,id);commit();}
   else if(a==='uistyle'){state.ui=id;applyTheme();commit();}
@@ -134,12 +137,6 @@ document.addEventListener('click',function(e){
   else if(a==='jedit'){var je=state.journal.filter(function(x){return x.id===id;})[0];if(!je)return;ui.jEdit=id;ui.jEText=je.text;ui.jETags=(je.tags||[]).join(', ');ui.jEMood=je.mood;ui.jFocus={id:'je-text',s:je.text.length,e:je.text.length};render();}
   else if(a==='jcancel'){ui.jEdit=null;ui.jEText=null;ui.jETags=null;ui.jEMood=null;render();}
   else if(a==='jdel'){state=FEAT.journalDelete(state,id);ui.jEdit=null;commit();}
-  else if(a==='fpre'){ui.fPreset=id;render();}
-  else if(a==='f-start')fStart();
-  else if(a==='f-pause'){var t=readTimer();if(t&&!t.pausedAt){t.pausedAt=Date.now();writeTimer(t);render();}}
-  else if(a==='f-resume'){var t2=readTimer();if(t2&&t2.pausedAt){t2.paused=(t2.paused||0)+(Date.now()-t2.pausedAt);t2.pausedAt=null;writeTimer(t2);render();}}
-  else if(a==='f-finish')fFinish(false);
-  else if(a==='f-cancel'){writeTimer(null);render();}
   else if(a==='export'){saveFile('questlog-backup-'+today()+'.json',JSON.stringify(state),'application/json');ui.importMsg='Backup saved to your downloads.';render();}
 });
 document.addEventListener('change',function(e){var t=e.target;if(!state)return;
@@ -149,11 +146,10 @@ document.addEventListener('change',function(e){var t=e.target;if(!state)return;
   else if(t.matches('input[data-act="psub"]')){var p8=pjById(t.dataset.pid),t8=p8&&p8.tasks.filter(function(x){return x.id===t.dataset.tid;})[0],u8=t8&&(t8.subs||[]).filter(function(u){return u.id===t.dataset.sid;})[0];if(u8){u8.done=t.checked;commit();}}
   else if(t.matches('input[data-act="tsub"]')){var tk2=state.tasks.filter(function(x){return x.id===t.dataset.id;})[0],u2=tk2&&(tk2.subs||[]).filter(function(u){return u.id===t.dataset.sid;})[0];if(u2){u2.done=t.checked;commit();}}
   else if(t.id==='f-kind'||t.id==='f-effort'||(t.dataset&&t.dataset.req!==undefined))updatePrev();
-  else if(t.id==='f-stat')ui.fStat=t.value;
   else if(t.id==='s-lang'){try{localStorage.setItem('ql-speech-lang',t.value);}catch(x){}if(DICT.on){var tg=DICT.target;dictStop();dictToggle(tg);}}
   else if(t.id==='ics-in'){var f2=t.files[0];if(!f2)return;var r2=new FileReader();r2.onload=function(){try{ui.icsMsg=icsImport(String(r2.result));commit();}catch(x){ui.icsMsg='That file could not be read as a calendar.';render();}};r2.readAsText(f2);}
   else if(t.id==='bk-in'){var f=t.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);if(!o||!Array.isArray(o.quests))throw 0;state=normalize(o);state.updatedAt=Date.now();save(true);applyTheme();ui.importMsg='Backup restored.';render();}catch(x){ui.importMsg='That file is not a Questlog backup.';render();}};r.readAsText(f);}});
-document.addEventListener('input',function(e){var t=e.target;if(t.id==='f-label')ui.fLabel=t.value;if(t.id==='j-text'){ui.jDraft=t.value;if(DICT.on&&DICT.target==='j-text')DICT.base=t.value;}if(t.id==='j-tags')ui.jTags=t.value;if(t.id==='je-text')ui.jEText=t.value;if(t.id==='je-tags')ui.jETags=t.value;});
+document.addEventListener('input',function(e){var t=e.target;if(t.id==='j-text'){ui.jDraft=t.value;if(DICT.on&&DICT.target==='j-text')DICT.base=t.value;}if(t.id==='j-tags')ui.jTags=t.value;if(t.id==='je-text')ui.jEText=t.value;if(t.id==='je-tags')ui.jETags=t.value;});
 document.addEventListener('submit',function(e){var f=e.target;e.preventDefault();if(!state)return;var kind=f.dataset.form;
   if(kind==='quest'){var title=f.elements.title.value.trim();if(!title){f.elements.title.focus();return;}
     var picked=[].slice.call(f.querySelectorAll('input[name=stats]:checked')).map(function(i){return i.value;});if(!picked.length){toast('Pick at least one skill');return;}

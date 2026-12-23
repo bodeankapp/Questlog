@@ -20,7 +20,7 @@ const item=(p,id,slot,rar,lv)=>p.evaluate(([id,slot,rar,lv])=>{const it=LOOT.mak
 /* an existing save: nothing starts out marked, on any page */
 let p=await open(old);const seen=[];
 for(const [t,s] of [['home'],['hero'],['dungeon'],['plan'],['more'],['more','.mrow[data-id="ach"]']]){await go(p,t,s);seen.push(await marks(p));}
-await ck(p,'.sg[data-id="coll"]');seen.push(await marks(p));
+for(const t of ['troph','stats'])await ck(p,'.sg[data-id="'+t+'"]');await go(p,'more','.mrow[data-id="pets"]');seen.push(await marks(p));await ck(p,'.sg[data-id="bgs"]');seen.push(await marks(p));
 console.log('old save:',[...new Set(seen)].join('|'),'| start known:',await p.evaluate(()=>{const n=state.news;return Object.keys(n.k).length===0&&n.b.u.includes('b:forest')&&n.b.u.includes('l:tick')&&n.b.u.includes('f:shop')&&n.b.o===1;}));
 
 /* a new item: tab, then Adjust gear and Storage, then its row */
@@ -54,9 +54,9 @@ await skill('craft',18);await skill('craft',20);console.log('skill levels:',lv.j
 
 /* a background and a companion: More, Trophies, Collection, the card */
 await go(p,'home');await p.evaluate(()=>{state.achievements.streak_100=1;state.compOwned.push('kraken');commit();});await p.waitForTimeout(100);
-const way=[await marks(p)];await go(p,'more');way.push(await marks(p));await ck(p,'.mrow[data-id="ach"]');way.push(await marks(p));await ck(p,'.sg[data-id="coll"]');way.push(await marks(p));console.log('collection:',way.join(' > '));
+const way=[await marks(p)];await go(p,'more');way.push(await marks(p));await ck(p,'.mrow[data-id="pets"]');way.push(await marks(p));console.log('customize:',way.join(' > '));
 await ck(p,'.petc[data-id="kraken"]');await ck(p,'[data-act="close"]');console.log('companion opened:',await marks(p));
-await ck(p,'.nw-jump');await p.waitForTimeout(3200);await p.evaluate(()=>render());console.log('background in view:',await marks(p));
+await ck(p,'.sg[data-id="bgs"]');console.log('backgrounds:',await marks(p));await p.evaluate(()=>{const j=document.querySelector('.nw-jump');if(j)j.click();});await p.waitForTimeout(3200);await p.evaluate(()=>render());console.log('background in view:',await marks(p));
 
 /* a boss: beatable and not yet entered */
 await p.evaluate(()=>{const i=realmOrder(false).find(x=>!bDead(x)&&bUnlocked(x));state.news.b.u=state.news.b.u.filter(k=>k!=='o:'+i);window.__i=i;state.xp=BOSS.cumXp(60);SLOTS.forEach(s=>state.equipped[s]=LOOT.makeItem(s,'legendary',60));commit();});await p.waitForTimeout(1500);
