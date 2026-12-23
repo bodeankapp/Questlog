@@ -3,7 +3,7 @@
 'use strict';
 /* Places on the way up ("slots"): 0-35 the floors, 36 the door on the roof, 37 and up the rocks Beyond.
    state.climb = the slot where you last saw your hero. After a win it is one behind, and he climbs. */
-var TW={el:null,sig:'',on:false,focus:null,sc:{},fit:{},top:null,w:0,busy:false,ct:0,cam:0};
+var TW={el:null,sig:'',on:false,focus:null,sc:{},fit:{},noL:{},top:null,w:0,busy:false,ct:0,cam:0};
 function twDoor(){return realmOrder(false).length;}
 function towerPos(){var n=nextBoss(),o=realmOrder(false),e=realmOrder(true);return n<0?(state.doorOpen?o.length+e.length:o.length):BOSS.BOSSES[n].beyond?o.length+1+e.indexOf(n):o.indexOf(n);}
 function twSlot(i){var d=BOSS.BOSSES[i].beyond;return (d?twDoor()+1:0)+realmOrder(!!d).indexOf(i);}
@@ -33,15 +33,19 @@ function twBuild(){var o=realmOrder(false),e=state.doorOpen?realmOrder(true):[],
   h+='<div class="fl cap" style="aspect-ratio:400/'+H.cap+'" data-p="cap"></div>';
   var el=document.createElement('div');el.className='tw';el.innerHTML=h;return el;}
 /* what is on a floor. look: how it is drawn, which is still dark for the floor the hero is climbing to */
-function twInner(f,look){var p=f.getAttribute('data-p'),k,u,i=+f.getAttribute('data-id'),b,big,s=+f.getAttribute('data-s'),o,z,g=DUNGEON.GEO;
+function twInner(f,look){var p=f.getAttribute('data-p'),k,u,i=+f.getAttribute('data-id'),b,big,s=+f.getAttribute('data-s'),o,z;
   if(p){k=p+(p==='door'?baseDone()+!!state.doorOpen:'');u=TW.sc[k]||(TW.sc[k]=p==='base'?DUNGEON.base():p==='cap'?DUNGEON.cap():DUNGEON.door(baseDone(),state.doorOpen));
     return '<div class="fl-in"><img class="fl-bg" src="'+u+'" alt="" draggable="false">'+(p==='door'&&baseDone()>=9&&!state.doorOpen?'<i class="fl-glow"></i><span class="fl-p now"><span>Open the door</span></span>':'')+'</div>';}
   b=BOSS.BOSSES[i];big=bBig(b);z=bZone(i);k=i+look;
-  o={k:bnum(i),of:realmOrder(!!b.beyond).length,big:big,side:bnum(i)%2?-1:1,zone:Math.max(0,z),st:look,acc:twAcc(i)};
-  u=TW.sc[k]||(TW.sc[k]=z<0?DUNGEON.isle(o):DUNGEON.floor(o));
-  return '<div class="fl-in '+look+'"><img class="fl-bg" src="'+u+'" alt="" draggable="false">'+(look==='now'?'<i class="fl-glow"></i>':'')+'<span class="fl-b" data-fit>'+bart(i,!(big&&look==='now'))+'</span>'+
-    (look==='now'?'<i class="fl-em"><i></i><i></i><i></i><i></i><i></i></i>':'')+
+  o={k:bnum(i),of:realmOrder(!!b.beyond).length,big:big,zone:z,by:z<0,st:look};
+  u=TW.sc[k]||(TW.sc[k]=DUNGEON.frame(o));
+  return '<div class="fl-in '+look+'"><div class="fl-r">'+lairImg(i)+(look==='now'?'<i class="fl-glow"></i><i class="fl-m"></i><i class="fl-m m2"></i>':look==='done'?'<i class="fl-w"></i>':'')+'</div><span class="fl-l"><img src="'+(TW.lad||(TW.lad=DUNGEON.ladder()))+'" alt="" draggable="false"></span><img class="fl-bg" src="'+u+'" alt="" draggable="false">'+
+    '<span class="fl-b" data-fit>'+bart(i,look!=='now')+'</span>'+(look==='now'?'<i class="fl-em"><i></i><i></i><i></i><i></i><i></i></i>':'')+
     '<span class="fl-p '+look+'"><b class="num">'+o.k+'</b><span>'+(look==='locked'?'???':esc(b.name))+'</span>'+(look==='done'?'<em class="fl-ok">'+ic('check')+'</em>':'<em class="num">Lv '+b.recLevel+'</em>')+'</span></div>';}
+/* the lair of a boss: one picture for his floor, his window and the fight (made with hero3d/dev/lair.mjs). A missing one becomes a drawn cave */
+function lairSrc(i){return TW.noL[i]||bfile(i).replace('bosses3d','lairs')+'.webp';}
+function lairImg(i,id){return '<img class="lair"'+(id?' id="'+id+'"':'')+' data-lair="'+i+'" src="'+lairSrc(i)+'" alt="" width="800" height="720" decoding="async" draggable="false">';}
+document.addEventListener('error',function(e){var t=e.target,i=t&&t.tagName==='IMG'?t.getAttribute('data-lair'):null;if(i==null||TW.noL[i])return;t.src=TW.noL[i]=DUNGEON.cave(bZone(+i),+i,twAcc(+i));},true);
 function twLook(f){var s=+f.getAttribute('data-s'),st=f.classList.contains('done')?'done':f.classList.contains('now')?'now':'locked';return st==='now'&&s===towerPos()&&state.climb<s?'locked':st;}
 function twFill(f){if(f.getAttribute('data-f'))return;f.setAttribute('data-f','1');f.insertAdjacentHTML('afterbegin',twInner(f,twLook(f)));bfitAll(f);}
 /* pictures measured before are placed at once, so a redraw does not blink */
@@ -73,8 +77,8 @@ function towerSync(y){var h=document.getElementById('tw');if(!h){TW.on=false;ret
 
 /* ---------- the hero on the tower ---------- */
 function twSpot(s){var x=twAt(s),c=x&&x.f.classList,g=DUNGEON.GEO,rt,o;if(!x)return null;rt=c.contains('rt');
-  o=c.contains('door')?{x:64,b:44}:c.contains('isle')?(c.contains('big')?{x:292,b:92}:{x:240,b:82}):c.contains('big')?{x:g.big.hero,b:46}:{x:g.floor.hero,b:38};
-  return {x:rt?400-o.x:o.x,b:o.b,el:x,face:c.contains('door')||rt?1:-1};}
+  o=c.contains('door')?{x:64,b:44}:{x:g.hero,b:g.foot[c.contains('isle')?(c.contains('big')?'bigIsle':'isle'):c.contains('big')?'big':'floor']};
+  return {x:rt?400-o.x:o.x,b:o.b,el:x,face:rt?-1:1};}
 function twHero(s){var p=twSpot(s),h=TW.el.querySelector('.tw-hero');if(!p)return null;
   if(!h){h=document.createElement('span');h.className='tw-hero';h.innerHTML='<i class="twh-s"></i><span class="twh-w"><span class="twh-i" data-fit data-hero style="'+heroVarsStyle()+'"></span></span>';}
   p.el.f.appendChild(h);h.style.left=p.x/4+'%';h.style.bottom='calc('+p.b+'*var(--u))';h.querySelector('.twh-w').style.transform=p.face<0?'scaleX(-1)':'';
@@ -87,12 +91,12 @@ function twClimb(){var a=state.climb,b=towerPos(),A=twSpot(a),B=twSpot(b),h,w;if
   twFill(A.el.f);twFill(B.el.f);A.el.f.classList.add('stamp');
   if(twStill()||!document.body.animate){twHero(b);twGoto(b);end();return;}
   TW.busy=true;h=twHero(b);w=h.querySelector('.twh-w');
-  /* the way there, in px from his new place: along the floor, up the stairs, and one step in */
-  var u=TW.w/400,rt=A.el.f.classList.contains('rt'),st=!A.el.f.classList.contains('big')&&!/isle|door/.test(A.el.f.className),m=function(x){return rt?400-x:x;},
-    ga=A.el.y+A.el.h-A.b*u,gb=B.el.y+B.el.h-B.b*u,T=function(x,y,o){return {transform:'translate('+((x-B.x)*u).toFixed(1)+'px,'+(y-gb).toFixed(1)+'px)',opacity:o==null?1:o};},g=DUNGEON.GEO,kf,ms,turn;
-  if(st){var fx=m(g.floor.stair[0]-8),tx=m(g.floor.stair[1]);kf=[T(A.x,ga),T(fx,ga),T(tx,A.el.y+6*u),T(tx,gb),T(B.x,gb)];[0,.24,.78,.88,1].forEach(function(t,i){kf[i].offset=t;});ms=2100;turn=[-A.face,A.face,B.face];}
-  else{var dx=A.el.f.classList.contains('door')?200:m(A.el.f.classList.contains('isle')?330:g.big.door);kf=[T(A.x,ga),T(dx,ga),T(dx,ga-10*u,0),T(B.x,gb+40*u,0),T(B.x,gb)];[0,.36,.5,.68,1].forEach(function(t,i){kf[i].offset=t;});ms=1500;turn=[dx>A.x?1:-1,B.face,B.face];}
-  var fl=function(d){w.style.transform=d<0?'scaleX(-1)':'';},an;h.classList.add('walk');fl(turn[0]);setTimeout(function(){fl(turn[1]);},ms*.24);setTimeout(function(){fl(turn[2]);},ms*.8);
+  /* the way there, in px from his new place: past the beaten boss to the ladder that just fell down, up, and one step in. From the roof he walks into the light */
+  var u=TW.w/400,rt=A.el.f.classList.contains('rt'),dr=A.el.f.classList.contains('door'),lx=rt?400-DUNGEON.GEO.ladder:DUNGEON.GEO.ladder,
+    ga=A.el.y+A.el.h-A.b*u,gb=B.el.y+B.el.h-B.b*u,T=function(x,y,o){return {transform:'translate('+((x-B.x)*u).toFixed(1)+'px,'+(y-gb).toFixed(1)+'px)',opacity:o==null?1:o};},kf,ms,turn;
+  if(!dr){kf=[T(A.x,ga),T(lx,ga),T(lx,A.el.y+4*u),T(lx,gb),T(B.x,gb)];[0,.36,.84,.92,1].forEach(function(t,i){kf[i].offset=t;});ms=2600;turn=[A.face,-A.face,B.face];}
+  else{kf=[T(A.x,ga),T(200,ga),T(200,ga-10*u,0),T(B.x,gb+40*u,0),T(B.x,gb)];[0,.36,.5,.68,1].forEach(function(t,i){kf[i].offset=t;});ms=1500;turn=[1,B.face,B.face];}
+  var fl=function(d){w.style.transform=d<0?'scaleX(-1)':'';},an;h.classList.add('walk');fl(turn[0]);setTimeout(function(){fl(turn[1]);},ms*.36);setTimeout(function(){fl(turn[2]);},ms*.92);
   an=h.animate(kf,{duration:ms,easing:'linear'});TW.cam=1;
   var y0=window.scrollY,y1=twY(b),t0=performance.now();(function cam(){var t=Math.min(1,(performance.now()-t0)/ms),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;if(!TW.cam||!TW.on)return;window.scrollTo(0,y0+(y1-y0)*e);if(t<1)requestAnimationFrame(cam);})();
   setTimeout(function(){h.classList.remove('walk');end();},ms+30);}
@@ -115,7 +119,7 @@ document.addEventListener('load',function(e){if(e.target&&e.target.tagName==='IM
 function bossSheet(i){var b=BOSS.BOSSES[i],st=twSt(i),lock=st==='locked',by=!!b.beyond,o=realmOrder(by),k=o.indexOf(i),rw=b.reward||{},m=MYTHIC.forBoss(i),P=BOSS.pressure(lvl(),b),open=!!(ui.open&&ui.open.boss),
     all=realmOrder(false).concat(state.doorOpen?realmOrder(true):[]),at=all.indexOf(i),nav=function(j,c,l){return j==null?'':'<button class="bw-n '+c+'" data-act="enter" data-id="'+j+'" aria-label="'+l+'">'+ic('chev')+'</button>';},prev=k>0?o[k-1]:null,
     paid=state.bossPaid.indexOf(i)>=0;
-  return '<div class="bw-a '+st+'" style="--acc:'+bacc(i)+'"><i class="bw-bg"></i><i class="bw-gr"></i><span class="bw-b" data-fit>'+bart(i,true)+(lock?'':bart(i))+'</span>'+
+  return '<div class="bw-a '+st+'" style="--acc:'+bacc(i)+'"><i class="bw-bg">'+lairImg(i)+'</i><span class="bw-b" data-fit>'+bart(i,true)+(lock?'':bart(i))+'</span>'+
      nav(all[at-1],'pv','One floor down')+nav(all[at+1],'nx','One floor up')+'<button class="is-x" data-act="close" aria-label="Close">'+pdIcon('M6 6l12 12M18 6L6 18',2.6)+'</button>'+
      (st==='done'?'<span class="bw-ok">'+ic('check')+'Beaten</span>':'')+'</div>'+
    '<div class="bw-in'+(lock?' lk':'')+'"><p class="bw-k">'+(by?'Beyond ':'Floor ')+(k+1)+' \u00b7 level '+b.recLevel+'</p><h2>'+(lock?'???':esc(b.name))+'</h2>'+

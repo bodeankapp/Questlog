@@ -322,8 +322,8 @@ form[data-form=task]:not(:focus-within):not(:has(input[name=title]:not(:placehol
 .mic{margin:8px 0;gap:8px}.mic .btn{display:inline-flex;align-items:center;gap:6px}.mic select{min-height:36px;max-width:150px}.mic .btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 
 /* arena */
-.arena{--acc:#7aa2ff;position:relative;height:500px;border-radius:26px;overflow:hidden;border:2px solid color-mix(in srgb,var(--acc) 45%,#000);background:#05050a;box-shadow:0 0 26px color-mix(in srgb,var(--acc) 30%,transparent);color:#fff}
-.arena #arena-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 70%}
+.arena{--acc:#7aa2ff;position:relative;height:500px;border-radius:26px;overflow:hidden;border:2px solid color-mix(in srgb,var(--acc) 45%,#000);background:#07050d;box-shadow:0 0 26px color-mix(in srgb,var(--acc) 30%,transparent);color:#fff}
+.arena{container-type:size}.arena #arena-bg{--lw:max(158cqw,96cqh);position:absolute;left:50%;width:var(--lw);height:calc(.9*var(--lw));max-width:none;margin-left:calc(-.5*var(--lw));bottom:calc(20cqh - .184*var(--lw));-webkit-mask-image:linear-gradient(transparent,#000 24%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 24%,#000 86%,transparent)}
 .a-top{position:absolute;left:14px;right:14px;top:12px;display:flex;justify-content:space-between;font:600 10px ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:#e6e6f0;opacity:.85}
 .a-key{position:absolute;right:6px;top:34px;bottom:70px;writing-mode:vertical-rl;font:800 80px/1 var(--disp);letter-spacing:.04em;color:rgba(255,255,255,.14);-webkit-text-stroke:1px color-mix(in srgb,var(--acc) 70%,transparent);text-transform:uppercase;user-select:none;pointer-events:none;white-space:nowrap;overflow:hidden}
 .a-boss,.a-hero{position:absolute!important}.a-hero>svg{position:absolute;left:0;bottom:0;width:100%;height:100%}
@@ -696,17 +696,24 @@ button.fl{cursor:pointer;touch-action:manipulation}.fl:focus-visible{outline:3px
 .fl.me{z-index:3}.fl-in{position:absolute;inset:0;pointer-events:none}
 .fl-bg{position:absolute;left:0;top:0;width:100%;height:calc(100% + 1px);display:block}
 [data-fit]{display:block;position:relative}[data-fit]>img{position:absolute;display:block;max-width:none;opacity:0}[data-fit]>img.ok{opacity:1;transition:opacity .2s}
-.fl-b{position:absolute!important;width:calc(196*var(--u));height:calc(184*var(--u));left:calc(28*var(--u));bottom:calc(35*var(--u));transform-origin:50% 100%}
-.fl.big .fl-b{width:calc(244*var(--u));height:calc(286*var(--u));left:calc(34*var(--u));bottom:calc(42*var(--u))}
-.fl.isle .fl-b{left:calc(56*var(--u));bottom:calc(80*var(--u))}.fl.isle.big .fl-b{left:calc(48*var(--u));bottom:calc(90*var(--u));height:calc(262*var(--u))}
-.fl.rt .fl-b{left:auto;right:calc(28*var(--u))}.fl.rt.big .fl-b{right:calc(34*var(--u))}.fl.rt.isle .fl-b{right:calc(56*var(--u))}.fl.rt.isle.big .fl-b{right:calc(48*var(--u))}
+/* the lair: 400 x 360 units with its floor line 74 above the lower edge, set so that line meets the feet (DUNGEON.GEO) */
+.fl{--ft-y:60;--bh:204;--bw:240}.fl.big{--ft-y:74;--bh:264;--bw:296}.fl.isle{--ft-y:118}.fl.isle.big{--ft-y:138}
+.fl-r{position:absolute;inset:0;overflow:hidden;background:#07050d}.fl-r>.lair{position:absolute;left:0;bottom:calc((var(--ft-y) - 74)*var(--u));width:100%;height:calc(360*var(--u));display:block}.fl.rt .fl-r>.lair{transform:scaleX(-1)}
+.isle .fl-r{background:#160d3e}.isle .fl-r>.lair{-webkit-mask-image:linear-gradient(transparent,#000 20%);mask-image:linear-gradient(transparent,#000 20%)}
+.fl-b{position:absolute!important;width:calc(var(--bw)*var(--u));height:calc(var(--bh)*var(--u));left:calc((214 - var(--bw)/2)*var(--u));bottom:calc((var(--ft-y) - 7)*var(--u));transform-origin:50% 100%}
+.fl.rt .fl-b{left:calc((186 - var(--bw)/2)*var(--u))}
+/* the ladder hangs rolled up under the ceiling until the boss is beaten */
+.fl-l{position:absolute;left:calc(347*var(--u));top:0;width:calc(40*var(--u));height:calc(100% - (var(--ft-y) - 8)*var(--u));overflow:hidden}.fl.rt .fl-l{left:calc(13*var(--u))}.fl-l>img{display:block;width:100%;height:calc(340*var(--u));transform:translateY(calc(-296*var(--u)));filter:brightness(.55)}.locked>.fl-l>img{filter:brightness(.3)}
+.done>.fl-l>img{transform:none;filter:none}.stamp .fl-l>img{animation:twl .6s cubic-bezier(.5,0,.6,1.3)}@keyframes twl{from{transform:translateY(calc(-296*var(--u)))}}
 /* every picture comes with a round stone under the feet: its rim fades into the floor, with a soft shadow around it */
-.fl-b>img,.twh-i>img,.a-boss>img,.a-hero>img{-webkit-mask-image:linear-gradient(#000 calc(var(--ft,100%) - 8%),transparent calc(var(--ft,100%) - 2%));mask-image:linear-gradient(#000 calc(var(--ft,100%) - 8%),transparent calc(var(--ft,100%) - 2%))}
+.fl-b>img,.bw-b>img,.twh-i>img,.a-boss>img,.a-hero>img{-webkit-mask-image:linear-gradient(#000 calc(var(--ft,100%) - 8%),transparent calc(var(--ft,100%) - 2%));mask-image:linear-gradient(#000 calc(var(--ft,100%) - 8%),transparent calc(var(--ft,100%) - 2%))}
 .twh-i>img,.a-hero>img{-webkit-mask-image:linear-gradient(#000 calc(var(--ft,100%) - 11%),transparent calc(var(--ft,100%) - 5%));mask-image:linear-gradient(#000 calc(var(--ft,100%) - 11%),transparent calc(var(--ft,100%) - 5%))}
 .fl-b::before{content:"";position:absolute;left:4%;right:4%;bottom:calc(-3*var(--u));height:calc(30*var(--u));background:radial-gradient(closest-side,rgba(8,4,14,.75),rgba(8,4,14,.45) 60%,transparent)}
-.done>.fl-b{filter:brightness(.74) saturate(.5)}
-.now>.fl-b{filter:drop-shadow(0 0 10px var(--acc))}
-.locked>.fl-b{filter:brightness(0) invert(.12) sepia(1) hue-rotate(200deg) saturate(3.500) drop-shadow(0 0 1.500px #b9c6ff) drop-shadow(0 0 7px #7d8cf0)}
+.done>.fl-b{filter:brightness(.6) saturate(.45)}.done .lair{filter:brightness(.8) saturate(.75)}.fl-w{position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 70%,rgba(255,176,84,.3),rgba(255,140,50,.08) 60%,transparent)}
+.now>.fl-b{filter:drop-shadow(0 0 12px rgba(0,0,0,.55))}
+/* not reached: only what burns or glows is left, in the room and in the boss: his eyes, and a thin edge */
+.locked .lair{filter:brightness(.62) contrast(2.300)}
+.locked>.fl-b,.bw-a.locked .bw-b{filter:brightness(.56) contrast(2.800) drop-shadow(0 0 1px #aab6f5) drop-shadow(0 0 9px rgba(112,126,226,.75))}
 /* the name plate on the edge of the floor */
 .fl-p{position:absolute;left:50%;bottom:calc(5*var(--u));transform:translateX(-50%);display:flex;align-items:center;gap:8px;max-width:88%;height:calc(27*var(--u));min-height:26px;padding:0 10px 0 4px;border-radius:7px;background:#231c2c;box-shadow:inset 0 0 0 1.500px rgba(255,255,255,.14),0 2px 0 rgba(0,0,0,.45);font:600 14px/1 var(--ui);color:#f3ead9;white-space:nowrap}
 .fl-p>b{display:grid;place-items:center;min-width:24px;height:20px;padding:0 4px;border-radius:5px;background:rgba(255,255,255,.13);font-size:13px}.fl-p>span{overflow:hidden;text-overflow:ellipsis;line-height:1.3}.fl-p>em{font-style:normal;font-size:13px;color:#bdb4cc}
@@ -715,10 +722,11 @@ button.fl{cursor:pointer;touch-action:manipulation}.fl:focus-visible{outline:3px
 .fl-p.now{height:calc(33*var(--u));min-height:32px;bottom:calc(3*var(--u));padding:0 12px 0 5px;background:linear-gradient(#ffd97c,#eda53a);color:#2b1703;box-shadow:inset 0 2px 0 #fff0bd,0 3px 0 #7c4410;font-size:15px;font-weight:700}.fl-p.now>b{height:24px;background:#2b1703;color:#ffd97c}.fl-p.now>em{color:#5b3408}
 .fl.door .fl-p.now{padding:0 16px}
 /* the floor you are on: light that breathes, sparks, and a boss that breathes with it */
-.fl-glow{position:absolute;left:calc(126*var(--u));top:55%;width:calc(300*var(--u));height:calc(300*var(--u));margin:calc(-150*var(--u)) 0 0 calc(-150*var(--u));background:radial-gradient(closest-side,color-mix(in srgb,var(--acc,#ffd873) 62%,transparent),transparent);animation:twg 3.400s ease-in-out infinite}
-.fl.rt .fl-glow{left:calc(274*var(--u))}.fl.door .fl-glow{left:50%;--acc:#ffd873}
+.fl-glow{position:absolute;left:10%;right:10%;top:8%;bottom:14%;background:radial-gradient(closest-side,color-mix(in srgb,var(--acc,#ffd873) 46%,transparent),transparent);mix-blend-mode:screen;animation:twg 4.200s ease-in-out infinite}.fl.door .fl-glow{--acc:#ffd873}
+.fl-m{position:absolute;left:-40%;width:180%;height:calc(64*var(--u));bottom:calc((var(--ft-y) - 34)*var(--u));background:radial-gradient(30% 50% at 22% 60%,rgba(205,208,230,.24),transparent),radial-gradient(26% 42% at 58% 50%,rgba(205,208,230,.2),transparent),radial-gradient(24% 50% at 86% 64%,rgba(205,208,230,.22),transparent);animation:twm 17s ease-in-out infinite alternate}.fl-m.m2{animation-duration:26s;animation-direction:alternate-reverse;opacity:.7;transform:scaleX(-1)}
+@keyframes twm{from{transform:translateX(-14%)}to{transform:translateX(16%)}}
 .now>.fl-b{animation:twb 3.400s ease-in-out infinite}
-.fl-em{position:absolute;left:calc(40*var(--u));bottom:calc(44*var(--u));width:calc(180*var(--u));height:0}.fl.rt .fl-em{left:calc(180*var(--u))}
+.fl-em{position:absolute;left:24%;width:58%;height:0;bottom:calc(var(--ft-y)*var(--u))}
 .fl-em i{position:absolute;width:5px;height:5px;background:color-mix(in srgb,var(--acc) 55%,#fff3c0);transform:rotate(45deg);opacity:0;animation:twe 3.600s linear infinite}
 .fl-em i:nth-child(1){left:8%}.fl-em i:nth-child(2){left:30%;animation-delay:-1.100s}.fl-em i:nth-child(3){left:55%;animation-delay:-2.300s}.fl-em i:nth-child(4){left:76%;animation-delay:-.6s}.fl-em i:nth-child(5){left:94%;animation-delay:-1.700s}
 @keyframes twg{50%{opacity:.55;transform:scale(.94)}}@keyframes twb{50%{transform:scale(1.028,1.045)}}@keyframes twe{0%{transform:translateY(0) rotate(45deg);opacity:0}15%{opacity:.95}100%{transform:translate(8px,-150px) rotate(190deg);opacity:0}}
@@ -736,17 +744,15 @@ button.fl{cursor:pointer;touch-action:manipulation}.fl:focus-visible{outline:3px
 .tw-me{position:fixed;left:50%;bottom:calc(90px + var(--sa-bottom));z-index:20;display:flex;align-items:center;gap:8px;min-height:46px;padding:0 18px 0 14px;border:0;border-radius:23px;background:linear-gradient(#ffd97c,#eda53a);color:#2b1703;box-shadow:inset 0 2px 0 #fff0bd,0 3px 0 #7c4410,0 8px 18px rgba(5,3,15,.5);font:700 15px var(--ui);transform:translateX(-50%);cursor:pointer}
 .tw-me svg{width:18px;height:18px;stroke-width:3;transform:rotate(-90deg)}.tw-me.dn svg{transform:rotate(90deg)}body.bub-on .tw-me{bottom:calc(98px + var(--bubh,56px) + var(--sa-bottom))}
 .fl.door>.nw-in{--nwr:#1d1828;position:absolute;left:calc(50% + 62px);bottom:calc(30*var(--u));z-index:5}.fl>.nw-cell{--nwr:#1d1828;top:auto;right:auto;left:calc(50% - 10px);bottom:calc(38*var(--u));z-index:5}
-@media (prefers-reduced-motion:reduce){.fl-glow,.now>.fl-b,.stamp .fl-ok,.rise,.rise>.fl-b{animation:none}.fl-em{display:none}}
+@media (prefers-reduced-motion:reduce){.fl-glow,.fl-m,.now>.fl-b,.stamp .fl-ok,.stamp .fl-l>img,.rise,.rise>.fl-b{animation:none}.fl-em{display:none}}
 
 /* a boss's window: the boss breaks out of the top, one big button below */
 :root[data-ui] .modal.bsheet.bossm>div{display:flex;flex-direction:column;padding:0;overflow:visible;height:min(666px + var(--sa-bottom),100vh - 90px - var(--sa-top));max-height:none}:root[data-ui="arcade"] .modal.bsheet.bossm>div{height:calc(100vh - 90px - var(--sa-top))}
 .bw-a{position:relative;flex:none;height:clamp(150px,27vh,232px)}
-.bw-bg{position:absolute;inset:0;overflow:hidden;border-radius:calc(var(--hr)*1.6 - 1px) calc(var(--hr)*1.6 - 1px) 0 0;background:radial-gradient(60% 75% at 50% 62%,color-mix(in srgb,var(--acc) 72%,transparent),transparent),linear-gradient(transparent 70%,rgba(8,5,18,.5)),repeating-conic-gradient(from 5deg at 50% 74%,color-mix(in srgb,var(--acc) 46%,#1c1830) 0 11deg,color-mix(in srgb,var(--acc) 28%,#191528) 11deg 20deg,color-mix(in srgb,var(--acc) 38%,#1a1630) 20deg 27deg)}
-.bw-a.locked{--acc:#6a78d8!important;flex:1}.bw-a.locked .bw-b{width:86%;height:calc(100% - 10px)}
-.bw-gr{position:absolute;left:50%;bottom:8px;width:264px;height:36px;margin-left:-132px;background:linear-gradient(#0000 55%,#0005 55%),linear-gradient(100deg,#8a7d78 32%,#766a68 32% 66%,#615758 66%);clip-path:polygon(9% 12%,34% 0,71% 3%,93% 15%,100% 42%,88% 78%,62% 100%,30% 96%,8% 74%,0 40%)}
-.bw-b{position:absolute!important;left:50%;bottom:24px;width:min(74%,300px);height:calc(100% + 34px);transform:translateX(-50%);filter:drop-shadow(0 10px 12px rgba(0,0,0,.45));pointer-events:none}
+.bw-bg{position:absolute;inset:0;overflow:hidden;border-radius:calc(var(--hr)*1.6 - 1px) calc(var(--hr)*1.6 - 1px) 0 0;background:#07050d}.bw-a{--lw:122cqw;container-type:inline-size}.bw-bg>.lair{position:absolute;left:50%;width:var(--lw);height:calc(.9*var(--lw));margin-left:calc(-.5*var(--lw));bottom:calc(32px - .184*var(--lw));max-width:none;-webkit-mask-image:linear-gradient(transparent,#000 18%);mask-image:linear-gradient(transparent,#000 18%)}.bw-bg::after{content:\"\";position:absolute;inset:0;background:radial-gradient(90% 80% at 50% 50%,transparent 60%,rgba(5,3,10,.6)),linear-gradient(transparent 86%,rgba(5,3,10,.75))}.bw-a.done .lair{filter:brightness(.85) saturate(.8)}
+.bw-a.locked{--lw:150cqw;flex:1}.bw-a.locked .bw-b{width:86%;height:calc(100% - 10px)}
+.bw-b{position:absolute!important;left:50%;bottom:24px;width:min(74%,300px);height:calc(100% + 34px);transform:translateX(-50%);filter:drop-shadow(0 0 14px rgba(0,0,0,.6));pointer-events:none}
 .bw-b>img:nth-child(2){animation:none}.bw-a.now .bw-b{animation:bwb 3.600s ease-in-out infinite;transform-origin:50% 100%}@keyframes bwb{50%{transform:translateX(-50%) scale(1.022,1.03)}}
-.bw-a.locked .bw-b{filter:brightness(0) invert(.12) sepia(1) hue-rotate(200deg) saturate(3) drop-shadow(0 0 2px #c3ccff) drop-shadow(0 0 12px #8c9af5)}
 .bw-a .is-x{position:absolute;right:4px;top:4px;margin:0;color:#fff;z-index:2}
 .bw-n{position:absolute;top:clamp(75px,13.5vh,116px);z-index:2;display:grid;place-items:center;width:48px;height:56px;margin-top:-24px;border:0;background:none;color:#fff;cursor:pointer}.bw-n svg{width:30px;height:30px;stroke-width:3;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}.bw-n.pv{left:2px}.bw-n.nx{right:2px}.bw-n.pv svg{transform:rotate(180deg)}
 .bw-ok{position:absolute;left:12px;top:12px;display:flex;align-items:center;gap:5px;padding:5px 11px 5px 8px;border-radius:9px;background:#14361f;color:#a4f0b0;font:700 14px/1.3 var(--ui)}.bw-ok svg{width:16px;height:16px;stroke-width:3.200}
@@ -773,8 +779,8 @@ button.fl{cursor:pointer;touch-action:manipulation}.fl:focus-visible{outline:3px
 .arena.ar2{height:clamp(420px,calc(100vh - 196px),700px)}
 .ar2 .a-name{left:16px;right:16px;top:14px;bottom:auto;max-width:none;z-index:2;text-shadow:0 1px 4px #000}.ar2 .a-name b{font-size:26px;letter-spacing:.01em;text-transform:none}.ar2 .a-name i{font-size:14px}
 /* both stand on the same tiles, the hero one step closer to you */
-.ar2 .a-boss{left:25%;right:-1%;bottom:22%;height:54%;transform-origin:50% 100%;animation:twb 3.800s ease-in-out infinite;filter:drop-shadow(0 0 14px color-mix(in srgb,var(--acc) 50%,transparent))}.ar2 .a-boss.big{left:19%;right:-4%;height:61%}
-.ar2 .a-shadow,.a-hsh{position:absolute;background:radial-gradient(closest-side,rgba(5,3,12,.72),transparent)}.ar2 .a-shadow{left:36%;right:4%;bottom:19.500%;height:8%}.a-hsh{left:3%;width:36%;bottom:13.500%;height:6%}
+.ar2 .a-boss{left:25%;right:-1%;bottom:18.500%;height:56%;transform-origin:50% 100%;animation:twb 3.800s ease-in-out infinite;filter:drop-shadow(0 0 16px rgba(0,0,0,.6))}.ar2 .a-boss.big{left:19%;right:-4%;height:61%}
+.ar2 .a-shadow,.a-hsh{position:absolute;background:radial-gradient(closest-side,rgba(5,3,12,.72),transparent)}.ar2 .a-shadow{left:36%;right:4%;bottom:16%;height:8%}.a-hsh{left:3%;width:36%;bottom:13%;height:6%}
 .ar2 .a-hero{left:4%;width:34%;bottom:16%;height:31%}
 .ar2 .a-act{left:14px;right:14px;bottom:14px;z-index:3}
 .ar2.go .a-boss{animation:bin .5s cubic-bezier(.2,1.2,.4,1) both}.ar2.go .a-hero{animation:hin .5s cubic-bezier(.2,1.2,.4,1) both}
