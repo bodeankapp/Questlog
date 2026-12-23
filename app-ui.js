@@ -12,8 +12,6 @@ function modalView(){var m=ui.modal;if(typeof juiceModal==='function'&&juiceModa
     body='<div style="display:grid;place-items:center;gap:8px;text-align:center"><div class="cap">'+(m.first?'The key turns':'The door beyond')+'</div><div class="disp" style="font-size:24px">Beyond level 99</div><div class="small muted">The lock gives way and the door swings open. The road does not end at the top of the tower. Levels 100 to 149 are open, and nine Echoes wait in the dungeon list below. Your key stays with you.</div></div><button class="btn full" data-act="close" style="margin-top:12px">Close</button>';}
   else if(m.type==='trophy'){var tr=state.trophies.filter(function(t){return t.boss===m.i;})[0],tb=BOSS.BOSSES[m.i];
     body='<div style="display:grid;place-items:center;gap:8px;text-align:center">'+trophyMedal(m.i,true,true)+'<div class="cap">Trophy</div><div class="disp" style="font-size:22px">'+esc(TROPHY[m.i].name)+'</div><div class="small muted">'+esc(TROPHY[m.i].q)+'</div><div class="small num">'+(tr&&tr.date?'Slain on '+esc(tr.date)+' at level '+tr.level+' in '+tr.rounds+' rounds':'Slain earlier')+'</div><div class="small muted">Just for fun. It adds no stats.</div></div><button class="btn full" data-act="close" style="margin-top:12px">Close</button>';}
-  else if(m.type==='better'){var bl=betterFor(m.slot);
-    body='<div class="cap" style="text-align:center">Better '+SLOTNAME[m.slot].toLowerCase()+' in Storage</div><div style="margin-top:10px">'+(bl.length?gearRow(m.slot,bl.map(function(r){var id=itemId(r);return itemHtml(r,{vs:true,actions:'<div class="row" style="margin-top:8px"><button class="btn sm pri" data-act="equip" data-id="'+id+'">Equip</button></div>'});})):'<div class="empty"><p>Nothing better in Storage for this slot.</p></div>')+'</div><button class="btn full" data-act="close" style="margin-top:12px">Close</button>';}
   else if(m.type==='odds'){var dk2=m.kind==='day',cur=Math.min(9,Math.floor((lvl()-1)/10)),lk=heroStats().luck,wmod=dk2?'daily':LOOT.WEEKLY_MODS,mine=LOOT.odds(lvl(),lk,wmod),rows='',bi;
     for(bi=0;bi<10;bi++){var lo=bi*10+1,o=LOOT.odds(lo,0,wmod);rows+='<tr'+(bi===cur?' class="me"':'')+'><td>'+lo+'–'+(bi===9?99:lo+9)+'</td>'+o.map(function(x){return '<td class="num">'+x.toFixed(1)+'%</td>';}).join('')+'<td class="num" style="color:'+MYTHIC_COLOR+'">'+LOOT.mythicOdds(lo,0,dk2?'daily':null).toFixed(2)+'%</td></tr>';}
     body='<div class="cap" style="text-align:center">Loot odds per item</div><div class="chips" style="margin:10px 0;justify-content:center"><button class="chip" data-act="odds" data-id="week" aria-pressed="'+!dk2+'">Weekly · 3 items</button><button class="chip" data-act="odds" data-id="day" aria-pressed="'+dk2+'">Daily · 1 item</button></div>'+
@@ -27,6 +25,9 @@ function modalView(){var m=ui.modal;if(typeof juiceModal==='function'&&juiceModa
      (r.win?(m.first?'<div class="card"><b>First victory rewards</b><div class="small muted">+'+fxs(m.rew.xp,m.lv)+' XP · +'+m.rew.gold+' gold'+'</div></div>'+(m.i<9?'<div class="card" style="margin-top:10px"><div class="row" style="gap:12px">'+trophyMedal(m.i,true)+'<div><b>Trophy earned</b><div class="small muted">'+esc(TROPHY[m.i].name)+'. See it on your shelf on the Dungeon tab.</div></div></div></div>':'')+
        (m.chest?bchestCard(m.chest):'')+'<button class="btn full" data-act="share" data-id="boss" data-arg="'+m.i+'" style="margin-top:12px">Share this win</button>':'<p class="small muted">Already defeated: no new rewards.</p>'):bossTip(m.i))+
      '<button class="btn full" data-act="close" style="margin-top:12px">Close</button></div>';}
+  else if(m.type==='item'||m.type==='hstats'){body=m.type==='item'?itemSheet(m):statSheet();if(!body){ui.modal=null;return '';}
+    var pop=!m.seen;m.seen=true; /* slides up once, not again when something on it changes */
+    return '<div class="modal bsheet'+(pop?' pop':'')+'" data-act="close-bg"><div role="dialog" aria-modal="true" data-k="'+esc(m.type+(m.id||''))+'">'+body+'</div></div>';}
   return '<div class="modal" data-act="close-bg"><div role="dialog" aria-modal="true">'+body+'</div></div>';}
 
 /* ---------- dictation (speech to text) ---------- */
@@ -63,13 +64,26 @@ function heroCfg(){var g=gearMap(),eq={};SLOTS.forEach(function(s){var it=g[s];e
   return {tier:HERO.tierForLevel(lvl()),equipped:eq,companion:state.companion,theme:'dark',colors:heroFixed()};}
 /* set() only logs its own errors, so look whether a hero really stands there */
 function viewerDrew(inst){try{return !inst._dbg||!!inst._dbg().hero;}catch(e){return false;}}
-function viewerLive(on){var st=$('#viewer3d'),c=$('#v3ctl');if(st)st.classList.toggle('live',on);if(c)c.hidden=!on;}
+function viewerLive(on){var st=$('#viewer3d');if(st)st.classList.toggle('live',on);}
+function vSpin(){return !!ui.vRot&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);}
+/* is this point on the companion? It always stands at the same spot beside the hero (SPOT in hero3d/parts/pets) */
+function vOnPet(x,y){try{var c=V.inst._dbg().cam,r=V.host.getBoundingClientRect(),P=function(h){var p=c.position.clone().set(1.04,h,.41).project(c);return [r.left+(p.x+1)/2*r.width,r.top+(1-p.y)/2*r.height];},a=P(.5),b=P(1.05);
+  return Math.hypot(x-a[0],y-a[1])<Math.max(24,Math.hypot(a[0]-b[0],a[1]-b[1]));}catch(e){return false;}}
+/* touch on the hero: drag turns him (OrbitControls), he starts turning again by himself after a while. On the Hero tab a tap on the
+   companion opens its window and a double tap puts him straight; zooming is off there, so he never grows under the gear tiles */
+function vTouch(host){var d=null,last=0,on=function(){return !!host.closest('.hstage');};
+  host.addEventListener('wheel',function(e){if(on())e.stopPropagation();},true);
+  host.addEventListener('pointerdown',function(e){if(on()&&!e.isPrimary){e.stopPropagation();d=null;return;}clearTimeout(V.back);d={x:e.clientX,y:e.clientY,t:e.timeStamp};},true);
+  ['pointerup','pointercancel'].forEach(function(n){host.addEventListener(n,function(e){clearTimeout(V.back);V.back=setTimeout(function(){if(V.inst&&V.host===host)V.inst.setAutoRotate(vSpin());},4000);
+    var s=d;d=null;if(n!=='pointerup'||!s||!on()||Math.hypot(e.clientX-s.x,e.clientY-s.y)>8||e.timeStamp-s.t>400)return;
+    if(petObj()&&vOnPet(e.clientX,e.clientY)){ui.modal={type:'pet',id:state.companion};render();return;}
+    if(last&&e.timeStamp-last<350){last=0;V.inst.setAutoRotate(vSpin());V.inst.resetView();}else last=e.timeStamp;});});}
 function viewerSync(){var stage=$('#viewer3d');if(!stage||!viewerOk()){viewerDestroy();return;}
   try{
     if(!V.inst){var host=document.createElement('div');host.className='v3host';stage.appendChild(host);
       var inst=VIEWER.create(host,{theme:'dark'});
       if(!inst){V.bad++;host.parentNode&&host.parentNode.removeChild(host);return;}
-      V.inst=inst;V.host=host;V.lost=false;if(inst.setAutoRotate)inst.setAutoRotate(ui.vRot);
+      V.inst=inst;V.host=host;V.lost=false;if(inst.setAutoRotate)inst.setAutoRotate(vSpin());vTouch(host);
       /* the phone can take the graphics memory back: show the flat hero until it returns */
       host.addEventListener('webglcontextlost',function(){if(V.host===host){V.lost=true;viewerLive(false);}},true);
       host.addEventListener('webglcontextrestored',function(){if(V.host===host){V.lost=false;viewerLive(true);}},true);}
@@ -102,9 +116,11 @@ function render(){
   else html={home:homeView,plan:planView,dungeon:dungeonView,hero:heroView,more:moreView}[t]();
   var navs=[['dungeon','Dungeon'],['plan','Quests'],['home','Home'],['hero','Hero'],['more','More']];
   viewerDetach();jKeep();
+  var bs=$('.bsheet>div'),bsk=bs?bs.getAttribute('data-k'):'',bsy=bs?bs.scrollTop:0; /* an open sheet keeps its place */
   $('#app').innerHTML=timerBanner()+html+
    '<nav class="nav" aria-label="Main"><div>'+navs.map(function(n){var mid=n[0]==='home';var lk=n[0]==='dungeon'&&!unlocked('dungeon');return '<button class="nb'+(mid?' mid':'')+(lk?' lk':'')+'" data-act="tab" data-id="'+n[0]+'"'+(ui.tab===n[0]?' aria-current="page"':'')+' aria-label="'+n[1]+'">'+ic(n[0]==='plan'?'quests':n[0])+(mid?'':'<span>'+n[1]+'</span>')+'</button>';}).join('')+'</div></nav>'+modalView();
   jRestore();
+  if(bsy&&(bs=$('.bsheet>div'))&&bs.getAttribute('data-k')===bsk)bs.scrollTop=bsy;
   tourMaybe();
   lvHeld();streakCheck();
   bubCheck();

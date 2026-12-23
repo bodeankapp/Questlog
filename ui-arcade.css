@@ -180,10 +180,6 @@
 :root[data-ui="arcade"] .rar{font:400 7px var(--pix);letter-spacing:0}
 :root[data-ui="arcade"] .stt{font-size:19px}
 :root[data-ui="arcade"] .perk{font-size:18px}
-:root[data-ui="arcade"] .slotbtn{border-radius:0;border:var(--px) dashed var(--line);min-height:68px}
-:root[data-ui="arcade"] .slotbtn.has{border-style:solid}
-:root[data-ui="arcade"] .slotbtn .s{font:400 7px var(--pix);letter-spacing:0}
-:root[data-ui="arcade"] .slotbtn .n{font-size:19px;font-weight:400}
 :root[data-ui="arcade"] .ach{padding:10px}
 :root[data-ui="arcade"] .uichoice{border-radius:0;border:var(--px) solid var(--edge);background:var(--panel2);box-shadow:3px 3px 0 var(--edge);font-size:19px}
 :root[data-ui="arcade"] .uichoice b{font:400 9px/1.4 var(--pix)}
@@ -233,4 +229,3 @@
 :root[data-ui="arcade"] .hud .hname+*{margin-top:4px}
 
 /* Hero stage: the title and XP line stay on one line each, so they do not run into the Attributes panel */
-:root[data-ui="arcade"] .hero3d .hp-id .small{font-size:15px;line-height:1.15;white-space:nowrap}

@@ -47,11 +47,10 @@ function newBosses(){if(!state||!newSt().b||ui.fighting)return;var b=state.news.
 /* {tab, at:[[element, place]] on this screen, the last one is the thing itself} */
 function newPath(key){var p=key.charAt(0),id=key.slice(2),at=[],app=$('#app'),hero=ui.tab==='hero',
     q=function(sel,did,pos){var l=app.querySelectorAll(sel),i;for(i=0;i<l.length;i++)if(did==null||l[i].getAttribute('data-id')===String(did)||l[i].getAttribute('data-lore')===String(did)){at.push([l[i],pos]);return true;}return false;};
-  if(p==='i'){if(hero){q('.hadj',null,'cor');q('.pd [data-act="bag-jump"]',null,'cell');
-      if(!q('.srh',id,'row'))q('.bagf .chip',slotOf(state.inventory[findBag(id)]),'in');}return {tab:'hero',at:at};}
-  if(p==='s'){if(hero)q('.hh2i [data-act="info"]','skills','out');return {tab:'hero',at:at};}
-  if(key==='f:forge'){if(hero){q('.hadj',null,'cor');q('.pd [data-act="bag-jump"]',null,'cell');q('.forge [data-act="info"]','forge','out');}return {tab:'hero',at:at};}
-  if(key==='u:up'){var sl=newUpSlot();if(!sl)return null;if(hero){q('.hadj',null,'cor');if(!q('.slotbtn [data-act="info"]','ue:'+sl,'out'))q('.pd-c',sl,'cell');}return {tab:'hero',at:at};}
+  if(p==='i'){if(hero)q('.store .srh',id,'cell');return {tab:'hero',at:at};}
+  if(p==='s'){if(hero)q('.hs-line',null,'cell');return {tab:'hero',at:at};}
+  if(key==='f:forge'){if(hero)q('.supp-b','forge','cell');return {tab:'hero',at:at};}
+  if(key==='u:up'){var sl=newUpSlot();if(!sl)return null;if(hero)q('.hstage .pd-c',sl,'cell');return {tab:'hero',at:at};}
   if(key==='f:shop'){q('.hshop',null,'cor');if(hero)return {tab:'more',at:at,also:true};q('.mrow','shop','row');return {tab:'more',at:at};}
   if(p==='o'){q('.tnext',null,'cap');q('.bc-go',id,'cor');return {tab:'dungeon',at:at};}
   if(key==='f:door'){q('[data-act="door"]',null,'in');return {tab:'dungeon',at:at};}
@@ -68,15 +67,14 @@ function newPaint(){var app=$('#app');if(!app)return;
   [].forEach.call(app.querySelectorAll('[data-nwl]'),function(e){e.setAttribute('aria-label',e.getAttribute('data-nwl'));e.removeAttribute('data-nwl');});
   if(NW.io){NW.io.disconnect();NW.io=null;}
   if(!state||TR.on||state.tickHint||gateView())return; /* first the tour and the first tick */
-  if(ui.tab!=='hero'||!(ui.info&&ui.info.skills))NW.sk=[];
+  if(ui.tab!=='hero'||!(ui.modal&&ui.modal.type==='hstats'))NW.sk=[];
   var keys=newKeys(),first=null,watch=[];
   /* better gear gets its own colour, and goes first where two items share a badge */
   var better={};keys.forEach(function(k){if(k.charAt(0)!=='i')return;var id=k.slice(2),i=findBag(id);if(i>=0&&betterFor(slotOf(state.inventory[i])).some(function(r){return itemId(r)===id;}))better[k]=1;});
   keys.sort(function(a,b){return (better[b]||0)-(better[a]||0);}).forEach(function(k){if(newGone(k))return;var P=newPath(k),n,last;if(!P)return;
-    P.at.forEach(function(x){newPut(x[0],x[1],k,!!better[k]&&x[1]==='row');});
+    P.at.forEach(function(x){newPut(x[0],x[1],k,!!better[k]);});
     if(P.at.length&&!P.also){last=P.at[P.at.length-1][0];if(ui.sub==='coll'){if(/^[bk]/.test(k))watch.push([last,k]);if(!first||last.getBoundingClientRect().top<first.getBoundingClientRect().top)first=last;}}
     if(!P.at.length||P.also||ui.tab!==P.tab){n=app.querySelector('.nb[data-id="'+P.tab+'"]');if(n)newPut(n,'nav',k);}});
-  NW.sk.forEach(function(s){var r=app.querySelector('.upi[data-sk="'+s+'"] b');if(r)newPut(r,'in','row-'+s);});
   if(first&&first.getBoundingClientRect().top+window.scrollY>innerHeight-120){var g=app.querySelector('.seg');if(g)g.insertAdjacentHTML('afterend','<button class="nw-jump" data-act="new-jump">'+newBadge()+'Show me what is new'+ic('chev')+'</button>');}
   newWatch(watch);}
 /* backgrounds and armor skins have nothing to open: they count as seen after a moment in full view */
@@ -94,12 +92,11 @@ document.addEventListener('click',function(e){if(!state||!e.target.closest)retur
   else if(a==='sopen')seenNew('i:'+id);
   else if(a==='better')betterFor(id).forEach(function(r){seenNew('i:'+itemId(r));});
   else if(a==='info'){
-    if(id==='skills'){var on=!!(ui.info&&ui.info.skills);NW.sk=on?[]:newKeys('s:').map(function(k){return k.slice(2);});STATS.forEach(function(s){seenNew('s:'+s[0]);});if(!on)setTimeout(newSkillShow,60);}
-    else if(id==='forge')seenNew('f:forge');else if(id.charAt(0)==='u')seenNew('u:up');}
+    if(id==='forge')seenNew('f:forge');else if(id.charAt(0)==='u')seenNew('u:up');}
+  else if(a==='hstats'){NW.sk=newKeys('s:').map(function(k){return k.slice(2);});STATS.forEach(function(s){seenNew('s:'+s[0]);});}
+  else if(a==='eqsel'&&id===newUpSlot())seenNew('u:up');
   else if(a==='upgrade')seenNew('u:up');
   else if(a==='pet-info')seenNew('c:'+id);else if(a==='bg')seenNew('b:'+id);else if(a==='skin')seenNew('k:'+id);
   else if(a==='enter')seenNew('o:'+id);else if(a==='door')seenNew('f:door');
   else if(a==='go'&&id==='shop'&&unlocked('shop'))seenNew('f:shop');
   else if(a==='new-jump')newJump();},true);
-/* the skill card opens under the hero picture: bring it on screen when it would land below the fold */
-function newSkillShow(){var r=$('#app .upi[data-sk]'),c=r&&r.closest('.card');if(c&&c.getBoundingClientRect().top>innerHeight*0.55){c.classList.add('nw-sk');c.scrollIntoView({behavior:'smooth',block:'start'});}}

@@ -86,15 +86,19 @@ function itemId(r){return r.mythic||r.id;}
 function findBag(id){for(var i=0;i<state.inventory.length;i++)if(itemId(state.inventory[i])===id)return i;return -1;}
 function equip(id){var i=findBag(id);if(i<0)return;var ref=state.inventory[i],sl=slotOf(ref),cur=state.equipped[sl];
   state.inventory.splice(i,1);if(cur)state.inventory.push(cur);state.equipped[sl]=ref;if(!ui.modal||ui.modal.type!=='loot')ui.modal=null;commit();}
-function unequip(sl){var cur=state.equipped[sl];if(!cur)return;delete state.equipped[sl];state.inventory.push(cur);commit();}
+function equipUps(){var l=bestUps(),b=gearPower(),d;if(!l.length)return;
+  l.forEach(function(r){var sl=slotOf(r),cur=state.equipped[sl];state.inventory.splice(state.inventory.indexOf(r),1);if(cur)state.inventory.push(cur);state.equipped[sl]=r;});
+  d=gearPower()-b;commit();toast((l.length===1?'Upgrade':l.length+' upgrades')+' equipped'+(d>0?': +'+d+' power':''));}
+function sheetShut(){if(ui.modal&&ui.modal.type==='item')ui.modal=null;} /* the item on the open sheet left its place */
+function unequip(sl){var cur=state.equipped[sl];if(!cur)return;delete state.equipped[sl];state.inventory.push(cur);sheetShut();commit();}
 function betterFor(sl){var L=lvl(),cur=state.equipped[sl],cs=cur?LOOT.itemScore(resolveItem(cur,L)):-1;
   return state.inventory.filter(function(r){return slotOf(r)===sl&&LOOT.itemScore(resolveItem(r,L))>cs;}).sort(function(a,b){return LOOT.itemScore(resolveItem(b,L))-LOOT.itemScore(resolveItem(a,L));});}
-function betterBtn(sl){var n=betterFor(sl).length;return n?'<button class="btn sm pri betb" data-act="better" data-id="'+sl+'">▲ Better gear ('+n+')</button>':'';}
 function favToggle(id){var r=upRef(id);if(!r)return;r.fav=!r.fav;toast(r.fav?'Favourite: it will not be sold':'Removed from favourites');commit();}
 function favBtn(r,id){return '<button class="favb'+(r.fav?' on':'')+'" data-act="fav" data-id="'+id+'" aria-pressed="'+!!r.fav+'" aria-label="'+(r.fav?'Remove from favourites':'Favourite this gear')+'">'+(r.fav?'★':'☆')+'</button>';}
-function salvage(id){var i=findBag(id);if(i<0)return;var r=state.inventory[i];if(r.mythic||r.fav){if(r.fav)toast('Favourite gear is not sold');return;}state.gold+=salvageValue(r);state.inventory.splice(i,1);toast('Sold for '+salvageValue(r)+' gold');commit();}
-function junkList(){return state.inventory.filter(function(r){return !r.mythic&&!r.fav&&(r.rarity==='common'||r.rarity==='uncommon');});}
-function sellJunk(){var l=junkList(),sum=0;if(!l.length)return;l.forEach(function(r){sum+=salvageValue(r);});state.inventory=state.inventory.filter(function(r){return r.mythic||r.fav||!(r.rarity==='common'||r.rarity==='uncommon');});state.gold+=sum;ui.junk=false;toast('Sold '+l.length+' items for '+sum+' gold');commit();}
+function salvage(id){var i=findBag(id);if(i<0)return;var r=state.inventory[i];if(r.mythic||r.fav){if(r.fav)toast('Favourite gear is not sold');return;}state.gold+=salvageValue(r);state.inventory.splice(i,1);sheetShut();toast('Sold for '+salvageValue(r)+' gold');commit();}
+/* common and uncommon gear, but never a piece that would be an upgrade */
+function junkList(){var ups=bestUps();return state.inventory.filter(function(r){return !r.mythic&&!r.fav&&lowR(r)&&ups.indexOf(r)<0;});}
+function sellJunk(){var l=junkList(),sum=0;if(!l.length)return;l.forEach(function(r){sum+=salvageValue(r);});state.inventory=state.inventory.filter(function(r){return l.indexOf(r)<0;});state.gold+=sum;ui.junk=false;toast('Sold '+l.length+' items for '+sum+' gold');commit();}
 function lowR(it){return it.rarity==='common'||it.rarity==='uncommon';}
 /* Pity counts whole chests: after PITY_WEEK chests with no Rare or better, the next weekly chest is guaranteed one. */
 function rollSet(n,weekly,mods,force){var items=[],i,L=lvl(),lk=heroStats().luck,wm=mods||(weekly?LOOT.WEEKLY_MODS:null);
@@ -155,13 +159,6 @@ function chestSlider(){var L=chestList();if(!L.length)return '';
     (L.length>1?'<div class="small muted" style="text-align:center;margin:-4px 0 10px">'+L.length+' chests ready. Swipe to choose which one to open</div>':'')+L.map(function(c){return oddsBox(c.key,c.mods,c.head,c.note);}).join('');}
 var SLOTIC={weapon:'M21 3l-1.5 5.5L11 17l-4-4 8.5-8.5zM5.5 11.5l7 7M9 15l-5 5',helm:'M5 15v-4a7 7 0 0114 0v4M5 15l2 4h10l2-4M8 12h8M12 12v7',chest:'M8 4L4 7l2 4 2-1v10h8V10l2 1 2-4-4-3c-1 2-2 3-4 3S9 6 8 4z',legs:'M7 3h10l1 18h-5l-1-10-1 10H6z',boots:'M8 3h6v9l6 3v4H6v-5l2-1z',trinket:'M7 3c0 6 2 8 5 8s5-2 5-8M12 11v2M12 13a4 4 0 100 8 4 4 0 000-8z'};
 function pdIcon(d,sw){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(sw||1.7)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';}
-function pdCell(g,sl){var it=g[sl],on=ui.eqSel===sl;return '<button class="pd-c'+(it?' has':'')+(on?' on':'')+'" data-act="eqsel" data-id="'+sl+'" style="--rc:'+(it?rc(it.rarity):'var(--line)')+'" aria-pressed="'+on+'" aria-label="'+SLOTNAME[sl]+': '+(it?esc(it.name):'empty')+'">'+(it&&typeof SPRITE!=='undefined'&&SPRITE.forItem(it)?SPRITE.img(it,'spr-pd'):pdIcon(it?GEARICON.path(it):SLOTIC[sl]))+(it?'<span class="pd-l">'+(it.ilvl||'')+'</span>':'<span class="pd-e">'+SLOTNAME[sl]+'</span>')+'</button>';}
-function pdInfo(ic2,txt,act,art){return '<'+(act?'button data-act="'+act+'"':'div')+' class="pd-c pd-x">'+(art&&typeof ITEMART!=='undefined'?ITEMART.svg(art,{size:28}):pdIcon(ic2,1.5))+'<span class="pd-l">'+txt+'</span></'+(act?'button':'div')+'>';}
-function pdHtml(g){var pots=state.potions||{heal:0,power:0};
-  return '<div class="pd" role="group" aria-label="Equipment">'+pdCell(g,'trinket')+pdCell(g,'helm')+pdInfo('M6 8h12l1 12H5zM9 8V6a3 3 0 016 0v2',state.inventory.length+'/'+MAXBAG,'bag-jump')+
-    pdCell(g,'weapon')+pdCell(g,'chest')+pdInfo(POTS.heal.ic,pots.heal||0,null,'potion-heal')+
-    '<div class="pd-g"></div>'+pdCell(g,'legs')+pdInfo(POTS.power.ic,pots.power||0,null,'potion-power')+
-    '<div class="pd-g"></div>'+pdCell(g,'boots')+'<div class="pd-g"></div></div>';}
 function bcName(k){return k==='minor'?'Small chest':(k==='echo'?'Echo chest':'Boss chest');}
 function bcDesc(c){return c.m?'It is heavy, and it glows.':c.kind==='minor'?'Something rattles inside.':'This one is hard to lift.';}
 function bchestInfo(){var L=lvl(),lk=heroStats().luck,N=['Common','Uncommon','Rare','Ultra','Legendary'];
@@ -236,8 +233,6 @@ function sideHtml(it,cur){function v(k,x){x=x||0;return k==='spd'?spdP(x):(k==='
     return '<tr><td>'+SKL[k]+'</td><td class="num">'+(cur?v(k,a):'-')+'</td><td class="num"><b>'+v(k,n)+'</b></td><td class="num '+cl+'">'+(d===0?'=':(d>0?'▲ ':'▼ ')+v(k,Math.abs(d)))+'</td></tr>';}).join('');
   var pc=function(x){return x?'<span style="color:'+rc(x.rarity)+'">'+esc(x.name)+'</span>':'<span class="muted">Empty slot</span>';};
   return '<table class="cmpt"><thead><tr><th></th><th>Equipped</th><th>New</th><th>Change</th></tr><tr class="nm"><td></td><td>'+pc(cur)+'</td><td>'+pc(it)+'</td><td></td></tr></thead><tbody>'+rows+'</tbody></table>';}
-function gearRow(slot,cards){var eq=state.equipped[slot],h='';if(eq)h='<div class="gr-i gr-eq"><div class="cap gr-t">Equipped</div>'+itemHtml(eq,{})+'</div>';
-  return '<div class="gr" role="group" aria-label="Compare gear">'+h+cards.map(function(c,k){return '<div class="gr-i"><div class="cap gr-t">Option '+(k+1)+' of '+cards.length+'</div>'+c+'</div>';}).join('')+'</div>';}
 function itemHtml(ref,opt){opt=opt||{};var L=lvl(),it=resolveItem(ref,L);if(!it)return '';
   var st=SK.filter(function(k){return it.stats[k];}).map(function(k){return '<span>'+SKL[k]+' <b>'+fmtS(k,it.stats[k]).replace('+','')+'</b></span>';}).join('');
   var cur=opt.vs?resolveItem(state.equipped[slotOf(ref)],L):null,cmp='';

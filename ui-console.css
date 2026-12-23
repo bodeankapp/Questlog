@@ -53,8 +53,7 @@
 :root[data-ui="console"] .stage3d{border-radius:20px;border:1px solid var(--line2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05),0 0 40px var(--hero-bg-glow)}
 :root[data-ui="console"] .hname{font:800 20px/1.1 var(--disp)}
 /* the hero stage is always dark, so its level pill stays light in both themes */
-:root[data-ui="console"] .hp .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
-:root[data-ui="console"] .hud .pill,:root[data-ui="console"] .hero3d .hp-id .pill{color:#fff;border-color:rgba(255,255,255,.6);background:rgba(8,12,28,.5)}
+:root[data-ui="console"] .hud .pill{color:#fff;border-color:rgba(255,255,255,.6);background:rgba(8,12,28,.5)}
 :root[data-ui="console"] .pill{font:700 12px/1.6 var(--ui);letter-spacing:.06em;border-radius:999px;border:1.5px solid var(--accent-text);color:var(--accent-text);background:color-mix(in srgb,var(--accent) 12%,transparent)}
 :root[data-ui="console"] .stat3 b{font:800 28px/1.15 var(--disp);letter-spacing:-.02em}
 :root[data-ui="console"] .stat3>div+div{border-left:1px solid var(--line)}
@@ -140,4 +139,4 @@
 
 /* dark: frosted tiles catch a thin light edge on top so they float above the ambient glow (colour/shadow only) */
 :root[data-ui="console"][data-theme="dark"] .card{box-shadow:inset 0 1px 0 rgba(255,255,255,.09),var(--shadow)}
-:root[data-ui="console"][data-theme="dark"] .sstrip,:root[data-ui="console"][data-theme="dark"] .fs{background:var(--panel2);border-color:var(--line)}
+:root[data-ui="console"][data-theme="dark"] .fs{background:var(--panel2);border-color:var(--line)}
