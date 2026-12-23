@@ -1,8 +1,10 @@
 /* VIEWER: the 3D hero. VIEWER.create(host,{theme}) -> {set, resetView, setAutoRotate, setAzimuth, pause, resume, snapshot, destroy}
    set({tier, equipped:{slot:{kind,rarity,name,seed}|null}, companion, colors:{accent,cloth,cloth2,metal}, theme}) */
 import {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
-import {THREE,group,bake,free,dropMats,hash} from './kit.js';
+import {THREE,C,group,bake,free,dropMats,hash} from './kit.js';
 import {rig,body} from './body.js';
+import {figure,fit} from './figure.js';
+export {BUILDS,SKINS} from './figure.js';
 import * as helm from './parts/helm.js';import * as chest from './parts/chest.js';import * as legs from './parts/legs.js';import * as boots from './parts/boots.js';
 import * as weapon from './parts/weapon.js';import * as trinket from './parts/trinket.js';import * as pets from './parts/pets.js';import * as stage from './parts/stage.js';
 export const PARTS={helm,chest,legs,boots,weapon,trinket};
@@ -11,15 +13,15 @@ let ok=null;
 export function supported(){if(ok!==null)return ok;try{const c=document.createElement('canvas'),g=c.getContext('webgl2');ok=!!g;const e=g&&g.getExtension('WEBGL_lose_context');if(e)e.loseContext();}catch(e){ok=false;}return ok;}
 export function norm(slot,e){if(!e)return null;if(typeof e==='string')e={rarity:e};const r=typeof e.rarity==='number'?e.rarity:Math.max(0,RAR.indexOf(e.rarity));return {slot,kind:e.kind||'',r,name:e.name||'',seed:hash(e.seed||e.name||slot+r)};}
 /* builds the whole character. Returns {root, joints, ticks} */
-export function character(cfg){const colors=cfg.colors||{},J=rig(),grip={},hide={},ticks=[],eq={};SLOTS.forEach(s=>{eq[s]=norm(s,(cfg.equipped||{})[s]);});
+export function character(cfg){C.skin=(cfg.look&&cfg.look.skin)||'#d19a6b';const colors=cfg.colors||{},look=cfg.look||{},fig=figure(look),J=rig(fig),grip={},hide={},ticks=[],eq={};SLOTS.forEach(s=>{eq[s]=norm(s,(cfg.equipped||{})[s]);});
   SLOTS.forEach(s=>{const e=eq[s];if(!e)return;let p=null;try{p=PARTS[s].build({...e,colors,eq,tier:cfg.tier|0});}catch(x){console.warn('part',s,e.kind,x&&x.message);}if(!p)return;(p.hide||[]).forEach(h=>{hide[h]=1;});(p.grips||[]).forEach(h=>{grip[h]=1;});
-    Object.keys(p.add||{}).forEach(a=>{if(J[a])[].concat(p.add[a]).forEach(m=>{if(m){m.userData.part=1;J[a].add(m);}});});if(p.tick)ticks.push(p.tick);if(p.pose)p.pose(J);});
+    Object.keys(p.add||{}).forEach(a=>{if(J[a])[].concat(p.add[a]).forEach(m=>{if(m){m.userData.part=1;J[a].add(m);}});});if(p.tick)ticks.push(p.tick);if(p.pose)p.pose(J,fig);});
   /* the hero always wears something on the head: without a helm he gets the starter hood */
   if(!eq.helm&&helm.starterHood){try{const p=helm.starterHood(colors,eq),a=p&&p.add||{head:p};((p&&p.hide)||[]).forEach(h=>{hide[h]=1;});Object.keys(a).forEach(n=>{if(J[n])[].concat(a[n]).forEach(m=>{if(m&&m.isObject3D){m.userData.part=1;J[n].add(m);}});});if(p&&p.tick)ticks.push(p.tick);}catch(x){console.warn('starter hood',x&&x.message);}}
   try{const w=trinket.aura&&trinket.aura(eq);if(w){Object.keys(w.add||{}).forEach(n=>[].concat(w.add[n]).forEach(m=>{if(m&&J[n]){m.userData.part=1;J[n].add(m);}}));if(w.tick)ticks.push(w.tick);}}catch(x){console.warn('aura',x&&x.message);}
-  const B=body(colors,grip);Object.keys(B).forEach(n=>{if(!hide[n])B[n].forEach(([a,m])=>{m.userData.part=1;J[a].add(m);});});
+  const B=body(colors,grip,fig.female);Object.keys(B).forEach(n=>{if(!hide[n])B[n].forEach(([a,m])=>{m.userData.part=1;J[a].add(m);});});
   /* bake every joint's pieces into a few meshes; joints keep moving */
-  Object.keys(J).forEach(n=>{const j=J[n],own=j.children.filter(c=>c.userData.part);if(!own.length)return;const tmp=new THREE.Group();own.forEach(c=>tmp.add(c));const b=bake(tmp);free(tmp);j.add(b);});
+  Object.keys(J).forEach(n=>{const j=J[n],own=j.children.filter(c=>c.userData.part);if(!own.length)return;const tmp=new THREE.Group();own.forEach(c=>tmp.add(c));const b=bake(tmp);free(tmp);if(look.build||look.female)fit(n,b,fig);j.add(b);});
   return {root:J.root,joints:J,ticks,eq};}
 /* idle: breathing, slow looks around with a rest in between, weight from one leg to the other, cloth in the wind.
    Any piece with userData.live and userData.sway={x,y,z radians, s speed, p phase, one: outwards only} swings on its own hinge */
@@ -43,7 +45,7 @@ export function create(host,opts={}){if(!host||!supported())return null;let R;tr
     const k=user?off.length()/dist:1;dist=d;ctl.target.y=T;ctl.minDistance=d*.55;ctl.maxDistance=d*1.25;const s=new THREE.Spherical().setFromVector3(off);s.radius=d*k;s.phi=PHI;cam.position.setFromSpherical(s).add(ctl.target);ctl.minPolarAngle=ctl.maxPolarAngle=PHI;ctl.update();}
   function size(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();frame();draw();}
   function put(o,on){if(o){scene.remove(o.root);free(o.root);}if(on)scene.add(on.root);return on;}
-  function apply(c){cfg=c;const s=JSON.stringify([c.tier,c.equipped,c.colors]);if(s!==sig){sig=s;hero=put(hero,character(c));}
+  function apply(c){cfg=c;const s=JSON.stringify([c.tier,c.equipped,c.colors,c.look]);if(s!==sig){sig=s;hero=put(hero,character(c));}
     const p=c.companion+'|'+JSON.stringify(c.colors);if(p!==psig){psig=p;let q=null;try{q=c.companion?pets.build(c.companion,c.colors||{}):null;}catch(e){console.warn('pet',e&&e.message);}pet=put(pet,q);}
     if(!floor)floor=put(null,stage.build(c.colors||{}));}
   function draw(){if(!alive||lost||!hero||!cv.width)return;try{L.rotation.y=ctl.getAzimuthalAngle();idle(hero.joints,t);hero.ticks.forEach(f=>f(t));if(pet&&pet.tick)pet.tick(t);if(floor&&floor.tick)floor.tick(t);R.render(scene,cam);}catch(e){}}

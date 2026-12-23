@@ -985,3 +985,13 @@ button.bty{cursor:pointer}.bty.ok{min-height:44px;color:var(--accent-text);font-
 :root[data-ui="pixelrpg"] :is(.sg2,.hbar,.today .bty,.today .todo,.hbox .todo,.alld),:root[data-ui="pixelrpg"] #app .hbox .q{border-radius:4px}
 :root[data-ui] .sg2[aria-pressed="true"]{color:var(--accent-ink)!important}:root[data-ui="arcade"] .sg2{font-size:19px!important}:root[data-ui="pixelrpg"] .sg2{font-size:15px!important}:root:is([data-ui="arcade"],[data-ui="pixelrpg"],[data-ui="blocky"]) .seg2{gap:6px}
 :root[data-ui] :is(.today,.hbox) .todo+.todo{border-top:1px solid var(--bxl)}
+
+/* ---------- your look (app-look.js): the hero stays in sight above the sheet ---------- */
+.hs-look{left:var(--hx);bottom:62px}
+.modal.lookm{background:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+.lk2,.lk3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.lk3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.lkb{display:grid;place-content:center;gap:2px;min-height:48px;padding:8px 4px;border:2px solid var(--bxil);border-radius:var(--r-m);background:var(--bxi);color:var(--fg);font:500 14px/1.25 var(--ui);text-align:center;cursor:pointer}
+.lkb b{font-size:16px}.lkb span{font-size:12px;color:var(--muted)}.lkb[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--panel))}
+.lks{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px;justify-items:center}
+.lkc{position:relative;width:48px;height:48px;padding:0;border:2px solid rgba(0,0,0,.35);border-radius:50%;background:var(--c);cursor:pointer}.lkc[aria-pressed="true"]{border-color:var(--panel);box-shadow:0 0 0 3px var(--accent)}
+:root:is([data-ui="arcade"],[data-ui="blocky"]) :is(.lkb,.lkc){border-radius:0}:root[data-ui="pixelrpg"] :is(.lkb,.lkc){border-radius:4px}

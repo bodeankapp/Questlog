@@ -16,7 +16,7 @@ function dayBar(d,n){var g=dayGoal(n),won=!!g&&d>=g,full=n>0&&d>=n,b=segBar(d,n)
   return b+(ui.info&&ui.info.dchest?'<p class="small muted infon" role="note">Do '+g+' of your '+n+' habits today and you earn a daily chest. It opens tomorrow. Any day with '+FEAT.DAY_CHEST_MIN+' habits or more counts.</p>':'')+
     (won&&!Object.keys(HOLD.ids).length?'<p class="dcl">'+(p?esc(p.name)+' is off to fetch your chest. Back tomorrow!':'Chest earned! It opens tomorrow.')+'</p>':'');}
 /* called after every commit: the companion says goodbye once, at the moment the chest is earned */
-function daySync(){if(!state)return;var t=today(),w=dayWon();if(DAY.day===t&&w&&!DAY.won&&petObj()&&DAY.said!==t){DAY.said=t;setTimeout(function(){bubSay('Chest earned! I\'ll go and get it for you.');},1500);}DAY.day=t;DAY.won=w;}
+function daySync(){if(!state)return;if(!state.look)state.look=lookClean(null);var t=today(),w=dayWon();if(DAY.day===t&&w&&!DAY.won&&petObj()&&DAY.said!==t){DAY.said=t;setTimeout(function(){bubSay('Chest earned! I\'ll go and get it for you.');},1500);}DAY.day=t;DAY.won=w;}
 var DAY={day:'',won:false,said:''};
 
 /* ---------- the boss's weak spot ---------- */

@@ -156,6 +156,7 @@ function migrateItem(it,lv){ // old items: attack/defence/health x10 + new rarit
   (it.perks||[]).forEach(function(p){var v=(+p.value||0)*g;p.value=p.stat==='spd'?Math.round(v*100)/100:(p.stat==='crit'||p.stat==='luck')?Math.round(v*10)/10:Math.round(v);});
   it.num=3;return it;}
 function normalize(r){var s=JSON.parse(JSON.stringify(r));
+  s.look=lookClean(s.look,+s.xp>0); /* heroes from before the choice keep their build */
   s.stats=Object.assign({body:0,mind:0,craft:0,career:0,spirit:0},s.stats||{});
   ['quests','log','inventory','bossesDefeated','savedQuotes','dismissedSuggestions','acceptedSuggestions'].forEach(function(k){if(!Array.isArray(s[k]))s[k]=[];});
   s.quests=s.quests.filter(function(q){return q&&typeof q==='object';});s.inventory=s.inventory.filter(function(x){return x&&typeof x==='object';});

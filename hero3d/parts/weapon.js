@@ -286,7 +286,7 @@ const GRIP={
  quill:{at:[-.74,1.62,.54],el:[-1.1,1.3,-.6],dir:[-.22,.97,.06],face:[0,0,1]}};
 const Q=()=>new THREE.Quaternion(),DOWN=V(0,-1,0),UP=V(0,1,0);
 /* two-bone arm that brings the closed hand to `at` with the handle along y. The hand's own z axis (through the curled fingers, thumb first) lies on the handle; the wrist does the rest */
-function reach(J,s,at,el,y){J.root.updateMatrixWorld(true);const tq=J.torso.getWorldQuaternion(Q()),arm=J['arm'+s],fore=J['fore'+s],hand=J['hand'+s],S=arm.getWorldPosition(V()),a=.46,b=.44,H=V(...HOLD),goal=V(...at),pole=V(...el);
+function reach(J,s,at,el,y,f){J.root.updateMatrixWorld(true);const tq=J.torso.getWorldQuaternion(Q()),arm=J['arm'+s],fore=J['fore'+s],hand=J['hand'+s],S=arm.getWorldPosition(V()),a=.46*f.al,b=.44*f.al,H=V(...HOLD).multiplyScalar(f.hn),goal=V(...at),pole=V(...el);
   let hq=null,fq=null,wrist=goal.clone();
   for(let i=0;i<4;i++){const u=wrist.clone().sub(S),d=Math.min(u.length(),(a+b)*.998);u.normalize();const c=Math.min(1,(a*a+d*d-b*b)/(2*a*d)),p=pole.clone().sub(S);p.addScaledVector(u,-p.dot(u)).normalize();
     const e=u.clone().multiplyScalar(a*c).addScaledVector(p,a*Math.sqrt(Math.max(0,1-c*c))),f=u.clone().multiplyScalar(d).sub(e).normalize();
@@ -294,15 +294,16 @@ function reach(J,s,at,el,y){J.root.updateMatrixWorld(true);const tq=J.torso.getW
     /* hand frame: z on the handle, -y as close to the forearm as that allows */
     const z=y.clone(),hy=f.clone().negate();hy.addScaledVector(z,-hy.dot(z)).normalize();hq=Q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(hy.clone().cross(z),hy,z));wrist=goal.clone().sub(H.clone().applyQuaternion(hq));}
   hand.quaternion.copy(fq.clone().invert().multiply(hq));return hq;}
-function carry(J,s,h,W){const y=V(...h.dir).normalize(),hq=reach(J,s,h.at,h.el,h.rev?y.clone().negate():y),z=V(...h.face);z.addScaledVector(y,-z.dot(y)).normalize();
-  const w=Q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(y.clone().cross(z),y,z));W.quaternion.copy(hq.clone().invert().multiply(w));if(h.grab)W.position.set(HOLD[0],HOLD[1],HOLD[2]-h.grab);
-  if(h.off)reach(J,s==='R'?'L':'R',V(...h.at).addScaledVector(y,-h.off.at).toArray(),h.off.el,y);return {hq,w};}
+/* f = the hero's proportions: narrower shoulders bring the hands closer. What stands on the ground keeps its length, the rest follows the size of the hand */
+function carry(J,s,h,W,f,plant){const ws=plant?1:(f.hn+1)/2,P=(a,y)=>[a[0]*(f.sh+.12)/1.12,a[1]+y,a[2]*(f.dp+1)/2],Y=f.dy+.86*(f.ty-1),at=P(h.at,plant?Y*.7:Y),y=V(...h.dir).normalize(),hq=reach(J,s,at,P(h.el,Y),h.rev?y.clone().negate():y,f),z=V(...h.face);z.addScaledVector(y,-z.dot(y)).normalize();
+  const w=Q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(y.clone().cross(z),y,z));W.quaternion.copy(hq.clone().invert().multiply(w));W.scale.setScalar(ws/f.hn);const up=plant?Y*.7:h.grab||0;W.position.set(HOLD[0],HOLD[1],HOLD[2]-up*ws/f.hn);
+  if(h.off)reach(J,s==='R'?'L':'R',V(...at).addScaledVector(y,-h.off.at*ws).toArray(),P(h.off.el,Y),y,f);return {hq,w};}
 const MAKE={sword,dagger,hammer,mace,kettlebell,axe,spear,staff,wand,bow,pen};
 export function build(q){const r=Math.max(0,Math.min(5,q.r|0)),kind=MAKE[q.kind]?q.kind:'sword',P=PAL[r],w=MAKE[kind]({r,P,seed:q.seed||1,name:q.name||'',colors:q.colors||{}}),s=w.left?'L':'R',W=group(...w.o,...w.fl);W.position.set(...HOLD);if(w.hang)W.add(w.hang);
   let J0=null,HQ=null;const fires=[...w.fl,...(w.swing||[])],tmp=Q(),e=new THREE.Euler();
   const add={['hand'+s]:[W]};if(w.back)add.back=[w.back];
   return {add,hide:[],grips:w.hold.off?['L','R']:[s],
-    pose(J){/* the widest ones (fire, wings) are held a little closer, to stay in frame */const dx=(r===5?.09:r>=3?.04:0)*(w.left?0:kind==='hammer'||kind==='axe'?.5:1),{hq,w:wq}=carry(J,s,{...w.hold,at:[w.hold.at[0]+dx,w.hold.at[1],w.hold.at[2]]},W);J0=J;if(w.lock)HQ=hq;const inv=wq.clone().invert(),up=UP.clone().applyQuaternion(inv);
+    pose(J,f){/* the widest ones (fire, wings) are held a little closer, to stay in frame */const dx=(r===5?.09:r>=3?.04:0)*(w.left?0:kind==='hammer'||kind==='axe'?.5:1),{hq,w:wq}=carry(J,s,{...w.hold,at:[w.hold.at[0]+dx,w.hold.at[1],w.hold.at[2]]},W,f,!!w.lock);J0=J;if(w.lock)HQ=hq;const inv=wq.clone().invert(),up=UP.clone().applyQuaternion(inv);
       /* fire and sparks always rise, whichever way the weapon points */
       w.fl.forEach(f=>{if(f.userData.out)f.quaternion.setFromUnitVectors(UP,V(...f.userData.out).normalize().multiplyScalar(.55).add(up).normalize());else if(f.userData.sparks)f.quaternion.copy(inv);});
       (w.swing||[]).forEach(f=>{if(f.userData.out)f.quaternion.setFromUnitVectors(UP,V(...f.userData.out).normalize());});if(w.hang)w.hang.quaternion.copy(inv);},

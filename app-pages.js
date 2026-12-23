@@ -139,6 +139,7 @@ function heroView(){var L=lvl(),g=gearMap(),st=heroStats(),pr=BOSS.progress(stat
     '<span class="hs-gold num" aria-label="'+state.gold+' gold"><i class="coin"></i>'+fmtN(state.gold)+'</span></div>'+
    '<div class="hs-g hs-l">'+side(['weapon','chest','trinket'])+'</div><div class="hs-g hs-r">'+side(['helm','legs','boots'])+'</div>'+
    (pet?'<button class="hs-chip hs-pet" data-act="pet-info" data-id="'+state.companion+'" aria-label="Companion: '+esc(pet.name)+', level '+petLv(state.companion)+'">'+ic('paw')+'Lv '+petLv(state.companion)+'</button>':'')+
+   '<button class="hs-chip hs-look" data-act="look">'+pdIcon('M12 12a4 4 0 100-8 4 4 0 000 8zM4 20c1-4 4-5 8-5M15 20l5-5M17.5 12.5l5 5')+'Look</button>'+
    '<div class="hs-pow"><b class="num">'+pw+'</b><span>Gear power</span></div>'+
    (unlocked('shop')?'<button class="hs-chip hshop" data-act="go" data-id="shop">'+pdIcon('M6 8h12l1 12H5zM9 8V6a3 3 0 016 0v2')+'Shop</button>':'')+'</div>'+
    '<button class="hs-line" data-act="hstats" aria-label="All stats and attributes">'+['atk','def','hp'].map(function(k){return '<span><b class="num">'+statV(k,st[k])+'</b>'+STN[k]+'</span>';}).join('')+'<i>'+ic('chev')+'</i></button>'+
@@ -407,7 +408,7 @@ var UIMINI={classic:['#0a0a0d','#22222c','#e7b33f','#f3f2fb','#fff','#6a58e6'],a
 function setBtns(h){return '<div class="set-b">'+h+'</div>';}
 function settingsView(){var lt=document.documentElement.getAttribute('data-theme')==='light'?3:0,snaps=snapCard(),icsOpen=!!(ui.open&&ui.open.ics)||!!ui.icsMsg;
   return backBar('Settings')+'<div class="sets">'+
-   setGroup('Look',
+   setGroup('Look','<button class="foldr go" data-act="look"><span class="fr-t"><b>Your character</b></span><span class="fr-ch">'+ic('chev')+'</span></button>'+
     '<div class="set-th" role="group" aria-label="Theme">'+[['system','System'],['dark','Dark'],['light','Light']].map(function(t){return '<button class="chip" data-act="theme" data-id="'+t[0]+'" aria-pressed="'+(state.theme===t[0])+'">'+t[1]+'</button>';}).join('')+'</div>'+
     '<div class="set-ui" role="group" aria-label="Interface style">'+UISTYLES.map(function(u){var c=UIMINI[u[0]];return '<button class="uim" data-act="uistyle" data-id="'+u[0]+'" aria-pressed="'+(state.ui===u[0])+'" aria-label="'+u[1]+': '+u[2]+'"><span class="uim-s um-'+u[0]+'" style="--a:'+c[lt]+';--b:'+c[lt+1]+';--c:'+c[lt+2]+'"><i></i><i></i><i></i></span><b>'+u[1]+'</b></button>';}).join('')+'</div>'+
     '<label class="set-r set-n"><b>Hero name</b><input type="text" id="s-name" maxlength="16" value="'+esc(state.name)+'"></label>'+(typeof juiceCard==='function'?juiceCard():''))+

@@ -20,9 +20,9 @@ function modalView(){var m=ui.modal;if(typeof juiceModal==='function'&&juiceModa
      (dk2?'<p class="small muted" style="margin:4px 0">Daily chests have their own pity: after '+PITY_DAY+' daily chests without a Rare or better, the next one is guaranteed ('+Math.min(PITY_DAY,state.dayPity|0)+'/'+PITY_DAY+').</p>':'<p class="small muted" style="margin:4px 0">Pity: after '+PITY_WEEK+' weekly chests without a Rare or better, the next weekly chest is guaranteed one ('+Math.min(PITY_WEEK,state.pity.chestsSinceRare)+'/'+PITY_WEEK+').</p>')+
      '<button class="btn full" data-act="close" style="margin-top:12px">Close</button>';}
   else if(m.type==='fight')body=fightResult(m);
-  else if(m.type==='item'||m.type==='hstats'){body=m.type==='item'?itemSheet(m):statSheet();if(!body){ui.modal=null;return '';}
+  else if(m.type==='item'||m.type==='hstats'||m.type==='look'){body=m.type==='item'?itemSheet(m):m.type==='look'?lookSheet():statSheet();if(!body){ui.modal=null;return '';}
     var pop=!m.seen;m.seen=true; /* slides up once, not again when something on it changes */
-    return '<div class="modal bsheet'+(pop?' pop':'')+'" data-act="close-bg"><div role="dialog" aria-modal="true" data-k="'+esc(m.type+(m.id||''))+'">'+body+'</div></div>';}
+    return '<div class="modal bsheet'+(pop?' pop':'')+(m.type==='look'?' lookm':'')+'" data-act="close-bg"><div role="dialog" aria-modal="true" data-k="'+esc(m.type+(m.id||''))+'">'+body+'</div></div>';}
   return '<div class="modal" data-act="close-bg"><div role="dialog" aria-modal="true">'+body+'</div></div>';}
 
 /* ---------- dictation (speech to text) ---------- */
@@ -56,7 +56,7 @@ function heroVarsStyle(){var c=heroFixed();return '--hero-accent:'+c.accent+';--
 function cssVar(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
 /* what the 3D hero wears: per slot the kind of item (GEARICON), rarity, name and a seed that stays the same for that item */
 function heroCfg(){var g=gearMap(),eq={};SLOTS.forEach(function(s){var it=g[s];eq[s]=it?{kind:GEARICON.kind(it),rarity:it.rarity,name:it.name,seed:it.mythic||it.name}:null;});
-  return {tier:HERO.tierForLevel(lvl()),equipped:eq,companion:ui.tab==='home'&&petAway()?null:state.companion,theme:'dark',colors:heroFixed()};}
+  return {tier:HERO.tierForLevel(lvl()),equipped:eq,companion:ui.tab==='home'&&petAway()?null:state.companion,theme:'dark',look:lookCfg(),colors:heroFixed()};}
 /* set() only logs its own errors, so look whether a hero really stands there */
 function viewerDrew(inst){try{return !inst._dbg||!!inst._dbg().hero;}catch(e){return false;}}
 function viewerLive(on){var st=$('#viewer3d');if(st)st.classList.toggle('live',on);}
