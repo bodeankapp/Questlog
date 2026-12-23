@@ -170,7 +170,7 @@ function robe(X){const {r,R,s,name}=X,t='torso',is=e=>e.test(name),P=X.m;
   if(is(/lab coat/)){coat(X,{c:r<2?'#d9cda8':r===4?C.ivory:cl,under:r<2?'#5d6b52':sk,len:.92,cuff:s.lea,lap:r<2?'#c2b48c':s.trim});
     /* belt of potion bottles across the chest */
     const d=X.side;P(t,band([[.78,-d*.70],[.48,-d*.05],[.12,d*.75]],.11,.085),s.lea);const V=['#7fd36a','#ffb347','#6fc3ff','#d27bff'];[[.66,-.45],[.55,-.20],[.42,.10],[.30,.38]].forEach(([y,a],i)=>{const p=on(y,d*a,.14);X.g(t,place3(group(mesh(loft([{y:-.075,rx:.03,rz:.03},{y:-.03,rx:.042,rz:.042},{y:.03,rx:.036,rz:.036},{y:.05,rx:.018,rz:.018}],{n:5}),r===5?['#ff7a2a','#ffb03a'][i%2]:V[(i+X.n)%4],{kind:'glow'}),mesh(box(.034,.035,.034),C.wood,{at:[0,.07,0]})),p,[0,d*a,d*.55]));});
-    if(r>=3)cape(X,cl,1.1,.8);if(r===5)fire(X,[1,-1],[.10,.06,0]);return;}
+    if(r>=3)cape(X,cl,1.1,.8);if(r===5)fire(X,[1,-1],[.10,.02,0]);return;}
   if(is(/\bgi\b/)){const g=r===0?'#cdbb93':cl;P(t,arc(grow(.012),{n:11,tw:1,jag:.025,seed:X.sd()}),g,{grad:.3});P(t,arc([{y:.90,rx:.13,rz:.215},{y:.72,rx:.17,rz:.318},{y:.50,rx:.05,rz:.318}],{a0:-1.1,a1:1.1,n:2}),C.skin,{jit:.05});lapels(X,r<2?s.leaD:s.trim,.10,.034,.10);
     arms(X,'bare');SD.forEach(([a,d])=>P('arm'+a,arc([{y:.14,rx:.08,rz:.11,x:-d*.09},{y:.07,rx:.20,rz:.205,x:-d*.02},{y:-.10,rx:.275,rz:.25}],{n:7,jag:.05,torn:.13,seed:X.sd()}),g,{grad:.3}));fores(X,{guard:r>=3,wraps:r<3?C.linen:null});if(r>=3)SD.forEach(([a])=>P('arm'+a,arc([{y:-.26,rx:.172},{y:-.32,rx:.165}],{n:7}),s.trim,metal));
     belt(X,{c:r===0?s.leaD:r===4?'#8f3322':s.lea,pouch:0,sash:r>=2?s.trim:r===1?C.linen:null});X.g('belt',...[-.16,.10].map((x,i)=>mesh(cloth(.10,.50+i*.1,{nx:2,ny:4,torn:.2,flare:.3,bow:0,wave:.02,seed:X.sd()}),r===4?'#8f3322':r===0?s.leaD:s.trim,{at:[x,-.05,.32],rot:[-.24,x,x*.8]})));
@@ -194,7 +194,7 @@ function robe(X){const {r,R,s,name}=X,t='torso',is=e=>e.test(name),P=X.m;
   if(ck||r>=3)cape(X,ck?cl:CAPE[r],ck?1.45:1.2,ck?1.2:.95);
   if(r>=3&&!ck)[-1,1].forEach(d=>{/* stole with runes */P('belt',hang(d*.36,.26,.70,{n:2,ny:3,torn:.05,off:.03,wide:-.2,seed:X.sd()}),mk);[-.2,-.36,-.52].forEach((y,i)=>{const h=hem(y,.05);P('belt',gem(.028,1.3),s.glow,{kind:'glow',at:[Math.sin(d*.34)*h.rx,y,Math.cos(.34)*h.rz],scale:[1,1,.4]});});});
   if(r===4&&!ck){/* sun disc behind the shoulders */const g=group(mesh(new THREE.TorusGeometry(.40,.022,4,14),C.gold,metal),...[...Array(9)].map((_,i)=>{const a=-.2+(i/8)*(PI+.4);return mesh(plate([[-.035,0],[.035,0],[0,i%2?.15:.24]],.025,{bevel:.008}),i%2?C.gold:s.glow,{kind:i%2?'metal':'glow',at:[Math.cos(a)*.41,Math.sin(a)*.41,0],rot:[0,0,a-PI/2]});}));g.position.set(0,.42,-.16);X.g('back',g);}
-  if(r===5){cracks(X,.06);fire(X,[1,-1],ck?[.12,.15,0]:[.10,.06,0]);if(!ck)SD.forEach(([a])=>P('arm'+a,spike(.05,.30),R.main2,{...metal,at:[0,.16,-.08],rot:[-.2,0,a==='L'?-.3:.3]}));}
+  if(r===5){cracks(X,.06);fire(X,[1,-1],ck?[.12,.15,0]:[.10,.02,0]);if(!ck)SD.forEach(([a])=>P('arm'+a,spike(.05,.30),R.main2,{...metal,at:[0,.16,-.08],rot:[-.2,0,a==='L'?-.3:.3]}));}
   if(ck&&r>=2)SD.forEach(([,d])=>shoulder(X,d,r>=4?2:1,{s:1.12}));}
 const at2=(y,o)=>({y,rx:on(y,PI/2,o)[0],rz:on(y,0,o)[2]});
 const hem2=(a,w,y,h,o)=>{const p=hem(y,o),q=hem(y-h,o);return arc([p,q],{a0:a-w/2*(1+.2*-y),a1:a+w/2*(1+.2*-y),n:5});};

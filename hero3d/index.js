@@ -15,7 +15,8 @@ export function character(cfg){const colors=cfg.colors||{},J=rig(),B=body(colors
   SLOTS.forEach(s=>{const e=eq[s];if(!e)return;let p=null;try{p=PARTS[s].build({...e,colors,eq,tier:cfg.tier|0});}catch(x){console.warn('part',s,e.kind,x&&x.message);}if(!p)return;(p.hide||[]).forEach(h=>{hide[h]=1;});
     Object.keys(p.add||{}).forEach(a=>{if(J[a])[].concat(p.add[a]).forEach(m=>{if(m){m.userData.part=1;J[a].add(m);}});});if(p.tick)ticks.push(p.tick);if(p.pose)p.pose(J);});
   /* the hero always wears something on the head: without a helm he gets the starter hood */
-  if(!eq.helm&&helm.starterHood){try{const p=helm.starterHood(colors),a=p&&p.add||{head:p};((p&&p.hide)||[]).forEach(h=>{hide[h]=1;});Object.keys(a).forEach(n=>{if(J[n])[].concat(a[n]).forEach(m=>{if(m&&m.isObject3D){m.userData.part=1;J[n].add(m);}});});if(p&&p.tick)ticks.push(p.tick);}catch(x){console.warn('starter hood',x&&x.message);}}
+  if(!eq.helm&&helm.starterHood){try{const p=helm.starterHood(colors,eq),a=p&&p.add||{head:p};((p&&p.hide)||[]).forEach(h=>{hide[h]=1;});Object.keys(a).forEach(n=>{if(J[n])[].concat(a[n]).forEach(m=>{if(m&&m.isObject3D){m.userData.part=1;J[n].add(m);}});});if(p&&p.tick)ticks.push(p.tick);}catch(x){console.warn('starter hood',x&&x.message);}}
+  try{const w=trinket.aura&&trinket.aura(eq);if(w){Object.keys(w.add||{}).forEach(n=>[].concat(w.add[n]).forEach(m=>{if(m&&J[n]){m.userData.part=1;J[n].add(m);}}));if(w.tick)ticks.push(w.tick);}}catch(x){console.warn('aura',x&&x.message);}
   Object.keys(B).forEach(n=>{if(!hide[n])B[n].forEach(([a,m])=>{m.userData.part=1;J[a].add(m);});});
   /* bake every joint's pieces into a few meshes; joints keep moving */
   Object.keys(J).forEach(n=>{const j=J[n],own=j.children.filter(c=>c.userData.part);if(!own.length)return;const tmp=new THREE.Group();own.forEach(c=>tmp.add(c));const b=bake(tmp);free(tmp);j.add(b);});
@@ -38,7 +39,7 @@ export function create(host,opts={}){if(!host||!supported())return null;let R;tr
   ctl.addEventListener('start',()=>{user=true;ctl.autoRotate=false;});
   /* fit hero, ground and room for a raised weapon (y 3.6, x +-1.45) into any box; spare height goes above and below */
   function frame(){const h=Math.tan(THREE.MathUtils.degToRad(cam.fov/2)),H=h*.975,e=Math.PI/2-PHI,c=Math.cos(e),n=Math.sin(e),off=cam.position.clone().sub(ctl.target),up=(y,z,T,D)=>((y-T)*c-z*n)/(D-(y-T)*n-z*c);
-    let d=1.45/(cam.aspect*H)+.3,T=TY;const fit=D=>{let a=.5,b=3;for(let i=0;i<22;i++){T=(a+b)/2;up(3.6,.1,T,D)>-up(-.12,.95,T,D)?a=T:b=T;}return up(3.6,.1,T,D);};if(fit(d)>H){let a=d,b=40;for(let i=0;i<22;i++){d=(a+b)/2;fit(d)>H?a=d:b=d;}fit(d);}
+    let d=(pet?1.56:1.45)/(cam.aspect*H)+.3,T=TY;const fit=D=>{let a=.5,b=3;for(let i=0;i<22;i++){T=(a+b)/2;up(3.6,.1,T,D)>-up(-.12,.95,T,D)?a=T:b=T;}return up(3.6,.1,T,D);};if(fit(d)>H){let a=d,b=40;for(let i=0;i<22;i++){d=(a+b)/2;fit(d)>H?a=d:b=d;}fit(d);}
     const k=user?off.length()/dist:1;dist=d;ctl.target.y=T;ctl.minDistance=d*.55;ctl.maxDistance=d*1.25;const s=new THREE.Spherical().setFromVector3(off);s.radius=d*k;s.phi=PHI;cam.position.setFromSpherical(s).add(ctl.target);ctl.minPolarAngle=ctl.maxPolarAngle=PHI;ctl.update();}
   function size(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();frame();draw();}
   function put(o,on){if(o){scene.remove(o.root);free(o.root);}if(on)scene.add(on.root);return on;}

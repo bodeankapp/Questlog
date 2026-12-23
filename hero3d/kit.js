@@ -36,7 +36,7 @@ export function mats(){if(!M)M={
   matte:paint(new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.95,metalness:0,side:THREE.DoubleSide}),'.20'),
   metal:paint(new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.38,metalness:.30,side:THREE.DoubleSide}),'.45'),
   glow:new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,toneMapped:false}),
-  haze:new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.35,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,toneMapped:false})};return M;}
+  haze:new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.35,depthWrite:false,blending:THREE.CustomBlending,blendEquation:THREE.AddEquation,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor,side:THREE.DoubleSide,toneMapped:false})};return M;}
 export function dropMats(){if(M)Object.values(M).forEach(m=>m.dispose());M=null;}
 /* ---- geometry ---- */
 /* loft: stack polygon rings into a faceted solid. ring = {y, rx, rz, n?, x?, z?, rot?, sq? (0 round .. 1 boxy), pts? [[x,z],..]} from low y to high y */

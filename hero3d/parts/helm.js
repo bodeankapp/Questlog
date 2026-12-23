@@ -181,7 +181,7 @@ function band({r,q,R,sd,accent,name}){const H=[],L=[],cl=/circlet/i.test(name)||
     if(r>=2)H.push(metal(plate([[0,-.085],[.05,-.02],[.13,.03],[.055,.055],[0,.14],[-.055,.055],[-.13,.03],[-.05,-.02]],.03,{bevel:.01}),r===2?C.brass:rail,{at:[0,y+.045,.285]}),(q.glow?glow:metal)(gem(.04,1.6),q.glow||'#4f9bd8',{at:[0,y+.055,.305]}));
     if(r===2)H.push(...both(s=>[metal(tube([[s*.11,y+.06,.275,.014],[s*.21,y+.10,.19,.014],[s*.275,y+.045,.06,.012]],4),C.brass),metal(gem(.022,1.6),'#4f9bd8',{at:[s*.262,y+.045,.10]})]));
     if(r===3){H.push(...both(s=>[0,1,2].map(i=>metal(plate([[-.028,0],[.028,0],[0,.15-i*.03]],.022,{bevel:.006}),trim,{at:[s*(.125+i*.062),y+.055,.245-i*.082],rot:[-.18,s*(.45+i*.4),0]}))),...both(s=>[metal(tube([[s*.27,y+.03,.02,.010],[s*.272,y-.10,.03,.010]],4),trim),glow(gem(.026,1.9),q.glow,{at:[s*.274,y-.145,.03]})]));const g=live(glow(gem(.05,1.6),q.glow,{at:[0,y+.31,.25]}));H.push(g);L.push([g,'hover']);}
-    if(r===4)/* golden laurel */H.push(...both(s=>Array.from({length:6},(_,i)=>{const a=s*(.42+i*.38);return [0,1].map(k=>metal(plate([[0,0],[.034,.06],[.012,.15],[0,.165],[-.022,.09]],.018,{bevel:.005}),k?'#c98f33':C.gold,{at:[Math.sin(a)*.285,y+(k?.035:.055),Math.cos(a)*.292-.012],rot:[k?.15:-.25,a,-s*(k?1.75:.95)],seed:i+k}));}).flat()));
+    if(r===4)/* golden laurel */H.push(...both(s=>Array.from({length:6},(_,i)=>{const a=s*(.42+i*.38);return [0,1].map(k=>metal(plate([[0,0],[.034,.06],[.012,.15],[0,.165],[-.022,.09]],.018),k?'#c98f33':C.gold,{at:[Math.sin(a)*.285,y+(k?.035:.055),Math.cos(a)*.292-.012],rot:[k?.15:-.25,a,-s*(k?1.75:.95)],seed:i+k}));}).flat()));
     if(r===5){H.push(...Array.from({length:9},(_,i)=>{const a=(i+.5)/9*PI*2;if(Math.abs(Math.sin(a/2))<.3)return null;return mesh(loft([{y:0,rx:.032,rz:.028},{y:.17+(i%2)*.06,rx:.003,rz:.003,z:.05}],{n:4}),i%2?'#5a474f':'#40333a',{at:[Math.sin(a)*.275,y+.045,Math.cos(a)*.282-.012],rot:[.18,a,(i%2?.25:-.2)]});}),glow(hoop(y+.034,.016,.277,.283,{t:.025,z:-.012}),q.glow));const f=live(glow(flames([[0,0,0,.26,.05],[-.075,-.02,-.02,.17,.036],[.075,-.02,-.02,.17,.036]]),q.glow,{at:[0,y+.14,.27]}));H.push(f);L.push([f,'flame']);}}
   return {head:[...coif(r,r===0?'#5b6175':undefined,true),over(...H.flat(3).filter(Boolean))],hide:['hair'],live:L};}
 function crown({r,q,R,sd,accent}){const H=[],L=[],y=.355,rx=.282,rz=.288,zc=-.018,main=['#7a5232','#7d8288',C.steel,'#7d6aa6',C.gold,'#2f2832'][r],trim=[C.strap,C.leather,C.brass,'#c9bfe0','#f0cf7a','#7c3420'][r];
@@ -226,6 +226,7 @@ function beanie({r,q,R,sd,accent}){const H=[...coif(r)],L=[],main=['#7a6a4a','#6
   return {head:H,hide:['hair'],live:L};}
 const MAKE={cap,hat,hood,helm,visor,band,crown,beanie};
 /* worn when no helm is equipped: plain slate hood and torn mantle */
-export function starterHood(colors){return build({kind:'hood',r:0,name:'starter',seed:7,colors:colors||{},eq:{},start:true});}
+export function starterHood(colors,eq){return build({kind:'hood',r:0,name:'starter',seed:7,colors:colors||{},eq:eq||{},start:true});}
 export function build(o){const r=Math.max(0,Math.min(5,o.r|0)),q=RARITY[r],R=rng((o.seed||1)^0x51ab),sd=R()<.5?-1:1,p=(MAKE[o.kind]||helm)({r,q,R,sd,accent:(o.colors||{}).accent||C.orange,name:o.name||'',eq:o.eq||{},start:o.start}),add={head:p.head.flat(3).filter(Boolean)};
-  if(p.torso)add.torso=p.torso.flat(3).filter(Boolean);return {add,hide:p.hide,tick:ticker(p.live||[])};}
+  /* a chest piece of the same rarity or better shows its own shoulders: then the hood comes without its shoulder cape */
+  if(p.torso&&!((o.eq||{}).chest&&((o.eq.chest.r|0)>=r)))add.torso=p.torso.flat(3).filter(Boolean);return {add,hide:p.hide,tick:ticker(p.live||[])};}
