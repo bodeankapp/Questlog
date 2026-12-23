@@ -55,6 +55,7 @@ t = t.replace('</activity>', '''    <intent-filter>
 assert t.count('</manifest>') == 1
 t = t.replace('</manifest>', '''    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.VIBRATE" />
 </manifest>''')
 m.write_text(t)
 print('native parts installed:', sorted(p.name for p in pkg.glob('*.java')))
