@@ -127,7 +127,7 @@
 
 /* Home and the menu bar */
 :root[data-ui="bloom"] .lvr b{font-size:19px;font-weight:900}:root[data-ui="bloom"] .stage3d.home3d{border:0;border-radius:0 0 26px 26px;box-shadow:none}
-:root[data-ui="bloom"] .sg2,:root[data-ui="bloom"] .addb{font-weight:800}:root[data-ui="bloom"] .sg2[aria-pressed="true"],:root[data-ui="bloom"] .shd h2{font-weight:900}:root[data-ui="bloom"] .xp{font-weight:800}:root[data-ui="bloom"] .bt b{font-weight:800}
+:root[data-ui="bloom"] .sg2,:root[data-ui="bloom"] .addb{font-weight:800}:root[data-ui="bloom"] .sg2[aria-pressed="true"],:root[data-ui="bloom"] .shh{font-weight:900}:root[data-ui="bloom"] .xp{font-weight:800}:root[data-ui="bloom"] .bt b{font-weight:800}
 :root[data-ui="bloom"] .nb{font-weight:800}:root[data-ui="bloom"] .nbi{height:32px}
 :root[data-ui="bloom"] .sgs i.on{background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 55%,var(--peach)))}
 :root[data-ui="bloom"][data-theme="light"] .addb{background:color-mix(in srgb,var(--accent) 11%,transparent)}

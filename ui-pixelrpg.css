@@ -171,7 +171,7 @@
 :root[data-ui="pixelrpg"] .cs{margin:14px 2px 0;padding:6px 14px;border-radius:4px;background:linear-gradient(180deg,var(--panel2),var(--panel) 46px);box-shadow:var(--bev)}
 :root[data-ui="pixelrpg"] .bt b{font:700 17px/1.2 var(--pix)}
 :root[data-ui="pixelrpg"] #app>.card.today,:root[data-ui="pixelrpg"] #app>.card.hbox{margin-top:16px;padding:8px 14px}
-:root[data-ui="pixelrpg"] .sg2{font:500 16px var(--pix)}:root[data-ui="pixelrpg"] .seg2{gap:clamp(7px,2.6vw,12px)}@media (max-width:379px){:root[data-ui="pixelrpg"] .sg2{font-size:15px}}:root[data-ui="pixelrpg"] .sg2[aria-pressed="true"]{font:700 20px var(--pix);color:var(--accent-text);letter-spacing:0}:root[data-ui="pixelrpg"] .shd h2{font:700 21px/1.2 var(--pix);letter-spacing:0;color:var(--accent-text)}
+:root[data-ui="pixelrpg"] .sg2{font:500 16px var(--pix)}:root[data-ui="pixelrpg"] .seg2{gap:clamp(7px,2.6vw,12px)}@media (max-width:379px){:root[data-ui="pixelrpg"] .sg2{font-size:15px}}:root[data-ui="pixelrpg"] .sg2[aria-pressed="true"]{font:700 20px var(--pix);color:var(--accent-text);letter-spacing:0}:root[data-ui="pixelrpg"] .shh{font:700 21px/1.2 var(--pix);letter-spacing:0;color:var(--accent-text)}
 :root[data-ui="pixelrpg"] .addb{padding:0 11px;border-radius:3px;font:700 15px var(--pix);background:var(--panel2);box-shadow:var(--bev-s)}
 :root[data-ui="pixelrpg"] .sgs i{height:10px;border-radius:1px;box-shadow:inset 0 2px 0 rgba(255,255,255,.18),0 0 0 1px var(--edge)}
 :root[data-ui="pixelrpg"] .xp{font:700 16px var(--ui)}:root[data-ui="pixelrpg"] .todos .check::before,:root[data-ui="pixelrpg"] .hbox .check::before{border-width:0!important;border-radius:3px!important}

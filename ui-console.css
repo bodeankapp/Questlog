@@ -131,6 +131,6 @@
 
 /* Home and the menu bar */
 :root[data-ui="console"] .lvr b{font-size:19px;font-weight:700}:root[data-ui="console"] .stage3d.home3d{border:0;border-radius:0 0 22px 22px;box-shadow:none}:root[data-ui="console"] .who .hname{font-size:18px}
-:root[data-ui="console"] .shd h2,:root[data-ui="console"] .sg2[aria-pressed="true"]{font-family:var(--disp);font-weight:700}
+:root[data-ui="console"] .shh,:root[data-ui="console"] .sg2[aria-pressed="true"]{font-family:var(--disp);font-weight:700}
 :root[data-ui="console"] .sgs i.on{background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 60%,#8f7bff));box-shadow:0 0 10px var(--glow)}
 :root[data-ui="console"] .nb[aria-current="page"] .nbi{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--ring) 70%,transparent),0 0 16px var(--glow)}

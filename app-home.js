@@ -133,7 +133,7 @@ function goalsCard(ag,t){var extra='',k=ui.hGoal||'daily',day=k==='daily',hs=ag.
     body+=bountyLine()+(hs.length?listRows(hs,'habits','today'):off.length?'<p class="small muted" style="margin:12px 0">No habits due today. Rest counts too.</p>':
       '<div class="empty"><p>Start with one small habit, something that takes two minutes.</p><button class="btn pri" data-act="new" data-kind="daily">Add your first habit</button></div>')+
     (off.length?'<details class="fmore ndt"'+(ui.ndtOpen?' open':'')+'><summary data-act="ndt">'+off.length+' not due today</summary><div class="stack">'+off.map(recCard).join('')+'</div></details>':'');
-    extra='<section class="card hbox"><div class="shd"><h2>Events today</h2><span class="row" style="gap:4px">'+gcalSyncBtn()+'<button class="addb" data-act="ev-new" data-date="'+t+'">+ Event</button></span></div>'+gcalNotice()+
+    extra='<section class="card hbox"><div class="shd"><div class="shh" role="heading" aria-level="2">Events today</div><span class="row" style="gap:4px">'+gcalSyncBtn()+'<button class="addb" data-act="ev-new" data-date="'+t+'">+ Event</button></span></div>'+gcalNotice()+
     (es.length?'<div class="stack">'+fe.html+'</div>'+fe.btn:'<p class="small muted">Nothing planned.</p>')+gcalConnectBtn()+
     '</section><section class="card hbox">'+notepad()+'</section>';
   }else{
@@ -193,7 +193,7 @@ function taskRow(x){var carried=x.date<today();
 function infoBtn(k){var on=!!(ui.info&&ui.info[k]);return '<button class="infob" data-act="info" data-id="'+k+'" aria-expanded="'+on+'" aria-label="More information">i</button>';}
 function infoNote(k,t){return (ui.info&&ui.info[k])?'<p class="small muted infon" role="note">'+esc(t)+'</p>':'';}
 function notepad(){var l=tasksToday(),dn=l.filter(function(x){return x.done;}).length;
-  return '<div class="notepad"><div class="shd"><h2>Notepad '+infoBtn('shards')+'</h2>'+(l.length?'<span class="small muted num">'+dn+'/'+l.length+'</span>':'')+'</div>'+
+  return '<div class="notepad"><div class="shd"><div class="shh" role="heading" aria-level="2">Notepad '+infoBtn('shards')+'</div>'+(l.length?'<span class="small muted num">'+dn+'/'+l.length+'</span>':'')+'</div>'+
    (l.length?(function(f){return '<ul class="todos">'+f.html+'</ul>'+f.btn;})(foldList(l,'notes',taskRow)):'<p class="small muted">One-off things for today, so you do not forget them.</p>')+infoNote('shards','Finished tasks and events give Forge shards to upgrade gear. Tasks give shards by their size (Quick 1, Normal 2, Big 4). Events give shards by how long they last (30 min 1, 1 h 2, 2 h 3, 4 h 4, longer 5). They also give a little overall XP (about the same as a shard or two, more as you level). Max '+SH_CAP+' shards and '+fxs(GXP_CAP)+' XP a day. Unfinished tasks carry over to the next day.')+
    '<form class="row" data-form="task"><input type="text" name="title" maxlength="120" autocomplete="off" placeholder="Add a task" aria-label="New task for today"><select name="size" aria-label="Task size" class="szs"><option value="q">Quick</option><option value="n" selected>Normal</option><option value="b">Big</option></select><input type="number" name="tmin" class="tmin" inputmode="numeric" min="1" max="600" step="1" placeholder="Timer (min)" aria-label="Timer minutes (optional)"><button class="btn" type="submit">Add</button></form>'+
    (dn?'<div style="margin-top:8px"><button class="linkb" data-act="task-clear">Clear done</button></div>':'')+'</div>';}

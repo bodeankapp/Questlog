@@ -221,7 +221,7 @@
 :root[data-ui="blocky"] .lvr b{font-size:17px}:root[data-ui="blocky"] .hstk,:root[data-ui="blocky"] .hud .gold{font:800 16px var(--ui);text-shadow:2px 2px 0 #000;color:#fff}:root[data-ui="blocky"] .who .small{text-shadow:1px 1px 0 #000}:root[data-ui="blocky"] .hud .hname{font:400 16px/1.3 var(--pix);text-shadow:2px 2px 0 #000}
 :root[data-ui="blocky"] .cs{margin-top:14px;padding:6px 14px;border:2px solid var(--edge);background:var(--tex),var(--panel);box-shadow:inset var(--bw) var(--bw) 0 var(--hi),inset calc(-1*var(--bw)) calc(-1*var(--bw)) 0 var(--lo),0 4px 0 rgba(0,0,0,.45)}
 :root[data-ui="blocky"] #app>.card.today,:root[data-ui="blocky"] #app>.card.hbox{margin-top:14px;padding:8px 14px}
-:root[data-ui="blocky"] .sg2[aria-pressed="true"],:root[data-ui="blocky"] .shd h2{font-weight:800}
+:root[data-ui="blocky"] .sg2[aria-pressed="true"],:root[data-ui="blocky"] .shh{font-weight:800}
 :root[data-ui="blocky"] .seg2{gap:clamp(8px,2.8vw,14px)}:root[data-ui="blocky"] .addb{padding:0 11px;border-radius:0;border:2px solid #000;background:var(--tex),#727272;color:#fff;text-shadow:1px 1px 0 rgba(0,0,0,.7);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(0,0,0,.4)}
 :root[data-ui="blocky"] .sgs{gap:3px}:root[data-ui="blocky"] .sgs i{height:12px;border-radius:0;background:var(--track);box-shadow:0 0 0 1px #000}:root[data-ui="blocky"] .sgs i.on{background:var(--good);box-shadow:inset 0 3px 0 rgba(255,255,255,.45),0 0 0 1px #000}
 :root[data-ui="blocky"] #app .todos .check::before,:root[data-ui="blocky"] #app .hbox .check::before{border-width:2px;border-radius:0}:root[data-ui="blocky"] .alld svg{border-radius:0}

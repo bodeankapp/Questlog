@@ -224,7 +224,7 @@
 :root[data-ui="arcade"] .bt b{font-weight:400;font-size:23px;line-height:1.05}:root[data-ui="arcade"] .bt .small{font-size:19px;line-height:1.1}
 :root[data-ui="arcade"] #app>.card.today,:root[data-ui="arcade"] #app>.card.hbox{margin-top:16px;padding:8px 12px}
 :root[data-ui="arcade"] .sg2{font:400 21px var(--ui)}:root[data-ui="arcade"] .sg2[aria-pressed="true"]{font:400 27px var(--ui);color:var(--accent-text);letter-spacing:0}:root[data-ui="arcade"] .seg2{gap:13px}
-:root[data-ui="arcade"] .shd h2{font:400 27px/1.1 var(--ui);letter-spacing:0}
+:root[data-ui="arcade"] .shh{font:400 27px/1.1 var(--ui);letter-spacing:0}
 :root[data-ui="arcade"] .addb{border-radius:0;border:2px solid var(--accent);font:400 21px var(--ui);padding:0 10px}
 :root[data-ui="arcade"] .segs b{font-size:20px;font-weight:400}:root[data-ui="arcade"] .sgs i{height:12px;border-radius:0}
 :root[data-ui="arcade"] .bty{font-size:19px;line-height:1.1;gap:6px}:root[data-ui="arcade"] .bty-k,:root[data-ui="arcade"] .bty-n,:root[data-ui="arcade"] .bty.ok{font-weight:400}

@@ -262,7 +262,7 @@ button.banner{cursor:pointer}.banner>svg{width:44px;height:44px;flex:none;color:
 #app>.card.hbox{margin-top:20px}
 :root:is([data-ui="classic"],[data-ui="bloom"],[data-ui="console"]) #app>:is(.card.today,.card.hbox){padding:0;border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .hhd,.shd{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px}
-.shd h2{font:700 20px/1.2 var(--ui);letter-spacing:-.01em}
+.shh{font:700 20px/1.2 var(--ui);letter-spacing:-.01em}
 .seg2{display:flex;align-items:center;gap:clamp(8px,3.4vw,14px);min-width:0}
 .sg2{min-height:48px;padding:0;border:0;background:none;color:var(--muted);font:600 16px var(--ui);cursor:pointer}
 .sg2[aria-pressed="true"]{color:var(--fg);font-size:20px;font-weight:700;letter-spacing:-.01em}
