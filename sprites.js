@@ -1,7 +1,8 @@
-/* Life Questlog: pixel-art sprites for gear and chests (sprites/*.png, cut from Dean's gear sheet).
-   SPRITE.forItem(item) picks a sprite by slot, item kind (GEARICON.kind) and rarity: fancier art for higher rarities.
-   It returns null when nothing fits (hoodies, tees, shorts, sandals, bows...), and callers then keep the GEARICON
-   line icon. legs-*, boots-* and hammer-* are drawn in the sheet's style by questlog-tools/make_legs_boots.py. SPRITE.chest(kind, opts) draws chest-wood / chest-iron / chest-gold for ITEMART.svg. ES5. */
+/* Life Questlog: item pictures for gear, and pixel-art chests.
+   SPRITE.forItem(item) gives the picture of the item in the style of the 3D hero: icons3d/<slot>-<kind>-<rarity 0..5>.webp,
+   rendered from the same models by hero3d/dev/icons.mjs. SPRITE.img(item, cls) draws it; when that file is missing it falls
+   back to the old pixel sprite (sprites/*.png, cut from Dean's gear sheet) and then to the GEARICON line icon.
+   SPRITE.chest(kind, opts) draws chest-wood / chest-iron / chest-gold for ITEMART.svg. ES5. */
 'use strict';
 var SPRITE = (function () {
   var R = ['common', 'uncommon', 'rare', 'ultra', 'legendary', 'mythic'];
@@ -23,7 +24,7 @@ var SPRITE = (function () {
     boots: [['boots-1'], ['boots-2'], ['boots-3'], ['boots-4'], ['boots-5'], ['boots-6']],
     hammer: [['hammer-1'], ['hammer-1'], ['hammer-2'], ['hammer-2'], ['hammer-3'], ['hammer-4']]
   };
-  /* GEARICON kind -> set; kinds not listed keep the line icon, except on legendary/mythic items (see DEF) */
+  /* old sprites: GEARICON kind -> set; kinds not listed have none, except on legendary/mythic items (see DEF) */
   var KIND = {
     weapon: { sword: 'sword', dagger: 'sword', hammer: 'hammer' },
     chest: { armor: 'armor', robe: 'armor', vest: 'armor', jacket: 'armor' },
@@ -34,17 +35,34 @@ var SPRITE = (function () {
   };
   var DEF = { chest: 'armor', helm: 'helm', trinket: 'amulet', legs: 'legs', boots: 'boots' };
   function hash(s) { var h = 0; s = String(s || ''); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
-  function forItem(it) {
+  function kindOf(it) { return typeof GEARICON !== 'undefined' ? GEARICON.kind(it) : ''; }
+  function rar(it) { return Math.max(0, R.indexOf(it.rarity)); }
+  var MISS = {}; // pictures that failed to load since the app opened: not asked for again
+  /* the old pixel sprite, or null when none fits */
+  function old(it) {
     if (!it || !it.slot || !KIND[it.slot]) return null;
-    var r = Math.max(0, R.indexOf(it.rarity)), k = typeof GEARICON !== 'undefined' ? GEARICON.kind(it) : '', set = KIND[it.slot][k];
+    var r = rar(it), set = KIND[it.slot][kindOf(it)];
     if (!set && r >= 4) set = DEF[it.slot];
     if (!set) return null;
-    var S = SETS[set], opts = S[Math.min(r, S.length - 1)];
-    return 'sprites/' + opts[hash(it.id || it.name) % opts.length] + '.png';
+    var S = SETS[set], opts = S[Math.min(r, S.length - 1)], f = 'sprites/' + opts[hash(it.id || it.name) % opts.length] + '.png';
+    return MISS[f] ? null : f;
   }
-  function img(it, cls) { var f = forItem(it); return f ? '<img class="spr' + (/\/sword-/.test(f) ? ' spr-sword' : '') + (cls ? ' ' + cls : '') + '" src="' + f + '" alt="" aria-hidden="true" decoding="async" onerror="this.style.visibility=\'hidden\'">' : ''; }
+  function forItem(it) {
+    if (!it || !it.slot || !KIND[it.slot]) return null;
+    var f = 'icons3d/' + it.slot + '-' + kindOf(it) + '-' + rar(it) + '.webp';
+    return MISS[f] ? old(it) : f;
+  }
+  function q(s) { return String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
+  function cl(f, cls) { return 'spr' + (/^icons3d/.test(f) ? ' spr-3d' : '') + (/\/sword-/.test(f) ? ' spr-sword' : '') + (cls ? ' ' + cls : ''); }
+  function img(it, cls) { var f = forItem(it), o = old(it);
+    return f ? '<img class="' + cl(f, cls) + '" src="' + f + '" alt="" aria-hidden="true" decoding="async" data-c="' + q(cls) + '" data-s="' + q(it.slot) + '" data-n="' + q(it.name) + '"' + (o && o !== f ? ' data-o="' + o + '"' : '') + ' onerror="SPRITE.miss(this)">' : ''; }
+  /* a picture did not load: the old sprite, then the line icon */
+  function miss(e) { var f = e.getAttribute('src'), o = e.getAttribute('data-o'), c = e.getAttribute('data-c') || ''; MISS[f] = 1;
+    if (o && !MISS[o]) { e.removeAttribute('data-o'); e.className = cl(o, c); e.src = o; return; }
+    e.onerror = null; if (typeof GEARICON === 'undefined' || !e.parentNode) { e.style.visibility = 'hidden'; return; }
+    e.outerHTML = GEARICON.svg({ slot: e.getAttribute('data-s'), name: e.getAttribute('data-n') }, c.replace('spr-', 'gi-')); }
   var CHEST = { 'chest-wood': 'chest-1', 'chest-iron': 'chest-2', 'chest-gold': 'chest-3', 'chest-boss': 'chest-7', 'chest-void': 'chest-8' };
   function chest(kind, o) { o = o || {}; var f = CHEST[kind]; if (!f) return ''; var sz = o.size || 40;
     return '<span class="ia ia-spr ia-' + kind + (o.open ? ' ia-open' : '') + (o.cls ? ' ' + o.cls : '') + '" style="width:' + sz + 'px;height:' + sz + 'px"' + (o.label ? ' role="img" aria-label="' + String(o.label).replace(/"/g, '&quot;') + '"' : ' aria-hidden="true"') + '><img src="sprites/' + f + '.png" alt="" decoding="async"></span>'; }
-  return { forItem: forItem, img: img, chest: chest };
+  return { forItem: forItem, img: img, miss: miss, chest: chest };
 })();

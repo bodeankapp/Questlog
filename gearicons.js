@@ -56,7 +56,7 @@ var GEARICON = (function () {
       [/flail|kettlebell/, 'kettlebell'], [/\baxe/, 'axe'], [/spear|lance|pike/, 'spear'], [/staff/, 'staff'], [/wand|scepter/, 'wand'], [/\bbow\b/, 'bow'], [/\bpen\b|quill/, 'pen']],
     helm: [[/crown|tiara/, 'crown'], [/beanie/, 'beanie'], [/sunhat|hard hat|\bhat\b/, 'hat'], [/\bcap\b/, 'cap'], [/hood|cowl|coif/, 'hood'], [/visor|blinders|goggles/, 'visor'],
       [/band|circlet/, 'band'], [/helm|helmet/, 'helm']],
-    chest: [[/hoodie|sweater|pullover/, 'hoodie'], [/breastplate|cuirass|brigandine|hauberk|mail|plate/, 'armor'], [/robe|\bgi\b|tunic|tabard|lab coat|apron|poncho|cloak/, 'robe'],
+    chest: [[/hoodie|sweater|pullover/, 'hoodie'], [/breastplate|heartstone|cuirass|brigandine|hauberk|mail|plate/, 'armor'], [/robe|\bgi\b|tunic|tabard|lab coat|apron|poncho|cloak/, 'robe'],
       [/vest/, 'vest'], [/jacket|coat/, 'jacket'], [/jersey/, 'jersey']],
     legs: [[/shorts|kilt/, 'shorts'], [/greaves|cuisses|tassets|chaps|wraps/, 'greaves'], [/leggings|tights/, 'tights']],
     boots: [[/cleats|spikes/, 'cleats'], [/sneaker|runner|trail shoe|strider|walker|shoe/, 'sneaker'], [/sandal|slipper|clog|moccasin|loafer/, 'slipper'], [/boot|sabaton|tread/, 'boot']],
@@ -69,9 +69,11 @@ var GEARICON = (function () {
     for (i = 0; i < r.length; i++) if (r[i][0].test(name)) return r[i][1];
     return DEF[slot] || 'amulet';
   }
+  /* every kind an item in this slot can have (hero3d/dev/icons.mjs uses it to report what is still missing) */
+  function kindsOf(slot) { var o = [DEF[slot]]; (RULES[slot] || []).forEach(function (r) { if (o.indexOf(r[1]) < 0) o.push(r[1]); }); return o; }
   function path(item) { return P[kind(item)]; }
   function svg(item, cls) {
     return '<svg class="gico' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + path(item) + '"/></svg>';
   }
-  return { kind: kind, path: path, svg: svg, KINDS: Object.keys(P) };
+  return { kind: kind, path: path, svg: svg, kindsOf: kindsOf, KINDS: Object.keys(P) };
 })();
