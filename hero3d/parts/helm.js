@@ -3,6 +3,7 @@
    The hero is always covered: hair and eyes are never seen. Every kind sits on a cloth coif whose brow drops the upper face into darkness; nose tip, mouth and chin stay visible.
    Everything is worn low over the brow. In the narrow shadow below it two calm eyes glow, faint at common, bright at mythic, and blink now and then.
    Rule for the neck: nothing wider than .20 goes lower than y .09, so the head can turn 0.3 rad without touching scarf, collar or shoulders. */
+import {herZ} from '../herface.js';
 import {THREE,C,RARITY,rng,loft,geo,plate,box,gem,mesh as kmesh,group,cloth,place} from '../kit.js';
 export const KINDS=['cap','hat','hood','helm','visor','band','crown','beanie'];
 const PI=Math.PI,F=PI/8,DARK='#15100f';
@@ -43,7 +44,7 @@ const BROW=arch([[.145,.03,.10],[.206,.11,.07],[.216,.20,.06],[.135,.285,.165],[
 const EYE=['#d9c49c','#ecd6a8','#62c4ff','#b878ff','#ffd35a','#ff8a2e'];
 let HER=false;/* set for every build: she has larger, rounder eyes with lashes and thin brows */
 function eyes(r,{x=.070,y=.229,z=.220,s=1.22,turn=.05}={}){if(HER)s*=1.12;const g=new THREE.Group(),v=[],w=[],h=[],hc=[],pu=[],hl=[],col=new THREE.Color(EYE[r]).multiplyScalar(HER?(r<2?.10:.26+.05*r):.42+.06*r);
-  for(const k of [-1,1]){const P=(a,b,o=0)=>[k*(x+a*s*Math.cos(turn)),b*s,z+o-(a*s)*Math.sin(turn)],q=(o,c)=>{const L=(HER?[[-.034,-.004],[-.014,.0095],[.012,.0125],[.040,.008],[.016,-.0115],[-.012,-.0115]]:[[-.034,.000],[-.004,.015],[.037,.005],[.004,-.013]]).map(p=>P(p[0]*c+.004*(1-c),p[1]*c,o));for(let i=1;i<L.length-1;i++)tri(o?w:v,L[0],L[i],L[i+1]);};q(0,1);if(!HER)q(.003,.52);else{const C=(R,z,l)=>{for(let i=0;i<8;i++){const a=i/8*PI*2,b=a+PI/4,q=t=>P(.002+Math.cos(t)*R,Math.max(-.0112,Math.min(.0105,.0005+Math.sin(t)*R*1.05)),z);tri(l,P(.002,.0005,z),q(a),q(b));}};C(.0170,.002,w);C(.0080,.003,pu);tri(hl,P(k*.004+.001,.0095,.004),P(k*.004+.001-.005,.0045,.004),P(k*.004+.001+.005,.0045,.004));}
+  for(const k of [-1,1]){const P=(a,b,o=0)=>{const X=x+a*s*Math.cos(turn);/* hers lie on the face itself, so her hair can fall over them */return HER?[k*X,b*s,herZ(X,y+b*s)+.004+o+(z-.220)]:[k*X,b*s,z+o-(a*s)*Math.sin(turn)];},q=(o,c)=>{const L=(HER?[[-.034,-.004],[-.014,.0095],[.012,.0125],[.040,.008],[.016,-.0115],[-.012,-.0115]]:[[-.034,.000],[-.004,.015],[.037,.005],[.004,-.013]]).map(p=>P(p[0]*c+.004*(1-c),p[1]*c,o));for(let i=1;i<L.length-1;i++)tri(o?w:v,L[0],L[i],L[i+1]);};q(0,1);if(!HER)q(.003,.52);else{const C=(R,z,l)=>{for(let i=0;i<8;i++){const a=i/8*PI*2,b=a+PI/4,q=t=>P(.002+Math.cos(t)*R,Math.max(-.0112,Math.min(.0105,.0005+Math.sin(t)*R*1.05)),z);tri(l,P(.002,.0005,z),q(a),q(b));}};C(.0170,.002,w);C(.0080,.003,pu);tri(hl,P(k*.004+.001,.0095,.004),P(k*.004+.001-.005,.0045,.004),P(k*.004+.001+.005,.0045,.004));}
     if(HER){const S=(l,c)=>{const t=[];for(let i=0;i<l.length-1;i++){const [a,b,h]=l[i],[d,e,f]=l[i+1],A=P(a,b,.004),B=P(d,e,.004),D=P(d,e+f,.004),E=P(a,b+h,.004);tri(t,A,B,D);tri(t,A,D,E);}const n=mesh(geo(t),c,{jit:.03,grad:0});n.userData.twoSided=1;g.add(n);};
       S([[-.037,-.005,.004],[-.015,.0090,.0075],[.012,.0120,.0095],[.040,.0075,.0100],[.058,.0170,.001]],'#170c0a');S([[-.034,.034,.007],[.004,.043,.009],[.034,.043,.007],[.058,.032,.001]],'#3a2015');}
     /* halo: bright in the middle, nothing at the edge */

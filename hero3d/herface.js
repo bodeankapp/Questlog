@@ -6,8 +6,10 @@ const lerp=(T,y)=>{let i=0;while(i<T.length-2&&y>T[i+1][0])i++;const a=T[i],b=T[
 const T=[[-.020,.040,.168],[.005,.078,.196],[.040,.116,.203],[.085,.148,.199],[.135,.171,.196],[.190,.184,.196],[.245,.187,.194],[.300,.178,.184],[.440,.100,.120]];
 const bump=(x,y,cx,cy,rx,ry)=>Math.exp(-(((x-cx)/rx)**2+((y-cy)/ry)**2));
 const P=(a,y)=>{const [rx,rz]=lerp(T,y),x=Math.sin(a)*rx;let z=Math.cos(a)*rz;const ax=Math.abs(x);
-  z+=.010*bump(ax,y,.105,.150,.050,.045)/* cheek */-.012*bump(ax,y,.070,.226,.040,.026)/* eye socket */+.008*bump(ax,y,0,.012,.040,.022)/* chin */+.007*bump(ax,y,0,.088,.050,.022)/* mouth */+.012*bump(ax,y,0,.215,.020,.050)/* bridge */;return [x,y,z];};
+  z+=.010*bump(ax,y,.105,.150,.050,.045)/* cheek */-.004*bump(ax,y,.070,.226,.040,.026)/* eye socket */+.008*bump(ax,y,0,.012,.040,.022)/* chin */+.007*bump(ax,y,0,.088,.050,.022)/* mouth */+.012*bump(ax,y,0,.215,.020,.050)/* bridge */;return [x,y,z];};
 const on=(x,y,e=0)=>{const [rx]=lerp(T,y),p=P(Math.asin(Math.max(-1,Math.min(1,x/rx))),y);return [x,y,p[2]+e];};
+/* how far forward her face is at a point */
+export const herZ=(x,y)=>on(x,y)[2];
 export function herFace(sk,skin,tube){const o=[],mix=(a,b,t)=>'#'+new THREE.Color(a).lerp(new THREE.Color(b),t).getHexString();
   const Y=[-.020,.004,.034,.070,.110,.152,.192,.232,.280,.350,.440],N=10,A=i=>(-1+2*i/N)*1.95;
   /* the hood's shade starts at the eyes and stays soft, so her eyes keep a face around them */
@@ -28,7 +30,9 @@ export function herFace(sk,skin,tube){const o=[],mix=(a,b,t)=>'#'+new THREE.Colo
   /* hair: a parted fringe under the brim and long waves in front of the shoulders */
   const H=['#6b3d22','#7d4a2a','#94603a'],lock=(pts,rs,c,s)=>o.push(mesh(tube(pts,rs,{n:6,flat:.6}),H[c],{seed:s,jit:.12,grad:.22}));
   [-1,1].forEach(k=>{const m=(l)=>l.map(p=>[k*p[0],p[1],p[2]]);
-    lock(m([[.012,.350,.190],[.070,.312,.215],[.128,.262,.206],[.172,.200,.176],[.190,.140,.150]]),[.010,.026,.030,.024,.004],1,k+3);
+    lock(m(k>0?[[-.030,.345,.200],[.036,.322,.224],[.104,.286,.222],[.150,.232,.204],[.176,.160,.182],[.180,.110,.172]]:[[.036,.345,.196],[.078,.305,.218],[.128,.268,.210],[.160,.212,.190],[.178,.150,.172]]),k>0?[.012,.030,.034,.030,.020,.003]:[.010,.024,.028,.022,.003],1,k+3);
+    /* a thin strand across the outer corner of the eye */
+    lock(m([[.062,.312,.220],[.104,.268,.222],[.122,.220,.208],[.126,.172,.200]]),[.008,.013,.011,.002],2,k+11);
     lock(m([[.120,.300,.150],[.182,.210,.160],[.206,.110,.165],[.196,.010,.190],[.216,-.080,.235],[.204,-.180,.278],[.170,-.265,.300],[.178,-.330,.300]]),[.020,.038,.042,.040,.040,.034,.022,.003],0,k+5);
     lock(m([[.150,.250,.172],[.186,.150,.192],[.180,.055,.204],[.160,-.030,.236],[.172,-.110,.272],[.150,-.190,.296],[.128,-.235,.302]]),[.010,.022,.026,.026,.024,.016,.002],2,k+7);
     lock(m([[.190,.200,.110],[.226,.080,.120],[.236,-.040,.160],[.250,-.140,.210],[.238,-.230,.250]]),[.018,.030,.032,.024,.003],1,k+9);});
