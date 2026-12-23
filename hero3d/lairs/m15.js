@@ -1,0 +1,26 @@
+/* The Comparison Crow: the top of a dead belfry. Its roost is hung with mirrors, and none of them shows you */
+import {K,B,root,put,sk,skel,cage,pile,gouge,shade} from './_small2.js';
+const {W,metal,glow,mix,box,at,k}=K;
+export const look={key:['#c8a8f0',2.4,[-1.2,4.6,-4.6]],fill:['#aaa2b4',1.6,[3,3,5]],rim:['#b088e8',1.8,[3.6,3,-4]],rim2:['#9a7ad8',1.5,[-4,2,-4]],sky:'#4a4260',ground:'#17131a',hemi:.7,exp:1.0,amb:'#121018',edge:'#3c2e54',haze:['#3b2c56',10,27],bloom:.6,top:.35,low:.5,reach:14};
+export function build(){const g=root(),r=K.rng(15),R=7,CZ=-.6;
+  g.a(K.sky([[.5,'#6a4c98'],[1.8,'#9a78c4'],[2.8,'#6a4c94'],[4.4,'#2a1c44']],{side:[['#d8c0f0',.7,0,2.6,1.2,1.3]]}));
+  for(let i=0;i<8;i++)g.a(K.cloud(-3+i*.9,1.7+(i%3)*.5,-95,1.8,.25,'#8a6ab4','#4c3674',{n:7,seed:i}));
+  g.a(K.paving({z0:4.5,z1:-9,x0:-7,x1:7,s:[2.6,.34],color:q=>mix('#2c2529','#40363a',q),seed:6,gap:.02,skew:.08,bump:.03}),W(box(30,.1,30),'#0a080b',{at:[0,-.28,-5]}));
+  /* belfry wall with three torn lancets */
+  const X=[-3.6,0,3.6],in_=(x,y,m=0)=>X.some(c=>{const w=(c?.85:1.15)+m,t=c?5.6:6.6,d=Math.abs(x-c);return d<w&&y>1.35-m&&y<t-1.6+m+1.6*Math.pow(Math.max(0,1-d/w),.6);});
+  g.a(K.wall({x0:-11,x1:11,y0:0,y1:10,z:0,s:[.82,.42],d:.6,out:.1,seed:8,color:(q,x,y)=>mix(mix('#474050','#302a38',q),'#1a161f',Math.min(1,y/10)),holes:(x,y)=>in_(x,y),bend:(m,x,y,o)=>{const a=x/R;m.position.set(Math.sin(a)*(R-o),y,CZ-Math.cos(a)*(R-o));m.rotation.y=-a;}}));
+  const on=(o,x,y,d=.4)=>{const a=x/R;put(o,[Math.sin(a)*(R-d),y,CZ-Math.cos(a)*(R-d)],[0,-a,0]);g.a(o);};
+  X.forEach((c,i)=>{const w=c?.85:1.15,t=c?5.6:6.6,o=K.group();o.add(K.arch([0,0,0],w*2,t-1.6,.3,.6,'#5a5266',{n:9,pointed:.45,seed:i+2,legN:7}));o.add(W(box(.1,t-2.0+(i===1?-1.6:.6),.12),'#2c2636',{at:[0,1.35+(t-2)/2-(i===1?.8:0),0]}));for(let j=0;j<4;j++)if((i+j)%3)o.add(W(box(w*2,.07,.1),'#2c2636',{at:[0,2.0+j*.95,0]}));for(let j=0;j<6;j++)o.add(metal(K.plate([[0,0],[.3+r()*.3,.1],[.12,.5+r()*.4]],.03),'#544a78',{at:[(j%2?1:-1)*w*.98*(j%2?1:.98)-(j%2?.3:0),1.6+j*.6,0],rot:[0,0,(r()-.5)*.6]}));on(o,c,0,.2);});
+  /* the dead tree that holds the roost */
+  for(const [x,z,s,l,b,w] of [[-2.9,-2.6,21,2.0,[.35,.1,0],.34],[3.2,-3.1,34,2.1,[-.35,.1,0],.36],[-4.4,-4.5,9,2.4,[.2,0,0],.36]]){const t=K.branches([x,-.2,z],{seed:s,l,w,depth:4,color:'#2b2430',spread:.85,up:.35,twist:.45,bend:b});g.a(t.g);
+    /* mirrors on strings, an eye in each */
+    t.tips.filter((p,i)=>i%3===0&&p[1]>1.7).slice(0,8).forEach((p,i)=>mirror([p[0],p[1]-.5-r()*.8,p[2]+.15],.24+r()*.16,i+s,p[1]));}
+  function mirror(p,q,s,top){const o=K.group(metal(K.loft([{y:-.05,rx:q,rz:q*1.3},{y:.04,rx:q*.86,rz:q*1.14}],{n:10}),'#7a6238',{rot:[1.57,0,0]}),metal(B.oval(q*1.55,q*2.1,9,.06),s%3?'#6d6a94':'#8d88b4',{jit:.2}));if(s%3!==1)o.add(B.glare([0,0,.09],q*1.15,s%2?1:-1,s%2?'#a8c434':'#8a9c34',{h:.5,socket:'#17131f',tilt:.15}));else o.add(B.cracks([[[-q*.6,q*.8,.08],[0,.1,.08],[q*.5,-q*.7,.08]],[[0,.1,.08],[q*.6,q*.4,.08]]],'#1a1620',.014));put(o,p,[.05,-p[0]*.12,(r()-.5)*.3]);g.a(o,W(K.tube([[p[0],p[1]+q*1.2,p[2],.012],[p[0]+.04,top+.05,p[2]-.12,.012]],{n:3}),'#17121a'));}
+  [[-2.2,2.65,-.5,.34,2],[-2.95,1.75,.0,.3,3],[2.35,2.95,-.9,.36,5],[2.95,2.05,-.1,.32,8],[2.1,1.5,-1.6,.24,6],[-1.75,3.5,-1.8,.26,11],[1.5,3.75,-2.4,.24,12]].forEach(([x,y,z,q,s])=>mirror([x,y,z],q,s,y+4));
+  /* the nest: a ring of torn sticks, frames and spokes, with what it stole */
+  for(let i=0;i<210;i++){const a=Math.PI*(.98+1.04*r()),d=2.6+r()*.9,x=Math.cos(a)*d*1.1,z=-.5+Math.sin(a)*d,l=.8+r()*.9,t=a+1.57+(r()-.5)*1.3,y=r()*.85;g.a(B.bar([x-Math.cos(t)*l/2,y,z-Math.sin(t)*l/2],[x+Math.cos(t)*l/2,y+(r()-.3)*.6,z+Math.sin(t)*l/2],.028+r()*.035,['#2f2730','#41363c','#241e28','#544448'][i%4],{seed:i,r2:.012}));}
+  const frame=(w,h,s)=>{const o=K.group(W(box(w,h,.05),mix('#4a4250','#2c2634',r()),{seed:s}),W(B.poly([[-.16*w,.0],[.16*w,.0],[.2*w,-.45*h],[-.2*w,-.45*h]],.04),'#1e1a24'),W(K.rock(.17*w,s,.1),'#6d6470',{at:[0,.13*h,.02],scale:[1,1.25,.3]}));for(const q of [-1,1])o.add(metal(box(w*.13,h*1.14,.12),'#75592e',{at:[q*w*.5,0,0]}),metal(box(w*1.13,w*.13,.12),'#75592e',{at:[0,q*h*.52,0]}));o.add(put(gouge(w*.62,'#0b080d',s,'#8a7f8c'),[0,.1*h,.09],[0,0,.4]));return o;};
+  g.a(put(frame(.9,1.15,3),[-2.35,.62,-.2],[-.25,.55,.16]),put(frame(.75,.95,4),[2.3,.5,.3],[-.3,-.6,-.2]),put(frame(1.1,1.35,6),[3.1,.9,-1.2],[-.15,-.6,.12]),put(frame(.6,.75,7),[-2.9,.34,1.0],[-.8,.6,.3]));for(const [x,y,s] of [[-1.95,5.3,2],[1.95,3.2,9],[-1.9,2.6,5],[-6,3,8],[6,3.4,1]])on(frame(1.0,1.3,s),x,y,.55);
+  g.a(pile(-1.95,-1.6,.6,9,3),pile(2.0,-1.7,.6,9,5),put(skel('sit','#a59a92',4),[2.75,.1,.95],[0,-.8,.1],.95),cage([-3.6,2.9,-2.0],1.7,{seed:3,up:4}));
+  for(let i=0;i<46;i++){const a=r()*6.28,q=1.5+r()*2,x=Math.cos(a)*q*1.1,z=Math.sin(a)*q;g.a(put(W(B.spike(.12,.5+r()*.3,{d:.15}),i%3?'#1f2128':'#39404a',{seed:i}),[x,.03,z],[1.5,0,r()*6]));}for(let i=0;i<14;i++)g.a(put(W(B.spike(.09,.4,{d:.15}),'#2a2c36'),at(-2.6+5.2*r(),1+2.6*r(),-3*r()),[r()*6,r()*6,r()*6]));
+  g.a(K.halo(0,2.7,-6.0,1.5,1.7,'#b898f0',.32),K.beam([-.1,3.9],[.3,.1],1.0,2.6,-4.2,'#c8b0f4',.18),K.mist(-5.6,.8,1.6,'#7a5cac',.35,{seed:5}),K.mist(-2.2,.35,.8,'#3c3054',.3,{seed:9}),K.lamp([0,4,-5.2],'#c4a4ff',16,9));return {root:g};}

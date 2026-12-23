@@ -1,0 +1,31 @@
+/* The Resolution Reaper: a burial cave under the ice. Every grave is a promise from January, and the candles are what is left of them */
+import {K,B,root,put,sk,skel,pile,helm,stuck,shield,tunnel,shade} from './_small2.js';
+const {W,metal,glow,mix,box,at,k}=K,IC='#4c6076',SN='#8c9cb0';
+export const look={key:['#ffd890',2.2,[.4,3.8,-5]],fill:['#8fa8d0',1.5,[-3,3,5]],rim:['#ffc870',1.7,[3.6,2.6,-4]],rim2:['#8ab0e0',1.6,[-4,2.4,-4]],sky:'#46587a',ground:'#17161a',hemi:.55,exp:1.0,amb:'#10141d',edge:'#3a4660',haze:['#4a4030',11,30],bloom:.7,top:.35,low:.45,reach:14};
+export function build(){const g=root(),r=K.rng(18),N=K.noise(8);
+  g.a(K.sky([[0,'#2c2820'],[1.7,'#8a7440'],[2.7,'#3c3a3c'],[4,'#141a28']],{side:[['#ffe0a0',.6,0,1.9,.8,.8]]}));
+  const H=(x,z)=>K.free0(x,z,1.9,3.6)*(.12*N(x*.8,z*.8)+.1)+Math.max(0,-z-3.2)*.27;
+  g.a(K.terrain({z1:-16,seed:4,h:H,color:(x,z,y,s,q)=>N(x*1.1,z*1.1)>.05?mix('#5f7086','#7c8ca2',q):mix('#2c2f3a','#3c3f4a',q)}));
+  const f=(a,z)=>{const u=Math.max(0,-z)/14;return [-Math.cos(a)*(5.0-.6*u),Math.pow(Math.sin(a),.8)*(6.2+.6*u)];};g.a(tunnel(f,{z0:4.2,z1:-13.5,n:24,rows:15,color:'#40526a',deep:'#2a3040',seed:5,jag:.24,kind:'wmetal',jit:.18}),W(K.poly([[-7,0],[7,0],[6,6],[0,9],[-6,6]]),'#171a22',{at:[0,0,-14]}));
+  const tomb=(h,s,t=0,c)=>{const w=h*.62,q=K.rng(s),C=c||mix('#59606e','#3f4552',q()),o=K.group(),p=[[-w/2,0],[w/2,0],[w/2,h*.7],[w*.34,h*.92],[0,h],[-w*.34,h*.92],[-w/2,h*.7]];if(t===1){o.add(W(box(w*.3,h,h*.15),C,{at:[0,h/2,0],seed:s}),W(box(w*.95,h*.17,h*.15),C,{at:[0,h*.68,0],seed:s}));}else{if(t===2){p[3]=[w*.2,h*.6];p[4]=[-w*.05,h*.74];p[5]=[-w*.3,h*.66];p[6]=[-w/2,h*.8];}o.add(W(K.plate(p,h*.16,{bevel:.02}),C,{seed:s,jit:.12}));for(let i=0;i<3;i++)o.add(W(box(w*(.55-i*.1),h*.03,.02),'#20242e',{at:[0,h*(.56-i*.1),h*.085]}));}
+    o.traverse(m=>m.isMesh&&m.userData.k==='wmatte'&&K.top(m,'#a3b2c4',{min:.5,cover:.9,seed:s}));return o;};
+  /* the hill of headstones: stacked, sliding, no room left */
+  for(let row=0;row<6;row++)for(let i=0;i<13;i++){const z=-4.4-row*1.35,x=(i-6)*(.95+row*.06)+(r()-.5)*.4+(row%2)*.4;if(Math.abs(x)<1.0-row*.1&&row<4)continue;const h=1.1+r()*.75+(Math.abs(x)>3?.5:0);g.a(put(tomb(h,row*20+i,r()<.22?1:r()<.3?2:0),[x,H(x,z)-.1,z],[(r()-.6)*.35,(r()-.5)*.5,(r()-.5)*.4]));}
+  for(let i=0;i<30;i++){const s=i%2?1:-1,x=s*(3.0+r()*1.5),z=.6-r()*6,y=H(x,z)+r()*2.0*(Math.abs(x)-2.7);g.a(put(tomb(1.0+r()*.7,i+200,i%5===0?1:0),[x,y-.1,z],[(r()-.5)*.6,-s*.5,s*(.1+r()*.7)]));}
+  /* near graves, open, with the promise nailed on */
+  for(const [x,z,h,ry,rz,s] of [[-2.35,-.9,1.7,.35,.1,3],[2.45,-1.15,1.9,-.35,-.09,6],[-2.9,.75,1.0,.6,-.14,8]]){const t=tomb(h,s,s===6?0:0,'#525a69');t.add(put(B.page(h*.34,h*.42,{seed:s,lines:5,color:'#a39670'}),[0,h*.62,h*.11],[0,0,.12]),metal(K.gem(.035,1),'#22262e',{at:[0,h*.61,h*.13]}));g.a(put(t,[x,-.05,z],[-.08,ry,rz]));}
+  const grave=(x,z,ry)=>{const o=K.group(W(box(.95,.02,1.7),'#07080b',{at:[0,.05,0]}));for(let i=0;i<15;i++){const a=i/15*6.283;o.add(W(K.rock(.2,i,.25),i%3?'#30333d':'#77879c',{seed:i,at:[Math.cos(a)*.62,.05,Math.sin(a)*1.0],scale:[1,.6,1]}));}for(let i=0;i<4;i++)o.add(B.limb([[-.2+i*.03,.0,.2,.05],[-.24+i*.12,.42+(i%2)*.1,.28,.028],[-.26+i*.14,.55+(i%2)*.1,.42,.016]],'#a39a88',{n:4}));g.a(put(o,[x,0,z],[0,ry,0]));};grave(2.55,.75,.35);grave(-2.2,1.75,-1.1);
+  /* a great scythe rack of ice: blades hung over the cave like ribs */
+  for(const s of [-1,1])for(let i=0;i<4;i++){const z=-1.3-i*2.3,o=K.group(metal(K.plate([[.2,-.1],[.1,.35],[-.7,.6],[-1.7,.35],[-2.4,-.5],[-1.6,.0],[-.7,.15]],.1,{bevel:.03}),'#6d7a8c',{seed:i}),B.bar([0,-3.3,0],[.1,.4,0],.07,'#3a2e2c'));for(let j=0;j<3;j++)o.add(B.horn([-.6-j*.5,.12-j*.08,0],[0,-1,0],.3+r()*.3,.05,'#8fb0cc',{kind:'metal',rings:2,curl:[0,0,0]}));o.scale.x=s>0?1:-1;g.a(put(o,[s*(3.5+i*.12),3.45+i*.25,z],[0,-s*.25,-s*.12],1.05));}
+  /* frozen into the wall: those who had come to keep their word */
+  const block=(x,y,z,h,ry,s)=>{g.a(put(K.group(metal(K.loft([{y:0,rx:h*.36,rz:.4},{y:h*.5,rx:h*.33,rz:.38},{y:h,rx:h*.24,rz:.28}],{n:7,jag:.1,seed:s}),'#3a5470',{jit:.2,seed:s}),put(shade(h*.82,'#0c121d','#a8d8ff',{seed:s}),[0,.12,.43]),...[0,1,2,3].map(i=>B.bar([(-.3+i*.18)*h*.8,.1,.42],[(-.25+i*.14)*h*.9,h*.85,.36],.012,'#8fb4d4',{n:3}))),[x,y,z],[0,ry,0]));};block(-3.55,0,-1.9,2.7,.65,4);block(3.7,0,-2.6,3.0,-.6,7);block(-4.0,.4,-4.6,3.2,.5,9);
+  /* icicles as teeth */
+  for(let i=0;i<70;i++){const a=(.16+r()*.68)*Math.PI,z=2-13*r(),p=f(a,z),l=(.5+r()*1.5)*(Math.abs(Math.cos(a))<.5?1.2:.8);g.a(metal(K.tube([[p[0]*.95,p[1]*.99,z,.13+r()*.08],[p[0]*.95,p[1]*.95-l*.5,z,.07],[p[0]*.95,p[1]*.95-l,z,0]],{n:5,seed:i}),mix('#5a7a98','#8fb0cc',r()),{seed:i}));}
+  /* dead fir from a feast that is over */
+  {const t=K.group(W(K.tube([[0,0,0,.09],[.05,2.6,0,.03],[.1,3.0,0,0]],{n:6}),'#33281f'));for(let i=0;i<34;i++){const y=.5+i*.068,a=i*2.4,l=(1-i/40)*.95;t.add(B.bar([0,y,0],[Math.cos(a)*l,y-.18-l*.12,Math.sin(a)*l],.022,'#3a3028',{r2:.006}));if(i%6===0)t.add(metal(K.gem(.075,1),'#6a2830',{at:[Math.cos(a)*l*.9,y-.36,Math.sin(a)*l*.9]}));}g.a(put(t,[2.35,H(2.6,-3.4),-3.5],[0,0,-.2],1.05));}
+  /* candles: hundreds, burning low. Most have gone out */
+  const cand=(x,z,h,on,y=H(x,z))=>{g.a(W(K.tube([[x,y-.05,z,.045],[x,y+h,z,.036]],{n:6}),'#a89a78',{seed:x*9|0}));if(on)g.a(K.flame([x,y+h,z],.055,{seed:Math.abs(x*31|0),c:['#e8a040','#ffd070','#fff4d0']}));};for(let i=0;i<120;i++){const x=(r()-.5)*4.4,z=-3.4-4.6*r()*(1-Math.abs(x)*.1);cand(x,z,.1+r()*.25,r()<.62);}for(const [x,z] of [[-1.95,-.35],[-1.8,-.2],[-2.05,-.15],[1.95,-.55],[2.1,-.4],[1.8,-.3],[-2.45,.95],[2.0,1.35]])cand(x,z,.1+r()*.18,r()<.7);
+  g.a(K.lamp([0,1.5,-5],'#ffc060',20,8),K.lamp([-1.9,.5,0],'#ffc060',2,2.4),K.lamp([2,.5,-.2],'#ffc060',2,2.4),K.halo(0,1.6,-5.2,1.9,1.3,'#ffc060',.42),K.halo(0,2.6,-9,1.6,1.4,'#c89a50',.26));
+  g.a(put(skel('sit','#a8a494',8),[-2.6,.05,.1],[0,.8,0],.95),stuck([1.85,0,-1.5],1.5,.2,.2),put(helm('#5d6878'),[1.75,0,1.7],[-.6,-.4,.5]),put(shield('#38465e'),[3.0,.4,1.5],[-.4,-.7,.2]),pile(1.9,-.95,.35,6,3));
+  g.a(K.mist(-6.5,.9,1.5,'#b0904c',.3,{seed:4}),K.mist(-2.4,.3,.75,'#5a6c86',.35,{seed:8}));for(let i=0;i<44;i++)g.a(glow(K.gem(.008+.01*r(),1),'#c8dcf0',{at:at(-2.8+5.6*r(),.2+3.8*r(),1-5*r())}));
+  return {root:g};}
