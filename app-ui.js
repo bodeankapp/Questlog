@@ -89,29 +89,16 @@ function viewerSync(){var stage=$('#viewer3d');if(!stage||!viewerOk()){viewerDes
     V.inst.set(heroCfg());if(V.inst.refit)V.inst.refit();
     if(!viewerDrew(V.inst))throw new Error('no hero');
     if(!V.lost)viewerLive(true);
-<<<<<<< HEAD
-  }catch(e){V.bad++;viewerDestroy();viewerLive(false);}}
+  }catch(e){V.bad++;viewerDestroy();viewerLive(false);bgFlat();}}
 /* a still picture of the 3D hero, turned towards the boss, for the tower and the arena ([data-hero]). Made once per outfit, after the screen is up; the flat hero stands in when it fails */
 function heroPicSync(){var all=function(){return [].slice.call(document.querySelectorAll('[data-hero]'));};if(!all().length)return;
-  var c=heroCfg();c.companion=null;var sig=JSON.stringify(c);
+  var c=heroCfg();c.companion=null;c.world='';var sig=JSON.stringify(c);
   function put(u){all().forEach(function(b){if(b.getAttribute('data-has')===sig+!!u)return;b.setAttribute('data-has',sig+!!u);b.innerHTML=u?'<img class="a-h3d" src="'+u+'" alt="">':heroSvg();});}
   if(!viewerOk())return put(null);if(V.picSig===sig)return put(V.pic);
   if(V.picWait)return;V.picWait=1;
   setTimeout(function(){V.picWait=0;if(V.inst||!all().length)return;var h=document.createElement('div'),i=null;h.style.cssText='position:fixed;left:-999px;top:0;width:200px;height:260px;visibility:hidden';document.body.appendChild(h);
     try{i=VIEWER.create(h,{theme:'dark'});if(i){i.pause();i.setAutoRotate(false);i.set(c);i.setAzimuth(-.6);var u=viewerDrew(i)?i.snapshot():'';V.pic=/^data:image\/png/.test(u)?u:null;}else V.pic=null;}catch(e){V.pic=null;}V.picSig=sig;put(V.pic);
     try{if(i)i.destroy();}catch(e){}h.remove();},ui.arena!=null?60:700);} /* on the tower the page comes first, then the hero steps in */
-=======
-  }catch(e){V.bad++;viewerDestroy();viewerLive(false);bgFlat();}}
-/* a still picture of the 3D hero, turned towards the boss, for the battle screen. Made once per outfit, after the screen is up; the flat hero stays when it fails */
-function heroPicSync(){var box=document.querySelector('.a-hero');if(!box||!viewerOk())return;
-  var c=heroCfg();c.companion=null;c.world='';var sig=JSON.stringify(c);
-  function put(){var b=document.querySelector('.a-hero');if(b&&V.pic)b.innerHTML='<img class="a-h3d" src="'+V.pic+'" alt="">';}
-  if(V.picSig===sig){if(V.pic)put();return;}
-  if(box.dataset.wait)return;box.dataset.wait='1';
-  setTimeout(function(){if(V.inst||!document.querySelector('.a-hero'))return;var h=document.createElement('div'),i=null;h.style.cssText='position:fixed;left:-999px;top:0;width:200px;height:260px;visibility:hidden';document.body.appendChild(h);
-    try{i=VIEWER.create(h,{theme:'dark'});if(i){i.pause();i.setAutoRotate(false);i.set(c);i.setAzimuth(-.6);var u=viewerDrew(i)?i.snapshot():'';V.pic=/^data:image\/png/.test(u)?u:null;V.picSig=sig;put();}}catch(e){V.picSig=sig;V.pic=null;}
-    try{if(i)i.destroy();}catch(e){}h.remove();},60);}
->>>>>>> 1657157e4493d4ad536303d1627a4a5a5edb2146
 
 /* ---------- render ---------- */
 /* Unsaved text boxes: the input listener keeps their text in ui, so any render (timer, tick, commit, a button) puts it back. jKeep notes which one has focus and where the caret is; jRestore refills and refocuses after the page is rebuilt. */
@@ -151,11 +138,7 @@ function render(){
   if(ui.focusTsub){var ti2=document.getElementById('tsub-in');if(ti2)ti2.focus();ui.focusTsub=null;}
   if(ui.focusTask){var ti=document.querySelector('[data-form=task] input');if(ti)ti.focus();ui.focusTask=false;}
   if(DICT.on){if(!$('#'+DICT.target))dictStop();else dictSync();}
-<<<<<<< HEAD
-  if((ui.tab==='hero'||ui.tab==='home')&&!ui.sub)viewerSync();else{viewerDestroy();if(ui.tab==='dungeon'&&!ui.sub)heroPicSync();}
-=======
-  if((ui.tab==='hero'||ui.tab==='home')&&!ui.sub){viewerSync();bgFlat();}else{viewerDestroy();if(ui.tab==='dungeon'&&!ui.sub&&ui.arena!=null)heroPicSync();}
->>>>>>> 1657157e4493d4ad536303d1627a4a5a5edb2146
+  if((ui.tab==='hero'||ui.tab==='home')&&!ui.sub){viewerSync();bgFlat();}else{viewerDestroy();if(ui.tab==='dungeon'&&!ui.sub)heroPicSync();}
   var sg=document.querySelector('.sg[aria-pressed=true]'),sc=document.querySelector('.seg');if(sg&&sc)sc.scrollLeft=Math.max(0,sg.offsetLeft-(sc.clientWidth-sg.offsetWidth)/2);
   if(ui.evForm){var ef=$('#e-title');if(ef&&!ef.dataset.focused){ef.focus();ef.dataset.focused=1;}}
   if(ui.form){var f=$('#f-title');if(f&&!f.dataset.focused){f.focus();f.dataset.focused=1;}updatePrev();}
