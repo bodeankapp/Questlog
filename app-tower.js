@@ -24,8 +24,8 @@ function dungeonView(){if(!unlocked('dungeon'))return lockedCard('dungeon');if(u
 var KEYIC='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7 1.500l5.500 5.500-4 4V13h3v2.500h-3v2h4V20h-4v2.500h-3V11l-4-4zm0 3.300L4.800 7 7 9.200 9.200 7z"/></svg>';
 /* one floor = one button; its picture is drawn when it comes near the screen */
 function twBuild(){var o=realmOrder(false),e=state.doorOpen?realmOrder(true):[],H=DUNGEON.H,n=baseDone(),h='<div class="fl base" style="aspect-ratio:400/'+H.base+'" data-p="base"></div>',
-    row=function(i,k,by){var b=BOSS.BOSSES[i],st=twSt(i),big=bBig(b),d=k%2?-1:1,s=twSlot(i);
-      return '<button class="fl '+st+(big?' big':'')+(by?' isle':'')+(d>0?' rt':'')+'" data-act="enter" data-id="'+i+'" data-s="'+s+'" style="aspect-ratio:400/'+(by?(big?H.bigIsle:H.isle):(big?H.big:H.floor))+';--acc:'+twAcc(i)+'" aria-label="'+(by?'Beyond ':'Floor ')+k+', '+
+    row=function(i,k,by){var b=BOSS.BOSSES[i],st=twSt(i),big=bBig(b),s=twSlot(i);
+      return '<button class="fl '+st+(big?' big':'')+(by?' isle':'')+'" data-act="enter" data-id="'+i+'" data-s="'+s+'" style="aspect-ratio:400/'+(by?(big?H.bigIsle:H.isle):(big?H.big:H.floor))+';--acc:'+twAcc(i)+'" aria-label="'+(by?'Beyond ':'Floor ')+k+', '+
         (st==='locked'?'level '+b.recLevel+', not reached yet':esc(b.name)+', level '+b.recLevel+(st==='done'?', beaten':', your next fight'))+'"></button>';};
   o.forEach(function(i,x){h+=row(i,x+1,false);});
   h+='<button class="fl door" data-act="'+(n>=9?'door':'dkey')+'" data-s="'+o.length+'" data-p="door" style="aspect-ratio:400/'+H.door+'" aria-label="'+(state.doorOpen?'The open door':n>=9?'Open the door':'The door at the top, '+n+' of 9 key pieces')+'"></button>';
@@ -76,12 +76,12 @@ function towerSync(y){var h=document.getElementById('tw');if(!h){TW.on=false;ret
   TW.focus=null;if(late&&!TW.busy)twWait();}
 
 /* ---------- the hero on the tower ---------- */
-function twSpot(s){var x=twAt(s),c=x&&x.f.classList,g=DUNGEON.GEO,rt,o;if(!x)return null;rt=c.contains('rt');
+function twSpot(s){var x=twAt(s),c=x&&x.f.classList,g=DUNGEON.GEO,o;if(!x)return null;
   o=c.contains('door')?{x:64,b:44}:{x:g.hero,b:g.foot[c.contains('isle')?(c.contains('big')?'bigIsle':'isle'):c.contains('big')?'big':'floor']};
-  return {x:rt?400-o.x:o.x,b:o.b,el:x,face:rt?-1:1};}
+  return {x:o.x,b:o.b,el:x};}
 function twHero(s){var p=twSpot(s),h=TW.el.querySelector('.tw-hero');if(!p)return null;
   if(!h){h=document.createElement('span');h.className='tw-hero';h.innerHTML='<i class="twh-s"></i><span class="twh-w"><span class="twh-i" data-fit data-hero style="'+heroVarsStyle()+'"></span></span>';}
-  p.el.f.appendChild(h);h.style.left=p.x/4+'%';h.style.bottom='calc('+p.b+'*var(--u))';h.querySelector('.twh-w').style.transform=p.face<0?'scaleX(-1)':'';
+  p.el.f.appendChild(h);h.style.left=p.x/4+'%';h.style.bottom='calc('+p.b+'*var(--u))';h.querySelector('.twh-w').style.transform='';
   [].forEach.call(TW.el.querySelectorAll('.fl.me'),function(f){f.classList.remove('me');});p.el.f.classList.add('me');return h;}
 /* wait until every window is closed, then climb */
 function twWait(){clearTimeout(TW.ct);TW.ct=setTimeout(function(){if(!TW.on||TW.busy||!state||state.climb>=towerPos())return;
@@ -91,12 +91,12 @@ function twClimb(){var a=state.climb,b=towerPos(),A=twSpot(a),B=twSpot(b),h,w;if
   twFill(A.el.f);twFill(B.el.f);A.el.f.classList.add('stamp');
   if(twStill()||!document.body.animate){twHero(b);twGoto(b);end();return;}
   TW.busy=true;h=twHero(b);w=h.querySelector('.twh-w');
-  /* the way there, in px from his new place: past the beaten boss to the ladder that just fell down, up, and one step in. From the roof he walks into the light */
-  var u=TW.w/400,rt=A.el.f.classList.contains('rt'),dr=A.el.f.classList.contains('door'),lx=rt?400-DUNGEON.GEO.ladder:DUNGEON.GEO.ladder,
+  /* the way there, in px from his new place: to the ladder that just fell down behind him, up, and one step in. From the roof he walks into the light */
+  var u=TW.w/400,dr=A.el.f.classList.contains('door'),lx=DUNGEON.GEO.ladder,
     ga=A.el.y+A.el.h-A.b*u,gb=B.el.y+B.el.h-B.b*u,T=function(x,y,o){return {transform:'translate('+((x-B.x)*u).toFixed(1)+'px,'+(y-gb).toFixed(1)+'px)',opacity:o==null?1:o};},kf,ms,turn;
-  if(!dr){kf=[T(A.x,ga),T(lx,ga),T(lx,A.el.y+4*u),T(lx,gb),T(B.x,gb)];[0,.36,.84,.92,1].forEach(function(t,i){kf[i].offset=t;});ms=2600;turn=[A.face,-A.face,B.face];}
-  else{kf=[T(A.x,ga),T(200,ga),T(200,ga-10*u,0),T(B.x,gb+40*u,0),T(B.x,gb)];[0,.36,.5,.68,1].forEach(function(t,i){kf[i].offset=t;});ms=1500;turn=[1,B.face,B.face];}
-  var fl=function(d){w.style.transform=d<0?'scaleX(-1)':'';},an;h.classList.add('walk');fl(turn[0]);setTimeout(function(){fl(turn[1]);},ms*.36);setTimeout(function(){fl(turn[2]);},ms*.92);
+  if(!dr){kf=[T(A.x,ga),T(lx,ga),T(lx,A.el.y+4*u),T(lx,gb),T(B.x,gb)];[0,.22,.84,.92,1].forEach(function(t,i){kf[i].offset=t;});ms=2100;turn=[-1,1,1];}
+  else{kf=[T(A.x,ga),T(200,ga),T(200,ga-10*u,0),T(B.x,gb+40*u,0),T(B.x,gb)];[0,.36,.5,.68,1].forEach(function(t,i){kf[i].offset=t;});ms=1500;turn=[1,1,1];}
+  var fl=function(d){w.style.transform=d<0?'scaleX(-1)':'';},an;h.classList.add('walk');fl(turn[0]);setTimeout(function(){fl(turn[1]);},ms*.22);setTimeout(function(){fl(turn[2]);},ms*.92);
   an=h.animate(kf,{duration:ms,easing:'linear'});TW.cam=1;
   var y0=window.scrollY,y1=twY(b),t0=performance.now();(function cam(){var t=Math.min(1,(performance.now()-t0)/ms),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;if(!TW.cam||!TW.on)return;window.scrollTo(0,y0+(y1-y0)*e);if(t<1)requestAnimationFrame(cam);})();
   setTimeout(function(){h.classList.remove('walk');end();},ms+30);}

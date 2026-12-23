@@ -67,8 +67,8 @@ var DUNGEON = (function () {
     { n: 'storm', w: '#4d5c74', s: '#62718a', t: '#6fb0a0', in: '#1f2a40', g: '#b8c8ff', cloth: '#38507e' },
     { n: 'stars', w: '#4f4888', s: '#6e62a6', t: '#f0c45e', in: '#221c4e', g: '#d9a8ff', cloth: '#5a34a0' }
   ];
-  /* the sky outside: the last light at the gate, then storm, then the cold dark of the top. f = height, 0 to 1 */
-  var SKY = [[0, '#a4604a'], [.05, '#6a4a55'], [.2, '#3c3f58'], [.45, '#262d49'], [.7, '#1c1e3c'], [.86, '#181334'], [1, '#141338']];
+  /* the sky outside: a dying red at the gate, then storm, then the cold dark of the top. f = height, 0 to 1 */
+  var SKY = [[0, '#4b3340'], [.06, '#3a3146'], [.2, '#2e3350'], [.45, '#262d49'], [.7, '#1c1e3c'], [.86, '#181334'], [1, '#141338']];
   function sky(f) { var i = 1; f = Math.max(0, Math.min(1, f)); while (i < SKY.length - 1 && f > SKY[i][0]) i++; var a = SKY[i - 1], b = SKY[i]; return mix(a[1], b[1], (f - a[0]) / (b[0] - a[0])); }
   function skyRect(f0, f1, w, h) { return '<linearGradient id="sk" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="' + hex(sky(f0)) + '"/><stop offset="1" stop-color="' + hex(sky(f1)) + '"/></linearGradient><rect width="' + w + '" height="' + h + '" fill="url(#sk)"/>'; }
   function stars(r, x, y, w, h, n, o) { var s = '', i; for (i = 0; i < n; i++) { var a = x + r() * w, b = y + r() * h, z = .8 + r() * r() * 3; s += P([a, b - z * 1.5, a + z * .5, b, a, b + z * 1.5, a - z * .5, b], r() < .25 ? '#ffe3a0' : '#e8ecff', n1((o || 1) * (.35 + r() * .65))); } return s; }
@@ -88,7 +88,7 @@ var DUNGEON = (function () {
     }
     return s;
   }
-  function flame(x, y, z) { return P([x - 6 * z, y, x - 7 * z, y - 8 * z, x - 2 * z, y - 13 * z, x, y - 23 * z, x + 4 * z, y - 12 * z, x + 7 * z, y - 7 * z, x + 5 * z, y], '#f2701d') + P([x - 4 * z, y, x - 4 * z, y - 7 * z, x + 1 * z, y - 16 * z, x + 4 * z, y - 6 * z, x + 3 * z, y], '#ffb02e') + P([x - 2 * z, y, x - 1.5 * z, y - 5 * z, x + .5 * z, y - 9 * z, x + 2 * z, y - 4 * z, x + 1.5 * z, y], '#fff0b8'); }
+  function flame(x, y, z, k) { var a = k ? '#1f9a94' : '#f2701d', b = k ? '#5fe6d2' : '#ffb02e', c = k ? '#e2fff6' : '#fff0b8'; return P([x - 6 * z, y, x - 7 * z, y - 8 * z, x - 2 * z, y - 13 * z, x, y - 23 * z, x + 4 * z, y - 12 * z, x + 7 * z, y - 7 * z, x + 5 * z, y], a) + P([x - 4 * z, y, x - 4 * z, y - 7 * z, x + 1 * z, y - 16 * z, x + 4 * z, y - 6 * z, x + 3 * z, y], b) + P([x - 2 * z, y, x - 1.5 * z, y - 5 * z, x + .5 * z, y - 9 * z, x + 2 * z, y - 4 * z, x + 1.5 * z, y], c); }
   function torch(K, x, y, z, on) { return (on ? halo('hw', x, y - 10 * z, 62 * z) : '') + K.p([x - 2.5 * z, y + 4 * z, x + 2.5 * z, y + 4 * z, x + 1.5 * z, y + 24 * z, x - 1.5 * z, y + 24 * z], '#6b4426') + K.p([x - 7 * z, y - 2 * z, x + 7 * z, y - 2 * z, x + 4 * z, y + 6 * z, x - 4 * z, y + 6 * z], '#7d7f8c', 1.1) + K.p([x, y - 2 * z, x + 7 * z, y - 2 * z, x + 4 * z, y + 6 * z, x, y + 6 * z], '#50525e') + (on ? flame(x, y - 2 * z, z) : ''); }
   function gem(x, y, w, h, c, tilt) { var t = tilt || 0, l = hex(mix(c, '#ffffff', .45)), d = hex(mix(c, '#101030', .45)); return P([x - w, y, x - w * .8 + t * .6, y - h * .7, x + t, y - h, x, y], l) + P([x, y, x + t, y - h, x + w * .8 + t * .6, y - h * .62, x + w, y], d) + P([x - w * .35, y, x - w * .2 + t * .6, y - h * .6, x + t, y - h, x + w * .3, y], c); }
   /* a hanging cloth with the key on it when it belongs to a big boss */
@@ -118,8 +118,8 @@ var DUNGEON = (function () {
 
   /* ---- sizes. A lair picture is 400 wide and 360 high in these units, with its floor line at 286 (lairs/, 800x720) ---- */
   var H = { floor: 274, big: 348, base: 250, door: 400, cap: 190, isle: 332, bigIsle: 412 }, SLAB = { floor: 38, big: 50 };
-  /* how high the feet stand above the lower edge of a floor; hero and ladder are for a floor where he comes from the left (mirrored for the right) */
-  var GEO = { foot: { floor: 60, big: 74, isle: 118, bigIsle: 138 }, line: 286, hero: 56, ladder: 367, boss: 214 };
+  /* how high the feet stand above the lower edge of a floor; hero, ladder and boss are places from the left */
+  var GEO = { foot: { floor: 60, big: 74, isle: 118, bigIsle: 138 }, line: 286, hero: 62, ladder: 34, boss: 226 };
   function skull(K, a, b, k, c) { c = c || '#a89f8c'; return K.p([a - 11 * k, b - 9 * k, a - 7 * k, b - 19 * k, a, b - 21 * k, a + 1 * k, b, a - 5 * k, b, a - 6 * k, b - 4 * k], c, 1.05) + K.p([a, b - 21 * k, a + 6 * k, b - 20 * k, a + 11 * k, b - 10 * k, a + 6 * k, b - 4 * k, a + 5 * k, b, a + 1 * k, b], c, .74) + P([a - 7 * k, b - 11 * k, a - 1.500 * k, b - 9 * k, a - 3 * k, b - 5 * k, a - 6 * k, b - 6 * k], '#0c0810') + P([a + 1.500 * k, b - 9 * k, a + 7 * k, b - 11 * k, a + 6 * k, b - 6 * k, a + 3 * k, b - 5 * k], '#0c0810'); }
   function chain(K, x, y0, y1, w) { return '<path d="M' + n1(x) + ' ' + n1(y0) + 'V' + n1(y1) + '" stroke="' + K.lit('#5d5f6b', x, y0, 0) + '" stroke-width="' + w + '" stroke-dasharray="' + w * 1.700 + ' ' + n1(w * .7) + '" fill="none"/>'; }
 
@@ -172,23 +172,36 @@ var DUNGEON = (function () {
     [[48, 280, 1.2], [70, 288, .9], [348, 282, 1.3], [326, 292, .9], [366, 296, 1]].forEach(function (q) { s += skull(K, q[0], q[1], q[2]); });
     return svg(400, 360, s + chain(K, 96, 0, 120, 4) + chain(K, 318, 0, 90, 4));
   }
-  /* the foot of the tower: gate, path and trees */
+  /* a dead tree: a bent trunk and bare arms. d = the side it leans to */
+  function deadTree(K, x, y, q, d) {
+    var s = '', c = '#3a2f36', arm = function (x0, y0, x1, y1, w) { s += K.p([x + d * x0 * q - w, y + y0 * q, x + d * x0 * q + w, y + y0 * q, x + d * x1 * q, y + y1 * q], c, .8 + K.r() * .5); };
+    s += K.p([x - 10 * q, y + 3, x + 11 * q, y + 3, x + 5 * q + d * 4 * q, y - 44 * q, x - 4 * q + d * 4 * q, y - 44 * q], c, 1.1) + K.p([x + 2 * q, y + 3, x + 11 * q, y + 3, x + 5 * q + d * 4 * q, y - 44 * q, x + d * 4 * q, y - 44 * q], c, .6);
+    arm(4, -40, 16, -112, 4.500 * q); arm(4, -42, -26, -84, 3.600 * q); arm(8, -62, 40, -92, 3 * q); arm(-12, -62, -34, -58, 2 * q); arm(22, -76, 28, -112, 1.900 * q); arm(-18, -74, -14, -104, 1.800 * q); arm(11, -86, -4, -118, 1.900 * q); arm(4, -26, 32, -44, 2.500 * q);
+    return s;
+  }
+  /* the head of someone who came before, on a spike */
+  function spike(K, x, y, h, k, tilt) { return K.p([x - 2.500, y, x + 2.500, y, x + tilt + 1.500, y - h, x + tilt - 1.500, y - h], '#4b3a35', 1.2) + skull(K, x + tilt, y - h + 9 * k, k) + K.p([x + tilt - 1.500, y - h - 10 * k, x + tilt + 1.500, y - h - 10 * k, x + tilt, y - h - 21 * k], '#8d8f9a', 1.2); }
+  /* the foot of the tower: the gate, open like a mouth, with a cold light inside */
   function base() {
-    var h = H.base, z = Z[0], K = Kit(5, [.5, .44, .5], [{ x: 200, y: 96, r: 74, c: WARM, k: .8 }, { x: 60, y: 40, r: 160, c: [1, .5, .35], k: .2 }]), r = K.r, s = '<defs>' + glow('hw', '#ffb04a', .85) + '</defs>', i, gy = 158;
-    s += '<rect width="400" height="' + h + '" fill="' + hex(sky(0)) + '"/>';
-    [[-10, 60, 100, '#6b4650'], [410, 70, 110, '#6b4650'], [30, 30, 60, '#4a3644'], [372, 34, 66, '#4a3644']].forEach(function (m) { s += P([m[0] - m[2], gy, m[0] - 10, gy - m[1], m[0], gy], hex(mix(m[3], '#ffffff', .18))) + P([m[0], gy, m[0] - 10, gy - m[1], m[0] + m[2], gy], m[3]); });
-    s += K.wall(18, 0, 382, gy, 44, 27, mix(z.w, '#3a3038', .4), function (x, y) { return Math.abs(x - 200) < 40 && y > 60; }) + K.p([18, 40, 18, gy + 8, -4, gy + 8], z.s) + K.p([382, 40, 382, gy + 8, 404, gy + 8], z.s, .7);
-    s += P([18, 0, 382, 0, 382, 14, 18, 8], '#0a0818', .4);
-    s += P(archPts(200, 84, 44, 44, gy + 4, 10), '#7a4a1c') + halo('hw', 200, 116, 62, 56);
-    for (i = 0; i < 5; i++) s += P([158 + i * 5, gy + 4 - i * 13, 242 - i * 5, gy + 4 - i * 13, 242 - i * 5, gy - 9 - i * 13, 158 + i * 5, gy - 9 - i * 13], hex(mix('#ffd98a', '#8a5a2c', i * .2))) + P([158 + i * 5, gy - 9 - i * 13, 242 - i * 5, gy - 9 - i * 13, 240 - i * 5, gy - 5 - i * 13, 160 + i * 5, gy - 5 - i * 13], hex(mix('#fff2c4', '#8a5a2c', i * .18)));
-    [-1, 1].forEach(function (d) { for (i = 0; i < 3; i++) s += K.q(200 + d * (44 + i * 9), 74 + i * 2, 200 + d * (53 + i * 9), 72 + i * 3, 200 + d * (53 + i * 9), gy + 6, 200 + d * (44 + i * 9), gy + 5, '#8a5a33', 1.1 - i * .1); s += K.p([200 + d * 44, 96, 200 + d * 71, 98, 200 + d * 71, 104, 200 + d * 44, 102], '#7f858c') + K.p([200 + d * 44, 134, 200 + d * 71, 135, 200 + d * 71, 141, 200 + d * 44, 140], '#7f858c', .8); });
-    s += archRing(K, 200, 84, 44, 44, 84, 16, z.s, 9, z.t) + torch(K, 108, 84, 1.2, 1) + torch(K, 292, 84, 1.2, 1) + banner(K, 46, 34, 32, 80, '#7a1f28') + banner(K, 322, 34, 32, 80, '#7a1f28') + skull(K, 200, 42, 1.5);
-    for (i = -3; i <= 3; i++) s += K.p([200 + i * 11 - 3, 84 - Math.sqrt(1936 - i * i * 121), 200 + i * 11 + 3, 84 - Math.sqrt(1936 - i * i * 121), 200 + i * 11, 84 - Math.sqrt(1936 - i * i * 121) + 24], '#8a8a95'); /* the teeth of the gate */
-    /* ground, path, bushes and pines */
-    s += K.tri(-4, gy, 404, h, 34, '#59603e', .3);
-    var pw = [44, 52, 66, 86, 112]; for (i = 0; i < 4; i++) s += K.q(200 - pw[i], gy + 4 + i * 23, 200 + pw[i], gy + 4 + i * 23, 200 + pw[i + 1], gy + 27 + i * 23, 200 - pw[i + 1], gy + 27 + i * 23, '#8f7663', 1.05 - i * .03) + K.p([200 - pw[i] * .5, gy + 8 + i * 23, 200 + pw[i] * .1, gy + 7 + i * 23, 200 - pw[i] * .1, gy + 20 + i * 23, 200 - pw[i] * .6, gy + 18 + i * 23], '#6b5648');
-    [[20, 184, 1.1], [62, 176, .72], [384, 186, 1.15], [340, 176, .75]].forEach(function (t) { var x = t[0], y = t[1], q = t[2]; s += K.p([x - 5 * q, y, x + 5 * q, y, x + 3 * q, y - 18 * q, x - 3 * q, y - 18 * q], '#7a4e2c'); for (i = 0; i < 3; i++) { var w = (32 - i * 8) * q, b = y - (12 + i * 25) * q, tp = b - 38 * q; s += K.p([x - w, b, x, tp, x - 2 * q, b + 5 * q], '#3a4a3a', 1.1) + K.p([x - 2 * q, b + 5 * q, x, tp, x + w, b], '#27352f', .9); } });
-    [[118, 184, 13], [288, 188, 15], [98, 190, 9]].forEach(function (t) { s += K.p([t[0] - t[2], t[1], t[0] - t[2] * .5, t[1] - t[2] * .9, t[0] + t[2] * .3, t[1] - t[2], t[0], t[1]], '#a5a18e', 1.1) + K.p([t[0], t[1], t[0] + t[2] * .3, t[1] - t[2], t[0] + t[2], t[1]], '#7f7c70'); });
+    var h = H.base, z = Z[0], COLD = [.35, .95, .98], K = Kit(5, [.4, .38, .5], [{ x: 200, y: 120, r: 62, c: COLD, k: 1 }, { x: 200, y: 215, r: 60, c: COLD, k: .4 }]), r = K.r, s = '<defs>' + glow('hw', '#46e0d0', .7) + glow('hr', '#8a2c38', .6) + '</defs>', i, gy = 158, X;
+    s += '<rect width="400" height="' + h + '" fill="' + hex(sky(0)) + '"/>' + halo('hr', 0, 120, 120, 90) + halo('hr', 400, 120, 120, 90);
+    [[-6, 92, 34], [16, 60, 26], [406, 100, 36], [384, 64, 28]].forEach(function (m) { s += K.p([m[0] - m[2], gy + 6, m[0] - 6, gy - m[1], m[0] + 2, gy + 6], '#3b2f42', 1.2) + K.p([m[0] + 2, gy + 6, m[0] - 6, gy - m[1], m[0] + m[2], gy + 6], '#3b2f42', .7); });
+    s += K.wall(18, 0, 382, gy, 46, 28, mix(z.w, '#322b3a', .6), function (x, y) { return Math.abs(x - 200) < 44 && y > 60; }) + K.p([18, 30, 18, gy + 8, -8, gy + 8], '#3a3340') + K.p([382, 30, 382, gy + 8, 408, gy + 8], '#3a3340', .7);
+    s += P([18, 0, 382, 0, 382, 16, 18, 10], '#05030a', .5);
+    for (i = 0; i < 5; i++) { X = 40 + r() * 320; if (Math.abs(X - 200) < 80) continue; var Y = 20 + r() * 70; s += '<path d="M' + n1(X) + ' ' + n1(Y) + 'l' + n1(r() * 16 - 8) + ' 22 ' + n1(r() * 16 - 8) + ' 18 ' + n1(r() * 10 - 5) + ' 26" stroke="#07050b" stroke-width="2.400" fill="none"/>'; }
+    /* inside: steps that go up into a cold light */
+    s += P(archPts(200, 84, 46, 46, gy + 4, 10), '#0b2c33') + halo('hw', 200, 96, 60, 66);
+    for (i = 0; i < 6; i++) s += P([156 + i * 6, gy + 4 - i * 13, 244 - i * 6, gy + 4 - i * 13, 244 - i * 6, gy - 9 - i * 13, 156 + i * 6, gy - 9 - i * 13], hex(mix('#0d2a33', '#2f8f90', i * .17))) + P([156 + i * 6, gy - 9 - i * 13, 244 - i * 6, gy - 9 - i * 13, 242 - i * 6, gy - 5 - i * 13, 158 + i * 6, gy - 5 - i * 13], hex(mix('#2b7a80', '#c8fff2', i * .17)));
+    /* teeth above and below, and iron doors torn open */
+    for (i = -3; i <= 3; i++) { X = 200 + i * 12; Y = 84 - Math.sqrt(2116 - i * i * 144); s += K.p([X - 6, Y - 2, X, Y - 2, X, Y + 32 - Math.abs(i) * 3], '#b9ae98', 1.1) + K.p([X, Y - 2, X + 6, Y - 2, X, Y + 32 - Math.abs(i) * 3], '#b9ae98', .6); }
+    [-1, 1].forEach(function (d) { s += K.q(200 + d * 46, 78, 200 + d * 78, 64, 200 + d * 82, gy + 12, 200 + d * 46, gy + 5, '#3f3f4b', 1.1) + [92, 118, 144].map(function (y) { return K.p([200 + d * 46, y, 200 + d * 80, y - 4, 200 + d * 80, y + 2, 200 + d * 46, y + 5], '#62626f', 1.1); }).join(''); [100, 128].forEach(function (y) { s += K.p([200 + d * 62 - 4, y + 4, 200 + d * 62 + 4, y + 4, 200 + d * 58, y - 13], '#85858f', 1.1); }); });
+    s += archRing(K, 200, 84, 46, 46, 84, 18, '#6a6270', 9) + skull(K, 200, 42, 2.100) + K.p([178, 24, 156, 6, 160, -6, 188, 12], '#8f836f') + K.p([222, 24, 244, 6, 240, -6, 212, 12], '#8f836f', .7) + P([193, 24, 197, 26, 195, 30, 191, 29], '#7dffec', 1) + P([207, 26, 212, 23, 210, 29, 205, 30], '#7dffec', 1);
+    [-1, 1].forEach(function (d) { X = 200 + d * 112; s += halo('hw', X, 82, 50) + K.p([X - 3, 94, X + 3, 94, X + 2, 124, X - 2, 124], '#4a4a55') + K.p([X - 11, 84, X + 11, 84, X + 6, 96, X - 6, 96], '#5d5d69', 1.2) + flame(X, 84, 1.250, 1) + banner(K, 200 + d * 152 - 15, 26, 30, 84, '#5a1620'); });
+    /* dead ground, a trodden path, and those who came before */
+    s += K.tri(-4, gy, 404, h, 32, '#413c44', .45);
+    var pw = [46, 54, 68, 88, 114]; for (i = 0; i < 4; i++) s += K.q(200 - pw[i], gy + 4 + i * 23, 200 + pw[i], gy + 4 + i * 23, 200 + pw[i + 1], gy + 27 + i * 23, 200 - pw[i + 1], gy + 27 + i * 23, '#6d6168', 1.1 - i * .08) + K.p([200 - pw[i] * .5, gy + 8 + i * 23, 200 + pw[i] * .1, gy + 7 + i * 23, 200 - pw[i] * .1, gy + 20 + i * 23, 200 - pw[i] * .6, gy + 18 + i * 23], '#4f454e');
+    s += deadTree(K, 26, 182, 1.150, 1) + deadTree(K, 378, 186, 1.200, -1) + deadTree(K, 72, 174, .6, -1);
+    s += spike(K, 122, 186, 44, 1.050, -3) + spike(K, 282, 188, 50, 1.150, 4) + spike(K, 98, 206, 62, 1.300, 3) + spike(K, 312, 210, 58, 1.300, -4) + skull(K, 148, 212, 1) + skull(K, 262, 226, 1.200) + skull(K, 350, 216, .9);
     return svg(400, h, s);
   }
   /* the summit: battlements and the door with its nine locks. n = key pieces, open = the door stands open */
