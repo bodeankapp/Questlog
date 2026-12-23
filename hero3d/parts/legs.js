@@ -1,6 +1,7 @@
 /* legs pieces. build({kind,r,name,seed,colors,eq}) -> {add:{joint:[Mesh|Group]}, hide:[body piece names], tick?(t)}
    pants (joggers, cargo, trousers, breeches) | greaves (greaves, cuisses, tassets, chaps, wraps) | tights | shorts (shorts, kilt).
    Everything is laid on a leg profile: a list of rings [y,rx,rz,x,z] from top to bottom, x counted outwards. Angles: 0 = front, PI/2 = outside of the leg. */
+import {gild} from '../legend.js';
 import {THREE,rng,C,RARITY,geo,mesh,group,box,gem,cloth,plate,place} from '../kit.js';
 export const KINDS=['pants','greaves','tights','shorts'];
 const PI=Math.PI,OUT=PI/2;
@@ -39,7 +40,9 @@ const flame=(s,q)=>{const m=mesh(geo([[0,1.25,0],[-.40,.74,.22],[.42,.90,-.12]].
 /* chunky pouch with a flap and a buckle */
 const pouch=(w,h,e,c,c2,m)=>group(mesh(box(w,h,e,{top:.92}),c,{jit:.13}),mesh(box(w*1.12,h*.42,e*1.18,{top:.84}),c2,{at:[0,h*.34,0]}),mesh(box(w*.2,h*.34,.014),m,{kind:'metal',at:[0,h*.14,e*.6]}));
 
-export function build({kind,r=0,name='',seed=1,colors={},eq={}}){
+/* legendary gets its wings, suns and golden dust from legend.js */
+export function build(o){return (o.r|0)===4?gild("legs",make(o),o):make(o);}
+function make({kind,r=0,name='',seed=1,colors={},eq={}}){
   if(!KINDS.includes(kind))kind='pants';r=Math.max(0,Math.min(5,r|0));eq=eq||{};
   const q=rng(seed),nm=name.toLowerCase(),has=x=>x.test(nm),R=RARITY[r],side=q()<.5?1:-1;
   const kilt=kind==='shorts'&&has(/kilt/),chaps=has(/chaps/),wraps=has(/wraps/),tass=has(/tasset/),cuis=has(/cuisse/);

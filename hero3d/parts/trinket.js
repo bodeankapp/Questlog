@@ -1,5 +1,6 @@
 /* trinket pieces, drawn 2-3 times too big so they read on a phone. build({kind,r,name,seed,colors,eq}) -> {add:{joint:[..]}, hide:[], tick(t)}
-   Pendants hang on the chest (torso z about .49), belt charms on the hero's left hip, orb and sigil float by the left shoulder. aura(eq): full-body effect for a strong set. */
+   Pendants hang on the chest (torso z about .49), belt charms on the hero's left hip, orb and sigil float by the left shoulder. */
+import {gild,wing} from '../legend.js';
 import {THREE,C,rng,loft,geo,plate,box,gem,rock,ring,mesh as kitMesh,group,place,bake} from '../kit.js';
 export const KINDS=['amulet','ring','watch','coin','medal','compass','hourglass','key','bookmark','wristband','orb','sigil'];
 /* body = the trinket's own material, edge = its trim, face = dials and inlays, dark = recesses, gem = stone colour, lit = the stone gives light */
@@ -37,13 +38,17 @@ function line(p,r,{size=1}={}){const P=PAL[r];let len=0;const q=path(p,24);for(l
 function live(kids,at,rot){const i=bake(group(kids)),o=group(i);o.userData.live=true;place(o,at,rot);return{o,i};}
 function flames(ticks,at,n,w,h,seed,arc=0){const q=rng(seed),k=[];for(let i=0;i<n;i++){const x=n>1?(i/(n-1)-.5)*w:0,s=(.75+q()*.5)*(1-Math.abs(x)/w*.7);[[1,'#ff6a1c',0],[.55,'#ffc24a',.012]].forEach(([z,c,f])=>k.push(mesh(loft([{y:0,rx:.032*z,rz:.026*z},{y:h*.34*s*z,rx:.040*z,rz:.03*z,x:.012},{y:h*s*z,rx:.002,rz:.002,x:-.02+q()*.05}],{n:4,rot:q()*2}),c,{kind:'glow',at:[x,arc*x*x,f]})));}
   const f=live(k,at);ticks.push(t=>{const a=Math.sin(t*9+seed%7),b=Math.sin(t*5.3+seed%5);f.i.scale.set(1+b*.05,1+a*.13+b*.08,1);f.i.rotation.z=b*.06;});return f.o;}
+/* legendary: small ivory wings with gold tips on both sides */
+const wings4=(R,at=[0,0,-.05])=>place(group([1,-1].map(d=>place(group(wing(d,{k:3,l0:R*2.05,l1:R*1.45,a0:.55,a1:1.45,w:R*.30,bend:.12,seed:4})),[d*R*.80,R*.15,0]))),at);
 /* what surrounds a round piece of radius R: the higher the rarity, the richer the outline */
 function setting(r,R,ticks,seed){const P=PAL[r],o=[];
   if(r===0)o.push(mesh(box(.05,.09,.075),P.edge,{at:[0,R*.96,0]}));
   if(r===1)[.785,2.356,3.927,5.498].forEach(a=>o.push(mesh(gem(.036,1),P.body,{kind:'metal',at:[Math.cos(a)*R,Math.sin(a)*R,.02]})));
   if(r===2)o.push(mesh(cut(star(4,R*1.42,R*.86),.02,.03),P.edge,{kind:'metal',at:[0,0,-.02]}));
   if(r===3)[-2.75,-2.2,-1.571,-.94,-.39].forEach((a,i)=>{const l=[.7,.95,1.35,.95,.7][i];o.push(mesh(new THREE.OctahedronGeometry(.04,0).scale(1,2.1*l,1),i%2?P.edge:P.gem,{kind:i%2?'metal':'glow',at:[Math.cos(a)*R*1.12,Math.sin(a)*R*1.12,-.005],rot:[0,0,a-Math.PI/2]}));});
-  if(r===4){o.push(mesh(cut(star(12,R*1.5,R*1.02),.03,.03),P.body,{kind:'metal',at:[0,0,-.025],jit:.14}),mesh(cut(star(4,R*1.72,R*.7),.02,.03),P.edge,{at:[0,0,-.035]}));}
+  if(r===4){/* a golden sun that turns behind the piece, held by a pair of ivory wings, two sparks of blue */
+    const s=live([mesh(cut(star(12,R*1.62,R*1.08),.03,.03),P.body,{kind:'metal',jit:.14}),mesh(ring(R*1.30,R*.055,{n:16,m:3}),P.edge,{at:[0,0,.022]})],[0,0,-.03]);ticks.push(t=>{s.i.rotation.z=t*.35;});
+    o.push(s.o,wings4(R),...[-1,1].map(d=>mesh(gem(R*.17,1.5),'#6cc4ff',{kind:'glow',at:[d*R*1.12,R*.52,.03]})));}
   if(r===5){const q=rng(seed);o.push(mesh(cut(Array.from({length:14},(_,i)=>{const a=Math.PI/2+i/14*T,l=i%2?.95:1.32+q()*.28;return[Math.cos(a)*R*l,Math.sin(a)*R*l];}),.03,.04),P.dark,{kind:'metal',at:[0,0,-.03],jit:.2}),mesh(ring(R*1.03,.014,{n:12,m:3}),P.gem,{kind:'glow',at:[0,0,.012]}),flames(ticks,[0,R*.72,-.045],5,R*1.7,R*1.25,seed,-1.6));}
   if(r>2)o.push(halo(R*2.3,P.gem,r===3?.55:.65,[0,0,-.055]));return o;}
 /* ---- pendants (origin = the ring they hang on) ---- */
@@ -81,6 +86,7 @@ function hourglass({r,seed},ticks){const P=PAL[r],sand=['#d9b36a','#d9b36a','#7f
   o.push(mesh(loft([{y:-.142,rx:.088,rz:.088},{y:-.09,rx:.085,rz:.085},{y:-.035,rx:.012,rz:.012}],{n:7}),sand,{kind:lk,jit:.12}),mesh(loft([{y:.02,rx:.012,rz:.012},{y:.085,rx:.075,rz:.075},{y:.10,rx:.03,rz:.03}],{n:7}),sand,{kind:lk,jit:.12}),mesh(box(.012,.09,.012),sand,{kind:lk,at:[0,-.01,0]}),mesh(loft([{y:-.145,rx:.10,rz:.10},{y:-.08,rx:.098,rz:.098},{y:0,rx:.024,rz:.024},{y:.08,rx:.098,rz:.098},{y:.145,rx:.10,rz:.10}],{n:7,cap:false}),'#4b6874',{kind:'haze'}));
   if(r===2||r===4)[-1,1].forEach(s=>[.17,-.17].forEach(y=>o.push(mesh(gem(.04,1.2),r===4?P.edge:P.gem,{kind:'metal',at:[s*W*1.08,y,.02]}))));
   if(r===3)[-1,0,1].forEach(s=>o.push(mesh(gem(.036,2),P.gem,{kind:'glow',at:[s*.075,-.245+Math.abs(s)*.02,0]})));
+  if(r===4)o.push(wings4(.13,[0,.03,-.03]));
   if(r===4)o.push(mesh(cut(star(8,.11,.06),.03),P.body,{kind:k,at:[0,.17,.135]}),mesh(cut(star(8,.11,.06),.03),P.body,{kind:k,at:[0,-.17,.135]}));
   if(r===5){[-1,1].forEach(s=>[1,-1].forEach(f=>o.push(mesh(loft([{y:0,rx:.034,rz:.034},{y:.13,rx:.003,rz:.003,x:s*.05}],{n:4}),P.dark,{kind:k,at:[s*W*.95,f*.17,0],rot:[f<0?Math.PI:0,0,-s*.5*(f<0?-1:1)]}))));o.push(flames(ticks,[0,.20,0],4,.18,.16,seed));}
   if(r>2)o.push(halo(.33,P.gem,.6,[0,0,-.10]));return[eyelet(P,'metal'),place(group(o),[0,-.27,0],[.05,-.36,.06])];}
@@ -98,7 +104,7 @@ function bookmark({r,seed},ticks){const P=PAL[r],q=rng(seed),cover=['#5d6b45','#
   o.push(mesh(box(w-.03,h-.035,d-.03),r===5?'#5a3a2c':C.bone,{at:[.012,0,0],jit:.12}),...[-1,1].map(s=>mesh(box(w,h,.024),cover,{at:[0,0,s*(d/2-.006)],jit:.13,seed:s+4})),mesh(box(.034,h,d+.012),cover,{at:[-w/2,0,0],jit:.13}),mesh(box(.05,.034,d+.03),r===5?P.edge:P.body,{kind:P.k,at:[-w/2+.006,.09,0]}),mesh(box(.05,.034,d+.03),r===5?P.edge:P.body,{kind:P.k,at:[-w/2+.006,-.09,0]}));
   const z=d/2+.008;if(r>0)[[1,1],[1,-1]].forEach(([a,b])=>o.push(mesh(cut(a*b>0?[[.028,-.05],[.028,.028],[-.05,.028]].map(p=>[p[0]*a,p[1]*b]):[[.028,-.028],[.028,.05],[-.05,-.028]],.012,.004,[a*.012,b*.012]),P.body,{kind:k,at:[a*(w/2-.026),b*(h/2-.026),z]})));
   if(r===5)o.push(mesh(cut([[.05,0],[0,.075],[-.05,0],[0,-.075]],.03),P.gem,{kind:'glow',at:[0,.02,z]}),mesh(ring(.085,.012,{n:6,m:3}),P.edge,{kind:k,at:[0,.02,z]}),flames(ticks,[0,h/2,0],5,.2,.17,seed));else o.push(mesh(cut(r<2?poly(4,.055):star(r===4?8:4,.08,.035),.028,.004),r===3?P.gem:r===4?P.body:P.edge,{kind:r===3?'glow':k,at:[.005,.02,z]}));
-  if(r===3)[-1,1].forEach(s=>o.push(mesh(gem(.03,2),P.gem,{kind:'glow',at:[.13,s*.14,z-.02],rot:[0,0,-s*.6]})));if(r===4)o.push(mesh(ring(.098,.011,{n:10,m:3}),P.edge,{kind:k,at:[.005,.02,z]}));
+  if(r===3)[-1,1].forEach(s=>o.push(mesh(gem(.03,2),P.gem,{kind:'glow',at:[.13,s*.14,z-.02],rot:[0,0,-s*.6]})));if(r===4)o.push(mesh(ring(.098,.011,{n:10,m:3}),P.edge,{kind:k,at:[.005,.02,z]}),wings4(.14,[0,.10,-.06]));
   /* the bookmark itself: a long ribbon out of the pages with a charm at the end */
   const tail=(x,l,s)=>{const y0=-h/2+.05,L=[[0,0],[.35,.012],[.7,-.01],[1,.02]],v=[];for(let i=0;i<3;i++){const a=L[i],b=L[i+1],ya=y0-a[0]*l,yb=y0-b[0]*l,za=.066+a[1]+a[0]*.03,zb=.066+b[1]+b[0]*.03,W=.044;v.push(x-W,ya,za,x-W,yb,zb,x+W,yb,zb,x-W,ya,za,x+W,yb,zb,x+W,ya,za);if(i===2)v.push(x-W,yb,zb,x-W,yb-.075,zb+.01,x,yb,zb,x,yb,zb,x+W,yb-.075,zb+.01,x+W,yb,zb);}return mesh(geo(v),rib,{kind:P.lit&&r!==4?'glow':'matte',grad:.25,jit:.12,seed:s});};
   o.push(tail(.035,.34,1),mesh(cut(star(4,.055,.024),.025),P.body,{kind:k,at:[.035,-h/2-.20,.115]}));if(r>1)o.push(mesh(gem(.028,1.3),P.lit?P.gem:P.edge,{kind:P.lit?'glow':k,at:[.035,-h/2-.20,.135]}));if(r>2)o.push(halo(.34,P.gem,.5,[0,-.02,-.08]));
@@ -162,21 +168,11 @@ function chest(kids,r,ticks){const y=.60,z=.495,p=[[.012,y,z],[.14,.715,.468],[.
 function belt(kids,r,ticks,drop=.1){const A=[.385,-.02-drop,.315];const f=live(kids,A,[-.04,.38,0]);ticks.push(t=>{f.i.rotation.z=Math.sin(t*1.5+1)*.045;f.i.rotation.x=Math.sin(t*1.1)*.02;});
   return{belt:[...line([[.12,.02,.292],[.20,-.055,.325],[.30,-.045,.325],[.335,.055,.25]],r,{size:.85}),...line([[.335,.055,.25],[.375,.0,.30],A],r,{size:.95}),mesh(box(.075,.10,.05),PAL[r].body,{kind:'metal',at:[.325,.03,.235],rot:[0,.85,0]})]
     .concat(f.o)};}
-export function build(o){const kind=KINDS.includes(o.kind)?o.kind:'amulet',r=Math.max(0,Math.min(5,o.r|0)),e={...o,kind,r,seed:o.seed>>>0||1},ticks=[];let add;
+/* legendary gets its wings, suns and golden dust from legend.js */
+export function build(o){return (o.r|0)===4?gild("trinket",make(o),o):make(o);}
+function make(o){const kind=KINDS.includes(o.kind)?o.kind:'amulet',r=Math.max(0,Math.min(5,o.r|0)),e={...o,kind,r,seed:o.seed>>>0||1},ticks=[];let add;
   if(kind==='amulet')add=chest(amulet(e,ticks),r,ticks);else if(kind==='compass')add=chest(compass(e,ticks),r,ticks);
   else if(kind==='medal'){add={torso:[place(group(medal(e,ticks)),[.20,.585,.455],[-.03,.30,-.03],1.12)]};}
   else if(kind==='ring')add=ringPart(e,ticks);else if(kind==='wristband')add=wristband(e,ticks);else if(kind==='orb')add=orb(e,ticks);else if(kind==='sigil')add=sigil(e,ticks);
   else add=belt({watch,coin,hourglass,key,bookmark}[kind](e,ticks),r,ticks,{watch:.13,coin:.06,hourglass:.10,key:.10,bookmark:.08}[kind]);
   return{add,hide:[],tick:t=>ticks.forEach(f=>f(t))};}
-/* ---- full-body effect for a strong set. eq = {slot:{r}|null}. One moving mesh (motes or embers), never in front of the face ---- */
-export function aura(eq){const L=Object.keys(eq||{}).map(k=>eq[k]).filter(Boolean),R=e=>e.r!==undefined?e.r:e.rarity|0,myth=L.filter(e=>R(e)>=5).length>=3;if(!myth&&L.filter(e=>R(e)>=4).length<3)return null;
-  const q=rng(myth?77:55),N=myth?20:13,W=myth?14:0,base=new THREE.OctahedronGeometry(1,0).attributes.position,nv=base.count,M=N*nv,A=new Float32Array((M+W*12)*3),col=new Float32Array(A.length),c=new THREE.Color(),P=[];
-  for(let i=0;i<N;i++){P.push({a:q()*T,d:.66+q()*.34,h:(i+q()*.8)/N,v:myth?.13+q()*.12:.035+q()*.03,s:myth?.015+q()*.017:.022+q()*.016,w:(q()-.5)*(myth?.5:.22),f:q()*T});c.set(myth?['#e8300a','#ff4c0e','#ff7018'][i%3]:['#ffae2a','#ffc040','#ffd870'][i%3]);for(let j=0;j<nv;j++)c.toArray(col,(i*nv+j)*3);}
-  /* mythic: a low rim of ember light around the feet, fading inwards over the ground and upwards to ankle height */
-  const LV=[0,1,0],ORD=[[0,0],[0,1],[1,1],[0,0],[1,1],[1,0]];/* brightness per height step; corner order of one panel: [side, step] */
-  for(let i=0;i<W;i++)for(let l=0;l<2;l++)ORD.forEach(([e,u],j)=>{const k=(i+e)%W,a=k/W*T,n=l+u,h=[.012,.03,.27+.09*Math.sin(k*2.4)][n],d=[.62,1,1.12][n];A.set([Math.cos(a)*.62*d,h,Math.sin(a)*.50*d+.05],(M+(i*2+l)*6+j)*3);});
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(A,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));const m=new THREE.Mesh(g,light());m.userData.k='haze';m.frustumCulled=false;const o=group(m);o.userData.live=true;
-  const tick=t=>{for(let i=0;i<N;i++){const p=P[i],u=(p.h+t*p.v)%1,a=p.a+t*p.w+(myth?u*1.2:0),d=p.d*(myth?1-u*.18:1),y=(myth?.05:.35)+u*(myth?2.5:2.6),s=p.s*Math.min(1,u*7,(1-u)*4)*(.8+.2*Math.sin(t*(myth?7:2)+p.f)),x=Math.cos(a)*d+Math.sin(t*1.1+p.f)*.04,z=Math.sin(a)*d*.85;for(let j=0;j<nv;j++){const k=(i*nv+j)*3;A[k]=x+base.getX(j)*s;A[k+1]=y+base.getY(j)*s*1.7;A[k+2]=z+base.getZ(j)*s;}}
-    for(let i=0;i<W;i++)for(let l=0;l<2;l++)ORD.forEach(([e,u],j)=>{const f=(.10+.035*Math.sin(t*2.3+(i+e)%W*1.8))*LV[l+u],k=(M+(i*2+l)*6+j)*3;col[k]=f;col[k+1]=f*.24;col[k+2]=f*.03;});
-    g.attributes.position.needsUpdate=true;if(W)g.attributes.color.needsUpdate=true;};
-  tick(0);return{add:{root:[o]},tick};}

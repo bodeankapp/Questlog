@@ -4,6 +4,7 @@
    Everything is worn low over the brow. In the narrow shadow below it two calm eyes glow, faint at common, bright at mythic, and blink now and then.
    Rule for the neck: nothing wider than .20 goes lower than y .09, so the head can turn 0.3 rad without touching scarf, collar or shoulders. */
 import {herZ} from '../herface.js';
+import {gild} from '../legend.js';
 import {THREE,C,RARITY,rng,loft,geo,plate,box,gem,mesh as kmesh,group,cloth,place} from '../kit.js';
 export const KINDS=['cap','hat','hood','helm','visor','band','crown','beanie'];
 const PI=Math.PI,F=PI/8,DARK='#15100f';
@@ -80,7 +81,7 @@ function cap({r,q,R,sd,accent}){const H=[],L=[],main=[C.moss,'#5d6b78','#4d6f92'
     H.push(metal(plate([[0,-.075],[.06,-.03],[.075,.05],[0,.105],[-.075,.05],[-.06,-.03]],.03,{bevel:.01}),trim,{at:[0,.415,.292],rot:[-.12,0,0]}),(q.glow?glow:metal)(gem(.028,1.4),q.glow||'#5f9fd0',{at:[0,.425,.315]}));}
   if(r===2||r===3)H.push(mesh(feather(.34,.05,{bend:.5,seed:4}),r===2?C.bone:'#b79be0',{at:[sd*.27,.40,-.02],rot:[-.55,0,-sd*.32],jit:.12}),mesh(feather(.24,.042,{bend:.5,seed:8}),r===2?accent:q.cloth,{at:[sd*.285,.39,-.06],rot:[-.85,0,-sd*.5],jit:.12}));
   if(r===3)H.push(...[0,1,2].map(i=>glow(plate([[0,-.03],[.018,0],[0,.03],[-.018,0]],.012),q.glow,{at:[-sd*(.13+i*.055),.50-i*.012,.225-i*.065],rot:[-.35,-sd*(.55+i*.25),0]})));
-  if(r===4)H.push(metal(hoop(.40,.028,.29,.30,{z:-.012,t:.03}),trim),...[0,1,2,3].map(i=>metal(tube([[0,0,0,.013],[0,.12,-.028,.013],[0,.19,-.10,.010]],4),trim,{at:[Math.sin(i*PI/2+PI/4)*.262,.44,Math.cos(i*PI/2+PI/4)*.27-.012],rot:[0,i*PI/2+PI/4,0]})),...both(s=>[wing(s,[C.ivory,trim],{l:.32,at:[.285,.40,-.03]})]));
+  if(r===4)H.push(metal(hoop(.40,.028,.29,.30,{z:-.012,t:.03}),trim),...[0,1,2,3].map(i=>metal(tube([[0,0,0,.013],[0,.12,-.028,.013],[0,.19,-.10,.010]],4),trim,{at:[Math.sin(i*PI/2+PI/4)*.262,.44,Math.cos(i*PI/2+PI/4)*.27-.012],rot:[0,i*PI/2+PI/4,0]})),null);
   if(r===5){H.push(...both(s=>[horn(s,'#4a3a40',{r:.042,l:.78,at:[.24,.44,.0]})]),glow(hoop(.398,.016,.288,.298,{z:-.012,t:.03}),q.glow));
     const f=live(glow(flames([[0,0,0,.26,.055],[0,.0,-.10,.21,.048],[0,-.03,-.19,.17,.042],[0,-.02,.09,.17,.042]]),q.glow,{at:[0,.62,-.02]}));H.push(f);L.push([f,'flame']);}
   const e=eyes(r,{y:.221});L.push([e,'eyes']);return {head:[...coif(r),e,low(.044,H)],hide:['hair'],live:L};}
@@ -111,7 +112,7 @@ function hard({r,q,sd,accent}){const H=[],L=[],main=['#d59a2c','#c8682c','#5d86a
   if(r<2)H.push(mesh(plate([[-.05,-.035],[.05,-.045],[.045,.04],[-.055,.045]],.014),r?accent:C.linen,{at:[sd*.20,.49,.17],rot:[-.25,sd*.85,.2]}));
   if(r>=2)H.push(...both(s=>[metal(loft([{y:-.02,rx:.085,rz:.095},{y:.03,rx:.07,rz:.08}],{n:6}),tr,{at:[s*.262,.22,0],rot:[0,0,-s*PI/2]}),metal(tube([[s*.275,.24,0,.016],[s*.30,.36,0,.016]],4),tr)]));
   if(r===3)H.push(...both(s=>[glow(gem(.03,1.6),q.glow,{at:[s*.305,.22,0]})]));
-  if(r===4)H.push(...both(s=>[wing(s,[C.ivory,C.gold],{at:[.30,.40,-.05],l:.34})]));
+  if(r===4)H.push(null);
   if(r===5){H.push(...both(s=>[horn(s,'#4a3a40',{r:.05,l:.95,at:[.26,.42,-.02]})]));const f=live(glow(flames([[0,0,.08,.17,.042],[0,.02,-.02,.25,.055],[0,0,-.12,.19,.045]]),q.glow,{at:[0,.63,-.02]}));H.push(f);L.push([f,'flame']);}
   const e=eyes(r,{y:.221});L.push([e,'eyes']);return {head:[...coif(r),e,low(.050,H)],hide:['hair'],live:L};}
 /* hood: half profiles [x,y,z] from the bottom to the peak, front lip to back */
@@ -163,8 +164,8 @@ function helm({r,q,R,sd,accent}){const closed=r===5,H=[],L=[],main=[C.leather,'#
   const crest=(c,h,w=.034)=>Array.from({length:10},(_,i)=>{const a=.42+i*.262,k=h*(.72+.5*Math.sin(i/9*PI*.9+.35));return mesh(loft([{y:-.03,rx:w,rz:.050},{y:k*.62,rx:w*1.25,rz:.062,z:-.01},{y:k,rx:w*.25,rz:.014,z:-.045}],{n:4,rot:PI/4,jag:.06,seed:i}),c,{at:[0,.36+Math.sin(a)*.275,Math.cos(a)*.27-.018],rot:[PI/2-a-.12,0,0],jit:.16,grad:-.2,seed:i});});
   if(r===2)H.push(...crest('#3d6d9c',.15),metal(tube([[0,.40,.30,.022],[0,.53,.250,.030],[0,.635,.08,.034],[0,.64,-.10,.034],[0,.52,-.28,.024]],4),trim),metal(gem(.032,1.5),'#5f9fd0',{at:[0,.385,.345]}));
   if(r===3)H.push(...both(s=>[horn(s,'#cfc3a4',{r:.06,l:1.05,at:[.265,.43,.0]}),metal(hoop(0,.04,.078,.078,{n:6,t:.03}),trim,{at:[s*.285,.432,.0],rot:[0,0,-s*1.4]})]),metal(tube([[0,.37,.335,.022],[0,.53,.26,.032],[0,.65,.08,.036],[0,.66,-.10,.034],[0,.52,-.29,.022]],4),trim),glow(gem(.034,1.7),q.glow,{at:[0,.40,.358]}),...[0,1].map(i=>mesh(feather(.50-i*.12,.075,{bend:.55,n:5,seed:5+i}),i?'#8a6cc0':q.cloth,{at:[0,.60-i*.05,-.14-i*.04],rot:[-1.15-i*.3,0,sd*(i?.25:-.1)],jit:.15})));
-  if(r===4)H.push(...crest('#b5452f',.21,.038),metal(tube([[0,.40,.30,.024],[0,.545,.255,.032],[0,.655,.08,.036],[0,.66,-.10,.036],[0,.54,-.285,.026]],4),trim),glow(gem(.036,1.6),q.glow,{at:[0,.385,.335]}),
-    ...both(s=>[wing(s,[C.ivory,'#d9b75c'],{n:4,l:.46,w:.07,at:[.30,.40,.0]}),metal(loft([{y:-.02,rx:.075,rz:.075},{y:.025,rx:.05,rz:.05}],{n:6}),trim,{at:[s*.30,.36,.01],rot:[0,0,-s*PI/2]})]));
+  if(r===4)H.push(...crest('#b5452f',.31,.042),metal(tube([[0,.40,.30,.024],[0,.545,.255,.032],[0,.655,.08,.036],[0,.66,-.10,.036],[0,.54,-.285,.026]],4),trim),glow(gem(.036,1.6),q.glow,{at:[0,.385,.335]}),
+    ...both(s=>[metal(loft([{y:-.02,rx:.075,rz:.075},{y:.025,rx:.05,rz:.05}],{n:6}),trim,{at:[s*.30,.36,.01],rot:[0,0,-s*PI/2]})]));
   if(r===5){/* fully closed: two plates with a burning slit between them */
     H.push(mesh(loft([{y:-.16,rx:.125,rz:.125,z:-.03},{y:.14,rx:.15,rz:.15,z:-.01}],{n:7}),'#1d181f',{grad:.4}),mesh(loft([{y:.10,rx:.19,rz:.20},{y:.34,rx:.245,rz:.245}],{n:8,rot:F}),DARK,{jit:.04}),
       metal(wrap([{y:.092,rx:.205,rz:.222,a0:-1.1,a1:1.1,ridge:.03},{y:.14,rx:.265,rz:.272,a0:-1.45,a1:1.45,ridge:.055},{y:.205,rx:.288,rz:.292,a0:-1.62,a1:1.62,ridge:.07,dy:.035}],{n:6,t:.025}),dk,{jit:.12,seed:6}),
@@ -184,7 +185,7 @@ function visor({r,q,R,sd,accent,name}){const H=[],L=[],gog=/goggle/i.test(name),
     if(r>=1)H.push((r===1?mesh:metal)(tube([-1.15,-.6,0,.6,1.15].map(a=>[Math.sin(a)*.292,.355+(1-Math.abs(a)/1.15)*(r>=2?.06:.02),Math.cos(a)*.308+(a===0?.055:0),.016]),4),trim));}
   if(blind||r===1||r>=4)H.push(...both(s=>[pl(wrap([{y:.14,rx:.292,rz:.30,a0:s*1.2,a1:s*1.75},{y:.26,rx:.312,rz:.31,a0:s*1.05,a1:s*2.0},{y:.37,rx:.305,rz:.30,a0:s*1.2,a1:s*1.85}],{n:2,t:.03}),r===1?C.leather:trim,{seed:s+4,jit:.12})]));
   if(r===3)H.push(...both(s=>[metal(plate([[-.05,-.03],[.06,-.05],[.05,.02],[-.02,.20]],.026,{bevel:.008}),trim,{at:[s*.292,.31,.0],rot:[0,-s*PI/2+(s<0?PI:0),0]}),glow(gem(.028,1.6),q.glow,{at:[s*.305,.29,.02]})]),glow(gem(.03,1.7),q.glow,{at:[0,.40,.352]}));
-  if(r===4)H.push(...both(s=>[wing(s,[C.ivory,'#d9b75c'],{n:3,l:.36,w:.055,at:[.312,.32,-.02]})]),glow(gem(.034,1.6),'#e2553a',{at:[0,.40,.352]}));
+  if(r===4)H.push(null,glow(gem(.034,1.6),'#e2553a',{at:[0,.40,.352]}));
   if(r===5){H.push(...both(s=>[horn(s,'#5a474f',{r:.045,l:.85,at:[.27,.34,.06]})]));const f=live(glow(flames([[-.14,0,-.05,.15,.034],[-.07,.03,.0,.17,.036],[0,.06,.03,.22,.042],[.07,.03,.0,.17,.036],[.14,0,-.05,.15,.034]]),q.glow,{at:[0,.36,.30]}));H.push(f);L.push([f,'flame']);}
   const e=eyes(r,gog||r===2?{x:.118,y:.216,z:.366,s:1.3}:{x:.082,y:.206,z:.316,s:1.3});L.push([e,'eyes']);return {head:[...coif(r,undefined,'visor'),e,over(...H.flat(3).filter(Boolean))],hide:['hair'],live:L};}
 function band({r,q,R,sd,accent,name}){const H=[],L=[],cl=/circlet/i.test(name)||r>=2&&!/sweat|headband/i.test(name),y=.325,main=[accent,C.moss,q.main,q.cloth,q.under,'#4a1d1a'][r],trim=[C.linen,C.iron,C.steel,'#a9a2bd',C.gold,'#4a3f48'][r];
@@ -244,6 +245,8 @@ function beanie({r,q,R,sd,accent}){const H=[],L=[],main=['#7a6a4a','#6b7a4c','#4
 const MAKE={cap,hat,hood,helm,visor,band,crown,beanie};
 /* worn when no helm is equipped: plain slate hood and torn mantle */
 export function starterHood(colors,eq,female){return build({female,kind:'hood',r:0,name:'starter',seed:7,colors:colors||{},eq:eq||{},start:true});}
-export function build(o){HER=!!o.female;const r=Math.max(0,Math.min(5,o.r|0)),q=RARITY[r],R=rng((o.seed||1)^0x51ab),sd=R()<.5?-1:1,p=(MAKE[o.kind]||helm)({r,q,R,sd,accent:(o.colors||{}).accent||C.orange,name:o.name||'',eq:o.eq||{},start:o.start}),add={head:p.head.flat(3).filter(Boolean)};
+/* legendary gets its wings, suns and golden dust from legend.js */
+export function build(o){return (o.r|0)===4?gild("helm",make(o),o):make(o);}
+function make(o){HER=!!o.female;const r=Math.max(0,Math.min(5,o.r|0)),q=RARITY[r],R=rng((o.seed||1)^0x51ab),sd=R()<.5?-1:1,p=(MAKE[o.kind]||helm)({r,q,R,sd,accent:(o.colors||{}).accent||C.orange,name:o.name||'',eq:o.eq||{},start:o.start}),add={head:p.head.flat(3).filter(Boolean)};
   /* a chest piece of the same rarity or better shows its own shoulders: then the hood comes without its shoulder cape */
   if(p.torso&&!((o.eq||{}).chest&&((o.eq.chest.r|0)>=r)))add.torso=p.torso.flat(3).filter(Boolean);return {add,hide:p.hide,tick:ticker(p.live||[])};}

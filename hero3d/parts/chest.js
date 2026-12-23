@@ -1,6 +1,7 @@
 /* chest pieces: the biggest layer of the hero. build({kind,r,name,seed,colors,eq}) -> {add,hide,tick}
    Kinds: armor robe vest jacket jersey hoodie tee. The item NAME picks a cut inside a kind (hauberk, brigandine, gi, poncho, apron, ...).
    Angles: 0 = front (+z), growing towards +x (the hero's left); PI = back. Rows of an arc run from top to bottom. */
+import {gild} from '../legend.js';
 import {THREE,C,RARITY,rng,loft,plate,box,gem,cloth,mesh,group,geo,bake} from '../kit.js';
 import {swing} from '../body.js';
 export const KINDS=['armor','robe','vest','jacket','jersey','hoodie','tee'];
@@ -27,7 +28,7 @@ const TOR=[{y:.91,rx:.15,rz:.15,z:.01},{y:.83,rx:.30,rz:.205},{y:.69,rx:.445,rz:
 const grow=(g,f=0)=>TOR.map(q=>({...q,rx:q.rx+g*(q.y>.8?.6:1),rz:q.rz+g*(q.y>.8?.6:1)+f*(q.y>.4&&q.y<.8?1:0)}));
 function on(y,a,off){let i=0;while(i<TOR.length-2&&y<TOR[i+1].y)i++;const p=TOR[i],q=TOR[i+1],u=Math.min(1,Math.max(0,(p.y-y)/(p.y-q.y))),x=p.rx+(q.rx-p.rx)*u+off,z=p.rz+(q.rz-p.rz)*u+off;return [Math.sin(a)*x,y,Math.cos(a)*z];}
 /* a strap or crack lying on the torso: path of [y,angle], width w (number or per point), off = distance from the body, th = thickness */
-function band(path,w,off=.03,th=.022,sub=4){const S=[];for(let i=0;i<path.length-1;i++)for(let j=0;j<sub;j++){const u=j/sub,a=path[i],b=path[i+1];S.push([a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,(a[2]??w)+((b[2]??w)-(a[2]??w))*u]);}const z=path[path.length-1];S.push([z[0],z[1],z[2]??w]);
+export function band(path,w,off=.03,th=.022,sub=4){const S=[];for(let i=0;i<path.length-1;i++)for(let j=0;j<sub;j++){const u=j/sub,a=path[i],b=path[i+1];S.push([a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,(a[2]??w)+((b[2]??w)-(a[2]??w))*u]);}const z=path[path.length-1];S.push([z[0],z[1],z[2]??w]);
   const V=(p)=>new THREE.Vector3(...p),mid=S.map(s=>V(on(s[0],s[1],off))),v=[],t=(a,b,c)=>[a,b,c].forEach(p=>v.push(p.x,p.y,p.z)),Q=S.map((s,i)=>{const nrm=new THREE.Vector3(Math.sin(s[1]),0,Math.cos(s[1])),tan=mid[Math.min(S.length-1,i+1)].clone().sub(mid[Math.max(0,i-1)]).normalize(),side=nrm.clone().cross(tan).normalize().multiplyScalar(s[2]/2),up=nrm.multiplyScalar(th);
     return [mid[i].clone().add(side),mid[i].clone().add(side).add(up),mid[i].clone().sub(side).add(up),mid[i].clone().sub(side)];});
   for(let i=0;i<Q.length-1;i++)for(let k=0;k<(th>.008?3:0);k++){const a=Q[i][k],b=Q[i][k+1],c=Q[i+1][k+1],d=Q[i+1][k];t(a,b,c);t(a,c,d);}if(th<=.008)for(let i=0;i<Q.length-1;i++){const a=Q[i][1],b=Q[i][2],c=Q[i+1][2],d=Q[i+1][1];t(a,b,c);t(a,c,d);}return geo(v);}
@@ -77,7 +78,6 @@ function shoulder(X,d,lv,{c=X.R.main,c2=X.R.main2,k=metal,s=1,crest=X.r>=3,trim=
   if(r>=2&&k===metal)X.m(j,gem(.038,.8),X.s.trim,{...metal,at:[d*.265*s,.055*s,0]});
   if(!crest)return;
   if(r===3)[[.10,.25,-.12,.045],[.17,.20,.05,.04],[.235,.115,.18,.03]].forEach(([x,y,z,w],i)=>X.m(j,spike(w,.23-i*.045,d*.05),c2,{...metal,at:[d*x*s,(y-.07)*s,z*.4],rot:[0,0,-d*(.35+i*.35)]}));
-  if(r===4)[0,1,2].forEach(i=>X.m(j,plate([[-.05,-.06],[.05,-.05],[.09,.10],[.04+i*.01,.30-i*.05],[-.02,.12]],.032,{bevel:.011}),i%2?c:X.s.trim,{...metal,at:[d*(.03+i*.085)*s,(.17-i*.045)*s,-.03-i*.02],rot:[-.25,d>0?0:PI,-d*(.05+i*.42)*(d>0?1:-1)*(d>0?1:1)]}));
   if(r===5)[[.02,.17,-.07,.055,.34,.05],[.10,.15,.05,.05,.27,.35],[.18,.10,-.06,.05,.25,.7],[.24,.03,.06,.035,.17,1.05]].forEach(([x,y,z,w,h,a])=>X.m(j,spike(w,h,d*.03),X.n%2?c2:c,{...metal,at:[d*x*s,y*s,z],rot:[z*2,0,-d*a]}));}
 /* collar around the neck, y top 1.0; lower and tighter under a hood */
 function gorget(X,c,{k=metal,tall=X.r>=3&&!X.hood,open=.0,trim=X.s.trim}={}){X.hide.add('scarf');const h=X.hood?.95:tall?1.07:1.0,D=h-.875,f=X.hood?0:tall?.05:.02,A=open?{a0:open,a1:2*PI-open,n:8}:{n:8},w=(y,x,z,dp=0)=>({y:open?y-dp*.35:y,rx:x,rz:z,z:.03,dip:open?0:dp});
@@ -100,12 +100,14 @@ function loin(X,c,len=.56,w=.62,mark=X.accent){const g=[mesh(hang(0,w,len+.06,{n
   if(mark){const at=(u,y,e=.012)=>{const h=hem(y,e-.008);return [Math.sin(u*w*.42)*h.rx,y-.02,Math.cos(u*w*.42)*h.rz];},y=-len*.62,q=(a,b,c,d)=>[...a,...b,...c,...a,...c,...d];g.push(mesh(geo([...q(at(-.98,y),at(0,y-.035),at(0,y-.085),at(-.98,y-.05)),...q(at(0,y-.035),at(.98,y),at(.98,y-.05),at(0,y-.085)),...q(at(0,y+.16,.014),at(.36,y+.085,.014),at(0,y+.01,.014),at(-.36,y+.085,.014))]),mark,{jit:.1,grad:0}));}
   X.g('belt',swing([0,-.02,.27],{x:-.07,z:.02,one:1,s:1.2,p:1},...g));}
 /* torn cape: narrow at the shoulders, wide and ragged below, blown towards the hero's left; a darker, shorter layer lies under it */
-function capeSheet(len,w0,w1,{nx=8,ny=5,sweep=.26,z=0,torn=.30,seed=1,holes=2}={}){const r=rng(seed),P=[],H=[],K=[];for(let i=0;i<=nx;i++){H.push(len*(1-Math.abs(i/nx-.42)*.30)*(1-(i%2?r()*.06:torn*(.45+r()*.75))));K.push((i%2?-1:1)*(.7+r()*.6));}
+function capeSheet(len,w0,w1,{nx=8,ny=5,sweep=.26,z=0,torn=.30,seed=1,holes=2,gold=0}={}){const r=rng(seed),P=[],H=[],K=[];for(let i=0;i<=nx;i++){H.push(len*(1-Math.abs(i/nx-.42)*.30)*(1-(i%2?r()*.06:torn*(.45+r()*.75))));K.push((i%2?-1:1)*(.7+r()*.6));}
   for(let y=0;y<=ny;y++){const v=y/ny;P.push(H.map((h,i)=>{const u=2*i/nx-1,w=w0+(w1-w0)*Math.pow(v,.75);return [u*w+sweep*v*v+(y&&y<ny?(r()-.5)*.05:0),.25-.05*u*u-h*v,-.085-z-.30*v*v-.05*v+K[i]*.042*(.35+v)+u*u*(.15-.06*v)];}));}
   const cut=new Set();for(let k=0;k<holes;k++)cut.add((ny-2)+'_'+(1+Math.floor(r()*(nx-2))));const v=[],tip=[],t=(...p)=>p.forEach(q=>v.push(...q));for(let y=0;y<ny;y++)for(let i=0;i<nx;i++){const a=P[y][i],b=P[y][i+1],c=P[y+1][i+1],d=P[y+1][i],h=cut.has(y+'_'+i);if((i+y)%2){if(!h)t(a,d,b);t(b,d,c);}else{t(a,d,c);if(!h)t(a,c,b);}}
   const L=P[ny],M=P[ny-1],mix=(a,b,f)=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f-.012];for(let i=0;i<=nx;i++){const e=mix(L[i],L[i],0),up=mix(L[i],M[i],.30);if(i)tip.push(...e,...up,...mix(L[i],L[i-1],.42));if(i<nx)tip.push(...e,...up,...mix(L[i],L[i+1],.42));}
-  return {g:geo(v),tip:geo(tip)};}
-function cape(X,c,len=1.25,w=1){X.hide.add('scarf');const dk=new THREE.Color(c).multiplyScalar(.62).getStyle(),A=capeSheet(len*1.16,.36*w,.62*w,{seed:X.sd(),holes:X.r>=4?1:3}),B=capeSheet(len*.95,.33*w,.66*w,{nx:6,ny:3,z:-.03,sweep:.12,seed:X.sd(),holes:0}),hot=X.r===5,e=(g,k)=>hot?mesh(g.tip,k,{kind:'glow'}):X.r===4?mesh(g.tip,C.gold,{jit:.15}):null;
+  /* embroidered hem: two bands of gold along the edge, on both sides of the cloth */
+  const hem=[];if(gold)for(let i=0;i<nx;i++)for(const o of [-.02,.02]){const k=(a,b,f)=>{const p=mix(a,b,f);return [p[0],p[1],p[2]+.012+o];},a=k(L[i],M[i],.42),b=k(L[i+1],M[i+1],.42),c=k(L[i+1],M[i+1],.20),d=k(L[i],M[i],.20),e=k(L[i],M[i],.56),f=k(L[i+1],M[i+1],.56),g=k(L[i],M[i],.50),h=k(L[i+1],M[i+1],.50);hem.push(...a,...d,...b,...b,...d,...c,...e,...g,...f,...f,...g,...h);}
+  return {g:geo(v),tip:geo(tip),hem:gold?geo(hem):null};}
+function cape(X,c,len=1.25,w=1){X.hide.add('scarf');const dk=new THREE.Color(c).multiplyScalar(.62).getStyle(),A=capeSheet(len*1.16,.36*w,.62*w,{seed:X.sd(),holes:X.r>=4?X.r===4?0:1:3,gold:X.r===4,torn:X.r===4?.13:.30}),B=capeSheet(len*.95,.33*w,.66*w,{nx:6,ny:3,z:-.03,sweep:.12,seed:X.sd(),holes:0}),hot=X.r===5,e=(g,k)=>hot?mesh(g.tip,k,{kind:'glow'}):X.r===4?group(mesh(g.tip,C.gold,{jit:.15}),g.hem&&mesh(g.hem,'#e8b84a',{kind:'metal',jit:.16})):null;
   X.g('back',swing([0,.22,-.08],{x:.10,z:.035,y:.05,s:1.1,p:0},mesh(A.g,c,{jit:.15,grad:.42,seed:X.sd()}),e(A,C.ember)),swing([0,.22,-.05],{x:.06,z:.03,s:.95,p:-1.2},mesh(B.g,dk,{jit:.14,grad:.4,seed:X.sd()}),hot?e(B,'#c4381a'):null));
   X.m('torso',arc([{y:.94,rx:.21,rz:.20},{y:.87,rx:.35,rz:.28},{y:.73,rx:.49,rz:.37},{y:.58,rx:.47,rz:.385}],{a0:PI-1.5,a1:PI+1.5,n:6,jag:.04,torn:.10,seed:X.sd()}),c,{jit:.14});}
 /* mythic fire: glowing cracks, flames on the shoulders and sparks */
@@ -262,4 +264,6 @@ function tee(X){const {r,R,s}=X,t='torso',P=X.m,c=[X.q()<.5?C.linen:'#a89a72',s.
   if(r>=1)shoulder(X,X.side,[0,1,2,3,3,3][r],r<2?{c:w,c2:s.leaD,k:{},trim:s.leaD}:{});if(r>=3)shoulder(X,-X.side,2,{s:.96});if(r>=2)gorget(X,w,{k:{},tall:false,open:.45});if(r>=2)gemSet(X,t,[0,.46,.40],.045+.009*r,[0,0,0]);
   if(r>=3)cape(X,CAPE[r],1.05,.85);if(r===5){cracks(X,.05);fire(X);}}
 const MAKE={armor,robe,vest,jacket,jersey,hoodie,tee};
-export function build(o){const X=kitOf(o),k=/heartstone/.test(X.name)?'armor':MAKE[o.kind]?o.kind:'armor';MAKE[k](X);if(!X.hide.has('scarf'))kerchief(X);return {add:X.add,hide:[...X.hide],tick:X.ticks.length?t=>X.ticks.forEach(f=>f(t)):undefined};}
+/* legendary gets its wings, suns and golden dust from legend.js */
+export function build(o){return (o.r|0)===4?gild("chest",make(o),o):make(o);}
+function make(o){const X=kitOf(o),k=/heartstone/.test(X.name)?'armor':MAKE[o.kind]?o.kind:'armor';MAKE[k](X);if(!X.hide.has('scarf'))kerchief(X);return {add:X.add,hide:[...X.hide],tick:X.ticks.length?t=>X.ticks.forEach(f=>f(t)):undefined};}

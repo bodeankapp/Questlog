@@ -1,14 +1,17 @@
 /* runs in the headless page of icons.mjs: draws one gear piece on its own, framed tightly, with a thin dark outline */
 import {THREE,C,free} from '../kit.js';
 import {rig} from '../body.js';
+import {figure} from '../figure.js';
 import {PARTS,norm,lights} from '../index.js';
+import {MYTH} from '../mythic/index.js';
+export const MYTHS=Object.keys(MYTH);
 export const KINDS=Object.fromEntries(Object.keys(PARTS).map(s=>[s,PARTS[s].KINDS||[]]));
 const N=144,K=4,S=N*K,PAD=5;let R=null,scene,cam,L;
 /* camera per slot: turn (azimuth) and height in radians. Weapons are laid out diagonally instead */
 const VIEW={helm:[.5,.14],chest:[.42,.06],legs:[.42,.05],boots:[.75,.30],trinket:[.35,.10]};
 function init(){R=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(S,S,false);R.setClearColor(0,0);R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.22;
   scene=new THREE.Scene();cam=new THREE.OrthographicCamera(-1,1,1,-1,.1,60);L=lights(scene);}
-const solid=m=>m.isMesh&&m.userData.k!=='haze';
+const solid=m=>m.isMesh&&m.visible&&m.userData.k!=='haze'&&!m.userData.fx;
 /* the points that count for the framing (no haze), in world space */
 function points(o){const out=[];o.updateMatrixWorld(true);o.traverse(m=>{if(!solid(m))return;const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++){const k=i-i%3;if(p.getX(k)===p.getX(k+1)&&p.getY(k)===p.getY(k+1)&&p.getZ(k)===p.getZ(k+1))continue;out.push(new THREE.Vector3().fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld));}});return out;}
 /* long direction of a cloud of points (power iteration on the covariance), leaving out the direction 'not' */
@@ -17,10 +20,12 @@ function axis(P,not){const c=P.reduce((s,p)=>s.add(p),new THREE.Vector3()).multi
    Shorts keep their legs: the leg wraps would float in the air */
 const MARK='#ff00ff',KEEP={hair:C.hair,skin:C.skin};
 function strip(o){o.traverse(m=>{if(!m.isMesh)return;const p=m.geometry.attributes.position,c=m.geometry.attributes.color;if(!c)return;for(let i=0;i<p.count;i+=3)if(c.getY(i)===0&&c.getX(i)>.05&&c.getZ(i)>.05)for(let j=1;j<3;j++)p.setXYZ(i+j,p.getX(i),p.getY(i),p.getZ(i));p.needsUpdate=true;});}
-function build(slot,kind,r){C.hair=MARK;C.skin=kind==='shorts'?KEEP.skin:MARK;try{return build2(slot,kind,r);}finally{Object.assign(C,KEEP);}}
-function build2(slot,kind,r){const e=norm(slot,{kind,rarity:r,name:kind,seed:kind}),eq={helm:null,chest:null,legs:null,boots:null,weapon:null,trinket:null};eq[slot]=e;const p=PARTS[slot].build({...e,colors:{},eq,tier:Math.min(3,r)});if(!p||!p.add)return null;
-  const J=rig(),by={};Object.keys(p.add).forEach(a=>{if(!J[a])return;by[a]=[].concat(p.add[a]).filter(Boolean);by[a].forEach(m=>J[a].add(m));});if(p.pose)p.pose(J);J.root.updateMatrixWorld(true);
-  if(p.tick)p.tick(.6);strip(J.root);
+function build(slot,kind,r,id){C.hair=MARK;C.skin=kind==='shorts'?KEEP.skin:MARK;try{return build2(slot,kind,r,id);}finally{Object.assign(C,KEEP);}}
+function build2(slot,kind,r,id){const e=norm(slot,{kind,rarity:r,name:kind,seed:id||kind,id}),eq={helm:null,chest:null,legs:null,boots:null,weapon:null,trinket:null};eq[slot]=e;const p=(MYTH[id]||PARTS[slot]).build({...e,colors:{},eq,tier:Math.min(3,r)});if(!p||!p.add)return null;
+  const fig=figure(),J=rig(fig),by={};Object.keys(p.add).forEach(a=>{if(!J[a])return;by[a]=[].concat(p.add[a]).filter(Boolean);by[a].forEach(m=>J[a].add(m));});if(p.pose)p.pose(J,fig);J.root.updateMatrixWorld(true);
+  if(p.tick)p.tick(.6);strip(J.root);/* an icon shows the item only: loose particles stay out */J.root.traverse(m=>{if(m.userData.fx)m.visible=false;});
+  /* a charm with something wide around the hero (a tide, a tail): only the charm, or it would be tiny. e_hydra keeps its serpents, together they draw the eye */
+  if(MYTH[id]&&slot==='trinket'&&id!=='e_hydra'){J.root.updateMatrixWorld(true);const b=new THREE.Box3(),s=new THREE.Vector3();J.root.traverse(m=>{if(m.isMesh&&!m.userData.fx&&(b.setFromObject(m,true).getSize(s),Math.max(s.x,s.z)>.9||(/_sunk/.test(id)&&(b.max.y<1.75||Math.abs(b.min.x+b.max.x)>.6))))m.visible=false;});}
   return {J,by};}
 /* separate blobs in the picture. Keeps those of at least 1.5% of the biggest one (or only the biggest) */
 function islands(one){const c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(R.domElement,0,0);const D=x.getImageData(0,0,S,S).data,L=new Int32Array(S*S),st=[],B=[null];
@@ -28,7 +33,7 @@ function islands(one){const c=document.createElement('canvas');c.width=c.height=
     if(X&&!L[k-1]&&D[k*4-1]>150){L[k-1]=id;st.push(k-1);}if(X<S-1&&!L[k+1]&&D[k*4+7]>150){L[k+1]=id;st.push(k+1);}if(Y&&!L[k-S]&&D[(k-S)*4+3]>150){L[k-S]=id;st.push(k-S);}if(Y<S-1&&!L[k+S]&&D[(k+S)*4+3]>150){L[k+S]=id;st.push(k+S);}}}
   const max=Math.max(1,...B.slice(1).map(b=>b.n)),ok=B.map(b=>!!b&&b.n>=max*(one?1:.015)),keep=new Uint8Array(S*S),o={x0:S,x1:0,y0:S,y1:0,keep,dropped:B.length>1&&ok.slice(1).some(v=>!v)};for(let i=0;i<S*S;i++)keep[i]=ok[L[i]]?1:0;
   B.forEach((b,i)=>{if(ok[i]){o.x0=Math.min(o.x0,b.x0);o.x1=Math.max(o.x1,b.x1);o.y0=Math.min(o.y0,b.y0);o.y1=Math.max(o.y1,b.y1);}});return o;}
-export function icon(slot,kind,r,q=.86){if(!R)init();const b=build(slot,kind,r);if(!b)return null;const {J,by}=b,obj=new THREE.Group();
+export function icon(slot,kind,r,q=.86,myth=''){if(!R)init();const b=build(slot,kind,r,myth);if(!b)return null;const {J,by}=b,obj=new THREE.Group();
   if(slot==='weapon'){/* only what the hand holds; the longest side runs from bottom left to top right, the flat side faces us */
     const hand=Object.keys(by).sort((x,y)=>points(J[y]).length-points(J[x]).length).find(a=>/^hand/.test(a))||Object.keys(by)[0];if(!hand)return null;const g=new THREE.Group();by[hand].forEach(m=>g.add(m));const P=points(g);if(!P.length)return null;
     let [u,c]=axis(P);const [w]=axis(P,u);const ends=P.map(p=>p.clone().sub(c).dot(u)),hi=Math.max(...ends),lo=Math.min(...ends),grip=-c.dot(u);

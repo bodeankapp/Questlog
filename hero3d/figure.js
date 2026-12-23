@@ -26,8 +26,8 @@ function warp(n,g){const k=n.replace(/[LR]$/,'');
   return null;}
 /* reshapes everything that hangs on a joint. Pieces that move by themselves keep their own hinge, which moves along */
 export function fit(n,obj,g){const w=warp(n,g);if(!w)return;const v=new THREE.Vector3(),o=new THREE.Vector3();
-  (function walk(x,P,Q){x.updateMatrix();const M=P.clone().multiply(x.matrix);/* the hinge */o.setFromMatrixPosition(M);w(o);const N=M.clone().setPosition(o);x.position.copy(o.clone().applyMatrix4(Q.clone().invert()));
-    if(x.isMesh){const inv=N.clone().invert(),a=x.geometry.attributes.position;for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).applyMatrix4(M);w(v);v.applyMatrix4(inv);a.setXYZ(i,v.x,v.y,v.z);}a.needsUpdate=true;x.geometry.computeVertexNormals();x.geometry.computeBoundingSphere();x.geometry.computeBoundingBox();}
+  (function walk(x,P,Q){x.updateMatrix();const M=P.clone().multiply(x.matrix);/* the hinge */o.setFromMatrixPosition(M);w(o);const N=M.clone().setPosition(o);x.position.copy(o.clone().applyMatrix4(Q.clone().invert()));/* userData.rigid: only moves along, keeps its shape (a round sun stays round) */if(x.userData.rigid){const k=(g.ch+1)/2;x.scale.multiplyScalar(k);return;}
+    if(x.isMesh){const inv=N.clone().invert(),a=x.geometry.attributes[x.userData.fx?'aP':'position'];/* particles: the places where they are born */for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).applyMatrix4(M);w(v);v.applyMatrix4(inv);a.setXYZ(i,v.x,v.y,v.z);}a.needsUpdate=true;if(!x.userData.fx){x.geometry.computeVertexNormals();x.geometry.computeBoundingSphere();x.geometry.computeBoundingBox();}}
     x.children.forEach(c=>walk(c,M,N));})(obj,new THREE.Matrix4(),new THREE.Matrix4());}
 /* colours a skin shade that was picked for the original tan */
 const base=new THREE.Color('#d19a6b');

@@ -3,7 +3,8 @@
    pose() bends the arm so the fist reaches a point in the world (GRIP below) and then turns the weapon to a world direction,
    so a weapon always hangs the same way, whatever the rest of the pose is. */
 import {HOLD} from '../body.js';
-import {THREE,C,rng,loft,geo,plate,box,gem,rock,ring,mesh,group,place} from '../kit.js';
+import {THREE,C,rng,loft,geo,plate,box,gem,rock,ring,mesh,group,place,bake} from '../kit.js';
+import {fx} from '../fx.js';
 export const KINDS=['sword','dagger','hammer','mace','kettlebell','axe','spear','staff','wand','bow','pen'];
 
 /* colours per rarity: blade = broad faces, edge = sharpened bevel, guard = fittings, trim = small bands, wood = shafts, wrap = grip binding, gem = stone, lit = glow */
@@ -59,7 +60,7 @@ function guard(r,P,y,w,seed){const S=(h,d=.11,c=P.guard)=>mesh(plate(mir(h),d,{b
   if(r===1)o.push(S([[0,.07],[.13,.05],[.25,.10],[.32,.22],[.36,.05],[.24,-.06],[.10,-.05],[0,-.10]]),dia(.075,P.trim,.15));
   if(r===2)o.push(S([[0,.09],[.13,.09],[.34,.24],[.25,.05],[.40,-.02],[.22,-.06],[.24,-.19],[.09,-.09],[0,-.12]],.10,'#5f97c6'),dia(.105,P.trim,.15));
   if(r===3)o.push(S([[0,.08],[.14,.06],[.27,.13],[.31,.34],[.41,.14],[.33,-.03],[.36,-.15],[.20,-.08],[.07,-.08],[0,-.14]]),dia(.10,P.blade,.15));
-  if(r===4){o.push(S([[0,.09],[.12,.08],[.30,.34],[.30,.20],[.42,.30],[.38,.12],[.46,.13],[.34,-.03],[.12,-.10],[0,-.15]]),dia(.12,P.trim,.16),dia(.09,'#8c3b2a',.175));}
+  if(r===4){o.push(S([[0,.09],[.12,.07],[.24,.13],[.34,.10],[.40,.0],[.30,-.03],[.12,-.10],[0,-.15]],.10,'#9c3b2b'),mesh(bar([[-.40*w,y+.02],[-.24*w,y-.035],[0,y-.10],[.24*w,y-.035],[.40*w,y+.02]],[.006,.022,.026,.022,.006],.066),P.trim,{kind:'metal'}),dia(.12,P.trim,.16),dia(.09,'#8c3b2a',.175));}
   if(r===5)o.push(S([[0,.10],[.12,.07],[.22,.28],[.27,.10],[.44,.22],[.34,0],[.42,-.15],[.22,-.08],[.10,-.17],[0,-.12]],.12),dia(.115,P.trim,.16));
   if(r>0)[1,-1].forEach(s=>o.push(stone(P,.052+r*.004,1.35,{at:[0,y,s*.07],scale:[1,1,.62]})));
   return o;}
@@ -71,7 +72,7 @@ const BROAD=[
  [[0,-.11,.11],[.10,-.16,.25],[.17,-.14,.14],[.36,-.16,.26],[.42,-.15,.15],[.60,-.17,.28],[.66,-.15,.17],[.84,-.10,.17],[1,.10,.10]],
  [[0,-.12,.12],[.09,-.20,.20],[.17,-.15,.15],[.66,-.175,.175],[.76,-.235,.235],[1,0,0]],
  [[0,-.13,.13],[.07,-.27,.22],[.15,-.16,.16],[.29,-.17,.29],[.36,-.16,.17],[.49,-.28,.18],[.56,-.16,.17],[.70,-.17,.27],[.77,-.16,.15],[1,-.03,-.03]]];
-function sword({r,P,seed,name}){const n=name.toLowerCase(),q=rng(seed),v=/katana/.test(n)?'katana':/sab(er|re)/.test(n)?'saber':/rapier/.test(n)?'rapier':'broad',y0=.24,o=[],fl=[],sd=seed%97;let len=[1.14,1.18,1.24,1.26,1.32,1.32][r]*(.98+q()*.04),t=.05,bend=0,st,flip=q()<.5?-1:1;
+function sword({r,P,seed,name}){const n=name.toLowerCase(),q=rng(seed),v=/katana/.test(n)?'katana':/sab(er|re)/.test(n)?'saber':/rapier/.test(n)?'rapier':'broad',y0=.24,o=[],fl=[],sd=seed%97;let len=[1.14,1.18,1.24,1.26,1.46,1.32][r]*(.98+q()*.04),t=.05,bend=0,st,flip=q()<.5?-1:1;
   if(v==='broad'){{const w=[1.2,1.2,1.15,1.1,1.14,1.08][r];st=BROAD[r].map(([f,a,b])=>flip>0?[f,a*w,b*w]:[f,-b*w,-a*w]);};if(r===3)bend=-.10*flip;}
   if(v==='katana'){len*=1.04;bend=.33;const w=.078+r*.005;st=[[0,-w,w],[.2,-w,w],[.45,-w,w],[.68,-w,w],[.86,-w*.95,w],[1,-w*.7,-w*.7]];if(r>=3)st.splice(2,0,[.27,-w*2.1,w],[.33,-w,w]);if(r===5)st.splice(5,0,[.52,-w*2.2,w],[.58,-w,w]);}
   if(v==='saber'){bend=.33;const w=.10+r*.005;st=[[0,-w*.8,w*.8],[.25,-w*.85,w],[.52,-w,w*1.25],[.74,-w*1.35,w*1.6],[.80,-w*.9,w*1.55],[1,-w*.2,-w*.2]];if(r>=3)st.splice(2,0,[.30,-w*2,w*1.05],[.37,-w*.9,w*1.1]);if(r===5)st.splice(1,0,[.10,-w*.9,w*1.9],[.16,-w*.9,w]);}
@@ -92,7 +93,7 @@ function sword({r,P,seed,name}){const n=name.toLowerCase(),q=rng(seed),v=/katana
   if(v==='saber'&&r)o.push(mesh(tube([[-.02,.085],[.02,.085]],8),P.trim,{kind:'metal',at:[0,y0,.09],rot:[Math.PI/2,0,0]}));
   o.push(...grip(-.28,.17,.058,P,{turns:5}),...pommel(r,P,-.34));
   return {o,fl,hold:bend>0?GRIP.curved:GRIP.sword};}
-function dagger({r,P,seed}){const q=rng(seed),sd=seed%89,y0=.20,len=[.56,.60,.64,.68,.72,.74][r],o=[],fl=[],t=.042,S=[
+function dagger({r,P,seed}){const q=rng(seed),sd=seed%89,y0=.20,len=[.56,.60,.64,.68,.80,.74][r],o=[],fl=[],t=.042,S=[
    [[0,-.095,.095],[.42,-.095,.10],[.50,-.095,.055],[.57,-.095,.10],[.75,-.085,.10],[1,.05,.05]],[[0,-.08,.08],[.2,-.12,.12],[.55,-.085,.085],[.72,-.095,.095],[1,0,0]],[[0,-.08,.08],[.12,-.19,.19],[.28,-.10,.10],[.66,-.13,.13],[1,0,0]],
    [[0,-.09,.09],[.16,-.12,.22],[.27,-.11,.11],[.5,-.13,.23],[.60,-.12,.13],[.82,-.09,.13],[1,.09,.09]],[[0,-.09,.09],[.14,-.18,.18],[.28,-.11,.11],[.62,-.165,.165],[1,0,0]],[[0,-.10,.10],[.12,-.23,.18],[.24,-.12,.12],[.42,-.13,.23],[.52,-.13,.13],[.68,-.21,.14],[.77,-.11,.11],[1,0,0]]][r],bend=r===3?-.10:r===0?.02:0;
   o.push(...blade(S,P,{y:y0,len,t,bend,seed:sd}),...guard(r,P,y0,.70,sd),...grip(-.17,.14,.052,P,{turns:4}),...pommel(r,P,-.22));
@@ -108,7 +109,7 @@ const butt=(y,rad,P,r)=>r<1?band(y+.03,rad*1.25,.09,P.guard):mesh(tube([[y-.10,.
 /* chamfered block along x, used for hammer heads */
 const cham=(w,d,c)=>[[w,d-c],[w-c,d],[-w+c,d],[-w,d-c],[-w,-d+c],[-w+c,-d],[w-c,-d],[w,-d+c]];
 const block=(rs)=>{const g=loft(rs.map(([x,h,d,c])=>({y:x,pts:cham(h,d,c??.05)})));g.rotateZ(-Math.PI/2);return g;};
-function hammer({r,P,seed}){const q=rng(seed),sd=seed%83,o=[],fl=[],y=1.12,h=[.19,.20,.205,.215,.225,.23][r],d=h*.92,L=[.33,.34,.355,.36,.37,.37][r],M=(g,c,k={})=>o.push(mesh(g,c,{kind:'metal',jit:.13,seed:sd,at:[0,y,0],...k}));
+function hammer({r,P,seed}){const q=rng(seed),sd=seed%83,o=[],fl=[],y=1.12,h=[.19,.20,.205,.215,.25,.23][r],d=h*.92,L=[.33,.34,.355,.36,.41,.37][r],M=(g,c,k={})=>o.push(mesh(g,c,{kind:'metal',jit:.13,seed:sd,at:[0,y,0],...k}));
   o.push(shaft(-.58,y+.1,.05,P,{k:5}),...grip(.20,.48,.060,P,{turns:3}),...grip(-.30,-.02,.060,P,{turns:3}),butt(-.60,.055,P,r));
   const face=(s,col,hh=h,l=L)=>M(block(s>0?[[.13,hh*.72,d*.72],[.19,hh*.78,d*.78],[.225,hh,d],[l-.035,hh*1.04,d*1.04],[l,hh*.90,d*.90]]:[[-l,hh*.90,d*.90],[-l+.035,hh*1.04,d*1.04],[-.225,hh,d],[-.19,hh*.78,d*.78],[-.13,hh*.72,d*.72]]),col,{seed:sd+s});
   const rim=(s,x,col,k=1.09)=>M(block([[s*x-.022,h*k,d*k],[s*x+.022,h*k,d*k]]),col);
@@ -124,17 +125,17 @@ function hammer({r,P,seed}){const q=rng(seed),sd=seed%83,o=[],fl=[],y=1.12,h=[.1
   if(r>0)[1,-1].forEach(s=>o.push(mesh(plate([[0,.13],[.10,0],[0,-.13],[-.10,0]],.03,{bevel:.01}),r===4?'#8c3b2a':P.guard,{kind:'metal',at:[0,y,s*(d*1.09+.005)]}),stone(P,.07+r*.004,1.3,{at:[0,y,s*(d*1.09+.02)],scale:[1,1,.6]})));
   return {o,fl,hold:GRIP.hammer};}
 function mace({r,P,seed}){const sd=seed%79,o=[],fl=[],y=.80;o.push(shaft(-.38,y,.045,P,{k:4}),...grip(-.28,.20,.060,P,{turns:5}),butt(-.38,.05,P,r),band(.52,.065,.07,P.trim));
-  const core=[.17,.155,.155,.16,.165,.17][r];o.push(mesh(tube([[y-.20,.07],[y-.12,core*.9],[y,core*1.08],[y+.12,core*.85],[y+.20,.06]],8,{jag:r?0:.05,seed:sd}),r===4?P.blade:r===5?P.blade:r===0?'#777b80':P.guard,{kind:'metal',jit:.16}));
-  const F=[null,[[.10,-.20],[.25,-.06],[.27,.07],[.10,.20]],[[.10,-.22],[.24,-.10],[.30,.03],[.22,.09],[.20,.20],[.08,.23]],[[.10,-.22],[.24,-.17],[.23,-.05],[.35,.03],[.23,.09],[.25,.24],[.08,.20]],[[.10,-.24],[.26,-.13],[.25,-.03],[.34,.05],[.24,.12],[.17,.27],[.08,.22]],[[.10,-.22],[.31,-.20],[.24,-.07],[.38,.02],[.25,.08],[.31,.26],[.08,.22]]][r];
+  const core=[.17,.155,.155,.16,.185,.17][r];o.push(mesh(tube([[y-.20,.07],[y-.12,core*.9],[y,core*1.08],[y+.12,core*.85],[y+.20,.06]],8,{jag:r?0:.05,seed:sd}),r===4?'#9c3b2b':r===5?P.blade:r===0?'#777b80':P.guard,{kind:'metal',jit:.16}));
+  const F=[null,[[.10,-.20],[.25,-.06],[.27,.07],[.10,.20]],[[.10,-.22],[.24,-.10],[.30,.03],[.22,.09],[.20,.20],[.08,.23]],[[.10,-.22],[.24,-.17],[.23,-.05],[.35,.03],[.23,.09],[.25,.24],[.08,.20]],[[.10,-.27],[.30,-.17],[.28,-.05],[.41,.05],[.29,.13],[.24,.32],[.08,.24]],[[.10,-.22],[.31,-.20],[.24,-.07],[.38,.02],[.25,.08],[.31,.26],[.08,.22]]][r];
   if(r===0)[[1,0,0],[-1,0,0],[0,0,1],[0,0,-1],[.7,.55,.6],[-.7,.55,.6],[.7,-.5,.6],[-.7,-.5,.6],[.6,.5,-.7],[-.6,-.5,-.7]].forEach((d,i)=>{const v=V(...d).normalize(),m=mesh(tube([[0,.05],[.12,.006]],4),P.edge,{kind:'metal',seed:i});m.position.copy(v).multiplyScalar(.155).add(V(0,y,0));m.quaternion.setFromUnitVectors(V(0,1,0),v);o.push(m);});
-  else for(let i=0;i<6;i++){const a=i*Math.PI/3,c=i%2&&r>2?P.trim:r===4?P.guard:P.blade;o.push(mesh(sheet([F.map(p=>[p[0]*.55,p[1]]),F.map(p=>[p[0]*.8,p[1]]),F],[.04,.035,.004],0),c,{kind:'metal',at:[0,y,0],rot:[0,a,0],seed:i}),mesh(sheet([F.map(p=>[p[0]*.8,p[1]]),F],[.035,.004]),P.edge,{kind:'metal',at:[0,y,0],rot:[0,a,0],seed:i+7}));}
+  else for(let i=0;i<6;i++){const a=i*Math.PI/3,c=r===4?(i%2?P.guard:P.blade):i%2&&r>2?P.trim:P.blade;o.push(mesh(sheet([F.map(p=>[p[0]*.55,p[1]]),F.map(p=>[p[0]*.8,p[1]]),F],[.04,.035,.004],0),c,{kind:'metal',at:[0,y,0],rot:[0,a,0],seed:i}),mesh(sheet([F.map(p=>[p[0]*.8,p[1]]),F],[.035,.004]),P.edge,{kind:'metal',at:[0,y,0],rot:[0,a,0],seed:i+7}));}
   if(r>0)o.push(band(y-.23,.085,.08,P.trim),mesh(tube([[y+.19,.075],[y+.25,.06],[y+(r>2?.42:.34),.008]],6),P.trim,{kind:'metal'}));
   if(r>=2)[Math.PI/6,Math.PI/2,Math.PI*5/6].forEach(a=>o.push(stone(P,.06,1.5,{at:[Math.cos(a)*core*1.02,y,Math.sin(a)*core*1.02]})));
   if(r===4)o.push(mesh(ring(.30,.018,{n:12,m:4}),P.trim,{kind:'metal',at:[0,y+.02,0],rot:[Math.PI/2,0,0]}));
   if(r===5){for(let i=0;i<6;i++){const a=i*Math.PI/3+.5;fl.push(flame([Math.cos(a)*.20,y+.05+(i%2)*.10,Math.sin(a)*.20],[Math.cos(a)*.6,1,Math.sin(a)*.4],.08,.30+(i%3)*.05,sd+i));}fl.push(sparks([0,y+.2,0],.5,4,'#ffb040',sd));}
   return {o,fl,hold:GRIP.mace};}
 /* a flail with a kettlebell on the chain; the chain part always hangs straight down and swings a little */
-function kettlebell({r,P,seed}){const sd=seed%73,o=[],fl=[],y=.72,b=[],R=[.215,.215,.225,.23,.235,.235][r],K=-.58,body=r===0?'#5a5e64':r===1?'#65745a':P.blade;
+function kettlebell({r,P,seed}){const sd=seed%73,o=[],fl=[],y=.72,b=[],R=[.215,.215,.225,.23,.25,.235][r],K=-.58,body=r===0?'#5a5e64':r===1?'#65745a':P.blade;
   o.push(shaft(-.34,y,.05,P,{k:4}),...grip(-.24,.20,.062,P,{turns:5}),butt(-.34,.055,P,r),band(y-.10,.07,.07,P.trim),mesh(tube([[y-.04,.075],[y+.05,.08],[y+.10,.04]],6),P.guard,{kind:'metal'}));
   if(r>2)[1,-1].forEach(s=>o.push(mesh(sheet([[[s*.05,y-.03],[s*.05,y+.06]],[[s*.17,y+.05],[s*.15,y+.09]],[[s*.19,y+.19],[s*.185,y+.19]]],[.04,.03,.005]),P.trim,{kind:'metal'})));
   const link=(yy,k)=>mesh(ring(.062,.021,{n:5,m:3}),k%2?P.edge:P.trim,{kind:'metal',at:[0,yy,0],rot:[0,k%2?1.25:.15,0],scale:[.85,1.25,1]});
@@ -147,7 +148,7 @@ function kettlebell({r,P,seed}){const sd=seed%73,o=[],fl=[],y=.72,b=[],R=[.215,.
   if(r>=2)(r===2?[0,Math.PI]:[0,Math.PI,.62,-.62,Math.PI-.62,Math.PI+.62]).forEach((a,i)=>{const m=mesh(tube([[0,.055],[r===2?.08:.10,.006]],4),r===4?P.trim:P.edge,{kind:'metal',seed:i});m.position.set(Math.cos(a)*R*1.05,K-.20+Math.sin(a)*R*.95,0);m.rotation.z=a-Math.PI/2;b.push(m);});
   if(r===3)b.push(...runes([[-.115,K-.09],[.115,K-.09]],R*.98,.035,P.lit,sd));
   const F=[];if(r===5){b.push(...[1,-1].flatMap(s=>crack([[s*.09,K-.06,.5],[s*.14,K-.14],[s*.10,K-.24],[s*.13,K-.33,.4]],.011,R*.99,P)));[[-.21,-.10,-.7],[.21,-.10,.7],[-.13,.0,-.4],[.13,0,.4],[0,.10,0]].forEach(([x,yy,k],i)=>F.push(flame([x,K+yy,-.04],[k,1,0],.08,.26+(i%2)*.06,sd+i)));F.push(sparks([0,K,0],.5,3,'#ffb040',sd));}
-  const hang=live(group(...b,...F));hang.position.set(0,y+.09,0);return {o,fl,hang,swing:F,hold:GRIP.flail};}
+  const hang=live(group(bake(group(...b)),...F));hang.position.set(0,y+.09,0);return {o,fl,hang,b,swing:F,hold:GRIP.flail};}
 /* axe blades: rows from the shaft out to the cutting edge; s = side */
 function axeHead(r,P,y,s,k,sd){const S=[[[[.03,.12],[.03,0],[.03,-.10]],[[.20,.17],[.21,.0],[.20,-.17]],[[.29,.24],[.33,.02],[.28,-.27]]],
    [[[.03,.13],[.03,.03],[.03,-.06],[.03,-.12]],[[.18,.19],[.22,.06],[.22,-.10],[.17,-.24]],[[.26,.30],[.345,.08],[.335,-.14],[.22,-.38]]],
@@ -157,7 +158,7 @@ function axeHead(r,P,y,s,k,sd){const S=[[[[.03,.12],[.03,0],[.03,-.10]],[[.20,.1
    [[[.04,.15],[.04,.08],[.04,0],[.04,-.07],[.04,-.15]],[[.17,.27],[.25,.13],[.21,.01],[.26,-.12],[.17,-.27]],[[.27,.50],[.38,.18],[.28,.02],[.385,-.16],[.20,-.46]]]][r].map(a=>a.map(p=>[p[0]*s*k,p[1]*k]));
   return [mesh(sheet(S.slice(0,2),[.075,.04]),r===1?'#6f7f66':P.blade,{kind:'metal',at:[0,y,0],seed:sd,jit:.15}),mesh(sheet(S.slice(1),[.04,.004]),['#a3a8ac','#a9b596','#93c4e2'][r]||P.edge,{kind:'metal',at:[0,y,0],seed:sd+2,jit:.10})];}
 function axe({r,P,seed}){const sd=seed%71,o=[],fl=[],y=1.12,dbl=r>=2;o.push(shaft(-.58,y+.16,.047,P,{k:6,jag:r===0?.008:0,seed:sd}),...grip(.20,.48,.060,P,{turns:3}),...grip(-.30,-.02,.060,P,{turns:3}),butt(-.60,.05,P,r));
-  o.push(...axeHead(r,P,y,-1,1,sd));if(dbl)o.push(...axeHead(r,P,y,1,r===3?.72:.96,sd+5));else o.push(mesh(sheet([[[.03,.08],[.03,-.08]],[[.14,.07],[.14,-.06]],[[.22,.01],[.22,-.02]]],[.07,.055,.02]),P.guard,{kind:'metal',at:[0,y,0]}));
+  o.push(...axeHead(r,P,y,-1,r===4?1.14:1,sd));if(dbl)o.push(...axeHead(r,P,y,1,r===3?.72:r===4?1.14:.96,sd+5));else o.push(mesh(sheet([[[.03,.08],[.03,-.08]],[[.14,.07],[.14,-.06]],[[.22,.01],[.22,-.02]]],[.07,.055,.02]),P.guard,{kind:'metal',at:[0,y,0]}));
   o.push(mesh(box(.13,.27,.16,{top:.85}),r===0?P.guard:r===5?P.guard:r===4?P.guard:P.trim,{kind:'metal',at:[0,y,0]}),band(y-.24,.062,.07,P.trim));
   if(r===0)o.push(mesh(box(.14,.05,.17),P.wrap,{at:[0,y-.05,0],rot:[0,0,.3]}),mesh(box(.14,.05,.17),P.wrap,{at:[0,y+.05,0],rot:[0,0,-.3]}));
   if(r>0)[1,-1].forEach(s=>o.push(stone(P,.066,1.4,{at:[0,y,s*.085],scale:[1,1,.6]})));
@@ -181,7 +182,7 @@ function spear({r,P,seed,name,colors}){const n=name.toLowerCase(),sd=seed%67,o=[
     return {o,fl,hold:GRIP.spear,lock:true};}
   const y=1.02;o.push(shaft(G+.08,y+.1,.044,P,{k:7,jag:r===0?.012:0,seed:sd}),butt(G+.10,.046,P,Math.max(1,r)),...grip(-.17,.17,.056,P,{turns:4}),band(y-.10,.062,.09,P.trim),band(-.80,.056,.06,P.trim),band(.62,.054,.05,P.trim));
   const S=[[[0,-.06,.06],[.22,-.13,.12],[.5,-.115,.115],[.55,-.115,.065],[.61,-.10,.10],[1,.01,.01]],[[0,-.06,.06],[.25,-.14,.14],[.45,-.12,.12],[1,0,0]],[[0,-.07,.07],[.14,-.20,.20],[.27,-.11,.11],[.55,-.145,.145],[1,0,0]],
-    [[0,-.07,.07],[.16,-.13,.21],[.26,-.11,.12],[.44,-.13,.21],[.54,-.12,.13],[.8,-.08,.12],[1,.05,.05]],[[0,-.08,.08],[.12,-.15,.15],[.24,-.11,.11],[.58,-.17,.17],[1,0,0]],[[0,-.08,.08],[.12,-.21,.16],[.22,-.12,.12],[.36,-.13,.22],[.45,-.12,.13],[.60,-.20,.14],[.68,-.11,.11],[1,0,0]]][r],len=[.50,.54,.60,.64,.68,.68][r];
+    [[0,-.07,.07],[.16,-.13,.21],[.26,-.11,.12],[.44,-.13,.21],[.54,-.12,.13],[.8,-.08,.12],[1,.05,.05]],[[0,-.08,.08],[.12,-.15,.15],[.24,-.11,.11],[.58,-.17,.17],[1,0,0]],[[0,-.08,.08],[.12,-.21,.16],[.22,-.12,.12],[.36,-.13,.22],[.45,-.12,.13],[.60,-.20,.14],[.68,-.11,.11],[1,0,0]]][r],len=[.50,.54,.60,.64,.80,.68][r];
   o.push(...blade(S,P,{y,len,t,seed:sd}));
   if(r===0)o.push(...[0,1,2].map(i=>mesh(tube([[y-.13+i*.05,.066],[y-.10+i*.05,.066]],6,{rot:i}),C.linen,{jit:.2})));
   if(r===1)[1,-1].forEach(s=>o.push(mesh(sheet([[[s*.04,y-.06],[s*.04,y+.04]],[[s*.17,y+.01],[s*.15,y+.05]],[[s*.21,y+.12],[s*.205,y+.12]]],[.035,.03,.005]),P.trim,{kind:'metal'})));
@@ -221,7 +222,7 @@ function wand({r,P,seed}){const sd=seed%59,o=[],fl=[],y=.66;o.push(mesh(loft([{y
   return {o,fl,hold:GRIP.wand};}
 
 /* ---- bow (left hand) with a quiver on the back ---- */
-function bow({r,P,seed}){const sd=seed%53,o=[],fl=[],H=[.78,.80,.84,.86,.90,.90][r];
+function bow({r,P,seed}){const sd=seed%53,o=[],fl=[],H=[.78,.80,.84,.86,.98,.90][r];
   /* limb curve: the grip at the origin, tips swept towards +x where the string is */
   const C1=r===0?[[0,.10],[-.015,.28],[.05,.50],[.17,.68],[.29,H]]:[[0,.10],[-.05,.24],[-.03,.44],[.10,.62],[.24,.72],[.31,H-.02],[.27,H+.07]],w=r===0?[.05,.048,.042,.034,.022]:[.05,.055,.052,.046,.038,.03,.012],d=w.map(k=>k*1.05),tip=r===0?[.28,H-.01]:[.315,H-.04],lit=r>=3;
   [1,-1].forEach(s=>{const c=C1.map(p=>[p[0],p[1]*s]),k=r===0?5:4;o.push(mesh(bar(c.slice(0,k),w.slice(0,k).map(x=>x*(1+r*.05)),d),r>=4?P.blade:r===2?P.blade:P.wood,{kind:r>=2?'metal':'matte',jit:.16,seed:sd+s}));if(r)o.push(mesh(bar(c.slice(3),w.slice(3).map(x=>x*1.12),d.slice(3).map(x=>x*1.15)),r===4||r===5?P.guard:P.trim,{kind:'metal'}));
@@ -240,7 +241,7 @@ function bow({r,P,seed}){const sd=seed%53,o=[],fl=[],H=[.78,.80,.84,.86,.90,.90]
 
 /* ---- pen: a fountain pen the size of a war club, or a great quill ---- */
 function pen({r,P,seed,name}){const sd=seed%47,o=[],fl=[],quill=/quill/.test(name.toLowerCase()),dark='#1c1822',nibC=r===0?'#a9adb0':r===1?'#c9ab5c':r===2?'#d8e6ee':r===3?'#cfc6e2':r===4?'#f0b83c':'#57434a';
-  if(quill){/* nib at the bottom, feather sweeping up and out */const f=[C.ivory,'#8fae6a','#6db3e0','#8a5fd0','#f2dfa8','#3a2f36'][r],e=['#bfae88','#5d7a40','#34679a','#4a2c86','#e0a93a','#a83a1c'][r],L=1.30+r*.03,cx=k=>-.02-.26*k*k,W=k=>Math.sin(Math.PI*Math.min(1,(k*.92+.08)))*(.21+r*.012)+.02;
+  if(quill){/* nib at the bottom, feather sweeping up and out */const f=[C.ivory,'#8fae6a','#6db3e0','#8a5fd0','#f2dfa8','#3a2f36'][r],e=['#bfae88','#5d7a40','#34679a','#4a2c86','#e0a93a','#a83a1c'][r],L=r===4?1.52:1.30+r*.03,cx=k=>-.02-.26*k*k,W=k=>Math.sin(Math.PI*Math.min(1,(k*.92+.08)))*(.21+r*.012)+.02;
     o.push(mesh(bar([[0,-.42],[0,0],[cx(.4),.20+L*.4],[cx(.95),.20+L*.95]],[.03,.036,.024,.008],[.03,.036,.024,.01]),r===4?P.guard:r===5?P.trim:'#e9dcc0',{kind:'metal'}),...grip(-.17,.16,.056,P,{turns:4}),mesh(sheet([[[-.045,-.38],[0,-.38],[.045,-.38]],[[-.075,-.48],[0,-.48],[.075,-.48]],[[-.004,-.72],[0,-.72],[.004,-.72]]],[.03,.022,.004]),nibC,{kind:'metal'}),mesh(line([[0,-.48],[0,-.68]],.007,.026),dark),band(-.36,.05,.07,P.trim));
     [-1,1].forEach(s=>{const rows=[[],[],[]];for(let i=0;i<=8;i++){const k=i/8,y=.24+L*k,n=(i%3===2&&i<8)?.62:1,w=W(k)*(s<0?1:.8)*n;rows[0].push([cx(k),y]);rows[1].push([cx(k)+s*w*.55,y+.05*(1-k)]);rows[2].push([cx(k)+s*w,y+.11*(1-k)]);}o.push(mesh(sheet(rows.slice(0,2),[.022,.014]),f,{jit:.13,seed:sd+s}),mesh(sheet(rows.slice(1),[.014,.003]),e,{jit:.15,seed:sd+s+4}));});
     if(r>0)[1,-1].forEach(s=>o.push(stone(P,.05,1.4,{at:[0,.22,s*.04]})));if(r===3)o.push(...runes([[-.03,.55],[-.09,.80],[-.16,1.05]],.032,.04,P.lit,sd));if(r===4)o.push(mesh(line([[cx(.15),.24+L*.15,.3],[cx(.5),.24+L*.5],[cx(.85),.24+L*.85,.2]],.016,.03),P.lit,{kind:'glow'}));
@@ -299,17 +300,43 @@ function carry(J,s,h,W,f,plant){const ws=plant?1:(f.hn+1)/2,P=(a,y)=>[a[0]*(f.sh
   const w=Q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(y.clone().cross(z),y,z));W.quaternion.copy(hq.clone().invert().multiply(w));W.scale.setScalar(ws/f.hn);const up=plant?Y*.7:h.grab||0;W.position.set(HOLD[0],HOLD[1],HOLD[2]-up*ws/f.hn);
   if(h.off)reach(J,s==='R'?'L':'R',V(...at).addScaledVector(y,-h.off.at*ws).toArray(),P(h.off.el,Y),y,f);return {hq,w};}
 const MAKE={sword,dagger,hammer,mace,kettlebell,axe,spear,staff,wand,bow,pen};
-export function build(q){const r=Math.max(0,Math.min(5,q.r|0)),kind=MAKE[q.kind]?q.kind:'sword',P=PAL[r],w=MAKE[kind]({r,P,seed:q.seed||1,name:q.name||'',colors:q.colors||{}}),s=w.left?'L':'R',W=group(...w.o,...w.fl);W.position.set(...HOLD);if(w.hang)W.add(w.hang);
+/* ---- the legendary family: ivory feathers with golden edges, a small crown that floats and turns, golden motes ---- */
+/* fan of feathers on side s (-1, 1). from/to = angles from straight up, longest feather first */
+function wing(P,s,[x,y],{n=3,from=.45,to=1.45,l=.46,w=.062,z=0,shrink=.24,t=.034}={}){return Array.from({length:n},(_,i)=>{const k=n>1?i/(n-1):0,L=l*(1-shrink*2*k*(.6+.4*k)),g=group(...blade([[0,-w*.55,w*.55],[.40,-w*(s>0?1.15:.75),w*(s>0?.75:1.15)],[.72,-w*.8,w*.8],[1,0,0]],P,{len:L,t,bend:-s*.10*L,mid:.74,seed:i+3,core:i%2?'#e6d6ac':'#f6ecd2'}));return place(g,[s*x,y-i*.035,z],[0,0,-s*(from+(to-from)*k)]);});}
+/* floating crown: a band with points that turns around the handle */
+function crown(R,at,{h=.13,n=8,speed=.7,tilt=.12,color='#f0b83c'}={}){const v=[],q=(a,b,c)=>v.push(...a,...b,...c),A=(i,r,y)=>{const a=i/n*Math.PI*2;return [Math.cos(a)*r,y,Math.sin(a)*r];};for(let i=0;i<n;i++)[1,.88].forEach(k=>{const b=A(i,R*k,0),c=A(i+1,R*k,0),d=A(i+1,R*1.03*k,h*.36),e=A(i,R*1.03*k,h*.36);q(b,c,d);q(b,d,e);q(e,d,A(i+.5,R*1.16,i%2?h*.78:h*1.15));});
+  const g=live(group(mesh(geo(v),color,{kind:'metal',jit:.16})));g.position.set(...at);g.rotation.set(tilt,0,tilt*.6);g.userData.bob=[at[1],.018,speed];return g;}
+/* a sun wheel that turns in the plane of the weapon */
+function wheel(P,R,at,{n=10,l=.10,speed=.35,w=.020}={}){const m=[mesh(bar(Array.from({length:n*2+1},(_,i)=>{const a=i/n*Math.PI;return [Math.cos(a)*R,Math.sin(a)*R];}),w,.022,{cap:false}),P.trim,{kind:'metal'})];for(let i=0;i<n;i++)m.push(mesh(sheet([[[-.034,R],[.034,R]],[[-.002,R+l*(i%2?.6:1)],[.002,R+l*(i%2?.6:1)]]],[.020,.003]),i%2?P.edge:P.trim,{kind:'metal',rot:[0,0,i/n*Math.PI*2]}));const g=live(group(bake(group(...m))));g.position.set(...at);g.userData.spin=speed;return g;}
+function regal(kind,w,P,seed,name){const n=name.toLowerCase(),o=w.o,fl=w.fl,W=(at,k)=>[1,-1].forEach(s=>o.push(...wing(P,s,at,k))),dust=(at,size,k=12,to)=>{const f=fx('mote',{color:'#ffd15a',color2:'#fff3c4',n:k,at,size,speed:.8,scale:.85,seed});to?to.add(f.o):fl.push(f.o);w.ticks=[f.tick];};
+  if(kind==='sword'){const thin=/katana|rapier/.test(n),sab=/sab/.test(n);W([thin?.10:.14,.27],{l:thin?.42:.60,w:thin?.058:.074,t:.062,from:thin?.62:.52,to:1.62});fl.push(crown(thin?.17:sab?.23:.25,[0,thin?.44:.50,0],{h:thin?.10:.14}));if(!thin)o.push(mesh(tube([[-.45,.012],[-.38,.055],[-.34,.075]],6),P.trim,{kind:'metal'}));dust([0,.95,0],[.62,1.3,.5],12);}
+  if(kind==='dagger'){W([.08,.22],{l:.38,w:.056,t:.060,from:.6,to:1.6});fl.push(crown(.17,[0,.36,0],{h:.10}));dust([0,.55,0],[.5,.8,.4],10);}
+  if(kind==='hammer'){[1,-1].forEach(s=>o.push(...wing(P,s,[.13,1.36],{l:.42,from:.30,to:1.15,w:.058}),mesh(plate([[0,.10],[.10,0],[0,-.10],[-.10,0]],.05,{bevel:.012}),'#8c3b2a',{kind:'metal',at:[s*.415,1.12,0],rot:[0,Math.PI/2,0]}),shine(gem(.055,1.3),P.gem,{at:[s*.44,1.12,0],scale:[.6,1,1]})));fl.push(crown(.17,[0,1.54,0],{h:.16}));dust([0,1.25,0],[1,.6,.7]);}
+  if(kind==='mace'){W([.07,.46],{l:.30,w:.05,n:2,from:.75,to:1.35});fl.push(crown(.17,[0,1.13,0],{h:.15}));dust([0,.85,0],[.8,.7,.7]);}
+  if(kind==='kettlebell'){W([.05,.70],{l:.34,w:.052,from:.35,to:1.35});[1,-1].forEach(s=>w.b.push(...wing(P,s,[.17,-.70],{l:.30,w:.05,from:.35,to:1.25})));const c=crown(.155,[0,-.40,0],{h:.12}),at=w.hang.position.clone();w.hang=live(group(bake(group(...w.b)),c));w.hang.position.copy(at);w.swing=[c];dust([0,-.7,0],[.8,.6,.7],12,w.hang);}
+  if(kind==='axe'){W([.05,1.32],{l:.40,w:.055,n:2,from:.32,to:.72});[1,-1].forEach(s=>o.push(mesh(sheet([[[s*.05,.98],[s*.05,.88]],[[s*.17,.86],[s*.13,.80]],[[s*.20,.68],[s*.196,.68]]],[.045,.035,.004]),P.guard,{kind:'metal'})));fl.push(crown(.15,[0,1.38,0],{h:.14}));dust([0,1.15,0],[1,.8,.6]);}
+  if(kind==='spear'){if(/lance/.test(n)){W([.22,.24],{l:.44,from:.35,to:1.35});fl.push(crown(.19,[0,1.02,0],{h:.14}));dust([0,1.0,0],[.6,1.3,.6]);}else{W([.06,.96],{l:.48,from:.42,to:1.40});fl.push(crown(.21,[0,1.22,0],{h:.13}));dust([0,1.3,0],[.7,.9,.6]);}}
+  if(kind==='staff'){fl.push(wheel(P,.47,[0,1.28,0],{n:12,l:.11}));W([.07,.98],{l:.42,from:.95,to:1.75,w:.05});dust([0,1.28,0],[1.1,.9,.7],14);}
+  if(kind==='wand'){fl.push(wheel(P,.33,[0,.66,0],{l:.09,w:.016}));W([.05,.46],{l:.30,w:.045,n:2,from:1.0,to:1.55});dust([0,.66,0],[.8,.7,.5]);}
+  if(kind==='bow'){[1,-1].forEach(s=>[0,1,2].forEach(i=>o.push(place(group(...blade([[0,-.032,.032],[.45,-.052,.05],[1,0,0]],P,{len:.40-.07*i,t:.024,mid:.6,seed:i,core:i%2?'#e3cf9c':P.blade})),[-.03+i*.012,s*(.24+i*.11),0],[0,0,s>0?.98-i*.20:Math.PI-.98+i*.20]))));fl.push(wheel(P,.20,[-.02,0,0],{n:8,l:.07,w:.014}));dust([0,0,0],[.7,1.7,.4],14);}
+  if(kind==='pen'){if(/quill/.test(n)){W([.03,.22],{l:.34,w:.05,n:2,from:.8,to:1.4});fl.push(crown(.16,[0,.36,0],{h:.11}));dust([-.1,1,0],[.7,1.3,.4]);}else{W([.12,.86],{l:.42,from:.40,to:1.35});fl.push(crown(.21,[0,.36,0],{h:.12}));dust([0,.95,0],[.7,1.1,.5]);}}}
+/* w = {o: still pieces, fl: moving pieces, hold: GRIP entry, ticks?} -> what a part file returns: the weapon, and the arm that holds it */
+export function wield(w,{dx=0}={}){const s=w.left?'L':'R',W=group(...w.o,...w.fl);W.position.set(...HOLD);if(w.hang)W.add(w.hang);
   let J0=null,HQ=null;const fires=[...w.fl,...(w.swing||[])],tmp=Q(),e=new THREE.Euler();
   const add={['hand'+s]:[W]};if(w.back)add.back=[w.back];
   return {add,hide:[],grips:w.hold.off?['L','R']:[s],
-    pose(J,f){/* the widest ones (fire, wings) are held a little closer, to stay in frame */const dx=(r===5?.09:r>=3?.04:0)*(w.left?0:kind==='hammer'||kind==='axe'?.5:1),{hq,w:wq}=carry(J,s,{...w.hold,at:[w.hold.at[0]+dx,w.hold.at[1],w.hold.at[2]]},W,f,!!w.lock);J0=J;if(w.lock)HQ=hq;const inv=wq.clone().invert(),up=UP.clone().applyQuaternion(inv);
+    pose(J,f){const {hq,w:wq}=carry(J,s,{...w.hold,at:[w.hold.at[0]+dx,w.hold.at[1],w.hold.at[2]]},W,f,!!w.lock);J0=J;if(w.lock)HQ=hq;const inv=wq.clone().invert(),up=UP.clone().applyQuaternion(inv);
       /* fire and sparks always rise, whichever way the weapon points */
       w.fl.forEach(f=>{if(f.userData.out)f.quaternion.setFromUnitVectors(UP,V(...f.userData.out).normalize().multiplyScalar(.55).add(up).normalize());else if(f.userData.sparks)f.quaternion.copy(inv);});
       (w.swing||[]).forEach(f=>{if(f.userData.out)f.quaternion.setFromUnitVectors(UP,V(...f.userData.out).normalize());});if(w.hang)w.hang.quaternion.copy(inv);},
-    tick(t){fires.forEach(f=>{const u=f.userData;if(u.out){const m=f.children[0],k=Math.sin(t*7.3+u.ph)+Math.sin(t*11.7+u.ph*2.3)*.6;m.scale.set(1+k*.06,u.h*(1+k*.14),1);m.rotation.z=Math.sin(t*4.1+u.ph)*.14;}
+    tick(t){(w.ticks||[]).forEach(f=>f(t));fires.forEach(f=>{const u=f.userData;if(u.out){const m=f.children[0],k=Math.sin(t*7.3+u.ph)+Math.sin(t*11.7+u.ph*2.3)*.6;m.scale.set(1+k*.06,u.h*(1+k*.14),1);m.rotation.z=Math.sin(t*4.1+u.ph)*.14;}
         else if(u.sparks)f.children.forEach(m=>{const p=m.userData.p,k=(p[1]+t*p[3])%1;m.position.set(p[0]+Math.sin(t*2+p[1]*9)*.03,k*u.sparks,p[2]);m.scale.setScalar(Math.sin(Math.PI*Math.min(1,k*1.05))+.01);});
-        else if(u.bob){const m=f.children[0];m.position.y=Math.sin(t*1.6+u.bob[0]*9)*u.bob[1];if(u.bob[2])m.rotation.y=t*u.bob[2];}});
+        else if(u.bob){const m=f.children[0];m.position.y=Math.sin(t*1.6+u.bob[0]*9)*u.bob[1];if(u.bob[2])m.rotation.y=t*u.bob[2];}
+        else if(u.spin)f.children[0].rotation.z=t*u.spin;});
       if(w.hang){if(!w.hang.userData.q)w.hang.userData.q=w.hang.quaternion.clone();e.set(Math.sin(t*1.3)*.05,0,Math.sin(t*1.05+.6)*.07);w.hang.quaternion.copy(w.hang.userData.q).multiply(tmp.setFromEuler(e));}
       /* planted weapons stay upright while the arm breathes */
       if(HQ&&J0){tmp.copy(J0.hips.quaternion).multiply(J0.torso.quaternion).multiply(J0['arm'+s].quaternion).multiply(J0['fore'+s].quaternion).invert();J0['hand'+s].quaternion.copy(tmp.multiply(HQ));}}};}
+export function build(q){const r=Math.max(0,Math.min(5,q.r|0)),kind=MAKE[q.kind]?q.kind:'sword',P=PAL[r],w=MAKE[kind]({r,P,seed:q.seed||1,name:q.name||'',colors:q.colors||{}});if(r===4)regal(kind,w,P,q.seed||1,q.name||'');
+  /* the widest ones (fire, wings) are held a little closer, to stay in frame */return wield(w,{dx:(r===5?.09:r>=3?.04:0)*(w.left?0:kind==='hammer'||kind==='axe'?.5:1)});}
+/* for the unique swords in mythic/ */
+export {GRIP,sheet,blade,bar,line,tube,shine,haze,live,grip};
