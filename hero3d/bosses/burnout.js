@@ -1,0 +1,49 @@
+/* Burnout Behemoth: a knuckle-walking furnace beast, still pulling a yoke that broke long ago. */
+import {THREE,C,rng,loft,geo,rock,ring,gem,mesh,group,place,plate,box,tube,spike,aim,limb,horn,glare,fangs,motes,ground,cracks,hull} from '../bosskit.js';
+import {curve,sweep,slabs,edge,beam,chain,hand,flame,orient,halves} from './_big2.js';
+export const accent='#ff6a1e';
+export function build({echo}={}){const A=echo?'#d83cff':accent,HOT=echo?'#ffb8ff':'#ffd76a',MID=echo?'#b32fe0':'#ff8a24',LOW=echo?'#7a1fa8':'#c93a0c',HIDE=echo?'#b3a7b4':'#5e4a43',HIDE2=echo?'#6b5e78':'#42373a',IRON=echo?'#6a5f78':'#5b5a63',BRICK=echo?'#93839a':'#7d4132',HORN=echo?'#f3e6ee':'#cdb98f',FL=[LOW,MID,HOT],root=group(),r=rng(3),add=(...m)=>root.add(...m),lift=echo?((u,a,q)=>q>.72?.28:q>.5?.1:0):0;
+  /* trunk: hot flesh under broken plates */
+  const TP=curve([[0,1.9,-1.75,.75],[0,2.55,-1.1,1.12],[0,3.4,-.2,1.5],[0,3.9,.65,1.22],[0,4.0,1.35,.72]],10),TR=sweep(TP,{n:12,front:[0,-1,.3],sx:1.12,jag:.02});
+  add(mesh(TR.g,LOW,{kind:'glow'}),mesh(slabs(TR,{rows:8,cols:9,gap:.05,th:.24,seed:4,lift,skip:(u,a,q)=>(Math.abs(a)<.75&&u>.42)||(echo&&q<.12)}),HIDE,{seed:4,jit:.16,grad:.35}));
+  /* furnace in the ribcage: molten heart behind iron ribs */
+  add(mesh(rock(1.02,5,.1),LOW,{kind:'glow',at:[0,2.75,.62],scale:[1,1.1,.8]}),mesh(rock(.8,6,.14),MID,{kind:'glow',at:[0,2.72,.98],scale:[1,1.15,.7]}),mesh(rock(.5,7,.16),HOT,{kind:'glow',at:[0,2.65,1.34],scale:[1,1.25,.6]}));
+  for(const s of [-1,1])for(let i=0;i<5;i++){const y=3.55-i*.42,w=1.32-Math.abs(i-1.2)*.12;if(echo&&s>0&&i===2)continue;add(mesh(tube(curve([[s*w,y+.32,.1,.17],[s*(w+.02),y+.1,.75,.16],[s*w*.68,y-.1,1.45,.14],[s*.2,y-.28,1.68+(echo?.15:0),.07]],6),{n:5,jag:.08,seed:i}),i%2?HORN:IRON,{kind:i%2?'matte':'metal',seed:i,jit:.13}));}
+  add(limb([[0,3.5,1.72,.2],[0,2.6,1.78,.15],[0,1.75,1.45,.1]],IRON,{n:5,kind:'metal'}));for(let i=0;i<4;i++)add(aim(mesh(spike(.2,.34,{n:4}),IRON,{kind:'metal'}),[0,3.3-i*.42,1.85],[0,-.2,1]));
+  /* molten drips */
+  for(let i=0;i<7;i++){const x=(i-3)*.24,l=.35+r()*.7;add(mesh(tube([[x,1.85+Math.abs(x)*.4,1.15,.09],[x,1.85-l*.6,1.2,.04],[x,1.85-l,1.2,.07],[x,1.78-l,1.2,0]],{n:4}),i%2?MID:HOT,{kind:'glow'}));}
+  /* front arms: pillars that end in fists */
+  for(const s of [-1,1]){const f=s<0?.35:0,ap=curve([[s*1.3,4.15,.2,.90],[s*2.0,3.35,.3,.80],[s*2.25,2.2,.3+f*.5,.44],[s*2.05,1.35,.95+f,.62],[s*1.85,.75,1.35+f,.50]],10),AR=sweep(ap,{n:10,front:[0,0,1]});add(mesh(AR.g,LOW,{kind:'glow'}),mesh(slabs(AR,{rows:7,cols:7,gap:.045,th:.2,seed:s+12,lift}),s<0?HIDE:(echo?'#8a7d94':'#584644'),{seed:s+12,jit:.17,grad:.4}));if(echo)add(mesh(slabs(AR,{rows:7,cols:7,gap:.2,th:.1,seed:9,skip:(u,a,q)=>q<.75,lift:.35}),HIDE2));
+    /* fist on the ground, rock knuckles */
+    const w=[s*1.76,.5,1.45+f];add(mesh(rock(.62,s+4,.12),HIDE2,{at:w,scale:[1.12,.82,1],seed:2}));for(let i=0;i<4;i++){const x=w[0]+(i-1.5)*.33,z=w[2]+.42-Math.abs(i-1.5)*.05;add(limb([[x,.72,z-.1,.22],[x,.55,z+.24,.23],[x,.2,z+.2,.19]],HIDE,{n:6,seed:i,jag:.08}),aim(mesh(spike(.26,.36,{n:4,d:.8}),HORN,{seed:i}),[x,.66,z+.34],[0,.35,1]));}add(limb([[w[0]-s*.62,.65,w[2]-.1,.2],[w[0]-s*.78,.35,w[2]+.3,.17]],HIDE,{n:6}));
+    /* iron shackle and torn chain */
+    const k=AR.mid(.80),kd=AR.dir(.80);add(orient(group(mesh(loft([{y:-.2,rx:.72,rz:.72},{y:.2,rx:.74,rz:.74}],{n:9}),IRON,{kind:'metal',jit:.14}),...[...Array(8)].map((_,i)=>mesh(gem(.1,1),HORN,{kind:'metal',at:[Math.sin(i*.785)*.74,0,Math.cos(i*.785)*.74]}))),k,kd),chain([[k[0]+s*.3,k[1]-.1,k[2]+.85],[k[0]+s*.42,k[1]-.6,k[2]+1.0],[k[0]+s*.38,k[1]-1.0,k[2]+1.05]],.15,IRON));
+    /* shoulder rocks and spikes */
+    for(let i=0;i<5;i++)add(horn([s*(1.45+i*.16),4.55-i*.28,-.2+Math.sin(i*2)*.4],[s*(.35+i*.2),1,-.3],.95-i*.1,.2,i%2?HORN:HIDE2,{curl:[s*.2,.2,-.2],n:5,rings:3,seed:i}));
+    /* hind legs */
+    const LG=sweep(curve([[s*.75,2.2,-1.5,.72],[s*1.15,1.35,-1.1,.6],[s*1.1,.7,-1.45,.4],[s*1.12,.25,-1.25,.42]],7),{n:9});add(mesh(LG.g,LOW,{kind:'glow'}),mesh(slabs(LG,{rows:5,cols:6,gap:.04,th:.16,seed:s+30}),HIDE2,{jit:.16}));for(let i=0;i<3;i++)add(horn([s*1.12+(i-1)*.27,.2,-.95],[(i-1)*.3,-.05,1],.45,.15,HORN,{curl:[0,-.2,0],rings:3}));}
+  /* broken yoke over the neck */
+  if(!echo){add(beam([-1.9,4.95,.55],[.35,4.75,.75],.36,.34,C.wood,{jit:.14,seed:2}),beam([.55,4.62,.8],[1.75,5.05,.45],.34,.32,C.wood,{jit:.14,seed:3}));for(const x of [.4,.5,.62])add(aim(mesh(spike(.12,.5,{n:4}),'#a5794c'),[x,4.7,.78],[x>.45?-1:1,.3,.1]));for(const x of [-1.35,-.5,1.2])add(place(mesh(loft([{y:-.09,rx:.27,rz:.26,sq:.8},{y:.09,rx:.27,rz:.26,sq:.8}],{n:8}),IRON,{kind:'metal'}),[x,4.88+(x>0?-.02:0),.62],[0,0,1.57+(x>0?.3:-.08)]));add(chain([[-1.5,4.75,.8],[-1.3,3.9,1.75],[-.85,3.45,2.0]],.15,IRON),chain([[1.4,4.8,.7],[1.45,4.0,1.6],[1.25,3.2,1.75]],.15,IRON));}
+  /* chimney stacks */
+  const st=(p,d,h,w,sd,br)=>{const g=group(),R=Math.round(h/.24);for(let i=0;i<R;i++){const ww=w*(1-.18*i/R)*(i===R-1?1.18:1)*(i%2?1:.95),y=i*.25,o=echo&&i>R*.55?(i-R*.55)*.12:0;g.add(mesh(loft([{y:y,rx:ww,rz:ww},{y:y+.23,rx:ww,rz:ww}],{n:8,rot:i*.39,jag:.03,seed:sd+i}),i%4===3?IRON:i%3?BRICK:(echo?'#7a6b85':'#623428'),{seed:sd+i,jit:.16,kind:i%4===3?'metal':'matte',at:[o*.6*Math.sin(sd+i),o*.9,0],rot:[0,0,o*.6*Math.sin(i*2)]}));}
+    const top=R*.25+(echo?R*.45*.12*.9:0);if(echo)g.add(mesh(tube([[0,R*.1,0,w*.6],[0,top,0,w*.4]],{n:6}),MID,{kind:'glow'}));g.add(mesh(rock(w*.75,sd,.1),MID,{kind:'glow',at:[0,top-.05,0],scale:[1,.4,1]}),flame([0,top-.05,0],w*1.5,w*2.5+h*.18,{seed:sd,cols:FL,n:4}));add(orient(g,p,d));return top;};
+  st([-.55,4.35,-.35],[-.16,1,-.12],2.5,.42,3);st([.55,4.4,-.45],[.13,1,-.16],3.1,.46,8);st([-1.05,3.85,-.95],[-.34,1,-.3],1.7,.32,14);st([1.1,3.8,-1.0],[.36,1,-.3],1.8,.32,19);st([0,3.7,-1.35],[.02,1,-.5],1.5,.36,25);
+  /* smoke climbing from the stacks */
+  for(const [x,y,z,s] of [[-1.05,7.75,-.7,.34],[-.8,8.2,-.75,.42],[1.05,8.4,-1.0,.38],[1.35,8.85,-1.1,.48],[.95,9.15,-1.1,.3],[-1.25,8.65,-.8,.28],[-1.75,6.5,-1.4,.25],[1.95,6.6,-1.6,.27]])add(mesh(rock(s,Math.round(y*10),.2),y>8.3?(echo?'#5b4d68':'#4d4549'):(echo?'#86759a':'#6b5248'),{at:[x,y,z],scale:[1.1,.85,.9],jit:.14}));
+  /* head: horned furnace skull */
+  const h=group();h.add(mesh(hull([{z:-.75,h:[[0,.55],[.45,.42],[.62,.0],[.4,-.35],[0,-.4]]},{z:0,h:[[0,.72],[.5,.58],[.72,.12],[.5,-.22],[0,-.25]]},{z:.45,h:[[0,.62],[.45,.52],[.62,.10],[.45,-.16],[0,-.18]]},{z:.72,h:[[0,.34],[.26,.26],[.46,.02],[.36,-.2],[0,-.22]]},{z:1.2,h:[[0,.12],[.22,.08],[.38,-.08],[.30,-.28],[0,-.3]]},{z:1.38,h:[[0,.0],[.16,-.03],[.25,-.12],[.2,-.26],[0,-.28]]}],{jag:.05,seed:5}),HIDE,{seed:5,jit:.15,grad:.35}));
+  h.add(mesh(rock(.5,3,.1),LOW,{kind:'glow',at:[0,-.32,.45],scale:[.95,.75,1.35]}),mesh(rock(.34,4,.1),HOT,{kind:'glow',at:[0,-.38,.72],scale:[.9,.8,1.2]}));
+  h.add(place(mesh(hull([{z:-.4,h:[[0,.0],[.55,.12],[.6,-.12],[.3,-.3],[0,-.32]]},{z:.5,h:[[0,-.05],[.5,.02],[.52,-.2],[.3,-.36],[0,-.4]]},{z:1.15,h:[[0,-.02],[.34,.05],[.36,-.16],[.2,-.32],[0,-.36]]},{z:1.32,h:[[0,-.02],[.2,.0],[.2,-.16],[.12,-.26],[0,-.28]]}],{jag:.05,seed:6}),HIDE2,{seed:6,jit:.15}),[0,-.60,-.06],[.44,0,0]));
+  h.add(fangs([0,-.22,1.02],.66,5,.40,{bow:.26,color:HORN,long:[0,4]}),fangs([0,-1.06,.86],.70,6,.34,{dir:1,bow:.26,color:HORN,long:[0,5]}),...[-1,1].flatMap(s=>[0,1,2].map(i=>horn([s*(.40+i*.05),-.2,.85-i*.27],[s*.15,-1,.1],.42-i*.07,.09,HORN,{rings:3,n:4,curl:[0,0,0]}))));
+  for(const s of [-1,1]){h.add(glare([s*.36,.2,.665],.46,s,echo?A:HOT,{rot:[-.25,s*.5,0],tilt:.46}));h.add(aim(mesh(spike(.36,.95,{d:.75}),HIDE2,{seed:4}),[s*.03,.42,.72],[s*1,.52,-.35]));h.add(mesh(poly3(s*.14,-.04,1.34),'#1d1113'));
+    h.add(horn([s*.55,.45,-.05],[s*1,.12,.12],1.75,.30,HORN,{curl:[-s*.30,.75,.22],rings:8,n:7,ridge:.14}));h.add(horn([s*.5,-.55,.55],[s*.8,.0,.6],.8,.15,HORN,{curl:[-s*.3,.8,.3],rings:4}));for(let i=0;i<3;i++)h.add(horn([s*(.5-i*.03),.1-i*.22,-.25],[s*1,-.1-.25*i,-.5],.5,.13,HIDE2,{rings:3,curl:[0,0,-.3]}));if(echo)h.add(horn([s*.35,.65,-.1],[s*.4,1,-.1],1.25,.2,HORN,{curl:[s*.2,.3,-.3],rings:6}),horn([s*.6,.2,-.2],[s,-.3,.1],1.1,.17,HORN,{curl:[-s*.2,-.4,.6],rings:5}));}
+  h.add(cracks([[[0,.72,.1],[.08,.66,.4],[-.02,.5,.62],[.06,.3,.78]],[[.08,.66,.4],[.3,.62,.3]],[[-.02,.5,.62],[-.2,.52,.55],[-.3,.62,.2]],[[0,.2,1.0],[.1,.12,1.15],[.05,.02,1.38]]],A,.05));
+  for(let i=0;i<5;i++)h.add(flame([(i-2)*.16,.62-Math.abs(i-2)*.05,-.3-Math.abs(i-2)*.1],.34,.65-Math.abs(i-2)*.12,{seed:i+4,cols:FL,n:3}));
+  add(place(h,[0,4.15,1.45],[.22,-.10,.07],1.28));
+  /* burst clocks sunk in the hide */
+  for(const [p,d,s,t] of [[[2.28,3.72,1.02],[.62,.22,1],.52,.5],[[-2.2,1.75,1.55],[-.2,.25,1],.34,2.1]]){const c=group(mesh(loft([{y:0,rx:1,rz:1},{y:.2,rx:1.08,rz:1.08},{y:.26,rx:.9,rz:.9}],{n:10}),C.brass,{kind:'metal'}),mesh(loft([{y:.2,rx:.88,rz:.88},{y:.28,rx:.86,rz:.86}],{n:10}),'#d8c9a0',{jit:.12}));for(let i=0;i<12;i++)c.add(mesh(box(.07,.05,.18),'#2a2020',{at:[Math.sin(i*.5236)*.7,.3,Math.cos(i*.5236)*.7],rot:[0,i*.5236,0]}));c.add(place(mesh(box(.09,.05,.62),'#2a2020',{at:[0,.33,.26]}),null,[0,t,0]),place(mesh(box(.12,.05,.42),A,{kind:'glow',at:[0,.34,.2]}),null,[0,t+2.2,0]));c.add(cracks([[[0,.33,0],[.4,.33,.35],[.8,.33,.4]],[[0,.33,0],[-.5,.33,.2],[-.8,.33,.5]]],A,.05));c.scale.setScalar(s);add(orient(c,p,d,[0,1,0]));}
+  /* burning ground */
+  add(ground(2.8,echo?'#5d5366':'#3f383c',{z:.9}));add(cracks([[[-.3,.02,2.1],[-.5,.02,1.4],[.1,.02,.9],[.0,.02,.2]],[[-.5,.02,1.4],[-1.2,.02,1.1]],[[.1,.02,.9],[.9,.02,1.2],[1.1,.02,1.9]],[[.9,.02,1.2],[1.9,.02,.6]]],A,.09));for(let i=0;i<12;i++){const a=r()*6.28,q=1.3+r()*1.0;add(mesh(rock(.08+r()*.16,i,.25),i%3?HIDE2:HIDE,{at:[Math.sin(a)*q,.05,Math.cos(a)*q*.9],seed:i}));}
+  add(motes(26,1.0,2.6,1,8,HOT,{size:.06}),motes(12,1.5,2.7,.4,7,A,{size:.09,seed:4}));
+  return {root,az:.44,el:-.10,accent:A,exposure:1.25};}
+function poly3(x,y,z){return geo([x-.07,y-.1,z+.06,x+.06,y-.13,z+.07,x,y+.02,z+.06]);}

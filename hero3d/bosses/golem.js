@@ -1,0 +1,50 @@
+/* Comfort Zone Golem, Cushion of Stone: a mountain that sat down in its chair so long that they became one thing. */
+import {THREE,C,rng,loft,rock,ring,gem,box,mesh,group,place,plate,tube,spike,aim,limb,horn,glare,motes,ground,cracks,hull,poly} from '../bosskit.js';
+import {spline,orient,chain,quilt,crag,stuffing,coil,fissures,debris,shardHalo,V,block} from './_big1.js';
+export const accent='#a8e03c';
+export function build({echo}={}){const c=(a,b)=>echo?b:a,A=c(accent,'#d03cff'),HOT=c('#f0ffb0','#ff9dff'),ST=c('#85807a','#81779a'),ST2=c('#676460','#574d6c'),ST3=c('#9c958a','#a99db8'),UP=c('#7d3f36','#5b3480'),UP2=c('#592a28','#43265f'),WD=c('#6a4428','#4b3b58'),BR=c('#c9a04c','#cbbcd4'),FL=c('#dccfae','#e9e0ee'),MOSS=c('#5f7034','#6b3f92'),root=group(),r=rng(3),add=(...m)=>root.add(...m);
+  const st=(R,at,scale,seed,col=ST,rot=[0,0,0])=>{const m=mesh(crag(R*1.06,seed,{depth:.66,cuts:10,jag:.06}),col,{seed,jit:.11,at,rot,scale});add(m);return m;};
+  add(ground(2.35,c('#4a4741','#3a3250')));
+  /* legs: stone columns standing on carved chair feet */
+  for(const s of [-1,1]){st(.72,[s*.85,1.35,-.1],[1,.95,1],4+s,ST2);st(.6,[s*.98,.85,.12],[1.05,.8,1.05],9+s);add(mesh(loft([{y:0,rx:.42,rz:.5,z:.08},{y:.16,rx:.5,rz:.58,z:.08},{y:.3,rx:.34,rz:.36},{y:.48,rx:.46,rz:.46},{y:.62,rx:.4,rz:.4}],{n:9,jag:.03,seed:5}),WD,{at:[s*1.0,0,.12]}),mesh(ring(.42,.05,{n:10}),BR,{kind:'metal',at:[s*1.0,.34,.12],rot:[1.57,0,0]}));for(let i=0;i<4;i++)add(horn([s*1.0+(i-1.5)*.24,.17,.55],[(i-1.5)*.25,-.1,1],.34,.14,ST3,{curl:[0,-.3,0],rings:3}));}
+  /* seat cushion as hips */
+  const seat=(u,v,h)=>{const a=(u-.5)*3.6;return [Math.sin(a)*(1.35+h),1.35+v*.72+0,Math.cos(a)*(1.1+h)-.05];};add(mesh(loft([{y:1.3,rx:1.28,rz:1.05},{y:1.45,rx:1.42,rz:1.15},{y:1.95,rx:1.42,rz:1.15},{y:2.1,rx:1.25,rz:1.0}],{n:12,seed:3,jag:.02}),UP2,{at:[0,0,-.05]}),quilt(seat,6,1,.12,UP,{seed:8}));
+  for(let i=0;i<9;i++){const a=(i/8-.5)*2.9;add(aim(mesh(spike(.3,.55+(i%3)*.2,{d:.25}),i%2?UP2:UP,{seed:i}),[Math.sin(a)*1.3,1.42,Math.cos(a)*1.08],[Math.sin(a)*.2,-1,.12]));}
+  /* torso: boulders, buttoned chest split down the middle */
+  st(1.6,[0,3.05,-.25],[1.08,.92,.85],21);st(.95,[-.95,3.75,-.1],[1.1,.85,1],22,ST3);st(.95,[.95,3.7,-.1],[1.1,.85,1],23,ST3);
+  const ch=(u,v,h)=>{const a=(u-.5)*2.3,y=2.05+v*1.6,b=Math.sin(Math.min(1,v*.9+.12)*Math.PI)*.3;return [Math.sin(a)*(1.25+b+h),y,Math.cos(a)*(1.0+b+h)-.1+v*.12];},gap=(u,v)=>Math.abs(u-.5-.035*Math.sin(v*14))<.05+.055*Math.sin(v*3.1);
+  add(quilt(ch,6,3,.14,UP,{seed:11,skip:gap,bs:.06}));
+  const G=[[-.12,2.05],[.2,2.05],[.3,2.5],[.18,2.9],[.32,3.3],[.05,3.72],[-.16,3.3],[-.3,2.95],[-.14,2.5]];add(mesh(poly(G,1.24),c('#2b120e','#5a1c8c'),{kind:c('matte','glow')}),mesh(poly(G.map(p=>[p[0]*.62,(p[1]-2.85)*.7+2.85]),1.27),A,{kind:'glow'}));
+  for(let i=0;i<9;i++){const v=i/8;for(const s of [-1,1])if((i+s)%3)add(stuffing([s*(.26+.09*Math.sin(v*3.1))+.05*Math.sin(v*14),2.1+v*1.5,1.27+.12*Math.sin(v*3)],.12,2,FL,{seed:i*3+s}));}
+  add(coil([.12,2.55,1.25],[.35,-.12,1],.75,.17,C.steel),coil([-.1,3.15,1.3],[-.5,.3,1],.6,.14,C.steel));add(stuffing([.0,2.05,1.35],.2,8,FL,{seed:9,spread:[1.2,.9,.6]}));
+  /* wing-backed chair rising behind the head */
+  const O=[[-1.35,0],[-1.5,1.2],[-1.62,2.15],[-1.35,2.75],[-.75,2.8],[-.45,3.2],[0,3.35],[.45,3.2],[.62,2.75],[.9,2.95],[1.2,2.35],[1.6,2.2],[1.48,1.2],[1.35,0]];
+  const K=group(mesh(plate(O,.36,{bevel:.06}),WD,{seed:4,jit:.12}));const bk=(u,v,h)=>[(u-.5)*2*(1.25+.18*v),.35+v*2.25,.2+h-.16*Math.pow((u-.5)*2,2)*-1.6];K.add(mesh(plate(O.map(p=>[p[0]*.84,.12+p[1]*.86]),.12),UP2,{at:[0,0,.17]}),quilt(bk,c(5,4),3,.16,UP,{seed:14,bs:.065,skip:(u,v)=>(u>.72&&v>.78)||(v>.95&&(u<.2||u>.7))}));
+  for(let i=0;i<O.length-1;i++)for(let k=0;k<3;k++){const f=k/3;K.add(mesh(gem(.05,1),BR,{kind:'metal',at:[(O[i][0]*(1-f)+O[i+1][0]*f)*.93,(O[i][1]*(1-f)+O[i+1][1]*f)*.95+.05,.22]}));}
+  K.add(stuffing([.95,2.35,.25],.17,9,FL,{seed:31,spread:[1.3,1,.4]}),coil([.85,2.4,.2],[.35,1,.35],.75,.16,C.steel));K.add(mesh(crag(.28,5),ST3,{at:[0,3.3,.05]}),mesh(gem(.15,1.4),A,{kind:'glow',at:[0,3.28,.32]}));for(const s of [-1,1])K.add(horn([s*.35,3.2,0],[s*.9,.7,0],.75,.16,WD,{curl:[0,.5,0]}),horn([s*1.5,2.3,0],[s*.8,.8,0],.6,.17,ST2,{curl:[0,.3,0]}));
+  for(let i=0;i<7;i++)K.add(aim(mesh(spike(.5,.9+(i%3)*.35,{d:.6,n:5}),i%2?ST:ST2,{seed:i}),[(i-3)*.42,2.2+Math.cos((i-3)*.5)*.5,-.35],[(i-3)*.2,1,-.35]));
+  add(place(K,[0,2.75,-.95],[-.14,0,.03],1.0));
+  /* shoulders: rolled chair arms */
+  const roll=s=>{const g=group();const f=(u,v,h)=>{const a=u*6.283;return [Math.cos(a)*(.62+h),Math.sin(a)*(.62+h),-.75+v*1.45];};g.add(quilt(f,7,2,.08,UP,{seed:5+s,bs:.05}),mesh(loft([{y:.68,rx:.66,rz:.66},{y:.8,rx:.7,rz:.7},{y:.9,rx:.6,rz:.6}],{n:12,seed:2}),WD,{rot:[1.57,0,0],at:[0,0,0]}));const P=[];for(let i=0;i<=22;i++){const a=i*.52*s,q=.52-i*.021;P.push([Math.cos(a)*q,Math.sin(a)*q,.93,.05]);}g.add(mesh(tube(P,{n:4}),BR,{kind:'metal'}));for(let i=0;i<12;i++)g.add(mesh(gem(.045,1),BR,{kind:'metal',at:[Math.cos(i*.5236)*.67,Math.sin(i*.5236)*.67,.86]}));return g;};
+  add(place(roll(-1),[-1.72,3.95,.12],[.05,-.28,.1],1.02),place(roll(1),[1.68,4.05,.05],[-.1,.3,-.1],1));
+  for(const s of [-1,1])for(let i=0;i<4;i++)add(aim(mesh(spike(.42,.75+(i%2)*.35,{d:.7,n:5}),i%2?ST3:ST,{seed:i}),[s*(1.25+i*.24),4.45-i*.08,-.25-(i%2)*.2],[s*(.25+i*.2),1,-.3]));
+  /* arms: one fist planted, the other raised to fall */
+  const fist=(at,y,z,k,seed)=>{const g=group(mesh(block(1.3,1.0,.95,seed),ST,{at:[0,.05,0],seed}));for(let i=0;i<4;i++){const x=(i-1.5)*.335,d=Math.abs(i-1.4)*-.06;g.add(mesh(block(.33,.42,.5,seed+i),ST3,{at:[x,.56+d,.26],rot:[-.5,0,x*-.15],seed:i}),mesh(block(.315,.56,.34,seed+i+5),ST,{at:[x,.28+d,.62],rot:[.08,0,0],seed:i+4}),mesh(block(.29,.32,.34,seed+i+9),ST2,{at:[x,-.12+d,.56],rot:[.5,0,0],seed:i+8}),horn([x,.72+d,.4],[x*.3,.7,.9],.26,.11,ST2,{rings:3,curl:[0,0,0],n:4}));}g.add(mesh(block(.36,.62,.42,seed+3),ST3,{at:[-.64,.05,.38],rot:[.3,0,-.25]}),mesh(block(.56,.3,.32,seed+4),ST,{at:[-.36,-.2,.72],rot:[0,0,.25]}));g.add(cracks([[[-.3,.62,.35],[-.1,.45,.72],[-.2,.2,.8]],[[.35,.6,.4],[.42,.3,.78],[.3,.0,.8]]],A,.035));g.scale.setScalar(k);add(orient(g,at,y,z));};
+  st(.62,[-1.95,3.2,.2],[.95,1.1,.95],31,ST2);st(.5,[-2.05,2.5,.45],[.9,.9,.9],32,ST3);st(.72,[-1.95,1.75,.8],[.95,1.15,.95],33);fist([-1.8,.72,1.2],[.05,-1,.25],[0,.25,1],1.22,40);
+  st(.62,[2.05,4.1,.2],[1,1,.95],34,ST2);st(.5,[2.3,4.45,.55],[.9,.9,.9],35,ST3);st(.68,[2.05,5.15,.75],[.92,1.12,.92],36);fist([1.8,c(6.05,6.4),.95],[-.12,1,.12],[-.1,-.2,1],1.15,50);
+  /* torn sleeve covers with brass nails and hanging strips */
+  for(const [at,d,q] of [[[-1.96,2.12,.65],[.02,-1,.35],.72],[[2.12,4.78,.68],[-.2,1,.15],.68]]){const g=group(mesh(loft([{y:-.28,rx:q*1.02,rz:q*1.02},{y:.22,rx:q,rz:q}],{n:9,cap:false,jag:.05}),UP,{seed:3}));for(let i=0;i<9;i++){const a=i/9*6.283;g.add(mesh(gem(.055,1),BR,{kind:'metal',at:[Math.cos(a)*q*1.02,.16,Math.sin(a)*q*1.02]}),aim(mesh(spike(.36,.5+(i%3)*.16,{d:.25}),i%2?UP:UP2,{seed:i}),[Math.cos(a)*q,-.2,Math.sin(a)*q],[Math.cos(a)*.3,d[1]>0?-1:1,Math.sin(a)*.3]));}add(orient(g,at,d));}
+  /* head: sunk between the shoulders */
+  const h=group(mesh(crag(.62,61),ST,{scale:[1,.95,.9],seed:3}));h.add(mesh(hull([{z:.0,h:[[0,.52],[.52,.36],[.6,.14],[0,.12]]},{z:.5,h:[[0,.4],[.46,.32],[.54,.14],[0,.04]]},{z:.74,h:[[0,.24],[.3,.24],[.34,.13],[0,-.02]]}],{jag:.05,seed:2}),ST3,{seed:4}));
+  h.add(mesh(hull([{z:-.1,h:[[0,-.2],[.52,-.15],[.6,-.45],[.36,-.72],[0,-.72]]},{z:.5,h:[[0,-.28],[.5,-.22],[.56,-.46],[.36,-.74],[0,-.76]]},{z:.74,h:[[0,-.32],[.36,-.28],[.4,-.46],[.24,-.64],[0,-.66]]}],{jag:.05,seed:6}),ST2,{seed:5}));h.add(mesh(hull([{z:.4,h:[[0,.14],[.1,.1],[.15,-.12],[0,-.14]]},{z:.72,h:[[0,.02],[.1,0],[.15,-.14],[0,-.16]]}],{}),ST,{seed:7}),mesh(poly([[-.44,-.12],[.44,-.12],[.4,-.32],[-.4,-.32]],.54),c('#26350c','#6a1fa0'),{kind:'glow'}));
+  for(let i=0;i<7;i++){const x=(i-3)*.135,ax=Math.abs(i-3);h.add(mesh(box(.13,.2+(i%2)*.09,.15,{top:.55}),ST3,{at:[x,-.24-ax*.045,.68-ax*.055],seed:i}));}
+  for(const s of [-1,1]){h.add(glare([s*.26,.03,.62],.4,s,A,{h:.32,tilt:.42,rot:[0,s*.35,0],pupil:''}),horn([s*.5,-.4,.45],[s*.5,.8,.3],.5,.14,ST3,{curl:[0,.2,-.3]}),horn([s*.45,.35,.0],[s*.9,.55,-.1],c(.65,1.15),.2,ST2,{curl:[0,.6,.2]}));if(echo)h.add(horn([s*.2,.5,.1],[s*.3,1,-.1],.85,.17,ST3,{curl:[s*.2,.3,.2]}));}
+  h.add(cracks([[[.1,.5,.52],[.16,.32,.7],[.05,.16,.78]],[[-.45,-.3,.6],[-.38,-.5,.68],[-.45,-.68,.55]]],A,.028));for(let i=0;i<5;i++)h.add(aim(mesh(spike(.18,.4,{d:.4}),MOSS,{seed:i}),[(i-2)*.13,-.66,.5],[(i-2)*.1,-1,.2]));
+  add(place(h,[-.05,4.12,1.05],[.12,-.04,-.05],1.25));
+  /* moss and small stones */
+  for(const [p,k] of [[[-1.0,4.3,.35],.3],[[1.05,4.25,.3],.26],[[-1.9,3.5,.65],.2],[[2.35,4.75,.75],.2],[[-1.9,1.95,1.42],.22],[[.9,1.7,1.0],.16]])for(let i=0;i<3;i++)add(mesh(rock(k*(.6+r()*.4),i,.25),MOSS,{at:[p[0]+(r()-.5)*k*2,p[1]+(r()-.3)*k*.4,p[2]+(r()-.5)*k],scale:[1.2,.45,1.1],seed:i}));
+  for(let i=0;i<c(12,5);i++){const a=r()*6.283,q=1.6+r()*.7;add(mesh(rock(.12+r()*.14,i,.25),i%3?ST2:ST3,{at:[Math.cos(a)*q,.07,Math.sin(a)*q*.8],seed:i}));}
+  if(!echo)add(chain([[-1.25,3.6,.95],[-.95,2.2,1.38],[0,1.72,1.5],[.95,2.2,1.38],[1.25,3.6,.9]],.13,BR));
+  if(echo){add(mesh(gem(.34,1.3),HOT,{kind:'glow',at:[1.95,5.75,.85]}),mesh(gem(.3,1.2),HOT,{kind:'glow',at:[2.25,4.55,.75]}),mesh(gem(.26,2),HOT,{kind:'glow',at:[0,2.9,1.3]}));for(const s of [-1,1])for(let i=0;i<4;i++)add(horn([s*.62,3.45-i*.36,1.25],[-s*.6,-.1,.8],.62,.12,ST3,{curl:[-s*.3,0,-.7],rings:4}));add(debris(16,1.6,2.7,.7,6.6,ST,A,{size:.22}));add(place(shardHalo(2.05,14,ST3,'#ffc8ff',{gap:[8,1,2],thorns:.2,w:.17,kind:'matte',depth:.22}),[0,4.9,-1.7],[-.1,0,.2]));add(cracks([[[-1.3,3.2,1.0],[-1.0,2.8,1.25],[-1.15,2.4,1.2]],[[.9,3.3,1.25],[1.1,2.9,1.2],[.95,2.5,1.35],[1.2,2.2,1.1]],[[-2.3,2.0,1.4],[-2.05,1.7,1.55],[-2.15,1.35,1.5]],[[2.0,5.6,1.4],[2.2,5.2,1.4],[2.05,4.9,1.45]],[[-1.05,1.2,.7],[-.9,.9,.75],[-1.05,.6,.72]],[[1.05,1.2,.7],[1.2,.9,.75],[1.05,.6,.72]]],A,.05));}
+  add(motes(c(20,32),1.2,2.4,.4,6,A,{size:.05}));
+  return {root,az:.24,el:-.07,accent:echo?A:undefined};}
