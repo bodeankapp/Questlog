@@ -1,13 +1,13 @@
 /* Life Questlog: pop-ups, dictation, 3D viewer, render. Part 5 of 7, loaded in order by index.html; all parts share one global scope. */
 'use strict';
 /* ---------- modal ---------- */
-function modalView(){var m=ui.modal;if(!m)return '';var body='';
+function modalView(){var m=ui.modal;if(typeof juiceModal==='function'&&juiceModal(m))return ''; /* a chest that is still closed, see app-juice.js */if(!m)return '';var body='';
   if(m.type==='status'){body=statusModal(m);}
   else if(m.type==='freeze'){body=freezeModal(m);}
   else if(m.type==='pet'){body=petModal(m);}
   else if(m.type==='loot'){
     body=(typeof ITEMART!=='undefined'?'<div style="text-align:center;margin-bottom:6px">'+ITEMART.svg(/Monthly|Boss/.test(m.title||'')?'chest-gold':/Weekly|Echo/.test(m.title||'')?'chest-iron':'chest-wood',{size:96,open:true})+'</div>':'')+'<div class="cap" style="text-align:center;margin-bottom:10px">'+esc(m.title||'Chest opened')+' · '+m.ids.length+' item'+(m.ids.length>1?'s':'')+(m.note?' · '+esc(m.note):'')+'</div>'+(m.tip?'<p class="small muted" style="text-align:center;margin:-4px 0 10px">'+esc(m.tip)+'</p>':'')+'<div class="stack">'+m.ids.map(function(id,k){var i=findBag(id),ref=i>=0?state.inventory[i]:null;
-      return '<div class="reveal" style="animation-delay:'+(k*0.25)+'s">'+(ref?itemHtml(ref,{vs:true,side:true,actions:'<div class="row" style="margin-top:10px"><button class="btn sm pri" data-act="equip" data-id="'+id+'">Equip</button></div>'}):'<p class="small muted">Already moved or equipped.</p>')+'</div>';}).join('')+'</div><button class="btn full" data-act="close" style="margin-top:12px">Keep all in Storage</button>';}
+      return '<div'+(m.juiced?'':' class="reveal" style="animation-delay:'+(k*0.25)+'s"')+'>'+(ref?itemHtml(ref,{vs:true,side:true,actions:'<div class="row" style="margin-top:10px"><button class="btn sm pri" data-act="equip" data-id="'+id+'">Equip</button></div>'}):'<p class="small muted">Already moved or equipped.</p>')+'</div>';}).join('')+'</div><button class="btn full" data-act="close" style="margin-top:12px">Keep all in Storage</button>';}
   else if(m.type==='door'){
     body='<div style="display:grid;place-items:center;gap:8px;text-align:center"><div class="cap">'+(m.first?'The key turns':'The door beyond')+'</div><div class="disp" style="font-size:24px">Beyond level 99</div><div class="small muted">The lock gives way and the door swings open. The road does not end at the top of the tower. Levels 100 to 149 are open, and nine Echoes wait in the dungeon list below. Your key stays with you.</div></div><button class="btn full" data-act="close" style="margin-top:12px">Close</button>';}
   else if(m.type==='trophy'){var tr=state.trophies.filter(function(t){return t.boss===m.i;})[0],tb=BOSS.BOSSES[m.i];
