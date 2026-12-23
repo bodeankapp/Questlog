@@ -111,9 +111,11 @@ document.addEventListener('click',function(e){
   else if(a==='status'){ui.modal={type:'status',qid:id,sid:b.dataset.sid||'',pid:b.dataset.pid||'',tid:b.dataset.tid||''};render();}
   else if(a==='st-clear'){var T=stTarget({qid:id,sid:b.dataset.sid||'',pid:b.dataset.pid||'',tid:b.dataset.tid||''});if(T){T.o.st='';T.o.ups=(T.o.ups||[]).concat([{ts:Date.now(),st:'',txt:'Status cleared'}]).slice(-40);ui.modal={type:'status',qid:id,sid:b.dataset.sid||'',pid:b.dataset.pid||'',tid:b.dataset.tid||''};commit();}}
   else if(a==='close'){ui.modal=null;render();}
-  else if(a==='enter'){if(!bUnlocked(+id))return;ui.arena=+id;window.scrollTo(0,0);render();}
+  else if(a==='enter')bossOpen(+id);
+  else if(a==='dkey'||a==='dinfo'){ui.modal={type:a};render();}
+  else if(a==='tw-me')twGoto(towerPos(),true);
   else if(a==='fight-go')fightGo(+id);
-  else if(a==='arena-back'){ui.arena=null;window.scrollTo(0,0);render();}
+  else if(a==='arena-back'){if(ui.arena!=null)TW.focus=twSlot(ui.arena);ui.arena=null;window.scrollTo(0,0);render();}
   else if(a==='fight'){if(ui.fighting)return;var ar=$('#arena');if(ar&&window.BATTLE){fightBoss(+id);}else if(ar){ui.fighting=true;ar.classList.add('clash');setTimeout(function(){ui.fighting=false;fightBoss(+id);},750);}else fightBoss(+id);}
   else if(a==='pet-info'){ui.modal={type:'pet',id:id};render();}
   else if(a==='pet'){if(compOpen(achCount()).indexOf(id)<0)return;state.companion=id;var pc=COMP.LIST.filter(function(x){return x.id===id;})[0];toast((pc?pc.name+' joins you · ':'')+COMP.boostParts(petBoost(id)).join(' · '));commit();}

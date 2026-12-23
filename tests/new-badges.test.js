@@ -60,7 +60,7 @@ await ck(p,'.nw-jump');await p.waitForTimeout(3200);await p.evaluate(()=>render(
 
 /* a boss: beatable and not yet entered */
 await p.evaluate(()=>{const i=realmOrder(false).find(x=>!bDead(x)&&bUnlocked(x));state.news.b.u=state.news.b.u.filter(k=>k!=='o:'+i);window.__i=i;state.xp=BOSS.cumXp(60);SLOTS.forEach(s=>state.equipped[s]=LOOT.makeItem(s,'legendary',60));commit();});await p.waitForTimeout(1500);
-await go(p,'dungeon');console.log('boss:',(await marks(p)).replace(/enter:\d+/,'enter'));await ck(p,'.dgn-b');await go(p,'dungeon');console.log('boss entered:',await marks(p));
+await go(p,'dungeon');console.log('boss:',(await marks(p)).replace(/enter:\d+/,'enter'));await ck(p,'.fl.now');await go(p,'dungeon');console.log('boss entered:',await marks(p));
 
 /* a new player: level 5 opens the Shop, level 8 the Forge, then the first upgrade */
 p=await open({name:'Mia',onb:1,tourDone:1,xp:0,quests:[{id:'h1',kind:'daily',title:'Read',stat:'mind',effort:1}]});

@@ -72,11 +72,11 @@ function bDead(i){return state.bossesDefeated.indexOf(i)>=0;}
 function bUnlocked(i){var b=BOSS.BOSSES[i];if(bDead(i))return true;var o=realmOrder(!!b.beyond),p=o.indexOf(i);if(b.beyond&&!state.doorOpen)return false;return p===0||(p>0&&bDead(o[p-1]));}
 function bnum(i){return realmOrder(!!BOSS.BOSSES[i].beyond).indexOf(i)+1;}
 function bkind(b){return b.tier==='minor'?'Minor':(b.beyond?'Beyond':'Boss');}
-function bacc(i){var b=BOSS.BOSSES[i];return b.acc||BOSSART.ACC[b.art!=null?b.art:i%9];}
+var BACC=['#7aa2ff', '#ff7a3d', '#b36bff', '#e0b45c', '#cfe8ff', '#ff4d6d', '#ff5a1f', '#2fd0c0', '#ff5c7a']; /* the colour of each big boss */
+function bacc(i){var b=BOSS.BOSSES[i];return b.acc||BACC[b.art!=null?b.art:i%9];}
 /* boss pictures: rendered from hero3d/bosses/ (node hero3d/dev/boss.mjs --final). small = the 190 px copy for lists and the tower */
 function bfile(i){return 'bosses3d/'+(i>=9&&i<18?BOSS.BOSSES[i-9].id+'-echo':BOSS.BOSSES[i].id);}
 function bart(i,small){return '<img class="bimg" src="'+bfile(i)+(small?'-s':'')+'.webp" alt="" width="'+(small?190:640)+'" height="'+(small?266:896)+'" decoding="async"'+(small?' loading="lazy"':'')+' draggable="false">';}
-function towerAnim(){var bc=$('#beacon');if(!bc)return;var x=bc.dataset.x,y=bc.dataset.y;requestAnimationFrame(function(){requestAnimationFrame(function(){bc.style.transform='translate('+x+'px,'+y+'px)';});});}
 /* the next boss to fight: the tower first, then the Echoes behind the door; -1 = nothing left, or the door is still shut */
 function nextBoss(){var l=realmOrder(false).concat(state.doorOpen?realmOrder(true):[]).filter(function(i){return !bDead(i)&&bUnlocked(i);});return l.length?l[0]:-1;}
 function winHtml(i){var w=winFor(i),h=BOSS.canFightHint(w);return '<span class="winc" style="--w:'+h.color+'"><b class="num">'+(Math.round(w*100)||'&lt;1')+'%</b> win chance</span>';}
@@ -84,37 +84,16 @@ function potChips(){var ks=Object.keys(POTS).filter(function(k){return state.pot
   return '<div class="pots" role="group" aria-label="Potions to bring">'+ks.map(function(k){var on=!(k==='heal'?ui.noHeal:ui.noPower);return '<button class="potc" data-act="lo-'+k+'" aria-pressed="'+on+'" aria-label="Bring '+POTS[k].name+', you have '+state.potions[k]+'">'+iaArt(k==='heal'?'potion-heal':'potion-power',{size:24},ic(POTS[k].ic))+'<span>'+POTS[k].name.split(' ')[0]+' \u00d7'+state.potions[k]+'</span>'+(on?ic('check'):'')+'</button>';}).join('')+'</div>';}
 function fightLbl(b){return 'Fight '+esc(b.name.replace(/^The /,'').replace(/,.*$/,''));}
 /* one tap from the tower: the arena opens and the fight starts by itself */
-function fightGo(i){if(ui.fighting||ui.fightGo!=null||!bUnlocked(i))return;ui.arena=i;ui.fightGo=i;window.scrollTo(0,0);render();
+function fightGo(i){if(ui.fighting||ui.fightGo!=null||!bUnlocked(i))return;ui.modal=null;ui.arena=i;ui.fightGo=i;window.scrollTo(0,0);render();
   setTimeout(function(){var ok=ui.fightGo===i&&ui.arena===i&&ui.tab==='dungeon'&&!ui.sub&&!ui.modal;ui.fightGo=null;if(ok)fightBoss(i);},900);}
-function dungeonView(){if(!unlocked('dungeon'))return lockedCard('dungeon');if(ui.arena!=null)return arenaView(ui.arena);
-  var next=nextBoss(),done=Math.min(9,baseDone()),from=typeof state.lightShown==='number'?state.lightShown:done,b=next<0?null:BOSS.BOSSES[next],openDoor=done>=9&&!state.doorOpen;if(!ui.modal)state.lightShown=done; /* the light climbs once the result window is closed */
-  var card=b?'<button class="dgn-b" data-act="enter" data-id="'+next+'" aria-label="About '+esc(b.name)+'"><span class="dgn-art">'+bart(next)+'</span><span class="dgn-t"><span class="dgn-k">'+(b.tier==='minor'?'Next fight':b.beyond?'Next Echo':'Next big boss')+' \u00b7 level '+b.recLevel+'</span><b class="dgn-n">'+esc(b.name)+'</b>'+winHtml(next)+'</span>'+ic('chev')+'</button>'+weakHtml(b)+firedHtml()+potChips()+
-      '<button class="btn pri full dgn-go" data-act="fight-go" data-id="'+next+'">'+fightLbl(b)+'</button>':
-    '<div class="dgn-t"><b class="dgn-n">'+(openDoor?'The key is whole':'Every boss is beaten')+'</b><span class="dgn-k">'+(openDoor?'Something waits beyond level 99.':'The tower is yours. Beaten bosses are up for a rematch below.')+'</span></div>'+(openDoor?'<button class="btn pri full dgn-go" data-act="door">Open the door</button>':'');
-  var tw='<section class="towercard dgn" style="--acc:'+(b?bacc(next):'#f2b84b')+'"><div class="tower" id="tower">'+DUNGEON.tower({done:done,from:from,crop:230})+'</div><span class="dgn-f">Floor <b class="num">'+done+'</b> of 9</span>'+infoBtn('bchest')+'<div class="dgn-next">'+card+'</div></section>'+
-    ((ui.info&&ui.info.bchest)?'<div class="card dgn-i"><p class="small">Your power is <b class="num">'+Math.round(BOSS.power(heroObj().stats))+'</b> at level '+lvl()+'. A loss costs nothing. The first win over a boss gives a chest, and the nine big ones each leave a piece of the key.</p><p class="small muted">'+esc(bchestInfo())+'</p></div>':'');
-  return tw+bossChestRow()+keyRow()+beatenRow();}
-/* unopened boss chests share one row: the first opens, the rest wait behind it */
-function bossChestRow(){var l=state.bossChests,c=l[0];if(!c)return '';
-  return '<div class="card dgn-c">'+iaArt(typeof ITEMART!=='undefined'?ITEMART.chestKind('',c.kind):'',{size:48,cls:'ia-bob'})+'<div class="dgn-ct"><b>'+(l.length>1?l.length+' boss chests':bcName(c.kind))+infoBtn('ch-b'+c.id)+'</b><span class="small muted">'+bcDesc(c)+'</span></div><button class="btn pri sm" data-act="open-bchest" data-id="'+c.id+'">Open</button></div>'+
-   oddsBox('ch-b'+c.id,chestTier(c).mods,chestTier(c).n+(chestTier(c).n===1?' item.':' items.')+(c.m?' Plus the boss\'s mythic item.':''),'');}
-function beatenRow(){var all=realmOrder(false).concat(state.doorOpen?realmOrder(true):[]),cl=all.filter(bDead),lk=all.length-cl.length-(nextBoss()<0?0:1),open=!!(ui.open&&ui.open.cleared);
-  return (cl.length?foldRow('cleared',ic('trophy'),cl.length+' of '+all.length+' bosses beaten','',open)+(open?'<ul class="card bls">'+cl.slice().reverse().map(function(i){var b=BOSS.BOSSES[i];return '<li><button class="bl" data-act="enter" data-id="'+i+'" style="--acc:'+bacc(i)+'"><span class="bl-a">'+bart(i)+'</span><span class="fr-t"><b>'+esc(b.name)+'</b><span class="small muted">'+bkind(b)+' \u00b7 level '+b.recLevel+'</span></span><span class="small bl-r">Rematch</span></button></li>';}).join('')+'</ul>':''):'')+
-   (lk>0?'<p class="small muted dgn-m">'+lk+' more '+(lk===1?'boss waits':'bosses wait')+' ahead. Each one stays hidden until the boss before it falls.</p>':'');}
-function arenaView(i){var b=BOSS.BOSSES[i],acc=bacc(i),dead=bDead(i),go=ui.fightGo===i,m=MYTHIC.forBoss(i),rw=b.reward||{},P=BOSS.pressure(lvl(),b),line=function(t,d){return '<li><b>'+esc(t)+'</b> <span class="muted">'+esc(d)+'</span></li>';};
-  return '<div class="row sp arh"><button class="btn sm" data-act="arena-back">\u2039 Tower</button><span class="small muted">'+bkind(b)+' '+bnum(i)+' of '+realmOrder(!!b.beyond).length+' \u00b7 level '+b.recLevel+'</span></div>'+
-   '<div class="arena ar2'+(go?' go':'')+'" id="arena" style="--acc:'+acc+'"><canvas id="arena-bg" aria-hidden="true"></canvas><div class="a-fog"></div>'+
-   '<div class="a-shadow"></div><div class="a-boss">'+bart(i)+'</div><div class="a-hero" style="'+heroVarsStyle()+'">'+heroSvg()+'</div>'+
-   '<div class="a-name"><b>'+esc(b.name)+'</b><i>'+esc(b.title)+'</i></div>'+
-   (go?'':'<div class="a-act"><button class="btn pri full fightbtn" data-act="fight" data-id="'+i+'">'+(dead?'Fight again':'Fight')+'</button></div>')+'</div>'+
-   '<div class="card ar-i"><div class="row sp">'+winHtml(i)+(dead?'<b class="up small">Beaten</b>':'')+'</div>'+weakHtml(b)+firedHtml()+
-   (P<1?'<div class="small ar-p"><b>Level pressure:</b> you are '+(b.recLevel-lvl())+' levels under this boss, so your attack, defence and health are cut to '+Math.round(P*100)+'%.</div>':'')+
-   (potChips()||(unlocked('shop')?'<button class="linkb" data-act="go" data-id="shop">Get potions in the Shop</button>':''))+'</div>'+
-   '<div class="card ar-i"><p>'+esc(b.lore)+'</p><ul class="ar-m">'+b.mechanics.map(function(x){return line(x.name,x.desc);}).join('')+(b.duo?line(b.duo.name,'Fights at its side and hits you every round. Strike it first.'):'')+(b.phases&&b.phases.length?line((b.phases.length+1)+' phases','It changes form as its health drops, and gets more dangerous.'):'')+'</ul>'+
-   (dead?'':'<p class="small num">First win: <b>+'+fxs(rw.xp||0)+' XP, +'+(rw.gold||0)+' gold</b> and a '+bcName(bossChestKind(b)).toLowerCase()+(m?'. <span style="color:'+MYTHIC_COLOR+'">Drops mythic: '+esc(m.name)+'</span>':'')+'</p>')+'</div>';}
+function arenaView(i){var b=BOSS.BOSSES[i],go=ui.fightGo===i;
+  return '<div class="row sp arh"><button class="btn sm" data-act="arena-back">\u2039 Tower</button><span class="small muted">'+(b.beyond?'Beyond ':'Floor ')+bnum(i)+' \u00b7 level '+b.recLevel+'</span></div>'+
+   '<div class="arena ar2'+(go?' go':'')+'" id="arena" style="--acc:'+bacc(i)+'"><img id="arena-bg" alt="" src="'+arenaBg(i)+'"><div class="a-shadow"></div><div class="a-boss'+(bBig(b)?' big':'')+'" data-fit>'+bart(i)+'</div><i class="a-hsh"></i><div class="a-hero" data-fit data-hero style="'+heroVarsStyle()+'"></div>'+
+   '<div class="a-name"><b>'+esc(b.name)+'</b><i>'+esc(b.title)+'</i></div>'+(go?'':'<div class="a-act"><button class="btn pri full fightbtn" data-act="fight" data-id="'+i+'">'+(bDead(i)?'Fight again':'Fight')+'</button></div>')+'</div>';}
+var ABG={};function arenaBg(i){return ABG[i]||(ABG={},ABG[i]=DUNGEON.backdrop(bZone(i),twAcc(i),i));}
 /* the window after a fight: what happened, what you won, one big button; the round-by-round log is folded away */
 function fightResult(m){var b=BOSS.BOSSES[m.i],r=m.res,lf=(r.frames||[]).slice(-1)[0],left=lf&&lf.bossMax?Math.max(1,Math.round(lf.bossHp/lf.bossMax*100)):0,c=r.win&&m.chest&&state.bossChests.some(function(x){return x.id===m.chest.id;})?m.chest:null,tro=r.win&&m.first&&m.i<9;
-  return '<div class="fres '+(r.win?'won':'lost')+'" style="--acc:'+bacc(m.i)+'"><div class="fres-a">'+(tro?trophyMedal(m.i,true,true):bart(m.i))+'</div><h2 class="disp">'+(r.win?'Victory':'Defeat')+'</h2><p class="fres-s">'+(r.win?esc(b.name)+' is beaten in '+r.rounds+' rounds':esc(b.name)+(left?' had '+left+'% health left':' won this one'))+'</p>'+
+  return '<div class="fres '+(r.win?'won':'lost')+'" style="--acc:'+bacc(m.i)+'"><div class="fres-a">'+(tro?trophyMedal(m.i,true,true):'<span data-fit>'+bart(m.i)+'</span>')+'</div><h2 class="disp">'+(r.win?'Victory':'Defeat')+'</h2><p class="fres-s">'+(r.win?esc(b.name)+' is beaten in '+r.rounds+(r.rounds===1?' round':' rounds'):esc(b.name)+(left?' had '+left+'% health left':' won this one'))+'</p>'+
    (r.win?(m.first?'<div class="fres-r num"><b>+'+fxs(m.rew.xp,m.lv)+' XP</b><b class="g">+'+m.rew.gold+' gold</b></div>'+(tro?'<p class="small fres-t">New trophy: '+esc(TROPHY[m.i].name)+'</p>':''):'<p class="small muted">A rematch gives no new rewards.</p>')+
      (c?'<button class="btn pri full fres-go" data-act="open-bchest" data-id="'+c.id+'">'+iaArt(typeof ITEMART!=='undefined'?ITEMART.chestKind('',c.kind):'',{size:36,cls:'ia-bob'})+'Open '+bcName(c.kind).toLowerCase()+'</button>':'')+
      '<div class="fres-q">'+(m.first?'<button class="linkb" data-act="share" data-id="boss" data-arg="'+m.i+'">Share this win</button>':'')+'<button class="'+(c?'linkb':'btn pri full fres-go')+'" data-act="close">'+(c?'Later':'Back to the tower')+'</button></div>':
@@ -186,8 +165,8 @@ function statSheet(){return '<div class="is-h"><div><h2>'+esc(state.name)+'</h2>
    (ui.info&&ui.info.skills?skillInfo():'<p class="is-n">Your habits train these, and every level makes your hero a little stronger.</p>');}
 var HERO_TITLES=['Novice','Early Riser','Deadline Dasher','Focus Keeper','Zone Breaker','Finisher','Kind Voice','Rested Warrior','Free Spirit','The Becoming']; /* one per boss defeated, 0 to 9 */
 var TROPHY=[{name:'The Snooze Button, still ringing',q:'It never saw you coming.'},{name:'Procrastination Drake, a head of ash',q:'Dealt with. Today, not tomorrow.'},{name:'Doomscroll Hydra, one screen dark',q:'Every feed ends somewhere.'},{name:'Comfort Zone Golem, cracked stone',q:'You walked right out the door.'},{name:'Perfectionism Wraith, a good-enough mask',q:'Done beats perfect.'},{name:'Inner Critic, finally quiet',q:'Said something kind for once.'},{name:'Burnout Behemoth, resting at last',q:'Rest was part of the climb.'},{name:'Sunk-Cost Leviathan, anchor cut loose',q:'Letting go was the heaviest lift.'},{name:'Mediocrity, the Old Self',q:'Every version of you that kept going.'}];
-function trophyMedal(i,got,big){var svg=BOSSART.draw(i).replace(/viewBox="[^"]*"/,'viewBox="45 5 210 210"').replace(/<svg /,'<svg width="100%" height="100%" ');
-  return '<div class="tmedal'+(got?'':' lock')+(big?' big':'')+'" style="--acc:'+BOSSART.ACC[i]+'">'+(got?svg:'<span>?</span>')+'</div>';}
+/* the head of the boss in a ring; the crop follows the measured picture (bfit) */
+function trophyMedal(i,got,big){return '<div class="tmedal'+(got?'':' lock')+(big?' big':'')+'" style="--acc:'+BACC[i]+'">'+(got?'<span class="tm-f" data-fit="head">'+bart(i,!big)+'</span>':'<span>?</span>')+'</div>';}
 /* The key: one piece per boss. All nine open the door beyond level 99. */
 function keySvg(){var n=baseDone(),full=n>=9,W=40,x0=12,i,parts='',
   sil='<circle cx="56" cy="60" r="27"/><circle cx="56" cy="32" r="19"/><circle cx="56" cy="88" r="19"/><circle cx="28" cy="60" r="19"/><circle cx="84" cy="60" r="19"/>'+
@@ -199,14 +178,10 @@ function keySvg(){var n=baseDone(),full=n>=9,W=40,x0=12,i,parts='',
   var defs='<defs><mask id="khole"><rect width="380" height="120" fill="#fff"/>'+holes+'</mask><linearGradient id="ksh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient>';
   for(i=0;i<9;i++)defs+='<clipPath id="kc'+i+'"><rect x="'+(x0+i*W)+'" y="0" width="'+W+'" height="120"/></clipPath>';defs+='</defs>';
   for(i=0;i<9;i++){var got=state.bossesDefeated.indexOf(i)>=0;
-    parts+='<g clip-path="url(#kc'+i+')"><g mask="url(#khole)"><g fill="'+(got?BOSSART.ACC[i]:'rgba(128,128,128,.22)')+'" stroke="'+(got?'rgba(255,255,255,.7)':'rgba(128,128,128,.55)')+'" stroke-width="1.5"'+(got?'':' stroke-dasharray="4 3"')+'>'+sil+'</g>'+(got?'<g fill="url(#ksh)">'+sil+'</g>'+eng:'')+'</g></g>';}
+    parts+='<g clip-path="url(#kc'+i+')"><g mask="url(#khole)"><g fill="'+(got?BACC[i]:'rgba(128,128,128,.22)')+'" stroke="'+(got?'rgba(255,255,255,.7)':'rgba(128,128,128,.55)')+'" stroke-width="1.5"'+(got?'':' stroke-dasharray="4 3"')+'>'+sil+'</g>'+(got?'<g fill="url(#ksh)">'+sil+'</g>'+eng:'')+'</g></g>';}
   if(full)parts+='<circle cx="56" cy="60" r="7" class="kgem"/><path d="M56 53l5 7-5 7-5-7z" fill="#fff" opacity=".85"/>';
   return '<svg viewBox="0 0 380 120" class="keysvg'+(full?' full':'')+'" role="img" aria-label="Key: '+n+' of 9 pieces">'+defs+parts+'</svg>';}
 /* key and trophies are the same nine bosses, so they share one row */
-function keyRow(){var n=baseDone(),open=!!(ui.open&&ui.open.trophies),cells=BOSS.BOSSES.slice(0,9).map(function(b,i){var got=state.trophies.some(function(t){return t.boss===i;});
-  return '<button class="tcell" data-act="trophy" data-id="'+i+'"'+(got?'':' disabled')+' aria-label="'+(got?esc(b.name)+' trophy':'Locked trophy')+'">'+trophyMedal(i,got)+'<span class="small'+(got?'':' muted')+'">'+(got?esc(b.name.replace(/^The /,'').split(/[ ,]/).slice(0,2).join(' ')):'Locked')+'</span></button>';}).join('');
-  return foldRow('trophies','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="4.5"/><path d="M11.3 11.3L20 20M16 16l3-3M13.5 13.5l2-2"/></svg>',n>=9?'The key is whole':'Key '+n+' of 9',n>=9?(state.doorOpen?'The door beyond level 99 is open':'Turn it in the lock above'):'One piece from every big boss',open)+
-   (open?'<div class="card dgn-k9">'+keySvg()+'<p class="small muted">'+(state.doorOpen?'The door stands open. Something waits beyond level 99.':'All nine pieces open the door beyond level 99. Until then, XP stops there. The pieces add no stats.')+'</p>'+(state.doorOpen?'<button class="linkb" data-act="door">Step through</button>':'')+'<div class="tshelf">'+cells+'</div></div>':'');}
 function heroTitle(){return HERO_TITLES[Math.min(9,baseDone())];}
 function skillPct(xp){var L=BOSS.skillLevelFor(xp,lvlCap()),lo=0,hi=0,i;
   /* find xp range of the current skill level by scanning the main curve at half XP */

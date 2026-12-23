@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
  await p.goto(APP);await p.waitForTimeout(300);
  // 1) level 10 hero, fight boss 1 until win
  const res=await p.evaluate(()=>{var q=window.__ql;var s=q.state;s.xp=BOSS.cumXp(10);q.commit();
-   var wins=0,tries=0;for(;tries<40&&!window.__ql.state.bossesDefeated.length;tries++){document.querySelector('.nb[data-id=dungeon]').click();document.querySelector('[data-act=enter]').click();var ar0=document.querySelector('#arena');if(ar0)ar0.id='x';document.querySelector('button[data-act=fight]').click();document.querySelector('[data-act=close]')&&document.querySelector('[data-act=close]').click();}
+   var wins=0,tries=0;for(;tries<40&&!window.__ql.state.bossesDefeated.length;tries++){document.querySelector('.nb[data-id=dungeon]').click();document.querySelector('.fl[data-act=enter]').click();if(!document.querySelector('.bossm .dgn-go'))throw new Error('no fight button');ui.modal=null;ui.arena=18;render();var ar0=document.querySelector('#arena');if(ar0)ar0.id='x';document.querySelector('button[data-act=fight]').click();document.querySelector('[data-act=close]')&&document.querySelector('[data-act=close]').click();}
    var st=window.__ql.state;return {tries,def:st.bossesDefeated,inv:st.inventory.map(i=>i.mythic||i.name),gold:st.gold,xp:st.xp};});
  console.log('boss1',JSON.stringify(res));
  // 2) equip mythic from hero tab, compare stats at level 10 and 40

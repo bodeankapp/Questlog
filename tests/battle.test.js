@@ -6,9 +6,9 @@ const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.route('**/fonts.
 await p.goto(APP);await p.waitForTimeout(300);
 await p.evaluate(()=>{const s=window.__ql.state;s.potions={heal:1,power:1};s.xp=BOSS.cumXp(3);window.__ql.commit();});
 await p.waitForTimeout(3200);await p.click('.nb[data-id=dungeon]');await p.waitForTimeout(200);
-await p.evaluate(()=>document.querySelector('[data-act=enter]').click());await p.waitForTimeout(300);
+await p.evaluate(()=>document.querySelector('.fl.now').click());await p.waitForTimeout(300);
 console.log('BATTLE',await p.evaluate(()=>typeof window.BATTLE));
-await p.click('.fightbtn');await p.waitForTimeout(1200);await p.screenshot({path:require('os').tmpdir()+'/bt1.png'});
+await p.click('.dgn-go');await p.waitForTimeout(2100);await p.screenshot({path:require('os').tmpdir()+'/bt1.png'});
 console.log('layer',await p.locator('.bt-layer').count(),'modal early',await p.locator('.modal').count());
 await p.waitForTimeout(9000);
 console.log('modal after',await p.locator('.modal').count(),'pot',JSON.stringify(await p.evaluate(()=>window.__ql.state.potions)));

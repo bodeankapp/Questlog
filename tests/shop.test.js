@@ -33,8 +33,8 @@ console.log('junk btn',await p.evaluate(()=>(document.querySelector('[data-act=s
 await p.click('[data-act=sell-junk]');await p.waitForTimeout(150);await p.click('[data-act=sell-junk]');await p.waitForTimeout(200);console.log('after sell',JSON.stringify(await S()));
 // fight with potions (no BATTLE yet -> fallback)
 await p.click('.nb[data-id=dungeon]');await p.waitForTimeout(200);
-await p.evaluate(()=>document.querySelector('.dgn [data-act=enter]').click());await p.waitForTimeout(300);
+await p.evaluate(()=>document.querySelector('.fl.now').click());await p.waitForTimeout(300);
 console.log('loadout chips',await p.locator('[data-act^=lo-]').count());
-await p.click('.fightbtn');await p.waitForTimeout(1500);
+await p.click('.dgn-go');await p.waitForTimeout(2400);
 console.log('after fight',JSON.stringify(await S()),'modal',await p.evaluate(()=>!!document.querySelector('.modal')));
 console.log(errs.filter(e=>!/glb/.test(e)));await b.close();})();

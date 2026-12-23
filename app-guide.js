@@ -11,7 +11,7 @@ var INTRO={
     'For anything bigger than a to-do list: moving house, a renovation, launching something.',
     'Add tasks, then steps under each one. Waiting on someone? Drop a status update on the task.']},
   dungeon:{t:'Welcome to the Dungeon',b:[
-    'Every boss is a bad habit. Check the win chance before you charge in. Losing costs nothing but a bit of pride.',
+    'A boss lives on every floor, and every boss is a bad habit. Tap one to see your win chance. Beat it and you climb one floor up. Losing costs nothing but a bit of pride.',
     'Your level, gear and skills set your attack, defence and health. Train a boss\'s weak skill for +10% attack. Potions are used automatically.',
     'Real life counts here: everything you finish today fires you up for +3% attack, up to +15%, until midnight.',
     'A first win pays XP, gold and a chest with gear. Each of the nine bosses drops a key piece; all nine open the door beyond level 99.']},
