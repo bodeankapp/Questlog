@@ -7,8 +7,8 @@ export const SKINS=['#f3cfae','#e6b58a','#d19a6b','#b87f52','#9a6440','#7a4b30',
 const B={bruiser:{sh:1,ch:1,wa:1,dp:1,hp:1,ar:1,al:1,lt:1,lc:1,ll:1,ty:1,hd:1,hn:1},
  mid:{sh:.80,ch:.81,wa:.78,dp:.85,hp:.85,ar:.76,al:1,lt:.82,lc:.84,ll:1.08,ty:1,hd:.95,hn:.92},
  assassin:{sh:.63,ch:.66,wa:.60,dp:.70,hp:.69,ar:.58,al:1.05,lt:.64,lc:.68,ll:1.13,ty:.99,hd:.89,hn:.85}};
-const F={sh:.86,ch:.88,wa:.78,dp:.93,hp:1.10,ar:.82,al:.97,lt:1.04,lc:.88,ll:1.0,ty:.97,hd:.95,hn:.92};
-export function figure(look={}){const b=B[look.build]||B.bruiser,f=!!look.female,o={female:f};Object.keys(b).forEach(k=>{o[k]=b[k]*(f?F[k]:1);});o.ft=(o.lc+1)/2;o.dy=1.13*(o.ll-1)-.17*(1-o.ft);return o;}
+const F={sh:.81,ch:.85,wa:.76,dp:.90,hp:1.10,ar:.75,al:.97,lt:1.02,lc:.84,ll:1.02,ty:.97,hd:.94,hn:.85};
+export function figure(look={}){const b=B[look.build]||B.bruiser,f=!!look.female,o={female:f};Object.keys(b).forEach(k=>{o[k]=b[k]*(f?F[k]:1);});o.ft=(o.lc+1)/2*(f?.92:1);o.dy=1.13*(o.ll-1)-.17*(1-o.ft);return o;}
 const mix=(a,b,t)=>a+(b-a)*Math.max(0,Math.min(1,t)),bell=(y,c,w)=>Math.exp(-((y-c)/w)*((y-c)/w));
 /* per joint: where a point of the original goes */
 function warp(n,g){const k=n.replace(/[LR]$/,'');

@@ -41,11 +41,15 @@ const lining=(lip,face,col)=>{const mid=lip.map((p,i)=>p.map((v,k)=>v+(face[i][k
 const BROW=arch([[.145,.03,.10],[.206,.11,.07],[.216,.20,.06],[.135,.285,.165],[0,.295,.205]]);
 /* two calm, almond-shaped eyes with a soft glow, one live object. x = half the distance between them */
 const EYE=['#d9c49c','#ecd6a8','#62c4ff','#b878ff','#ffd35a','#ff8a2e'];
-function eyes(r,{x=.070,y=.229,z=.220,s=1.22,turn=.05}={}){const g=new THREE.Group(),v=[],w=[],h=[],hc=[],col=new THREE.Color(EYE[r]).multiplyScalar(.42+.06*r);
-  for(const k of [-1,1]){const P=(a,b,o=0)=>[k*(x+a*s*Math.cos(turn)),b*s,z+o-(a*s)*Math.sin(turn)],q=(o,c)=>{const [A,B,D,E]=[[-.034,.000],[-.004,.015],[.037,.005],[.004,-.013]].map(p=>P(p[0]*c+.004*(1-c),p[1]*c,o));tri(o?w:v,A,B,D,A,D,E);};q(0,1);q(.003,.52);
+let HER=false;/* set for every build: she has larger, rounder eyes with lashes and thin brows */
+function eyes(r,{x=.070,y=.229,z=.220,s=1.22,turn=.05}={}){if(HER)s*=1.12;const g=new THREE.Group(),v=[],w=[],h=[],hc=[],pu=[],hl=[],col=new THREE.Color(EYE[r]).multiplyScalar(HER?(r<2?.10:.26+.05*r):.42+.06*r);
+  for(const k of [-1,1]){const P=(a,b,o=0)=>[k*(x+a*s*Math.cos(turn)),b*s,z+o-(a*s)*Math.sin(turn)],q=(o,c)=>{const L=(HER?[[-.034,-.004],[-.014,.0095],[.012,.0125],[.040,.008],[.016,-.0115],[-.012,-.0115]]:[[-.034,.000],[-.004,.015],[.037,.005],[.004,-.013]]).map(p=>P(p[0]*c+.004*(1-c),p[1]*c,o));for(let i=1;i<L.length-1;i++)tri(o?w:v,L[0],L[i],L[i+1]);};q(0,1);if(!HER)q(.003,.52);else{const C=(R,z,l)=>{for(let i=0;i<8;i++){const a=i/8*PI*2,b=a+PI/4,q=t=>P(.002+Math.cos(t)*R,Math.max(-.0112,Math.min(.0105,.0005+Math.sin(t)*R*1.05)),z);tri(l,P(.002,.0005,z),q(a),q(b));}};C(.0170,.002,w);C(.0080,.003,pu);tri(hl,P(k*.004+.001,.0095,.004),P(k*.004+.001-.005,.0045,.004),P(k*.004+.001+.005,.0045,.004));}
+    if(HER){const S=(l,c)=>{const t=[];for(let i=0;i<l.length-1;i++){const [a,b,h]=l[i],[d,e,f]=l[i+1],A=P(a,b,.004),B=P(d,e,.004),D=P(d,e+f,.004),E=P(a,b+h,.004);tri(t,A,B,D);tri(t,A,D,E);}const n=mesh(geo(t),c,{jit:.03,grad:0});n.userData.twoSided=1;g.add(n);};
+      S([[-.037,-.005,.004],[-.015,.0090,.0075],[.012,.0120,.0095],[.040,.0075,.0100],[.058,.0170,.001]],'#170c0a');S([[-.034,.034,.007],[.004,.043,.009],[.034,.043,.007],[.058,.032,.001]],'#3a2015');}
     /* halo: bright in the middle, nothing at the edge */
     for(let i=0;i<8;i++){const a=i/8*PI*2,b=a+PI/4,R=(.046+.003*r)*Math.min(s,1.2);tri(h,P(.004,0,-.004),P(.004+Math.cos(a)*R*1.25,Math.sin(a)*R*.8,-.004),P(.004+Math.cos(b)*R*1.25,Math.sin(b)*R*.8,-.004));hc.push(col.r,col.g,col.b,0,0,0,0,0,0);}}
   const H=mesh(geo(h),'#ffffff',{kind:'haze'});H.geometry.setAttribute('color',new THREE.Float32BufferAttribute(hc,3));
+  if(HER){const I=r<2?'#3f8f7c':EYE[r];g.add(H,glow(geo(v),'#d8cfc4',{grad:0,jit:0}),glow(geo(w),I,{grad:0,jit:0}),glow(geo(pu),'#120b0a',{grad:0,jit:0}),glow(geo(hl),'#ffffff',{grad:0,jit:0}));g.position.y=y;return live(g);}
   g.add(H,glow(geo(v),dim(EYE[r],[.8,.88,.95,1,1,1][r]),{grad:0,jit:0}));g.add(glow(geo(w),'#'+new THREE.Color(EYE[r]).lerp(new THREE.Color('#ffffff'),[.35,.45,.45,.5,.6,.55][r]).getHexString(),{grad:0,jit:0}));g.position.y=y;return live(g);}
 /* close cloth hood worn under everything that is not a hood itself */
 function coif(r,col,loose){col=col||CLOTH[r];const K=loose==='visor'?[TIGHT[0],...COIF.slice(1)]:loose?COIF:TIGHT,v=[],o=[];grid(v,K);closeBack(v,K[4],loose?[0,.24,-.29]:[0,.22,-.255]);o.push(mesh(geo(v),col,{jit:.15,grad:.3,seed:r+2}),mesh(tube(K[0].map(p=>[p[0],p[1],p[2]+.002,.015]),4),col,{jit:.16,grad:-.3,seed:r+4}),...lining(K[0],BROW,col));
@@ -238,7 +242,7 @@ function beanie({r,q,R,sd,accent}){const H=[],L=[],main=['#7a6a4a','#6b7a4c','#4
   const e=eyes(r);L.push([e,'eyes']);return {head:[...coif(r),e,low(.046,H)],hide:['hair'],live:L};}
 const MAKE={cap,hat,hood,helm,visor,band,crown,beanie};
 /* worn when no helm is equipped: plain slate hood and torn mantle */
-export function starterHood(colors,eq){return build({kind:'hood',r:0,name:'starter',seed:7,colors:colors||{},eq:eq||{},start:true});}
-export function build(o){const r=Math.max(0,Math.min(5,o.r|0)),q=RARITY[r],R=rng((o.seed||1)^0x51ab),sd=R()<.5?-1:1,p=(MAKE[o.kind]||helm)({r,q,R,sd,accent:(o.colors||{}).accent||C.orange,name:o.name||'',eq:o.eq||{},start:o.start}),add={head:p.head.flat(3).filter(Boolean)};
+export function starterHood(colors,eq,female){return build({female,kind:'hood',r:0,name:'starter',seed:7,colors:colors||{},eq:eq||{},start:true});}
+export function build(o){HER=!!o.female;const r=Math.max(0,Math.min(5,o.r|0)),q=RARITY[r],R=rng((o.seed||1)^0x51ab),sd=R()<.5?-1:1,p=(MAKE[o.kind]||helm)({r,q,R,sd,accent:(o.colors||{}).accent||C.orange,name:o.name||'',eq:o.eq||{},start:o.start}),add={head:p.head.flat(3).filter(Boolean)};
   /* a chest piece of the same rarity or better shows its own shoulders: then the hood comes without its shoulder cape */
   if(p.torso&&!((o.eq||{}).chest&&((o.eq.chest.r|0)>=r)))add.torso=p.torso.flat(3).filter(Boolean);return {add,hide:p.hide,tick:ticker(p.live||[])};}

@@ -16,6 +16,7 @@
    L = +x side (the hero's own left), R = -x side. */
 import {THREE,C,rng,geo,loft,plate,mesh,group,place,box,bake} from './kit.js';
 import {skinShade} from './figure.js';
+import {herFace} from './herface.js';
 export function rig(f){const J={},mk=(n,p,at)=>{const g=new THREE.Group();g.name=n;g.position.set(...at);J[n]=g;if(p)J[p].add(g);return g;};
   mk('root',null,[0,0,0]);mk('hips','root',[0,1.44+f.dy,0]);mk('torso','hips',[0,.12,0]);mk('head','torso',[0,.90*f.ty,.04*f.dp]);mk('back','torso',[0,.55*f.ty,-.27*f.dp]);mk('belt','hips',[0,.14,0]);
   [['L',1],['R',-1]].forEach(([s,d])=>{mk('arm'+s,'torso',[d*.46*f.sh,.74*f.ty,0]);mk('fore'+s,'arm'+s,[0,-.46*f.al,0]);mk('hand'+s,'fore'+s,[0,-.44*f.al,0]);mk('leg'+s,'hips',[d*.18*(f.hp+f.lt)/2,-.10,0]);mk('shin'+s,'leg'+s,[0,-.60*f.ll,0]);mk('foot'+s,'shin'+s,[0,-.56*f.ll,0]);});
@@ -70,7 +71,7 @@ function handOf(d,grip,glove,seed){const o=[],skin=C.skin,K=[[.079,.90],[.027,1.
   return o;}
 export function body(colors,grip={},female=false){const sk=skinShade(C.skin),c={accent:colors.accent||C.orange,skin:C.skin},o={};const S=(n,a,...k)=>{(o[n]=o[n]||[]).push([a,group(...k)]);};const sh='#7b7a5a',trou='#56583a',coat='#434a5c',coatLit='#535b6e',glove='#75452a',thread='#a8946a';
   /* head: only the lower face shows under the hood or helmet the hero always wears. Angular jaw, chin, mouth and nose tip in the light; from the nose bridge up the skin sinks into shadow */
-  const hd=(y,f,k,b)=>({y,pts:[[f[0],f[1]],[-f[0],f[1]],[-k[0],k[1]],[-b[0],b[1]],[-b[2],b[3]],[b[2],b[3]],[b[0],b[1]],[k[0],k[1]]].reverse()}),shade='#120c0a',stub='#9c6a48',lit=sk('#dfaa7a'),lip=female?sk('#d0685a'):sk('#c98a62'),F=(col,...v)=>mesh(geo(v),col,{jit:.03,grad:.06});
+  const hd=(y,f,k,b)=>({y,pts:[[f[0],f[1]],[-f[0],f[1]],[-k[0],k[1]],[-b[0],b[1]],[-b[2],b[3]],[b[2],b[3]],[b[0],b[1]],[k[0],k[1]]].reverse()}),shade='#120c0a',stub='#9c6a48',lit=sk('#dfaa7a'),lip=sk('#c98a62'),F=(col,...v)=>mesh(geo(v),col,{jit:.03,grad:.06});
   S('face','head',mesh(loft([{y:-.17,rx:.125,rz:.12,z:-.035},{y:.05,rx:.13,rz:.125,z:-.03}],{n:7,cap:false}),sk('#a8744d'),{grad:.5}),
     /* jaw to cheekbones */
     mesh(loft([hd(-.012,[.052,.180],[.095,.105],[.105,.0,.08,-.09]),hd(.040,[.066,.212],[.142,.120],[.170,.0,.12,-.13]),hd(.098,[.060,.188],[.158,.108],[.196,-.005,.14,-.16]),hd(.160,[.088,.190],[.178,.112],[.207,.0,.155,-.18]),hd(.205,[.098,.182],[.176,.106],[.207,.0,.16,-.19])],{cap:false}),c.skin,{jit:.06,grad:.22}),mesh(geo([.052,-.012,.180,-.052,-.012,.180,0,-.012,.03, .095,-.012,.105,.052,-.012,.180,0,-.012,.03, -.052,-.012,.180,-.095,-.012,.105,0,-.012,.03]),sk('#8a5b3b')),
@@ -86,11 +87,7 @@ export function body(colors,grip={},female=false){const sk=skinShade(C.skin),c={
     F(sk('#4a261a'),-.070,.106,.1905,-.034,.0905,.1985,-.030,.097,.1985, -.034,.0905,.1985,.036,.0905,.1985,-.030,.097,.1985, .036,.0905,.1985,.032,.097,.1985,-.030,.097,.1985, .036,.0905,.1985,.074,.110,.1900,.032,.097,.1985),
     F(lip,-.030,.0975,.199,.032,.0975,.199,.018,.108,.2005, -.030,.0975,.199,.018,.108,.2005,-.016,.108,.2005),F(lip,-.034,.090,.199,0,.073,.206,.036,.090,.199),F(sk('#a8714c'),-.026,.071,.205,.0,.062,.206,.026,.071,.205),
     mesh(loft([{y:-.022,pts:[[.050,-.02],[.030,.028],[-.030,.028],[-.050,-.02]].reverse()},{y:.024,pts:[[.066,-.01],[.038,.042],[-.038,.042],[-.066,-.01]].reverse()},{y:.058,pts:[[.050,-.01],[.024,.014],[-.024,.014],[-.050,-.01]].reverse()}]),lit,{at:[0,0,.186],jit:.06,grad:.35}),F(sk('#a06a45'),-.006,.020,.2295,.006,.020,.2295,0,-.014,.2205));
-  /* her: two locks of hair that fall out of the hood, a braid over the shoulder */
-  if(female)o.face[0][1].children.forEach(m=>{const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i)+m.position.y;if(y<.10&&y>-.03)p.setX(i,p.getX(i)*(.74+.26*Math.max(0,y)/.10));}});
-  if(female){const h='#6b3d22',h2='#8f5a34';S('face','head',...[-1,1].flatMap(k=>[
-    mesh(tube([[k*.120,.33,.160],[k*.176,.22,.185],[k*.205,.09,.200],[k*.192,-.04,.235],[k*.215,-.15,.275],[k*.190,-.25,.300],[k*.150,-.30,.300]],[.022,.036,.042,.038,.034,.020,.003],{n:5,flat:.55}),h,{seed:k+4,jit:.16}),
-    mesh(tube([[k*.100,.32,.180],[k*.150,.20,.206],[k*.172,.08,.222],[k*.150,-.01,.245],[k*.158,-.09,.268],[k*.135,-.14,.275]],[.012,.020,.022,.020,.014,.002],{n:4,flat:.6}),h2,{seed:k+8,jit:.12})]));}
+  if(female)o.face=[['head',group(...herFace(sk,c.skin,tube))]]; /* her own face and hair */
   /* torso: thick linen shirt, padded vest over it, a strap that runs all the way round */
   const TR=[[-.2,.35,.255],[.2,.385,.295],[.5,.452,.345],[.78,.425,.262],[.95,.36,.22]],rad=y=>{let i=0;while(i<TR.length-2&&y>TR[i+1][0])i++;const a=TR[i],b=TR[i+1],f=(y-a[0])/(b[0]-a[0]);return [a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f];},
     on=(a,y,e=0)=>{const [x,z]=rad(y),k=1+.05*Math.abs(Math.sin(2*a));return [Math.sin(a)*(x*k+e),y,Math.cos(a)*(z*k+e)];},
