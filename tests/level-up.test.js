@@ -10,6 +10,7 @@ await p.addInitScript(n=>{if(localStorage.getItem('x'))return;localStorage.setIt
 await p.goto(APP);await p.waitForTimeout(900);
 console.log('overlay at load:',await p.evaluate(()=>!!document.getElementById('lvup')),'lvl',await p.evaluate(()=>BOSS.levelFor(JSON.parse(localStorage.getItem('life-questlog-v1')).xp,99)));
 
+await p.evaluate(()=>{const o=document.getElementById('lvup');if(o)o.remove();LVHOLD=null;state.xp=BOSS.cumXp(28)-0.5;state.lvGift=10;ui.seenLv=27;});
 await p.evaluate(()=>{document.querySelector('[data-act=toggle]').click();});
 for(const t of [300,1000,1500,2000,2600,3300]){await p.waitForTimeout(t===300?300:t-(t===1000?300:t===1500?1000:t===2000?1500:t===2600?2000:2600));console.log(t,await p.evaluate(()=>{var e=document.getElementById('lvup');return e?e.className+' '+e.textContent:'gone';}));if(t===300||t===1500||t===2000)await p.screenshot({path:require('os').tmpdir()+'/lu'+t+'.png'});}
 console.log('errors',errs);await b.close();})();
