@@ -41,7 +41,7 @@ await p.evaluate(()=>document.querySelector('.todo [data-id="walk"]').click());c
 console.log('undo:',await p.evaluate(()=>{toggleRec('walk');return B();}),'| line',await line());
 await at('2026-12-22T13:00:00');console.log('redo after noon:',await p.evaluate(()=>{toggleRec('walk');return B();}));
 console.log('slider:',await p.evaluate(()=>{window.scrollTo(0,0);const c=bountyChests()[0];return !!document.querySelector('.banner[data-act="open-bounty"]')+' | tells nothing: '+!/gold|item|rare|shard|potion/i.test(c.title+c.sub+c.head+c.note);}));await p.evaluate(()=>window.scrollTo(0,0));await p.screenshot({path:SHOTS+'/bounty-3-banner.png'});
-const g0=await p.evaluate(()=>state.gold);await p.evaluate(()=>{window.rnd=Math.random;Math.random=()=>0.1;document.querySelector('button.bty').click();Math.random=rnd;});await p.waitForTimeout(300);
+const g0=await p.evaluate(()=>state.gold);await p.evaluate(()=>{window.rnd=Math.random;Math.random=()=>0.1;document.querySelector('button.bty').click();Math.random=rnd;});await p.waitForTimeout(400);await p.click('#jchest');await p.waitForTimeout(300);await p.click('#jchest');await p.waitForTimeout(500);/* tap to open, tap to skip */
 console.log('opened:',await p.evaluate(()=>document.querySelector('.modal').innerText.replace(/\s+/g,' ').trim()),'| gold up:',await p.evaluate(g=>state.gold>g,g0));await p.screenshot({path:SHOTS+'/bounty-4-chest.png'});
 await p.evaluate(()=>{ui.modal=null;render();});await shot('5-collected');
 console.log('farm:',await p.evaluate(()=>{for(let i=0;i<4;i++){toggleRec('walk');toggleRec('walk');toggleRec('gym');toggleRec('gym');}openBounty(today());state.bounty.t='';commit();return state.bounty.open.length+' '+(ui.modal?'opened':'nothing');}),'| line',await line());
