@@ -1,7 +1,7 @@
 /* Lair pictures:   node dev/lair.mjs m1 drake+echo      -> ../lairs/<id>.webp (800x720, echo = <id>-echo) and a preview with the boss in it -> dev/out/lair-<first>.png  (--out name.png)
      --quick first look    --look only the preview    --all every lair    --kb 62 size to aim for
    A lair is hero3d/lairs/<id>.js: export look; export function build({echo}={}) -> {root}. Same kit, camera and light as worlds/ (worlds/BRIEF.md). */
-import {build} from 'esbuild';import {createRequire} from 'module';import fs from 'fs';import os from 'os';import path from 'path';import {execSync} from 'child_process';
+import './turn.mjs';import {build} from 'esbuild';import {createRequire} from 'module';import fs from 'fs';import os from 'os';import path from 'path';import {execSync} from 'child_process';
 const req=createRequire(execSync('npm root -g').toString().trim()+'/x.js'),{chromium}=req('playwright'),here=new URL('..',import.meta.url).pathname,A=process.argv.slice(2);let quick=false,all=false,only=false,kb=62,out='';const ids=[];
 for(let i=0;i<A.length;i++){const a=A[i];if(a==='--quick')quick=true;else if(a==='--all')all=true;else if(a==='--look')only=true;else if(a==='--kb')kb=+A[++i];else if(a==='--out')out=A[++i];else ids.push(a);}
 const have=fs.readdirSync(here+'lairs').filter(f=>f.endsWith('.js')&&!f.startsWith('_')).map(f=>f.slice(0,-3)),BIG=['snooze','drake','hydra','golem','wraith','critic','burnout','sunk','oldself'],want=all?have.flatMap(f=>BIG.includes(f)?[f,f+'+echo']:[f]):ids,files=[...new Set(want.map(s=>s.split('+')[0]))],tmp=fs.mkdtempSync(path.join(os.tmpdir(),'lair-')),dir=path.resolve(here,'../lairs'),name=s=>s.replace('+','-');fs.mkdirSync(dir,{recursive:true});

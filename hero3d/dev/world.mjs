@@ -3,7 +3,7 @@
      --quick  first look (half the detail)      --look   only the preview, with the pictures that exist      --kb 110  size to aim for
      --az 0.6  hero turned      --pet dragon      --gear mythic      --all  every world (--look --all = one contact sheet)
    In the real app: node build.mjs, then node dev/app-shot.cjs out.png dusk:home,dusk:hero */
-import {build} from 'esbuild';import {createRequire} from 'module';import fs from 'fs';import os from 'os';import path from 'path';import {execSync} from 'child_process';
+import './turn.mjs';import {build} from 'esbuild';import {createRequire} from 'module';import fs from 'fs';import os from 'os';import path from 'path';import {execSync} from 'child_process';
 const req=createRequire(execSync('npm root -g').toString().trim()+'/x.js'),{chromium}=req('playwright'),here=new URL('..',import.meta.url).pathname,A=process.argv.slice(2);let quick=false,all=false,only=false,kb=110,o={az:0,pet:'fox',gear:'rare',out:''};const ids=[];for(let i=0;i<A.length;i++){const a=A[i];if(a==='--quick')quick=true;else if(a==='--all')all=true;else if(a==='--look')only=true;else if(a==='--kb')kb=+A[++i];else if(a.startsWith('--'))o[a.slice(2)]=A[++i];else ids.push(a);}
 const have=fs.readdirSync(here+'worlds').filter(f=>f.endsWith('.js')&&!f.startsWith('_')&&!['light.js','index.js'].includes(f)).map(f=>f.slice(0,-3)),want=all?have:ids,tmp=fs.mkdtempSync(path.join(os.tmpdir(),'world-')),dir=path.resolve(here,'../bg');
 const virt=(name,contents)=>({name:'l',setup(b){b.onResolve({filter:name},()=>({path:'l',namespace:'l'}));b.onLoad({filter:/.*/,namespace:'l'},()=>({contents,resolveDir:here}));}}),imp=want.map((f,i)=>`import * as B${i} from ${JSON.stringify(here+'worlds/'+f+'.js')};`).join('');
