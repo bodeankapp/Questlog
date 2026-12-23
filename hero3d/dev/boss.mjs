@@ -1,7 +1,7 @@
 /* Look at bosses:   node dev/boss.mjs <name>.png m1 m2 snooze+echo ...  [--az 0.6] [--zoom 2 --ty 0.3] [--big] [--sil]
      one cell per boss on a dark ground, with a phone-size copy (92 px) in the corner. --big: larger cells. --sil: black silhouettes. Output lands in dev/out/.
    Publish pictures: node dev/boss.mjs --final [ids]   -> ../bosses3d/<id>.webp (640x896) and <id>-s.webp (190x266) */
-import {build} from 'esbuild';import {createRequire} from 'module';import fs from 'fs';import os from 'os';import path from 'path';import {execSync} from 'child_process';
+import './turn.mjs';import {build} from 'esbuild';import {createRequire} from 'module';import fs from 'fs';import os from 'os';import path from 'path';import {execSync} from 'child_process';
 const req=createRequire(execSync('npm root -g').toString().trim()+'/x.js'),{chromium}=req('playwright'),here=new URL('..',import.meta.url).pathname,A=process.argv.slice(2),opt={},ids=[];let out='',fin=false,big=false,sil=false;
 for(let i=0;i<A.length;i++){const a=A[i];if(a==='--final')fin=true;else if(a==='--big')big=true;else if(a==='--sil')sil=true;else if(a.startsWith('--'))opt[a.slice(2)]=+A[++i];else if(a.endsWith('.png'))out=a;else ids.push(a);}
 const all=fs.readdirSync(here+'bosses').filter(f=>f.endsWith('.js')&&!f.startsWith('_')).map(f=>f.slice(0,-3)),want=ids.length?[...new Set(ids.map(s=>s.split('+')[0]))]:all,tmp=fs.mkdtempSync(path.join(os.tmpdir(),'boss-'));
