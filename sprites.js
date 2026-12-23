@@ -1,6 +1,6 @@
 /* Life Questlog: item pictures for gear, and pixel-art chests.
    SPRITE.forItem(item) gives the picture of the item in the style of the 3D hero: icons3d/<slot>-<kind>-<rarity 0..5>.webp,
-   rendered from the same models by hero3d/dev/icons.mjs. SPRITE.img(item, cls) draws it; when that file is missing it falls
+   rendered from the same models by hero3d/dev/icons.mjs; a mythic has its own picture, icons3d/<mythic id>.webp. SPRITE.img(item, cls) draws it; when that file is missing it falls
    back to the old pixel sprite (sprites/*.png, cut from Dean's gear sheet) and then to the GEARICON line icon.
    SPRITE.chest(kind, opts) draws chest-wood / chest-iron / chest-gold for ITEMART.svg. ES5. */
 'use strict';
@@ -47,8 +47,12 @@ var SPRITE = (function () {
     var S = SETS[set], opts = S[Math.min(r, S.length - 1)], f = 'sprites/' + opts[hash(it.id || it.name) % opts.length] + '.png';
     return MISS[f] ? null : f;
   }
+  /* the mythics that have their own picture */
+  var OWN = /^[me]_(snooze|drake|hydra|golem|wraith|critic|behemoth|sunk|oldself)$/;
   function forItem(it) {
     if (!it || !it.slot || !KIND[it.slot]) return null;
+    var m = OWN.test(it.mythic || '') && 'icons3d/' + it.mythic + '.webp';
+    if (m && !MISS[m]) return m;
     var f = 'icons3d/' + it.slot + '-' + kindOf(it) + '-' + rar(it) + '.webp';
     return MISS[f] ? old(it) : f;
   }

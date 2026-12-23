@@ -1,8 +1,9 @@
 /* node hero3d/dev/icons.mjs [slot ...]
    Renders every gear piece the part files know (slot x kind x rarity) to icons3d/<slot>-<kind>-<rarity 0..5>.webp (144x144, transparent)
    and a contact sheet on dark, light and mid backgrounds to hero3d/dev/out/icons-<slot>.png. Run it again whenever a part file changes.
-   With slot names it only does those slots. Files of kinds that no longer exist are removed. */
-import {build} from 'esbuild';import {createRequire} from 'module';import fs from 'fs';import os from 'os';import path from 'path';import {execSync} from 'child_process';
+   Every mythic with its own model (hero3d/mythic) gets icons3d/<id>.webp (contact sheet icons-mythic.png).
+   With slot names, `mythic` or mythic ids it only does those. Files of kinds that no longer exist are removed. */
+import './turn.mjs';import {build} from 'esbuild';import {createRequire} from 'module';import fs from 'fs';import os from 'os';import path from 'path';import {execSync} from 'child_process';
 const req=createRequire(execSync('npm root -g').toString().trim()+'/x.js'),{chromium}=req('playwright'),here=new URL('.',import.meta.url).pathname,root=path.resolve(here,'../..'),out=root+'/icons3d',sheets=here+'out',only=process.argv.slice(2);
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'h3i-'));await build({entryPoints:[here+'icons-page.js'],bundle:true,format:'iife',globalName:'ICONS',target:'es2017',outfile:tmp+'/v.js'});
 fs.writeFileSync(tmp+'/i.html','<body><script src="v.js"></script></body>');fs.mkdirSync(out,{recursive:true});fs.mkdirSync(sheets,{recursive:true});
@@ -21,6 +22,11 @@ for(const slot of Object.keys(kinds)){if(only.length&&!only.includes(slot))conti
     for(const e of row){const i=new Image();i.src=e.u;await i.decode();const Y=list.indexOf(e.kind)*150,X=e.r*150;x.fillStyle=e.r%2?'#f4f1ea':'#262a38';x.fillRect(X+2,Y+2,146,146);x.drawImage(i,X+3,Y+3);x.imageSmoothingQuality='high';
       const sx=902+e.r*54;x.fillStyle=e.r%2?'#f4f1ea':'#262a38';x.fillRect(sx,Y+24,52,122);x.drawImage(i,sx+2,Y+26,48,48);x.drawImage(i,sx+9,Y+78,34,34);x.drawImage(i,sx+14,Y+116,24,24);if(!e.r){x.fillStyle='#fff';x.fillText(e.kind,902,Y+16);}}
     return c.toDataURL('image/png');},[row,list]);fs.writeFileSync(sheets+'/icons-'+slot+'.png',Buffer.from(sheet.split(',')[1],'base64'));}
+/* the mythics, one by one */
+const MY=new Function('window',fs.readFileSync(root+'/loot.js','utf8')+';'+fs.readFileSync(root+'/mythic.js','utf8')+';return MYTHIC;')({}),ids=(await p.evaluate(()=>ICONS.MYTHS)).filter(i=>MY.byId(i)&&(!only.length||only.includes('mythic')||only.includes(i))),own=[];
+for(const id of ids){const d=MY.byId(id);let u=null;try{u=await p.evaluate(([s,k,i])=>ICONS.icon(s,k,5,.88,i),[d.slot,G.kind({slot:d.slot,name:d.name}),id]);}catch(e){console.log(id,e.message.split('\n')[0]);}
+  if(!u||!u.startsWith('data:image/webp')){fail.push(id);continue;}const buf=Buffer.from(u.split(',')[1],'base64');fs.writeFileSync(out+'/'+id+'.webp',buf);n++;bytes+=buf.length;own.push({id,u});}
+if(own.length){const sheet=await p.evaluate(async own=>{const c=document.createElement('canvas'),x=c.getContext('2d');c.width=6*200;c.height=Math.ceil(own.length/6)*230;x.fillStyle='#1b1d26';x.fillRect(0,0,c.width,c.height);x.font='13px sans-serif';x.imageSmoothingQuality='high';let k=0;for(const e of own){const i=new Image();i.src=e.u;await i.decode();const X=k%6*200,Y=(k/6|0)*230;x.fillStyle=k%2?'#f4f1ea':'#262a38';x.fillRect(X+2,Y+2,196,226);x.drawImage(i,X+4,Y+4);x.drawImage(i,X+148,Y+20,48,48);x.drawImage(i,X+155,Y+80,34,34);x.drawImage(i,X+160,Y+124,24,24);x.fillStyle=k%2?'#222':'#fff';x.fillText(e.id,X+8,Y+216);k++;}return c.toDataURL('image/png');},own);fs.writeFileSync(sheets+'/icons-mythic.png',Buffer.from(sheet.split(',')[1],'base64'));}
 await b.close();fs.rmSync(tmp,{recursive:true});
 console.log(n+' icons, '+(n?(bytes/n/1024).toFixed(1):0)+' KB each, '+Math.round(bytes/1024)+' KB together, '+((Date.now()-t0)/1000).toFixed(0)+' s -> icons3d/ (contact sheets: hero3d/dev/out/icons-<slot>.png)');
 if(missing.length)console.log('no model yet: '+missing.join(' '));if(fail.length)console.log('FAILED: '+fail.join(' '));

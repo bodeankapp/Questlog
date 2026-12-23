@@ -26,14 +26,14 @@ function chest(X,o){const {add,tick,seed,kind}=X,robe=/robe/.test(kind),side=rng
     const w=live([d*.15,.12,-.10],wing(d,{...W,seed:seed%31+3}));w.o.rotation.set(-.12,d*.18,-d*.46);add('arm'+s,w.o);tick(t=>{w.i.rotation.z=-d*(.035+.045*Math.sin(t*1.35+(d>0?0:.5)));w.i.rotation.y=d*.05*Math.sin(t*.9+1);});
     add('arm'+s,jewel(.050,[d*.10,.205,.115],[-.55,d*.35,0]));});
   /* the back: a turning sun on the cape; the robe carries a great one behind the shoulders */
-  const R=robe?.50:.20,b=live(robe?[0,.36,-.20]:[.035,-.06,-.345],sun(R,robe?{n:18,long:.46,short:.24,w:.085,hub:0}:{n:12,hub:.62}));b.o.rotation.x=robe?0:.16;add('back',b.o);tick(t=>{b.i.rotation.z=t*.16;});
+  const R=robe?.50:.20,b=live(robe?[0,.36,-.20]:[.035,-.06,-.345],sun(R,robe?{n:18,long:.46,short:.24,w:.085,hub:0}:{n:12,hub:.62}));b.o.rotation.x=robe?0:.16;b.o.userData.rigid=true;add('back',b.o);tick(t=>{b.i.rotation.z=t*.16;});
   /* inlays with a soft light on the breast */
   const off={armor:.118,vest:.105,robe:.10,jacket:.10,hoodie:.105,jersey:.095,tee:.095}[kind]||.10;
   if(!robe)[1,-1].forEach(d=>[[[.68,.58,.4],[.60,.42,1],[.56,.20,.6]],[[.40,.95,.3],[.47,.60,1],[.45,.24,.4]]].forEach(p=>{const L=w=>p.map(([y,a,k])=>[y,d*a,w*k]);if(kind!=='armor')add('torso',mesh(band(L(.052),.04,off-.022,.018,2),GO,M));add('torso',mesh(band(L(.020),.02,off-.002,.012,2),BLUE,G));}));
   const f=fx('stardust',{pts:[[-.62,1.18,-.12],[.62,1.18,-.12],[-.80,.98,-.12],[.80,.98,-.12],[-.45,.10,-.45],[.45,.05,-.48],[0,-.35,-.62],[.30,-.30,-.60]],size:[.16,.16,.12],n:11,color:'#fff3c4',color2:'#f0a030',speed:.8,seed:seed%97});add('torso',f.o);tick(f.tick);}
-function helm(X){const {add,tick,seed,kind}=X,top={helm:.64,cap:.60,hat:.98,hood:.66,visor:.62,band:.60,crown:.80,beanie:.78}[kind]||.64;
+function helm(X,o){const {add,tick,seed,kind}=X,ch=(o.eq||{}).chest,sunny=ch&&ch.r===4&&/robe/.test(ch.kind),/* the robe has its own sun behind the head */top={helm:.64,cap:.60,hat:.98,hood:.66,visor:.62,band:.60,crown:.80,beanie:.78}[kind]||.64;
   const wings=(W,at,rx=-.12)=>SD.forEach(([s,d])=>{const w=live([d*at[0],at[1],at[2]],wing(d,{...W,seed:seed%29+5}));w.o.rotation.set(rx,d*.55,0);add('head',w.o);tick(t=>{w.i.rotation.z=-d*(.02+.05*Math.sin(t*1.7+(d>0?0:.3)));});});
-  const saint=(R,y,z,opt={})=>{const h=live([0,y,z],sun(R,{n:16,long:.40,short:.22,w:.085,hub:0,...opt}));add('head',h.o);tick(t=>{h.i.rotation.z=t*.14;h.o.position.y=h.o.userData.y===undefined?(h.o.userData.y=h.o.position.y):h.o.userData.y+Math.sin(t*1.2)*.008;});};
+  const saint=(R,y,z,opt={})=>{if(sunny)return orbit(R+.02,kind==='hood'?.62:.56,8,ray);const h=live([0,y,z],sun(R,{n:16,long:.40,short:.22,w:.085,hub:0,...opt}));h.o.userData.rigid=true;add('head',h.o);tick(t=>{h.i.rotation.z=t*.14;h.o.position.y=h.o.userData.y===undefined?(h.o.userData.y=h.o.position.y):h.o.userData.y+Math.sin(t*1.2)*.008;});};
   /* a flat crown of light that turns above the head */
   const orbit=(R,y,n,f)=>{const h=live([0,y,-.02],mesh(ring(R,.014,{n:18,m:4}).rotateX(PI/2),GO,M),...Array.from({length:n},(_,i)=>{const a=i/n*2*PI;return place(group(f(i)),[Math.sin(a)*R,0,Math.cos(a)*R],[0,a,0]);}));h.o.rotation.set(.10,0,-.10);add('head',h.o);let y0;tick(t=>{if(y0===undefined)y0=h.o.position.y;h.i.rotation.y=t*.45;h.o.position.y=y0+Math.sin(t*1.3)*.014;});};
   const ray=i=>mesh(plate([[-.024,0],[.024,0],[0,i%2?.075:.13]],.018,{bevel:.005}),i%2?IV:SUN,i%2?M:G);
