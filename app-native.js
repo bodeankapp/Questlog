@@ -98,7 +98,7 @@ function updPop(kind,ver,id){if(NV.popped===ver)return;
     if(b.dataset.u==='later'||kind==='apk'){el.remove();return;}
     b.disabled=true;b.textContent='Updating…';save();if(kind==='live')try{localStorage.setItem('ql-upd-try',String(ver));}catch(x){}
     if(kind==='web'){location.reload();return;}
-    var U=nPlug('CapacitorUpdater'),fail=function(){el.querySelector('p').textContent='Almost there: close the app and open it again.';b.remove();el.querySelector('[data-u="later"]').textContent='Okay';};
+    var U=nPlug('CapacitorUpdater'),fail=function(){/* the download may be gone from the phone: forget it, so the next opening fetches it again */try{localStorage.removeItem('ql-live');localStorage.removeItem('ql-live-id');}catch(x){}el.querySelector('p').textContent='Almost there: close the app and open it again.';b.remove();el.querySelector('[data-u="later"]').textContent='Okay';};
     if(!U||!id)fail();else Promise.resolve(U.set({id:id})).catch(fail);});}
 function updNote(s){NV.updMsg=s+' · '+new Date().toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});if(ui.tab==='more'&&ui.sub==='settings')render();}
 function updCard(){return isNative()?setRow('App version '+APP_VER,NV.updMsg?esc(NV.updMsg):'','<button class="btn sm" data-act="upd-now">Check now</button>'):'';}
