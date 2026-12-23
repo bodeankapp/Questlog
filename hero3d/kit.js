@@ -21,14 +21,22 @@ export const RARITY=[
 const NOISE=`
 float qh(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float qn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(qh(i),qh(i+vec3(1,0,0)),f.x),mix(qh(i+vec3(0,1,0)),qh(i+vec3(1,1,0)),f.x),f.y),mix(mix(qh(i+vec3(0,0,1)),qh(i+vec3(1,0,1)),f.x),mix(qh(i+vec3(0,1,1)),qh(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
-function paint(m){m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vQ;').replace('#include <begin_vertex>','#include <begin_vertex>\nvQ=position;');
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vQ;'+NOISE).replace('#include <color_fragment>','#include <color_fragment>\nfloat qv=qn(vQ*vec3(9.,5.,9.))*.6+qn(vQ*vec3(26.,14.,26.))*.4;diffuseColor.rgb*=.84+.32*qv;');};m.customProgramCacheKey=()=>'qpaint';return m;}
+function paint(m,edge){m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vQ;varying vec3 vB;').replace('#include <begin_vertex>','#include <begin_vertex>\nvQ=position;int bi=gl_VertexID%3;vB=vec3(bi==0?1.:0.,bi==1?1.:0.,bi==2?1.:0.);');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vQ;varying vec3 vB;'+NOISE).replace('#include <color_fragment>',`#include <color_fragment>
+  /* gouache look: crisp overlapping patches, long dry strokes and speckle; chipped light wear along facet edges */
+  float qa=qn(vQ*vec3(7.,5.,7.)),qb=qn(vec3(vQ.x*34.+vQ.y*9.,vQ.y*7.,vQ.z*34.)),qc=qn(vQ*60.);
+  vec3 qw=diffuseColor.rgb;diffuseColor.rgb*=(.80+.34*(qb*.65+qc*.35))*mix(${edge>.3?'.95,1.06':'.86,1.14'},smoothstep(.40,.47,qa)*.5+smoothstep(.60,.65,qa+(qb-.5)*.18)*.5);
+  diffuseColor.rgb=mix(diffuseColor.rgb*vec3(.99,.99,1.0),diffuseColor.rgb*vec3(1.10,1.0,.86),smoothstep(.40,.70,qa));
+  vec3 fw=fwidth(vB);vec3 e3=smoothstep(vec3(0.),fw*1.5+.010,vB);float ed=1.-min(min(e3.x,e3.y),e3.z);diffuseColor.rgb+=qw*ed*${edge}*${edge>.3?'(.25+.75*smoothstep(.42,.72,qb))':'(.15+1.5*smoothstep(.42,.72,qb))'};`)
+  /* shadows stay warm and readable; facets that turn away from the camera catch a little warm light */
+  .replace('#include <opaque_fragment>',`float qr=1.-abs(dot(normal,normalize(vViewPosition)));outgoingLight+=diffuseColor.rgb*(vec3(.105,.088,.080)+vec3(.34,.22,.11)*qr*qr*qr);
+#include <opaque_fragment>`);};m.customProgramCacheKey=()=>'qpaint'+edge;return m;}
 let M=null;
 export function mats(){if(!M)M={
-  matte:paint(new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.92,metalness:0,side:THREE.DoubleSide})),
-  metal:paint(new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.42,metalness:.35,side:THREE.DoubleSide})),
+  matte:paint(new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.95,metalness:0,side:THREE.DoubleSide}),'.20'),
+  metal:paint(new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.38,metalness:.30,side:THREE.DoubleSide}),'.45'),
   glow:new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide,toneMapped:false}),
-  haze:new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.35,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,toneMapped:false})};return M;}
+  haze:new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.35,depthWrite:false,blending:THREE.CustomBlending,blendEquation:THREE.AddEquation,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneFactor,blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneFactor,side:THREE.DoubleSide,toneMapped:false})};return M;}
 export function dropMats(){if(M)Object.values(M).forEach(m=>m.dispose());M=null;}
 /* ---- geometry ---- */
 /* loft: stack polygon rings into a faceted solid. ring = {y, rx, rz, n?, x?, z?, rot?, sq? (0 round .. 1 boxy), pts? [[x,z],..]} from low y to high y */

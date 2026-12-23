@@ -1,3 +1,161 @@
-/* chick fox wolf owl hound lion */
-export const IDS=[];
-export function build(id,colors){return null;}
+/* Companions, first half: Ember Chick, Ashtail Fox, Moonhowl Wolf, Lantern Owl, Shade Hound, Sunmane Lion.
+   Every animal is modelled facing +z with its feet on y 0, then placed beside the hero by stand().
+   Still parts are baked; head, eyes, jaw, wings, tail and flames are live groups with their own pivot. */
+import {THREE,C,rng,loft,geo,rock,box,ring,gem,mesh,group,place,bake} from '../kit.js';
+export const IDS=['chick','fox','wolf','owl','hound','lion'];
+const SPOT={x:1.02,z:.35,turn:-.45};
+
+/* ---- shapes ---- */
+/* symmetric solid along z. Each section = {z, h:[[x,y],...]}: the right half of the outline from top to bottom; the left half mirrors it */
+function hull(secs,{jag=0,seed=1}={}){const r=rng(seed),v=[],t=(a,b,c)=>v.push(...a,...b,...c),R=secs.map(s=>{const h=s.h.map(p=>[p[0]*(1+(r()-.5)*2*jag),p[1]+(s.y||0)+(r()-.5)*jag*.2,s.z+(r()-.5)*jag*.2]);return h.concat(h.slice().reverse().map(p=>[-p[0],p[1],p[2]]));}),k=R[0].length;
+  for(let y=0;y<R.length-1;y++)for(let i=0;i<k;i++){const j=(i+1)%k,a=R[y][i],b=R[y][j],c=R[y+1][j],d=R[y+1][i],e=i<k/2?(i+y)%2:!((k-2-i+y)%2);if(e){t(a,b,d);t(b,c,d);}else{t(a,c,d);t(a,b,c);}}
+  [R[0],R[R.length-1]].forEach(q=>{const m=[0,q.reduce((s,p)=>s+p[1]/k,0),q[0][2]];for(let i=0;i<k;i++)t(q[i],q[(i+1)%k],m);});return geo(v);}
+/* tube along a path of [x,y,z,radius]: tails, horns, wisps. Radius 0 at an end closes to a point */
+function tube(path,{n=6,jag=0,seed=1,flat=1}={}){const r=rng(seed),P=path.map(p=>new THREE.Vector3(p[0],p[1],p[2])),v=[],t=(a,b,c)=>v.push(...a,...b,...c),ref=new THREE.Vector3(.12,.05,1).normalize();
+  const R=P.map((p,i)=>{const T=P[Math.min(i+1,P.length-1)].clone().sub(P[Math.max(i-1,0)]).normalize(),u=new THREE.Vector3().crossVectors(T,ref).normalize(),w=new THREE.Vector3().crossVectors(T,u),o=[];for(let j=0;j<n;j++){const a=j/n*Math.PI*2+i*.3,q=path[i][3]*(1+(r()-.5)*2*jag);o.push(p.clone().addScaledVector(u,Math.cos(a)*q).addScaledVector(w,Math.sin(a)*q*flat).toArray());}return o;});
+  for(let y=0;y<R.length-1;y++)for(let i=0;i<n;i++){const j=(i+1)%n;if(path[y+1][3]<=0)t(R[y][i],R[y][j],R[y+1][i]);else if(path[y][3]<=0)t(R[y][i],R[y+1][i],R[y+1][j]);else{t(R[y][i],R[y][j],R[y+1][i]);t(R[y][j],R[y+1][j],R[y+1][i]);}}return geo(v);}
+/* pointed tuft growing along +y, bulging a little above its root */
+function spike(w,l,{d=.6,bend=0,n=4}={}){return tube([[0,0,0,w*.36],[0,l*.32,bend*.25,w*.5],[0,l,bend,0]],{n,flat:d});}
+/* the cheapest tuft: a bare pyramid, for layers that are seen from behind or through */
+function thorn(w,l){return tube([[0,0,0,w*.5],[0,l,0,0]],{n:3,flat:.8});}
+/* flat polygon in the xy plane */
+function poly(pts,z=0){const v=[],k=pts.length,m=pts.reduce((s,p)=>[s[0]+p[0]/k,s[1]+p[1]/k],[0,0]);pts.forEach((p,i)=>{const q=pts[(i+1)%k];v.push(m[0],m[1],z,p[0],p[1],z,q[0],q[1],z);});return geo(v);}
+function oval(w,h,n=8,z=0,x=0,y=0,rot=.39){return poly(Array.from({length:n},(_,i)=>{const a=i/n*Math.PI*2+rot;return [x+Math.cos(a)*w/2,y+Math.sin(a)*h/2];}),z);}
+/* ring of light with alternating long and short rays, open in the middle */
+function rays(r0,r1,r2,n,z){const v=[],p=(i,r)=>{const a=i/n*Math.PI*2+.39;return [Math.cos(a)*r,Math.sin(a)*r,z];};for(let i=0;i<n;i++){const a=i%2?r1:r2,b=i%2?r2:r1;v.push(...p(i,r0),...p(i,a),...p(i+1,b),...p(i,r0),...p(i+1,b),...p(i+1,r0));}return geo(v);}
+function crescent(r,z=0){const v=[],N=7,a0=-1.75,a1=1.75;let p=null;for(let i=0;i<=N;i++){const a=Math.PI*1.5+a0+(a1-a0)*i/N,o=[Math.cos(a)*r,Math.sin(a)*r+r*.62],k=Math.cos((i/N-.5)*Math.PI)*.58,q=[o[0]*(1-k),(o[1]-r*.62)*(1-k)+r*.62];if(p)v.push(...p[0],z,...o,z,...q,z,...p[0],z,...q,z,...p[1],z);p=[o,q];}return geo(v);}
+/* ---- paint ---- */
+/* mesh with painted markings: fn(x,y,z,random) gives another colour for a facet, or nothing to keep the base */
+function fur(g,base,fn,o={}){const m=mesh(g,base,o);if(!fn)return m;const p=m.geometry.attributes.position,c=m.geometry.attributes.color,b=new THREE.Color(base),q=new THREE.Color(),r=rng((o.seed||7)+91);
+  for(let i=0;i<p.count;i+=3){const s=a=>(a[0]+a[1]+a[2])/3,f=fn(s([p.getX(i),p.getX(i+1),p.getX(i+2)]),s([p.getY(i),p.getY(i+1),p.getY(i+2)]),s([p.getZ(i),p.getZ(i+1),p.getZ(i+2)]),r());if(!f)continue;q.set(f);for(let j=i;j<i+3;j++)c.setXYZ(j,c.getX(j)*q.r/b.r,c.getY(j)*q.g/b.g,c.getZ(j)*q.b/b.b);}return m;}
+const UP=new THREE.Vector3(0,1,0),FW=new THREE.Vector3(0,0,1);
+/* point a +y shape along dir; roll turns it about its own length */
+function aim(m,at,dir,roll=0){m.position.set(...at);m.quaternion.setFromUnitVectors(UP,new THREE.Vector3(...dir).normalize());if(roll)m.rotateY(roll);return m;}
+/* moving part: kids are drawn in the parent's space, p = point it turns about */
+function part(p,...kids){const w=group(...kids);w.position.set(-p[0],-p[1],-p[2]);const b=bake(group(w));b.position.set(...p);b.userData.live=true;return b;}
+/* where a line from the front meets the surface, so eyes and marks sit exactly on the facets */
+function hit(m,x,y){m.updateMatrixWorld(true);const h=new THREE.Raycaster(new THREE.Vector3(x,y,5),new THREE.Vector3(0,0,-1)).intersectObject(m)[0],n=h?h.face.normal.clone():FW.clone();if(n.z<0)n.negate();return {p:h?h.point:new THREE.Vector3(x,y,0),n};}
+function stick(o,head,x,y,out=.008,flat=.45){const h=hit(head,x,y);o.quaternion.setFromUnitVectors(FW,h.n.lerp(FW,flat).normalize());o.position.copy(h.p).addScaledVector(h.n,out);return o;}
+/* a pair of eyes that can blink: dark rim, iris, pupil, two glints. shape 'bold' = slanted hunter eye, 'round' = baby eye */
+const BOLD=[[-.50,-.02],[-.30,.30],[.10,.48],[.50,.44],[.46,-.10],[.20,-.46],[-.22,-.42]];
+function eyes(head,{x,y,w,h,iris,rim='#17100d',shape='bold',pupil=.5,slit=1,flat=.45,out=.012}){const g=[-1,1].map(s=>{const G=(q,c)=>mesh(q,c,{kind:'glow',jit:0}),o=shape==='bold'?BOLD.map(p=>[p[0]*w*s,p[1]*h]):null;
+    return stick(group(G(o?poly(o):oval(w,h,8),rim),G(o?poly(o.map(p=>[p[0]*.76,p[1]*.76-h*.02]),.003):oval(w*.80,h*.82,8,.003),iris),pupil?G(oval(w*pupil*slit,h*pupil*1.15,6,.006,-s*w*.03,0,.52),'#120c0a'):null,G(oval(w*.24,h*.24,4,.009,-w*.13,h*.17,0),'#fffaf0'),G(oval(w*.12,h*.12,4,.009,w*.14,-h*.18,0),'#fff3dc')),head,s*x,y,out,flat);});
+  return part([0,y,g[0].position.z],...g);}
+/* triangular ear, open side to +z */
+function ear(w,h,d,out,inn,tip){const T=k=>[[w*.5*k,.0],[-w*.5*k,.0],[0,-d*k]],g=loft([{y:0,pts:T(1)},{y:h*.45,pts:T(.78)},{y:h,pts:T(.04)}],{cap:false});return group(fur(g,out,tip&&((x,y)=>y>h*.55?tip:0)),mesh(poly([[w*.33,h*.05],[-w*.33,h*.05],[-w*.23,h*.42],[0,h*.80],[w*.23,h*.42]],.008),inn,{jit:.05}));}
+/* small block narrowing to the top */
+function toe(w,h,d){const g=new THREE.BoxGeometry(w,h,d),p=g.attributes.position;for(let i=0;i<p.count;i++)if(p.getY(i)>0)p.setXYZ(i,p.getX(i)*.74,p.getY(i),p.getZ(i)*.74-d*.06);return g;}
+/* paw with three toes, sole on y=0 */
+function paw(x,y,z,w,col,claw){const g=[mesh(loft([{y:0,rx:w*.52,rz:w*.62,sq:.5},{y:w*.34,rx:w*.50,rz:w*.58,sq:.4},{y:w*.72,rx:w*.30,rz:w*.32,z:-w*.10}],{n:6,rot:.52}),col)];[-1,0,1].forEach(k=>g.push(mesh(toe(w*.31,w*.38,w*.36),claw||col,{at:[k*w*.32,w*.19,w*(k?.50:.58)],seed:k+9,grad:.3})));return place(group(...g),[x,y,z]);}
+/* flame: three tongues, white-hot at the root and red at the tips, plus a soft halo */
+const FIRE=['#fff2b8','#ffcf4d','#ff9a2e','#ff5a1f','#c93414'];
+function flame(w,h,{cols=FIRE,halo='#ff7a2a',seed=3}={}){const f=(g,H)=>fur(g,cols[2],(x,y,z,r)=>cols[Math.max(0,Math.min(4,Math.floor((y/H+(r-.5)*.22)*4.6)))],{kind:'glow',seed});
+  return group(f(tube([[0,-h*.06,0,w*.22],[0,h*.16,0,w*.50],[w*.10,h*.46,0,w*.34],[-w*.04,h*.74,0,w*.17],[w*.10,h,0,0]],{n:6,jag:.08,seed}),h),place(f(tube([[0,0,0,w*.18],[0,h*.20,0,w*.26],[0,h*.62,0,0]],{n:4,seed:seed+1}),h*.7),[w*.30,h*.02,.01],[0,0,-.42]),place(f(tube([[0,0,0,w*.18],[0,h*.18,0,w*.24],[0,h*.52,0,0]],{n:4,seed:seed+2}),h*.65),[-w*.30,h*.02,.01],[0,0,.46]),
+    mesh(tube([[0,-h*.12,0,w*.34],[0,h*.16,0,w*.74],[w*.08,h*.55,0,w*.50],[-w*.06,h*.90,0,w*.22],[w*.10,h*1.22,0,0]],{n:7,jag:.10,seed:seed+4}),halo,{kind:'haze'}),...[[-.62,.62,.10],[.70,.86,.075],[.16,1.34,.07]].map((q,i)=>mesh(gem(w*q[2],1.5),cols[i?2:3],{kind:'glow',at:[q[0]*w,q[1]*h,0]})));}
+/* ---- movement ---- */
+/* 0 -> 1 -> 0 once every `every` seconds, lasting `dur` */
+function beat(t,every,at,dur){const q=((t-at)%every+every)%every/dur;if(q>=1)return 0;const e=Math.min(1,Math.min(q,1-q)*4);return e*e*(3-2*e);}
+const blink=(e,t,every=3.9,at=1.3)=>{e.scale.y=1-.93*Math.max(beat(t,every,at,.2),beat(t,every*3.1,at+.35,.2));};
+const flick=(f,t,s=1)=>{f.scale.set(1+Math.sin(t*9.1*s)*.07,1+Math.sin(t*7.3*s)*.10+Math.sin(t*13.7*s)*.06,1+Math.cos(t*8.3*s)*.07);f.rotation.z=(f.userData.z||0)+Math.sin(t*5.1*s)*.09;};
+/* put the finished animal next to the hero */
+function stand(kids,{s=1,x=0,z=0,turn=0}={},tick){const b=bake(group(...kids));b.scale.setScalar(s);b.position.set(SPOT.x+x,0,SPOT.z+z);b.rotation.y=SPOT.turn+turn;return {root:group(b),tick};}
+
+/* ---- the animals ---- */
+const MAKE={
+ chick(){const Y='#f0b23c',O='#d9772a',P='#ffdf8c',SH='#eadcb9',down=(x,y,z,r)=>r>.86?P:r<.13?'#dd8f30':0;
+  const head=fur(loft([{y:-.22,rx:.19,rz:.18},{y:-.11,rx:.235,rz:.215},{y:.03,rx:.240,rz:.220},{y:.145,rx:.185,rz:.170},{y:.215,rx:.08,rz:.08}],{n:9,rot:.17,jag:.02,seed:3}),Y,(x,y,z,r)=>z>.10&&y<-.05?P:down(x,y,z,r));
+  const E=eyes(head,{x:.098,y:.005,w:.108,h:.142,iris:'#4a2818',shape:'round',pupil:.55,flat:.35});
+  const F=part([0,.17,-.01],place(flame(.17,.24),[0,.175,-.01]));
+  const beak=[mesh(hull([{z:0,h:[[.030,.036],[.058,.0],[.030,-.012]]},{z:.095,h:[[.004,.002],[.008,-.008],[.004,-.014]]}]),O,{at:[0,-.045,.185]}),mesh(hull([{z:0,h:[[.030,0],[.042,-.008],[.022,-.034]]},{z:.058,h:[[.004,-.008],[.006,-.012],[.004,-.018]]}]),'#a8501f',{at:[0,-.056,.185]})];
+  const H=part([0,.42,0],place(group(head,...beak,...[-1,1].map(s=>stick(mesh(oval(.062,.036,6),'#e8763a',{jit:.04}),head,s*.158,-.072,.006,.2)),...[[-.2,-.10,-.02,-1,-.35,0],[.2,-.10,-.02,1,-.35,0],[-.22,.0,-.05,-1,.1,-.2],[.22,.0,-.05,1,.1,-.2]].map(q=>aim(mesh(spike(.09,.10),O),q.slice(0,3),q.slice(3))),E,F),[0,.60,.01]));
+  const wing=s=>part([s*.205,.47,.0],...[[.20,.21,.03,-.62,O],[.17,.20,-.05,-.95,Y],[.16,.17,.08,-.30,Y]].map((q,i)=>aim(mesh(spike(q[0],q[1],{d:.42,bend:-.03}),q[4],{seed:i+3}),[s*(.185-(i?.012:0)),.485,q[2]*.6],[s*.9,q[3],q[2]*2],Math.PI/2))),W=[wing(-1),wing(1)];
+  /* cracked shell: ragged rim, warm light inside */
+  const sr=rng(5),N=11,rim=Array.from({length:N},(_,i)=>(i%2?.085:-.01)+sr()*.045),sv=[],pt=(i,r,y)=>{const a=(i%N)/N*Math.PI*2;return [Math.cos(a)*r,y,Math.sin(a)*r];};[[.12,.17,.20,.235],[.20,.235,.235,.335]].forEach(([r0,y0,r1,y1])=>{for(let i=0;i<N;i++){sv.push(...pt(i,r0,y0),...pt(i+1,r0,y0),...pt(i+1,r1,y1),...pt(i,r0,y0),...pt(i+1,r1,y1),...pt(i,r1,y1));}});for(let i=0;i<N;i++){const a=pt(i,.235,.335),b=pt(i+1,.235,.335),c=pt(i,.232,.36+rim[i]),d=pt(i+1,.232,.36+rim[(i+1)%N]);sv.push(...a,...b,...d,...a,...d,...c);}
+  const kids=[mesh(loft([{y:0,rx:.30,rz:.27},{y:.10,rx:.29,rz:.26},{y:.19,rx:.20,rz:.19}],{n:7,rot:.3,jag:.09,seed:8}),'#6b665c',{jit:.14,grad:.35}),mesh(loft([{y:.15,rx:.235,rz:.215},{y:.205,rx:.17,rz:.16}],{n:7,rot:.3,jag:.10,seed:9}),C.moss,{jit:.16}),
+    fur(geo(sv),SH,(x,y,z,r)=>r>.90?'#c9803f':r<.10?'#cdb98e':0,{jit:.09,grad:.40}),mesh(poly([[-.06,-.04],[.055,-.05],[.02,.065]]),SH,{at:[.20,.165,.15],rot:[-1.15,.2,.4]}),
+    mesh(loft([{y:.32,rx:.224,rz:.224},{y:.388,rx:.224,rz:.224}],{n:11,cap:false}),'#ffb040',{kind:'glow'}),
+    fur(loft([{y:.22,rx:.17,rz:.17},{y:.36,rx:.212,rz:.205},{y:.46,rx:.205,rz:.195},{y:.54,rx:.15,rz:.14}],{n:9,rot:.17,jag:.03,seed:2}),Y,(x,y,z,r)=>z>.10?P:down(x,y,z,r)),...W,H];
+  return stand(kids,{s:1,x:-.04},t=>{const l=beat(t,8.5,2.6,2.6),f=beat(t,5.6,.9,1.1);H.position.y=.42+Math.sin(t*3.1)*.007+f*.018;H.rotation.set(-l*.30+f*.05,Math.sin(t*.7)*.16-l*.75,Math.sin(t*1.3)*.05+l*.16);W.forEach((w,i)=>{const s=i?1:-1;w.rotation.z=s*(Math.sin(t*3.1)*.06+f*(.55+Math.sin(t*26)*.40));});blink(E,t,3.3,.6);flick(F,t);});},
+
+ fox(col){const B='#c8612a',D='#8f3f1d',W='#efdcb4',S='#38241d',AS='#6a625c';
+  const head=fur(hull([{z:-.17,h:[[.05,.10],[.11,.05],[.11,-.05],[.05,-.09]]},{z:-.05,h:[[.085,.155],[.185,.075],[.205,-.045],[.07,-.125]]},{z:.06,h:[[.07,.150],[.165,.070],[.200,-.060],[.06,-.135]]},{z:.135,h:[[.030,.070],[.085,.015],[.115,-.075],[.05,-.130]]},{z:.25,h:[[.018,.002],[.042,-.025],[.044,-.078],[.02,-.108]]},{z:.295,h:[[.010,-.018],[.024,-.032],[.024,-.062],[.010,-.080]]}]),B,(x,y,z)=>y<-.048||(Math.abs(x)>.13&&z>.03&&y<-.01)?W:z>.13&&Math.abs(x)<.03&&y>0?D:0,{jit:.07,grad:.22});
+  const E=eyes(head,{x:.098,y:.022,w:.094,h:.104,iris:'#f4b434',flat:.40});
+  const H=part([0,.56,.03],place(group(head,mesh(gem(.030,.85),'#1d1412',{at:[0,-.030,.298]}),...[-1,1].flatMap(s=>[place(ear(.165,.265,.09,B,'#5a2f22',S),[s*.115,.095,-.03],[-.10,s*.22,-s*.24]),aim(mesh(spike(.10,.16),W),[s*.165,-.05,-.01],[s*1,-.50,-.12]),aim(mesh(spike(.09,.13),W,{seed:3}),[s*.135,-.095,.0],[s*.75,-.95,-.05]),stick(place(mesh(poly([[-.045,-.008],[.045,.006],[.03,.026],[-.03,.018]].map(p=>[p[0]*s,p[1]])),W),[0,0,0]),head,s*.092,.098,.006,.3)]),mesh(spike(.09,.12,{bend:.03}),D,{at:[0,.13,-.05],rot:[-.5,0,.12]}),E),[0,.70,.07]));
+  const body=fur(loft([{y:.02,rx:.17,rz:.17,z:-.11},{y:.15,rx:.195,rz:.20,z:-.10},{y:.33,rx:.16,rz:.165,z:-.03},{y:.47,rx:.13,rz:.125,z:.01},{y:.60,rx:.085,rz:.09,z:.03}],{n:8,rot:.39,jag:.03}),B,(x,y,z,r)=>z>.05&&Math.abs(x)<.10?W:z<-.2&&r>.4?D:0);
+  const legs=[-1,1].flatMap(s=>[mesh(rock(.165,s+4,.07),B,{at:[s*.135,.155,-.05],scale:[.74,1,1.08]}),paw(s*.165,0,.12,.105,S),fur(loft([{y:.03,rx:.044,rz:.046,z:.13},{y:.19,rx:.046,rz:.050,z:.12},{y:.40,rx:.070,rz:.075,z:.06}],{n:6,rot:.3}),B,(x,y)=>y<.20?S:0,{at:[s*.072,0,0]}),paw(s*.072,0,.145,.095,S)]);
+  const bib=[[0,.47,.12,.15,.17,.42],[-.055,.44,.115,.11,.14,.30],[.055,.44,.115,.11,.14,.30],[0,.37,.135,.13,.15,.25]].map((q,i)=>aim(mesh(spike(q[3],q[4]),W,{seed:i+4}),q.slice(0,3),[q[0]*3,-1,q[5]]));
+  const scarf=[mesh(loft([{y:.475,rx:.165,rz:.165,z:.02},{y:.53,rx:.172,rz:.17,z:.025},{y:.585,rx:.125,rz:.125,z:.03}],{n:8,rot:.39,jag:.05,seed:4,cap:false}),col.accent||C.orange,{jit:.14}),mesh(gem(.036,.9),C.brass,{kind:'metal',at:[0,.485,.205]})];
+  /* the fuse: fur turns to ash, then to a live ember */
+  const F=part([.200,.80,-.17],place(flame(.15,.22,{seed:6}),[.200,.775,-.17]));F.userData.z=-.10;
+  const T=part([.05,.10,-.24],fur(tube([[.03,.09,-.22,.05],[.14,.10,-.30,.092],[.250,.24,-.31,.122],[.275,.44,-.26,.128],[.245,.60,-.20,.108],[.210,.73,-.17,.054],[.200,.83,-.17,.018]],{n:7,jag:.05,seed:5}),B,(x,y,z,r)=>y>.72?'#2c2422':y>.60?(r>.5?AS:'#4a423e'):y>.50&&r>.45?D:0,{jit:.12}),
+    ...[[.31,.36,-.27,.5,.8,0],[.33,.50,-.22,.4,.9,.1],[.19,.50,-.20,-.35,.9,.1],[.26,.22,-.34,.7,.3,-.3]].map((q,i)=>aim(mesh(spike(.10,.15),i===1?D:B,{seed:i}),q.slice(0,3),q.slice(3))),...[0,1,2,3,4].map(i=>{const a=i*1.257+.3;return aim(mesh(spike(.062,.13),i%2?'#ff8a30':'#2c2422',{kind:i%2?'glow':'matte',seed:i}),[.214+Math.cos(a)*.038,.675,-.18+Math.sin(a)*.038],[Math.cos(a)*.32,1,Math.sin(a)*.32]);}),F);
+  return stand([body,...legs,...bib,...scarf,T,H],{s:.95,x:-.17,z:.10},t=>{const l=beat(t,9,3,2.8),b=Math.sin(t*2);H.position.y=.56+b*.005;H.rotation.set(-l*.30+b*.012,Math.sin(t*.55)*.14-l*.80,Math.sin(t*.9)*.04-l*.10);T.rotation.set(Math.sin(t*.9)*.03,0,Math.sin(t*1.25)*.075);blink(E,t,4.1,1.2);flick(F,t,1.1);});},
+
+ wolf(){const B='#6f7d90',D='#424c5e',W='#ccd0cf',M='#cfeaff';
+  const face=(x,y,z,r)=>y<-.055||(z>.02&&Math.abs(x)>.135&&y<.0)?W:(y>.10&&Math.abs(x)<.13)||(z>.14&&y>-.01)?D:0;
+  const head=fur(hull([{z:-.18,h:[[.06,.10],[.13,.05],[.13,-.07],[.06,-.10]]},{z:-.05,h:[[.095,.165],[.195,.085],[.205,-.055],[.08,-.125]]},{z:.07,h:[[.085,.150],[.175,.070],[.185,-.055],[.075,-.115]]},{z:.14,h:[[.045,.065],[.095,.020],[.110,-.060],[.060,-.095]]},{z:.27,h:[[.034,.012],[.064,-.014],[.068,-.066],[.04,-.085]]},{z:.31,h:[[.022,-.008],[.044,-.026],[.044,-.062],[.026,-.075]]}]),B,face,{jit:.07,grad:.22});
+  const J=part([0,-.09,.08],mesh(hull([{z:.04,h:[[.075,-.078],[.075,-.115],[.04,-.135]]},{z:.16,h:[[.056,-.080],[.052,-.112],[.028,-.128]]},{z:.275,h:[[.034,-.080],[.030,-.100],[.016,-.108]]}]),W),mesh(poly([[-.045,.05],[.045,.05],[.022,.24],[-.022,.24]]),'#8c3a3a',{at:[0,-.0785,0],rot:[Math.PI/2,0,0]}));
+  const E=eyes(head,{x:.100,y:.030,w:.092,h:.088,iris:'#8fd6ff',pupil:.42,flat:.40});
+  /* its own little moon, floating between the ears */
+  const K=part([0,.315,.0],place(group(mesh(crescent(.108,.004),M,{kind:'glow'}),mesh(crescent(.108,-.004),'#9fd0ff',{kind:'glow'}),mesh(crescent(.138),'#4f9dff',{kind:'haze',at:[0,-.004,0]})),[0,.315,.0],[0,.12,-.75]));
+  const H=part([0,.66,.20],place(group(head,J,K,mesh(gem(.036,.8),'#15151b',{at:[0,-.022,.312]}),...[-1,1].flatMap(s=>[place(ear(.150,.215,.09,D,'#8a7f86',0),[s*.118,.105,-.045],[-.10,s*.25,-s*.20]),aim(mesh(spike(.12,.17),W),[s*.165,-.05,-.03],[s*1,-.55,-.25]),aim(mesh(spike(.12,.18),B,{seed:3}),[s*.17,.02,-.07],[s*1,-.12,-.55]),mesh(box(.10,.026,.035,{top:.7}),D,{at:[s*.095,.090,.088],rot:[.3,s*.55,s*.26]})]),E),[0,.765,.27]));
+  const body=fur(hull([{z:-.38,h:[[.05,.50],[.10,.46],[.09,.36],[.04,.31]]},{z:-.27,h:[[.08,.565],[.155,.50],[.150,.34],[.07,.27]]},{z:-.06,h:[[.08,.585],[.155,.52],[.150,.37],[.07,.31]]},{z:.10,h:[[.09,.690],[.195,.58],[.185,.38],[.08,.29]]},{z:.21,h:[[.07,.740],[.140,.64],[.135,.45],[.06,.36]]}],{jag:.03}),B,(x,y,z,r)=>y>.55&&r>.15?D:y<.36||z>.2?W:0);
+  const ruff=[];[[.03,.60,.17,9],[.145,.62,.19,9]].forEach(([z,y,r,n],k)=>{for(let i=0;i<n;i++){const a=(i+(k?.5:0))/n*Math.PI*2,c=Math.cos(a),s=Math.sin(a);ruff.push(aim(mesh(spike(.15,.19),s>.35?D:s<-.45&&k?W:B,{seed:i+k*9,jit:.12}),[c*r*.92,y+s*r*.90,z],[c*.75,s*.75-.18,-.65]));}});for(const x of [-.06,.06,0])ruff.push(aim(mesh(spike(.13,.20),W,{seed:x*99+20}),[x,x?.55:.50,.215],[x*3,-1,.35]));
+  const legs=[-1,1].flatMap(s=>[mesh(rock(.13,s+6,.07),B,{at:[s*.11,.37,-.27],scale:[.72,1.15,1]}),fur(loft([{y:.03,rx:.040,rz:.042,z:-.32},{y:.15,rx:.038,rz:.042,z:-.35},{y:.30,rx:.065,rz:.085,z:-.28}],{n:6}),B,(x,y)=>y<.14?W:0,{at:[s*.115,0,0]}),paw(s*.115,0,-.30,.105,W),fur(loft([{y:.17,rx:.046,rz:.048,z:.16},{y:.30,rx:.048,rz:.052,z:.15},{y:.48,rx:.075,rz:.085,z:.11}],{n:6}),B,(x,y)=>y<.27?W:0,{at:[s*.098,s<0?-.0:.02,s*.025]}),paw(s*.098,s<0?.14:.16,.175+s*.025,.108,W)]);
+  const T=part([0,.48,-.36],fur(tube([[0,.49,-.35,.045],[.05,.47,-.45,.080],[.10,.38,-.53,.105],[.13,.25,-.55,.090],[.14,.10,-.52,0]],{n:6,jag:.07,seed:4}),B,(x,y)=>y>.42?D:y<.22?W:0));
+  const stone=[mesh(loft([{y:0,rx:.25,rz:.20,z:.17},{y:.09,rx:.235,rz:.185,z:.17},{y:.15,rx:.185,rz:.145,z:.16}],{n:7,rot:.2,jag:.08,seed:12}),'#6b665c',{jit:.14,grad:.35}),mesh(loft([{y:.105,rx:.10,rz:.08},{y:.155,rx:.07,rz:.05}],{n:5,jag:.1}),C.moss,{at:[.13,0,.12],jit:.16})];
+  return stand([body,...ruff,...legs,...stone,T,H],{s:.92,x:-.12,z:.08},t=>{const w=beat(t,13,8,3.6),l=beat(t,13,3,2.6),b=Math.sin(t*1.8);H.position.set(0,.66+b*.005+w*.03,.20-w*.02);H.rotation.set(-l*.28-w*.95+b*.012,Math.sin(t*.5)*.13*(1-w)-l*.75,Math.sin(t*.8)*.03+w*Math.sin(t*3)*.03);J.rotation.x=w*.42+l*.06;E.scale.y=1;blink(E,t,4.4,1.7);if(w>.3)E.scale.y=Math.min(E.scale.y,1-w*.75);K.scale.setScalar(1+Math.sin(t*2.2)*.05+w*.35);K.position.y=.315+Math.sin(t*1.3)*.010+w*.10;K.rotation.y=Math.sin(t*.9)*.25;T.rotation.set(0,Math.sin(t*1.5)*.16,Math.sin(t*1.1)*.05);});},
+
+ owl(){const B='#7a5a40',D='#46342b',W='#e0cb9c',G='#ffc94a';
+  const head=fur(loft([{y:-.15,rx:.17,rz:.15},{y:-.05,rx:.245,rz:.195},{y:.08,rx:.25,rz:.195},{y:.17,rx:.17,rz:.15},{y:.205,rx:.07,rz:.07}],{n:10,rot:.31,jag:.02,seed:3}),B,(x,y,z,r)=>r>.72?D:r<.12?'#96724f':0);
+  const disc=(s,k)=>stick(k,head,s*.108,.005,.018,.72);
+  const E=part([0,.005,.20],...[-1,1].map(s=>disc(s,group(mesh(oval(.158,.158,8,.020),'#5a3410',{kind:'glow',jit:0}),mesh(oval(.146,.146,8,.023),'#f59a1f',{kind:'glow'}),mesh(oval(.116,.116,8,.026),G,{kind:'glow'}),mesh(oval(.066,.084,6,.029,-s*.006),'#1d120c',{kind:'glow',jit:0}),mesh(oval(.026,.026,4,.032,-.022,.024,0),'#ffffff',{kind:'glow'})))));
+  const L=part([0,.005,.24],...[-1,1].map(s=>disc(s,mesh(rays(.108,.138,.182,12,.032),'#d9730f',{kind:'haze'}))));
+  const face=[-1,1].flatMap(s=>[disc(s,group(mesh(oval(.262,.262,10,.004),'#c0935a',{jit:.12}),mesh(ring(.088,.017,{n:8,m:4}),C.brass,{kind:'metal',at:[0,0,.020],rot:[0,0,.39]}))),
+    /* brows sweep up into ear tufts */
+    aim(fur(spike(.12,.30,{d:.55,bend:-.03}),D,(x,y)=>y<.08?B:0),[s*.075,.125,.115],[s*.82,.86,-.38]),aim(mesh(spike(.075,.18,{d:.6}),W),[s*.05,.095,.165],[s*.95,.62,-.05])]);
+  const H=part([0,.71,.0],place(group(head,...face,mesh(hull([{z:0,h:[[.018,.045],[.034,.0],[.018,-.03]]},{z:.055,h:[[.010,.005],[.016,-.03],[.008,-.055]]},{z:.045,h:[[.003,-.065],[.004,-.075],[.002,-.085]]}]),'#d08a3a',{at:[0,-.035,.185]}),aim(mesh(spike(.10,.10),W),[0,-.085,.17],[0,-1,.25]),E,L),[0,.83,.01]));
+  const body=fur(loft([{y:.32,rx:.11,rz:.11,z:-.03},{y:.42,rx:.19,rz:.17,z:-.01},{y:.56,rx:.215,rz:.19},{y:.70,rx:.19,rz:.165},{y:.78,rx:.14,rz:.13}],{n:9,rot:.17,jag:.03}),B,(x,y,z,r)=>z>.07?W:r>.6?D:0);
+  const chest=[];[[.715,3,.150],[.655,4,.172],[.590,5,.186],[.525,4,.182],[.46,3,.160]].forEach(([y,n,z],k)=>{for(let i=0;i<n;i++){const x=(i-(n-1)/2)*.080;chest.push(aim(fur(spike(.100,.105,{d:.34,n:4}),W,(q,h)=>h>.045?(k%2?'#a5733f':'#8a5c38'):0,{seed:i+k*5}),[x,y,z-Math.abs(x)*.46],[x*1.5,-1,.20]));}});
+  const wing=s=>part([s*.185,.70,-.01],fur(hull([{z:-.03,h:[[.01,.09],[.035,.02],[.02,-.10]]},{z:.02,h:[[.012,.10],[.045,.02],[.02,-.12]]}]),D,0,{at:[s*.20,.64,.0]}),...[[.03,.34,.02,D],[-.03,.36,-.03,B],[-.09,.35,-.08,D]].map((q,i)=>aim(fur(spike(.13,q[1],{d:.35}),q[3],(x,y)=>y>q[1]*.62?W:0,{seed:i+3}),[s*(.215-i*.012),.70-i*.02,q[0]],[s*.10,-1,q[2]-.12],Math.PI/2))),Wg=[wing(-1),wing(1)];
+  const feet=[-1,1].flatMap(s=>[-1,0,1].map(k=>mesh(box(.030,.045,.085,{topZ:.6}),'#d08a3a',{at:[s*.075+k*.033,.335,.12+(k?0:.015)],rot:[.25,k*.3,0]})));
+  const post=[fur(loft([{y:0,rx:.215,rz:.20},{y:.07,rx:.155,rz:.15},{y:.22,rx:.150,rz:.145},{y:.315,rx:.175,rz:.165}],{n:8,rot:.2,jag:.06,seed:6}),C.wood,(x,y,z,r)=>r>.75?'#5c3d26':0,{jit:.15,grad:.4}),mesh(loft([{y:.300,rx:.150,rz:.140},{y:.322,rx:.145,rz:.135}],{n:8,rot:.2}),'#c49a66'),mesh(loft([{y:.20,rx:.172,rz:.165},{y:.30,rx:.196,rz:.185},{y:.325,rx:.15,rz:.14}],{n:8,rot:.2,jag:.10,seed:4,cap:false}),C.moss,{jit:.18}),
+    aim(mesh(loft([{y:0,rx:.042,rz:.042},{y:.16,rx:.026,rz:.026}],{n:5}),C.wood),[.11,.15,.04],[.9,.55,.25]),...[[.19,.19,1],[-.18,.17,.9],[.02,.20,.8]].map((q,i)=>aim(mesh(spike(.09,.13),i?'#5c3d26':C.wood),[q[0]*.7,.07,q[1]*.6],[q[0]*4,-.35,q[1]*3]))];
+  const plume=[[-.075,.72],[.075,.72],[0,.66],[-.10,.60],[.10,.60],[0,.54]].map((q,i)=>aim(mesh(spike(.15,.19,{d:.35,n:3}),i%3===2?B:D,{seed:i}),[q[0],q[1],-.16+Math.abs(q[0])*.35],[q[0]*1.5,-1,-.20]));
+  const tail=[-1,0,1].map(k=>aim(mesh(spike(.11,.28,{d:.3}),k?D:B),[k*.05,.44,-.12],[k*.25,-1,-.42]));
+  return stand([body,...chest,...feet,...post,...plume,...tail,...Wg,H],{s:.97,x:-.04},t=>{const l=beat(t,10,3,3),r=beat(t,10,7.2,1.6),b=Math.sin(t*1.7);H.position.y=.71+b*.006;H.rotation.set(-l*.30,Math.sin(t*.4)*.18-l*.95+r*.45,b*.02+r*.38);Wg.forEach((w,i)=>{const s=i?1:-1;w.rotation.z=s*(.02+b*.02+r*(.55+Math.sin(t*11)*.18));});blink(E,t,4.7,2);L.scale.set(1+Math.sin(t*2.6)*.03,(1+Math.sin(t*2.6)*.05)*(E.scale.y*.6+.4),1);});},
+
+ hound(){const B='#4d416c',D='#2d2440',L='#7e6aac',V='#c77bff',HOT='#f3d6ff';
+  const sh=(x,y,z,r)=>r>.80?L:r<.35?D:0;
+  const head=fur(hull([{z:-.17,h:[[.05,.09],[.11,.05],[.11,-.06],[.05,-.09]]},{z:-.05,h:[[.08,.145],[.165,.075],[.165,-.050],[.07,-.105]]},{z:.06,h:[[.085,.125],[.165,.060],[.145,-.055],[.065,-.095]]},{z:.13,h:[[.042,.060],[.088,.018],[.092,-.052],[.055,-.080]]},{z:.28,h:[[.030,.018],[.052,-.008],[.056,-.056],[.034,-.072]]},{z:.33,h:[[.018,.0],[.034,-.018],[.036,-.050],[.02,-.062]]}]),B,(x,y,z,r)=>y>.09||z>.24?D:sh(x,y,z,r),{jit:.08,grad:.25});
+  const G=(g,c,o)=>mesh(g,c,{kind:'glow',...o});
+  const E=part([0,.035,.10],...[-1,1].map(s=>stick(place(group(G(poly([[-.056,-.022],[-.02,.030],[.062,.062],[.044,-.018],[.0,-.040]].map(p=>[p[0]*s,p[1]])),V),G(poly([[-.034,-.014],[-.01,.016],[.040,.040],[.028,-.012],[.0,-.024]].map(p=>[p[0]*s,p[1]]),.004),HOT)),0,0,1.22),head,s*.092,.028,.016,.40)));
+  const wisp=part([0,.05,.08],...[-1,1].map(s=>aim(mesh(spike(.060,.20,{d:.5,bend:-.05}),'#a04dff',{kind:'haze'}),[s*.125,.05,.095],[s*.75,.75,-.55])));
+  const J=part([0,-.075,.06],mesh(hull([{z:.03,h:[[.065,-.072],[.065,-.105],[.035,-.122]]},{z:.16,h:[[.046,-.074],[.044,-.100],[.024,-.114]]},{z:.29,h:[[.028,-.072],[.024,-.088],[.012,-.096]]}]),D),G(poly([[-.055,.04],[.055,.04],[.024,.27],[-.024,.27]]),'#9a45e6',{at:[0,-.0715,0],rot:[Math.PI/2,0,0]}),...[-1,1].map(s=>aim(mesh(spike(.022,.05),C.bone,{jit:.04}),[s*.030,-.075,.265],[s*.1,1,.1])));
+  const H=part([0,.60,.17],place(group(head,J,wisp,mesh(gem(.032,.8),'#120d1a',{at:[0,-.012,.332]}),...[-1,1].flatMap(s=>[place(ear(.120,.31,.08,D,'#57407e',0),[s*.10,.085,-.05],[-.55,s*.35,-s*.38]),aim(mesh(spike(.10,.20),D),[s*.135,-.02,-.05],[s*.9,-.25,-.8]),mesh(box(.105,.026,.035,{top:.7}),D,{at:[s*.092,.088,.082],rot:[.3,s*.5,s*.38]}),aim(mesh(spike(.024,.055),C.bone,{jit:.04}),[s*.044,-.062,.268],[0,-1,.05])]),E),[0,.66,.27]));
+  const body=fur(hull([{z:-.36,h:[[.04,.50],[.085,.46],[.08,.37],[.03,.33]]},{z:-.25,h:[[.06,.555],[.125,.49],[.115,.38],[.05,.33]]},{z:-.08,h:[[.06,.565],[.115,.51],[.105,.42],[.05,.37]]},{z:.08,h:[[.08,.690],[.175,.58],[.160,.39],[.06,.29]]},{z:.21,h:[[.06,.700],[.120,.62],[.110,.46],[.05,.38]]}],{jag:.04}),B,(x,y,z,r)=>y>.55?D:sh(x,y,z,r));
+  /* living shadow: ragged smoke along the back and at the feet */
+  const smoke=(a,kind,c)=>a.map((q,i)=>aim(mesh(spike(q[3],q[4],{bend:-.05}),Array.isArray(c)?c[i%c.length]:c,{kind,seed:i+2,jit:.14}),q.slice(0,3),q.slice(5)));
+  const back=[part([0,.6,.05],...smoke([[0,.72,.13,.15,.26,0,.8,-.75],[-.09,.68,.09,.14,.24,-.55,.6,-.8],[.09,.68,.09,.14,.24,.55,.6,-.8],[0,.66,.02,.15,.27,0,.75,-.8]],'matte',[D,B,B,D])),part([0,.55,-.15],...smoke([[0,.57,-.09,.13,.24,.1,.7,-.85],[-.07,.55,-.15,.11,.19,-.5,.6,-.8],[.07,.55,-.18,.11,.19,.5,.6,-.8],[0,.55,-.23,.11,.20,-.1,.6,-1]],'matte',[D,L,B,D]))];
+  const mist=part([0,.05,0],...smoke([-1,1].flatMap(s=>[[s*.12,.02,.15-s*.05,.11,.20,s*.5,1,-.45],[s*.09,.02,.10-s*.05,.09,.27,s*.12,1,-.55],[s*.12,.02,-.30+s*.03,.11,.18,s*.5,1,-.5],[s*.09,.02,-.34+s*.03,.09,.25,s*.1,1,-.6]]),'haze','#6a35b0'));
+  const legs=[-1,1].flatMap(s=>[mesh(rock(.115,s+6,.08),B,{at:[s*.09,.41,-.25],scale:[.72,1.2,1.05]}),fur(loft([{y:.03,rx:.034,rz:.038,z:-.30},{y:.17,rx:.032,rz:.036,z:-.35},{y:.34,rx:.056,rz:.080,z:-.26}],{n:5}),B,sh,{at:[s*.105,0,s*.03]}),paw(s*.105,0,-.27+s*.03,.10,D,B),fur(loft([{y:.03,rx:.044,rz:.046,z:.16},{y:.22,rx:.046,rz:.050,z:.12},{y:.50,rx:.085,rz:.095,z:.09}],{n:5}),B,sh,{at:[s*.105,0,-s*.05]}),paw(s*.105,0,.18-s*.05,.115,D,B),aim(mesh(spike(.07,.15),D),[s*.115,.24,.10-s*.05],[s*.3,.35,-1])]);
+  const T=part([0,.47,-.34],fur(tube([[0,.48,-.33,.040],[.02,.53,-.44,.060],[.05,.64,-.49,.070],[.08,.78,-.44,.045],[.04,.92,-.38,0]],{n:5,jag:.10,seed:4}),D,sh),aim(mesh(spike(.10,.20),B),[.05,.62,-.48],[.6,.6,-.3]),mesh(tube([[.04,.60,-.49,.05],[.10,.78,-.44,.085],[.07,.98,-.36,0]],{n:5}),'#6a35b0',{kind:'haze'}));
+  return stand([body,...legs,...back,mist,T,H],{s:.97,x:-.13,z:.10},t=>{const l=beat(t,9.5,3.4,2.6),g=beat(t,9.5,7.4,1.5),b=Math.sin(t*2.1);H.position.set(0,.60+b*.007-g*.02,.17+g*.02);H.rotation.set(-l*.32+b*.015+g*.06,Math.sin(t*.6)*.17-l*.75,l*.20+g*Math.sin(t*30)*.012);J.rotation.x=.10+g*.24+b*.02;blink(E,t,5.1,2.2);wisp.scale.set(1,1+Math.sin(t*6)*.14,1);wisp.rotation.z=Math.sin(t*3.1)*.06;back.forEach((k,i)=>{k.rotation.set(Math.sin(t*1.9+i*1.4)*.07,0,Math.sin(t*1.5+i)*.06);k.scale.y=1+Math.sin(t*2.7+i*2)*.06+g*.12;});mist.scale.set(1+Math.sin(t*1.3)*.08,1+Math.sin(t*2.2)*.22,1+Math.cos(t*1.1)*.08);T.rotation.set(Math.sin(t*1.2)*.06,0,Math.sin(t*1.7)*.12);});},
+
+ lion(){const B='#cf9446',D='#9c6428',W='#efdcb0',M1='#7e3a1c',M2='#c8662a';
+  const head=fur(hull([{z:-.15,h:[[.06,.11],[.13,.05],[.13,-.07],[.06,-.11]]},{z:-.03,h:[[.09,.160],[.180,.080],[.180,-.065],[.08,-.135]]},{z:.08,h:[[.085,.135],[.160,.065],[.165,-.070],[.075,-.140]]},{z:.145,h:[[.045,.070],[.088,.020],[.120,-.065],[.070,-.140]]},{z:.235,h:[[.040,.018],[.066,-.014],[.088,-.070],[.050,-.115]]},{z:.265,h:[[.026,-.002],[.044,-.028],[.060,-.068],[.034,-.098]]}]),B,(x,y,z)=>(z>.12&&y<-.028)||y<-.09?W:z>.08&&Math.abs(x)<.045&&y>.03?D:0,{jit:.07,grad:.2});
+  const E=eyes(head,{x:.094,y:.030,w:.090,h:.084,iris:'#ffc23a',pupil:.46,flat:.42});
+  /* mane: dark root, rust middle, and a crown of glowing points that breathes */
+  const rows=(n,r,w,l,z,back,c,o,y0=0)=>Array.from({length:n},(_,i)=>{const a=(i+.5)/n*Math.PI*2+Math.PI/2+(o.off||0),x=Math.cos(a),y=Math.sin(a),k=1+(y<-.3?.28:0)+(i%2)*.12;return aim(o.fn?fur(spike(w,l*k,{n:3}),c,(q,h)=>o.fn(h/(l*k)),{...o,seed:i}):mesh((o.thin?thorn:(a,b)=>spike(a,b,{n:3,d:.8}))(w,l*k),c,{...o,seed:i+3,jit:.13}),[x*r,y*r+y0,z],[x,y,back]);});
+  const crown=part([0,0,-.05],...rows(12,.215,.120,.185,-.075,-.30,'#ffb52e',{kind:'glow',off:.0,fn:h=>h<.40?'#ff9a2a':h<.55?'#ffc23c':'#ffe58a'}),...rows(8,.23,.17,.24,-.09,-.32,'#ff8a1e',{kind:'haze',off:.26,thin:1}));
+  const H=part([0,.60,.02],place(group(head,crown,...rows(10,.165,.160,.185,-.035,-.12,M2,{off:.26}),...rows(9,.135,.130,.120,.035,.12,'#e08a34',{off:0}),mesh(rock(.21,3,.06),M1,{at:[0,0,-.12],scale:[1.05,1.05,.85]}),...[[0,.10,.2],[-.11,.04,-.8],[.11,.04,.8],[0,-.03,0],[-.09,-.10,-.5],[.09,-.10,.5],[0,-.15,0],[-.16,-.02,-1],[.16,-.02,1]].map((q,i)=>aim(mesh(thorn(.17,.24),i%2?M2:M1,{seed:i,jit:.14}),[q[0],q[1],-.23],[q[2],-.9,-.55])),mesh(hull([{z:.0,h:[[.034,.016],[.040,-.004],[.012,-.034]]},{z:.026,h:[[.026,.008],[.030,-.006],[.008,-.026]]}]),'#5a2a20',{at:[0,-.012,.255]}),mesh(poly([[-.045,-.012],[0,.006],[.045,-.012],[.040,-.022],[0,-.006],[-.040,-.022]]),'#5a2a20',{at:[0,-.078,.268],rot:[.25,0,0]}),
+    ...[-1,1].flatMap(s=>[mesh(loft([{y:0,rx:.062,rz:.032},{y:.055,rx:.066,rz:.030},{y:.100,rx:.030,rz:.018}],{n:6}),B,{at:[s*.150,.120,.0],rot:[0,s*.2,-s*.62]}),mesh(oval(.066,.066,6),'#7a4226',{at:[s*.180,.165,.032],rot:[0,s*.2,-s*.62]}),mesh(box(.095,.026,.035,{top:.7}),D,{at:[s*.090,.088,.102],rot:[.3,s*.45,s*.24]})]),aim(mesh(spike(.10,.13),M2),[0,-.115,.17],[0,-1,.15]),E),[0,.715,.10]));
+  const body=fur(loft([{y:.02,rx:.19,rz:.18,z:-.13},{y:.15,rx:.215,rz:.215,z:-.12},{y:.34,rx:.19,rz:.19,z:-.03},{y:.50,rx:.165,rz:.16,z:.01},{y:.62,rx:.11,rz:.11,z:.02}],{n:8,rot:.39,jag:.03}),B,(x,y,z,r)=>z>.08&&Math.abs(x)<.12?W:z<-.2&&r>.4?D:0);
+  const bib=[[0,.50,.14,.20,.24,.35],[-.09,.50,.11,.16,.21,.25],[.09,.50,.11,.16,.21,.25],[-.05,.42,.145,.14,.17,.2],[.05,.42,.145,.14,.17,.2],[0,.36,.15,.13,.16,.2]].map((q,i)=>aim(mesh(spike(q[3],q[4]),i>2?M1:M2,{seed:i+4,jit:.13}),q.slice(0,3),[q[0]*2,-1,q[5]]));
+  const legs=[-1,1].flatMap(s=>[mesh(rock(.185,s+4,.07),B,{at:[s*.150,.165,-.06],scale:[.74,1,1.08]}),paw(s*.200,0,.13,.125,W),fur(loft([{y:.03,rx:.054,rz:.056,z:.15},{y:.19,rx:.056,rz:.060,z:.14},{y:.42,rx:.085,rz:.090,z:.07}],{n:6,rot:.3}),B,(x,y)=>y<.10?W:0,{at:[s*.086,0,0]}),paw(s*.086,0,.165,.118,W)]);
+  const T=part([.08,.08,-.26],mesh(tube([[.04,.08,-.24,.040],[.18,.07,-.32,.036],[.28,.14,-.31,.032],[.300,.30,-.25,.030],[.28,.46,-.20,.034]],{n:5}),B),...[[0,1,0,.26,M2],[.55,.8,.2,.19,'#ffb52e'],[-.6,.8,.1,.19,M1],[.1,.8,-.6,.18,M2],[-.1,.85,.55,.19,'#ffc23c']].map((q,i)=>aim(mesh(spike(.10,q[3]),q[4],{kind:i%3===1?'glow':'matte',seed:i}),[.28,.43,-.20],q.slice(0,3))));
+  /* drifting embers */
+  const em=[[-.30,.62,.12],[.30,.78,.06],[-.20,.98,.0],[.16,1.0,.10],[-.33,.86,-.05]].map((p,i)=>{const g=part(p,mesh(gem(.024+(i%2)*.009,1.5),i%2?'#ffe58a':'#ffb52e',{kind:'glow',at:p}));g.userData.p=p;return g;});
+  return stand([body,...bib,...legs,T,H,...em],{s:.90,x:-.12,z:.08},t=>{const l=beat(t,9.8,3.2,2.8),b=Math.sin(t*1.6);H.position.y=.60+b*.006;H.rotation.set(-l*.30+b*.012,Math.sin(t*.45)*.12-l*.72,Math.sin(t*.7)*.03);crown.scale.set(1+Math.sin(t*2.3)*.035,1+Math.sin(t*2.3)*.035,1);crown.rotation.z=Math.sin(t*.8)*.05;T.rotation.z=Math.sin(t*1.3)*.09;blink(E,t,4.6,1.5);em.forEach((e,i)=>{const q=(t*.22+i*.23)%1,p=e.userData.p;e.position.set(p[0]+Math.sin(t*1.1+i*2)*.035,p[1]-.10+q*.26,p[2]);e.scale.setScalar(Math.sin(q*Math.PI)*1.15+.01);});});}
+};
+export function build(id,colors){const f=MAKE[id];return f?f(colors||{}):null;}
