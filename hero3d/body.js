@@ -6,7 +6,8 @@
      head        torso (0,.90,.04), origin = chin     head: y 0..+.50, rx .21 rz .23, face at z +.21; eyes y .24. Neck y -.14..+.05 r .12
      armL/armR   torso (+-.46, .74, 0)                upper arm length .46, r .155 -> .125
      foreL/R     arm -.46                             forearm length .44, r .125 -> .095
-     handL/R     fore -.44                            fist centre y -.11, r .125. Weapons are held in handR, grip along local z
+     handL/R     fore -.44                            a real hand: palm on the outer side, four fingers, a thumb on the +z side. Closed (grip) its fingers form
+                                                      a tunnel along local z through HOLD (0,-.145,0), radius about .06: the handle runs through there
      legL/R      hips (+-.18, -.10, 0)                thigh length .60, r .20 -> .15
      shinL/R     leg -.60                             shin length .56, r .15 -> .11
      footL/R     shin -.56                            sole y -.17, toe z +.36, heel z -.15, half width .13
@@ -43,7 +44,30 @@ function patch(at,u0,u1,v0,v1,e=.014){const a=at(u0,v0,e),b=at(u1,v0+.02,e),c=at
 /* a piece that sways: one baked mesh hinged at `at`. sway = {x,y,z: swing in radians, s: speed, p: phase, one: only swing outwards} (read by idle) */
 export function swing(at,sway,...kids){const g=bake(group(place(group(...kids),at.map(a=>-a))));g.position.set(...at);g.userData.live=true;g.userData.sway=sway;return g;}
 /* named pieces, so gear can hide what it covers: face torso upper fore hand pelvis thigh shin foot scarf beltbase skirt */
-export function body(colors){const c={accent:colors.accent||C.orange,skin:C.skin},o={};const S=(n,a,...k)=>{(o[n]=o[n]||[]).push([a,group(...k)]);};const sh='#7b7a5a',trou='#56583a',coat='#434a5c',coatLit='#535b6e',glove='#75452a',thread='#a8946a';
+/* centre of the closed hand, where a handle runs through (along local z, thumb side = +z) */
+export const HOLD=[0,-.145,0];
+/* one hand. d = +1 left, -1 right (its outer side); grip: closed round a handle, else hanging loosely.
+   Fingerless leather glove: palm, back and first finger bones are leather, the rest is skin, so every finger reads */
+function handOf(d,grip,glove,seed){const o=[],skin=C.skin,K=[[.079,.90],[.027,1.0],[-.026,.97],[-.077,.84]],rd=.0285,L=(pts,rs,c,k)=>o.push(mesh(tube(pts.map(p=>[d*p[0],p[1],p[2]]),rs,{n:6,up:[0,0,1]}),c,{seed:seed+k,jit:.07,grad:.16}));
+  /* palm and back of the hand: narrow at the wrist, wide at the knuckles, hollow on the palm side */
+  const pal=(y,a,b,z)=>({y,pts:[[d*b,-z*.72],[d*b,z*.72],[d*(b*.6+a*.4),z],[d*a,z*.8],[d*a,-z*.8],[d*(b*.6+a*.4),-z]]});
+  o.push(mesh(loft([pal(-.205,.046,.098,.100),pal(-.165,.050,.122,.112),pal(-.095,.046,.118,.106),pal(-.035,-.020,.092,.082),pal(.03,-.062,.066,.066)]),glove,{seed,jit:.09,grad:.2}));
+  /* heel of the thumb */
+  o.push(mesh(loft([{y:-.125,rx:.030,rz:.034,x:d*.035,z:.092},{y:-.080,rx:.046,rz:.046,x:d*.018,z:.080},{y:-.020,rx:.040,rz:.040,x:d*.008,z:.050}],{n:6}),glove,{seed:seed+2,jit:.08}));
+  if(grip){const cx=-.004,cy=HOLD[1],P=(a,R)=>[cx+Math.cos(a)*R,cy-Math.sin(a)*R],rad=x=>x*Math.PI/180;
+    K.forEach(([z,k],i)=>{const R=.094,A=[22,62,104,146,188,222].map((a,j)=>{const q=P(rad(a),R+(j===2||j===4?.004:0));return [...q,z*(1-j*.012)];});
+      L(A.slice(0,3),[rd*1.12,rd*1.16,rd*1.06],glove,i+3);L(A.slice(1).map((q,j)=>j?q:[(q[0]+A[2][0])/2,(q[1]+A[2][1])/2,q[2]]),[rd*.98,rd*1.04,rd*1.02,rd*.98,rd*.72],skin,i+9);
+      o.push(mesh(new THREE.OctahedronGeometry(rd*1.05,0),'#8a5533',{at:[d*(.104),-.176,z],scale:[.9,1.1,.95],seed:i,jit:.08}));});
+    /* thumb: from the wrist over the front of the handle, down across the first two fingers */
+    L([[.022,-.075,.100],[-.048,-.060,.122]],[.040,.038],glove,20);L([[-.034,-.062,.120],[-.082,-.078,.104],[-.120,-.128,.076],[-.122,-.172,.056]],[.034,.036,.034,.022],skin,21);}
+  else{K.forEach(([z,k],i)=>{const b=i===3?.016:i===0?-.008:0,l=k,q=[[.076,-.180],[.074,-.232*1],[.050,-.232-.052*l],[.006-b,-.232-.088*l],[-.034-b,-.232-.100*l]].map((p,j)=>[p[0],p[1],z*(1+j*.012)]);
+      L(q.slice(0,2),[rd*1.12,rd*1.10],glove,i+3);L([[q[1][0],q[1][1]+.018,q[1][2]],...q.slice(1)],[rd*.96,rd*1.02,rd*1.0,rd*.94,rd*.66],skin,i+9);
+      o.push(mesh(new THREE.OctahedronGeometry(rd*1.05,0),'#8a5533',{at:[d*.106,-.186,z],scale:[.9,1.1,.95],seed:i,jit:.08}));});
+    L([[.022,-.070,.098],[.004,-.120,.132]],[.040,.037],glove,20);L([[.006,-.110,.128],[-.012,-.160,.146],[-.036,-.208,.142]],[.034,.034,.022],skin,21);}
+  /* strap over the back of the hand, folded cuff at the wrist */
+  o.push(mesh(plate([[-.088,-.024],[.088,-.024],[.080,.024],[-.080,.024]],.016),C.leatherDark,{at:[d*.118,-.110,0],rot:[0,Math.PI/2,d*.05],jit:.1}),mesh(loft([{y:-.018,rx:.104,rz:.108},{y:.05,rx:.128,rz:.132}],{n:7,rot:.2,cap:false,jag:.05,seed}),C.leather,{jit:.12}));
+  return o;}
+export function body(colors,grip={}){const c={accent:colors.accent||C.orange,skin:C.skin},o={};const S=(n,a,...k)=>{(o[n]=o[n]||[]).push([a,group(...k)]);};const sh='#7b7a5a',trou='#56583a',coat='#434a5c',coatLit='#535b6e',glove='#75452a',thread='#a8946a';
   /* head: only the lower face shows under the hood or helmet the hero always wears. Angular jaw, chin, mouth and nose tip in the light; from the nose bridge up the skin sinks into shadow */
   const hd=(y,f,k,b)=>({y,pts:[[f[0],f[1]],[-f[0],f[1]],[-k[0],k[1]],[-b[0],b[1]],[-b[2],b[3]],[b[2],b[3]],[b[0],b[1]],[k[0],k[1]]].reverse()}),shade='#120c0a',stub='#9c6a48',lit='#dfaa7a',F=(col,...v)=>mesh(geo(v),col,{jit:.03,grad:.06});
   S('face','head',mesh(loft([{y:-.17,rx:.125,rz:.12,z:-.035},{y:.05,rx:.13,rz:.125,z:-.03}],{n:7,cap:false}),'#a8744d',{grad:.5}),
@@ -53,17 +77,14 @@ export function body(colors){const c={accent:colors.accent||C.orange,skin:C.skin
     mesh(loft([hd(.174,[.095,.1915],[.182,.115],[.211,.0,.161,-.189]),hd(.203,[.101,.187],[.181,.111],[.212,.0,.164,-.194])],{cap:false}),'#63402c',{jit:.14,grad:.1}),mesh(loft([hd(.203,[.101,.186],[.180,.110],[.211,.0,.163,-.193]),hd(.232,[.106,.190],[.180,.111],[.212,.0,.163,-.193])],{cap:false}),'#38221a',{jit:.12,grad:.1}),mesh(loft([hd(.232,[.106,.190],[.180,.111],[.212,.0,.163,-.193]),hd(.264,[.112,.194],[.180,.112],[.212,.0,.163,-.193])],{cap:false}),'#1f130f',{jit:.12,grad:.1}),
     mesh(loft([hd(.264,[.112,.194],[.180,.112],[.212,.0,.163,-.193]),hd(.30,[.115,.196],[.180,.112],[.212,.0,.163,-.193]),hd(.44,[.08,.13],[.13,.08],[.15,.0,.11,-.14])]),shade,{jit:.1,grad:.1}),
     ...[-1,1].flatMap(k=>[F('#7d5239',k*.030,.176,.1935,k*.097,.176,.1925,k*.072,.140,.1945),F('#6b4530',k*.097,.176,.1925,k*.183,.176,.116,k*.150,.143,.146),
-      /* cheek hollow and stubble along the jaw */
-      F(stub,k*.092,.158,.1915,k*.178,.158,.1155,k*.112,.082,.158),F('#80543a',k*.070,.040,.214,k*.145,.040,.123,k*.098,-.010,.110),F('#80543a',k*.145,.040,.123,k*.174,.040,.0,k*.108,-.012,.0),
       /* nostril wing */
       mesh(tube([[k*.026,.150,.196],[k*.034,.138,.180]],[.018,.012],{n:4}),'#b97a50',{jit:.04})]),
     /* nose: lit tip, bridge going up into the dark */
     mesh(loft([{y:.128,pts:[[.030,.0],[0,.052],[-.030,.0]].reverse()},{y:.150,pts:[[.034,.0],[0,.088],[-.034,.0]].reverse()},{y:.204,pts:[[.027,.0],[0,.060],[-.027,.0]].reverse()}]),lit,{at:[0,0,.176],jit:.05,grad:.35}),mesh(loft([{y:.203,pts:[[.028,.0],[0,.062],[-.028,.0]].reverse()},{y:.285,pts:[[.022,.01],[0,.035],[-.022,.01]].reverse()}],{cap:false}),'#33201a',{at:[0,0,.176],jit:.04}),
-    /* mouth: firm dark line, set a little crooked, lower lip and its shadow; chin block with a notch */
-    F('#3b1d14',-.064,.090,.1945,0,.103,.1985,.062,.095,.1945, -.064,.090,.1945,.062,.095,.1945,0,.092,.1995),F('#b4714f',-.058,.112,.194,0,.119,.200,.058,.114,.194, -.058,.112,.194,.058,.114,.194,0,.103,.199),F('#c07f59',-.046,.091,.196,.046,.093,.196,0,.076,.205),F('#8c5b3d',-.040,.076,.203,.040,.076,.203,0,.062,.208),
-    mesh(loft([{y:-.022,pts:[[.050,-.02],[.030,.028],[-.030,.028],[-.050,-.02]].reverse()},{y:.024,pts:[[.066,-.01],[.038,.042],[-.038,.042],[-.066,-.01]].reverse()},{y:.058,pts:[[.050,-.01],[.024,.014],[-.024,.014],[-.050,-.01]].reverse()}]),lit,{at:[0,0,.186],jit:.06,grad:.35}),F('#a06a45',-.006,.020,.2295,.006,.020,.2295,0,-.014,.2205),
-    /* an old scar down the cheek */
-    F('#e3b083',.118,.168,.181,.126,.164,.178,.086,.088,.196));
+    /* mouth: relaxed, corners up in a small confident smile; soft lower lip */
+    F('#4a261a',-.070,.106,.1905,-.034,.0905,.1985,-.030,.097,.1985, -.034,.0905,.1985,.036,.0905,.1985,-.030,.097,.1985, .036,.0905,.1985,.032,.097,.1985,-.030,.097,.1985, .036,.0905,.1985,.074,.110,.1900,.032,.097,.1985),
+    F('#c98a62',-.030,.0975,.199,.032,.0975,.199,.018,.108,.2005, -.030,.0975,.199,.018,.108,.2005,-.016,.108,.2005),F('#cf8f68',-.034,.090,.199,0,.073,.206,.036,.090,.199),F('#a8714c',-.026,.071,.205,.0,.062,.206,.026,.071,.205),
+    mesh(loft([{y:-.022,pts:[[.050,-.02],[.030,.028],[-.030,.028],[-.050,-.02]].reverse()},{y:.024,pts:[[.066,-.01],[.038,.042],[-.038,.042],[-.066,-.01]].reverse()},{y:.058,pts:[[.050,-.01],[.024,.014],[-.024,.014],[-.050,-.01]].reverse()}]),lit,{at:[0,0,.186],jit:.06,grad:.35}),F('#a06a45',-.006,.020,.2295,.006,.020,.2295,0,-.014,.2205));
   /* torso: thick linen shirt, padded vest over it, a strap that runs all the way round */
   const TR=[[-.2,.35,.255],[.2,.385,.295],[.5,.452,.345],[.78,.425,.262],[.95,.36,.22]],rad=y=>{let i=0;while(i<TR.length-2&&y>TR[i+1][0])i++;const a=TR[i],b=TR[i+1],f=(y-a[0])/(b[0]-a[0]);return [a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f];},
     on=(a,y,e=0)=>{const [x,z]=rad(y),k=1+.05*Math.abs(Math.sin(2*a));return [Math.sin(a)*(x*k+e),y,Math.cos(a)*(z*k+e)];},
@@ -82,11 +103,7 @@ export function body(colors){const c={accent:colors.accent||C.orange,skin:C.skin
     S('fore','fore'+s,mesh(loft([{y:-.42,rx:.085,rz:.09},{y:-.10,rx:.13,rz:.13},{y:.05,rx:.115,rz:.115}],{n:7,rot:i,cap:false}),c.skin,{seed:i+5}),
       /* leather bracer with straps */
       mesh(loft([{y:-.43,rx:.115,rz:.12},{y:-.30,rx:.128,rz:.133},{y:-.10,rx:.168,rz:.172}],{n:7,rot:.2,jag:.03,seed:i+6}),C.leatherDark,{jit:.14,seed:i+6}),...[-.16,-.29].map((y,k)=>mesh(loft([{y:y-.022,rx:.163-k*.022,rz:.168-k*.022},{y:y+.022,rx:.168-k*.022,rz:.173-k*.022}],{n:7,rot:.2,cap:false}),C.strap,{jit:.12})));
-    /* gloved fist: back of the hand outside, four fingers curled in under it, thumb across the front */
-    S('hand','hand'+s,mesh(loft([{y:-.185,pts:[[d*.125,-.115],[d*.125,.105],[-d*.02,.115],[-d*.02,-.115]]},{y:-.09,pts:[[d*.125,-.115],[d*.125,.115],[-d*.085,.105],[-d*.085,-.105]]},{y:.03,pts:[[d*.085,-.08],[d*.085,.08],[-d*.085,.08],[-d*.085,-.08]]}]),glove,{seed:i+7,jit:.10}),
-      mesh(loft([{y:-.015,rx:.118,rz:.122},{y:.05,rx:.135,rz:.138}],{n:6,rot:.2,cap:false,jag:.05,seed:i+3}),C.leather,{jit:.12}),
-      ...[-.087,-.029,.029,.087].map((z,k)=>mesh(tube([[d*.112,-.135,z],[d*.085,-.225,z],[-d*.055,-.235-(k%2)*.008,z],[-d*.115,-.165,z],[-d*.09,-.10,z]],[.030,.036,.034,.032,.024],{up:[0,0,1],flat:1.05}),k%2?'#8a5533':'#7d4b2d',{seed:k+4,jit:.10,grad:.3})),
-      mesh(tube([[-d*.045,-.03,.10],[-d*.075,-.11,.135],[d*.0,-.175,.142]],[.034,.040,.028],{up:[1,0,0]}),'#8a5533',{seed:i+5,jit:.1}),mesh(plate([[-.095,-.05],[.095,-.05],[.075,.045],[-.075,.045]],.02),C.leatherDark,{at:[d*.13,-.105,0],rot:[0,Math.PI/2,0],jit:.1}));
+    S('hand','hand'+s,...handOf(d,!!grip[s],glove,i+7));
     /* baggy trousers gathered above the boots, knee wrap */
     S('thigh','leg'+s,mesh(loft([{y:-.62,rx:.165,rz:.17},{y:-.42,rx:.215,rz:.21},{y:-.10,rx:.225,rz:.235},{y:.10,rx:.17,rz:.20}],{n:8,rot:i*.3,jag:.05,seed:i+12,cap:false}),trou,{seed:i+11,grad:.35,jit:.13}),...(i?[]:[mesh(plate([[-.07,-.08],[.075,-.07],[.06,.08],[-.075,.065]],.012),'#7d6a42',{at:[.03,-.43,.215],rot:[.12,.12,.1]}),mesh(seam([[-.04,-.355,.226],[.10,-.35,.22]],3,{w:.045,h:.014}),thread,{grad:0}),mesh(seam([[-.03,-.505,.222],[.09,-.50,.216]],3,{w:.045,h:.014}),thread,{grad:0})]));
     S('shin','shin'+s,mesh(loft([{y:-.50,rx:.115,rz:.12},{y:-.26,rx:.165,rz:.17},{y:-.05,rx:.18,rz:.185},{y:.08,rx:.16,rz:.165}],{n:7,rot:i*.3,jag:.05,seed:i+14,cap:false}),trou,{seed:i+13,grad:.35,jit:.13}),mesh(loft([{y:-.10,rx:.186,rz:.196},{y:.04,rx:.182,rz:.192}],{n:7,rot:i*.3,jag:.04,seed:i+15,cap:false}),C.linen,{jit:.12}));

@@ -1,7 +1,7 @@
 /* helm pieces: cap hat hood helm visor band crown beanie. build({kind,r,name,seed,colors,eq}) -> {add:{joint:[Mesh|Group]}, hide:[body piece names], tick?(t)}
    Everything hangs on the head joint (origin = chin). The hood also has a shoulder mantle on the torso joint.
    The hero is always covered: hair and eyes are never seen. Every kind sits on a cloth coif whose brow drops the upper face into darkness; nose tip, mouth and chin stay visible.
-   Everything is worn low over the brow. In the narrow shadow below it two slanted eyes glow, faint at common, bright at mythic, and blink now and then.
+   Everything is worn low over the brow. In the narrow shadow below it two calm eyes glow, faint at common, bright at mythic, and blink now and then.
    Rule for the neck: nothing wider than .20 goes lower than y .09, so the head can turn 0.3 rad without touching scarf, collar or shoulders. */
 import {THREE,C,RARITY,rng,loft,geo,plate,box,gem,mesh as kmesh,group,cloth,place} from '../kit.js';
 export const KINDS=['cap','hat','hood','helm','visor','band','crown','beanie'];
@@ -39,10 +39,10 @@ const dim=(c,k)=>'#'+new THREE.Color(c).multiplyScalar(k).getHexString();
 /* underside of a brim or hood: from the lip back to the face, in ever darker cloth */
 const lining=(lip,face,col)=>{const mid=lip.map((p,i)=>p.map((v,k)=>v+(face[i][k]-v)*.5+(k===1?.012:0)));return [mesh(sheet([lip,mid]),dim(col,.40),{jit:.22,grad:0}),mesh(sheet([mid,face]),dim(col,.20),{jit:.22,grad:0})];};
 const BROW=arch([[.145,.03,.10],[.206,.11,.07],[.216,.20,.06],[.135,.285,.165],[0,.295,.205]]);
-/* two slanted eyes with a soft glow, one live object. x = half the distance between them */
+/* two calm, almond-shaped eyes with a soft glow, one live object. x = half the distance between them */
 const EYE=['#d9c49c','#ecd6a8','#62c4ff','#b878ff','#ffd35a','#ff8a2e'];
-function eyes(r,{x=.070,y=.229,z=.220,s=1.22,turn=.16}={}){const g=new THREE.Group(),v=[],w=[],h=[],hc=[],col=new THREE.Color(EYE[r]).multiplyScalar(.42+.06*r);
-  for(const k of [-1,1]){const P=(a,b,o=0)=>[k*(x+a*s*Math.cos(turn)),b*s,z+o-(a*s)*Math.sin(turn)],q=(o,c)=>{const [A,B,D,E]=[[-.032,-.011],[.004,.010],[.040,.017],[.014,-.011]].map(p=>P(p[0]*c+.004*(1-c),p[1]*c,o));tri(o?w:v,A,B,D,A,D,E);};q(0,1);q(.003,.52);
+function eyes(r,{x=.070,y=.229,z=.220,s=1.22,turn=.05}={}){const g=new THREE.Group(),v=[],w=[],h=[],hc=[],col=new THREE.Color(EYE[r]).multiplyScalar(.42+.06*r);
+  for(const k of [-1,1]){const P=(a,b,o=0)=>[k*(x+a*s*Math.cos(turn)),b*s,z+o-(a*s)*Math.sin(turn)],q=(o,c)=>{const [A,B,D,E]=[[-.034,.000],[-.004,.015],[.037,.005],[.004,-.013]].map(p=>P(p[0]*c+.004*(1-c),p[1]*c,o));tri(o?w:v,A,B,D,A,D,E);};q(0,1);q(.003,.52);
     /* halo: bright in the middle, nothing at the edge */
     for(let i=0;i<8;i++){const a=i/8*PI*2,b=a+PI/4,R=(.046+.003*r)*Math.min(s,1.2);tri(h,P(.004,0,-.004),P(.004+Math.cos(a)*R*1.25,Math.sin(a)*R*.8,-.004),P(.004+Math.cos(b)*R*1.25,Math.sin(b)*R*.8,-.004));hc.push(col.r,col.g,col.b,0,0,0,0,0,0);}}
   const H=mesh(geo(h),'#ffffff',{kind:'haze'});H.geometry.setAttribute('color',new THREE.Float32BufferAttribute(hc,3));
@@ -167,7 +167,7 @@ function helm({r,q,R,sd,accent}){const closed=r===5,H=[],L=[],main=[C.leather,'#
       ...both(s=>[...[0,1,2].map(i=>glow(box(.012,.052-i*.008,.02),'#c4481c',{at:[s*(.055+i*.038),.138+i*.006,.306-i*.017],rot:[-.3,s*.35,-s*.15]}))]));
     H.push(...both(s=>[mesh(tube([[0,0,0,.07],[.11,-.01,-.01,.07],[.22,.07,.0,.058],[.27,.20,.04,.044],[.24,.33,.10,.028],[.17,.42,.17,.004]].map(p=>[s*p[0],p[1],p[2],p[3]]),6),'#5a474f',{at:[s*.25,.41,-.02],jit:.14,grad:-.35}),glow(tube([[s*.105,0,-.01,.073],[s*.125,.002,-.01,.073]],6),q.glow,{at:[s*.25,.41,-.02]})]),...[0,1,2].map(i=>metal(loft([{y:-.02,rx:.03,rz:.06},{y:.16-i*.02,rx:.003,rz:.004,z:-.05}],{n:4}),dk,{at:[0,.50+[.03,.12,.10][i],[.24,.10,-.12][i]],rot:[[.5,.05,-.5][i],0,0]})),glow(gem(.03,1.7),q.glow,{at:[0,.385,.355]}));
     const f=live(glow(flames([[0,-.02,.13,.20,.05],[0,.03,.02,.32,.068],[0,.02,-.10,.27,.06],[0,-.06,-.21,.20,.05]]),q.glow,{at:[0,.60,-.02]}));H.push(f);L.push([f,'flame']);}
-  const e=eyes(r,closed?{x:.092,y:.246,z:.302,s:1.55,turn:.33}:r===2||r===3?{x:.076,z:.250}:{});L.push([e,'eyes']);return {head:closed?[e,H]:[...coif(r),e,low(.036,H)],hide:closed?['hair','face']:['hair'],live:L};}
+  const e=eyes(r,closed?{x:.092,y:.246,z:.302,s:1.55,turn:.12}:r===2||r===3?{x:.076,z:.250}:{});L.push([e,'eyes']);return {head:closed?[e,H]:[...coif(r),e,low(.036,H)],hide:closed?['hair','face']:['hair'],live:L};}
 function visor({r,q,R,sd,accent,name}){const H=[],L=[],gog=/goggle/i.test(name),blind=/blinder/i.test(name),strap=[C.leather,C.leatherDark,C.leather,'#3a2f55','#8c3b2a','#1a161d'][r],pl=r===0?mesh:metal,main=[C.leatherDark,'#7d8288','#93a7b8','#54466f',C.ivory,'#2b2630'][r],trim=[C.brass,C.leather,C.brass,'#a9a2bd',C.gold,'#7c3420'][r],lens=['#3b5a3a','#a8763a','#3f7fa6','#b06cff','#ffd35a',C.ember][r];
   H.push(mesh(hoop(.235,.085,.280,.282,{t:.025,z:-.012}),strap,{jit:.12}),metal(plate([[-.03,-.05],[.03,-.05],[.03,.05],[-.03,.05]],.02,{bevel:.006}),trim,{at:[sd*.19,.278,-.205],rot:[0,sd*2.4,0]}));
   if(gog||r===2){H.push(...both(s=>[metal(loft([{y:-.05,rx:.098,rz:.092},{y:.03,rx:.105,rz:.098},{y:.055,rx:.085,rz:.08}],{n:8,rot:F}),r===2||r>2?trim:C.brass,{at:[s*.105,.25,.262],rot:[PI/2,0,s*-.2]}),(r>=3?glow:metal)(loft([{y:0,rx:.074,rz:.069},{y:.02,rx:.04,rz:.04}],{n:8,rot:F}),dim(lens,.5),{at:[s*.115,.25,.314],rot:[PI/2,0,s*-.2],jit:.2}),stud(s*.22,.265,.205,trim,.024)]),metal(box(.07,.035,.04),trim,{at:[0,.255,.285]}));

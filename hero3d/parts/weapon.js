@@ -2,6 +2,7 @@
    Every weapon is drawn standing up: the fist is at the origin, the business end points to +y, the broad side faces +z, thickness along z.
    pose() bends the arm so the fist reaches a point in the world (GRIP below) and then turns the weapon to a world direction,
    so a weapon always hangs the same way, whatever the rest of the pose is. */
+import {HOLD} from '../body.js';
 import {THREE,C,rng,loft,geo,plate,box,gem,rock,ring,mesh,group,place} from '../kit.js';
 export const KINDS=['sword','dagger','hammer','mace','kettlebell','axe','spear','staff','wand','bow','pen'];
 
@@ -108,7 +109,7 @@ const butt=(y,rad,P,r)=>r<1?band(y+.03,rad*1.25,.09,P.guard):mesh(tube([[y-.10,.
 const cham=(w,d,c)=>[[w,d-c],[w-c,d],[-w+c,d],[-w,d-c],[-w,-d+c],[-w+c,-d],[w-c,-d],[w,-d+c]];
 const block=(rs)=>{const g=loft(rs.map(([x,h,d,c])=>({y:x,pts:cham(h,d,c??.05)})));g.rotateZ(-Math.PI/2);return g;};
 function hammer({r,P,seed}){const q=rng(seed),sd=seed%83,o=[],fl=[],y=1.12,h=[.19,.20,.205,.215,.225,.23][r],d=h*.92,L=[.33,.34,.355,.36,.37,.37][r],M=(g,c,k={})=>o.push(mesh(g,c,{kind:'metal',jit:.13,seed:sd,at:[0,y,0],...k}));
-  o.push(shaft(-.42,y+.1,.05,P,{k:4}),...grip(-.30,.24,.062,P,{turns:5}),butt(-.44,.055,P,r));
+  o.push(shaft(-.58,y+.1,.05,P,{k:5}),...grip(.20,.48,.060,P,{turns:3}),...grip(-.30,-.02,.060,P,{turns:3}),butt(-.60,.055,P,r));
   const face=(s,col,hh=h,l=L)=>M(block(s>0?[[.13,hh*.72,d*.72],[.19,hh*.78,d*.78],[.225,hh,d],[l-.035,hh*1.04,d*1.04],[l,hh*.90,d*.90]]:[[-l,hh*.90,d*.90],[-l+.035,hh*1.04,d*1.04],[-.225,hh,d],[-.19,hh*.78,d*.78],[-.13,hh*.72,d*.72]]),col,{seed:sd+s});
   const rim=(s,x,col,k=1.09)=>M(block([[s*x-.022,h*k,d*k],[s*x+.022,h*k,d*k]]),col);
   if(r===0){M(block([[-L,h*.86,d*.86],[-L+.05,h*1.0,d],[-.10,h*.97,d*.95],[.02,h*.88,d*.9],[.12,h,d],[L-.07,h*1.02,d],[L,h*.80,d*.84]]),'#7f8387',{jit:.2});M(block([[-.21,h*1.07,d*1.07],[-.15,h*1.07,d*1.07]]),P.guard);M(block([[.15,h*1.07,d*1.07],[.21,h*1.07,d*1.07]]),P.guard);
@@ -155,7 +156,7 @@ function axeHead(r,P,y,s,k,sd){const S=[[[[.03,.12],[.03,0],[.03,-.10]],[[.20,.1
    [[[.04,.15],[.04,.05],[.04,-.05],[.04,-.15]],[[.17,.27],[.26,.10],[.26,-.10],[.17,-.27]],[[.21,.46],[.38,.15],[.38,-.15],[.21,-.46]]],
    [[[.04,.15],[.04,.08],[.04,0],[.04,-.07],[.04,-.15]],[[.17,.27],[.25,.13],[.21,.01],[.26,-.12],[.17,-.27]],[[.27,.50],[.38,.18],[.28,.02],[.385,-.16],[.20,-.46]]]][r].map(a=>a.map(p=>[p[0]*s*k,p[1]*k]));
   return [mesh(sheet(S.slice(0,2),[.075,.04]),r===1?'#6f7f66':P.blade,{kind:'metal',at:[0,y,0],seed:sd,jit:.15}),mesh(sheet(S.slice(1),[.04,.004]),['#a3a8ac','#a9b596','#93c4e2'][r]||P.edge,{kind:'metal',at:[0,y,0],seed:sd+2,jit:.10})];}
-function axe({r,P,seed}){const sd=seed%71,o=[],fl=[],y=1.12,dbl=r>=2;o.push(shaft(-.46,y+.16,.047,P,{k:5,jag:r===0?.008:0,seed:sd}),...grip(-.30,.24,.060,P,{turns:5}),butt(-.48,.05,P,r));
+function axe({r,P,seed}){const sd=seed%71,o=[],fl=[],y=1.12,dbl=r>=2;o.push(shaft(-.58,y+.16,.047,P,{k:6,jag:r===0?.008:0,seed:sd}),...grip(.20,.48,.060,P,{turns:3}),...grip(-.30,-.02,.060,P,{turns:3}),butt(-.60,.05,P,r));
   o.push(...axeHead(r,P,y,-1,1,sd));if(dbl)o.push(...axeHead(r,P,y,1,r===3?.72:.96,sd+5));else o.push(mesh(sheet([[[.03,.08],[.03,-.08]],[[.14,.07],[.14,-.06]],[[.22,.01],[.22,-.02]]],[.07,.055,.02]),P.guard,{kind:'metal',at:[0,y,0]}));
   o.push(mesh(box(.13,.27,.16,{top:.85}),r===0?P.guard:r===5?P.guard:r===4?P.guard:P.trim,{kind:'metal',at:[0,y,0]}),band(y-.24,.062,.07,P.trim));
   if(r===0)o.push(mesh(box(.14,.05,.17),P.wrap,{at:[0,y-.05,0],rot:[0,0,.3]}),mesh(box(.14,.05,.17),P.wrap,{at:[0,y+.05,0],rot:[0,0,-.3]}));
@@ -262,33 +263,45 @@ function pen({r,P,seed,name}){const sd=seed%47,o=[],fl=[],quill=/quill/.test(nam
   if(r===5){[1,-1].forEach(s=>o.push(mesh(sheet([[[s*.07,y+.02],[s*.10,y-.10]],[[s*.27,y+.12],[s*.27,y+.11]]],[.04,.004]),P.guard,{kind:'metal'})));o.push(...crack([[-.03,.28,.5],[.03,.38],[-.03,.50],[.03,.60],[0,.70,.3]],.011,R*1.16,P));[[-.15,1.14],[.15,1.14],[-.09,1.28],[.09,1.28],[0,1.40],[-.25,1.02],[.25,1.02]].forEach(([x,yy],i)=>fl.push(flame([x,yy,0],[x*4,1,0],.07,.24+(i%2)*.06,sd+i)));fl.push(sparks([0,1.0,0],.45,4,'#ffb040',sd));}
   return {o,fl,hold:GRIP.pen};}
 
-/* ---- how each kind is carried. at = where the fist goes, el = where the elbow points, dir = where the weapon points, face = what its broad side looks at (all in world units, hero facing +z) ---- */
+/* ---- how each kind is carried. at = where the closed hand goes, el = where the elbow points, dir = where the business end points, face = what its broad side looks at
+   (world units, hero facing +z). rev: held the other way up, blade on the little finger's side. grab: how far up the shaft the first hand sits. off: a second hand on the shaft, {at: distance below the first hand, el} ---- */
 const GRIP={
- sword:{at:[-.82,1.60,.34],el:[-1.1,1.7,-.5],dir:[-.33,-.93,-.02],face:[-.42,0,1]},
- curved:{at:[-.86,1.60,.34],el:[-1.1,1.7,-.5],dir:[-.10,-.99,-.02],face:[-.30,0,1]},
- dagger:{at:[-.92,1.62,.42],el:[-1.1,1.6,-.4],dir:[-.42,.88,.10],face:[0,0,1]},
- hammer:{at:[-.82,1.66,.48],el:[-1.2,1.3,-.3],dir:[-.19,.95,-.20],face:[0,.2,1]},
- axe:{at:[-.82,1.66,.48],el:[-1.2,1.3,-.3],dir:[-.19,.95,-.17],face:[0,.2,1]},
- mace:{at:[-.90,1.55,.42],el:[-1.1,1.5,-.4],dir:[-.28,.95,.02],face:[0,0,1]},
- flail:{at:[-.70,1.84,.52],el:[-.9,1.2,-.2],dir:[-.50,.86,.05],face:[0,0,1]},
- spear:{at:[-.97,1.62,.36],el:[-1.1,1.6,-.5],dir:[-.062,1,.075],face:[0,0,1]},
- staff:{at:[-.97,1.62,.36],el:[-1.1,1.6,-.5],dir:[-.062,1,.075],face:[0,0,1]},
- wand:{at:[-.86,1.72,.52],el:[-1.1,1.4,-.4],dir:[-.36,.92,.10],face:[0,0,1]},
- bow:{at:[.88,1.42,.44],el:[1.1,1.6,-.5],dir:[.10,1,0],face:[0,0,1]},
- pen:{at:[-.88,1.55,.42],el:[-1.1,1.5,-.4],dir:[-.22,.97,.02],face:[0,0,1]},
- quill:{at:[-.88,1.50,.42],el:[-1.1,1.5,-.4],dir:[-.14,.98,.02],face:[0,0,1]}};
+ /* one-handed blade: elbow low, forearm forward, blade up and a little out */
+ sword:{at:[-.70,1.66,.56],el:[-1.0,1.3,-.7],dir:[-.36,.92,.12],face:[-.25,0,1]},
+ /* curved blade: carried back beside the shoulder, edge up */
+ curved:{at:[-.74,1.76,.54],el:[-1.1,1.4,-.6],dir:[-.30,.90,-.30],face:[-.3,0,1]},
+ /* dagger: rogue's reverse grip, fist raised in guard, blade out and down along the forearm side */
+ dagger:{at:[-.74,1.88,.60],el:[-1.2,1.5,-.4],dir:[-.74,-.58,.34],face:[0,.3,1],rev:true},
+ /* big two-handers: both hands on the shaft, across the body, head up by the shoulder */
+ hammer:{at:[-.24,2.00,.54],el:[-1.3,1.3,-.2],dir:[-.80,.60,.0],face:[0,0,1],grab:.34,off:{at:.50,el:[1.3,1.3,-.2]}},
+ axe:{at:[-.24,2.05,.54],el:[-1.3,1.3,-.2],dir:[-.74,.67,.0],face:[0,0,1],grab:.34,off:{at:.50,el:[1.3,1.3,-.2]}},
+ mace:{at:[-.74,1.74,.56],el:[-1.1,1.3,-.6],dir:[-.46,.88,.06],face:[0,0,1]},
+ flail:{at:[-.70,1.86,.54],el:[-1.0,1.2,-.3],dir:[-.50,.86,.05],face:[0,0,1]},
+ /* long weapons stand on the ground beside him */
+ spear:{at:[-.90,1.66,.42],el:[-1.1,1.3,-.6],dir:[-.062,1,.03],face:[0,0,1]},
+ staff:{at:[-.90,1.66,.42],el:[-1.1,1.3,-.6],dir:[-.062,1,.03],face:[0,0,1]},
+ wand:{at:[-.66,1.86,.62],el:[-1.1,1.3,-.5],dir:[-.42,.86,.28],face:[0,0,1]},
+ bow:{at:[.86,1.56,.50],el:[1.1,1.4,-.6],dir:[.10,1,0],face:[0,0,1]},
+ pen:{at:[-.74,1.66,.54],el:[-1.1,1.3,-.6],dir:[-.30,.95,.06],face:[0,0,1]},
+ quill:{at:[-.74,1.62,.54],el:[-1.1,1.3,-.6],dir:[-.22,.97,.06],face:[0,0,1]}};
 const Q=()=>new THREE.Quaternion(),DOWN=V(0,-1,0),UP=V(0,1,0);
-/* two-bone arm: puts the fist centre on h.at, turns the hand so the fingers wrap the grip, then aims the weapon */
-function carry(J,s,h,W){J.root.updateMatrixWorld(true);const tq=J.torso.getWorldQuaternion(Q()),arm=J['arm'+s],fore=J['fore'+s],hand=J['hand'+s],S=arm.getWorldPosition(V()),a=.46,b=.55,u=V(...h.at).sub(S),d=Math.min(u.length(),(a+b)*.995);u.normalize();
-  const c=(a*a+d*d-b*b)/(2*a*d),p=V(...h.el).sub(S);p.addScaledVector(u,-p.dot(u)).normalize();const e=u.clone().multiplyScalar(a*c).addScaledVector(p,a*Math.sqrt(Math.max(0,1-c*c))),f=u.clone().multiplyScalar(d).sub(e).normalize();
-  arm.quaternion.setFromUnitVectors(DOWN,e.normalize().applyQuaternion(tq.clone().invert()));const aq=tq.clone().multiply(arm.quaternion);fore.quaternion.setFromUnitVectors(DOWN,f.applyQuaternion(aq.clone().invert()));const fq=aq.multiply(fore.quaternion);
-  const y=V(...h.dir).normalize(),l=y.clone().applyQuaternion(fq.clone().invert()).multiplyScalar(s==='R'?1:-1);hand.quaternion.setFromAxisAngle(UP,Math.atan2(-l.z,l.x));const hq=fq.clone().multiply(hand.quaternion);
-  const z=V(...h.face);z.addScaledVector(y,-z.dot(y)).normalize();const w=Q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(y.clone().cross(z),y,z));W.quaternion.copy(hq.clone().invert().multiply(w));return {hq,w};}
+/* two-bone arm that brings the closed hand to `at` with the handle along y. The hand's own z axis (through the curled fingers, thumb first) lies on the handle; the wrist does the rest */
+function reach(J,s,at,el,y){J.root.updateMatrixWorld(true);const tq=J.torso.getWorldQuaternion(Q()),arm=J['arm'+s],fore=J['fore'+s],hand=J['hand'+s],S=arm.getWorldPosition(V()),a=.46,b=.44,H=V(...HOLD),goal=V(...at),pole=V(...el);
+  let hq=null,fq=null,wrist=goal.clone();
+  for(let i=0;i<4;i++){const u=wrist.clone().sub(S),d=Math.min(u.length(),(a+b)*.998);u.normalize();const c=Math.min(1,(a*a+d*d-b*b)/(2*a*d)),p=pole.clone().sub(S);p.addScaledVector(u,-p.dot(u)).normalize();
+    const e=u.clone().multiplyScalar(a*c).addScaledVector(p,a*Math.sqrt(Math.max(0,1-c*c))),f=u.clone().multiplyScalar(d).sub(e).normalize();
+    arm.quaternion.setFromUnitVectors(DOWN,e.normalize().applyQuaternion(tq.clone().invert()));const aq=tq.clone().multiply(arm.quaternion);fore.quaternion.setFromUnitVectors(DOWN,f.clone().applyQuaternion(aq.clone().invert()));fq=aq.multiply(fore.quaternion);
+    /* hand frame: z on the handle, -y as close to the forearm as that allows */
+    const z=y.clone(),hy=f.clone().negate();hy.addScaledVector(z,-hy.dot(z)).normalize();hq=Q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(hy.clone().cross(z),hy,z));wrist=goal.clone().sub(H.clone().applyQuaternion(hq));}
+  hand.quaternion.copy(fq.clone().invert().multiply(hq));return hq;}
+function carry(J,s,h,W){const y=V(...h.dir).normalize(),hq=reach(J,s,h.at,h.el,h.rev?y.clone().negate():y),z=V(...h.face);z.addScaledVector(y,-z.dot(y)).normalize();
+  const w=Q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(y.clone().cross(z),y,z));W.quaternion.copy(hq.clone().invert().multiply(w));if(h.grab)W.position.set(HOLD[0],HOLD[1],HOLD[2]-h.grab);
+  if(h.off)reach(J,s==='R'?'L':'R',V(...h.at).addScaledVector(y,-h.off.at).toArray(),h.off.el,y);return {hq,w};}
 const MAKE={sword,dagger,hammer,mace,kettlebell,axe,spear,staff,wand,bow,pen};
-export function build(q){const r=Math.max(0,Math.min(5,q.r|0)),kind=MAKE[q.kind]?q.kind:'sword',P=PAL[r],w=MAKE[kind]({r,P,seed:q.seed||1,name:q.name||'',colors:q.colors||{}}),s=w.left?'L':'R',W=group(...w.o,...w.fl);W.position.y=-.11;if(w.hang)W.add(w.hang);
+export function build(q){const r=Math.max(0,Math.min(5,q.r|0)),kind=MAKE[q.kind]?q.kind:'sword',P=PAL[r],w=MAKE[kind]({r,P,seed:q.seed||1,name:q.name||'',colors:q.colors||{}}),s=w.left?'L':'R',W=group(...w.o,...w.fl);W.position.set(...HOLD);if(w.hang)W.add(w.hang);
   let J0=null,HQ=null;const fires=[...w.fl,...(w.swing||[])],tmp=Q(),e=new THREE.Euler();
   const add={['hand'+s]:[W]};if(w.back)add.back=[w.back];
-  return {add,hide:[],
+  return {add,hide:[],grips:w.hold.off?['L','R']:[s],
     pose(J){/* the widest ones (fire, wings) are held a little closer, to stay in frame */const dx=(r===5?.09:r>=3?.04:0)*(w.left?0:kind==='hammer'||kind==='axe'?.5:1),{hq,w:wq}=carry(J,s,{...w.hold,at:[w.hold.at[0]+dx,w.hold.at[1],w.hold.at[2]]},W);J0=J;if(w.lock)HQ=hq;const inv=wq.clone().invert(),up=UP.clone().applyQuaternion(inv);
       /* fire and sparks always rise, whichever way the weapon points */
       w.fl.forEach(f=>{if(f.userData.out)f.quaternion.setFromUnitVectors(UP,V(...f.userData.out).normalize().multiplyScalar(.55).add(up).normalize());else if(f.userData.sparks)f.quaternion.copy(inv);});
