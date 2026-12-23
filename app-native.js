@@ -63,21 +63,39 @@ function snapCard(){var l=snapList(),open=!!(ui.open&&ui.open.snaps);if(!l.lengt
    release differs from the installed APK's), the app shows "New version ready" to install the new APK instead. */
 function nativeId(){var B=nPlug('AppBars');try{return B.info().then(function(r){var m=/-n([0-9a-f]+)$/.exec(r&&r.versionName||'');return m?m[1]:'';},function(){return '';});}catch(e){return Promise.resolve('');}}
 function liveReady(){var U=nPlug('CapacitorUpdater');if(U)U.notifyAppReady().catch(function(){});}
-function updCheck(force){if(!isNative()||!navigator.onLine)return;var last=+(localStorage.getItem('ql-updchk')||0);if(!force&&Date.now()-last<10*60e3)return;
+function updCheck(force){if(!isNative()){webCheck();return;}if(!navigator.onLine)return;var last=+(localStorage.getItem('ql-updchk')||0);if(!force&&Date.now()-last<10*60e3)return;
   try{localStorage.setItem('ql-updchk',String(Date.now()));}catch(e){}
   Promise.all([fetch('https://api.github.com/repos/bodeankapp/Questlog/releases/tags/apk-latest').then(function(r){return r.ok?r.json():null;}),nativeId()]).then(function(res){var j=res[0],mine=res[1];if(!j)return;
     var body=j.body||'',wm=/app version v(\d+)/.exec(body),nm=/native version n([0-9a-f]+)/.exec(body),web=wm?+wm[1]:0;
-    if(nm&&mine&&nm[1]!==mine){NV.upd=web||1;render();return;}   /* the Android part changed: a new APK is needed */
-    if(!mine){if(web>APP_VER){NV.upd=web;render();}return;}     /* an APK from before automatic updates */
+    if(nm&&mine&&nm[1]!==mine){NV.upd=web||1;render();updPop('apk',web);return;}   /* the Android part changed: a new APK is needed */
+    if(!mine){if(web>APP_VER){NV.upd=web;render();updPop('apk',web);}return;}     /* an APK from before automatic updates */
     var U=nPlug('CapacitorUpdater'),a=(j.assets||[]).filter(function(x){return x.name==='web.zip';})[0],sha=/web sha256 ([0-9a-f]{64})/.exec(body);
     if(web<=APP_VER){updNote('Up to date');return;}
     if(!U||!a||!sha){updNote('Version '+web+' is out, but it can\'t be downloaded automatically');return;}
-    var stamp=String(a.updated_at||a.id);if(localStorage.getItem('ql-live')===stamp){updNote('Version '+web+' is ready. It switches over when you leave and reopen the app');return;}
+    var stamp=String(a.updated_at||a.id);if(localStorage.getItem('ql-live')===stamp){updPop('live',web,localStorage.getItem('ql-live-id')||'');updNote('Version '+web+' is ready. It switches over when you leave and reopen the app');return;}
     updNote('Downloading version '+web+'…');
-    U.download({url:a.browser_download_url,version:'1.'+web+'.'+stamp.replace(/\D/g,''),checksum:sha[1]}).then(function(b){return U.next({id:b.id});})
-      .then(function(){try{localStorage.setItem('ql-live',stamp);}catch(e){}updNote('Version '+web+' is ready. It switches over when you leave and reopen the app');})
+    U.download({url:a.browser_download_url,version:'1.'+web+'.'+stamp.replace(/\D/g,''),checksum:sha[1]}).then(function(b){return U.next({id:b.id}).then(function(){return b.id;});})
+      .then(function(bid){try{localStorage.setItem('ql-live',stamp);localStorage.setItem('ql-live-id',bid||'');}catch(e){}updPop('live',web,bid);updNote('Version '+web+' is ready. It switches over when you leave and reopen the app');})
       .catch(function(e){updNote('Download failed: '+String(e&&e.message||e).slice(0,120));});
   }).catch(function(){updNote('Could not reach the update server');});}
+/* the website: a tab that stayed open while a new version came out */
+function webCheck(){if(!navigator.onLine||!/^http/.test(location.protocol)||Date.now()-(NV.webAt||0)<60e3)return;NV.webAt=Date.now();
+  fetch('sw.js?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){var m=/questlog-v(\d+)/.exec(t);if(m&&+m[1]>APP_VER)updPop('web',+m[1]);}).catch(function(){});}
+/* "New version ready": shown once per version each time the app is opened, never on top of something else.
+   live = downloaded, only needs a restart; apk = the Android part changed; web = reload the page */
+function updPop(kind,ver,id){if(NV.popped===ver)return;clearTimeout(NV.popT);
+  if(!state||!state.onb||!!gateView()||TR.on||SHEET.open||ui.modal||ui.form||ui.evForm||ui.fighting||ui.streakNew&&!STK_SKIP||document.getElementById('lvup')||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'')){NV.popT=setTimeout(function(){updPop(kind,ver,id);},1500);return;}
+  NV.popped=ver;var old=document.getElementById('updp');if(old)old.remove();
+  var el=document.createElement('div');el.id='updp';el.className='modal';el.innerHTML='<div role="dialog" aria-modal="true" aria-labelledby="updt"><div class="updi" aria-hidden="true">'+iaArt('chest-wood',{size:72},ic('chest'))+'</div><h2 id="updt">New version ready</h2><p class="muted">'+
+    (kind==='apk'?'Version '+ver+' needs a quick install over this one. Your progress is kept.':'Version '+ver+' is here. It takes a second and your progress is kept.')+'</p>'+
+    (kind==='apk'?'<a class="btn pri full" data-u="go" href="https://github.com/bodeankapp/Questlog/releases/latest/download/LifeQuestlog.apk" target="_blank" rel="noopener">Download</a>':'<button class="btn pri full" type="button" data-u="go">Update now</button>')+'<button class="linkb" type="button" data-u="later">Later</button></div>';
+  document.body.appendChild(el);
+  el.addEventListener('click',function(e){var b=e.target.closest('[data-u]');e.stopPropagation();if(!b)return;
+    if(b.dataset.u==='later'||kind==='apk'){el.remove();return;}
+    b.disabled=true;b.textContent='Updating…';save();
+    if(kind==='web'){location.reload();return;}
+    var U=nPlug('CapacitorUpdater'),fail=function(){el.querySelector('p').textContent='Almost there: close the app and open it again.';b.remove();el.querySelector('[data-u="later"]').textContent='Okay';};
+    if(!U||!id)fail();else Promise.resolve(U.set({id:id})).catch(fail);});}
 function updNote(s){NV.updMsg=s+' · '+new Date().toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});if(ui.tab==='more'&&ui.sub==='settings')render();}
 function updCard(){return isNative()?setRow('App version '+APP_VER,NV.updMsg?esc(NV.updMsg):'','<button class="btn sm" data-act="upd-now">Check now</button>'):'';}
 document.addEventListener('click',function(e){if(e.target.closest('[data-act="upd-now"]')){updNote('Checking…');updCheck(true);}});

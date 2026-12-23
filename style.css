@@ -995,3 +995,6 @@ button.bty{cursor:pointer}.bty.ok{min-height:44px;color:var(--accent-text);font-
 .lks{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px;justify-items:center}
 .lkc{position:relative;width:48px;height:48px;padding:0;border:2px solid rgba(0,0,0,.35);border-radius:50%;background:var(--c);cursor:pointer}.lkc[aria-pressed="true"]{border-color:var(--panel);box-shadow:0 0 0 3px var(--accent)}
 :root:is([data-ui="arcade"],[data-ui="blocky"]) :is(.lkb,.lkc){border-radius:0}:root[data-ui="pixelrpg"] :is(.lkb,.lkc){border-radius:4px}
+
+/* new version pop-up (app-native.js) */
+#updp{z-index:95}#updp>div{width:100%;max-width:340px;padding:22px 20px 12px;text-align:center}.updi{display:grid;place-items:center;margin-bottom:8px}#updp h2{font:700 20px/1.25 var(--ui)}#updp p{margin:6px 0 16px;font-size:15px;line-height:1.4}#updp .linkb{width:100%;min-height:48px;margin-top:4px}

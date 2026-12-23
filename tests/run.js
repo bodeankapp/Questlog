@@ -86,6 +86,7 @@ const EXPECT = {
              /app reminder form: true/, /permission asked: true \| scheduled ids: (101,)?102,103,105,108 \| today: (true|skipped)/, /settings says: .*On, at \d\d:\d\d\./,
              /after all done ids: 102,103,105,108/, /documents backup: 1 DOCUMENTS true true/, /widget now: (\d)\/\1 next=0/, /turned off, last call: cancel 8/,
              /app ready reported: true/, /content update: https:\/\/github\.com\/bodeankapp\/Questlog\/releases\/download\/apk-latest\/web\.zip as 1\.999\.20261221080000 checksum abababab \| then next: true \| banner: false/, /downloads after second check: 1/,
+             /pop before the intro is done: none/, /pop over another window: none/, /pop: New version ready Version 999 is here\. .* Update now ?Later/, /after later: none/, /update now: b77/, /apk pop: New version ready Version 999 needs a quick install .* true/, /web pop: New version ready .* Update now ?Later/,
              /android 10 documents writes: 0/, /errors \[\]/],
   'companion-bubble': [/on open: (Good morning! One small habit\?|Start with the easiest one\.|Still time for one small win today\.)/, /stage bubble gone: true/,
              /placement: fixed, above the menu, centered, has companion: true/, /switch while showing: .+ \| new shows: 0/, /toast and box: toast sits above the box/,

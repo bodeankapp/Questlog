@@ -77,6 +77,21 @@ console.log('app ready reported:',cu.some(x=>x.m==='notifyAppReady'));
 console.log('content update:',cu.filter(x=>x.m==='download').map(x=>x.a.url+' as '+x.a.version+' checksum '+(x.a.checksum||'MISSING').slice(0,8)).join(' | '),'| then next:',cu.some(x=>x.m==='next'),'| banner:',await p.evaluate(()=>!!document.querySelector('.updb')));
 await p.evaluate(()=>updCheck(true));await p.waitForTimeout(800);
 console.log('downloads after second check:',(await calls()).filter(x=>x.p==='CU'&&x.m==='download').length);
+// ---- the pop-up: comes by itself, once per version, waits for other windows, and updates on one tap ----
+const pop=()=>p.evaluate(()=>{const e=document.getElementById('updp');return e?e.innerText.replace(/\s+/g,' ').trim():'none';});
+console.log('pop before the intro is done:',await pop());
+await p.evaluate(()=>{state.onb=1;state.tourDone=1;TR.on=false;ui.modal={type:'hstats'};render();const d=document.getElementById('updp');if(d)d.remove();NV.popped=0;updCheck(true);});await p.waitForTimeout(2500);
+console.log('pop over another window:',await pop());
+await p.evaluate(()=>{ui.modal=null;render();});await p.waitForTimeout(2200);console.log('pop:',await pop());
+await p.screenshot({path:'/tmp/pop.png'});
+await p.evaluate(()=>document.querySelector('#updp [data-u=later]').click());await p.evaluate(()=>updCheck(true));await p.waitForTimeout(1800);console.log('after later:',await pop());
+await p.evaluate(()=>{NV.popped=0;localStorage.setItem('ql-live-id','b77');updCheck(true);});await p.waitForTimeout(1800);await p.evaluate(()=>document.querySelector('#updp [data-u=go]').click());await p.waitForTimeout(300);
+console.log('update now:',(await calls()).filter(x=>x.p==='CU'&&x.m==='set').map(x=>x.a.id).join());
+await p.evaluate(()=>{NV.popped=0;const d=document.getElementById('updp');if(d)d.remove();updPop('apk',999);});console.log('apk pop:',await pop(),await p.evaluate(()=>/LifeQuestlog\.apk$/.test(document.querySelector('#updp a').href)));
+await c.close();
+// ---- the website: an open tab notices a new version ----
+c=await b.newContext({viewport:{width:390,height:844}});p=await c.newPage();p.on('pageerror',e=>errs.push('PAGEERR '+e.message));await p.route('**/fonts.*/**',r=>r.abort());await p.route('**/sw.js?t=*',r=>r.fulfill({status:200,contentType:'text/javascript',body:"const V='questlog-v999';"}));
+await p.goto(APP);await p.waitForTimeout(900);await p.evaluate(()=>{state.onb=1;state.tourDone=1;TR.on=false;ui.modal=null;render();NV.webAt=0;updCheck();});await p.waitForTimeout(2500);console.log('web pop:',await pop());
 await c.close();
 // ---- Android 10: no Documents copy (it would ask for storage permission) ----
 c=await b.newContext({viewport:{width:390,height:844},userAgent:'Mozilla/5.0 (Linux; Android 10; SM-G960F) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36'});
