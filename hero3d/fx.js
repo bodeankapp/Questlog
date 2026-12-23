@@ -6,7 +6,7 @@
      dir:[x,y,z]   extra drift in units per second, in the hero's space (x his left, y up, z front)          out   drift away from `at`          r   mote/shard: radius of the orbit (default from size)
      life   seconds          alpha   0..1
    One draw call per effect, two triangles per particle, everything moves in the vertex shader. Particles rise and fall along the real up, whatever way the joint is turned.
-   All effects share one material and one clock; the light is added like the kit's haze (safe on the transparent canvas), petals and the like are solid. */
+   All effects share one material and one clock; everything is blended premultiplied, so it is safe on the transparent canvas and in snapshots. */
 import {THREE,rng} from './kit.js';
 const SH={dot:0,petal:1,flake:2,mist:3,bolt:4,bubble:5,star:6,smoke:7,ray:8,shard:9,ember:10,feather:11};
 /* life, part of the time visible (duty), size at birth -> end, drift [x,y,z] with spread, curl [width, turns], wind, spin, twinkle, solid (0 = pure light), alpha */
@@ -61,7 +61,7 @@ void main(){float a=0.,b=1.,r=length(q);vec3 c=col;float s=k.x;vec2 p=abs(q);flo
   else if(s<9.5){float d=1.-p.x*2.1-p.y*.98;a=edge(d);float t=sin(k.w),m=q.x+t*.30*(1.-p.y);b=(m>0.?.70+.35*abs(t):1.22-.25*abs(t))*(q.y>.05*t?1.12:.80);b+=smoothstep(.93,1.,abs(cos(k.w*.5)))*.5;b+=(1.-smoothstep(0.,.16,d))*.25;}
   else if(s<10.5){float d=1.-p.x*1.55-p.y;a=edge(d-.38)+smoothstep(0.,.7,d)*.42;a=max(a,exp(-r*r*5.)*.32*smoothstep(1.,.7,r));b=.95+.75*smoothstep(.45,.85,d)+(q.x>0.?.12:-.08);}
   else{float bend=.16*q.y*q.y-.08,x=q.x-bend,w=.36*pow(max(0.,1.-q.y*q.y),.55)*(.85+.25*q.y);float nt=step(.80,fract(q.y*2.1+abs(x)*1.4+.3))*step(.45,abs(x)/max(w,.01));a=edge(w-abs(x))*(1.-nt);a=max(a,edge(.035-abs(x))*step(-.98,q.y)*step(q.y,.9));b=(x*k.w>0.?1.06:.86)-(abs(x)<.04?.18:0.);}
-  a=min(a,1.)*k.z;if(a<.004)discard;c*=b;gl_FragColor=vec4(min(c,vec3(1.35))*a,a*solid);}`;
+  a=min(a,1.)*k.z;if(a<.004)discard;c*=b;c=min(c*a,vec3(1.));/* light counts as cover too: a page that clips colour to alpha still shows it, and it keeps its colour on a pale picture */gl_FragColor=vec4(c,max(a*solid,max(c.r,max(c.g,c.b))*.92));}`;
 let M=null;
 const material=()=>M||(M=new THREE.ShaderMaterial({uniforms:U,vertexShader:VS,fragmentShader:FS,transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false,blending:THREE.CustomBlending,blendEquation:THREE.AddEquation,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.OneFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor}));
 export function dropFx(){if(M)M.dispose();M=null;}

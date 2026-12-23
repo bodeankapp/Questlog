@@ -80,7 +80,10 @@ export function bake(root){root.updateMatrixWorld(true);const inv=root.matrixWor
   const out=new THREE.Group();out.userData.baked=1;Object.keys(by).forEach(k=>{const m=new THREE.Mesh(mergeGeometries(by[k]),mats()[k]);m.userData.k=k;out.add(m);by[k].forEach(g=>g.dispose());});
   live.forEach(o=>{const m=new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld);out.add(o);m.decompose(o.position,o.quaternion,o.scale);});return out;}
 /* last step for a finished hero: the matte, metal and glow mesh of one baked group become one mesh. Groups that bake() did not make are left alone */
+/* takes out triangles without any surface (closed tips, folded corners) */
+function slim(g){const p=g.attributes.position.array,keep=[];for(let i=0;i<p.length;i+=9){const a=p[i+3]-p[i],b=p[i+4]-p[i+1],c=p[i+5]-p[i+2],d=p[i+6]-p[i],e=p[i+7]-p[i+1],f=p[i+8]-p[i+2],x=b*f-c*e,y=c*d-a*f,z=a*e-b*d;if(x*x+y*y+z*z>1e-13)keep.push(i/9);}
+  if(keep.length*9===p.length)return;Object.keys(g.attributes).forEach(k=>{const s=g.attributes[k],w=s.itemSize*3,o=new s.array.constructor(keep.length*w);keep.forEach((t,i)=>o.set(s.array.subarray(t*w,t*w+w),i*w));g.setAttribute(k,new THREE.BufferAttribute(o,s.itemSize,s.normalized));});}
 const AK={matte:0,metal:1,glow:2};
 export function unify(root){const G=[];root.traverse(o=>{if(o.userData.baked)G.push(o);});G.forEach(o=>{const l=o.children.filter(m=>m.isMesh&&!m.userData.live&&!m.children.length&&m.userData.k in AK&&m.material===mats()[m.userData.k]&&m.visible);if(l.length<2)return;
-  const g=mergeGeometries(l.map(m=>{m.updateMatrix();const q=m.geometry.clone().applyMatrix4(m.matrix);q.setAttribute('aK',new THREE.BufferAttribute(new Float32Array(q.attributes.position.count).fill(AK[m.userData.k]),1));return q;}));if(!g)return;const n=new THREE.Mesh(g,mats().all);n.userData.k='all';l.forEach(m=>{o.remove(m);m.geometry.dispose();});o.add(n);});return root;}
+  const g=mergeGeometries(l.map(m=>{m.updateMatrix();const q=m.geometry.clone().applyMatrix4(m.matrix);q.setAttribute('aK',new THREE.BufferAttribute(new Float32Array(q.attributes.position.count).fill(AK[m.userData.k]),1));return q;}));if(!g)return;slim(g);const n=new THREE.Mesh(g,mats().all);n.userData.k='all';l.forEach(m=>{o.remove(m);m.geometry.dispose();});o.add(n);});return root;}
 export function free(o){o.traverse(x=>{if(x.geometry)x.geometry.dispose();});}
