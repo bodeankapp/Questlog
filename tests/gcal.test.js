@@ -50,7 +50,7 @@ async function server(route){const r=route.request(),u=new URL_(r.url()),m=r.met
       if(!db.gtok[who])return ok({status:'none'});if(db.mode==='reconnect')return ok({status:'reconnect',reason:'expired'});return ok({status:'ok',events:EVENTS()});}}
   return ok({message:'not found'},404);}
 const SEED={name:'Dean',xp:5000,totalCompleted:80,onb:1,tourDone:1,quests:[{id:'g',kind:'daily',title:'Gym',stat:'body',stats:['body'],effort:1,created:1,lastDone:null,streak:3,subs:[],days:[],req:[]}],
-  activity:[{d:'2026-12-01',t:1,k:'habit',key:'qg',title:'Gym',xp:10,m:1,st:'body',c:'daily'}],events:[{id:'e1',title:'Dentist',date:T,time:'09:00',done:false,note:''}]};
+  wb:T,activity:[{d:'2026-12-01',t:1,k:'habit',key:'qg',title:'Gym',xp:10,m:1,st:'body',c:'daily'}],events:[{id:'e1',title:'Dentist',date:T,time:'09:00',done:false,note:''}]};
 (async()=>{const b=await chromium.launch();const errs=[];
  const phone=async(o)=>{o=o||{};const c=await b.newContext({viewport:{width:390,height:844},timezoneId:'UTC'});await c.route(MOCK+'/**',server);await c.route('**/fonts.*/**',r=>r.abort());await c.route('https://api.github.com/**',r=>r.abort());
    await c.addInitScript(([url,o])=>{window.QL_CLOUD={url:url,key:'anon-key'};if(!sessionStorage.getItem('s')){sessionStorage.setItem('s','1');
