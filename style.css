@@ -302,7 +302,7 @@ label.f{display:grid;gap:4px}
 .a-boss{position:absolute;left:50%;bottom:62px;width:76%;transform:translateX(-50%);animation:bfloat 4s ease-in-out infinite;filter:drop-shadow(0 0 18px color-mix(in srgb,var(--acc) 55%,transparent))}
 .a-boss svg{display:block;width:100%;height:auto}
 .a-hero{position:absolute;left:4px;bottom:60px;width:30%;opacity:.95}
-.a-hero svg{display:block;width:100%;height:auto}
+.a-hero svg,.a-hero img{display:block;width:100%;height:auto}.a-hero .a-h3d{width:150%;max-width:none;margin:0 0 -6px -12%}
 .a-shadow{position:absolute;left:50%;bottom:52px;width:64%;height:22px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(0,0,0,.75),transparent)}
 .a-name{position:absolute;left:14px;bottom:14px;max-width:62%;display:grid;gap:2px}
 .a-name b{font:800 22px/1 var(--disp);text-transform:uppercase;letter-spacing:.03em}
@@ -700,6 +700,9 @@ body.bub-on .toast{bottom:calc(110px + var(--bubh,56px) + var(--sa-bottom))}
 .pd-c .spr-pd{width:70%;height:70%;max-width:100%;max-height:100%;object-fit:contain;margin:auto}
 .iname .spr-n{width:34px;height:34px;flex:none}
 .tile .spr-t{position:absolute;inset:14%;width:72%;height:72%;max-width:100%;max-height:100%;object-fit:contain;margin:0}.tile .spr-t.spr-sword{transform:rotate(45deg)}
+/* pictures of the 3D gear (icons3d): already cut to their edges with their own outline, so they fill the slot */
+.spr.spr-3d{filter:none}.pd-c .spr-3d.spr-pd{width:86%;height:86%}.tile .spr-3d.spr-t{inset:5%;width:90%;height:90%}
+.sic{width:42px;height:42px}.sic .spr-3d.spr-s{width:38px;height:38px}.iname .spr-3d.spr-n{width:48px;height:48px;margin:-4px 0}
 .ia-spr{display:inline-grid;place-items:center}.ia-spr img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
 .ia-spr.ia-open img{filter:drop-shadow(0 0 10px rgba(255,205,90,.9)) brightness(1.12)}
 /* classic surfaces: page < card < inner tile, so boxes read apart from the page (colour, border and shadow only) */

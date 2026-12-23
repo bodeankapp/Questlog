@@ -51,24 +51,42 @@ function micBtn(target){if(!dictSR())return '<p class="small muted" style="margi
   return '<div class="row mic"><button type="button" class="btn sm" data-act="dict" data-id="'+target+'" aria-pressed="false">'+ic('mic')+'<span class="dl">Speak</span></button><select id="s-lang" aria-label="Speech language">'+selO(opts,l)+'</select></div>';}
 
 /* ---------- 3D viewer (optional, guarded) ---------- */
-var V={inst:null,host:null};
-function viewerOk(){try{return !!(window.VIEWER&&typeof VIEWER.supported==='function'&&VIEWER.supported()&&typeof VIEWER.create==='function'&&typeof HERO.tierForLevel==='function');}catch(e){return false;}}
+var V={inst:null,host:null,bad:0,pic:null,picSig:''};
+function viewerOk(){try{return V.bad<2&&!!(window.VIEWER&&typeof VIEWER.supported==='function'&&VIEWER.supported()&&typeof VIEWER.create==='function'&&typeof HERO.tierForLevel==='function');}catch(e){return false;}}
 function viewerDetach(){if(V.host&&V.host.parentNode)V.host.parentNode.removeChild(V.host);}
 function viewerDestroy(){try{if(V.inst&&V.inst.destroy)V.inst.destroy();}catch(e){}viewerDetach();V.inst=null;V.host=null;}
 function heroFixed(){var v=(COMP.skinVars(state.skin,'dark'))||{};return {accent:v['--hero-accent']||'#e7b33f',cloth:v['--hero-cloth']||'#14161d',cloth2:v['--hero-cloth-2']||'#262b3a',metal:v['--hero-metal']||'#aab3c2',bg:'#0c0c10'};}
 function heroVarsStyle(){var c=heroFixed();return '--hero-accent:'+c.accent+';--hero-cloth:'+c.cloth+';--hero-cloth-2:'+c.cloth2+';--hero-metal:'+c.metal+';';}
 function cssVar(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
+/* what the 3D hero wears: per slot the kind of item (GEARICON), rarity, name and a seed that stays the same for that item */
+function heroCfg(){var g=gearMap(),eq={};SLOTS.forEach(function(s){var it=g[s];eq[s]=it?{kind:GEARICON.kind(it),rarity:it.rarity,name:it.name,seed:it.mythic||it.name}:null;});
+  return {tier:HERO.tierForLevel(lvl()),equipped:eq,companion:state.companion,theme:'dark',colors:heroFixed()};}
+/* set() only logs its own errors, so look whether a hero really stands there */
+function viewerDrew(inst){try{return !inst._dbg||!!inst._dbg().hero;}catch(e){return false;}}
+function viewerLive(on){var st=$('#viewer3d'),c=$('#v3ctl');if(st)st.classList.toggle('live',on);if(c)c.hidden=!on;}
 function viewerSync(){var stage=$('#viewer3d');if(!stage||!viewerOk()){viewerDestroy();return;}
   try{
     if(!V.inst){var host=document.createElement('div');host.className='v3host';stage.appendChild(host);
       var inst=VIEWER.create(host,{theme:'dark'});
-      if(!inst){host.parentNode&&host.parentNode.removeChild(host);return;}
-      V.inst=inst;V.host=host;if(inst.setAutoRotate)inst.setAutoRotate(ui.vRot);}
+      if(!inst){V.bad++;host.parentNode&&host.parentNode.removeChild(host);return;}
+      V.inst=inst;V.host=host;V.lost=false;if(inst.setAutoRotate)inst.setAutoRotate(ui.vRot);
+      /* the phone can take the graphics memory back: show the flat hero until it returns */
+      host.addEventListener('webglcontextlost',function(){if(V.host===host){V.lost=true;viewerLive(false);}},true);
+      host.addEventListener('webglcontextrestored',function(){if(V.host===host){V.lost=false;viewerLive(true);}},true);}
     else stage.appendChild(V.host);
-    var g={};SLOTS.forEach(function(s){var r=state.equipped[s];g[s]=r?(r.mythic?'mythic':r.rarity):null;});
-    V.inst.set({tier:HERO.tierForLevel(lvl()),equipped:g,companion:state.companion,theme:'dark',colors:heroFixed()});
-    stage.classList.add('live');var c=$('#v3ctl');if(c)c.hidden=false;
-  }catch(e){viewerDestroy();stage.classList.remove('live');}}
+    V.inst.set(heroCfg());
+    if(!viewerDrew(V.inst))throw new Error('no hero');
+    if(!V.lost)viewerLive(true);
+  }catch(e){V.bad++;viewerDestroy();viewerLive(false);}}
+/* a still picture of the 3D hero, turned towards the boss, for the battle screen. Made once per outfit, after the screen is up; the flat hero stays when it fails */
+function heroPicSync(){var box=document.querySelector('.a-hero');if(!box||!viewerOk())return;
+  var c=heroCfg();c.companion=null;var sig=JSON.stringify(c);
+  function put(){var b=document.querySelector('.a-hero');if(b&&V.pic)b.innerHTML='<img class="a-h3d" src="'+V.pic+'" alt="">';}
+  if(V.picSig===sig){if(V.pic)put();return;}
+  if(box.dataset.wait)return;box.dataset.wait='1';
+  setTimeout(function(){if(V.inst||!document.querySelector('.a-hero'))return;var h=document.createElement('div'),i=null;h.style.cssText='position:fixed;left:-999px;top:0;width:200px;height:260px;visibility:hidden';document.body.appendChild(h);
+    try{i=VIEWER.create(h,{theme:'dark'});if(i){i.pause();i.setAutoRotate(false);i.set(c);i.setAzimuth(-.6);var u=viewerDrew(i)?i.snapshot():'';V.pic=/^data:image\/png/.test(u)?u:null;V.picSig=sig;put();}}catch(e){V.picSig=sig;V.pic=null;}
+    try{if(i)i.destroy();}catch(e){}h.remove();},60);}
 
 /* ---------- render ---------- */
 /* Unsaved text boxes: the input listener keeps their text in ui, so any render (timer, tick, commit, a button) puts it back. jKeep notes which one has focus and where the caret is; jRestore refills and refocuses after the page is rebuilt. */
@@ -98,7 +116,7 @@ function render(){
   if(ui.focusTask){var ti=document.querySelector('[data-form=task] input');if(ti)ti.focus();ui.focusTask=false;}
   if(ui.tab==='dungeon'&&!ui.sub){if(ui.arena!=null)DUNGEON.paint($('#arena-bg'),ui.arena);else towerAnim();}
   if(DICT.on){if(!$('#'+DICT.target))dictStop();else dictSync();}
-  if((ui.tab==='hero'||ui.tab==='home')&&!ui.sub)viewerSync();else viewerDestroy();
+  if((ui.tab==='hero'||ui.tab==='home')&&!ui.sub)viewerSync();else{viewerDestroy();if(ui.tab==='dungeon'&&!ui.sub&&ui.arena!=null)heroPicSync();}
   var sg=document.querySelector('.sg[aria-pressed=true]'),sc=document.querySelector('.seg');if(sg&&sc)sc.scrollLeft=Math.max(0,sg.offsetLeft-(sc.clientWidth-sg.offsetWidth)/2);
   if(ui.evForm){var ef=$('#e-title');if(ef&&!ef.dataset.focused){ef.focus();ef.dataset.focused=1;}}
   if(ui.form){var f=$('#f-title');if(f&&!f.dataset.focused){f.focus();f.dataset.focused=1;}updatePrev();}

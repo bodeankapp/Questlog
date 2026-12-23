@@ -8,6 +8,7 @@ on:
     branches: [main]
     paths-ignore:
       - 'tests/**'
+      - 'hero3d/**'
       - '**.md'
 permissions:
   contents: write
@@ -40,7 +41,9 @@ jobs:
         run: |
           mkdir www
           cp *.html *.js *.css *.png *.webmanifest www/
-          for d in bg sprites; do if [ -d $d ]; then cp -r $d www/; fi; done
+          for d in bg sprites icons3d; do if [ -d $d ]; then cp -r $d www/; fi; done
+          # hero3d/ is the source of viewer3d.js and icons3d/: it never goes into the app
+          test ! -e www/hero3d
 
       - name: Create the Capacitor Android project
         id: cap

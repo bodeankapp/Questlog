@@ -67,6 +67,8 @@ const EXPECT = {
   'hero-share-icons': [/start: .* \| stage3d home3d mood0/, /one done: 1 of 2 done\. Keep going! \| stage3d home3d mood2/, /all done: All done today! I'm proud of you\. \| stage3d home3d mood4 proud/,
                      /card level 1080x1350:true/, /card streak 1080x1350:true/, /card year 1080x1350:true/, /download: questlog-level-\d{4}-\d\d-\d\d\.png/,
                      /kinds: sword,hammer,bow sneaker watch/, /weapon tile icon matches item: true \| storage row icon: true/, /errors \[\]/],
+  'hero3d': [/viewer live on home: true/, /all slots: boots=sneaker\/legendary chest=hoodie\/common helm=hood\/ultra legs=greaves\/uncommon trinket=amulet\/mythic weapon=hammer\/rare \| names: true \| mythic: Eye of the Quiet Feed/,
+             /unequip: true/, /equipped with the button on Hero: bow \| live: true/, /every model builds: true/, /arena picture: true/, /home again: true/, /no 3D: flat hero: true/, /missing icons: sprites\/sword\.png \| true/, /errors \[\]/],
   'native': [/web edges: 0px \/ menu 10px/, /app edges: page top 32px \/ menu 34px \/ menu gap to screen bottom 34px/, /bar icons: \[true\]/,
              /style arcade: first content at 46px/, /dark theme icons: \[false\]/,
              /fresh app, snapshots: 0/, /web reminder card: DAILY REMINDER Reminders work in the Android app/, /web snapshots: 1/, /restore list: true/, /restored: Hero xp=/, /web banner: false/,
