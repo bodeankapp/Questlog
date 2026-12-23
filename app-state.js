@@ -188,6 +188,7 @@ function normalize(r){var s=JSON.parse(JSON.stringify(r));
   /* early rewards: people who already play keep their place (their active days count), new players start at 0 */
   if(!s.starter||typeof s.starter!=='object'||!Array.isArray(s.starter.open)){var ad={},al='';(Array.isArray(s.activity)?s.activity:[]).forEach(function(e){if(e&&e.d){ad[e.d]=1;if(e.d>al)al=e.d;}});s.starter={n:Object.keys(ad).length||(+s.totalCompleted?7:0),last:al,open:[]};}
   s.starter.n=Math.min(7,Math.max(0,+s.starter.n||0));if(!(+s.lvGift>=1))s.lvGift=Math.max(1,Math.min(10,BOSS.levelFor(s.xp,99)));
+  bountyNorm(s); /* daily bounty, app-bounty.js */
   s.pots=(s.pots&&typeof s.pots==='object'&&!Array.isArray(s.pots))?s.pots:{};
   if(!s.slotFix1){ /* one-time: any empty gear slot gets the best piece from the bag (the Golem reset had emptied the chest slot) */
     ['weapon','helm','chest','legs','boots','trinket'].forEach(function(sl){if(s.equipped[sl])return;var best=-1,bs=-1;
@@ -263,7 +264,7 @@ var UNLOCK={dungeon:[1,'the Dungeon','Fight bosses that stand for bad habits, an
 function unlocked(k){return lvl()>=UNLOCK[k][0];}
 function lockedCard(k){var u=UNLOCK[k],L=lvl(),p=BOSS.progress(state.xp,lvlCap()),pct=Math.min(100,Math.round(100*(L-1+(p.pct||0)/100)/Math.max(1,u[0]-1)));
   return '<section class="card lockc"><div class="lockic">'+ic('lock')+'</div><div class="disp" style="font-size:22px">'+capF(u[1])+' opens at level '+u[0]+'</div><p class="small muted" style="margin:6px 0 10px">'+esc(u[2])+' You are level '+L+'. Complete habits and goals to get there.</p><div class="bar"><i style="width:'+pct+'%"></i></div></section>';}
-function commit(){capXp();checkAch();capXp();var gift=levelGift();state.updatedAt=Date.now();save();var L=lvl();if(ui.seenLv!=null&&L>ui.seenLv){showLevelUp(ui.seenLv,L,gift);var from=ui.seenLv,news=Object.keys(UNLOCK).filter(function(k){return from<UNLOCK[k][0]&&L>=UNLOCK[k][0];});if(news.length)setTimeout(function(){toast('New: '+news.map(function(k){return UNLOCK[k][1];}).join(' and ')+(news.length>1?' are':' is')+' open!');},3000);}ui.seenLv=L;render();}
+function commit(){capXp();checkAch();capXp();var gift=levelGift();bountySync();state.updatedAt=Date.now();save();var L=lvl();if(ui.seenLv!=null&&L>ui.seenLv){showLevelUp(ui.seenLv,L,gift);var from=ui.seenLv,news=Object.keys(UNLOCK).filter(function(k){return from<UNLOCK[k][0]&&L>=UNLOCK[k][0];});if(news.length)setTimeout(function(){toast('New: '+news.map(function(k){return UNLOCK[k][1];}).join(' and ')+(news.length>1?' are':' is')+' open!');},3000);}ui.seenLv=L;render();}
 
 /* ---------- derived hero ---------- */
 function lvlCap(){return state.doorOpen?BOSS.MAX_LEVEL:BOSS.BASE_MAX;}
