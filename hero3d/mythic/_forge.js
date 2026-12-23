@@ -11,11 +11,11 @@ export function tint(m,stops,{keep=1,by=1}={}){const S=stops.map(([y,c])=>[y,new
 /* moving piece: its still parts joined. u = userData for wield(): bob [phase, height, turn], spin (in the plane) */
 export function float(at,u,...kids){const g=group(group(bake(group(...kids))));g.position.set(...at);Object.assign(g.userData,{live:true},u);return g;}
 /* thin cut ray or splinter from the origin along +y: four-sided, widest at k */
-export function dart(w,l,{d=.4,k=.3,n=4}={}){return loft([{y:0,rx:.004,rz:.004},{y:l*k,rx:w,rz:w*d},{y:l,rx:.002,rz:.002}],{n,cap:false});}
+export function dart(w,l,{d=.4,k=.3,n=3}={}){return loft([{y:0,rx:.004,rz:.004},{y:l*k,rx:w,rz:w*d},{y:l,rx:.002,rz:.002}],{n,cap:false});}
 /* turned shape: profile [[radius,y],..] between two angles, open where it is broken off. bite(i,a) shortens the last ring */
 export function shell(prof,{a0=0,a1=Math.PI*2,n=10,thick=.02,bite=null}={}){const v=[],q=(a,b,c,d)=>v.push(...a,...b,...c,...a,...c,...d),P=(r,y,i,j)=>{const a=a0+(a1-a0)*i/n;if(bite&&j===prof.length-1)y+=bite(i%n);return [Math.cos(a)*r,y,Math.sin(a)*r];};
-  for(let i=0;i<n;i++)for(let j=0;j<prof.length-1;j++)[0,thick].forEach(t=>q(P(prof[j][0]-t,prof[j][1],i,j),P(prof[j+1][0]-t,prof[j+1][1],i,j+1),P(prof[j+1][0]-t,prof[j+1][1],i+1,j+1),P(prof[j][0]-t,prof[j][1],i+1,j)));
-  const e=prof.length-1;for(let i=0;i<n;i++)[0,e].forEach(j=>q(P(prof[j][0],prof[j][1],i,j),P(prof[j][0],prof[j][1],i+1,j),P(prof[j][0]-thick,prof[j][1],i+1,j),P(prof[j][0]-thick,prof[j][1],i,j)));return geo(v);}
+  for(let i=0;i<n;i++)for(let j=0;j<prof.length-1;j++)(thick?[0,thick]:[0]).forEach(t=>q(P(prof[j][0]-t,prof[j][1],i,j),P(prof[j+1][0]-t,prof[j+1][1],i,j+1),P(prof[j+1][0]-t,prof[j+1][1],i+1,j+1),P(prof[j][0]-t,prof[j][1],i+1,j)));
+  const e=prof.length-1;if(thick)for(let i=0;i<n;i++)[0,e].forEach(j=>q(P(prof[j][0],prof[j][1],i,j),P(prof[j][0],prof[j][1],i+1,j),P(prof[j][0]-thick,prof[j][1],i+1,j),P(prof[j][0]-thick,prof[j][1],i,j)));return geo(v);}
 /* break a flat outline into pieces around seed points. gap = width of the seam. Returns [{pts,c}] */
 export function shatter(outline,seeds,gap=.012){return seeds.map(s=>{let P=outline.slice();for(const o of seeds){if(o===s)continue;const dx=o[0]-s[0],dy=o[1]-s[1],l=Math.hypot(dx,dy),nx=dx/l,ny=dy/l,m=((o[0]+s[0])/2)*nx+((o[1]+s[1])/2)*ny-gap/2,f=p=>p[0]*nx+p[1]*ny-m,N=[];P.forEach((a,i)=>{const b=P[(i+1)%P.length],u=f(a),v=f(b);if(u<=0)N.push(a);if(u<0&&v>0||u>0&&v<0){const t=u/(u-v);N.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);}});P=N;if(P.length<3)break;}
   P=P.filter((p,i)=>{const q=P[(i+1)%P.length];return Math.hypot(p[0]-q[0],p[1]-q[1])>.004;});return P.length<3?null:{pts:P,c:P.reduce((a,p)=>[a[0]+p[0]/P.length,a[1]+p[1]/P.length],[0,0])};}).filter(Boolean);}
