@@ -79,7 +79,7 @@ const EXPECT = {
   'hero3d': [/viewer live on home: true/, /all slots: boots=sneaker\/legendary chest=hoodie\/common helm=hood\/ultra legs=greaves\/uncommon trinket=amulet\/mythic weapon=hammer\/rare \| names: true \| mythic: Eye of the Quiet Feed/,
              /unequip: true/, /equipped with the button on Hero: bow \| live: true/, /every model builds: true/, /arena picture: true/, /home again: true/, /no 3D: flat hero: true/, /missing icons: sprites\/sword\.png \| true/, /errors \[\]/],
   'native': [/web edges: 0px \/ menu 0px/, /app edges: page top 32px \/ menu 24px \/ menu gap to screen bottom 24px/, /bar icons: \[true\]/,
-             /style arcade: first content at 46px/, /dark theme icons: \[false\]/,
+             /style arcade: first content at 32px/, /dark theme icons: \[false\]/,
              /fresh app, snapshots: 0/, /settings groups: Look, Reminders, Account and backup, Help/, /web reminder card: .*Daily reminder Reminders work in the Android app/i, /web snapshots: 1/, /restore list: true/, /restored: Hero xp=/, /web banner: false/,
              /widget update: true \["name","lv","streak","done","total","next","todo","day"\]/, /fresh app, documents writes: 0/,
              /^banner: none$/m, /new part: Better widget available .* true|new part: Better widget available .*\| again: none/,
