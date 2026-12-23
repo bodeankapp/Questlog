@@ -128,7 +128,7 @@ var DUNGEON = (function () {
   function frame(o) {
     var h = o.by ? (o.big ? H.bigIsle : H.isle) : o.big ? H.big : H.floor, z = Z[Math.max(0, o.zone)], on = o.st !== 'locked', K = Kit(o.k * 17 + (o.by ? 400 : 5), on ? [.62, .58, .66] : [.36, .37, .5], []), r = K.r, f = o.k / o.of, s = '', i, x, y, w,
       st = mix(z.s, '#2b2632', .62), wl = mix(z.w, '#231f2b', .66), fe = '#4a4a55', sl = o.by ? 0 : o.big ? SLAB.big : SLAB.floor, y0 = h - sl;
-    s += '<defs><linearGradient id="a"><stop offset="0" stop-color="#05030a" stop-opacity=".9"/><stop offset="1" stop-color="#05030a" stop-opacity="0"/></linearGradient><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05030a" stop-opacity=".88"/><stop offset="1" stop-color="#05030a" stop-opacity="0"/></linearGradient>' + glow('hw', '#ffb04a', .85) + '</defs>';
+    s += '<defs><linearGradient id="a"><stop offset="0" stop-color="#05030a" stop-opacity=".5"/><stop offset="1" stop-color="#05030a" stop-opacity="0"/></linearGradient><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05030a" stop-opacity=".6"/><stop offset="1" stop-color="#05030a" stop-opacity="0"/></linearGradient>' + glow('hw', '#ffb04a', .85) + '</defs>';
     if (o.by) {
       /* Beyond: the lair floats on a torn rock over the void */
       y = h - (o.big ? 92 : 78); var n = 10, R = [[204, 0], [178, 20], [104, 42], [20, 72]], j; s += '<rect y="' + (y + 8) + '" width="400" height="' + (h - y) + '" fill="#160d3e"/>' + stars(r, 0, y + 24, 400, h - y - 24, 16);
@@ -136,8 +136,8 @@ var DUNGEON = (function () {
       s += gem(48, y + 24, 7, -26, '#a870ff', -4) + gem(356, y + 26, 6, -20, '#a870ff', 5) + gem(118, y + 40, 5, -16, '#c79aff', 0) + gem(284, y + 44, 6, -22, '#a870ff', 2);
       return svg(400, h, s);
     }
-    /* the dark closes in from the sides and from above */
-    s += '<rect width="60" height="' + y0 + '" fill="url(#a)"/><rect x="-400" width="60" height="' + y0 + '" fill="url(#a)" transform="scale(-1 1)"/><rect width="400" height="54" fill="url(#b)"/>';
+    /* only a gentle dark edge: the lair must show */
+    s += '<rect width="40" height="' + y0 + '" fill="url(#a)"/><rect x="-400" width="40" height="' + y0 + '" fill="url(#a)" transform="scale(-1 1)"/><rect width="400" height="36" fill="url(#b)"/>';
     /* broken outer walls, with the sky behind them */
     [0, 1].forEach(function (d) { var X = function (q) { return d ? 400 - q : q; }, sk = hex(sky(f)); s += P([X(0), 0, X(9), 0, X(9), y0, X(0), y0], sk);
       if (f > .55) s += stars(r, d ? 392 : 1, 0, 7, y0, 5, .8);
