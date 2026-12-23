@@ -1,5 +1,5 @@
 /* Dawnbreaker, Blade of the First Alarm: the alarm clock it killed is the hilt (cracked face, twin bells, one of them burst) and where the hammer struck, the sun comes up */
-import {THREE,geo,loft,gem,mesh,group,place,box,tint,float,dart,shell,bar,blade,shine,line,haze,grip,wield,fx} from './_forge.js';
+import {THREE,geo,loft,gem,mesh,group,place,box,tint,float,dart,shell,bar,blade,shine,line,grip,wield,fx} from './_forge.js';
 const NIGHT='#4a3a78',ROSE='#e8557a',CORAL='#ff7d4d',AMBER='#ffb545',PALE='#fff0b0',COPPER='#c9704e',DEEP='#7a3346';
 export function build(o){const S=[],L=[],Y=.36,M=(g,c,k={})=>mesh(g,c,{kind:'metal',jit:.14,...k});
   /* first light: opens like a beam, night at the foot, day at the point */
@@ -16,13 +16,12 @@ export function build(o){const S=[],L=[],Y=.36,M=(g,c,k={})=>mesh(g,c,{kind:'met
   /* feet of the clock, and the horns of the guard */
   [1,-1].forEach(s=>S.push(M(bar([[s*.13,Y-.15],[s*.19,Y-.24],[s*.27,Y-.27]],[.032,.028,.012],[.035,.03,.012]),DEEP),M(bar([[s*.19,Y],[s*.31,Y-.02],[s*.42,Y+.07],[s*.47,Y+.21]],[.05,.045,.032,.004],[.05,.042,.03,.004]),COPPER)));
   /* twin bells: a whole one, and one that rang itself to pieces */
-  const prof=[[.165,0],[.150,.045],[.125,.115],[.060,.165],[.022,.175]],bell=(s,k)=>place(group(M(shell(prof,k),'#d98a5c',{jit:.2}),M(shell([[.176,-.012],[.166,.022]],{...k,bite:null}),'#ffcf9a'),mesh(loft([{y:.02,rx:.10,rz:.10},{y:.03,rx:.10,rz:.10}],{n:7}),AMBER,{kind:'glow'}),M(gem(.036,1.2),'#ffcf9a',{at:[0,.20,0]})),[s*.215,Y+.165,0],[0,0,-s*.72]);
+  const prof=[[.165,0],[.150,.045],[.125,.115],[.060,.165],[.022,.175]],bell=(s,k)=>place(group(M(shell(prof,k),'#d98a5c',{jit:.2}),M(shell([[.176,-.012],[.166,.022]],{...k,bite:null}),'#ffcf9a'),mesh(loft([{y:.02,rx:.10,rz:.10},{y:.03,rx:.10,rz:.10}],{n:7}),AMBER,{kind:'glow'}),M(gem(.036,1.2),'#ffcf9a',{at:[0,.20,0]})),[s*.225,Y+.165,0],[0,0,-s*.72],1.22);
   S.push(bell(1,{n:9}),bell(-1,{n:6,a0:2.2,a1:6.0}));
   L.push(float([-.34,Y+.33,.02],{bob:[.3,.022,0]},...[[-.03,.05,.10,.5],[.06,.13,.04,1.4],[-.14,.02,-.02,2.3]].map(([x,y,z,r],i)=>mesh(loft([{y:-.045,rx:.045,rz:.012},{y:.05,rx:.022,rz:.01}],{n:3}),i%2?'#ffcf9a':'#d98a5c',{kind:'metal',at:[x,y,z],rot:[.4*i,r,r]}))));
   /* rays of the rising sun around the blade: they breathe */
-  const rays=[];[1,-1].forEach(s=>[[.16,.86,.032,.30],[.36,.66,.030,.27],[1.92,.30,.024,.22]].forEach(([a,l,w,r],i)=>rays.push(place(tint(shine(dart(w,l,{k:.35}),'#fff'),[[0,ROSE],[l*.45,AMBER],[l,PALE]],{keep:.5}),[Math.sin(a)*r*s,Math.cos(a)*r,0],[0,0,-a*s]))));
+  const rays=[];[1,-1].forEach(s=>[[.17,.98,.036,.30],[.40,.66,.030,.34],[1.92,.30,.024,.22]].forEach(([a,l,w,r],i)=>rays.push(place(tint(shine(dart(w,l,{k:.35}),'#fff'),[[0,ROSE],[l*.45,AMBER],[l,PALE]],{keep:.5}),[Math.sin(a)*r*s,Math.cos(a)*r,0],[0,0,-a*s]))));
   const sun=float([0,Y,0],{},...rays);L.push(sun);
-  S.push(haze(.30,CORAL,.34,{at:[0,Y+.10,0],scale:[1,1,.4]}));
   S.push(...grip(-.30,.10,.058,{wrap:'#3b3263',trim:COPPER},{turns:5}),M(loft([{y:-.35,rx:.05,rz:.05},{y:-.30,rx:.06,rz:.06}],{n:6}),COPPER),M(loft([{y:-.50,rx:.03,rz:.03},{y:-.46,rx:.075,rz:.075},{y:-.40,rx:.078,rz:.078},{y:-.35,rx:.035,rz:.035}],{n:7}),'#ffcf9a'));
   const f=fx('ember',{color:'#ffe08a',color2:'#ff5f7e',n:15,at:[0,1.15,0],size:[.36,1.3,.14],speed:.75,scale:.85,seed:3}),g=fx('sunray',{color:'#ffd98a',color2:'#ff8a5c',n:6,at:[0,Y+.06,0],scale:.62,alpha:.42,seed:5});L.push(f.o,g.o);
   return wield({o:S,fl:L,hold:{at:[-.70,1.62,.52],el:[-1.0,1.3,-.7],dir:[-.30,.95,-.04],face:[-.18,0,1]},ticks:[f.tick,g.tick,t=>{const k=Math.sin(t*1.5);sun.children[0].scale.set(1+k*.02,1+k*.055,1);}]});}
