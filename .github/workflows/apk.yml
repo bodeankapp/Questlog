@@ -31,7 +31,8 @@ jobs:
         run: |
           V=$(grep -o "questlog-v[0-9]*" sw.js | head -1 | grep -o "[0-9]*")
           echo "app=$V" >> "$GITHUB_OUTPUT"
-          # fingerprint of the Android parts: when it changes, phones need a new APK; otherwise the app updates its content itself
+          # fingerprint of the Android parts: when it changes, the app offers the new APK once. Its content always updates itself.
+          # The release text must not say "native version n...": apps up to v168 stop updating themselves when they read that
           N=$( (cat android-build/native/*.java android-build/native/install.py; find android-build/native/res -type f | sort | xargs cat; grep -E "npm install @capacitor|appId" .github/workflows/apk.yml) | sha1sum | cut -c1-8)
           echo "native=$N" >> "$GITHUB_OUTPUT"
           echo "Native fingerprint n$N"
@@ -124,7 +125,7 @@ jobs:
             LifeQuestlog.apk
             web.zip
           body: |
-            Newest test build: app version v${{ steps.ver.outputs.app }}, native version n${{ steps.ver.outputs.native }}, web sha256 ${{ steps.cap.outputs.websha }}, build ${{ github.run_number }} (commit ${{ github.sha }}).
+            Newest test build: app version v${{ steps.ver.outputs.app }}, Android part k${{ steps.ver.outputs.native }}, web sha256 ${{ steps.cap.outputs.websha }}, build ${{ github.run_number }} (commit ${{ github.sha }}).
 
             How to install on Android:
             1. Open this page on your phone and tap LifeQuestlog.apk.
@@ -132,4 +133,4 @@ jobs:
             3. Open Life Questlog. Your data stays on your phone. Back up with Settings > Export, or sign in once accounts are on.
             4. Optional: Settings > Daily reminder, and long-press your home screen > Widgets > Life Questlog.
 
-            Updating: the app updates its content by itself. When the Android part changes, it shows "New version ready": install the newer APK over the old one. Your data is kept.
+            Updating: the app updates its content by itself. A newer APK is only needed for new Android parts such as the widget: install it over the old one. Your data is kept.

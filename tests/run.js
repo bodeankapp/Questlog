@@ -82,7 +82,7 @@ const EXPECT = {
              /style arcade: first content at 46px/, /dark theme icons: \[false\]/,
              /fresh app, snapshots: 0/, /settings groups: Look, Reminders, Account and backup, Help/, /web reminder card: .*Daily reminder Reminders work in the Android app/i, /web snapshots: 1/, /restore list: true/, /restored: Hero xp=/, /web banner: false/,
              /widget update: true \["name","lv","streak","done","total","next","todo","day"\]/, /fresh app, documents writes: 0/,
-             /banner: New version ready Tap to download version 999.* \| https:\/\/github\.com\/bodeankapp\/Questlog\/releases\/latest\/download\/LifeQuestlog\.apk/,
+             /^banner: none$/m, /new part: Better widget available .* true|new part: Better widget available .*\| again: none/,
              /app reminder form: true/, /permission asked: true \| scheduled ids: (101,)?102,103,105,108 \| today: (true|skipped)/, /settings says: .*On, at \d\d:\d\d\./,
              /after all done ids: 102,103,105,108/, /documents backup: 1 DOCUMENTS true true/, /widget now: (\d)\/\1 next=0/, /turned off, last call: cancel 8/,
              /app ready reported: true/, /content update: https:\/\/github\.com\/bodeankapp\/Questlog\/releases\/download\/apk-latest\/web\.zip as 1\.999\.20261221080000 checksum abababab \| then next: true \| banner: false/, /downloads after second check: 1/,

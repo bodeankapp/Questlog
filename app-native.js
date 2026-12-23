@@ -60,17 +60,18 @@ function snapCard(){var l=snapList(),open=!!(ui.open&&ui.open.snaps);if(!l.lengt
 /* ---------- updates in the Android app ----------
    Content (all the app's own files) updates itself: a newer version is downloaded in the background and takes
    over when the app is next in the background or restarted. When the Android part changes (its fingerprint in the
-   release differs from the installed APK's), the app shows "New version ready" to install the new APK instead. */
+   release differs from the installed APK's), the content still updates itself; the new APK is offered once. */
 function nativeId(){var B=nPlug('AppBars');try{return B.info().then(function(r){var m=/-n([0-9a-f]+)$/.exec(r&&r.versionName||'');return m?m[1]:'';},function(){return '';});}catch(e){return Promise.resolve('');}}
 function liveReady(){var U=nPlug('CapacitorUpdater');if(U)U.notifyAppReady().catch(function(){});}
 function updCheck(force){if(!isNative()){webCheck();return;}if(!navigator.onLine)return;var last=+(localStorage.getItem('ql-updchk')||0);if(!force&&Date.now()-last<10*60e3)return;
   try{localStorage.setItem('ql-updchk',String(Date.now()));}catch(e){}
   Promise.all([fetch('https://api.github.com/repos/bodeankapp/Questlog/releases/tags/apk-latest').then(function(r){return r.ok?r.json():null;}),nativeId()]).then(function(res){var j=res[0],mine=res[1];if(!j)return;
-    var body=j.body||'',wm=/app version v(\d+)/.exec(body),nm=/native version n([0-9a-f]+)/.exec(body),web=wm?+wm[1]:0;
-    if(nm&&mine&&nm[1]!==mine){NV.upd=web||1;render();updPop('apk',web);return;}   /* the Android part changed: a new APK is needed */
+    var body=j.body||'',wm=/app version v(\d+)/.exec(body),nm=/Android part k([0-9a-f]+)/.exec(body),web=wm?+wm[1]:0;
     if(!mine){if(web>APP_VER){NV.upd=web;render();updPop('apk',web);}return;}     /* an APK from before automatic updates */
     var U=nPlug('CapacitorUpdater'),a=(j.assets||[]).filter(function(x){return x.name==='web.zip';})[0],sha=/web sha256 ([0-9a-f]{64})/.exec(body);
-    if(web<=APP_VER){updNote('Up to date');return;}
+    if(web<=APP_VER){updNote('Up to date');
+      /* the content is new but the Android part is older: offer the new APK once, everything else keeps working without it */
+      if(nm&&nm[1]!==mine&&localStorage.getItem('ql-apk-asked')!==nm[1])updPop('apk',web,nm[1]);return;}
     if(!U||!a||!sha){updNote('Version '+web+' is out, but it can\'t be downloaded automatically');return;}
     var stamp=String(a.updated_at||a.id);if(localStorage.getItem('ql-live')===stamp){updPop('live',web,localStorage.getItem('ql-live-id')||'');updNote('Version '+web+' is ready. It switches over when you leave and reopen the app');return;}
     updNote('Downloading version '+web+'…');
@@ -85,9 +86,9 @@ function webCheck(){if(!navigator.onLine||!/^http/.test(location.protocol)||Date
    live = downloaded, only needs a restart; apk = the Android part changed; web = reload the page */
 function updPop(kind,ver,id){if(NV.popped===ver)return;clearTimeout(NV.popT);
   if(!state||!state.onb||!!gateView()||TR.on||SHEET.open||ui.modal||ui.form||ui.evForm||ui.fighting||ui.streakNew&&!STK_SKIP||document.getElementById('lvup')||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'')){NV.popT=setTimeout(function(){updPop(kind,ver,id);},1500);return;}
-  NV.popped=ver;var old=document.getElementById('updp');if(old)old.remove();
-  var el=document.createElement('div');el.id='updp';el.className='modal';el.innerHTML='<div role="dialog" aria-modal="true" aria-labelledby="updt"><div class="updi" aria-hidden="true">'+iaArt('chest-wood',{size:72},ic('chest'))+'</div><h2 id="updt">New version ready</h2><p class="muted">'+
-    (kind==='apk'?'Version '+ver+' needs a quick install over this one. Your progress is kept.':'Version '+ver+' is here. It takes a second and your progress is kept.')+'</p>'+
+  NV.popped=ver;if(kind==='apk'&&id)try{localStorage.setItem('ql-apk-asked',id);}catch(e){}var old=document.getElementById('updp');if(old)old.remove();
+  var el=document.createElement('div');el.id='updp';el.className='modal';el.innerHTML='<div role="dialog" aria-modal="true" aria-labelledby="updt"><div class="updi" aria-hidden="true">'+iaArt('chest-wood',{size:72},ic('chest'))+'</div><h2 id="updt">'+(kind==='apk'&&id?'Better widget available':'New version ready')+'</h2><p class="muted">'+
+    (kind==='apk'?(id?'There is a new Android part, for example to tick habits on the widget. Download it, open the file and tap Install. You can also skip this.':'Version '+ver+' needs a quick install over this one. Download it, open the file and tap Install.')+' Your progress is kept.':'Version '+ver+' is here. It takes a second and your progress is kept.')+'</p>'+
     (kind==='apk'?'<a class="btn pri full" data-u="go" href="https://github.com/bodeankapp/Questlog/releases/latest/download/LifeQuestlog.apk" target="_blank" rel="noopener">Download</a>':'<button class="btn pri full" type="button" data-u="go">Update now</button>')+'<button class="linkb" type="button" data-u="later">Later</button></div>';
   document.body.appendChild(el);
   el.addEventListener('click',function(e){var b=e.target.closest('[data-u]');e.stopPropagation();if(!b)return;

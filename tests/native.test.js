@@ -31,7 +31,7 @@ c=await b.newContext({viewport:{width:390,height:844},userAgent:'Mozilla/5.0 (Li
 await c.addInitScript(fake);
 p=await c.newPage();p.on('pageerror',e=>errs.push('PAGEERR '+e.message));
 await p.route('**/fonts.*/**',r=>r.abort());
-await p.route('https://api.github.com/**',r=>r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({body:'Newest test build: app version v999, native version nbbb22222, build 50',assets:[{name:'web.zip',browser_download_url:'https://github.com/bodeankapp/Questlog/releases/download/apk-latest/web.zip',updated_at:'2026-12-21T08:00:00Z'}]})}));
+await p.route('https://api.github.com/**',r=>r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({body:'Newest test build: app version v999, Android part kbbb22222, build 50',assets:[{name:'web.zip',browser_download_url:'https://github.com/bodeankapp/Questlog/releases/download/apk-latest/web.zip',updated_at:'2026-12-21T08:00:00Z'}]})}));
 await p.goto(APP);await p.waitForTimeout(2500);
 const calls=()=>p.evaluate(()=>window.__calls);
 const edges=()=>p.evaluate(()=>{const nb=document.querySelector('.nav>div').getBoundingClientRect();return 'page top '+getComputedStyle(document.body).paddingTop+' / menu '+getComputedStyle(document.querySelector('.nav')).paddingBottom+' / menu gap to screen bottom '+Math.round(innerHeight-nb.bottom)+'px';});
@@ -70,7 +70,7 @@ await c.close();
 c=await b.newContext({viewport:{width:390,height:844},userAgent:'Mozilla/5.0 (Linux; Android 14; Pixel 7) Chrome/131.0 Mobile'});
 await c.addInitScript(fake);await c.addInitScript(()=>{window.__nat='ccc33333';});
 p=await c.newPage();p.on('pageerror',e=>errs.push('PAGEERR '+e.message));await p.route('**/fonts.*/**',r=>r.abort());
-await p.route('https://api.github.com/**',r=>r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({body:'Newest test build: app version v999, native version nccc33333, web sha256 abababababababababababababababababababababababababababababababab, build 51',assets:[{name:'LifeQuestlog.apk',browser_download_url:'x'},{name:'web.zip',browser_download_url:'https://github.com/bodeankapp/Questlog/releases/download/apk-latest/web.zip',updated_at:'2026-12-21T08:00:00Z'}]})}));
+await p.route('https://api.github.com/**',r=>r.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({body:'Newest test build: app version v999, Android part kddd44444, web sha256 abababababababababababababababababababababababababababababababab, build 51',assets:[{name:'LifeQuestlog.apk',browser_download_url:'x'},{name:'web.zip',browser_download_url:'https://github.com/bodeankapp/Questlog/releases/download/apk-latest/web.zip',updated_at:'2026-12-21T08:00:00Z'}]})}));
 await p.goto(APP);await p.waitForTimeout(2800);
 let cu=(await calls()).filter(x=>x.p==='CU');
 console.log('app ready reported:',cu.some(x=>x.m==='notifyAppReady'));
@@ -87,6 +87,9 @@ await p.screenshot({path:'/tmp/pop.png'});
 await p.evaluate(()=>document.querySelector('#updp [data-u=later]').click());await p.evaluate(()=>updCheck(true));await p.waitForTimeout(1800);console.log('after later:',await pop());
 await p.evaluate(()=>{NV.popped=0;localStorage.setItem('ql-live-id','b77');updCheck(true);});await p.waitForTimeout(1800);await p.evaluate(()=>document.querySelector('#updp [data-u=go]').click());await p.waitForTimeout(300);
 console.log('update now:',(await calls()).filter(x=>x.p==='CU'&&x.m==='set').map(x=>x.a.id).join());
+// content up to date, Android part older: offered once, never again
+const once=async()=>{await p.evaluate(()=>{NV.popped=0;const d=document.getElementById('updp');if(d)d.remove();window.__v=APP_VER;APP_VER=999;updCheck(true);});await p.waitForTimeout(1200);return pop();};
+console.log('new part:',await once(),'| again:',await once());await p.evaluate(()=>{APP_VER=window.__v;});
 await p.evaluate(()=>{NV.popped=0;const d=document.getElementById('updp');if(d)d.remove();updPop('apk',999);});console.log('apk pop:',await pop(),await p.evaluate(()=>/LifeQuestlog\.apk$/.test(document.querySelector('#updp a').href)));
 await c.close();
 // ---- the website: an open tab notices a new version ----
