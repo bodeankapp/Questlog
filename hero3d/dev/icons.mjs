@@ -2,7 +2,7 @@
    Renders every gear piece the part files know (slot x kind x rarity) to icons3d/<slot>-<kind>-<rarity 0..5>.webp (144x144, transparent)
    and a contact sheet on dark, light and mid backgrounds to hero3d/dev/out/icons-<slot>.png. Run it again whenever a part file changes.
    With slot names it only does those slots. Files of kinds that no longer exist are removed. */
-import {build} from 'esbuild';import {createRequire} from 'module';import fs from 'fs';import os from 'os';import path from 'path';import {execSync} from 'child_process';
+import './turn.mjs';import {build} from 'esbuild';import {createRequire} from 'module';import fs from 'fs';import os from 'os';import path from 'path';import {execSync} from 'child_process';
 const req=createRequire(execSync('npm root -g').toString().trim()+'/x.js'),{chromium}=req('playwright'),here=new URL('.',import.meta.url).pathname,root=path.resolve(here,'../..'),out=root+'/icons3d',sheets=here+'out',only=process.argv.slice(2);
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'h3i-'));await build({entryPoints:[here+'icons-page.js'],bundle:true,format:'iife',globalName:'ICONS',target:'es2017',outfile:tmp+'/v.js'});
 fs.writeFileSync(tmp+'/i.html','<body><script src="v.js"></script></body>');fs.mkdirSync(out,{recursive:true});fs.mkdirSync(sheets,{recursive:true});

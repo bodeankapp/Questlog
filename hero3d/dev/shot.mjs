@@ -1,7 +1,7 @@
 /* node dev/shot.mjs out.png '[{"equipped":{"helm":{"kind":"hood","rarity":2,"name":"x"}},"companion":"fox","az":0.4}, ...]' [cellW cellH] [cols]
    Renders each config as one cell of a contact sheet with the current source (own temporary build, never touches ../viewer3d.js).
    Optional per config: az (camera angle, radians), zoom (1 = whole hero, 2 = twice as close), ty (height in the middle when zoomed, default 1.58), world (id: light and ground bits of that world), bg (css colour), label. */
-import {build} from 'esbuild';import {createRequire} from 'module';import fs from 'fs';import os from 'os';import path from 'path';import {execSync} from 'child_process';
+import './turn.mjs';import {build} from 'esbuild';import {createRequire} from 'module';import fs from 'fs';import os from 'os';import path from 'path';import {execSync} from 'child_process';
 const req=createRequire(execSync('npm root -g').toString().trim()+'/x.js'),{chromium}=req('playwright'),here=new URL('..',import.meta.url).pathname;
 const [out,cfgs,w='330',h='440',cols='4']=process.argv.slice(2),list=JSON.parse(cfgs[0]==='@'?fs.readFileSync(cfgs.slice(1)):cfgs),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'h3d-'));
 await build({entryPoints:[here+'index.js'],bundle:true,format:'iife',globalName:'VIEWER',target:'es2017',outfile:tmp+'/v.js'});

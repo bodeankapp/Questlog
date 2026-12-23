@@ -33,6 +33,6 @@ export function claw(at,dir,s,color,nail=C.bone,{n=3,side=1,curl=.5,seed=9}={}){
 /* sparks, embers or shards floating around: n pieces between radius r0 and r1 (x,z) and height y0..y1 */
 export function motes(n,r0,r1,y0,y1,color,{size=.05,seed=11,kind='glow'}={}){const r=rng(seed),g=new THREE.Group();for(let i=0;i<n;i++){const a=r()*6.283,q=r0+(r1-r0)*r(),s=size*(.5+r());g.add(mesh(gem(s,1.6),color,{kind,seed:i,at:[Math.cos(a)*q,y0+(y1-y0)*r(),Math.sin(a)*q*.6],rot:[r()*3,r()*3,r()*3]}));}return g;}
 /* rough ground the boss stands on: a cracked slab of rock, r = radius */
-export function ground(r,color='#4a4652',{seed=21,z=.8}={}){return group(mesh(loft([{y:-.17*r,rx:.72*r,rz:.68*r*z},{y:-.08*r,rx:.95*r,rz:.92*r*z},{y:-.02*r,rx:r,rz:r*z},{y:0,rx:.93*r,rz:.93*r*z}],{n:11,jag:.05,seed}),color,{seed,jit:.13}));}
+export function ground(r,color='#4a4652',{seed=21,z=.8}={}){if(globalThis.NO_SLAB)return new THREE.Group();return group(mesh(loft([{y:-.17*r,rx:.72*r,rz:.68*r*z},{y:-.08*r,rx:.95*r,rz:.92*r*z},{y:-.02*r,rx:r,rz:r*z},{y:0,rx:.93*r,rz:.93*r*z}],{n:11,jag:.05,seed}),color,{seed,jit:.13}));}
 /* glowing cracks: list of polylines [[x,y,z],...] just outside a surface, t = thickness */
 export function cracks(lines,color,t=.03){return group(lines.map((l,i)=>mesh(tube(l.map((p,k)=>[...p,k===l.length-1?0:t*(1-.5*k/l.length)]),{n:4,seed:i}),color,{kind:'glow',seed:i})));}
