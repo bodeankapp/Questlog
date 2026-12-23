@@ -1,7 +1,6 @@
 /* Life Questlog: small things that make a day feel like a game. Loaded after app-streak.js; all parts share one global scope.
    - the daily chest on the day bar, and the companion that goes to fetch it
    - the boss's weak spot on its card
-   - how often a habit was done, a number that never goes down
    - the big show on streak milestones
    - habits ticked on the Android widget */
 'use strict';
@@ -12,7 +11,7 @@ function dayWon(){var c=dayCount(),g=dayGoal(c.n);return !!g&&c.d>=g;}
 /* the companion is away from the moment the chest is earned until the next day */
 function petAway(){return !!petObj()&&dayWon();}
 function dayBar(d,n){var g=dayGoal(n),won=!!g&&d>=g,full=n>0&&d>=n,b=segBar(d,n),p=petObj();if(!n)return '';
-  if(g)b=b.replace('<span class="sgs">','<span class="sgw"><span class="sgs">').replace('</span><b class="num">','</span><button class="dch'+(won?' won':'')+'" style="left:'+(g/n*100).toFixed(1)+'%" data-act="info" data-id="dchest" aria-expanded="'+!!(ui.info&&ui.info.dchest)+'" aria-label="Daily chest: '+(won?'earned, opens tomorrow':'at '+g+' of '+n+' habits')+'">'+iaArt('chest-wood',{size:30},ic('chest'))+'</button></span><b class="num">').replace('role="img" ','');
+  if(g)b=b.replace('<span class="sgs">','<span class="sgw"><span class="sgs">').replace('</span><b class="num">','</span><button class="dch'+(won?' won':'')+'" style="left:'+(g>=n?'calc(100% - 15px)':(g/n*100).toFixed(1)+'%')+'" data-act="info" data-id="dchest" aria-expanded="'+!!(ui.info&&ui.info.dchest)+'" aria-label="Daily chest: '+(won?'earned, opens tomorrow':'at '+g+' of '+n+' habits')+'">'+iaArt('chest-wood',{size:30},ic('chest'))+'</button></span><b class="num">').replace('role="img" ','');
   if(full)b=b.replace('class="segs','class="segs fire');if(g)b=b.replace('class="segs','class="segs hasch');
   return b+(ui.info&&ui.info.dchest?'<p class="small muted infon" role="note">Do '+g+' of your '+n+' habits today and you earn a daily chest. It opens tomorrow. Any day with '+FEAT.DAY_CHEST_MIN+' habits or more counts.</p>':'')+
     (won&&!Object.keys(HOLD.ids).length?'<p class="dcl">'+(p?esc(p.name)+' is off to fetch your chest. Back tomorrow!':'Chest earned! It opens tomorrow.')+'</p>':'');}
@@ -25,10 +24,6 @@ function weakNeed(b){return Math.ceil(b.recLevel*0.5);} /* same rule as BOSS.fig
 function weakHtml(b){if(!b.weakness)return '';var n=weakNeed(b),l=skillLv(b.weakness),ok=l>=n,s=statName(b.weakness),h=ok?null:tipHabit(b),go=h&&qStats(h).indexOf(b.weakness)>=0,
   x='<i class="dot" style="--c:var(--'+b.weakness+')"></i><span><b>Weak to '+s+'.</b> '+(ok?'Your '+s+' is high enough: +10% attack.':'Reach '+s+' level '+n+' for +10% attack. You are at '+l+'.')+'</span>';
   return go?'<button class="weak" data-act="go-habit" data-id="'+h.id+'">'+x+'<em>Train'+ic('chev')+'</em></button>':'<div class="weak'+(ok?' ok':'')+'">'+x+(ok?ic('check'):'')+'</div>';}
-
-/* ---------- repetitions: they only go up ---------- */
-function repsHtml(q){if(q.kind!=='daily')return '';var n=habitAge(q).done;if(!n)return '';
-  return '<span class="reps num" style="--r:'+Math.min(100,n/HABIT_DAYS*100).toFixed(0)+'%" title="Times done. A missed day never lowers it."><i aria-hidden="true"></i>'+(n>=HABIT_DAYS?n+' times':n+' of '+HABIT_DAYS)+'<span class="sr"> times done</span></span>';}
 
 /* ---------- streak milestones: quiet days, big parties ---------- */
 var MILES={7:'One whole week',14:'Two weeks strong',30:'One month',60:'Two months',90:'Ninety days',100:'Triple digits',180:'Half a year',365:'One full year',500:'Five hundred',630:'Unstoppable',730:'Two full years',1000:'One thousand'};
