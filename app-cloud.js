@@ -39,7 +39,7 @@ function clPack(obj){var txt=JSON.stringify(obj);if(typeof CompressionStream!=='
 function clUnpack(d){if(!d||typeof d.gz!=='string')return Promise.resolve(d);var bin=atob(d.gz),u=new Uint8Array(bin.length),i;for(i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
   return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text().then(function(t){return JSON.parse(t);});}
 /* fingerprint of the progress without the "last saved" time, so opening the app does not count as a change */
-function clHash(){var n=normalize(state);n.updatedAt=0;delete n.login;delete n.pots;delete n.curveNote;var s=JSON.stringify(n),h=5381,i;for(i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return h+':'+s.length;}
+function clHash(){var n=normalize(state);n.updatedAt=0;delete n.login;delete n.pots;delete n.curveNote;delete n.news;/* looking at a new thing is not progress: it travels along with the next real change */var s=JSON.stringify(n),h=5381,i;for(i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return h+':'+s.length;}
 function clFreshState(s){return !s||(!(+s.totalCompleted)&&!((s.activity||[]).length)&&!s.onb);} /* no progress and no starter plan yet */
 
 /* ---------- saving and loading ---------- */

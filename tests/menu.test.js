@@ -1,7 +1,7 @@
 const APP='file://'+require('path').resolve(__dirname,'..','index.html');
 require('./_setup');
-// The More menu has six rows in two groups. Pages that used to be rows of their own sit inside them
-// (Journal: Adventure log, Quotes; Trophies: Collection, Stats), the Shop is on Hero and Quest ideas on Quests.
+// The More menu has seven rows in two groups. Pages that used to be rows of their own sit inside them
+// (Journal: Adventure log, Quotes; Trophies: Collection, Stats), the Shop also opens from Hero, and Quest ideas from Quests.
 // Every old page id still opens its page, and Back returns to where the page was opened from.
 const {chromium}=require('playwright');
 const seed={name:'Dean',onb:1,tourDone:1,xp:0,quests:[{id:'h1',kind:'daily',title:'Read',done:{},effort:1}]};
@@ -26,6 +26,7 @@ await ck('.nb[data-id="more"]');await ck('.mrow[data-id="ach"]');await ck('.sg[d
 await ck('[data-act="go"][data-id=""]');console.log('back from tab:',await where());
 // pages that left the menu: reached from their own tab, Back returns there
 await ck('.nb[data-id="hero"]');await ck('.hshop');console.log('shop from hero:',await where());await ck('[data-act="go"][data-id=""]');console.log('shop back:',await where());
+await ck('.nb[data-id="more"]');await ck('.mrow[data-id="shop"]');console.log('shop from more:',await where());await ck('[data-act="go"][data-id=""]');console.log('shop back to more:',await where());
 await ck('.nb[data-id="plan"]');await ck('.idea[data-id="suggest"]');console.log('ideas from quests:',await where());await ck('[data-act="go"][data-id=""]');console.log('ideas back:',await where());
 await ck('.nb[data-id="home"]');await ck('[data-act="go"][data-id="focus"]');await ck('[data-act="go"][data-id=""]');console.log('focus back:',await where());
 // the nav button always gives the plain More menu, even after a page opened from another tab

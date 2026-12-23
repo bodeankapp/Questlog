@@ -79,7 +79,7 @@ var PSTAT={atk:'attack',def:'defence',hp:'health',spd:'speed',crit:'crit chance'
 function fmtP(k,v){return fmtS(k,v)+' '+(PSTAT[k]||k);} /* perk value with the stat it boosts, e.g. +0.7% luck */
 function fmtS(k,v){return k==='spd'?'+'+spdP(Number(v)):(k==='crit'||k==='luck')?'+'+Number(v).toFixed(1)+'%':'+'+fmtN(v);}
 function salvageValue(it){return Math.max(1,Math.round(LOOT.itemScore(resolveItem(it,lvl()))*0.6));}
-function bagAdd(ref){state.inventory.push(ref);
+function bagAdd(ref){state.inventory.push(ref);if(typeof newMark==='function')newMark('i:'+itemId(ref));
   while(state.inventory.length>MAXBAG){var worst=-1,ws=1e9;state.inventory.forEach(function(r,i){if(r.mythic||r.fav)return;var s=LOOT.itemScore(r);if(s<ws){ws=s;worst=i;}});
     if(worst<0)break;state.gold+=salvageValue(state.inventory[worst]);state.inventory.splice(worst,1);}}
 function itemId(r){return r.mythic||r.id;}

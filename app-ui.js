@@ -110,6 +110,7 @@ function render(){
   bubCheck();
   if(typeof loreCheck==='function')loreCheck();
   introCheck();
+  if(typeof newPaint==='function')newPaint();
   ui.flash=false;
   if(ui.focusPj){var fp=document.getElementById(ui.focusPj);if(fp)fp.focus();ui.focusPj=null;}
   if(ui.focusTsub){var ti2=document.getElementById('tsub-in');if(ti2)ti2.focus();ui.focusTsub=null;}
