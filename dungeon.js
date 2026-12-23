@@ -26,7 +26,7 @@ var DUNGEON = (function () {
     return '<g opacity="' + o + '" transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><ellipse cx="0" cy="0" rx="46" ry="13" fill="#fff"/><ellipse cx="-22" cy="-8" rx="24" ry="14" fill="#fff"/><ellipse cx="14" cy="-12" rx="28" ry="16" fill="#fff"/><ellipse cx="34" cy="-3" rx="20" ry="10" fill="#e6f1ff"/></g>';
   }
 
-  /* opts: {done: bosses beaten (0-9), from: position index to start the light animation at} */
+  /* opts: {done: bosses beaten (0-9), from: position index to start the light animation at, crop: visible height} */
   function tower(opts) {
     var done = Math.max(0, Math.min(9, opts.done | 0)), from = opts.from == null ? done : Math.max(0, Math.min(9, opts.from | 0)), s = '', i, t;
     s += '<defs><linearGradient id="tsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#12337f"/><stop offset=".55" stop-color="#3f7ad0"/><stop offset="1" stop-color="#cfe8ff"/></linearGradient>' +
@@ -100,7 +100,9 @@ var DUNGEON = (function () {
       '<circle r="46" fill="url(#tlight)"><animate attributeName="r" values="40;52;40" dur="3s" repeatCount="indefinite"/></circle>' +
       '<path d="M0 -26 L3 -3 L26 0 L3 3 L0 26 L-3 3 L-26 0 L-3 -3Z" fill="#fffbe0" opacity=".9"/><circle r="5" fill="#fff"/></g>';
     s += cloud(80, 392, 1.1, .85) + cloud(220, 404, 1.2, .9) + cloud(150, 430, 1.5, .95) + cloud(-6, 340, 1, .6) + cloud(306, 352, 1, .6);
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 440" preserveAspectRatio="xMidYMin slice" role="img" aria-label="The tower: ' + done + ' of 9 floors cleared">' + s + '</svg>';
+    /* crop: show only that much of the height, following the light up the tower */
+    var top = opts.crop ? Math.round(Math.max(0, Math.min(440 - opts.crop, node(done).y - opts.crop * .62))) : 0;
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ' + top + ' 300 ' + (opts.crop || 440) + '" preserveAspectRatio="xMidY' + (opts.crop ? 'Mid' : 'Min') + ' slice" role="img" aria-label="The tower: ' + done + ' of 9 floors cleared">' + s + '</svg>';
   }
 
   /* ---- arena backdrop: a glowing runic corridor (perspective), later pixelated on a small canvas ---- */

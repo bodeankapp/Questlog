@@ -14,10 +14,12 @@ console.log('fresh app, snapshots:',await p.evaluate(()=>JSON.parse(localStorage
 await p.evaluate(()=>document.querySelector('.card.today li.todo .check').click());await p.waitForTimeout(3600);
 await p.evaluate(()=>{document.querySelector('.nb[data-id="more"]').click();});await p.waitForTimeout(200);await p.evaluate(()=>document.querySelector('[data-act="go"][data-id="settings"]').click());await p.waitForTimeout(300);
 console.log('web edges:',await p.evaluate(()=>getComputedStyle(document.body).paddingTop+' / menu '+getComputedStyle(document.querySelector('.nav')).paddingBottom));
+console.log('settings groups:',await p.evaluate(()=>[...document.querySelectorAll('.set-g>.cap')].map(x=>x.textContent).join(', ')));
 console.log('web reminder card:',await p.evaluate(()=>[...document.querySelectorAll('.card')].find(x=>/daily reminder/i.test(x.innerText)).innerText.replace(/\s+/g,' ')));
 console.log('web snapshots:',await p.evaluate(()=>JSON.parse(localStorage.getItem('ql-snaps')||'[]').length));
 // make a change, then restore today's snapshot
 await p.evaluate(()=>{window.__ql.state.name='Changed';window.__ql.state.xp=12345;window.__ql.commit();});await p.waitForTimeout(3500);
+await p.evaluate(()=>document.querySelector('[data-act="fold"][data-id="snaps"]').click());await p.waitForTimeout(150);
 console.log('restore list:',await p.evaluate(()=>!!document.querySelector('[data-act="snap-ask"]')));
 await p.evaluate(()=>document.querySelector('[data-act="snap-ask"]').click());await p.waitForTimeout(150);
 await p.evaluate(()=>document.querySelector('[data-act="snap-yes"]').click());await p.waitForTimeout(600);

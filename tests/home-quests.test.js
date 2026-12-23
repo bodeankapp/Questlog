@@ -51,19 +51,25 @@ await shot('quests',true);
 await ck('[data-act="new"][data-kind="main"]');console.log('form kind:',await p.evaluate(()=>document.querySelector('#f-kind').value),await p.evaluate(()=>document.querySelector('#f-sub').textContent));
 await p.fill('#f-title','Finish the course');await p.evaluate(()=>document.querySelector('[data-form=quest]').dispatchEvent(new Event('submit',{cancelable:true,bubbles:true})));await p.waitForTimeout(400);
 console.log('after save tab:',await p.evaluate(()=>document.querySelector('.nb[aria-current]').dataset.id),'listed:',/Finish the course/.test(await txt()));
+// the new quest is open with the step box; steps go in one after the other, and closed it shows only the next one
+await p.click('[data-form=addsub] input');for(const s of ['Pick a course','Do week 1']){await p.keyboard.type(s);await p.keyboard.press('Enter');await p.waitForTimeout(200);}
+const card=()=>p.evaluate(()=>{const c=[...document.querySelectorAll('.qc')].find(x=>/Finish the course/.test(x.innerText));return c.innerText.replace(/\s+/g,' ').trim()+' | claim '+!!c.querySelector('[data-act=claim]');});
+await p.evaluate(()=>[...document.querySelectorAll('.qc-h')].find(x=>/Finish the course/.test(x.textContent)).click());console.log('closed quest:',await card());
+const tick=()=>p.evaluate(()=>[...document.querySelectorAll('.qc')].find(x=>/Finish the course/.test(x.innerText)).querySelector('input[data-act=sub]').click());
+await tick();await p.waitForTimeout(200);console.log('after a tick:',await card());await tick();await p.waitForTimeout(200);console.log('all ticked:',await card());
 // make a habit from the Quests tab (switch kind) -> lands on Home
 await ck('[data-act="new"][data-kind="main"]');await p.selectOption('#f-kind','daily');await p.fill('#f-title','Drink water');await p.evaluate(()=>document.querySelector('[data-form=quest]').dispatchEvent(new Event('submit',{cancelable:true,bubbles:true})));await p.waitForTimeout(400);
 console.log('habit from quests -> tab:',await p.evaluate(()=>document.querySelector('.nb[aria-current]').dataset.id),'listed:',/Drink water/.test(await txt()));
 // Side + Projects + Log
 await ck('.nb[data-id="plan"]');await ck('[data-act="qtab"][data-id="side"]');console.log('side button:',await p.evaluate(()=>document.querySelector('[data-act="new"][data-kind="side"]').textContent));
-await ck('[data-act="qtab"][data-id="projects"]');t=await txt();console.log('PROJECTS: back bar:',/‹ Back/.test(t),'new btn:',/\+ New project/.test(t));
+await ck('[data-act="qtab"][data-id="projects"]');t=await txt();console.log('PROJECTS: back bar:',/‹ Back/.test(t),'new btn:',await p.evaluate(()=>!!document.querySelector('[data-act="pj-new"]')));
 await ck('[data-act="pj-new"]');await p.fill('form[data-form=pjnew] input[name=title]','Build Questlog').catch(async()=>{await p.fill('form[data-form=pjnew] input','Build Questlog');});
 await p.evaluate(()=>document.querySelector('form[data-form=pjnew]').dispatchEvent(new Event('submit',{cancelable:true,bubbles:true})));await p.waitForTimeout(400);
 t=await txt();console.log('project created & shown:',/Build Questlog/i.test(t),'still quests tab:',await p.evaluate(()=>document.querySelector('.nb[aria-current]').dataset.id));
 await shot('projects',true);
 await p.evaluate(()=>{const e=document.querySelector('[data-act="pj-open"]');e&&e.click();});await p.waitForTimeout(300);await shot('project_detail',true);
 console.log('detail opened:',await p.evaluate(()=>!!document.querySelector('[data-act="pj-back"]')));
-await ck('[data-act="pj-back"]');console.log('back to list:',/\+ New project/.test(await txt()));
+await ck('[data-act="pj-back"]');console.log('back to list:',await p.evaluate(()=>!!document.querySelector('[data-act="pj-new"]')));
 await ck('[data-act="qtab"][data-id="log"]');console.log('log ok:',(await txt()).length>50);
 // More menu has no Projects; old link route goes to Quests > Projects
 await ck('.nb[data-id="more"]');console.log('More has Projects:',await p.evaluate(()=>[...document.querySelectorAll('[data-act="go"]')].some(b=>b.dataset.id==='projects')));

@@ -31,9 +31,9 @@ function remSet(on,time){var L=nPlug('LocalNotifications'),r=remCfg();r.time=tim
   if(!L){toast('Reminders work in the Android app.');return;}
   L.requestPermissions().then(function(p){if(p&&p.display==='granted'){r.on=true;NV.lastRem='';save();remPlan();toast('Daily reminder set for '+r.time+'.');}else{r.on=false;save();toast('Allow notifications for Life Questlog in your phone settings to get reminders.');}render();},function(){toast('Could not set the reminder.');});}
 function remCard(){var r=remCfg(),nat=!!nPlug('LocalNotifications');
-  return '<div class="card" style="margin-top:12px"><span class="cap">Daily reminder</span>'+(nat?
-   '<p class="small muted" style="margin:4px 0 10px">At most one a day: when habits are still open, or when your streak is about to end. Turn it off any time.</p><form data-form="rem" class="row" style="flex-wrap:wrap;gap:8px"><input type="time" name="time" value="'+esc(r.time)+'" style="width:118px;flex:0 0 auto"><button class="btn sm pri" type="submit">'+(r.on?'Save time':'Turn on')+'</button>'+(r.on?'<button class="btn sm" type="button" data-act="rem-off">Turn off</button>':'')+'</form>'+(r.on?'<p class="small" style="margin:8px 0 0">On, at '+esc(r.time)+'.</p>':'')
-   :'<p class="small muted" style="margin:4px 0 0">Reminders work in the Android app. Get it from the test build link you were sent.</p>')+'</div>';}
+  return setGroup('Reminders',nat?setRow('Daily reminder',r.on?'On, at '+esc(r.time)+'. At most one a day, only when it helps.':'At most one a day: when habits are still open, or your streak is about to end.',
+    '<form data-form="rem" class="set-b"><input type="time" name="time" aria-label="Reminder time" value="'+esc(r.time)+'"><button class="btn sm'+(r.on?'':' pri')+'" type="submit">'+(r.on?'Save time':'Turn on')+'</button>'+(r.on?'<button class="btn sm" type="button" data-act="rem-off">Turn off</button>':'')+'</form>','col')
+   :setRow('Daily reminder','Reminders work in the Android app. Get it from the test build link you were sent.'));}
 
 /* ---------- home-screen widget data ---------- */
 function widgetPush(){var W=nPlug('WidgetBridge');if(!W)return;var t=today(),hs=agenda(t).all.filter(function(i){return i.t==='h';}),best=0;
@@ -53,9 +53,9 @@ function snapTake(){var t=today();if(NV.snapDay===t||clFreshState(state))return;
 /* Documents copies only on Android 11 and newer: older versions would ask for storage permission */
 function docsOk(){var m=/Android (\d+)/.exec(navigator.userAgent||'');return !!(nPlug('Filesystem')&&m&&+m[1]>=11);}
 function snapRestore(i){var s=snapList()[i];if(!s)return;clUnpack(s.p).then(function(o){if(!o||!Array.isArray(o.quests)){toast('That backup could not be read.');return;}state=normalize(o);state.updatedAt=Date.now();ui.seenLv=lvl();ui.snapAsk=null;save();applyTheme();render();toast('Restored your progress from '+dayLabel(s.d,true)+'.');});}
-function snapCard(){var l=snapList();if(!l.length)return '';
-  return '<div class="card" style="margin-top:12px"><span class="cap">Automatic backups</span><p class="small muted" style="margin:4px 0 8px">One copy a day on this device, the last 7 days.'+(docsOk()?' A readable copy is also saved per weekday in Documents › Life Questlog on your phone.':'')+'</p><div class="stack">'+
-   l.map(function(s,i){return '<div class="row sp"><span class="small">'+dayLabel(s.d,true)+' · level '+s.lv+' · '+s.done+' done</span>'+(ui.snapAsk===i?'<span class="row"><button class="btn sm dng" data-act="snap-yes" data-id="'+i+'">Replace my progress</button><button class="btn sm" data-act="snap-no">Cancel</button></span>':'<button class="btn sm" data-act="snap-ask" data-id="'+i+'">Restore</button>')+'</div>';}).join('')+'</div></div>';}
+function snapCard(){var l=snapList(),open=!!(ui.open&&ui.open.snaps);if(!l.length)return '';
+  return foldRow('snaps','','Automatic backups','One copy a day, the last 7 days',open)+(open?(docsOk()?'<p class="small muted">A readable copy is also saved per weekday in Documents \u203a Life Questlog on your phone.</p>':'')+
+   l.map(function(s,i){return '<div class="set-r'+(ui.snapAsk===i?' col':'')+'"><div class="set-t"><b>'+dayLabel(s.d,true)+'</b><span class="small muted">Level '+s.lv+' \u00b7 '+s.done+' done</span></div>'+(ui.snapAsk===i?setBtns('<button class="btn sm dng" data-act="snap-yes" data-id="'+i+'">Replace my progress</button><button class="btn sm" data-act="snap-no">Cancel</button>'):'<button class="btn sm" data-act="snap-ask" data-id="'+i+'">Restore</button>')+'</div>';}).join(''):'');}
 
 /* ---------- updates in the Android app ----------
    Content (all the app's own files) updates itself: a newer version is downloaded in the background and takes
@@ -79,7 +79,7 @@ function updCheck(force){if(!isNative()||!navigator.onLine)return;var last=+(loc
       .catch(function(e){updNote('Download failed: '+String(e&&e.message||e).slice(0,120));});
   }).catch(function(){updNote('Could not reach the update server');});}
 function updNote(s){NV.updMsg=s+' · '+new Date().toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});if(ui.tab==='more'&&ui.sub==='settings')render();}
-function updCard(){if(!isNative())return '';return '<div class="card" style="margin-top:12px"><span class="cap">App updates</span><p class="small" style="margin:6px 0 8px">Version '+APP_VER+(NV.updMsg?' · '+esc(NV.updMsg):'')+'</p><button class="btn sm" data-act="upd-now">Check now</button></div>';}
+function updCard(){return isNative()?setRow('App version '+APP_VER,NV.updMsg?esc(NV.updMsg):'','<button class="btn sm" data-act="upd-now">Check now</button>'):'';}
 document.addEventListener('click',function(e){if(e.target.closest('[data-act="upd-now"]')){updNote('Checking…');updCheck(true);}});
 /* after an update took over: say so once */
 function liveNote(){if(!isNative())return;var was=+(localStorage.getItem('ql-ver')||0);try{localStorage.setItem('ql-ver',String(APP_VER));}catch(e){}if(was&&APP_VER>was)setTimeout(function(){toast('Updated to the newest version.');},1800);}

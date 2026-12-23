@@ -52,7 +52,7 @@ function newPath(key){var p=key.charAt(0),id=key.slice(2),at=[],app=$('#app'),he
   if(key==='f:forge'){if(hero)q('.supp-b','forge','cell');return {tab:'hero',at:at};}
   if(key==='u:up'){var sl=newUpSlot();if(!sl)return null;if(hero)q('.hstage .pd-c',sl,'cell');return {tab:'hero',at:at};}
   if(key==='f:shop'){q('.hshop',null,'cor');if(hero)return {tab:'more',at:at,also:true};q('.mrow','shop','row');return {tab:'more',at:at};}
-  if(p==='o'){q('.tnext',null,'cap');q('.bc-go',id,'cor');return {tab:'dungeon',at:at};}
+  if(p==='o'){q('.dgn-b',id,'cell');return {tab:'dungeon',at:at};}
   if(key==='f:door'){q('[data-act="door"]',null,'in');return {tab:'dungeon',at:at};}
   if(ui.sub==='coll')q({c:'.petc',b:'.bgc',k:'[data-act="skin"]',l:'.lore-c'}[p],id,p==='l'?'end':p==='k'?'low':'card');
   else if(!q('.mrow','ach','row'))q('.sg','coll','in');
@@ -97,6 +97,6 @@ document.addEventListener('click',function(e){if(!state||!e.target.closest)retur
   else if(a==='eqsel'&&id===newUpSlot())seenNew('u:up');
   else if(a==='upgrade')seenNew('u:up');
   else if(a==='pet-info')seenNew('c:'+id);else if(a==='bg')seenNew('b:'+id);else if(a==='skin')seenNew('k:'+id);
-  else if(a==='enter')seenNew('o:'+id);else if(a==='door')seenNew('f:door');
+  else if(a==='enter'||a==='fight-go')seenNew('o:'+id);else if(a==='door')seenNew('f:door');
   else if(a==='go'&&id==='shop'&&unlocked('shop'))seenNew('f:shop');
   else if(a==='new-jump')newJump();},true);

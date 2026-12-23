@@ -165,7 +165,6 @@ function bcDesc(c){return c.m?'It is heavy, and it glows.':c.kind==='minor'?'Som
 function bchestInfo(){var L=lvl(),lk=heroStats().luck,N=['Common','Uncommon','Rare','Ultra','Legendary'];
   function f(m){return LOOT.odds(L,lk,m).map(function(x,k){return N[k]+' '+x.toFixed(1)+'%';}).join(', ');}
   return 'Small chest (minor boss): 1 item, Rare or better. '+f(LOOT.MINOR_MODS)+'. Boss chest (big boss): 3 items, Rare or better with a better Ultra and Legendary share, and the boss mythic. '+f(LOOT.BOSS_MODS)+'. Each item also has a small chance to be a mythic ('+LOOT.mythicOdds(L,lk,null).toFixed(2)+'%). Odds at your level '+L+' with your Luck.';}
-function bchestCard(c){return '<div class="card" style="margin-top:10px"><div class="row sp"><div class="row" style="gap:12px;flex-wrap:nowrap">'+iaArt(typeof ITEMART!=='undefined'?ITEMART.chestKind('',c.kind):'',{size:52,cls:'ia-bob'})+'<div><b>'+bcName(c.kind)+' earned</b><div class="small muted">'+bcDesc(c)+'</div></div></div><button class="btn pri sm" data-act="open-bchest" data-id="'+c.id+'">Open</button></div></div>';}
 function openBossChest(id){var ix=-1,k;for(k=0;k<state.bossChests.length;k++)if(state.bossChests[k].id===id){ix=k;break;}if(ix<0)return;
   var c=state.bossChests.splice(ix,1)[0];state.chestsOpened++;var L=lvl(),lk=heroStats().luck,ct=chestTier(c),n=ct.n,mods=ct.mods,items=[],ids=[],j,gd=chestGold(c.kind==='minor'||c.kind==='echo'?c.kind:'major');state.gold+=gd;
   if(c.m){bagAdd(c.m);ids.push(itemId(c.m));}
@@ -252,8 +251,8 @@ function fightBoss(i){var preL=lvl(),b=BOSS.BOSSES[i],hero=fightHero(),useH=stat
   if(res.win&&first&&!paid){rew=b.reward;state.bossesDefeated.push(i);if(i<9)state.trophies.push({boss:i,date:today(),level:lvl(),rounds:res.rounds});award(b.weakness,rew.xp,'Defeated '+b.name);state.gold+=rew.gold;
     var m=MYTHIC.forBoss(i);chest={id:'bc'+Date.now().toString(36)+Math.floor(Math.random()*1e5).toString(36),boss:i,kind:bossChestKind(b),m:m?{mythic:m.id,il:MYTHIC.dropLevel(i)}:null};state.bossChests.push(chest);}
   if(useP)state.potions.power--;if(res.usedHeal)state.potions.heal--;
-  var modal={type:'fight',lv:preL,i:i,res:res,first:first&&!paid,rew:rew,chest:chest},ar=$('#arena');
+  var modal={type:'fight',lv:preL,i:i,res:res,first:first&&!paid,rew:rew,chest:chest},ar=$('#arena'),done=function(){ui.modal=modal;if(res.win)ui.arena=null;commit();}; /* after a win the tower waits behind the window, with the next boss on top */
   if(window.BATTLE&&ar&&res.frames&&res.frames.length){state.updatedAt=Date.now();save();ui.fighting=true;
-    var inst=BATTLE.play(ar,res.frames,{win:res.win,bossName:b.name,petName:hero.pet?hero.pet.name:'',onDone:function(){ui.fighting=false;try{if(inst)inst.destroy();}catch(e){}ui.modal=modal;commit();}});return;}
-  ui.modal=modal;commit();}
+    var inst=BATTLE.play(ar,res.frames,{win:res.win,bossName:b.name,petName:hero.pet?hero.pet.name:'',onDone:function(){ui.fighting=false;try{if(inst)inst.destroy();}catch(e){}done();}});return;}
+  done();}
 

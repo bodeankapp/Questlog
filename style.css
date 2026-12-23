@@ -700,6 +700,136 @@ button.bty{cursor:pointer}.bty.ok{min-height:44px;color:var(--accent-text);font-
 .lootx{text-align:center;font-size:26px;line-height:1.3;margin:4px 0}
 .todo.here{animation:here 1.2s ease-in-out 2}@keyframes here{50%{background:color-mix(in srgb,var(--accent) 22%,transparent);box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 22%,transparent);border-radius:8px}}
 :root[data-ui="arcade"] .bty,:root[data-ui="blocky"] .bty{border-radius:0}:root[data-ui="pixelrpg"] .bty{border-radius:4px}
+
+/* ---------- Dungeon, Quests, Settings, arena and fight result: one loud button per screen, quiet rows for the rest ---------- */
+/* a row that folds something open (or goes somewhere): icon, title, chevron */
+.foldr{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin-top:10px;padding:8px 14px;border:1px solid var(--card-line,var(--line));border-radius:18px;background:var(--card-bg,var(--panel));box-shadow:var(--card-shadow,var(--shadow));color:var(--fg);font:inherit;text-align:left;cursor:pointer}
+.foldr:active{background:var(--panel2)}
+.fr-ic{display:grid;place-items:center;flex:none;width:24px;color:var(--accent-text)}.fr-ic svg{width:22px;height:22px}
+.fr-t{flex:1;min-width:0;display:grid;gap:1px}.fr-t b{font-size:15px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.fr-ch{flex:none;display:grid;color:var(--muted)}.fr-ch svg{width:18px;height:18px;transition:transform .2s}
+.foldr[aria-expanded=false] .fr-ch svg{transform:rotate(90deg)}.foldr[aria-expanded=true] .fr-ch svg{transform:rotate(-90deg)}
+
+/* dungeon: the tower on top, the next fight right below it in the same dark box in every theme */
+:root[data-ui] .towercard.dgn{position:relative;background:radial-gradient(110% 90% at 12% 70%,color-mix(in srgb,var(--acc) 30%,#14131c),#101017 72%);color:#f4f1ea}
+.dgn .tower{height:clamp(170px,31vh,270px)}
+.dgn-f{position:absolute;left:12px;top:12px;padding:5px 12px;border-radius:999px;background:rgba(10,12,28,.72);color:#fff;font:600 14px/1.4 var(--ui)}
+.dgn>.infob{position:absolute;right:12px;top:12px;width:30px;height:30px;margin:0;border:0;background:rgba(10,12,28,.72);color:#fff;font-size:15px}
+.dgn-next{padding:12px 14px 16px}
+.dgn-b{display:flex;align-items:center;gap:12px;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.dgn-b>svg{flex:none;width:20px;height:20px;color:#b9b4c8}
+.dgn-art{flex:none;width:92px;height:92px;overflow:hidden;filter:drop-shadow(0 0 12px color-mix(in srgb,var(--acc) 55%,transparent))}.dgn-art svg{display:block;width:100%;height:100%}
+.dgn-t{flex:1;min-width:0;display:grid;gap:3px;justify-items:start}
+.dgn-k{font:500 13px/1.35 var(--ui);color:#c9c5d6}
+.dgn-n{font:700 25px/1.08 var(--disp);color:#fff;overflow-wrap:break-word;max-width:100%}
+.winc{font:500 14px/1.4 var(--ui);color:var(--w)}.winc b{font-weight:700;font-size:16px}
+.dgn .fired{margin-top:10px;font-size:13px;color:#c9c5d6}.dgn .fired.on{color:#f4f1ea}.dgn .fired svg{color:#c9c5d6}.dgn .fired.on svg{color:#ff9152}
+.pots{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.potc{flex:0 1 auto;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:4px 12px 4px 8px;border-radius:14px;border:1px solid var(--line2);background:var(--panel2);color:var(--fg);font:600 13px var(--ui);cursor:pointer}
+.potc[aria-pressed=false]{opacity:.6}.potc[aria-pressed=false] span{text-decoration:line-through}.potc>svg:last-child:not(:first-child){width:15px;height:15px}.potc[aria-pressed=true]>svg:last-child{color:var(--good)}
+.dgn .potc{border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.09);color:#f4f1ea}.dgn .potc[aria-pressed=true]>svg:last-child{color:#6fe0a0}
+:root .btn.pri.dgn-go,:root .btn.pri.fightbtn,:root .btn.pri.fres-go{min-height:56px;font-size:18px;font-weight:700;letter-spacing:0;text-transform:none;line-height:1.2;white-space:normal}
+.dgn-go{margin-top:14px}
+.dgn-i{margin-top:10px}.dgn-i p+p{margin-top:8px}
+.card.dgn-c{display:flex;align-items:center;gap:12px;margin-top:10px;padding:10px 14px}.dgn-ct{flex:1;min-width:0;display:grid}
+.card.dgn-k9{margin-top:8px}.dgn-k9 .tshelf{margin-top:14px}.dgn-k9 p{margin-top:8px}
+.dgn-m{margin:12px 4px 0}
+.card.bls{display:grid;margin-top:8px;padding:2px 0}
+.bl{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:4px 14px 4px 8px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.bls li+li{border-top:1px solid var(--line)}
+.bl-a{flex:none;width:52px;height:52px;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--acc) 38%,#17151d),#0d0c11)}.bl-a svg{display:block;width:100%;height:100%}
+.bl-r{color:var(--accent-text);font-weight:600}
+
+/* arena: the boss stands right, your hero left and close by, the button spans the bottom */
+.arh{margin-bottom:10px}
+.arena.ar2{height:clamp(400px,calc(100vh - 250px),540px)}
+.ar2 .a-name{left:16px;right:16px;top:14px;bottom:auto;max-width:none;z-index:2;text-shadow:0 1px 4px #000}.ar2 .a-name b{font-size:26px;letter-spacing:.01em;text-transform:none}.ar2 .a-name i{font-size:14px}
+.ar2 .a-boss{left:60%;bottom:112px;width:auto;height:calc(100% - 190px);aspect-ratio:1;max-width:86%}.ar2 .a-boss svg{height:100%}
+.ar2 .a-shadow{left:60%;bottom:102px}
+.ar2 .a-hero{left:6px;bottom:78px;width:36%;max-width:170px;opacity:1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
+.ar2 .a-act{left:14px;right:14px;bottom:14px;z-index:3}
+.ar2.go .a-boss{animation:bin .5s cubic-bezier(.2,1.2,.4,1) both}.ar2.go .a-hero{animation:hin .5s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes bin{from{transform:translateX(20%);opacity:0}}@keyframes hin{from{transform:translateX(-90%);opacity:0}}
+@media (prefers-reduced-motion:reduce){.ar2 .a-boss,.ar2.go .a-boss,.ar2.go .a-hero{animation:none}}
+.ar2 .bt-top{top:14px;left:16px;right:16px}.ar2 .bt-top{gap:12px}.ar2 .bt-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:20px;letter-spacing:.01em;text-transform:none}.ar2 .bt-hpn{white-space:nowrap;flex:none}
+.ar2 .bt-hpn{font:600 13px var(--ui);letter-spacing:0;color:#fff;font-variant-numeric:tabular-nums}
+.ar2 .bt-boss{top:42px;height:14px;left:16px;right:16px}.ar2 .bt-shield{top:59px;left:16px;right:16px}
+.ar2 .bt-round{top:68px;font:600 13px var(--ui);letter-spacing:0;text-transform:none;color:#fff}
+.ar2 .bt-hero{left:16px;right:16px;bottom:34px;width:auto;height:14px}
+.ar2 .bt-hpl{left:16px;right:auto;bottom:12px}.ar2 .bt-hint{left:auto;right:16px;bottom:12px;font:500 13px var(--ui);letter-spacing:0;text-transform:none;color:rgba(255,255,255,.8);text-shadow:0 1px 3px #000}
+.ar2 .bt-tag{bottom:56px;left:16px;font:600 12px var(--ui);letter-spacing:0;text-transform:none}
+.card.ar-i{margin-top:12px;font-size:14px}.ar-i .winc{color:var(--fg)}.ar-i .winc b{padding:3px 9px;margin-right:4px;border-radius:9px;background:var(--w);color:#14110a}
+.ar-p{margin-top:8px;color:var(--danger)}.ar-i>.linkb{display:block;margin-top:6px}
+.ar-m{display:grid;gap:6px;margin:10px 0;font-size:14px;line-height:1.4}
+
+/* after the fight */
+.fres{display:grid;justify-items:center;text-align:center;gap:6px}
+.fres-a{width:150px;height:150px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--acc) 45%,transparent),transparent 70%)}.fres-a>svg{display:block;width:100%;height:100%}
+.won .fres-a{animation:pop .5s cubic-bezier(.2,1.4,.4,1)}.lost .fres-a>svg{filter:grayscale(.35)}
+.fres h2{font-size:42px;line-height:1}.won h2{color:var(--accent-text)}
+.fres-s{font-size:15px;line-height:1.4}
+.fres-r{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin-top:6px;font:700 24px/1.2 var(--disp)}.fres-r .g{color:var(--accent-text)}
+.fres-go{margin-top:12px}.fres-go svg{width:36px;height:36px}
+.fres-q{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 24px;width:100%}.fres-q .linkb{min-height:44px;font-weight:600;font-size:15px}
+.fres .btip{width:100%;margin-top:8px;text-align:left;box-shadow:none;background:var(--panel2)}.fres>.small.muted{font-size:14px}.fres>.btn.full{margin-top:6px}
+.fres-l{width:100%;text-align:left}.fres-l summary{min-height:44px;display:grid;place-items:center;list-style:none;color:var(--muted);font-size:14px;cursor:pointer}.fres-l summary::-webkit-details-marker{display:none}
+.fres-l div{display:grid;gap:6px;max-height:40vh;overflow:auto;padding:10px 12px;border-radius:12px;background:var(--panel2);line-height:1.45}
+
+/* quests: title, how far, next step */
+.qhd>.row{gap:8px;flex:none}.qhd .idea{min-height:44px;padding:5px 14px;font-size:14px}.qhd .idea::before{inset:0}.qhd .idea svg{width:18px;height:18px}
+.qadd{padding:6px 16px 6px 12px;font-size:15px}
+.qcs{display:grid;gap:12px}.qcs+.foldr{margin-top:18px}
+:root[data-ui] .q.big.qc{display:block;padding:6px 14px 8px}.q.big.qc{border-color:var(--card-line,var(--line));background:var(--card-bg,var(--panel));box-shadow:var(--card-shadow,var(--shadow))}
+.qc-h{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:4px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.qc-t{flex:1;min-width:0;font-size:17px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.qc-ch{flex:none;display:grid;color:var(--muted)}.qc-ch svg{width:18px;height:18px;transform:rotate(90deg);transition:transform .2s}.qc.open .qc-ch svg{transform:rotate(-90deg)}
+.qc>.bar{margin:2px 0 6px}.qc .qm{font-size:13px}.qc-m{margin:0 0 2px}
+.qc-n{position:relative;display:flex;align-items:center;gap:8px;width:calc(100% + 8px);min-height:52px;margin-left:-8px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.qc-n .check{pointer-events:none}.qc-nt{flex:1;min-width:0;font-size:15px;line-height:1.35;overflow-wrap:anywhere}.qc-x{flex:none;font-size:14px;font-weight:600;color:var(--accent-text)}
+.qc-i[type=checkbox]{position:absolute;left:8px;width:28px;height:28px;margin:0;opacity:0;cursor:pointer}.qc-i:focus-visible+.check{outline:2px solid var(--accent);outline-offset:-6px;border-radius:14px}
+.qc.hop .qc-n{animation:qhop .35s cubic-bezier(.2,1.2,.4,1)}@keyframes qhop{from{transform:translateY(14px);opacity:0}}
+.qc-c{margin:4px 0 6px}
+.qc-s{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center}.qc-s .qc-n{min-height:44px;width:auto}.qc-s.done .qc-nt{text-decoration:line-through;color:var(--muted)}.qc-s .stx{padding:0 0 8px 44px;margin-left:-8px}.qc-s .x{width:40px}
+.qc form{margin:6px 0 10px}
+.qc-a{display:flex;flex-wrap:wrap;align-items:center;gap:0 22px;margin-top:4px}.qc-a .linkb{min-height:44px;font-size:14px;font-weight:600}:root[data-ui] .linkb.qc-del{color:var(--danger)}
+.card.qdl{display:grid;margin-top:8px;padding:2px 14px}.qdl li{display:flex;align-items:center;gap:16px;min-height:56px}.qdl li+li{border-top:1px solid var(--line)}.qdl .fr-t{overflow-wrap:anywhere}.qdl .linkb{min-height:44px;font-size:14px}
+
+/* settings: four groups of rows */
+.sets{display:grid;gap:14px}:root[data-ui] .sets .card.set-g{margin-top:0;margin-bottom:0}
+.set-r{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 0}.set-r.col{display:block}.set-g>.cap~.set-r+*,.set-g>*+.set-r{border-top:1px solid var(--line)}.set-g>.cap+.set-r{border-top:0}
+.set-t{flex:1;min-width:0;display:grid;gap:2px}.set-t b,.set-n>b{font-size:15px;font-weight:600;overflow-wrap:anywhere}.set-r .small,.set-g>p.small{font-size:13px;line-height:1.4}
+.set-b{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 4px}.set-b label.btn{cursor:pointer}.set-b input[type=time]{width:118px;flex:none}.set-b .linkb{min-height:44px;padding:0 6px;font-size:14px}
+.set-n>b{flex:1}.set-n input{width:min(190px,56%)!important}
+.set-g .foldr{margin:0;padding:8px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;box-shadow:none}:root[data-ui] .set-g>.cap+.foldr{border-top:0}
+.set-g .gcrow{margin:0;padding:12px 0}.set-g .gch b{font-size:15px}
+.set-th{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.set-th .chip{padding:9px 4px;font-size:14px;letter-spacing:0;text-transform:none}
+.set-ui{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px;margin:14px 0 10px}
+.uim{display:grid;gap:6px;justify-items:center;padding:0;border:0;background:none;color:var(--fg);font:600 13px/1.3 var(--ui);cursor:pointer}.uim b{font-weight:600}
+.uim-s{display:grid;grid-template-rows:1fr 14px;gap:5px;width:100%;height:68px;padding:9px;border-radius:14px;background:var(--a);box-shadow:0 0 0 1px var(--line2);grid-template-columns:1fr 1fr}
+.uim-s i{border-radius:6px;background:var(--b);box-shadow:0 0 0 1px rgba(110,110,160,.16)}.uim-s i:first-child{grid-column:1/-1}.uim-s i:last-child{background:var(--c)}
+.uim[aria-pressed=true] .uim-s{box-shadow:0 0 0 3px var(--accent)}.uim[aria-pressed=true] b{color:var(--accent-text)}
+.um-arcade,.um-arcade i,.um-blocky,.um-blocky i{border-radius:0!important}.um-pixelrpg,.um-pixelrpg i{border-radius:3px!important}.um-arcade i{box-shadow:2px 2px 0 #000}.um-blocky i{box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.4)}.um-bloom i,.um-console i{border-radius:10px}
+:root[data-theme="light"] .qc .stp.s-wait{color:#855500}:root[data-theme="light"] .qc .stp.s-doing{color:#235bb8}:root[data-theme="light"] .qc .stp.s-block{color:#b02c2c}
+/* the same screens in the other interface styles: their own corners and frames, and letters that stay readable */
+:root[data-ui] .qhd .idea{background:var(--panel2);color:var(--fg)}
+:root[data-ui="arcade"] .foldr,:root[data-ui="arcade"] .potc,:root[data-ui="arcade"] .bl-a,:root[data-ui="arcade"] .dgn-f,:root[data-ui="arcade"] .dgn>.infob,:root[data-ui="arcade"] .ar-i .winc b,:root[data-ui="blocky"] .foldr,:root[data-ui="blocky"] .potc,:root[data-ui="blocky"] .bl-a,:root[data-ui="blocky"] .dgn-f,:root[data-ui="blocky"] .dgn>.infob,:root[data-ui="blocky"] .ar-i .winc b{border-radius:0}
+:root[data-ui="pixelrpg"] .foldr,:root[data-ui="pixelrpg"] .potc,:root[data-ui="pixelrpg"] .bl-a,:root[data-ui="pixelrpg"] .dgn-f,:root[data-ui="pixelrpg"] .dgn>.infob,:root[data-ui="pixelrpg"] .ar-i .winc b{border-radius:4px}
+:root[data-ui="arcade"] .foldr{width:calc(100% - 2*var(--px));margin-left:var(--px);border:var(--px) solid var(--line);box-shadow:3px 3px 0 var(--edge)}
+:root[data-ui="blocky"] .foldr{border:2px solid #000;background:var(--tex),var(--panel);box-shadow:inset 3px 3px 0 var(--hi),inset -3px -3px 0 var(--lo)}
+:root[data-ui="pixelrpg"] .foldr{width:calc(100% - 4px);margin-left:2px;border:0;background:var(--panel);box-shadow:var(--bev)}
+:root[data-ui] .set-g .foldr{width:100%;margin-left:0;border:0;border-top:1px solid var(--line);background:none;box-shadow:none}
+:root[data-ui="blocky"] p.dgn-m.small.muted,:root[data-ui="blocky"] .arh .small{color:#fff;text-shadow:1px 1px 0 #000,0 0 4px #000}
+:root[data-ui="blocky"] .dgn-n,:root[data-ui="blocky"] .fres-r{font-size:20px}:root[data-ui="blocky"] .fres h2{font-size:32px}:root[data-ui="blocky"] .won h2{color:var(--accent-text)}:root[data-ui="blocky"] .ar2 .a-name b{font-size:20px}
+:root[data-ui="pixelrpg"] .fres h2{font-size:38px}
+:root[data-ui="arcade"] .dgn-n{font-size:16px;line-height:1.35}:root[data-ui="arcade"] .fres-r{font-size:15px;line-height:1.6}:root[data-ui="arcade"] .fres h2{font-size:28px!important}
+:root[data-ui="arcade"] .dgn-k,:root[data-ui="arcade"] .dgn-f,:root[data-ui="arcade"] .dgn .fired,:root[data-ui="arcade"] .ar-i .fired,:root[data-ui="arcade"] .potc,:root[data-ui="arcade"] .winc,:root[data-ui="arcade"] .fr-t b,:root[data-ui="arcade"] .qc-nt,:root[data-ui="arcade"] .qc-x,:root[data-ui="arcade"] .set-t b,:root[data-ui="arcade"] .set-n>b,:root[data-ui="arcade"] .uim,:root[data-ui="arcade"] .fres-s,:root[data-ui="arcade"] .fres-l summary,:root[data-ui="arcade"] .ar-m,:root[data-ui="arcade"] .card.ar-i,:root[data-ui="arcade"] .ar2 .bt-hpn,:root[data-ui="arcade"] .ar2 .bt-round,:root[data-ui="arcade"] .ar2 .bt-hint{font-size:18px;line-height:1.2}
+:root[data-ui="arcade"] .qc-t,:root[data-ui="arcade"] .winc b{font-size:21px;line-height:1.15}
+:root[data-ui="arcade"] .btn.pri.dgn-go,:root[data-ui="arcade"] .btn.pri.fightbtn,:root[data-ui="arcade"] .btn.pri.fres-go{font-size:13px;line-height:1.5}
+:root[data-ui="arcade"] .qc-a .linkb,:root[data-ui="arcade"] .fres-q .linkb,:root[data-ui="arcade"] .set-b .linkb,:root[data-ui="arcade"] .qdl .linkb,:root[data-ui="arcade"] .ar-i .linkb,:root[data-ui="arcade"] .dgn-k9 .linkb{font:400 18px var(--ui)}
+:root[data-ui="blocky"] .qhd h2{font-size:22px!important;letter-spacing:0}
+.fres p{text-wrap:balance}
+:root[data-ui="blocky"] .ar2 .bt-name{font-size:16px}:root[data-ui="blocky"] .ar2 .bt-pop.pet{font-size:14px}
+:root[data-ui="arcade"] .ar2 .bt-name{font-size:12px;line-height:18px}:root[data-ui="arcade"] .ar2 .bt-pop{font-size:17px}:root[data-ui="arcade"] .ar2 .bt-pop.pet,:root[data-ui="arcade"] .ar2 .bt-pop.small{font-size:12px}:root[data-ui="arcade"] .ar2 .bt-pop.crit,:root[data-ui="arcade"] .ar2 .bt-pop.hcrit{font-size:21px}
+:root[data-ui="arcade"] .ar2 .bt-banner{font-size:26px}:root[data-ui="arcade"] .ar2 .bt-banner.p2,:root[data-ui="blocky"] .ar2 .bt-banner.p2{font-size:20px}:root[data-ui="blocky"] .ar2 .bt-banner{font-size:36px}
 /* new things (app-new.js): one small "!" badge per element. --nwr is the ring that lifts it off whatever it sits on */
 .nwb{--nwr:var(--panel);display:inline-grid;place-items:center;flex:none;box-sizing:border-box;width:16px;height:16px;border-radius:50%;background:var(--accent);color:var(--accent-ink);box-shadow:0 0 0 2px var(--nwr);font:800 11px/16px system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:0;text-shadow:none;text-transform:none;vertical-align:middle;pointer-events:none}
 .nwb::before{content:"!"}

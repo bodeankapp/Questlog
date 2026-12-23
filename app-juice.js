@@ -19,7 +19,7 @@ function jSparks(host,x,y,n,col,dist,dur,delay){for(var i=0;i<n;i++){var a=(i+Ma
     if(delay)s.style.opacity=0;}}
 
 /* ---------- settings ---------- */
-function juiceCard(){var on=juiceOn();return '<div class="card" style="margin-top:12px"><div class="row sp"><div><span class="cap">Effects and vibration</span><p class="small muted" style="margin:4px 0 0">Sparks, chest openings and a tiny buzz when you tick something off.</p></div><button class="jsw" role="switch" data-act="juice-fx" aria-checked="'+on+'" aria-label="Effects and vibration"><i></i></button></div></div>';}
+function juiceCard(){var on=juiceOn();return setRow('Effects and vibration','Sparks, chest openings and a tiny buzz when you tick something off.','<button class="jsw" role="switch" data-act="juice-fx" aria-checked="'+on+'" aria-label="Effects and vibration"><i></i></button>');}
 
 /* ---------- opening a chest ---------- */
 /* ui.modal type 'loot' first shows as a closed chest; m.juiced marks it opened, and then the normal loot window is drawn.
