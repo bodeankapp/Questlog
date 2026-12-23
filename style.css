@@ -932,3 +932,4 @@ button.bty{cursor:pointer}.bty.ok{min-height:44px;color:var(--accent-text);font-
 :root[data-ui="pixelrpg"] .hs-chip{background:rgba(24,32,70,.92);box-shadow:inset 2px 2px 0 rgba(255,255,255,.2),0 0 0 2px var(--hero-accent)}
 :root[data-ui="blocky"] :is(.hs-pow,.hs-lv,.hs-line,.is-st) b{font-weight:400}:root[data-ui="pixelrpg"] :is(.hs-pow,.hs-lv,.hs-line,.is-st) b,:root[data-ui="pixelrpg"] .gt-l{font-weight:800}:root[data-ui="pixelrpg"] .gt-l{font-size:13px}
 .srows .srh{position:relative}.srows .srh>.nw-cell{top:-5px;left:-5px;right:auto}.hs-line,.supp-b{position:relative}.hs-line>.nw-cell,.supp-b>.nw-cell{top:-6px;right:-2px}.hstage .pd-c>.nw-cell{top:-6px;right:-6px;--nwr:#14141f}
+.srh:has(.gt-u)>.nw-cell{display:none}
