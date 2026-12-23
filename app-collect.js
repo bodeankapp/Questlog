@@ -33,20 +33,25 @@ var BGS=[
   {id:'whisperwood',name:'Whisperwood',need:'level_10',css:"linear-gradient(160deg,rgba(8,8,16,.55),transparent 42%),url('bg/whisperwood.png') center/cover no-repeat,#0b0b14"},
   {id:'fallen',name:'Fallen Kingdom',need:'boss_1',css:"url('bg/fallen-kingdom.png') center/cover no-repeat,#0b0b14"},
   {id:'crystal',name:'Crystal Hollow',need:'quests_100',css:"url('bg/crystal-hollow.png') center/cover no-repeat,#0b0b14"},
-  {id:'ember',name:'Ember Depths',need:'chests_25',css:"url('bg/ember-depths.png') center/cover no-repeat,#0b0b14"},
-  /* fit:1 = show the whole picture (contain) on any stage shape; the leftover space is a blurred, darkened copy (fill) */
+  {id:'ember',name:'Ember Depths',need:'chests_25',fit:1,img:'bg/ember-depths.webp',fill:'bg/ember-depths-fill.webp',pos:'center'},
+  /* fit:1 = show the whole picture (contain) on any stage shape; the leftover space is a blurred, darkened copy (fill).
+     shade:1 = bright picture: a soft dark fade behind the name, level and gold at the top of the stage (not on the swatch) */
   {id:'skytemple',name:'Sky Temples',need:'journal_50',fit:1,img:'bg/sky-temples.webp',fill:'bg/sky-temples-fill.webp',pos:'center'},
-  {id:'moonlake',name:'Moonlake Keep',need:'perfect_days_30',css:"url('bg/moonlake-keep.png') center/cover no-repeat,#0b0b14"},
+  {id:'moonlake',name:'Moonlake Keep',need:'perfect_days_30',fit:1,shade:1,img:'bg/moonlake-keep.webp',fill:'bg/moonlake-keep-fill.webp',pos:'center'},
+  {id:'terrace',name:'Sunset Terrace',need:'all_skills_10',fit:1,shade:1,img:'bg/sunset-terrace.webp',fill:'bg/sunset-terrace-fill.webp',pos:'center'},
   {id:'gravewatch',name:'Gravewatch',need:'streak_100',px:1,css:"url('bg/gravewatch.png') center/cover no-repeat,#0b0b14"},
   {id:'rust',name:'Rust Horizon',need:'focus_100h',px:1,css:"url('bg/rust-horizon.png') center/cover no-repeat,#0b0b14"},
   {id:'frostspire',name:'Frostspire',need:'level_75',css:"url('bg/frostspire.png') center/cover no-repeat,#0b0b14"},
-  {id:'valley',name:'Sunlit Valley',need:'first_weekly',css:"linear-gradient(160deg,rgba(8,8,16,.55),transparent 42%),url('bg/sunny-valley.png') center/cover no-repeat,#0b0b14"},
+  {id:'valley',name:'Sunlit Valley',need:'first_weekly',fit:1,shade:1,img:'bg/sunlit-valley.webp',fill:'bg/sunlit-valley-fill.webp',pos:'center'},
+  {id:'pier',name:'Lantern Pier',need:'journal_streak_7',fit:1,shade:1,img:'bg/lantern-pier.webp',fill:'bg/lantern-pier-fill.webp',pos:'center'},
   {id:'goldcave',name:'Golden Grotto',need:'legendary',css:"linear-gradient(160deg,rgba(8,8,16,.55),transparent 42%),url('bg/golden-cave.png') center/cover no-repeat,#0b0b14"},
   {id:'amethyst',name:'Amethyst Cavern',need:'skill_25',css:"url('bg/amethyst-cave.png') center/cover no-repeat,#0b0b14"}
 ];
 BGS.forEach(function(b){if(b.fit)b.css="url('"+b.img+"') "+(b.pos||'center')+"/contain no-repeat,url('"+b.fill+"') center/cover no-repeat,#0b0b14";});
-(function(){var css=BGS.map(function(b){var sel='[data-bg="'+b.id+'"]';return '.stage3d'+sel+',.bgsw'+sel+'{background:'+b.css+(b.px?';image-rendering:pixelated':'')+'}'+
-  (b.fit&&b.heroPos&&b.heroPos!==(b.pos||'center')?'\n.stage3d.hero3d'+sel+'{background-position:'+b.heroPos+',center}':'');}).join('\n'),s=document.createElement('style');s.id='bg-css';s.textContent=css;document.head.appendChild(s);})();
+/* on the tall Hero stage the labels reach lower (XP text), so the fade does too */
+function bgShade(a,z){return 'linear-gradient(rgba(8,8,16,.5),rgba(8,8,16,.45) '+a+'px,transparent '+z+'px),';}
+(function(){var css=BGS.map(function(b){var sel='[data-bg="'+b.id+'"]';return '.stage3d'+sel+',.bgsw'+sel+'{background:'+b.css+(b.px?';image-rendering:pixelated':'')+'}'+(b.shade?'\n.stage3d'+sel+'{background:'+bgShade(56,110)+b.css+'}\n.stage3d.hero3d'+sel+'{background:'+bgShade(100,170)+b.css+'}':'')+
+  (b.fit&&b.heroPos&&b.heroPos!==(b.pos||'center')?'\n.stage3d.hero3d'+sel+'{background-position:'+(b.shade?'0 0,':'')+b.heroPos+',center}':'');}).join('\n'),s=document.createElement('style');s.id='bg-css';s.textContent=css;document.head.appendChild(s);})();
 function bgById(id){return BGS.filter(function(b){return b.id===id;})[0]||null;}
 function bgOpen(b){return !b.need||!!(state&&state.achievements&&state.achievements[b.need]);}
 function bgNow(){var b=bgById(state&&state.bg);return b&&bgOpen(b)?b.id:'dusk';}
