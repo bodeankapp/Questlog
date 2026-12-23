@@ -1,10 +1,16 @@
 /* Shared shapes of the mythics of G2 (drake, golem, critic, behemoth, hydra, sunk): torso arcs, hanging cloth, capes, crystals, feathers, light.
    Angles: 0 = front (+z), growing towards +x (the hero's left); PI = back. */
-import {THREE,C,rng,geo,loft,plate,mesh,group,place,bake} from '../kit.js';
-import {tube,fur} from '../bosskit.js';
+import {THREE,C,rng,geo,loft,plate as fullPlate,rock as fullRock,mesh,group,place,bake} from '../kit.js';
+import {tube,fur,hull as fullHull} from '../bosskit.js';
 import {swing} from '../body.js';
 export * from '../bosskit.js';
 export {swing};
+/* triangle diet: nobody sees the back of a plate that lies on armour. drop(g,fn): fn(middle, normal) true = leave this facet out */
+export function drop(g,fn){if(g.index)g=g.toNonIndexed();const p=g.attributes.position,v=[],a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),n=new THREE.Vector3(),m=new THREE.Vector3();for(let i=0;i<p.count;i+=3){a.fromBufferAttribute(p,i);b.fromBufferAttribute(p,i+1);c.fromBufferAttribute(p,i+2);m.copy(a).add(b).add(c).divideScalar(3);n.copy(b).sub(a).cross(c.clone().sub(a)).normalize();if(!fn(m,n,a,b,c))v.push(...a,...b,...c);}return geo(v);}
+export const plate=(p,d,{bevel=0}={})=>drop(fullPlate(p,d,{bevel}),(m,n,a,b,c)=>Math.max(a.z,b.z,c.z)<-d/2+bevel+1e-4);
+/* stones that lie on something: without the underside */
+export const rock=(r,seed,jag)=>drop(fullRock(r,seed,jag),m=>m.y<-r*.45);
+export const hull=(s,o)=>drop(fullHull(s,o),(m,n)=>Math.abs(n.y)>.93&&m.y<0);
 export const PI=Math.PI,SD=[['L',1],['R',-1]];
 const col=c=>new THREE.Color(c),lerp=(a,b,t)=>a+(b-a)*t,sat=t=>Math.max(0,Math.min(1,t));
 export {lerp,sat};
@@ -46,14 +52,14 @@ export function cape({len=1.4,w0=.36,w1=.66,nx=8,ny=6,sweep=.16,torn=.2,seed=1,z
   const P=[];for(let y=0;y<=ny;y++)P.push(Array.from({length:nx+1},(_,i)=>at(2*i/nx-1,y/ny)));
   const row=(v0,v1,o)=>geo(grid([v0,v1].map(v=>Array.from({length:nx+1},(_,i)=>at(2*i/nx-1,v,o)))));
   return {at,g:geo(grid(P)),edge:(h=.06,o=.012)=>row(1-h,1.005,o),row,side:(s,w=.10,o=.012)=>geo(grid(Array.from({length:ny+1},(_,y)=>[at(s,y/ny,o),at(s*(1-w),y/ny,o)])))};}
-/* six-sided crystal along +y with a slanted point */
-export const crystal=(r,h,{n=6,seed=1,lean=.25}={})=>{const q=rng(seed),k=.55+q()*.16;return loft([{y:0,rx:r*.72,rz:r*.72},{y:h*.18,rx:r,rz:r},{y:h*k,rx:r*.82,rz:r*.82},{y:h,rx:.004,rz:.004,x:(q()-.5)*r*lean*4,z:(q()-.5)*r*lean*4}],{n,rot:q()*2,cap:false,jag:.06,seed});};
+/* five-sided crystal along +y with a slanted point */
+export const crystal=(r,h,{n=5,seed=1,lean=.25}={})=>{const q=rng(seed),k=.55+q()*.16;return drop(loft([{y:0,rx:r*.72,rz:r*.72},{y:h*.18,rx:r,rz:r},{y:h*k,rx:r*.82,rz:r*.82},{y:h,rx:.004,rz:.004,x:(q()-.5)*r*lean*4,z:(q()-.5)*r*lean*4}],{n,rot:q()*2,cap:false,jag:.06,seed}),(m,k,a,b,c)=>Math.min(a.distanceToSquared(b),b.distanceToSquared(c),a.distanceToSquared(c))<3e-4*r*Math.min(1,h));};
 /* cluster of glowing crystals: list of [x,y,z,r,h,tiltX,tiltZ]; colour runs from lo at the root to hi at the tip */
 export const cluster=(list,lo,hi,tip,seed=1)=>list.map(([x,y,z,r,h,a=0,b=0],i)=>lit(crystal(r,h,{seed:seed+i*7}),lo,hi,{at:[x,y,z],rot:[a,0,b],seed:i,fn:(X,Y)=>[blend(lo,hi,Y/h*.8),blend(hi,tip,Y/h*1.3)]}));
 /* feather along +y, bends to -z, raised quill */
-export function feather(l,w,{bend=.25,n=4,seed=1,notch=.12}={}){const r=rng(seed),R=[];for(let i=0;i<=n;i++){const u=i/n,e=w*(i===n?.04:.55+.70*Math.sin(u*2.55))*(1+(r()-.5)*.2),y=l*u*(1-bend*.25*u),z=-l*bend*u*u,d=i?notch*l*(i===n?0:1):0;R.push([[-e,y-d,z],[0,y,z+w*.30],[e,y-d,z]]);}return geo(grid(R));}
+export function feather(l,w,{bend=.25,n=3,seed=1,notch=.12}={}){const r=rng(seed),R=[];for(let i=0;i<=n;i++){const u=i/n,e=w*(i===n?.04:.55+.70*Math.sin(u*2.55))*(1+(r()-.5)*.2),y=l*u*(1-bend*.25*u),z=-l*bend*u*u,d=i?notch*l*(i===n?0:1):0;R.push([[-e,y-d,z],[0,y,z+w*.30],[e,y-d,z]]);}return geo(grid(R));}
 /* outline cut like a jewel: rises to a middle point, flat behind */
-export function cut(p,h,back=.02,c=[0,0]){const v=[];p.forEach((a,i)=>{const b=p[(i+1)%p.length];v.push(a[0],a[1],0,b[0],b[1],0,c[0],c[1],h,b[0],b[1],0,a[0],a[1],0,c[0],c[1],-back);});return geo(v);}
+export function cut(p,h,back=0,c=[0,0],two=0){const v=[];p.forEach((a,i)=>{const b=p[(i+1)%p.length];v.push(a[0],a[1],0,b[0],b[1],0,c[0],c[1],h);if(two)v.push(b[0],b[1],0,a[0],a[1],0,c[0],c[1],-back);});return geo(v);}
 export const star=(n,R,r,rot=PI/2)=>Array.from({length:n*2},(_,i)=>{const a=rot+i/(n*2)*PI*2,q=i%2?r:R;return[Math.cos(a)*q,Math.sin(a)*q];});
 export const HEART=[[0,-.62],[.30,-.32],[.52,.02],[.50,.32],[.30,.46],[.12,.42],[0,.26],[-.12,.42],[-.30,.46],[-.50,.32],[-.52,.02],[-.30,-.32]];
 /* a piece that moves: outer group stays put, inner one is baked and may move */

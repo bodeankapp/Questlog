@@ -22,7 +22,7 @@ export function door({w=.105,h=.17,y=-.235,frame=S.pale,frame2=S.stone,leaf='#8a
   [1,-1].forEach(d=>{const g=group(mesh(plate(lf,.026),leaf,{jit:.16}),...[.10,.60,1.10,1.60].map((t,i)=>mesh(box(w*.98,.028,.040),trim,{...G,at:[w*.49,y+.03+h*t,0]})),mesh(gem(.022,1),trim,{...G,at:[w*.80,y+h*.9,.0],scale:[1,1,1.6]}));s.push(place(group(place(g,[-w*.98,0,0])),[d*(w+.012),0,.09],[0,-d*open,0],[-d,1,1]));});
   return s;}
 export function build(o){const X=kit(o),{put,both}=X,T='torso',M=mesh,q=rng(7);
-  put(T,M(arc(grow(.012),{n:11,tw:1,jag:.02,seed:4}),S.under,{jit:.12}));
+  put(T,M(arc(grow(.012),{n:9,tw:1,jag:.02,seed:4}),S.under,{jit:.12}));
   /* chest: heavy fitted blocks with dark joints between them */
   const block=(y,a,w,h,d,c,off=.02,tip=0,cor=.22,s=1)=>{const k=()=>1-q()*.10,x=w/2,z=h/2,e=Math.min(w,h)*cor,p=[[-x+e,-z],[x-e,-z],[x*k(),-z+e],[x*k(),z-e],[x-e,z],[-x+e,z],[-x*k(),z-e],[-x*k(),-z+e]];return outward(M(plate(p,d,{bevel:.022}),c,{seed:s*7+3,jit:.12,grad:.26}),y,a,off,tip);};
   [1,-1].forEach((d,i)=>{put(T,block(.625,d*.80,.34,.30,.13,S.stone,.055,-.20,.26,1+i),block(.60,d*1.36,.30,.30,.11,S.stone2,.03,-.10,.24,3+i),block(.375,d*.90,.25,.19,.11,S.stone2,.055,.10,.22,5+i),block(.345,d*1.42,.27,.20,.10,S.stone,.03,.05,.2,7+i),

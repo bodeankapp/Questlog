@@ -1,10 +1,10 @@
 /* Boots of the Long Rest: a volcano that went to sleep. Columns of basalt stand round the ankle like a crater, fire still glows between them, and moss with small
    white flowers has grown where the lava cooled. Effect: embers and a wisp of smoke from the crater, light under every step. */
-import {THREE,C,rng,geo,loft,plate,gem,rock,mesh,group,place,PI,kit,hull,pipe,lit,light,halo,live,cut,star,paintBy,ramp,blend} from './g2.js';
+import {THREE,C,rng,geo,loft,plate,gem,rock,mesh,group,place,PI,kit,hull,pipe,lit,light,halo,live,cut,star,paintBy,ramp,blend,lerp} from './g2.js';
 import {fx} from '../fx.js';
 const S={r1:'#73737c',r2:'#54535f',r3:'#393844',claw:'#1d181c',claw2:'#c96a3a',moss:'#7f9a3c',moss2:'#557331',fire:[[0,'#ffe27a'],[.4,'#ff8a22'],[1,'#c42c0a']],glow:'#ff7a22',petal:'#fff3e0',core:'#ffc23a'};
 /* six-sided column from the foot of the shaft up and outwards */
-const column=(a,r0,r1,w,y0,y1,sd)=>{const s=Math.sin(a),c=Math.cos(a);return loft([{y:y0,rx:w*.92,rz:w*.92,x:s*r0,z:c*r0},{y:y0+(y1-y0)*.55,rx:w,rz:w,x:s*(r0+r1)/2.05,z:c*(r0+r1)/2.05},{y:y1-.012,rx:w*1.02,rz:w*1.02,x:s*r1,z:c*r1},{y:y1+.010*(sd%3-1),rx:w*.84,rz:w*.84,x:s*r1,z:c*r1}],{n:6,rot:a+sd,jag:.05,seed:sd});};
+const column=(a,r0,r1,w,y0,y1,sd)=>{const s=Math.sin(a),c=Math.cos(a);return loft([{y:y0,rx:w*.92,rz:w*.92,x:s*r0,z:c*r0},{y:y0+(y1-y0)*.55,rx:w,rz:w,x:s*(r0+r1)/2.05,z:c*(r0+r1)/2.05},{y:y1-.012,rx:w*1.02,rz:w*1.02,x:s*r1,z:c*r1},{y:y1+.010*(sd%3-1),rx:w*.84,rz:w*.84,x:s*r1,z:c*r1}],{n:5,rot:a+sd,jag:.05,seed:sd});};
 export const pad=(r,sd,c,at,sc=[1,.55,1],rot)=>mesh(rock(r,sd,.22),c,{at,scale:sc,rot,seed:sd,jit:.20,grad:.35});
 export const flower=(s,c,m,at,rot,n=5)=>place(group(mesh(cut(star(n,s,s*.52),.010,.0),c,{jit:.05,grad:0}),mesh(gem(s*.30,1),m,{kind:'glow',at:[0,0,.010]})),at,rot);
 /* one foot (d = side): stone plates over a glowing core */
@@ -29,8 +29,9 @@ export function build(o){const X=kit(o),{put,both}=X,M=mesh,f=ramp(S.fire);
       flower(.058,S.petal,S.core,[d*.075,.180,.075],[-.7,d*.35,0]),flower(.046,S.petal,S.core,[d*.10,.120,.215],[-.6,d*.5,.3]),flower(.040,S.petal,S.core,[-d*.055,.155,.10],[-.6,-d*.4,.6]));
     /* the crater: fire inside, columns around it, higher on the outside */
     put(N,paintBy(loft([{y:-.60,rx:.150,rz:.158},{y:-.40,rx:.196,rz:.202},{y:-.235,rx:.236,rz:.240}],{n:9,cap:false}),(x,y)=>f((y+.24)/-.42),{kind:'glow'}),paintBy(loft([{y:-.235,rx:.236,rz:.240},{y:-.29,rx:.125,rz:.13}],{n:8,cap:false}),(x,y)=>f((-.22-y)/.09*.6),{kind:'glow'}));
-    const n=9;for(let k=0;k<n;k++){const a=(k+.5)/n*PI*2,out=Math.sin(a)*d,h=-.215+.085*Math.max(0,out)+.035*Math.max(0,-Math.cos(a))+(q()-.5)*.055,c=[S.r1,S.r2,S.r1,S.r3,S.r2][k%5];put(N,M(column(a,.158,.242,.074+q()*.010,-.545+q()*.04,h,k+i*10),c,{seed:k,jit:.13,grad:.42}));
+    const n=8;for(let k=0;k<n;k++){const a=(k+.5)/n*PI*2,out=Math.sin(a)*d,h=-.215+.085*Math.max(0,out)+.035*Math.max(0,-Math.cos(a))+(q()-.5)*.055,c=[S.r1,S.r2,S.r1,S.r3,S.r2][k%5];put(N,M(column(a,.158,.242,.074+q()*.010,-.545+q()*.04,h,k+i*10),c,{seed:k,jit:.13,grad:.42}));
       if(k%4!==1)put(N,pad(.074+q()*.014,k+3,k%2?S.moss:S.moss2,[Math.sin(a)*.238,h+.006,Math.cos(a)*.238],[1.15,.46,1.15]));
+      if(k%2===0){const w=.086,p=(u,x)=>{const y=-.52+(h+.50)*u,r=lerp(.158,.242,Math.min(1,u*1.02))+w*.93;return [Math.sin(a)*r+Math.cos(a)*x,y,Math.cos(a)*r-Math.sin(a)*x];},z=[[.16,.0],[.34,.020],[.48,-.018],[.66,.016],[.86,-.004]],e=[.002,.011,.013,.010,.001],v=[];for(let j=0;j<4;j++){const A=p(z[j][0],z[j][1]-e[j]),B=p(z[j][0],z[j][1]+e[j]),D=p(z[j+1][0],z[j+1][1]+e[j+1]),E=p(z[j+1][0],z[j+1][1]-e[j+1]);v.push(...A,...B,...D,...A,...D,...E);}put(N,M(geo(v),k%4?'#ff7a1e':'#ffa838',{kind:'glow'}));}
       if(k%5===0||k===7)put(N,M(pipe([[Math.sin(a)*.275,h,Math.cos(a)*.275,.022],[Math.sin(a)*.290,h-.07,Math.cos(a)*.290,.017],[Math.sin(a)*.272,h-.15-.05*q(),Math.cos(a)*.272,0]],{n:4,seed:k}),S.moss2,{jit:.2}));
       if(k%4===2)put(N,flower(.052,S.petal,S.core,[Math.sin(a)*.275,h+.040,Math.cos(a)*.262],[-.5,a,0]));}
     /* broken pieces that float up from the crater */

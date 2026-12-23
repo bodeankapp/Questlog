@@ -4,14 +4,14 @@ import {THREE,C,rng,geo,plate,gem,mesh,group,place,PI,kit,hull,pipe,lit,light,ha
 import {fx} from '../fx.js';
 const G={kind:'metal'};
 /* where a pendant hangs: low on most chest pieces, small and high above the door of the Heartstone */
-export function spot(o,s=1){const c=o.eq&&o.eq.chest,door=c&&/golem/.test(c.id||'');return door?{at:[0,.815,.535],k:.62*s,z:.50}:{at:[0,.575,.51],k:s,z:.49};}
+export function spot(o,s=1){const c=o.eq&&o.eq.chest,door=c&&/golem/.test(c.id||'');return door?{at:[0,.775,.545],k:.54*s,z:.50}:{at:[0,.575,.51],k:s,z:.49};}
 /* cord round the neck: list of beads along a curve. bead(i) -> mesh or null */
-export function cord(p,c,c2,{r=.013,n=15,kind='metal',size=.026}={}){const y=p.at[1],z=p.z,P=[[.012,y+.12*p.k,z],[.13,Math.max(y+.12*p.k+.03,.72),z-.035],[.265,.845,.325],[.31,.93,.06],[.17,.985,-.20],[0,1.0,-.27]],V=new THREE.CatmullRomCurve3(P.map(a=>new THREE.Vector3(...a)),false,'centripetal'),L=V.getSpacedPoints(n);
-  return [1,-1].flatMap(d=>[mesh(pipe(V.getSpacedPoints(12).map(a=>[d*a.x,a.y,a.z,r]),{n:4}),c,{kind}),...L.slice(1,-1).map((a,i)=>mesh(gem(size*(i%3===1?1.25:.85),1),i%3===1?c2:c,{kind:i%3===1?'glow':kind,at:[d*a.x,a.y,a.z],seed:i}))]);}
+export function cord(p,c,c2,{r=.013,n=11,kind='metal',size=.026}={}){const y=p.at[1],z=p.z,P=[[.012,y+.12*p.k,z],[.13,Math.max(y+.12*p.k+.03,.72),z-.035],[.265,.845,.325],[.31,.93,.06],[.17,.985,-.20],[0,1.0,-.27]],V=new THREE.CatmullRomCurve3(P.map(a=>new THREE.Vector3(...a)),false,'centripetal'),L=V.getSpacedPoints(n);
+  return [1,-1].flatMap(d=>[mesh(pipe(V.getSpacedPoints(8).map(a=>[d*a.x,a.y,a.z,r]),{n:4}),c,{kind}),...L.slice(1,-1).map((a,i)=>mesh(gem(size*(i%3===1?1.25:.85),1),i%3===1?c2:c,{kind:i%3===1?'glow':kind,at:[d*a.x,a.y,a.z],seed:i}))]);}
 /* bodies of light that move: every body = {path(u,t) -> [x,y,z], R(u) thickness, col: ramp from tail to head, seg}. One mesh for all; every corner is laid again each tick */
-export function serpents(list,{n=5}={}){const tot=list.reduce((s,b)=>s+b.seg*n*6,0),A=new Float32Array(tot*3),K=new Float32Array(tot*3),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(A,3));g.setAttribute('color',new THREE.BufferAttribute(K,3));let o=0;
+export function serpents(list,{n=4}={}){const tot=list.reduce((s,b)=>s+b.seg*n*6,0),A=new Float32Array(tot*3),K=new Float32Array(tot*3),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(A,3));g.setAttribute('color',new THREE.BufferAttribute(K,3));let o=0;
   /* colour: light along the spine, bright belly rings, darker sides */
-  list.forEach((b,bi)=>{for(let s=0;s<b.seg;s++)for(let k=0;k<n;k++){const c=b.col((s+.5)/b.seg),top=k===0||k===n-1?1.12:k===2?.70:.52,f=top*((s%4===0&&k!==2)?1.35:(s+k)%2?1:.86);for(let j=0;j<6;j++){K[o]=Math.min(1.1,c.r*f);K[o+1]=Math.min(1.1,c.g*f);K[o+2]=Math.min(1.1,c.b*f);o+=3;}}});
+  list.forEach((b,bi)=>{for(let s=0;s<b.seg;s++)for(let k=0;k<n;k++){const c=b.col((s+.5)/b.seg),top=k===0||k===n-1?1.12:k===2?.66:.56,f=top*((s%4===0&&k!==2)?1.35:(s+k)%2?1:.86);for(let j=0;j<6;j++){K[o]=Math.min(1.1,c.r*f);K[o+1]=Math.min(1.1,c.g*f);K[o+2]=Math.min(1.1,c.b*f);o+=3;}}});
   const m=mesh(geo([0,0,0,0,0,0,0,0,0]),'#ffffff',{kind:'glow'});m.geometry.dispose();m.geometry=g;m.frustumCulled=false;m.userData={k:'glow',live:true,aura:true};
   const T=new THREE.Vector3(),U=new THREE.Vector3(),W=new THREE.Vector3(),Y=new THREE.Vector3(0,1,0);
   const lay=t=>{let q=0;list.forEach(b=>{const P=[],R=[];for(let s=0;s<=b.seg;s++)P.push(b.path(s/b.seg,t));for(let s=0;s<=b.seg;s++){const a=P[Math.max(0,s-1)],c=P[Math.min(b.seg,s+1)],p=P[s],r=b.R(s/b.seg);T.set(c[0]-a[0],c[1]-a[1],c[2]-a[2]).normalize();U.crossVectors(Y,T).normalize();W.crossVectors(T,U);const L=[];for(let k=0;k<n;k++){const w=PI/2+(k-.0)/n*PI*2,x=Math.cos(w)*r,y=Math.sin(w)*r;L.push(p[0]+U.x*x+W.x*y,p[1]+U.y*x+W.y*y,p[2]+U.z*x+W.z*y);}R.push(L);}
@@ -27,8 +27,8 @@ export function head(s,lo,hi,eye,{frill=1,horn=0}={}){const sec=(z,x,t,b)=>({z:z
 /* the eye itself: lids = colours of the coil. Returns {o, tick} */
 export function eye({jade,jade2,gold,iris,slit='#04181c',white='#e9fff2',R=.165,coil=1}){const M=mesh,q=[],lid=[[.21,0],[.13,.085],[0,.120],[-.13,.085],[-.21,0],[-.13,-.085],[0,-.120],[.13,-.085]];
   /* the coil: a serpent that lies round the eye, its head on top */
-  const P=[],n=20;for(let i=0;i<=n;i++){const u=i/n,a=PI*.5+.42+u*PI*2*.955,r=R*1.30+.012*Math.sin(u*PI);P.push([Math.cos(a)*r*1.12,Math.sin(a)*r*.98,.012+.030*u,.014+.036*Math.sin(Math.min(1,u*1.25)*PI*.62)]);}
-  q.push(paintBy(pipe(P,{n:6,jag:.03}),(x,y,z)=>new THREE.Color(z>.052?jade2:jade),{jit:.20,grad:.15,kind:'metal'}));
+  const P=[],n=16;for(let i=0;i<=n;i++){const u=i/n,a=PI*.5+.42+u*PI*2*.955,r=R*1.30+.012*Math.sin(u*PI);P.push([Math.cos(a)*r*1.12,Math.sin(a)*r*.98,.012+.030*u,.014+.036*Math.sin(Math.min(1,u*1.25)*PI*.62)]);}
+  q.push(paintBy(pipe(P,{n:5,jag:.03}),(x,y,z)=>new THREE.Color(z>.052?jade2:jade),{jit:.20,grad:.15,kind:'metal'}));
   const h=hull([{z:-.06,h:[[.003,.028],[.030,.018],[.040,-.004],[.030,-.024]]},{z:.0,h:[[.003,.038],[.040,.028],[.062,0],[.042,-.028]]},{z:.075,h:[[.003,.020],[.020,.014],[.028,-.004],[.018,-.020]]}]);q.push(M(h,jade,{...G,at:[.02,R*1.33,.060],rot:[-.1,-PI/2-.1,0],jit:.14}),...[1].map(d=>M(gem(.011,1),'#fff2a0',{kind:'glow',at:[.0,R*1.33+.022,.098]})),M(gem(.011,1),'#fff2a0',{kind:'glow',at:[-.0,R*1.33+.026,.030]}));
   /* setting and lids */
   q.push(M(cut(lid.map(a=>[a[0]*1.14,a[1]*1.30]),.02,.03),gold,G),M(cut(lid.map(a=>[a[0]*1.0,a[1]*1.08]),.045,0),'#0a2c30',{jit:.05,grad:0,at:[0,0,.012]}),lit(cut(lid.map(a=>[a[0]*.90,a[1]*.92]),.035,0),blend(white,iris,.35),white,{at:[0,0,.040]}));
@@ -40,7 +40,7 @@ export function eye({jade,jade2,gold,iris,slit='#04181c',white='#e9fff2',R=.165,
 export function build(o){const X=kit(o),p=spot(o,1.0),e=eye({jade:'#2f9a74',jade2:'#7fd6a0',gold:'#e0b04a',iris:'#23d3c4'});
   X.put('torso',cord(p,'#2f8f70','#8ff0d2'));place(e.o,p.at,null,p.k);X.put('torso',e.o);X.ticks.push(e.tick);
   const h=head(1.0,'#0b7f86','#9ffbe4','#fff3a8'),col=ramp([[0,'#0a5563'],[.35,'#0f9aa0'],[.75,'#2fd8c4'],[1,'#7ff2dc']]);
-  const S=serpents([{seg:46,head:h,look:[-.35,-.12,1],turn:.75,col,R:u=>.064*Math.min(1,u*2.6)*(1-.38*sat((u-.86)/.14)),path:(u,t)=>{const v=1-u,sw=.16*Math.sin(t*.45),a=.62+sw*(.4+.6*u)+v*PI*2*1.32,w=Math.sin(v*21+t*1.5),r=.94+.05*w*Math.min(1,v*4);return [Math.sin(a)*r,2.34-1.80*Math.pow(v,.86)+.045*Math.sin(v*15+t*1.1)+(u>.9?.09*sat((u-.9)*10):0),Math.cos(a)*r*.92];}}]);
+  const S=serpents([{seg:44,head:h,look:[-.35,-.12,1],turn:.75,col,R:u=>.064*Math.min(1,u*2.6)*(1-.38*sat((u-.86)/.14)),path:(u,t)=>{const v=1-u,sw=.16*Math.sin(t*.45),a=.62+sw*(.4+.6*u)+v*PI*2*1.32,w=Math.sin(v*21+t*1.5),r=.94+.05*w*Math.min(1,v*4);return [Math.sin(a)*r,2.34-1.80*Math.pow(v,.86)+.045*Math.sin(v*15+t*1.1)+(u>.9?.09*sat((u-.9)*10):0),Math.cos(a)*r*.92];}}]);
   X.put('root',S.o,h);X.ticks.push(S.tick);
   X.fx('root',fx('mote',{color:'#c8fff2',color2:'#22b8b0',n:12,at:[0,1.35,0],r:.96,size:[2,1.7,1.8],speed:.55,scale:.8,seed:3}));
   return X.out([]);}

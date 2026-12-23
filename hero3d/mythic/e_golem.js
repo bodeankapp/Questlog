@@ -5,10 +5,10 @@ import {door} from './m_golem.js';import {fx} from '../fx.js';
 const S={rock:'#3b3654',rock2:'#2b2742',pale:'#57507a',under:'#1c1a33',gold:'#f0c25a',lo:'#e0567c',hi:'#ffb98a',tip:'#fff6dc',night:'#1b1c48'};
 const G={kind:'metal'},SKY=[[0,'#fff6d6'],[.16,'#ffd08a'],[.36,'#ff8f7c'],[.58,'#b254a6'],[.80,'#48379a'],[1,'#1c1f5c']];
 /* a standing stone of black sky rock along +y with a heart of light: broad, broken top */
-const mono=(w,h,d,sd)=>{const q=rng(sd),k=()=>(q()-.5)*w*.18;return [mesh(plate([[-w*.36,0],[w*.36,0],[w*.5,h*.30+k()],[w*.46,h*.80],[w*.10+k(),h],[-w*.42,h*.86+k()],[-w*.5,h*.28]],d,{bevel:.016}),sd%2?S.rock:S.pale,{seed:sd,jit:.14,grad:.35}),...[1,-1].map(f=>lit(plate([[0,h*.18],[w*.13,h*.40],[w*.05,h*.72],[0,h*.80],[-w*.12,h*.46]],.012),S.lo,S.tip,{at:[0,0,f*(d/2+.002)],fn:(x,y)=>[S.lo,y>h*.5?S.tip:S.hi]}))];};
+const mono=(w,h,d,sd)=>{const q=rng(sd),k=()=>(q()-.5)*w*.18;return [mesh(cut([[-w*.36,0],[w*.36,0],[w*.5,h*.30+k()],[w*.46,h*.80],[w*.10+k(),h],[-w*.42,h*.86+k()],[-w*.5,h*.28]],d*.62,d*.62,[0,h*.5],1),sd%2?S.rock:S.pale,{seed:sd,jit:.14,grad:.35}),...[1,-1].map(f=>lit(cut([[0,h*.14],[w*.15,h*.42],[w*.06,h*.74],[0,h*.84],[-w*.14,h*.46]],f*d*.40,0,[0,h*.5]),S.lo,S.tip,{at:[0,0,f*d*.33],fn:(x,y)=>[S.lo,y>h*.5?S.tip:S.hi]}))];};
 /* a slab of the armour with a gold rim under it */
 export function build(o){const X=kit(o),{put,both}=X,T='torso',M=mesh,q=rng(11);
-  put(T,M(arc(grow(.012),{n:11,tw:1,jag:.015,seed:4}),S.under,{jit:.1}));
+  put(T,M(arc(grow(.012),{n:9,tw:1,jag:.015,seed:4}),S.under,{jit:.1}));
   const slab=(p,d,c,sd)=>[M(plate(p,d,{bevel:.02}),c,{seed:sd,jit:.13,grad:.28}),M(plate(p.map(a=>[a[0]*1.09,a[1]*1.09]),d*.4,{bevel:.008}),S.gold,{...G,at:[0,0,-d*.32]})],lay=(y,a,off,tip,p,c,sd)=>outward(group(slab(p,.10,c,sd)),y,a,off,tip);
   [1,-1].forEach((d,i)=>{const P=l=>(d>0?l:l.map(p=>[-p[0],p[1]]).reverse());
     put(T,lay(.62,d*1.02,.065,-.18,P([[-.16,-.10],[.06,-.17],[.18,-.06],[.17,.12],[-.02,.17],[-.17,.10]]),S.rock,3+i),lay(.36,d*1.12,.055,.08,P([[-.12,-.08],[.09,-.13],[.15,.05],[.03,.12],[-.13,.08]]),S.rock2,5+i),lay(.13,d*1.05,.055,0,P([[-.12,-.05],[.05,-.11],[.13,.02],[.06,.09],[-.12,.07]]),S.pale,7+i),
@@ -44,7 +44,7 @@ export function build(o){const X=kit(o),{put,both}=X,T='torso',M=mesh,q=rng(11);
   const K=cape({len:1.56,w0:.38,w1:.82,nx:9,ny:7,seed:15,torn:.12,sweep:.10}),dawn=ramp([[0,'#14153a'],[.34,'#2a2568'],[.56,'#6a3a8a'],[.76,'#d0608a'],[.90,'#ff9f74'],[1,'#ffe0a0']]),sq=rng(5);
   put('back',swing([0,.20,-.08],{x:.085,z:.03,y:.04,s:.95,p:0},paintBy(K.g,(x,y)=>dawn((.25-y)/1.46),{jit:.10,grad:0,smooth:0}),lit(K.edge(.045,.012),'#ffb070','#fff2c4'),M(K.side(1,.045),S.gold,{jit:.14}),M(K.side(-1,.045),S.gold,{jit:.14}),
     M(strip(K.at,[[.40,.74],[.40,.50],[.30,.39],[.16,.33],[0,.31],[-.16,.33],[-.30,.39],[-.40,.50],[-.40,.74]],.030,.016),S.gold,{jit:.1,grad:0}),M(strip(K.at,[[-.62,.755],[-.3,.735],[0,.75],[.3,.735],[.62,.755]],.024,.016),S.gold,{jit:.1,grad:0}),
-    ...[[0,.52,.075]].map(([u,v,s])=>lit(cut(star(8,s,s*.45),.012,0),'#ffc27a','#fffbe6',{at:K.at(u,v,.02),rot:[.25,PI,0]})),...Array.from({length:12},()=>{const s=.012+sq()*.014;return M(cut(star(4,s,s*.3),.002,0),'#fff4dc',{kind:'glow',at:K.at(sq()*1.5-.75,.12+sq()*.52,.018),rot:[.2,PI,0]});})));
+    ...[[0,.52,.075]].map(([u,v,s])=>lit(cut(star(8,s,s*.45),.012,0),'#ffc27a','#fffbe6',{at:K.at(u,v,.02),rot:[.25,PI,0]})),...Array.from({length:9},()=>{const s=.013+sq()*.014;return M(cut(star(4,s,s*.3),.002,0),'#fff4dc',{kind:'glow',at:K.at(sq()*1.5-.75,.12+sq()*.52,.018),rot:[.2,PI,0]});})));
   /* belt, hanging stones, loin cloth with the horizon */
   const J='belt';put(J,M(arc([{y:.075,rx:.33,rz:.25},{y:.07,rx:.356,rz:.276},{y:-.075,rx:.372,rz:.289},{y:-.08,rx:.33,rz:.25}],{n:10}),S.gold,G),lit(cut(star(8,.12,.062),.05,.02),'#ffb35c','#fff6d2',{at:[0,0,.315]}));
   const du=ramp([[0,'#1b1c48'],[.55,'#4a3186'],[.85,'#b8528e'],[1,'#ff9f74']]);[[1.25,1.0,.62],[-1.25,1.0,.68],[2.45,1.1,.80],[-2.45,1.1,.76]].forEach(([a,w,l],i)=>put(J,paintBy(hang(a,w,l,{y0:-.02,seed:i+5,off:i%2*.012,torn:.18,slope:(a>0?1:-1)*(Math.abs(a)>2?-.18:.30)}),(x,y)=>du(-y/l*1.1),{grad:0,jit:.12})));
