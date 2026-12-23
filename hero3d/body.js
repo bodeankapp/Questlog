@@ -44,20 +44,21 @@ function patch(at,u0,u1,v0,v1,e=.014){const a=at(u0,v0,e),b=at(u1,v0+.02,e),c=at
 export function swing(at,sway,...kids){const g=bake(group(place(group(...kids),at.map(a=>-a))));g.position.set(...at);g.userData.live=true;g.userData.sway=sway;return g;}
 /* named pieces, so gear can hide what it covers: face torso upper fore hand pelvis thigh shin foot scarf beltbase skirt */
 export function body(colors){const c={accent:colors.accent||C.orange,skin:C.skin},o={};const S=(n,a,...k)=>{(o[n]=o[n]||[]).push([a,group(...k)]);};const sh='#7b7a5a',trou='#56583a',coat='#434a5c',coatLit='#535b6e',glove='#75452a',thread='#a8946a';
-  /* head: only the lower face shows under the hood or helmet the hero always wears. Angular jaw, chin, mouth and nose tip in the light; from the nose bridge up it is almost black */
-  const hd=(y,f,k,b)=>({y,pts:[[f[0],f[1]],[-f[0],f[1]],[-k[0],k[1]],[-b[0],b[1]],[-b[2],b[3]],[b[2],b[3]],[b[0],b[1]],[k[0],k[1]]].reverse()}),shade='#17110f',stub='#9c6a48',lit='#dfaa7a',F=(col,...v)=>mesh(geo(v),col,{jit:.03,grad:.06});
+  /* head: only the lower face shows under the hood or helmet the hero always wears. Angular jaw, chin, mouth and nose tip in the light; from the nose bridge up the skin sinks into shadow */
+  const hd=(y,f,k,b)=>({y,pts:[[f[0],f[1]],[-f[0],f[1]],[-k[0],k[1]],[-b[0],b[1]],[-b[2],b[3]],[b[2],b[3]],[b[0],b[1]],[k[0],k[1]]].reverse()}),shade='#120c0a',stub='#9c6a48',lit='#dfaa7a',F=(col,...v)=>mesh(geo(v),col,{jit:.03,grad:.06});
   S('face','head',mesh(loft([{y:-.17,rx:.125,rz:.12,z:-.035},{y:.05,rx:.13,rz:.125,z:-.03}],{n:7,cap:false}),'#a8744d',{grad:.5}),
     /* jaw to cheekbones */
     mesh(loft([hd(-.012,[.052,.180],[.095,.105],[.105,.0,.08,-.09]),hd(.040,[.066,.212],[.142,.120],[.170,.0,.12,-.13]),hd(.098,[.060,.188],[.158,.108],[.196,-.005,.14,-.16]),hd(.160,[.088,.190],[.178,.112],[.207,.0,.155,-.18]),hd(.205,[.098,.182],[.176,.106],[.207,.0,.16,-.19])],{cap:false}),c.skin,{jit:.06,grad:.22}),mesh(geo([.052,-.012,.180,-.052,-.012,.180,0,-.012,.03, .095,-.012,.105,.052,-.012,.180,0,-.012,.03, -.052,-.012,.180,-.095,-.012,.105,0,-.012,.03]),'#8a5b3b'),
-    /* the shadow of the hood: dark skull with a ragged lower edge across the cheeks */
-    mesh(loft([hd(.203,[.101,.186],[.180,.110],[.211,.0,.163,-.193]),hd(.29,[.115,.196],[.180,.112],[.212,.0,.163,-.193]),hd(.44,[.08,.13],[.13,.08],[.15,.0,.11,-.14])]),shade,{jit:.05,grad:.1}),
-    ...[-1,1].flatMap(k=>[F('#3a2419',k*.030,.206,.188,k*.101,.206,.187,k*.070,.172,.1905),F('#3a2419',k*.101,.206,.187,k*.180,.206,.111,k*.150,.176,.139),
+    /* the shadow of the hood: skin that darkens in steps towards the brim, ragged lower edge across the cheeks */
+    mesh(loft([hd(.174,[.095,.1915],[.182,.115],[.211,.0,.161,-.189]),hd(.203,[.101,.187],[.181,.111],[.212,.0,.164,-.194])],{cap:false}),'#63402c',{jit:.14,grad:.1}),mesh(loft([hd(.203,[.101,.186],[.180,.110],[.211,.0,.163,-.193]),hd(.232,[.106,.190],[.180,.111],[.212,.0,.163,-.193])],{cap:false}),'#38221a',{jit:.12,grad:.1}),mesh(loft([hd(.232,[.106,.190],[.180,.111],[.212,.0,.163,-.193]),hd(.264,[.112,.194],[.180,.112],[.212,.0,.163,-.193])],{cap:false}),'#1f130f',{jit:.12,grad:.1}),
+    mesh(loft([hd(.264,[.112,.194],[.180,.112],[.212,.0,.163,-.193]),hd(.30,[.115,.196],[.180,.112],[.212,.0,.163,-.193]),hd(.44,[.08,.13],[.13,.08],[.15,.0,.11,-.14])]),shade,{jit:.1,grad:.1}),
+    ...[-1,1].flatMap(k=>[F('#7d5239',k*.030,.176,.1935,k*.097,.176,.1925,k*.072,.140,.1945),F('#6b4530',k*.097,.176,.1925,k*.183,.176,.116,k*.150,.143,.146),
       /* cheek hollow and stubble along the jaw */
       F(stub,k*.092,.158,.1915,k*.178,.158,.1155,k*.112,.082,.158),F('#80543a',k*.070,.040,.214,k*.145,.040,.123,k*.098,-.010,.110),F('#80543a',k*.145,.040,.123,k*.174,.040,.0,k*.108,-.012,.0),
       /* nostril wing */
       mesh(tube([[k*.026,.150,.196],[k*.034,.138,.180]],[.018,.012],{n:4}),'#b97a50',{jit:.04})]),
     /* nose: lit tip, bridge going up into the dark */
-    mesh(loft([{y:.128,pts:[[.030,.0],[0,.052],[-.030,.0]].reverse()},{y:.150,pts:[[.034,.0],[0,.088],[-.034,.0]].reverse()},{y:.204,pts:[[.027,.0],[0,.060],[-.027,.0]].reverse()}]),lit,{at:[0,0,.176],jit:.05,grad:.35}),mesh(loft([{y:.203,pts:[[.028,.0],[0,.062],[-.028,.0]].reverse()},{y:.285,pts:[[.022,.01],[0,.035],[-.022,.01]].reverse()}],{cap:false}),'#24180f',{at:[0,0,.176],jit:.04}),
+    mesh(loft([{y:.128,pts:[[.030,.0],[0,.052],[-.030,.0]].reverse()},{y:.150,pts:[[.034,.0],[0,.088],[-.034,.0]].reverse()},{y:.204,pts:[[.027,.0],[0,.060],[-.027,.0]].reverse()}]),lit,{at:[0,0,.176],jit:.05,grad:.35}),mesh(loft([{y:.203,pts:[[.028,.0],[0,.062],[-.028,.0]].reverse()},{y:.285,pts:[[.022,.01],[0,.035],[-.022,.01]].reverse()}],{cap:false}),'#33201a',{at:[0,0,.176],jit:.04}),
     /* mouth: firm dark line, set a little crooked, lower lip and its shadow; chin block with a notch */
     F('#3b1d14',-.064,.090,.1945,0,.103,.1985,.062,.095,.1945, -.064,.090,.1945,.062,.095,.1945,0,.092,.1995),F('#b4714f',-.058,.112,.194,0,.119,.200,.058,.114,.194, -.058,.112,.194,.058,.114,.194,0,.103,.199),F('#c07f59',-.046,.091,.196,.046,.093,.196,0,.076,.205),F('#8c5b3d',-.040,.076,.203,.040,.076,.203,0,.062,.208),
     mesh(loft([{y:-.022,pts:[[.050,-.02],[.030,.028],[-.030,.028],[-.050,-.02]].reverse()},{y:.024,pts:[[.066,-.01],[.038,.042],[-.038,.042],[-.066,-.01]].reverse()},{y:.058,pts:[[.050,-.01],[.024,.014],[-.024,.014],[-.050,-.01]].reverse()}]),lit,{at:[0,0,.186],jit:.06,grad:.35}),F('#a06a45',-.006,.020,.2295,.006,.020,.2295,0,-.014,.2205),
