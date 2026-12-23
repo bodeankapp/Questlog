@@ -73,7 +73,9 @@ function bUnlocked(i){var b=BOSS.BOSSES[i];if(bDead(i))return true;var o=realmOr
 function bnum(i){return realmOrder(!!BOSS.BOSSES[i].beyond).indexOf(i)+1;}
 function bkind(b){return b.tier==='minor'?'Minor':(b.beyond?'Beyond':'Boss');}
 function bacc(i){var b=BOSS.BOSSES[i];return b.acc||BOSSART.ACC[b.art!=null?b.art:i%9];}
-function bart(i){var b=BOSS.BOSSES[i];if((b.tier==='minor'||b.tier==='echo')&&window.BOSSART2)return BOSSART2.draw(b,i);var a=BOSSART.draw(b.art!=null?b.art:i%9);return a;}
+/* boss pictures: rendered from hero3d/bosses/ (node hero3d/dev/boss.mjs --final). small = the 190 px copy for lists and the tower */
+function bfile(i){return 'bosses3d/'+(i>=9&&i<18?BOSS.BOSSES[i-9].id+'-echo':BOSS.BOSSES[i].id);}
+function bart(i,small){return '<img class="bimg" src="'+bfile(i)+(small?'-s':'')+'.webp" alt="" width="'+(small?190:640)+'" height="'+(small?266:896)+'" decoding="async"'+(small?' loading="lazy"':'')+' draggable="false">';}
 function towerAnim(){var bc=$('#beacon');if(!bc)return;var x=bc.dataset.x,y=bc.dataset.y;requestAnimationFrame(function(){requestAnimationFrame(function(){bc.style.transform='translate('+x+'px,'+y+'px)';});});}
 /* the next boss to fight: the tower first, then the Echoes behind the door; -1 = nothing left, or the door is still shut */
 function nextBoss(){var l=realmOrder(false).concat(state.doorOpen?realmOrder(true):[]).filter(function(i){return !bDead(i)&&bUnlocked(i);});return l.length?l[0]:-1;}
