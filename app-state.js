@@ -156,7 +156,7 @@ function migrateItem(it,lv){ // old items: attack/defence/health x10 + new rarit
   (it.perks||[]).forEach(function(p){var v=(+p.value||0)*g;p.value=p.stat==='spd'?Math.round(v*100)/100:(p.stat==='crit'||p.stat==='luck')?Math.round(v*10)/10:Math.round(v);});
   it.num=3;return it;}
 function normalize(r){var s=JSON.parse(JSON.stringify(r));
-  s.look=lookClean(s.look,+s.xp>0); /* heroes from before the choice keep their build */
+  s.look=lookClean(s.look);if(!s.lookMid){s.lookMid=1;if(s.look.b==='bruiser')s.look.b='mid';} /* once: heroes that became a bruiser by default get the balanced build; choosing bruiser again stays */
   s.stats=Object.assign({body:0,mind:0,craft:0,career:0,spirit:0},s.stats||{});
   ['quests','log','inventory','bossesDefeated','savedQuotes','dismissedSuggestions','acceptedSuggestions'].forEach(function(k){if(!Array.isArray(s[k]))s[k]=[];});
   s.quests=s.quests.filter(function(q){return q&&typeof q==='object';});s.inventory=s.inventory.filter(function(x){return x&&typeof x==='object';});
@@ -280,7 +280,7 @@ var UPB=[8,10,12,15,20,25],UPF=[1,0.4,0.25],TIERN=['Basic shards','Refined shard
 function upCost(r){var ri=r.mythic?5:Math.max(0,LOOT.RARITIES.map(function(x){return x.id;}).indexOf(r.rarity));return Math.max(1,Math.round(UPB[ri]*UPF[Math.min(2,r.up|0)]));}
 function upTier(r){return Math.min(2,r.up|0);}
 function convertShards(n){var f=TIERK[n],t=TIERK[n+1],c=CONV[n];if(state[f]<c){toast('Need '+c+' '+TIERN[n].toLowerCase());return;}state[f]-=c;state[t]+=1;toast('1 '+TIERN[n+1].replace('shards','shard').toLowerCase()+' forged');commit();}
-/* the Forge (shard counts and conversions) is the supplies line at the top of Storage: storeStrip() in app-pages.js */
+/* the Forge (shard counts and conversions) is its own page: forgeView() in app-pages.js */
 function upRef(id){if(id.indexOf('e:')===0)return state.equipped[id.slice(2)]||null;var i=findBag(id);return i>=0?state.inventory[i]:null;}
 function upgradeItem(id){var r=upRef(id);if(!r||(r.up|0)>=3)return;var c=upCost(r);var tk=TIERK[upTier(r)];if(state[tk]<c){toast('Need '+c+' '+TIERN[upTier(r)].toLowerCase());return;}
   state[tk]-=c;r.up=(r.up|0)+1;toast('Upgraded to +'+r.up);commit();}

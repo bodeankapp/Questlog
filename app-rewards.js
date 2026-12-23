@@ -84,13 +84,13 @@ function bagAdd(ref){state.inventory.push(ref);if(typeof newMark==='function')ne
     if(worst<0)break;state.gold+=salvageValue(state.inventory[worst]);state.inventory.splice(worst,1);}}
 function itemId(r){return r.mythic||r.id;}
 function findBag(id){for(var i=0;i<state.inventory.length;i++)if(itemId(state.inventory[i])===id)return i;return -1;}
-function equip(id){var i=findBag(id);if(i<0)return;var ref=state.inventory[i],sl=slotOf(ref),cur=state.equipped[sl];
-  state.inventory.splice(i,1);if(cur)state.inventory.push(cur);state.equipped[sl]=ref;if(!ui.modal||ui.modal.type!=='loot')ui.modal=null;commit();}
-function equipUps(){var l=bestUps(),b=gearPower(),d;if(!l.length)return;
+function equip(id){var i=findBag(id);if(i<0)return;var ref=state.inventory[i],sl=slotOf(ref),cur=state.equipped[sl],was=heroStats();
+  state.inventory.splice(i,1);if(cur)state.inventory.push(cur);state.equipped[sl]=ref;if(!ui.modal||ui.modal.type!=='loot')ui.modal=null;commit();statPop(was);}
+function equipUps(){var l=bestUps(),b=gearPower(),d,was=heroStats();if(!l.length)return;
   l.forEach(function(r){var sl=slotOf(r),cur=state.equipped[sl];state.inventory.splice(state.inventory.indexOf(r),1);if(cur)state.inventory.push(cur);state.equipped[sl]=r;});
-  d=gearPower()-b;commit();toast((l.length===1?'Upgrade':l.length+' upgrades')+' equipped'+(d>0?': +'+d+' power':''));}
+  d=gearPower()-b;commit();statPop(was);toast((l.length===1?'Upgrade':l.length+' upgrades')+' equipped'+(d>0?': +'+d+' power':''));}
 function sheetShut(){if(ui.modal&&ui.modal.type==='item')ui.modal=null;} /* the item on the open sheet left its place */
-function unequip(sl){var cur=state.equipped[sl];if(!cur)return;delete state.equipped[sl];state.inventory.push(cur);sheetShut();commit();}
+function unequip(sl){var cur=state.equipped[sl],was=heroStats();if(!cur)return;delete state.equipped[sl];state.inventory.push(cur);sheetShut();commit();statPop(was);}
 function betterFor(sl){var L=lvl(),cur=state.equipped[sl],cs=cur?LOOT.itemScore(resolveItem(cur,L)):-1;
   return state.inventory.filter(function(r){return slotOf(r)===sl&&LOOT.itemScore(resolveItem(r,L))>cs;}).sort(function(a,b){return LOOT.itemScore(resolveItem(b,L))-LOOT.itemScore(resolveItem(a,L));});}
 function favToggle(id){var r=upRef(id);if(!r)return;r.fav=!r.fav;toast(r.fav?'Favourite: it will not be sold':'Removed from favourites');commit();}

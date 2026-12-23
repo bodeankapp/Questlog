@@ -4,7 +4,7 @@
 var LOOK_B=[['assassin','Assassin','Lean and tall'],['mid','Balanced','A bit of both'],['bruiser','Bruiser','Big and broad']];
 var LOOK_S=[['#f3cfae','Porcelain'],['#e6b58a','Fair'],['#d19a6b','Tan'],['#b87f52','Olive brown'],['#9a6440','Brown'],['#7a4b30','Deep brown'],['#5c3825','Dark'],['#42281c','Ebony'],['#86a05c','Orc green'],['#8f9cc6','Frost blue']];
 /* s is the index in LOOK_S */
-function lookClean(l,old){l=l&&typeof l==='object'?l:{b:old?'bruiser':'mid'};return {b:LOOK_B.some(function(x){return x[0]===l.b;})?l.b:'mid',f:l.f?1:0,s:LOOK_S[l.s]?+l.s:2};}
+function lookClean(l){l=l&&typeof l==='object'?l:{};return {b:LOOK_B.some(function(x){return x[0]===l.b;})?l.b:'mid',f:l.f?1:0,s:LOOK_S[l.s]?+l.s:2};}
 function lookCfg(){var l=lookClean(state.look);return {build:l.b,female:!!l.f,skin:LOOK_S[l.s][0]};}
 function lookSheet(){var l=lookClean(state.look);
   return '<div class="is-h"><div><h2>Your look</h2></div><button class="btn sm pri" data-act="close">Done</button></div>'+

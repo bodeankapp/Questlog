@@ -57,6 +57,8 @@ document.addEventListener('click',function(e){
   else if(a==='eqsel'){ui.modal={type:'item',id:'e:'+id};render();}
   else if(a==='look'){ui.sub='';ui.tab='hero';ui.modal={type:'look'};render();window.scrollTo(0,0);}
   else if(a==='look-f'||a==='look-b'||a==='look-s')lookSet(a.slice(5),id);
+  else if(a==='hsub'){ui.tab='hero';ui.sub=id||null;ui.modal=null;ui.junk=false;if(!id)ui.stSlot='';window.scrollTo(0,0);render();}
+  else if(a==='st-slot'){ui.stSlot=id;render();}
   else if(a==='hstats'){ui.modal={type:'hstats'};render();}
   else if(a==='equip-ups')equipUps();
   else if(a==='boss-jump'){var bj=document.querySelector('.bcard.next');if(bj)bj.scrollIntoView({behavior:'smooth',block:'center'});}
