@@ -5,6 +5,7 @@
 import {THREE,C,group,bake,free,dropMats,hash} from './kit.js';
 import {rig,body} from './body.js';
 import {figure,fit as reshape} from './figure.js';
+import {dropFx} from './fx.js';export {fx,TYPES as FX} from './fx.js';
 export {BUILDS,SKINS} from './figure.js';
 import * as helm from './parts/helm.js';import * as chest from './parts/chest.js';import * as legs from './parts/legs.js';import * as boots from './parts/boots.js';
 import * as weapon from './parts/weapon.js';import * as trinket from './parts/trinket.js';import * as pets from './parts/pets.js';import * as ground from './parts/ground.js';
@@ -72,4 +73,4 @@ export function create(host,opts={}){if(!host||!supported())return null;let R;tr
     spot(x,y,z){const p=new THREE.Vector3(x,y,z).applyAxisAngle(new THREE.Vector3(0,1,0),yaw).project(cam);return [(p.x+1)/2*W,(1-p.y)/2*H];},
     resetView(){yaw=0;vel=0;zoom=1;auto=spin;if(W)frame();draw();},setAutoRotate(v){spin=!!v;auto=spin;},setAzimuth(a){yaw=-a;vel=0;draw();},
     pause(){paused=true;stop();},resume(){paused=false;start();},snapshot(){try{draw();return cv.toDataURL('image/png');}catch(e){return '';}},
-    destroy(){if(!alive)return;alive=false;stop();try{ro&&ro.disconnect();io&&io.disconnect();}catch(e){}window.removeEventListener('resize',size);document.removeEventListener('visibilitychange',onVis);[hero,pet,near].forEach(o=>o&&free(o.root));[shade,pools,veil].forEach(m=>{m.geometry.dispose();m.material.dispose();});dropMats();try{R.dispose();R.forceContextLoss();}catch(e){}cv.remove();}};}
+    destroy(){if(!alive)return;alive=false;stop();try{ro&&ro.disconnect();io&&io.disconnect();}catch(e){}window.removeEventListener('resize',size);document.removeEventListener('visibilitychange',onVis);[hero,pet,near].forEach(o=>o&&free(o.root));[shade,pools,veil].forEach(m=>{m.geometry.dispose();m.material.dispose();});dropMats();dropFx();try{R.dispose();R.forceContextLoss();}catch(e){}cv.remove();}};}
