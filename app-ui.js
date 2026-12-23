@@ -95,10 +95,10 @@ function heroPicSync(){var all=function(){return [].slice.call(document.querySel
   var c=heroCfg();c.companion=null;c.world='';var sig=JSON.stringify(c);
   function put(u){all().forEach(function(b){if(b.getAttribute('data-has')===sig+!!u)return;b.setAttribute('data-has',sig+!!u);b.innerHTML=u?'<img class="a-h3d" src="'+u+'" alt="">':heroSvg();});}
   if(!viewerOk())return put(null);if(V.picSig===sig)return put(V.pic);
-  if(V.picWait)return;V.picWait=1;
-  setTimeout(function(){V.picWait=0;if(V.inst||!all().length)return;var h=document.createElement('div'),i=null;h.style.cssText='position:fixed;left:-999px;top:0;width:200px;height:260px;visibility:hidden';document.body.appendChild(h);
+  if(V.picWait)return;V.picWait=1;var tries=0;
+  setTimeout(function go(){if(ui.arena==null&&++tries<25&&[].some.call(document.querySelectorAll('.fl .lair'),function(m){return !m.complete;}))return setTimeout(go,120);V.picWait=0;if(V.inst||!all().length)return;var h=document.createElement('div'),i=null;h.style.cssText='position:fixed;left:-999px;top:0;width:200px;height:260px;visibility:hidden';document.body.appendChild(h);
     try{i=VIEWER.create(h,{theme:'dark'});if(i){i.pause();i.setAutoRotate(false);i.set(c);i.setAzimuth(-.6);var u=viewerDrew(i)?i.snapshot():'';V.pic=/^data:image\/png/.test(u)?u:null;}else V.pic=null;}catch(e){V.pic=null;}V.picSig=sig;put(V.pic);
-    try{if(i)i.destroy();}catch(e){}h.remove();},ui.arena!=null?60:700);} /* on the tower the page comes first, then the hero steps in */
+    try{if(i)i.destroy();}catch(e){}h.remove();},ui.arena!=null?60:600);} /* on the tower the rooms come first, then the hero steps in */
 
 /* ---------- render ---------- */
 /* Unsaved text boxes: the input listener keeps their text in ui, so any render (timer, tick, commit, a button) puts it back. jKeep notes which one has focus and where the caret is; jRestore refills and refocuses after the page is rebuilt. */

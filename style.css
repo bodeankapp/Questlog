@@ -690,7 +690,7 @@ button.bty{cursor:pointer}.bty.ok{min-height:44px;color:var(--accent-text);font-
 /* the Dungeon tab: one tall tower, edge to edge, the same in every style (app-tower.js, art in dungeon.js). 1u = 1/400 of its width */
 .climb{position:relative;margin:0 calc(-1*max(var(--pad),var(--sa-right))) calc(-100px - var(--sa-bottom)) calc(-1*max(var(--pad),var(--sa-left)));background:#0d0a2a}
 .climb:first-child{margin-top:calc(-1*var(--pad))}
-.tw{--u:.25cqw;container-type:inline-size;display:flex;flex-direction:column-reverse;padding-bottom:calc(66px + var(--sa-bottom));background:#7f9a48}
+.tw{--u:.25cqw;container-type:inline-size;display:flex;flex-direction:column-reverse;padding-bottom:calc(66px + var(--sa-bottom));background:#3f4433}
 .fl{--u:.25cqw;position:relative;display:block;width:100%;flex:none;margin:0;padding:0;border:0;border-radius:0;background:#1a1636;color:#fff;font:inherit;text-align:left;-webkit-tap-highlight-color:transparent}
 button.fl{cursor:pointer;touch-action:manipulation}.fl:focus-visible{outline:3px solid #ffd873;outline-offset:-6px;z-index:4}
 .fl.me{z-index:3}.fl-in{position:absolute;inset:0;pointer-events:none}
@@ -712,8 +712,8 @@ button.fl{cursor:pointer;touch-action:manipulation}.fl:focus-visible{outline:3px
 .done>.fl-b{filter:brightness(.6) saturate(.45)}.done .lair{filter:brightness(.8) saturate(.75)}.fl-w{position:absolute;inset:0;background:radial-gradient(70% 60% at 50% 70%,rgba(255,176,84,.3),rgba(255,140,50,.08) 60%,transparent)}
 .now>.fl-b{filter:drop-shadow(0 0 12px rgba(0,0,0,.55))}
 /* not reached: only what burns or glows is left, in the room and in the boss: his eyes, and a thin edge */
-.locked .lair{filter:brightness(.62) contrast(2.300)}
-.locked>.fl-b,.bw-a.locked .bw-b{filter:brightness(.56) contrast(2.800) drop-shadow(0 0 1px #aab6f5) drop-shadow(0 0 9px rgba(112,126,226,.75))}
+.locked .lair{filter:brightness(.62) contrast(2.300) saturate(.75)}
+.locked>.fl-b,.bw-a.locked .bw-b{filter:brightness(.52) contrast(3.300) saturate(.75) drop-shadow(0 0 1px #aab6f5) drop-shadow(0 0 9px rgba(112,126,226,.75))}
 /* the name plate on the edge of the floor */
 .fl-p{position:absolute;left:50%;bottom:calc(5*var(--u));transform:translateX(-50%);display:flex;align-items:center;gap:8px;max-width:88%;height:calc(27*var(--u));min-height:26px;padding:0 10px 0 4px;border-radius:7px;background:#231c2c;box-shadow:inset 0 0 0 1.500px rgba(255,255,255,.14),0 2px 0 rgba(0,0,0,.45);font:600 14px/1 var(--ui);color:#f3ead9;white-space:nowrap}
 .fl-p>b{display:grid;place-items:center;min-width:24px;height:20px;padding:0 4px;border-radius:5px;background:rgba(255,255,255,.13);font-size:13px}.fl-p>span{overflow:hidden;text-overflow:ellipsis;line-height:1.3}.fl-p>em{font-style:normal;font-size:13px;color:#bdb4cc}
@@ -732,6 +732,7 @@ button.fl{cursor:pointer;touch-action:manipulation}.fl:focus-visible{outline:3px
 @keyframes twg{50%{opacity:.55;transform:scale(.94)}}@keyframes twb{50%{transform:scale(1.028,1.045)}}@keyframes twe{0%{transform:translateY(0) rotate(45deg);opacity:0}15%{opacity:.95}100%{transform:translate(8px,-150px) rotate(190deg);opacity:0}}
 /* the hero */
 .tw-hero{position:absolute;width:0;height:0;z-index:3;pointer-events:none}.twh-w{position:absolute;left:calc(-36*var(--u));bottom:0;width:calc(72*var(--u));height:calc(104*var(--u))}.twh-i{width:100%;height:100%}.twh-i>svg{position:absolute;left:0;bottom:0;width:100%;height:100%}
+.tw-hero::before{content:"";position:absolute;left:calc(-80*var(--u));bottom:calc(-34*var(--u));width:calc(160*var(--u));height:calc(190*var(--u));background:radial-gradient(closest-side,rgba(255,196,120,.42),rgba(255,170,90,.12) 60%,transparent)}
 .twh-s{position:absolute;left:calc(-30*var(--u));bottom:calc(-7*var(--u));width:calc(60*var(--u));height:calc(15*var(--u));border-radius:50%;background:radial-gradient(closest-side,rgba(5,3,12,.6),transparent)}
 .tw-hero.walk .twh-i{animation:twk .3s ease-in-out infinite}@keyframes twk{50%{transform:translateY(-7px) rotate(3deg)}}
 .stamp .fl-ok{animation:tws .6s cubic-bezier(.2,1.8,.4,1)}@keyframes tws{from{transform:scale(3.400);opacity:0}}

@@ -98,13 +98,10 @@ var DUNGEON = (function () {
     if (key) { var g = key === 2 ? '#ffd873' : '#c9a45c', yy = y + h * .3; s += '<g fill="none" stroke="' + g + '" stroke-width="2.6"><path d="M' + (m - 4.5) + ' ' + yy + 'l4.500-5 4.500 5-4.500 5z"/><path d="M' + m + ' ' + (yy + 5) + 'v15M' + m + ' ' + (yy + 13) + 'h5M' + m + ' ' + (yy + 19) + 'h5"/></g>'; }
     return s;
   }
-  /* what grows, hangs or shines on the edge of a floor, from x0 to x1 at height y */
+  /* the edge of a floor from x0 to x1 at height y: ice, or a metal strip */
   function edge(K, z, x0, x1, y, r, on) {
     var s = '', x, h, w;
-    if (z.n === 'moss' || z.n === 'well') for (x = x0; x < x1 - 8; x += w) { w = 9 + r() * 15; h = r() < .3 ? 0 : 5 + r() * (z.n === 'moss' ? 12 : 7); if (h) s += K.p([x, y - 2.500, x + w, y - 2.500, x + w * .8, y + h * .5, x + w * .45, y + h, x + w * .15, y + h * .45], z.n === 'moss' ? '#7da043' : '#3f8a68', .9 + r() * .3); }
-    else if (z.n === 'ice') { s += K.p([x0 - 2, y + 2, x0 + 2, y - 5, x1 - 2, y - 5, x1 + 2, y + 2], '#f2f9ff', 1); for (x = x0 + 4; x < x1 - 8; x += w) { w = 7 + r() * 11; h = 4 + r() * 15; s += K.p([x, y, x + w * .5, y, x + w * .45, y + h], '#e6f6ff') + K.p([x + w * .5, y, x + w, y, x + w * .45, y + h], '#a4d2ec'); } }
-    else if (z.n === 'forge') for (x = x0 + 14; x < x1 - 30; x += 50 + r() * 50) { w = 8 + r() * 6; s += '<path d="M' + n1(x) + ' ' + (y + 3) + 'l' + n1(w) + ' 7-5 7 ' + n1(w) + ' 8" fill="none" stroke="' + (on ? '#ff9a3c' : '#a8482a') + '" stroke-width="2.200"/>'; }
-    else if (z.n === 'mine') for (x = x0 + 20; x < x1 - 20; x += 60 + r() * 60) s += gem(x, y + 1, 4, 10 + r() * 5, '#4fd6e4', r() * 6 - 3);
+    if (z.n === 'ice') { s += K.p([x0 - 2, y + 2, x0 + 2, y - 5, x1 - 2, y - 5, x1 + 2, y + 2], '#b9cbd8', 1); for (x = x0 + 4; x < x1 - 8; x += w) { w = 7 + r() * 11; h = 4 + r() * 15; s += K.p([x, y, x + w * .5, y, x + w * .45, y + h], '#a9c4d8') + K.p([x + w * .5, y, x + w, y, x + w * .45, y + h], '#5f86a6'); } }
     else s += K.p([x0, y - 1.500, x1, y - 1.500, x1, y + 2.500, x0, y + 2.500], z.t, 1.1, 0);
     return s;
   }
@@ -143,7 +140,7 @@ var DUNGEON = (function () {
     s += '<rect width="60" height="' + y0 + '" fill="url(#a)"/><rect x="-400" width="60" height="' + y0 + '" fill="url(#a)" transform="scale(-1 1)"/><rect width="400" height="54" fill="url(#b)"/>';
     /* broken outer walls, with the sky behind them */
     [0, 1].forEach(function (d) { var X = function (q) { return d ? 400 - q : q; }, sk = hex(sky(f)); s += P([X(0), 0, X(9), 0, X(9), y0, X(0), y0], sk);
-      if (f > .55) s += stars(r, d ? 392 : 1, 0, 7, y0, 5, .8); if (o.k % 4 === 2 + d) s += '<path d="M' + X(5) + ' ' + h * .2 + 'l' + (d ? 3 : -3) + ' 22 5-3-5 30" stroke="#e8e4ff" stroke-width="1.800" fill="none"/>';
+      if (f > .55) s += stars(r, d ? 392 : 1, 0, 7, y0, 5, .8);
       for (y = 0; y < y0;) { var bh = 17 + r() * 13, a = r() < .16 ? 9 : 3 + r() * 5, b = 13 + r() * 13 + (r() < .2 ? 7 : 0); if (y + bh > y0) bh = y0 - y; if (r() > .09) s += K.q(X(a), y + .8, X(b), y + 1 + r() * 4, X(b - r() * 5), y + bh - .8, X(a + r() * 2), y + bh - .8, wl, 1 + (r() - .5) * .3) + K.p([X(b), y + 2, X(b - 3), y + 2, X(b - 5), y + bh - 1, X(b - 3), y + bh - 1], wl, 1.35); y += bh; } });
     /* a torn ceiling: teeth of stone and chains with hooks */
     for (x = 12; x < 388; x += w) { w = 14 + r() * 26; y = 5 + r() * r() * 26 + (Math.abs(x - 200) > 120 ? 6 : 0); s += K.p([x, 0, x + w * .5, 0, x + w * (.3 + r() * .3), y], wl, .8) + K.p([x + w * .5, 0, x + w, 0, x + w * .45, y], wl, .5); }
@@ -153,7 +150,7 @@ var DUNGEON = (function () {
     for (x = 0; x < 400; x += w) { w = Math.min(400 - x, 46 + r() * 44); if (400 - x - w < 26) w = 400 - x; var t1 = y0 - 1 + r() * 5, t2 = y0 - 1 + r() * 5, m = x + w * (.3 + r() * .4), t = 1 + (r() - .5) * .22;
       s += K.p([x + 1, t1, m, y0 - 3 + r() * 6, x + w - 1, t2, x + w - 1, t2 + 6, x + 1, t1 + 6], st, 1.6) + K.q(x + 1, t1 + 5, x + w - 1, t2 + 5, x + w - 1, h - 3, x + 1, h - 3 - r() * 3, st, t) + K.p([x + 1, h - 9, x + w - 1, h - 9, x + w - 3, h - 1, x + 3, h - 1], st, .5);
       if (r() < .75) { var c0 = x + 8 + r() * (w - 16); s += '<path d="M' + n1(c0) + ' ' + n1(y0 + 3) + 'l' + n1(r() * 10 - 5) + ' ' + n1(sl * .3) + ' ' + n1(r() * 14 - 7) + ' ' + n1(sl * .25) + ' ' + n1(r() * 8 - 4) + ' ' + n1(sl * .3) + '" stroke="#07050b" stroke-width="2.200" fill="none"/>'; } }
-    s += edge(K, { n: z.n, t: '#5d5148' }, 6, 394, y0 + 4, r, on);
+    if (z.n === 'ice') s += edge(K, z, 6, 394, y0 + 4, r, on);
     [30, 124, 276, 370].forEach(function (a, q) { var W = o.big ? 13 : 9; s += K.q(a - W, y0 - 2, a + W, y0 - 2, a + W, h - 2, a - W, h - 2, fe, q % 2 ? .9 : 1.1) + K.p([a - W, y0 - 2, a - W + 2.500, y0 - 2, a - W + 2.500, h - 2, a - W, h - 2], fe, 1.6); [7, sl - 9].forEach(function (b) { s += K.p([a - 3, y0 + b, a, y0 + b - 3, a + 3, y0 + b, a, y0 + b + 3], '#8a8790', 1.2); }); });
     /* spikes that point outwards; the big ones carry the heads of those who came before */
     [[0, 1], [400, -1]].forEach(function (c) { s += K.p([c[0], y0 + 10, c[0] + c[1] * 14, y0 + 3, c[0] + c[1] * 14, y0 + 17], fe, 1.2); });
