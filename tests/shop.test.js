@@ -15,7 +15,7 @@ console.log('after undo',JSON.stringify(await S()));
 // daily chest
 await p.evaluate(()=>{const s=window.__ql.state,d=new Date();d.setDate(d.getDate()-1);const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');s.history=s.history||{};s.history[k]={dailiesDone:4,dailiesTotal:5};s.gold=500;window.__ql.commit();});
 console.log('banner',await p.evaluate(()=>/Daily chest ready/.test(document.body.innerText)));
-await p.click('[data-act=open-day]');await p.waitForTimeout(400);await p.click('#jchest');await p.waitForTimeout(300);await p.click('#jchest');await p.waitForTimeout(500);/* tap to open, tap to skip */
+await p.click('[data-act=open-day]');await p.waitForTimeout(400);await p.click('#jchest');await p.waitForTimeout(300);await p.evaluate(()=>{if(JC.el)jcEnd();});await p.waitForTimeout(500);/* tap to open, tap to skip */
 console.log('opened',JSON.stringify(await S()),'modal',await p.evaluate(()=>(document.querySelector('.modal .cap')||{}).innerText));
 await p.evaluate(()=>document.querySelector('[data-act=close]').click());await p.waitForTimeout(100);
 console.log('banner gone',await p.evaluate(()=>!/Daily chest ready/.test(document.body.innerText)));

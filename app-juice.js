@@ -32,7 +32,7 @@ function juiceModal(m){if(!m||m.type!=='loot'||m.juiced||!juiceOn()||!jCan()){if
   if(JC.m!==m)jcShow(m);return true;}
 function jcDrop(){JC.ts.forEach(clearTimeout);JC.ts=[];if(JC.el&&JC.el.parentNode)JC.el.remove();JC.el=null;JC.m=null;JC.run=false;}
 function jcArt(m){return iaArt(/Monthly|Boss/.test(m.title||'')?'chest-gold':/Weekly|Echo/.test(m.title||'')?'chest-iron':'chest-wood',{size:140},ic('chest'));}
-function jcShow(m){jcDrop();JC.m=m;JC.at=Date.now();
+function jcShow(m){jcDrop();JC.m=m;JC.at=performance.now();
   var e=jEl('jc'),art=jcArt(m);e.id='jchest';e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');e.setAttribute('aria-label',m.title||'Chest');e.tabIndex=-1;
   e.innerHTML='<div class="jc-tint"></div><div class="jc-in"><div class="cap jc-cap">'+esc(m.title||'Chest')+'</div>'+
     '<div class="jc-box"><div class="jc-sun"></div><div class="jc-beam"></div><div class="jc-sh"><div class="jc-ch"><div class="jc-half jc-base">'+art+'</div><div class="jc-mouth"></div><div class="jc-half jc-lid">'+art+'</div><div class="jc-seam"></div></div></div></div>'+
@@ -47,14 +47,14 @@ function jcShow(m){jcDrop();JC.m=m;JC.at=Date.now();
   jA(e.querySelector('.jc-ch'),[{transform:'none'},{transform:'none',offset:0.62},{transform:'rotate(-5deg)',offset:0.68},{transform:'rotate(5deg) translate3d(0,-4px,0)',offset:0.75},{transform:'rotate(-4deg)',offset:0.82},{transform:'rotate(2deg)',offset:0.89},{transform:'none'}],{duration:1700,delay:300,iterations:Infinity});
   jA(b,[{opacity:0,transform:'translate3d(0,8px,0)'},{opacity:1,transform:'none'}],{duration:220,delay:320});}
 /* first tap opens, the next one skips to the end */
-function jcTap(){if(!JC.el||!JC.m)return;var dt=Date.now()-JC.at;if(JC.run){if(dt>180)jcEnd();return;}if(dt>220)jcOpen();} /* the short waits keep a double tap from opening or skipping by accident */
+function jcTap(){if(!JC.el||!JC.m)return;var dt=performance.now()-JC.at;if(JC.run){if(dt>180)jcEnd();return;}if(dt>220)jcOpen();} /* the short waits keep a double tap from opening or skipping by accident */
 function jcEnd(){var e=JC.el,m=JC.m;if(!e||!m)return;m.juiced=true;JC.ts.forEach(clearTimeout);JC.ts=[];JC.el=JC.m=null;JC.run=false;
   if(ui.modal===m)render();
   /* the fading layer keeps catching taps for a moment, so a skip tap never lands on "Equip" or closes the loot window */
   jA(e,[{opacity:1},{opacity:0}],{duration:JC_FADE,easing:'ease-out'});setTimeout(function(){if(e.parentNode)e.remove();},JC_FADE+80);}
 function jcItems(m){return m.ids.map(function(id){var i=findBag(id),it=i>=0?resolveItem(state.inventory[i],lvl()):null;return {it:it,r:it?JORD.indexOf(it.rarity):-1};}).sort(function(a,b){return a.r-b.r;});} /* the best one comes last */
 function jcOpen(){var e=JC.el,m=JC.m,L=jcItems(m),best=Math.max(0,L.length?L[L.length-1].r:0),col=JCOL[JORD[best]],q=function(s){return e.querySelector(s);};
-  JC.run=true;JC.at=Date.now();e.classList.add('run');e.style.setProperty('--jc',col);
+  JC.run=true;JC.at=performance.now();e.classList.add('run');e.style.setProperty('--jc',col);
   var box=q('.jc-box'),y0=box.getBoundingClientRect().top;
   if(jReduced()){jA(q('.jc-tint'),[{opacity:0},{opacity:1}],{duration:240});jBuzz(20);JC.ts.push(setTimeout(jcEnd,300));return;}
   /* the contents enter the page only now */
