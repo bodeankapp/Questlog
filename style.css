@@ -695,10 +695,10 @@ button.fl{cursor:pointer;touch-action:manipulation}.fl:focus-visible{outline:3px
 .fl.me{z-index:3}.fl-in{position:absolute;inset:0;pointer-events:none}
 .fl-bg{position:absolute;left:0;top:0;width:100%;height:calc(100% + 1px);display:block}
 [data-fit]{display:block;position:relative}[data-fit]>img{position:absolute;display:block;max-width:none;opacity:0}[data-fit]>img.ok{opacity:1;transition:opacity .2s}
-.fl-b{position:absolute!important;width:calc(188*var(--u));height:calc(172*var(--u));left:calc(32*var(--u));bottom:calc(41*var(--u));transform-origin:50% 100%}
-.fl.big .fl-b{width:calc(244*var(--u));height:calc(272*var(--u));left:calc(34*var(--u));bottom:calc(50*var(--u))}
+.fl-b{position:absolute!important;width:calc(196*var(--u));height:calc(184*var(--u));left:calc(28*var(--u));bottom:calc(41*var(--u));transform-origin:50% 100%}
+.fl.big .fl-b{width:calc(244*var(--u));height:calc(286*var(--u));left:calc(34*var(--u));bottom:calc(50*var(--u))}
 .fl.isle .fl-b{left:calc(56*var(--u));bottom:calc(86*var(--u))}.fl.isle.big .fl-b{left:calc(48*var(--u));bottom:calc(97*var(--u))}
-.fl.rt .fl-b{left:auto;right:calc(32*var(--u))}.fl.rt.big .fl-b{right:calc(34*var(--u))}.fl.rt.isle .fl-b{right:calc(56*var(--u))}.fl.rt.isle.big .fl-b{right:calc(48*var(--u))}
+.fl.rt .fl-b{left:auto;right:calc(28*var(--u))}.fl.rt.big .fl-b{right:calc(34*var(--u))}.fl.rt.isle .fl-b{right:calc(56*var(--u))}.fl.rt.isle.big .fl-b{right:calc(48*var(--u))}
 .done>.fl-b{filter:brightness(.74) saturate(.5)}
 .now>.fl-b{filter:drop-shadow(0 0 10px var(--acc))}
 .locked>.fl-b{filter:brightness(0) invert(.12) sepia(1) hue-rotate(200deg) saturate(3.500) drop-shadow(0 0 1.500px #b9c6ff) drop-shadow(0 0 7px #7d8cf0)}
@@ -730,7 +730,7 @@ button.fl{cursor:pointer;touch-action:manipulation}.fl:focus-visible{outline:3px
 .tw-h .tw-i{color:#f6efe2}.tw-i{font:italic 700 17px Georgia,serif!important}.tw-i::before{content:"";position:absolute;width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(246,239,226,.55)}
 .tw-me{position:fixed;left:50%;bottom:calc(90px + var(--sa-bottom));z-index:20;display:flex;align-items:center;gap:8px;min-height:46px;padding:0 18px 0 14px;border:0;border-radius:23px;background:linear-gradient(#ffd97c,#eda53a);color:#2b1703;box-shadow:inset 0 2px 0 #fff0bd,0 3px 0 #7c4410,0 8px 18px rgba(5,3,15,.5);font:700 15px var(--ui);transform:translateX(-50%);cursor:pointer}
 .tw-me svg{width:18px;height:18px;stroke-width:3;transform:rotate(-90deg)}.tw-me.dn svg{transform:rotate(90deg)}body.bub-on .tw-me{visibility:hidden}
-.fl>.nw-cell{--nwr:#1d1828;top:auto;right:auto;left:calc(50% - 10px);bottom:calc(38*var(--u));z-index:5}
+.fl.door>.nw-in{--nwr:#1d1828;position:absolute;left:calc(50% + 62px);bottom:calc(30*var(--u));z-index:5}.fl>.nw-cell{--nwr:#1d1828;top:auto;right:auto;left:calc(50% - 10px);bottom:calc(38*var(--u));z-index:5}
 @media (prefers-reduced-motion:reduce){.fl-glow,.now>.fl-b,.stamp .fl-ok,.rise,.rise>.fl-b{animation:none}.fl-em{display:none}}
 
 /* a boss's window: the boss breaks out of the top, one big button below */
