@@ -34,7 +34,7 @@
 :root[data-ui="pixelrpg"] #app{max-width:480px}
 :root[data-ui="pixelrpg"] .top h1{font:700 26px/1.1 var(--pix);letter-spacing:.02em;color:var(--accent-text);text-shadow:2px 2px 0 var(--edge)}
 :root[data-ui="pixelrpg"][data-theme="light"] .top h1{text-shadow:2px 2px 0 rgba(42,52,102,.25)}
-:root[data-ui="pixelrpg"] .cap{font:500 13px/1.3 var(--pix);letter-spacing:.06em;color:var(--accent-text);text-transform:uppercase}
+:root[data-ui="pixelrpg"] .cap{font:500 16px/1.3 var(--pix);color:var(--accent-text)}
 :root[data-ui="pixelrpg"] .disp{font-family:var(--pix);letter-spacing:.01em}
 :root[data-ui="pixelrpg"] h2.disp,:root[data-ui="pixelrpg"] .phead h2{font-weight:700}
 :root[data-ui="pixelrpg"] .small{font-size:15px}
@@ -65,18 +65,15 @@
 /* buttons: chunky, press down */
 :root[data-ui="pixelrpg"] .btn{border-radius:3px;border:0;background:linear-gradient(180deg,var(--panel2),var(--panel));color:var(--fg);font:700 15px/1.2 var(--pix);letter-spacing:.03em;box-shadow:var(--bev-s),0 4px 0 2px var(--edge);transform:translateY(0);transition:transform .06s,box-shadow .06s}
 :root[data-ui="pixelrpg"] .btn:hover{filter:brightness(1.08)}
-:root[data-ui="pixelrpg"] .btn:active,:root[data-ui="pixelrpg"] .chip:active,:root[data-ui="pixelrpg"] .sg2:active,:root[data-ui="pixelrpg"] .nb:active{transform:translateY(3px);box-shadow:var(--bev-s),0 1px 0 2px var(--edge)}
+:root[data-ui="pixelrpg"] .btn:active,:root[data-ui="pixelrpg"] .chip:active{transform:translateY(3px);box-shadow:var(--bev-s),0 1px 0 2px var(--edge)}
 :root[data-ui="pixelrpg"] .btn.pri{background:linear-gradient(180deg,#ffd978,var(--accent) 55%,#d99a1e);color:var(--accent-ink);--hi:#fff1b8;--lo:#a8700c}
 :root[data-ui="pixelrpg"][data-theme="light"] .btn.pri{background:linear-gradient(180deg,#ffd978,#f0b432 55%,#c98a10)}
 :root[data-ui="pixelrpg"] .btn.ghost{background:transparent;box-shadow:0 0 0 2px var(--line2)}
 :root[data-ui="pixelrpg"] .btn.dng{color:var(--danger)}
 :root[data-ui="pixelrpg"] .btn.sm{font-size:13px;padding:7px 12px}
 :root[data-ui="pixelrpg"] .pill{border-radius:3px;border:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent);font:700 13px/1.3 var(--pix);letter-spacing:.04em;color:var(--accent-text)}
-:root[data-ui="pixelrpg"] .chip,:root[data-ui="pixelrpg"] .sg,:root[data-ui="pixelrpg"] .sg2{border-radius:3px;border:0;background:var(--panel2);color:var(--fg);font:600 14px/1.2 var(--pix);letter-spacing:.02em;box-shadow:var(--bev-s)}
-:root[data-ui="pixelrpg"] .sg2 b{font:500 12px var(--pix);color:var(--muted)}
-:root[data-ui="pixelrpg"] .chip[aria-pressed="true"],:root[data-ui="pixelrpg"] .sg[aria-pressed="true"],:root[data-ui="pixelrpg"] .sg2[aria-pressed="true"],:root[data-ui="pixelrpg"] .skillpick input:checked+span{background:linear-gradient(180deg,#ffd978,var(--accent));color:var(--accent-ink);--hi:#fff1b8;--lo:#a8700c}
-:root[data-ui="pixelrpg"] .sg2[aria-pressed="true"] b{color:var(--accent-ink)}
-:root[data-ui="pixelrpg"] .seg2{gap:8px}
+:root[data-ui="pixelrpg"] .chip,:root[data-ui="pixelrpg"] .sg{border-radius:3px;border:0;background:var(--panel2);color:var(--fg);font:600 14px/1.2 var(--pix);letter-spacing:.02em;box-shadow:var(--bev-s)}
+:root[data-ui="pixelrpg"] .chip[aria-pressed="true"],:root[data-ui="pixelrpg"] .sg[aria-pressed="true"],:root[data-ui="pixelrpg"] .skillpick input:checked+span{background:linear-gradient(180deg,#ffd978,var(--accent));color:var(--accent-ink);--hi:#fff1b8;--lo:#a8700c}
 :root[data-ui="pixelrpg"] .chips{gap:8px;padding:2px 4px 6px}
 :root[data-ui="pixelrpg"] .skillpick span{border-radius:3px;border:0;background:var(--panel2);box-shadow:var(--bev-s);font:600 14px var(--pix)}
 :root[data-ui="pixelrpg"] .linkb{font:700 14px var(--pix);color:var(--accent-text)}
@@ -104,8 +101,6 @@
 :root[data-ui="pixelrpg"] .stage3d{border-radius:4px;border:0;box-shadow:inset 0 0 0 2px var(--hi),0 0 0 3px var(--edge),0 0 0 5px var(--accent),0 0 0 7px var(--edge),5px 5px 0 7px rgba(0,0,0,.4);margin:6px 7px 10px}
 :root[data-ui="pixelrpg"] .stage,:root[data-ui="pixelrpg"] .stage.sm{border-radius:4px}
 :root[data-ui="pixelrpg"] .idea{border-radius:3px;border:0;background:linear-gradient(180deg,#ffd978,var(--accent));color:var(--accent-ink);font:700 13px var(--pix);box-shadow:var(--bev-s)}
-:root[data-ui="pixelrpg"] .banner{border-radius:4px;border:0;background:linear-gradient(180deg,#ffd978,var(--accent));color:var(--accent-ink);font:700 15px/1.3 var(--pix);box-shadow:inset 2px 2px 0 #fff1b8,inset -2px -2px 0 #a8700c,0 0 0 2px var(--edge),4px 4px 0 2px rgba(0,0,0,.4)}
-:root[data-ui="pixelrpg"] .banner *{color:inherit}
 
 /* quote */
 :root[data-ui="pixelrpg"] .quote{border-radius:4px;border:0;background:var(--panel);box-shadow:inset 4px 0 0 var(--accent),var(--bev)}
@@ -116,11 +111,6 @@
 :root[data-ui="pixelrpg"] .mrow svg,:root[data-ui="pixelrpg"] .mrow .chev{color:var(--accent-text)}
 
 /* bottom nav: hotbar slots */
-:root[data-ui="pixelrpg"] .nav>div{border-radius:6px;border:0;background:var(--panel);backdrop-filter:none;box-shadow:var(--bev);padding:8px;gap:6px}
-:root[data-ui="pixelrpg"] .nb{border-radius:3px;background:var(--panel2);color:var(--muted);font:600 11px/1 var(--pix);letter-spacing:.03em;box-shadow:var(--bev-s);min-height:56px}
-:root[data-ui="pixelrpg"] .nb[aria-current="page"]{color:var(--accent-text);box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 var(--lo),0 0 0 2px var(--edge),0 0 0 4px var(--accent)}
-:root[data-ui="pixelrpg"] .nb.mid{border-radius:3px;background:linear-gradient(180deg,#ffd978,var(--accent) 55%,#d99a1e);color:var(--accent-ink);box-shadow:inset 2px 2px 0 #fff1b8,inset -2px -2px 0 #a8700c,0 0 0 2px var(--edge),0 4px 0 2px var(--edge)}
-:root[data-ui="pixelrpg"] .nb.mid[aria-current="page"]{color:var(--accent-ink);box-shadow:inset 2px 2px 0 #fff1b8,inset -2px -2px 0 #a8700c,0 0 0 2px var(--edge),0 0 0 4px var(--fg)}
 
 /* overlays */
 :root[data-ui="pixelrpg"] .toast{border-radius:4px;border:0;background:var(--panel);color:var(--fg);font:600 15px/1.3 var(--pix);box-shadow:var(--bev)}
@@ -163,4 +153,17 @@
 :root[data-ui="pixelrpg"] .lvo,:root[data-ui="pixelrpg"] .lvn,:root[data-ui="pixelrpg"] .lvs{line-height:1.25}
 :root[data-ui="pixelrpg"] .lvsub{font:600 17px/1.3 var(--ui);opacity:1}
 
-@media (prefers-reduced-motion:reduce){:root[data-ui="pixelrpg"] .btn,:root[data-ui="pixelrpg"] .nb{transition:none}}
+@media (prefers-reduced-motion:reduce){:root[data-ui="pixelrpg"] .btn{transition:none}}
+
+/* Home and the menu bar: one window for the list, the scene runs edge to edge */
+:root[data-ui="pixelrpg"] .stage3d.home3d{margin:0;border-radius:0;box-shadow:inset 0 -2px 0 var(--edge),inset 0 -5px 0 var(--accent),inset 0 -7px 0 var(--edge)}
+:root[data-ui="pixelrpg"] .lvr b{font:700 19px/1 var(--ui)}:root[data-ui="pixelrpg"] .who .small{font-size:14px}:root[data-ui="pixelrpg"] .hstk,:root[data-ui="pixelrpg"] .hud .gold{font:700 16px var(--ui);color:#fff}
+:root[data-ui="pixelrpg"] .cs{margin:14px 2px 0;padding:6px 14px;border-radius:4px;background:linear-gradient(180deg,var(--panel2),var(--panel) 46px);box-shadow:var(--bev)}
+:root[data-ui="pixelrpg"] .bt b{font:700 17px/1.2 var(--pix)}
+:root[data-ui="pixelrpg"] #app>.card.today,:root[data-ui="pixelrpg"] #app>.card.hbox{margin-top:16px;padding:8px 14px}
+:root[data-ui="pixelrpg"] .sg2{font:500 16px var(--pix)}:root[data-ui="pixelrpg"] .seg2{gap:clamp(7px,2.6vw,12px)}@media (max-width:379px){:root[data-ui="pixelrpg"] .sg2{font-size:15px}}:root[data-ui="pixelrpg"] .sg2[aria-pressed="true"]{font:700 20px var(--pix);color:var(--accent-text);letter-spacing:0}:root[data-ui="pixelrpg"] .shh{font:700 21px/1.2 var(--pix);letter-spacing:0;color:var(--accent-text)}
+:root[data-ui="pixelrpg"] .addb{padding:0 11px;border-radius:3px;font:700 15px var(--pix);background:var(--panel2);box-shadow:var(--bev-s)}
+:root[data-ui="pixelrpg"] .sgs i{height:10px;border-radius:1px;box-shadow:inset 0 2px 0 rgba(255,255,255,.18),0 0 0 1px var(--edge)}
+:root[data-ui="pixelrpg"] .xp{font:700 16px var(--ui)}:root[data-ui="pixelrpg"] .todos .check::before,:root[data-ui="pixelrpg"] .hbox .check::before{border-width:0!important;border-radius:3px!important}
+:root[data-ui="pixelrpg"] .nav{border-top:3px solid var(--edge);box-shadow:inset 0 2px 0 var(--hi)}:root[data-ui="pixelrpg"] .nb{font:500 14px/1.1 var(--pix)}:root[data-ui="pixelrpg"] .nbi{border-radius:3px}
+:root[data-ui="pixelrpg"] .nb[aria-current="page"] .nbi{background:linear-gradient(180deg,#ffd978,var(--accent));color:var(--accent-ink);--hi:#fff1b8;--lo:#a8700c;box-shadow:var(--bev-s)}

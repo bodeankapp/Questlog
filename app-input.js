@@ -61,10 +61,12 @@ document.addEventListener('click',function(e){
   else if(a==='fold'){ui.open=ui.open||{};ui.open[id]=!ui.open[id];render();}
   else if(a==='ics-export'){saveFile('questlog-events.ics',icsExport(),'text/calendar');ui.icsMsg='Calendar file saved to your downloads.';render();}
   else if(a==='hgoal'){ui.hGoal=id;ui.menuId=null;ui.confirmId=null;ui.evMenu=null;var td=today();ui.pDate=td;ui.pMonth=td.slice(0,7);ui.pYear=+td.slice(0,4);render();}
-  else if(a==='toggle')toggleRec(id);
+  else if(a==='toggle'){if(ui.tab==='home'&&b.closest('.card.today')){holdRow(id);bountyHold();}toggleRec(id);}
   else if(a==='claim')claim(id);
   else if(a==='reopen')reopen(id);
   else if(a==='ndt'){ui.ndtOpen=!ui.ndtOpen;}
+  else if(a==='hdone'){ui.hdOpen=!ui.hdOpen;}
+  else if(a==='streak'){if(!document.getElementById('lvup'))streakShow({from:loginDays(),to:loginDays()},false,true);}
   else if(a==='master-ask'){ui.masterAsk=id;render();}
   else if(a==='master-no'){ui.masterAsk=null;render();}
   else if(a==='master'){masterHabit(id);}

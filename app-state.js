@@ -25,11 +25,8 @@ var ICONS={
  gear:'M12 15a3 3 0 100-6 3 3 0 000 6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',
  bulb:'M9 18h6M10 21h4M12 3a6 6 0 00-4 10c1 1 1 2 1 3h6c0-1 0-2 1-3a6 6 0 00-4-10z',chest:'M3 10h18v9H3zM3 10a9 6 0 0118 0M12 10v4',
  mic:'M12 3a3 3 0 013 3v6a3 3 0 01-6 0V6a3 3 0 013-3zM6 11a6 6 0 0012 0M12 17v4M9 21h6',check:'M4 10.5l4 4 8-9',sword:'M4 20l3-3M7 17l-2-2M7 17l2 2M9 15L19 5V3h-2L7 13',helm:'M5 14a7 7 0 0114 0v5h-4v-3H9v3H5z',armor:'M7 4L3 7l2 4h2v9h10v-9h2l2-4-4-3-2 2h-4z',legs:'M7 3h10l1 18h-5l-1-9-1 9H6z',boots:'M8 3h5v9l6 3v5H5v-5l3-2z',gem:'M12 3l3 6 6 1-4.500 4.500 1 6.500L12 18l-5.500 3 1-6.500L3 10l6-1z',sync:'M20 11a8 8 0 00-14.5-4M4 4v4h4M4 13a8 8 0 0014.5 4M20 20v-4h-4',chev:'M9 6l6 6-6 6'};
-function loginStrip(){var t=today(),l=state.login||{last:'',streak:0,best:0},cur=(l.last===t||l.last===FEAT.addDays(t,-1))?(l.streak||0):0,
-  cat=FEAT.STREAKCATS.filter(function(c){return c.id==='login';})[0],nx=null,i,dots='';
-  if(cat)for(i=0;i<cat.steps.length;i++)if(cat.steps[i]>cur){nx=cat.steps[i];break;}
-  var fill=cur>0?((cur-1)%7)+1:0;for(i=1;i<=7;i++){dots+='<i class="lgd'+(i<=fill?' on':'')+(i===fill?' now':'')+'"></i>';}
-  return '<div class="lgs" role="img" aria-label="Daily log-in streak: '+cur+' '+(cur===1?'day':'days')+(nx?', next goal '+nx:'')+'"><span class="lgf">'+ic('flame')+'</span><span class="lgn num"><b>'+cur+'</b> <span class="muted">day'+(cur===1?'':'s')+'</span></span><span class="lgds">'+dots+'</span>'+(nx?'<span class="lgx small muted num">next '+nx+'</span>':'')+'</div>';}
+/* days in a row the app was opened; the flame in the top line of Home shows it */
+function loginDays(){var t=today(),l=state.login||{};return (l.last===t||l.last===FEAT.addDays(t,-1))?(l.streak||0):0;}
 function ic(n){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+ICONS[n]+'"/></svg>';}
 
 var state=null,ui={timerAlert:[],timerEdit:null,arena:null,fighting:false,vRot:true,tab:'home',sub:null,seg:'today',hGoal:'daily',qtab:'main',pDate:null,pMonth:null,pYear:null,evForm:null,evMenu:null,evConfirm:null,form:false,formKind:null,editId:null,menuId:null,confirmId:null,modal:null,cq:'all',jDate:null,jEdit:null,jDraft:'',jMood:3,jTags:'',fPreset:'pomodoro',fStat:'mind',fLabel:'',importMsg:'',report:'',flash:false,openDone:false};

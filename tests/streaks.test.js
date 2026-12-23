@@ -39,7 +39,7 @@ const tick=(p,id)=>p.evaluate(id=>document.querySelector('li.todo [data-act="tog
  const hist={};for(let i=8;i>=2;i--)hist[off(-i)]={dailiesDone:3,dailiesTotal:3};
  ({p,errs}=await open(b,{xp:3000,sfz:0,sfzSeen:off(-9),history:hist,quests:[H('a','Read'),H('b','Write'),H('c','Stretch')]}));
  console.log('earned:',await p.evaluate(()=>window.__ql.state.sfz),'progress:',await p.evaluate(()=>window.__ql.state.sfzProg));
- console.log('freeze line:',await p.evaluate(()=>document.querySelector('.sfzl').innerText.replace(/\s+/g,' ')));
+ console.log('freeze line:',await p.evaluate(()=>{const l=document.getElementById('lvup');if(l)l.remove();document.querySelector('[data-act="streak"]').click();const t=document.querySelector('.sfzl').innerText;document.getElementById('lvup').remove();return t.replace(/\s+/g,' ');}));
  all.push(...errs);await p.close();
  // 4) master a habit (running 40 days), then bring it back; anchors show on Home
  ({p,errs}=await open(b,{xp:3000,quests:[H('m','Meditate',{anchor:'After morning coffee'}),H('n','New habit',{created:Date.now()})]}));

@@ -108,6 +108,12 @@ var JFIELDS={'j-text':'jDraft','j-tags':'jTags','je-text':'jEText','je-tags':'jE
 function jKeep(){var a=document.activeElement;if(a&&JFIELDS[a.id]&&!ui.jFocus){try{ui.jFocus={id:a.id,s:a.selectionStart,e:a.selectionEnd};}catch(x){ui.jFocus={id:a.id};}}}
 function jRestore(){Object.keys(JFIELDS).forEach(function(id){var el=document.getElementById(id),v=ui[JFIELDS[id]];if(el&&typeof v==='string'&&el.value!==v)el.value=v;});
   var f=ui.jFocus;ui.jFocus=null;if(!f)return;var el=document.getElementById(f.id);if(!el)return;try{el.focus({preventScroll:true});if(f.s!=null)el.setSelectionRange(f.s,f.e);}catch(x){}}
+/* filled menu icons: they stay clear at a small size */
+var NAVIC={dungeon:'M12 1.800l8.700 10.200L12 22.200 3.300 12zm0 5.700L8.100 12l3.900 4.500 3.900-4.500z',
+  plan:'M6 3h12a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2zm4.800 12.900l6.100-6.100-1.600-1.600-4.500 4.500-2.100-2.100-1.600 1.600z',
+  home:'M12 2.500l9.500 8.300-1.600 1.800-.9-.8V20a1.500 1.500 0 01-1.500 1.500H14V15h-4v6.500H6.500A1.500 1.500 0 015 20v-8.200l-.9.8-1.600-1.800z',
+  hero:'M12 2.500a7.500 7.500 0 017.500 7.500v7l-4 4.500V14H13v-3h3.500V9.300h-9V11H11v3H8.500v7.500l-4-4.500v-7A7.500 7.500 0 0112 2.500z',
+  more:'M4.300 5h15.400a1.300 1.300 0 010 2.600H4.300a1.300 1.300 0 010-2.600zm0 5.700h15.400a1.300 1.300 0 010 2.600H4.300a1.300 1.300 0 010-2.600zm0 5.700h15.400a1.300 1.300 0 010 2.600H4.300a1.300 1.300 0 010-2.600z'};
 function render(){
   if(!state){$('#app').innerHTML='<p class="muted">Loading your hero...</p>';return;}
   var gate=gateView();if(gate){viewerDetach();tourEnd(true);$('#app').innerHTML=gate;return;}
@@ -118,7 +124,7 @@ function render(){
   viewerDetach();jKeep();
   var bs=$('.bsheet>div'),bsk=bs?bs.getAttribute('data-k'):'',bsy=bs?bs.scrollTop:0; /* an open sheet keeps its place */
   $('#app').innerHTML=timerBanner()+html+
-   '<nav class="nav" aria-label="Main"><div>'+navs.map(function(n){var mid=n[0]==='home';var lk=n[0]==='dungeon'&&!unlocked('dungeon');return '<button class="nb'+(mid?' mid':'')+(lk?' lk':'')+'" data-act="tab" data-id="'+n[0]+'"'+(ui.tab===n[0]?' aria-current="page"':'')+' aria-label="'+n[1]+'">'+ic(n[0]==='plan'?'quests':n[0])+(mid?'':'<span>'+n[1]+'</span>')+'</button>';}).join('')+'</div></nav>'+modalView();
+   '<nav class="nav" aria-label="Main"><div>'+navs.map(function(n){var lk=n[0]==='dungeon'&&!unlocked('dungeon');return '<button class="nb'+(n[0]==='home'?' mid':'')+(lk?' lk':'')+'" data-act="tab" data-id="'+n[0]+'"'+(ui.tab===n[0]?' aria-current="page"':'')+' aria-label="'+n[1]+'"><i class="nbi"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="'+NAVIC[n[0]]+'"/></svg></i><span>'+n[1]+'</span></button>';}).join('')+'</div></nav>'+modalView();
   jRestore();
   if(bsy&&(bs=$('.bsheet>div'))&&bs.getAttribute('data-k')===bsk)bs.scrollTop=bsy;
   tourMaybe();

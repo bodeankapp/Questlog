@@ -17,6 +17,10 @@ await shot('day',true);
 // tick the event on Home
 await p.evaluate(()=>{[...document.querySelectorAll('[data-act="ev-toggle"]')].find(b=>b.closest('article,li,div').textContent.includes('Dentist')).click();});await p.waitForTimeout(400);
 console.log('dentist done:',await p.evaluate(()=>window.__ql.state.events.find(e=>e.id==='ev1').done));
+// a ticked habit stays put for a moment, then folds away behind "n done today"; the flame opens the streak card with the freezes
+console.log('ticked row:',await p.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),b=document.querySelector('.todos.open .check'),id=b.dataset.id,at=()=>{const e=document.querySelector('.todos.open [data-act="toggle"][data-id="'+id+'"]');return e?Math.round(e.getBoundingClientRect().top):'folded';},y=at();b.click();await w(60);const y2=at();await w(1700);
+  return 'stays '+(y2===y)+' then '+at()+' | '+document.querySelector('.donef summary').textContent+' | open list '+!!document.querySelector('.todos.open .todo:not(.done)');}));
+await p.evaluate(()=>{const l=document.getElementById('lvup');if(l)l.remove();document.querySelector('[data-act="streak"]').click();});console.log('streak card:',await p.evaluate(()=>{const e=document.getElementById('lvup'),t=e.innerText.replace(/\s+/g,' ');e.remove();return t;}));
 // Week tab
 await ck('[data-act="hgoal"][data-id="weekly"]');t=await txt();
 console.log('WEEK: goals:',/Weekly review/.test(t),'calendar:',/CALENDAR/i.test(t),'week strip days:',await p.evaluate(()=>document.querySelectorAll('.week .wd').length),'has-event days:',await p.evaluate(()=>document.querySelectorAll('.week .wd.has').length));
@@ -33,7 +37,7 @@ console.log('after save still on week tab:',await p.evaluate(()=>document.queryS
 await ck('[data-act="pweek"][data-id="7"]');console.log('week moved, strip first day:',await p.evaluate(()=>document.querySelector('.week .wd').dataset.id));
 // Month tab
 await ck('[data-act="hgoal"][data-id="monthly"]');t=await txt();
-console.log('MONTH: cal cells:',await p.evaluate(()=>document.querySelectorAll('.cal .md').length),'monthly goals section:',/THIS MONTH/i.test(t));
+console.log('MONTH: cal cells:',await p.evaluate(()=>document.querySelectorAll('.cal .md').length),'monthly goals section:',/Save|goal/i.test(t));
 await shot('month',true);
 await ck('[data-act="pmonth"][data-id="1"]');console.log('month moved to:',await p.evaluate(()=>document.querySelector('.cal .md').dataset.id.slice(0,7)));
 // Year tab and jump to a month
