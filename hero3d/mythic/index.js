@@ -15,3 +15,8 @@ import * as m_critic from './m_critic.js';MYTH.m_critic=m_critic;
 import * as e_critic from './e_critic.js';MYTH.e_critic=e_critic;
 import * as m_behemoth from './m_behemoth.js';MYTH.m_behemoth=m_behemoth;
 import * as e_behemoth from './e_behemoth.js';MYTH.e_behemoth=e_behemoth;
+
+import * as m_hydra from './m_hydra.js';MYTH.m_hydra=m_hydra;
+import * as e_hydra from './e_hydra.js';MYTH.e_hydra=e_hydra;
+import * as m_sunk from './m_sunk.js';MYTH.m_sunk=m_sunk;
+import * as e_sunk from './e_sunk.js';MYTH.e_sunk=e_sunk;
