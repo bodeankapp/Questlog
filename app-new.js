@@ -47,9 +47,9 @@ function newBosses(){if(!state||!newSt().b||ui.fighting)return;var b=state.news.
 /* {tab, at:[[element, place]] on this screen, the last one is the thing itself} */
 function newPath(key){var p=key.charAt(0),id=key.slice(2),at=[],app=$('#app'),hero=ui.tab==='hero',
     q=function(sel,did,pos){var l=app.querySelectorAll(sel),i;for(i=0;i<l.length;i++)if(did==null||l[i].getAttribute('data-id')===String(did)||l[i].getAttribute('data-lore')===String(did)){at.push([l[i],pos]);return true;}return false;};
-  if(p==='i'){if(hero)q('.store .srh',id,'cell');return {tab:'hero',at:at};}
-  if(p==='s'){if(hero)q('.hs-line',null,'cell');return {tab:'hero',at:at};}
-  if(key==='f:forge'){if(hero)q('.supp-b','forge','cell');return {tab:'hero',at:at};}
+  if(p==='i'){if(hero&&!q('.store .srh',id,'cell'))q('.hd-store',null,'cor');return {tab:'hero',at:at};}
+  if(p==='s'){if(hero)q('.hs-pow',null,'cell');return {tab:'hero',at:at};}
+  if(key==='f:forge'){if(hero)q('.hd-forge',null,'cor');return {tab:'hero',at:at};}
   if(key==='u:up'){var sl=newUpSlot();if(!sl)return null;if(hero)q('.hstage .pd-c',sl,'cell');return {tab:'hero',at:at};}
   if(key==='f:shop'){q('.hshop',null,'cor');if(hero)return {tab:'more',at:at,also:true};q('.mrow','shop','row');return {tab:'more',at:at};}
   if(p==='o'){q('.dgn-b',id,'cell');return {tab:'dungeon',at:at};}
@@ -92,7 +92,8 @@ document.addEventListener('click',function(e){if(!state||!e.target.closest)retur
   else if(a==='sopen')seenNew('i:'+id);
   else if(a==='better')betterFor(id).forEach(function(r){seenNew('i:'+itemId(r));});
   else if(a==='info'){
-    if(id==='forge')seenNew('f:forge');else if(id.charAt(0)==='u')seenNew('u:up');}
+    if(id.charAt(0)==='u')seenNew('u:up');}
+  else if(a==='hsub'&&id==='forge'&&unlocked('forge'))seenNew('f:forge');
   else if(a==='hstats'){NW.sk=newKeys('s:').map(function(k){return k.slice(2);});STATS.forEach(function(s){seenNew('s:'+s[0]);});}
   else if(a==='eqsel'&&id===newUpSlot())seenNew('u:up');
   else if(a==='upgrade')seenNew('u:up');
