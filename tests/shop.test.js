@@ -13,7 +13,7 @@ console.log('after tick',JSON.stringify(await S()));
 await p.evaluate(()=>{[...document.querySelectorAll('li.todo')].find(l=>l.classList.contains('done')).querySelector('.check').click()});await p.waitForTimeout(150);
 console.log('after undo',JSON.stringify(await S()));
 // daily chest
-await p.evaluate(()=>{const s=window.__ql.state,d=new Date();d.setDate(d.getDate()-1);const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');s.history=s.history||{};s.history[k]={dailiesDone:4,dailiesTotal:5};s.gold=500;window.__ql.commit();});
+await p.evaluate(()=>{const s=window.__ql.state,d=new Date();d.setDate(d.getDate()-1);const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');s.history=s.history||{};s.history[k]={dailiesDone:4,dailiesTotal:5};s.gold=500;s.starter={n:7,last:today(),open:[]};if(s.bounty)s.bounty.open=[];window.__ql.commit();});
 console.log('banner',await p.evaluate(()=>/Daily chest ready/.test(document.body.innerText)));
 await p.click('[data-act=open-day]');await p.waitForTimeout(400);await p.click('#jchest');await p.waitForTimeout(300);await p.evaluate(()=>{if(JC.el)jcEnd();});await p.waitForTimeout(500);/* tap to open, tap to skip */
 console.log('opened',JSON.stringify(await S()),'modal',await p.evaluate(()=>(document.querySelector('.modal .cap')||{}).innerText));
@@ -27,12 +27,13 @@ await p.screenshot({path:require('os').tmpdir()+'/shop.png',fullPage:false});
 await p.click('[data-act=buy-gear]');await p.waitForTimeout(200);console.log('after buy gear',JSON.stringify(await S()));
 await p.click('[data-act=buy-pot][data-id=heal]');await p.click('[data-act=buy-pot][data-id=power]');await p.waitForTimeout(200);console.log('after potions',JSON.stringify(await S()));
 // sell junk
+await p.evaluate(()=>{for(let i=0;i<2;i++)bagAdd(LOOT.makeItem('helm','common',1));commit();});
 await p.click('.nb[data-id=hero]');await p.waitForTimeout(300);
 console.log('junk btn',await p.evaluate(()=>(document.querySelector('[data-act=sell-junk]')||{}).innerText));
 await p.click('[data-act=sell-junk]');await p.waitForTimeout(150);await p.click('[data-act=sell-junk]');await p.waitForTimeout(200);console.log('after sell',JSON.stringify(await S()));
 // fight with potions (no BATTLE yet -> fallback)
 await p.click('.nb[data-id=dungeon]');await p.waitForTimeout(200);
-await p.evaluate(()=>document.querySelector('[data-act=enter]').click());await p.waitForTimeout(300);
+await p.evaluate(()=>document.querySelector('.dgn [data-act=enter]').click());await p.waitForTimeout(300);
 console.log('loadout chips',await p.locator('[data-act^=lo-]').count());
 await p.click('.fightbtn');await p.waitForTimeout(1500);
 console.log('after fight',JSON.stringify(await S()),'modal',await p.evaluate(()=>!!document.querySelector('.modal')));

@@ -933,3 +933,34 @@ button.bty{cursor:pointer}.bty.ok{min-height:44px;color:var(--accent-text);font-
 :root[data-ui="blocky"] :is(.hs-pow,.hs-lv,.hs-line,.is-st) b{font-weight:400}:root[data-ui="pixelrpg"] :is(.hs-pow,.hs-lv,.hs-line,.is-st) b,:root[data-ui="pixelrpg"] .gt-l{font-weight:800}:root[data-ui="pixelrpg"] .gt-l{font-size:13px}
 .srows .srh{position:relative}.srows .srh>.nw-cell{top:-5px;left:-5px;right:auto}.hs-line,.supp-b{position:relative}.hs-line>.nw-cell,.supp-b>.nw-cell{top:-6px;right:-2px}.hstage .pd-c>.nw-cell{top:-6px;right:-6px;--nwr:#14141f}
 .srh:has(.gt-u)>.nw-cell{display:none}
+
+/* ---------- app-day.js ---------- */
+/* the daily chest on the day bar */
+.sgw{flex:1;position:relative;display:flex;align-items:center}.segs.hasch{min-height:38px}
+.dch{position:absolute;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;display:grid;place-items:center;border:0;background:none;color:var(--muted);cursor:pointer}
+.dch .ia,.dch svg{filter:grayscale(.75) brightness(.85) drop-shadow(0 0 2px var(--panel)) drop-shadow(0 0 2px var(--panel))}
+.dch.won .ia,.dch.won svg{filter:drop-shadow(0 0 2px var(--panel)) drop-shadow(0 0 8px #ffb432)}.dch.won::before{content:"";position:absolute;inset:4px;border-radius:50%;background:radial-gradient(circle,rgba(255,190,70,.55),transparent 70%)}.dch>*{position:relative}
+.dch.won{animation:dchp 2.4s ease-in-out infinite}@keyframes dchp{0%,100%{transform:none}50%{transform:translateY(-2px) scale(1.06)}}
+.dcl{margin:4px 0 6px;font-size:14px;font-weight:600;color:var(--accent-text)}
+/* the whole day done: the bar and the level ring burn */
+.segs.fire .sgs{position:relative}.segs.fire .sgs i.on{background:linear-gradient(90deg,#ff5a1f,#ffb02e 35%,#ffe08a 50%,#ffb02e 65%,#ff5a1f);background-size:220px 100%;animation:sgf 1.3s linear infinite}
+.segs.fire .sgs::before{content:"";position:absolute;inset:-9px -4px -3px;border-radius:12px;background:radial-gradient(60% 100% at 20% 100%,rgba(255,120,30,.75),transparent),radial-gradient(40% 90% at 52% 100%,rgba(255,170,40,.7),transparent),radial-gradient(50% 100% at 84% 100%,rgba(255,110,30,.75),transparent);filter:blur(4px);animation:sgg .9s ease-in-out infinite alternate}
+.segs.fire .sgs i{position:relative}.segs.fire b{color:#ff8a2a}:root[data-theme="light"] .segs.fire b{color:#b34a00}
+@keyframes sgf{to{background-position:220px 0}}@keyframes sgg{from{opacity:.55;transform:scaleY(.8)}to{opacity:1;transform:scaleY(1.15)}}
+.lvr.hot .p{stroke:#ff8a2a}.lvr.hot::before{content:"";position:absolute;inset:-7px;border-radius:50%;background:conic-gradient(from 0deg,rgba(255,90,30,.9),rgba(255,190,60,.35),rgba(255,120,30,.9),rgba(255,200,80,.35),rgba(255,90,30,.9));filter:blur(5px);animation:lvh 3.2s linear infinite}@keyframes lvh{to{transform:rotate(360deg)}}
+/* times done */
+.reps{display:inline-flex;align-items:center;gap:5px;color:var(--muted)}.reps i{width:30px;height:5px;border-radius:9px;background:linear-gradient(90deg,var(--accent) var(--r),color-mix(in srgb,var(--fg) 16%,transparent) 0)}
+/* weak spot */
+.weak{display:flex;align-items:center;gap:9px;width:100%;margin-top:10px;padding:9px 11px;border:0;border-radius:12px;background:rgba(255,255,255,.08);color:#e6e2f3;font:500 13px/1.35 var(--ui);text-align:left}button.weak{cursor:pointer}
+.weak .dot{flex:none;width:11px;height:11px}.weak span{flex:1;min-width:0}.weak em{flex:none;display:flex;align-items:center;gap:2px;font-style:normal;font-weight:700;color:#ffd27a}.weak svg{width:15px;height:15px;flex:none}.weak.ok>svg{color:#58d68d;width:20px;height:20px}
+.ar-i .weak{background:color-mix(in srgb,var(--fg) 7%,transparent);color:var(--fg)}.ar-i .weak em{color:var(--accent-text)}.ar-i .weak.ok>svg{color:var(--good)}
+:root:is([data-ui="arcade"],[data-ui="blocky"]) .weak{border-radius:0}:root[data-ui="arcade"] :is(.weak,.dcl,.reps){font-size:18px;line-height:1.15}
+/* streak milestone */
+#lvup.mile{background:radial-gradient(circle at 50% 42%,rgba(110,45,10,.94),rgba(12,6,16,.97) 70%)}#lvup.mile.on{background:radial-gradient(circle at 50% 42%,rgba(110,45,10,.94),rgba(12,6,16,.97) 70%)}
+#lvup.mile::before{content:"";position:absolute;left:50%;top:42%;width:180vmax;height:180vmax;margin:-90vmax;background:repeating-conic-gradient(rgba(255,170,60,.16) 0 9deg,transparent 9deg 20deg);-webkit-mask:radial-gradient(circle,#000,transparent 60%);mask:radial-gradient(circle,#000,transparent 60%);animation:mlr 60s linear infinite}@keyframes mlr{to{transform:rotate(360deg)}}
+#lvup.stk.mile .lvcard{background:none;border:0;box-shadow:none}.mile .mlp{display:block;position:relative;left:50%;transform:translateX(-50%);max-width:none;height:min(38vh,300px);margin:0 0 -14px;filter:drop-shadow(0 0 26px rgba(255,150,50,.6))}.mile .mlp+.stkf{display:none}
+#lvup.mile .lvnum{font-size:104px;line-height:1;color:#ffd27a;text-shadow:0 0 36px rgba(255,140,40,.9)}.mile .stkd{display:none}.mile .stkl.big{font-size:26px;margin-top:12px}.stkh{color:#ffd27a;margin-top:12px;min-height:44px}
+.mlc{position:absolute;inset:0;overflow:hidden;pointer-events:none}.mlc i{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;animation:mlf 3s linear infinite}@keyframes mlf{to{transform:translateY(110vh) rotate(760deg)}}
+@media (prefers-reduced-motion:reduce){.dch.won,.segs.fire .sgs i.on,.segs.fire .sgs::before,.lvr.hot::before,#lvup.mile::before{animation:none}}
+/* the chest row above already offers the bounty chest */
+.cs~.card.today .bty.ok{display:none}

@@ -40,15 +40,96 @@
         android:progressDrawable="@drawable/quest_widget_bar"
         android:visibility="gone" />
 
-    <TextView
-        android:id="@+id/w_list"
+    <LinearLayout
+        android:id="@+id/w_row1"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:textColor="#B9B5C6"
-        android:textSize="13sp"
-        android:lineSpacingExtra="2dp"
-        android:maxLines="3"
-        android:ellipsize="end"
-        android:visibility="gone" />
+        android:layout_height="38dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/w_check1"
+            android:layout_width="44dp"
+            android:layout_height="38dp"
+            android:paddingStart="0dp"
+            android:paddingEnd="16dp"
+            android:contentDescription="Mark done"
+            android:scaleType="fitCenter"
+            android:paddingTop="5dp"
+            android:paddingBottom="5dp"
+            android:src="@drawable/quest_widget_check" />
+
+        <TextView
+            android:id="@+id/w_text1"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textColor="#ECE7DA"
+            android:textSize="15sp"
+            android:maxLines="1"
+            android:ellipsize="end" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/w_row2"
+        android:layout_width="match_parent"
+        android:layout_height="38dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/w_check2"
+            android:layout_width="44dp"
+            android:layout_height="38dp"
+            android:paddingStart="0dp"
+            android:paddingEnd="16dp"
+            android:contentDescription="Mark done"
+            android:scaleType="fitCenter"
+            android:paddingTop="5dp"
+            android:paddingBottom="5dp"
+            android:src="@drawable/quest_widget_check" />
+
+        <TextView
+            android:id="@+id/w_text2"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textColor="#ECE7DA"
+            android:textSize="15sp"
+            android:maxLines="1"
+            android:ellipsize="end" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/w_row3"
+        android:layout_width="match_parent"
+        android:layout_height="38dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/w_check3"
+            android:layout_width="44dp"
+            android:layout_height="38dp"
+            android:paddingStart="0dp"
+            android:paddingEnd="16dp"
+            android:contentDescription="Mark done"
+            android:scaleType="fitCenter"
+            android:paddingTop="5dp"
+            android:paddingBottom="5dp"
+            android:src="@drawable/quest_widget_check" />
+
+        <TextView
+            android:id="@+id/w_text3"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textColor="#ECE7DA"
+            android:textSize="15sp"
+            android:maxLines="1"
+            android:ellipsize="end" />
+    </LinearLayout>
 </LinearLayout>

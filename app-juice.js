@@ -118,7 +118,7 @@ function juiceTick(key,done,xp,daily){if(!done){JT.pend=null;return;}
   JT.pend=p;}
 function jLayer(){var e=document.getElementById('jfx');if(!e){e=jEl('jfx');e.id='jfx';document.body.appendChild(e);}return e;}
 function jGroup(ms){var g=jEl('jfx-g');jLayer().appendChild(g);setTimeout(function(){g.remove();},ms);return g;}
-function jBar(){var i=document.querySelector('#app .xpl .bar i');return i;}
+function jBar(){return document.querySelector('#app .hud .lvr');} /* the level ring on Home */
 var JACT=/^(toggle|ev-toggle|task-toggle|gc-tick|pj-tt)$/;
 function jKey(b){return b.dataset.act+'|'+(b.dataset.id||'')+'|'+(b.dataset.tid||'');}
 /* before the app handles the tap: remember where the box was, because the list is rebuilt and re-ordered */
@@ -140,17 +140,18 @@ function jFind(c){var l=document.querySelectorAll('.check[data-act="'+c.act+'"]'
 function jFloor(){var y=innerHeight-96,t=$('#toast'),b=document.getElementById('cbub');if(t&&/show/.test(t.className))y=Math.min(y,t.offsetTop-8);if(b&&!b.hidden&&b.classList.contains('in'))y=Math.min(y,b.offsetTop-8);return y;}
 function jTickFx(c,p){
   /* reads */
-  var own=jFind(c),or=own?own.getBoundingClientRect():null,same=or&&Math.abs(or.top-c.t)<4&&Math.abs(or.left-c.l)<4,cx=c.l+c.w/2,cy=c.t+c.h/2,bar=jBar(),bi=bar?bar.parentNode.getBoundingClientRect():null,lv=!!document.getElementById('lvup'),fl=jFloor(),
+  var own=jFind(c),or=own?own.getBoundingClientRect():null,same=or&&Math.abs(or.top-c.t)<4&&Math.abs(or.left-c.l)<4,cx=c.l+c.w/2,cy=c.t+c.h/2,bar=jBar(),bi=bar?bar.getBoundingClientRect():null,lv=!!document.getElementById('lvup'),fl=jFloor(),
     vis=bi&&bi.top>8&&bi.bottom<innerHeight-90,now=BOSS.progress(state.xp,lvlCap()).pct||0,from=lvl()>c.L?0:c.pct;
   /* writes */
   var g=jGroup(440),pop=own;JT.live++;setTimeout(function(){JT.live--;},400);
   if(!same){pop=jEl('check j-ghost',ic('check'));pop.setAttribute('aria-pressed','true');pop.setAttribute('aria-hidden','true');pop.style.cssText='left:'+c.l+'px;top:'+c.t+'px;width:'+c.w+'px;height:'+c.h+'px';g.appendChild(pop);}
   jA(pop,same?[{transform:'scale(.7)'},{transform:'scale(1.32)',offset:0.45},{transform:'none'}]:[{transform:'scale(.7)',opacity:1},{transform:'scale(1.32)',opacity:1,offset:0.5},{transform:'scale(1.1)',opacity:0}],{duration:240,easing:'ease-out',fill:same?'none':'both'});
   if(JT.live<4)jSparks(g,cx,cy,7,'var(--accent)',34,320);
-  if(p.xp>0&&!lv){var f=jEl('j-xp num','+'+fxs(p.xp,c.L)+' XP'),x0=Math.max(54,cx),y0=Math.min(cy-22,fl-14),tx=vis?bi.left+bi.width*Math.max(0.06,now/100):x0+8,ty=vis?bi.top+bi.height/2:Math.max(30,y0-84),T=function(x,y,s){return 'translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%) scale('+s+')';};
+  if(p.xp>0&&!lv){var f=jEl('j-xp num','+'+fxs(p.xp,c.L)+' XP'),x0=Math.max(54,cx),y0=Math.min(cy-22,fl-14),tx=vis?bi.left+bi.width/2:x0+8,ty=vis?bi.top+bi.height/2:Math.max(30,y0-84),T=function(x,y,s){return 'translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%) scale('+s+')';};
     f.setAttribute('aria-hidden','true');g.appendChild(f);
     jA(f,[{transform:T(x0,y0+10,0.6),opacity:0},{transform:T(x0,y0-12,1.12),opacity:1,offset:0.3},{transform:T(x0+4,y0-20,1),opacity:1,offset:0.55},{transform:T(tx,ty,vis?0.6:0.9),opacity:vis?1:0,offset:0.88},{transform:T(tx,ty,vis?0.8:0.9),opacity:0}],{duration:380,easing:'ease-in-out'});}
-  if(bar&&vis&&now>0&&!lv)jA(bar,[{transform:'scaleX('+Math.max(0,Math.min(1,from/now))+')'},{transform:'none'}],{duration:150,delay:230,easing:'ease-out',fill:'backwards'});}
+  if(bar&&vis&&!lv){var pc=bar.querySelector('.p');jA(bar,[{transform:'none'},{transform:'scale(1.22)',offset:0.4},{transform:'none'}],{duration:190,delay:200,easing:'ease-out'});
+    if(pc&&now>from)jA(pc,[{strokeDasharray:from+' 100'},{strokeDasharray:now+' 100'}],{duration:170,delay:220,easing:'ease-out',fill:'backwards'});}}
 
 /* critical hit and end of the day: one at a time, and only when nothing else is on screen */
 function jBusy(){return !!ui.modal||!!ui.fighting||!!LVHOLD||!!document.getElementById('lvup')||(typeof CEL!=='undefined'&&(CEL.on||CEL.q.length>0))||(typeof SHEET!=='undefined'&&SHEET.open)||TR.on||!!state.tickHint||document.hidden;}

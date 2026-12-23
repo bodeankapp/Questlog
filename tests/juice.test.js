@@ -64,6 +64,7 @@ await q.evaluate(()=>{critHit=function(){return false;};state.quests.forEach(x=>
 await q.evaluate(()=>document.querySelector('.check[data-id="'+__last+'"]').click());const ft=(await seen(q)).join(' ');
 await q.waitForTimeout(2200);console.log('last habit:',ft,'| again after untick:',await q.evaluate(()=>{toggleRec(__last);render();document.querySelector('.check[data-id="'+__last+'"][aria-pressed=false]').click();return JT.q.length?'yes':'no';}));
 // 7. it waits for a level-up
+await q.waitForTimeout(400);
 await q.evaluate(()=>{critHit=function(){return true;};state.crit={d:today(),ids:[],fin:1};toggleRec(__last);render();showLevelUp(40,41);document.querySelector('.check[data-id="'+__last+'"][aria-pressed=false]').click();});await q.waitForTimeout(700);
 const wait=await q.evaluate(()=>!!document.getElementById('lvup')&&!document.querySelector('.j-crit')&&!__seen.length);await q.evaluate(()=>{const e=document.getElementById('lvup');if(e)e.remove();});
 console.log('waits for the level-up:',wait,'| then:',(await seen(q))[0]);

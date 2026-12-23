@@ -49,6 +49,6 @@ await click('[data-act="cancel-form"]');
 // Dungeon and Analytics (the Dungeon opens at level 3)
 await p.evaluate(()=>{window.__ql.state.xp=BOSS.cumXp(3);window.__ql.commit();});await p.waitForTimeout(3200);
 await click('[data-act="tab"][data-id="dungeon"]');await p.screenshot({path:require('os').tmpdir()+'/a_dungeon.png'});
-console.log('floor lines:',await p.evaluate(()=>{const e=[...document.querySelectorAll('.tinfo .disp')][0];return Math.round(e.getBoundingClientRect().height/parseFloat(getComputedStyle(e).lineHeight));}));
+console.log('floor lines:',await p.evaluate(()=>{const e=document.querySelector('.dgn-f');return e.getBoundingClientRect().height<45?1:2;}));
 await click('[data-act="tab"][data-id="more"]');await click('[data-act="go"][data-id="ach"]');await click('[data-act="go"][data-id="stats"]');await full('stats');
 console.log('errors:',errs);await b.close();})();

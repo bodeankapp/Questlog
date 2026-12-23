@@ -9,5 +9,5 @@ if('serviceWorker' in navigator&&!isNative())window.addEventListener('load',func
 if(cloudOn()&&CL.session)clSync(false);
 liveReady();liveNote();
 if(state.curveNote)setTimeout(function(){delete state.curveNote;save();toast('Levels are bigger now. You kept your level and your progress.',true);},3500);
-setTimeout(function(){nativeAfter();updCheck(true);},1500);
+setTimeout(function(){widgetTicks();nativeAfter();updCheck(true);},1500);
 window.__ql={get state(){return state;},set state(v){state=v;},render:render,commit:commit};

@@ -1,0 +1,27 @@
+// Day chest on the bar, companion errand, repetitions, weak spot, streak milestones and ticks from the Android widget (app-day.js).
+const APP='file://'+require('path').resolve(__dirname,'..','index.html');
+require('./_setup');
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];p.on('pageerror',e=>errs.push(String(e)));
+await p.route('**/fonts.*/**',r=>r.abort());const at=t=>p.clock.setFixedTime(new Date(t));
+await at('2026-12-23T09:00:00');await p.goto(APP);await p.waitForTimeout(700);const E=(f,a)=>p.evaluate(f,a);
+await E(()=>{window.H=(id,t,s,o)=>Object.assign(mk('daily',t,s,1),{id:id,created:+new Date('2026-11-01T12:00:00')},o||{});
+ window.base=n=>{state=normalize({curve:2,xp:900,onb:1,tourDone:1,totalCompleted:20,starter:{n:7,last:'2026-12-23',open:[]},lvGift:10,quests:['a','b','c','d','e'].slice(0,n).map((i,k)=>H(i,'Habit '+i,k%2?'body':'mind'))});ui.seenLv=lvl();state.companion=compOpen(achCount())[0]||null;ui.modal=null;ui.tab='home';ui.hGoal='daily';commit();};
+ window.T=s=>{const e=document.querySelector(s);return e?e.innerText.replace(/\s+/g,' ').trim():'';};base(5);});
+console.log('bar: chest at 80% of 5:',await E(()=>document.querySelector('.dch').style.left==='80%'),'|',await E(()=>document.querySelector('.dch.won')?'won':'not won'));
+console.log('below 3 habits: no chest',await E(()=>{base(2);const r=!document.querySelector('.dch');base(5);return r;}));
+if(!await E(()=>!!petObj()))await E(()=>{window.petObj=()=>({name:'Rusty',pct:0});});
+console.log('won at 4:',await E(()=>{['a','b','c','d'].forEach(toggleRec);return !!document.querySelector('.dch.won');}),'| away',await E(()=>heroCfg().companion===null),'| says',await E(()=>T('.dcl')));
+console.log('undo: away',await E(()=>{toggleRec('d');return petAway();}));
+console.log('all done: fire',await E(()=>{toggleRec('d');toggleRec('e');return !!document.querySelector('.segs.fire');}),'ring',await E(()=>!!document.querySelector('.lvr.hot')));
+await at('2026-12-24T09:00:00');console.log('next day:',await E(()=>chestList().filter(c=>c.act==='open-day').map(c=>c.sub).join()));await at('2026-12-23T09:00:00');
+console.log('reps:',await E(()=>{base(3);for(let i=1;i<=23;i++)state.activity.push({d:FEAT.addDays('2026-12-22',-i),t:1,k:'habit',key:'qa',title:'x',xp:1,m:1,st:'mind',c:'daily'});for(let i=1;i<=70;i++)state.activity.push({d:FEAT.addDays('2026-12-22',-i),t:1,k:'habit',key:'qb',title:'x',xp:1,m:1,st:'body',c:'daily'});const r=q=>{const d=document.createElement('div');d.innerHTML=repsHtml(byId(q));d.querySelector('.sr').remove();return d.textContent;};const x=r('a');byId('a').streak=0;byId('a').lastDone='2026-12-01';return x+' | after a miss '+r('a')+' | '+r('b');}));
+console.log('weak:',await E(()=>{const t=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent;},b=BOSS.BOSSES[4];state.stats[b.weakness]=0;const x=t(weakHtml(b));state.stats[b.weakness]=1e7;state.xp=BOSS.cumXp(60);return x+' | ok '+t(weakHtml(b));}));
+console.log('same rule as the fight:',await E(()=>BOSS.BOSSES.every(b=>{const n=weakNeed(b);return n>=b.recLevel*0.5&&n-1<b.recLevel*0.5;})));
+console.log('mile:',await E(()=>{streakShow({to:30,lost:0},false);const e=document.getElementById('lvup');const r=e.classList.contains('mile')+' 30 '+e.querySelector('.stkl').textContent;e.remove();return r;}),'| normal day:',await E(()=>{streakShow({to:31,lost:0},false);const e=document.getElementById('lvup'),r=e.classList.contains('mile');e.remove();clearTimeout(LVUP);return r;}));
+console.log('widget today:',await E(()=>{base(3);const n=widgetApply([{id:'a',d:'2026-12-23'}]);return n+' done '+isDone(byId('a'))+' streak '+byId('a').streak+' | twice: '+widgetApply([{id:'a',d:'2026-12-23'}]);}));
+console.log('widget yesterday:',await E(()=>{base(3);Object.assign(byId('b'),{streak:3,lastDone:'2026-12-21'});const n=widgetApply([{id:'b',d:'2026-12-22'}]),q=byId('b'),r=n+' last '+q.lastDone+' streak '+q.streak+' | history '+state.history['2026-12-22'].dailiesDone;toggleRec('b');return r+' | then today '+byId('b').streak;}));
+console.log('widget junk:',await E(()=>widgetApply([null,{},{id:'zz',d:'2026-12-23'},{id:'a',d:'2027-01-01'},{id:'a',d:'2020-01-01'},{id:'a',d:'x'}])));
+console.log('plugin:',await E(async()=>{base(3);let c=0;const o=window.nPlug;window.nPlug=n=>n==='WidgetBridge'?{ticks:()=>Promise.resolve({json:'[{"id":"c","d":"2026-12-23"}]'}),clearTicks:x=>{c=x.count;return Promise.resolve();}}:null;widgetTicks();await new Promise(r=>setTimeout(r,100));window.nPlug=o;return 'applied '+isDone(byId('c'))+' cleared '+c;}));
+console.log('functions restored:',await E(()=>today()==='2026-12-23'&&keyFor('daily')==='2026-12-23'&&typeof juiceTick==='function'));
+console.log('errors',JSON.stringify(errs));await b.close();})();

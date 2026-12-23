@@ -61,7 +61,8 @@ document.addEventListener('click',function(e){
   else if(a==='fold'){ui.open=ui.open||{};ui.open[id]=!ui.open[id];render();}
   else if(a==='ics-export'){saveFile('questlog-events.ics',icsExport(),'text/calendar');ui.icsMsg='Calendar file saved to your downloads.';render();}
   else if(a==='hgoal'){ui.hGoal=id;ui.menuId=null;ui.confirmId=null;ui.evMenu=null;var td=today();ui.pDate=td;ui.pMonth=td.slice(0,7);ui.pYear=+td.slice(0,4);render();}
-  else if(a==='toggle'){if(ui.tab==='home'&&b.closest('.card.today')){holdRow(id);bountyHold();}toggleRec(id);}
+  else if(a==='toggle'){if(ui.tab==='home'&&b.closest('.card.today')){if(HOLD.ids[id]&&performance.now()-HOLD.at<350)return; /* a double tap does not undo the tick */
+    holdRow(id);bountyHold();}toggleRec(id);}
   else if(a==='claim')claim(id);
   else if(a==='reopen')reopen(id);
   else if(a==='ndt'){ui.ndtOpen=!ui.ndtOpen;}

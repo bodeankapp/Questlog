@@ -42,7 +42,7 @@ for(const ui of ['arcade']){await p.evaluate(u=>{window.__ql.state.ui=u;applyThe
 await p.evaluate(()=>{window.__ql.state.ui='classic';window.__ql.state.theme='dark';applyTheme();render();});await p.waitForTimeout(150);
 console.log('dark theme icons:',JSON.stringify((await calls()).filter(x=>x.p==='AB'&&x.m==='style').map(x=>x.a.light).slice(-1)));
 let cs=await calls();
-const wb=cs.filter(x=>x.p==='WB');console.log('widget update:',wb.length>0,wb.length&&JSON.stringify(Object.keys(JSON.parse(wb[wb.length-1].a.json))));
+const wb=cs.filter(x=>x.p==='WB'&&x.m==='update');console.log('widget update:',wb.length>0,wb.length&&JSON.stringify(Object.keys(JSON.parse(wb[wb.length-1].a.json))));
 console.log('fresh app, documents writes:',cs.filter(x=>x.p==='FS'&&x.m==='writeFile').length);
 console.log('banner:',await p.evaluate(()=>{const a=document.querySelector('.updb');return a?a.innerText.replace(/\s+/g,' ')+' | '+a.getAttribute('href'):'none';}));
 // turn on the reminder an hour from now (or skip the "today" check late at night)
@@ -60,7 +60,7 @@ await p.waitForTimeout(3600);
 cs=await calls();sch=cs.filter(x=>x.p==='LN'&&x.m==='schedule');last=sch[sch.length-1].a.notifications;
 console.log('after all done ids:',last.map(n=>n.id).join(','));
 const fs=cs.filter(x=>x.p==='FS'&&x.m==='writeFile');console.log('documents backup:',fs.length,fs.length&&fs[0].a.directory+' '+/^Life Questlog\/backup-(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day\.json$/.test(fs[0].a.path)+' '+(JSON.parse(fs[0].a.data).quests.length>0));
-const w=JSON.parse(cs.filter(x=>x.p==='WB').pop().a.json);console.log('widget now:',w.done+'/'+w.total,'next='+w.next.length);
+const w=JSON.parse(cs.filter(x=>x.p==='WB'&&x.m==='update').pop().a.json);console.log('widget now:',w.done+'/'+w.total,'next='+w.next.length);
 // turn off
 await p.evaluate(()=>{document.querySelector('.nb[data-id="more"]').click();});await p.waitForTimeout(200);await p.evaluate(()=>document.querySelector('[data-act="go"][data-id="settings"]').click());await p.waitForTimeout(300);
 await p.evaluate(()=>document.querySelector('[data-act="rem-off"]').click());await p.waitForTimeout(500);

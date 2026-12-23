@@ -115,12 +115,12 @@ function timerBanner(){if(!ui.timerAlert.length)return '';
 /* one row of the Home list. */
 function todoRow(it){var q=it.q,id=q.id,st=liveStreak(q),ss=q.kind==='daily'?streakState(q):{},lk=lockChip(q,true),box=lockBox(q)+menuHtml(q);
   return '<li class="todo'+(it.done?' done':'')+'"><button class="check" data-act="toggle" data-id="'+id+'" aria-pressed="'+it.done+'"'+(lockOn(q)?' aria-disabled="true"':'')+' aria-label="Mark done: '+esc(it.title)+'">'+ic('check')+'</button>'+
-   '<div class="tt">'+(q.anchor?'<div class="anc">'+esc(q.anchor)+' →</div>':'')+'<div class="qt">'+esc(it.title)+'</div><div class="qm"><span class="qs">'+(it.time?'<span class="tm num">'+esc(it.time)+'</span><span>&nbsp;·&nbsp;</span>':'')+'<span class="qk">'+statChips(q)+'</span>'+(st>=2?'<span class="stf num"><span aria-hidden="true">'+ic('flame')+st+'</span><span class="sr">'+st+'-'+PER[q.kind]+' streak</span></span>':'')+'</span></div>'+
+   '<div class="tt">'+(q.anchor?'<div class="anc">'+esc(q.anchor)+' →</div>':'')+'<div class="qt">'+esc(it.title)+'</div><div class="qm"><span class="qs">'+(it.time?'<span class="tm num">'+esc(it.time)+'</span><span>&nbsp;·&nbsp;</span>':'')+'<span class="qk">'+statChips(q)+'</span>'+(st>=2?'<span class="stf num"><span aria-hidden="true">'+ic('flame')+st+'</span><span class="sr">'+st+'-'+PER[q.kind]+' streak</span></span>':'')+'</span>'+repsHtml(q)+'</div>'+
    (lk?'<div class="qm">'+lk+'</div>':'')+(ss.grace&&!it.done?'<div class="qm qg">Missed '+(ss.missed===FEAT.addDays(today(),-1)?'yesterday':dayLabel(ss.missed,true))+'. Do it today to keep your streak.</div>':'')+timerHtml('q',q)+'</div>'+
    '<span class="xp num">+'+fxs(tickXp(q))+'<span class="sr"> XP</span></span><button class="more" data-act="menu" data-id="'+id+'" aria-label="Options for '+esc(it.title)+'">⋯</button>'+(box?'<div class="tmenu">'+box+'</div>':'')+'</li>';}
 /* a ticked row stays where it is for a moment, so the tick is seen and a double tap never hits the next habit; then it folds away */
-var HOLD={ids:{},t:0};
-function holdRow(id){var q=byId(id);if(!q||isDone(q)){delete HOLD.ids[id];return;}HOLD.ids[id]=1;clearTimeout(HOLD.t);
+var HOLD={ids:{},t:0,at:0};
+function holdRow(id){var q=byId(id);if(!q||isDone(q)){delete HOLD.ids[id];return;}HOLD.ids[id]=1;HOLD.at=performance.now();clearTimeout(HOLD.t);
   HOLD.t=setTimeout(function(){var ids=HOLD.ids;HOLD.ids={};if(ui.tab!=='home'||ui.sub)return;
     Object.keys(ids).forEach(function(k){var b=document.querySelector('.todos.open .check[data-act="toggle"][data-id="'+k+'"]'),li=b&&b.closest('.todo');if(li&&li.classList.contains('done')){li.style.height=li.offsetHeight+'px';void li.offsetHeight;li.classList.add('gone');}});
     setTimeout(function(){if(ui.tab==='home'&&!ui.sub&&!ui.modal&&!Object.keys(HOLD.ids).length)softRender();},230);},900);}
@@ -134,7 +134,7 @@ function segBar(d,n){if(!n)return '';var i,h='';if(n<=14)for(i=0;i<n;i++)h+='<i'
 var GNAMES={daily:'Today',weekly:'Week',monthly:'Month',yearly:'Year'};
 function goalsCard(ag,t){var extra='',k=ui.hGoal||'daily',day=k==='daily',hs=ag.timed.concat(ag.any).filter(function(i){return i.t==='h';}),es=ag.all.filter(function(i){return i.t==='e';}),
     l=day?hs:state.quests.filter(function(q){return q.kind===k;}).map(function(q){return {t:'h',time:'',q:q,done:isDone(q),title:q.title};}),dn=l.filter(function(i){return i.done;}).length,
-    tabs='<div class="hhd"><div class="seg2" role="group" aria-label="Goal period">'+CADENCE.map(function(c){return '<button class="sg2" data-act="hgoal" data-id="'+c[0]+'" aria-pressed="'+(k===c[0])+'">'+GNAMES[c[0]]+'</button>';}).join('')+'</div><button class="addb" data-act="new" data-kind="'+k+'">+ '+(day?'Habit':'Goal')+'</button></div>',body=segBar(dn,l.length);
+    tabs='<div class="hhd"><div class="seg2" role="group" aria-label="Goal period">'+CADENCE.map(function(c){return '<button class="sg2" data-act="hgoal" data-id="'+c[0]+'" aria-pressed="'+(k===c[0])+'">'+GNAMES[c[0]]+'</button>';}).join('')+'</div><button class="addb" data-act="new" data-kind="'+k+'">+ '+(day?'Habit':'Goal')+'</button></div>',body=day?dayBar(dn,l.length):segBar(dn,l.length);
   if(day){
     var off=state.quests.filter(function(q){return q.kind==='daily'&&!dueToday(q);}),fe=foldList(es,'hev',function(it){var c=evCard(it.e);return it.time?'<div class="tl"><span class="tlt num">'+esc(tRange(it.e))+'</span><div>'+c+'</div></div>':c;});
     body+=bountyLine()+(hs.length?listRows(hs,'habits','today'):off.length?'<p class="small muted" style="margin:12px 0">No habits due today. Rest counts too.</p>':
@@ -161,13 +161,14 @@ function calYear(){var t=today(),y=ui.pYear,MN=['Jan','Feb','Mar','Apr','May','J
   grid=MN.map(function(m,i){var k=y+'-'+pad(i+1),c=state.events.filter(function(e){return e.date.slice(0,7)===k;}).length+gcalMonth(k);return '<button class="mo'+(k===t.slice(0,7)?' tod':'')+'" data-act="pgoto" data-id="'+k+'" aria-label="'+m+' '+y+', '+c+' events"><span class="cap">'+m+'</span><b class="num">'+c+'</b><span class="small muted">event'+(c===1?'':'s')+'</span></button>';}).join('');
   return '<div class="sech" style="margin-top:18px"><span class="cap">Months at a glance</span></div><div class="card">'+navRow(String(y),'pyear',1)+'</div><div class="mgrid">'+grid+'</div>';}
 /* the level as a ring that fills up */
-function lvRing(L,pct){return '<div class="lvr" role="img" aria-label="Level '+L+'"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><circle class="p" cx="24" cy="24" r="21" pathLength="100" stroke-dasharray="'+Math.max(0,Math.min(100,pct||0))+' 100"/></svg><b class="num">'+L+'</b></div>';}
+function dayFull(){var c=dayCount();return c.n>0&&c.d>=c.n;}
+function lvRing(L,pct,hot){return '<div class="lvr'+(hot?' hot':'')+'" role="img" aria-label="Level '+L+'"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><circle class="p" cx="24" cy="24" r="21" pathLength="100" stroke-dasharray="'+Math.max(0,Math.min(100,pct||0))+' 100"/></svg><b class="num">'+L+'</b></div>';}
 function homeView(){var L=lvl(),p=BOSS.progress(state.xp,lvlCap()),t=today(),ag=agenda(t);ui.pDate=ui.pDate||t;ui.pMonth=ui.pMonth||t.slice(0,7);ui.pYear=ui.pYear||+t.slice(0,4);
   var chest=FEAT.chestStatus(state,monday(),t).eligible||FEAT.chestStatus(state,FEAT.addDays(monday(),-7),t).eligible||monthChest(t.slice(0,7)).eligible||monthChest(prevMonth(t.slice(0,7))).eligible;
   var left=p.need?'<span class="num">'+fxs(p.need-p.into)+'</span> XP to level '+(L+1):'Max level',day=loginDays();
   /* one slim line over the scene: level ring, name, streak (tap for the streak card), gold. Nothing else is written over the hero */
-  var head='<section class="card hh"><div class="stage3d home3d'+moodClass()+'" data-bg="'+bgNow()+'" id="viewer3d" style="'+heroVarsStyle()+'"><div class="fb"><div class="fbh">'+heroSvg()+'</div><div class="fbp">'+COMP.render(state.companion)+'</div></div>'+
-    '<div class="hud">'+lvRing(L,p.pct)+'<div class="who"><div class="hname">'+esc(state.name)+'</div><div class="small">'+left+'</div></div>'+
+  var head='<section class="card hh"><div class="stage3d home3d'+moodClass()+'" data-bg="'+bgNow()+'" id="viewer3d" style="'+heroVarsStyle()+'"><div class="fb"><div class="fbh">'+heroSvg()+'</div><div class="fbp">'+(petAway()?'':COMP.render(state.companion))+'</div></div>'+
+    '<div class="hud">'+lvRing(L,p.pct,dayFull())+'<div class="who"><div class="hname">'+esc(state.name)+'</div><div class="small">'+left+'</div></div>'+
     '<button class="hstk num" data-act="streak" aria-label="'+day+' day'+(day===1?'':'s')+' in a row. Show your streak">'+ic('flame')+day+'</button><span class="gold num" aria-label="'+state.gold+' gold"><i class="coin"></i>'+fmtN(state.gold)+'</span></div></div></section>';
   var banner=comebackBanner()+chestSlider();
   var todayCard=goalsCard(ag,t);
