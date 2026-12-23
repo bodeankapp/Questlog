@@ -13,7 +13,7 @@ export function build(){const r=rng(12),g=group(),add=(...a)=>a.forEach(x=>g.add
   /* milky way: a slanted band of soft light with many small stars */
   for(let i=0;i<16;i++){const u=i/15,x=-4.8+u*7.2,y=2.35+u*2.3+.12*Math.sin(i*2.1);add(halo(x,y,-116,.75+.3*r(),.32+.12*r(),i%3?'#8f86e6':'#d59be0',.24+.14*Math.sin(u*3.14)));}
   add(stars(230,{y0:2.45,size:.0085,avoid:[1.14,2.96,.42]}));{const s=rng(9);for(let i=0;i<340;i++){const u=s(),x=-4.8+u*7.2+(s()-.5)*.3,y=2.35+u*2.3+(s()+s()-1)*.42;add(glow(new THREE.OctahedronGeometry(.007*k(-112)*(.5+s())),'#dcd8ff',{at:at(x,y,-112)}));}}
-  add(disc(1.14,2.96,.25,'#f3efff',{spots:'#cfcdf0',edge:'#c9c6ee'}),halo(1.14,2.96,-116,1.5,1.4,'#8e9bff',.5),halo(1.14,2.96,-115.5,.6,.6,'#cfd6ff',.6));
+  add(disc(1.14,2.96,.25,'#f3efff',{spots:'#e4e0f8',edge:'#c9c6ee'}),halo(1.14,2.96,-116,1.5,1.4,'#8e9bff',.5),halo(1.14,2.96,-115.5,.6,.6,'#cfd6ff',.6));
   add(glow(tube([...[[0,0,0,.0]],[2,.9,0,.05],[4,1.8,0,.12]].map(p=>p),{n:4}),'#f4f2ff',{at:at(-1.9,3.2,-111)}));
   [[-3.9,2.75,1.7,.20],[-1.3,2.42,1.5,.13],[1.55,2.62,1.5,.14],[4.0,2.78,1.8,.2],[3.3,3.18,1.1,.09]].forEach(([x,y,w,h],i)=>add(cloud(x,y,-108,w,h,'#b9a5dc','#5b559f',{n:8,seed:i+2,L:[.5,.8,.3],base:'#6a5da6',flatten:.5})));
   const R=noise(8),rd=(a,b,f,q=0)=>x=>a+b*R(x*f+q,3+q,4);

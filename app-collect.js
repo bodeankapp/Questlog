@@ -4,13 +4,18 @@
 
 /* ---------- backgrounds ---------- */
 /* every background is a world built from the hero's own low-poly kit and rendered with his camera and light (hero3d/worlds/<id>.js,
-   node hero3d/dev/world.mjs <id> -> bg/w-<id>.webp). WPIC says where in such a picture the hero stands: x,y = the point between his feet,
-   u = pixels per unit there (he is 3.2 units tall). bgPlace() lays the picture so that this point and size match the 3D hero. */
+   node hero3d/dev/world.mjs <id> -> bg/w-<id>.webp, and -s.webp for the lists). WPIC says where in such a picture the hero stands: x,y = the point between his feet,
+   u = pixels per unit there (he is 3.2 units tall). bgPut() lays the picture so that this point and size match the 3D hero. */
 var WPIC={w:1600,h:960,u:160,x:800,y:756};
 var BGS=[
   {id:'dusk',name:'Night Sky',need:''},
   {id:'forest',name:'Moonlit Forest',need:'streak_7'},
   {id:'dawn',name:'Mountain Dawn',need:'quests_50'},
+  {id:'temple-sky',name:'Skylight Temple',need:'streak_3'},
+  {id:'temple-crystal',name:'Emerald Sanctum',need:'sk_login_7'},
+  {id:'temple-path',name:'Path of Elements',need:'boss_5'},
+  {id:'temple-ivy',name:'Ivy Throne',need:'sk_login_30'},
+  {id:'temple-night',name:'Hall of Night Fires',need:'quests_500'},
   {id:'forge',name:'Ember Forge',need:'chests_5'},
   {id:'stars',name:'Starfall',need:'level_25'},
   {id:'blossom',name:'Blossom Hill',need:'journal_10'},
@@ -35,8 +40,8 @@ var BGS=[
   {id:'goldcave',name:'Golden Grotto',need:'legendary'},
   {id:'amethyst',name:'Amethyst Cavern',need:'skill_25'}
 ];
-BGS.forEach(function(b){b.img='bg/w-'+b.id+'.webp';b.css="#14122a url('"+b.img+"') 50% 62%/cover no-repeat";});
-(function(){var css=BGS.map(function(b){var sel='[data-bg="'+b.id+'"]';return '.stage3d'+sel+',.bgsw'+sel+'{background:'+b.css+'}';}).join('\n'),s=document.createElement('style');s.id='bg-css';s.textContent=css;document.head.appendChild(s);})();
+BGS.forEach(function(b){b.img='bg/w-'+b.id+'.webp';b.css="#14122a url('"+b.img+"') 50% 62%/cover no-repeat";/* small copy for the lists */b.sw="#14122a url('bg/w-"+b.id+"-s.webp') center/cover no-repeat";});
+(function(){var css=BGS.map(function(b){var sel='[data-bg="'+b.id+'"]';return '.stage3d'+sel+'{background:'+b.css+'}.bgsw'+sel+'{background:'+b.sw+'}';}).join('\n'),s=document.createElement('style');s.id='bg-css';s.textContent=css;document.head.appendChild(s);})();
 /* put the picture on the stage: v = {u,x,y} as the 3D viewer reports it (pixels per unit, feet), counted from the inside of the stage border */
 function bgPut(st,v){var k=v.u/WPIC.u;st.style.backgroundSize=(WPIC.w*k).toFixed(2)+'px '+(WPIC.h*k).toFixed(2)+'px';st.style.backgroundPosition=(v.x-WPIC.x*k).toFixed(2)+'px '+(v.y-WPIC.y*k).toFixed(2)+'px';}
 /* without 3D: the flat hero stands on the same spot of the same picture */
