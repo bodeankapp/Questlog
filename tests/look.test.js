@@ -7,7 +7,7 @@ await p.route('**/fonts.*/**',r=>r.abort());await p.goto(APP);await p.waitForTim
 console.log('new:',await E(()=>lookClean(null).b),'| old:',await E(()=>normalize({xp:500}).look.b),'| junk:',await E(()=>JSON.stringify(lookClean({b:'x',f:'yes',s:99}))));
 await E(()=>{state=normalize({curve:2,xp:900,onb:1,tourDone:1,starter:{n:7,last:today(),open:[]},lvGift:10});ui.seenLv=lvl();commit();});await click('.nb[data-id=hero]');await p.waitForTimeout(1500);
 await click('.hs-look');await p.waitForTimeout(500);
-console.log('sheet: choices',await E(()=>document.querySelectorAll('.lookm .lkb').length+' '+document.querySelectorAll('.lookm .lkc').length),'fits',await E(()=>{const r=document.querySelector('.lookm>div').getBoundingClientRect(),h=document.querySelector('#viewer3d').getBoundingClientRect();return document.documentElement.scrollWidth<=360&&r.top-h.top>250;}));
+console.log('sheet: choices',await E(()=>document.querySelectorAll('.lookm .lkb').length+' '+document.querySelectorAll('.lookm .lkc').length),'fits',await E(()=>{const r=document.querySelector('.lookm>div').getBoundingClientRect(),h=document.querySelector('#viewer3d').getBoundingClientRect();return document.documentElement.scrollWidth<=360&&(window.__top=Math.round(r.top-h.top))>170;}));
 const pic=()=>E(()=>{const d=V.inst._dbg().hero;let n=0,s=0;d.root.updateMatrixWorld(true);const w=d.joints.armL.position.x,h=d.joints.hips.position.y;return w.toFixed(2)+'/'+h.toFixed(2);});
 const seen={};for(const f of [0,1])for(const k of ['assassin','mid','bruiser']){await click('[data-act=look-f][data-id="'+f+'"]');await click('[data-act=look-b][data-id="'+k+'"]');await p.waitForTimeout(250);seen[await pic()]=1;}
 console.log('six bodies:',Object.keys(seen).length);

@@ -1057,3 +1057,8 @@ button.fl{cursor:pointer;touch-action:manipulation}.fl:focus-visible{outline:3px
 .lk-g{grid-template-columns:repeat(5,minmax(0,1fr))}.lk-t{padding:0;border:0;background:none;color:var(--muted);font:500 calc(12px*var(--uk))/1.2 var(--ui);cursor:pointer}.lk-t .gt{display:grid}.lk-t.on .gt{outline:3px solid var(--accent);outline-offset:2px}.lk-t>span:last-child:not(.gt){display:block;margin-top:6px}
 /* favourites */
 .fvw{position:relative;display:grid}.grid2>.fvw>.card,.grid2>.card{margin:0}.fvs{position:absolute;z-index:3;left:4px;top:4px;width:44px;height:44px;display:grid;place-items:center;border:0;background:none;cursor:pointer}.fvs svg{width:23px;height:23px;fill:rgba(0,0,0,.35);stroke:#fff;stroke-width:1.7;stroke-linejoin:round;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}.fvs.on svg{fill:#ffd257;stroke:#8a5a00}.fvs:active svg{transform:scale(1.25)}
+
+/* a window is never wider than the screen, whatever text is in it */
+.modal,.modal.bsheet{grid-template-columns:minmax(0,1fr)}:root[data-ui] .modal.bsheet>div{width:100%;min-width:0;box-sizing:border-box}.bw-a,.bw-in{width:100%;max-width:100%;min-width:0;box-sizing:border-box}.bw-in>*{max-width:100%}.bw-in .weak{white-space:normal}
+/* nothing may stick out sideways: a phone then makes every pop-up as wide as the page */
+.climb{overflow-x:clip}
