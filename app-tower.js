@@ -176,9 +176,9 @@ function mapSheet(){var o=realmOrder(false),e=realmOrder(true),d=o.length,p=towe
   var m=tmAt(p>d+e.length?d+e.length:p);
   h+='<span class="tm-me" style="left:'+f(p===d?m[0]-10:m[0])+'%;bottom:'+f(m[1])+'%"><span class="tm-hd" data-fit="head" data-hero style="'+heroVarsStyle()+'"></span><b class="num">'+(p<d?p+1:p===d?'Roof':p-d>e.length?e.length:p-d)+'</b></span>';
   return '<div class="tm-h"><h2>The tower</h2><span class="num">'+(state.doorOpen?'Beyond '+e.filter(bDead).length+' of '+e.length:o.filter(bDead).length+' of '+d+' beaten')+'</span><button class="is-x" data-act="close" aria-label="Close the map">'+pdIcon('M6 6l12 12M18 6L6 18',2.6)+'</button></div>'+
-   '<div class="tm-v"><div class="tm" style="--oy:'+f(100-m[1])+'%"><img src="lairs/tower.webp" alt="" draggable="false"><img class="tm-lit" src="lairs/tower-lit.webp" alt="" draggable="false" style="--l:'+f(Math.max(0,100-lit))+'%">'+h+'</div></div>';}
+   '<div class="tm-v"><div class="twmap" style="--oy:'+f(100-m[1])+'%"><img src="lairs/tower.webp" alt="" draggable="false"><img class="tm-lit" src="lairs/tower-lit.webp" alt="" draggable="false" style="--l:'+f(Math.max(0,100-lit))+'%">'+h+'</div></div>';}
 /* tap a place: dive into it, close the map, stand at that floor */
-function mapGo(s){var t=document.querySelector('.tm'),m=tmAt(s),go=function(){ui.modal=null;TW.focus=s;render();if(TW.on)twGoto(s);TW.focus=null;};if(!t||!t.animate||twStill())return go();if(TM.busy)return;TM.busy=true;
+function mapGo(s){var t=document.querySelector('.twmap'),m=tmAt(s),go=function(){ui.modal=null;TW.focus=s;render();if(TW.on)twGoto(s);TW.focus=null;};if(!t||!t.animate||twStill())return go();if(TM.busy)return;TM.busy=true;
   t.style.transformOrigin='50% '+(100-m[1])+'%';t.animate([{transform:'none',opacity:1},{transform:'scale(3.600)',opacity:.2}],{duration:300,easing:'cubic-bezier(.5,0,.9,.5)',fill:'forwards'});setTimeout(function(){TM.busy=false;if(ui.modal&&ui.modal.type==='tmap')go();},290);}
 /* unopened boss chests share one row: the first opens, the rest wait behind it */
 function bossChestRow(){var l=state.bossChests,c=l[0];if(!c)return '';
