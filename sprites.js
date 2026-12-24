@@ -51,7 +51,7 @@ var SPRITE = (function () {
   var OWN = /^[me]_(snooze|drake|hydra|golem|wraith|critic|behemoth|sunk|oldself)$/;
   function forItem(it) {
     if (!it || !it.slot || !KIND[it.slot]) return null;
-    var m = OWN.test(it.mythic || '') && 'icons3d/' + it.mythic + '.webp';
+    var m = OWN.test(it.mythic || '') ? 'icons3d/' + it.mythic + '.webp' : it.set ? 'icons3d/s_' + it.set + '_' + it.slot + '.webp' : ''; /* the pieces of a full set have their own picture too */
     if (m && !MISS[m]) return m;
     var f = 'icons3d/' + it.slot + '-' + kindOf(it) + '-' + rar(it) + '.webp';
     return MISS[f] ? old(it) : f;

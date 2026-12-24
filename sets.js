@@ -1,0 +1,90 @@
+/* FULL SETS: one set of six for each of the nine big bosses. The boss's own mythic (or its Beyond version) is the crown piece; the other five are legendary pieces with fixed names.
+   A piece has the stats of any other legendary of its level (loot.js). This file: the pieces, the small bonus for 2, 4 and 6 worn, and the rules of the hunt. Needs loot.js first. No DOM.
+   THE HUNT (numbers in ODDS, texts in app-sets.js):
+     first win over the big boss      always one new piece, next to the mythic
+     first win over a small boss      10%: the chest item is a piece of the set of that part of the tower
+     first rematch you win each day   10%, and the 10th try in a row is certain
+     weekly chest 25%, monthly chest always: one item is a piece of the set you hunt
+   A piece comes LAG levels under yours, so a set never makes the tower easy (tests/_setsim.js: the same level, half a floor further).
+   Never a double while something is missing. A finished set keeps going: a drop brings its lowest piece up to date.
+   Playing every day: about three weeks for the four pieces after the big boss; 40 rematch days at the very worst. */
+var SETS = (function () {
+  'use strict';
+  var SL = ['weapon', 'helm', 'chest', 'legs', 'boots', 'trinket'];
+  var ODDS = { big: 100, small: 10, rematch: 10, pity: 10, week: 25, month: 100 }, LAG = 8;
+  /* pieces: slot: [name, four perks, line]. bonus: [2 pieces, 4 pieces, 6 pieces] = [stat, amount]: percent for atk def hp, points for crit and luck. They add up */
+  var LIST = [
+    { id: 'snooze', name: 'Dawnbreaker', crown: 'weapon', color: '#ff9a48', line: 'The sun came up. So did you.', bonus: [['atk', 2], ['hp', 3], ['atk', 3]], p: {
+      helm: ['Rise and Shine Helm', ['early_riser', 'sunlight', 'journaling', 'clutch_focus'], 'It rings once. That is enough.'],
+      chest: ['Breastplate of Easy Mornings', ['early_riser', 'eight_hours', 'sleep_hygiene', 'sunlight'], 'Warm, but not as warm as the bed. That is the point.'],
+      legs: ['First Light Greaves', ['momentum', 'stretching', 'daily_walk', 'no_zero_day'], 'One leg out of bed. Then the other.'],
+      boots: ['Out of Bed Boots', ['early_riser', 'momentum', 'daily_walk', 'timeboxing'], 'The floor was cold. You went anyway.'],
+      trinket: ['Pocket Watch of the First Alarm', ['early_riser', 'pomodoro', 'clutch_focus', 'showing_up'], 'There is no snooze button on it. We checked.'] } },
+    { id: 'drake', name: 'Deadline Drake', crown: 'helm', color: '#e2502a', line: 'Finished early. Breathes fire.', bonus: [['def', 3], ['atk', 2], ['def', 4]], p: {
+      weapon: ['Duefang, the Early Blade', ['hard_first', 'eat_the_frog', 'deep_work', 'ship_it'], 'It only bites on time.'],
+      chest: ['Scale Mail of Right Now', ['routine_armor', 'boundaries', 'cold_shower', 'hydration'], 'Tomorrow could not get through it.'],
+      legs: ['Greaves of Get It Done', ['say_no', 'routine_armor', 'momentum', 'rest_day'], 'They do not know the word later.'],
+      boots: ['Boots With Claws', ['timeboxing', 'momentum', 'cold_shower', 'say_no'], 'Good grip on a slippery week.'],
+      trinket: ['The Early Egg', ['one_percent', 'serendipity', 'eureka', 'clean_desk'], 'It hatches when you hand it in on time.'] } },
+    { id: 'hydra', name: 'Quiet Feed', crown: 'trinket', color: '#2fb58a', line: 'Many heads. One thing at a time.', bonus: [['crit', 1], ['atk', 3], ['crit', 1.5]], p: {
+      weapon: ['Three Heads, One Staff', ['deep_work', 'flow_state', 'clutch_focus', 'risk_taker'], 'They finally agree on something.'],
+      helm: ['Hood of Deep Focus', ['digital_detox', 'pattern_spotter', 'clutch_focus', 'boundaries'], 'Nobody pings a cobra.'],
+      chest: ['Breastplate of One Tab', ['digital_detox', 'clean_desk', 'boundaries', 'checklist_zen'], 'All the other tabs are closed. It is lovely.'],
+      legs: ['No Scroll Greaves', ['digital_detox', 'say_no', 'stretching', 'momentum'], 'The only thing going down is the serpent.'],
+      boots: ['Offline Boots', ['digital_detox', 'daily_walk', 'fortune_favors', 'momentum'], 'No signal here. Good.'] } },
+    { id: 'golem', name: 'Open Door', crown: 'chest', color: '#4fc9b8', line: 'Solid as a rock. Goes out anyway.', bonus: [['hp', 3], ['def', 3], ['hp', 4]], p: {
+      weapon: ['The Big Knock Hammer', ['iron_will', 'cold_shower', 'hard_first', 'risk_taker'], 'Knock first. It is polite, and very loud.'],
+      helm: ['Helm of the First Step', ['open_door', 'boundaries', 'gratitude', 'beginners_luck'], 'You look out of an open door all day.'],
+      legs: ['Greaves of New Ground', ['routine_armor', 'daily_walk', 'open_door', 'stretching'], 'Heavy, until you start walking.'],
+      boots: ['Doorstep Boots', ['open_door', 'daily_walk', 'beginners_luck', 'momentum'], 'You always stand on the good side of the door.'],
+      trinket: ['Key to Somewhere New', ['open_door', 'eureka', 'network', 'beginners_luck'], 'It fits every door you have been avoiding.'] } },
+    { id: 'wraith', name: 'Good Enough', crown: 'weapon', color: '#7fc8c0', line: 'Broken, mended, done.', bonus: [['atk', 2], ['crit', 1], ['atk', 3]], p: {
+      helm: ['Helm of Nobody Is Perfect', ['pattern_spotter', 'journaling', 'clutch_focus', 'gratitude'], 'The mask sleeps. It has nothing left to judge.'],
+      chest: ['Breastplate of Beautiful Cracks', ['gratitude', 'rest_day', 'clean_desk', 'no_zero_day'], 'Every crack is where some gold got in.'],
+      legs: ['Greaves of the Rough Draft', ['one_percent', 'momentum', 'stretching', 'say_no'], 'One piece is missing. Nobody noticed.'],
+      boots: ['Boots of Out the Door', ['momentum', 'showing_up', 'pomodoro', 'one_percent'], 'They left before they were finished.'],
+      trinket: ['The Mended Cup', ['ship_it', 'gratitude', 'eureka', 'compound'], 'Still holds tea. Still holds up.'] } },
+    { id: 'critic', name: 'Kind Words', crown: 'legs', color: '#ee7f8c', line: 'Talks to you like a friend.', bonus: [['hp', 3], ['luck', 1], ['hp', 4]], p: {
+      weapon: ['The Last Word Quill', ['deep_work', 'ship_it', 'flow_state', 'gratitude'], 'It only writes nice things, and it is very sharp.'],
+      helm: ['Crown of Second Chances', ['gratitude', 'journaling', 'open_door', 'clutch_focus'], 'It opens a little more every time you try again.'],
+      chest: ['Breastplate of a Soft Heart', ['gratitude', 'boundaries', 'journaling', 'eight_hours'], 'Soft heart, hard porcelain.'],
+      boots: ['Boots of Well Done', ['showing_up', 'daily_walk', 'gratitude', 'momentum'], 'Every step is a small pat on the back.'],
+      trinket: ['Letter to Myself', ['gratitude', 'serendipity', 'showing_up', 'eureka'], 'Dear me. You are doing fine.'] } },
+    { id: 'behemoth', name: 'Long Rest', crown: 'boots', color: '#8fae48', line: 'Cooled down. Growing flowers.', bonus: [['hp', 3], ['def', 3], ['hp', 4]], p: {
+      weapon: ['Power Nap, the Mace', ['iron_will', 'eat_the_frog', 'momentum', 'gratitude'], 'One hit and everything is quiet for twenty minutes.'],
+      helm: ['Crown of Cooling Down', ['eight_hours', 'digital_detox', 'gratitude', 'sunlight'], 'The fire is out. The kettle is on.'],
+      chest: ['Breastplate of a Day Off', ['rest_day', 'eight_hours', 'boundaries', 'hydration'], 'Doing nothing, very thoroughly.'],
+      legs: ['Greaves of Slow Steps', ['rest_day', 'stretching', 'daily_walk', 'sleep_hygiene'], 'Slow is a speed too.'],
+      trinket: ['Pocket Volcano, Fast Asleep', ['eight_hours', 'serendipity', 'sunlight', 'gratitude'], 'Shh.'] } },
+    { id: 'sunk', name: 'Open Water', crown: 'trinket', color: '#38a8d0', line: 'Let go of the anchor. Kept the hat.', bonus: [['luck', 1], ['atk', 3], ['crit', 1.5]], p: {
+      weapon: ['Low Tide, the Spear', ['risk_taker', 'ship_it', 'flow_state', 'cold_shower'], 'The water leaves. You stay.'],
+      helm: ['Helm of Coming Up for Air', ['clutch_focus', 'hydration', 'open_door', 'network'], 'The window is open. Breathe.'],
+      chest: ['Breastplate of Letting Go', ['boundaries', 'hydration', 'open_door', 'gratitude'], 'It is lighter than it looks, now.'],
+      legs: ['Greaves of the Shallow End', ['say_no', 'hydration', 'momentum', 'stretching'], 'You can always stand up here.'],
+      boots: ['Boots of a Clean Break', ['fortune_favors', 'momentum', 'cold_shower', 'hydration'], 'Made of lead. Strangely easy to leave with.'] } },
+    { id: 'oldself', name: 'Becoming', crown: 'weapon', color: '#7f9cff', line: 'Everyone you were, on your side.', bonus: [['atk', 2], ['def', 3], ['atk', 3]], p: {
+      helm: ['Crown of Every Age', ['showing_up', 'pattern_spotter', 'journaling', 'compound'], 'Five of you worked on it.'],
+      chest: ['Breastplate of the Better You', ['no_zero_day', 'routine_armor', 'gratitude', 'one_percent'], 'It opened down the middle, and there was light in it.'],
+      legs: ['Greaves of Still Going', ['showing_up', 'momentum', 'routine_armor', 'daily_walk'], 'You could have stopped so many times.'],
+      boots: ['Boots of the Next Step', ['momentum', 'timeboxing', 'showing_up', 'one_percent'], 'The next one is always the one that counts.'],
+      trinket: ['Orb of Every One of You', ['compound', 'eureka', 'flow_peak', 'showing_up'], 'They turn around each other. Nobody is left behind.'] } }
+  ];
+  function get(id) { for (var i = 0; i < LIST.length; i++) { if (LIST[i].id === id) { return LIST[i]; } } return null; }
+  function index(id) { for (var i = 0; i < LIST.length; i++) { if (LIST[i].id === id) { return i; } } return -1; }
+  /* which set an item belongs to: a set piece, or the mythic of that boss (m_ or e_) */
+  function of(r) { if (!r) { return ''; } if (r.set) { return get(r.set) ? r.set : ''; } var m = /^[me]_([a-z]+)$/.exec(r.mythic || ''); return m && get(m[1]) ? m[1] : ''; }
+  function make(id, slot, level, rng) { var d = get(id), p = d && d.p[slot]; if (!p) { return null; }
+    return LOOT.makeUnique({ slot: slot, name: p[0], perks: p[1], flavour: p[2], minLevel: 1, set: id }, level, rng || Math.random); }
+  /* the level of a piece for a hero of this level */
+  function level(l) { return Math.max(1, (l | 0) - LAG); }
+  /* pieces of set id among refs (equipped and stored): {slot: true}. The crown slot counts for either mythic */
+  function have(id, refs) { var o = {}, d = get(id); (refs || []).forEach(function (r) { if (r && of(r) === id) { o[r.set ? r.slot : d.crown] = true; } }); return o; }
+  function missing(id, refs) { var h = have(id, refs), d = get(id); return SL.filter(function (s) { return s !== d.crown && !h[s]; }); }
+  function worn(eq) { var n = {}, k; for (k in eq) { var id = of(eq[k]); if (id) { n[id] = (n[id] || 0) + 1; } } return n; }
+  /* what the worn pieces give together: {atk,def,hp: percent, crit,luck: points} */
+  function bonus(eq) { var n = worn(eq), o = { atk: 0, def: 0, hp: 0, crit: 0, luck: 0 }, id; for (id in n) { get(id).bonus.forEach(function (b, i) { if (n[id] >= (i + 1) * 2) { o[b[0]] += b[1]; } }); } return o; }
+  /* one roll of the daily rematch. miss = rematch days without a piece so far. Returns whether a piece drops */
+  function rematch(miss, rng) { return miss + 1 >= ODDS.pity || (rng || Math.random)() * 100 < ODDS.rematch; }
+  return { SLOTS: SL, LIST: LIST, ODDS: ODDS, LAG: LAG, level: level, get: get, index: index, of: of, make: make, have: have, missing: missing, worn: worn, bonus: bonus, rematch: rematch };
+}());
+if (typeof module !== 'undefined' && module.exports) { module.exports = SETS; }

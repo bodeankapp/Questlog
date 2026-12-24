@@ -3,6 +3,7 @@
    and an aurora that drifts through violet, teal and rose. One draw call, everything in the shader; light only, and faint in front of the hero. */
 import {THREE} from './kit.js';
 import {fx,still} from './fx.js';
+import {setOf} from './sets/index.js';import {setAura,HAS} from './sets/aura.js';
 const VS=`attribute vec2 q;attribute float part;uniform float T;varying vec2 v;varying float k,f;
 void main(){v=q;k=part;f=1.;vec4 p;if(part<1.5){p=modelViewMatrix*vec4(position,1.);if(part>.5){vec3 n=normalize(normalMatrix*vec3(position.x,0.,position.z));f=n.z>0.?.28:1.;f*=.35+.65*(1.-abs(n.z))+.3*step(n.z,0.);}}
   else{p=viewMatrix*(modelMatrix*vec4(0.,1.62,0.,1.));p.z-=1.1;p.xy+=q*vec2(1.45,2.05);}gl_Position=projectionMatrix*p;}`;
@@ -19,7 +20,9 @@ void main(){float L=0.;vec3 c=vec3(1.,.74,.30);
     L*=smoothstep(0.,.02,y+.02);}
   else{float r=length(v);float g=pow(max(0.,1.-r),2.);if(my<.5){float a=atan(v.y,v.x)+T*.05;L=g*(.30+.16*smoothstep(.35,.85,n1(a*3.2+20.)));}else{L=g*(.26+.30*n1(v.x*3.4+v.y*1.3+T*.30)*smoothstep(-1.,.4,v.y));c=hue(v.y*.35+v.x*.2+T*.05);}}
   L*=f*(k<.5?.72:1.);if(L<.004)discard;c=min(c*L,vec3(1.));/* the light counts as cover too: a page that clips colour to alpha still shows it, and it keeps its colour on a pale picture */gl_FragColor=vec4(c,max(c.r,max(c.g,c.b))*.92);}`;
-export function aura(eq){const L=Object.keys(eq||{}).map(k=>eq[k]).filter(Boolean),n=r=>L.filter(e=>(e.r|0)>=r).length;if(n(4)<4)return null;const my=n(5)>=4?1:0,pos=[],q=[],pt=[],put=(p,u,k)=>{pos.push(...p);q.push(...u);pt.push(k);},quad=(a,b,c,d)=>[a,b,c,a,c,d].forEach(x=>put(...x));
+/* the boss whose whole set he wears, or '' */
+export const fullSet=eq=>{const l=['weapon','helm','chest','legs','boots','trinket'].map(k=>setOf(eq&&eq[k]&&eq[k].id));return l[0]&&l.every(b=>b===l[0])?l[0]:'';};
+export function aura(eq){const fs=fullSet(eq);if(fs&&HAS(fs))return setAura(fs);const L=Object.keys(eq||{}).map(k=>eq[k]).filter(Boolean),n=r=>L.filter(e=>(e.r|0)>=r).length;if(n(4)<4)return null;const my=n(5)>=4?1:0,pos=[],q=[],pt=[],put=(p,u,k)=>{pos.push(...p);q.push(...u);pt.push(k);},quad=(a,b,c,d)=>[a,b,c,a,c,d].forEach(x=>put(...x));
   const S=1.35,Q=(x,z)=>[[x*S,.02,z*S],[x*S,z*S],0];quad(Q(-1,-1),Q(-1,1),Q(1,1),Q(1,-1));
   const N=16,H=my?1.15:.62,R=.96,C=(i,y)=>{const a=i/N*Math.PI*2;return [[Math.cos(a)*R*(1+y*.06),.02+y*H,Math.sin(a)*R*(1+y*.06)],[i/N,y],1];};for(let i=0;i<N;i++)quad(C(i,0),C(i+1,0),C(i+1,1),C(i,1));
   const B=(x,y)=>[[0,1.6,0],[x,y],2];quad(B(-1,-1),B(1,-1),B(1,1),B(-1,1));

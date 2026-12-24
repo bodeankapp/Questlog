@@ -324,6 +324,7 @@ function skillBonus(){var o={},k,sl=skillLevels();SK.forEach(function(x){o[x]={p
   SK.forEach(function(x){o[x].pct=Math.min(SKCAP[x].pct||0,o[x].pct);o[x].abs=Math.min(SKCAP[x].abs||0,o[x].abs);});return o;}
 function heroStats(){var b=BOSS.baseStats(lvl()),g=LOOT.totalStats(gearMap()),t={},sb=skillBonus();SK.forEach(function(k){t[k]=((b[k]||0)+(g[k]||0))*(1+sb[k].pct/100)+sb[k].abs;});
   var cb=cB();t.atk*=1+(cb.atk||0)/100;t.def*=1+(cb.def||0)/100;t.hp*=1+(cb.hp||0)/100;t.spd*=1+(cb.spd||0)/100;t.crit+=(cb.crit||0);
+  var fs=SETS.bonus(state.equipped);t.atk*=1+fs.atk/100;t.def*=1+fs.def/100;t.hp*=1+fs.hp/100;t.crit+=fs.crit;t.luck+=fs.luck; /* full sets, sets.js */
   t.atk=Math.round(t.atk);t.def=Math.round(t.def);t.hp=Math.round(t.hp);t.spd=Math.round(t.spd*1000)/1000;t.crit=Math.min(75,Math.round(t.crit*10)/10);t.luck=Math.min(30,Math.round(t.luck*10)/10);return t;}
 function skillGain(k,from){var t=0;(state.activity||[]).forEach(function(a){if(a.d>=from&&a.st&&(','+a.st+',').indexOf(','+k+',')>=0)t+=(a.xp||0)*(a.m||1);});return Math.round(t);}
 function skillXpCard(){var cap=lvlCap(),mon=monday(),L=lvl(),rows=STATS.map(function(x){var k=x[0],xp=state.stats[k]||0,sl=skillLv(k),f=0.5,top=sl>=cap,cur=BOSS.cumXp(sl)*f,nxt=top?cur:BOSS.cumXp(sl+1)*f,into=Math.max(0,xp-cur),need=Math.max(1,nxt-cur),pct=top?100:Math.min(100,Math.floor(100*into/need)),wk=skillGain(k,mon),td=skillGain(k,today());
