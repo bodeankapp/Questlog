@@ -28,7 +28,7 @@ var BATTLE = (function () {
     var cur = { b: bossMax, h: heroMax };
 
     ['.a-act', '.a-name'].forEach(function (s) { var n = arena.querySelector(s); if (n) { hid.push([n, n.style.visibility]); n.style.visibility = 'hidden'; } });
-    arena.classList.add('fx');
+    arena.classList.add('fx'); document.body.classList.add('infight'); /* toasts wait: the XP of a win would give away the ending */
     if (reduced) arena.classList.add('fx-rm');
 
     // overlay DOM
@@ -76,9 +76,9 @@ var BATTLE = (function () {
       if (reduced) { b.style.opacity = 1; timers.push(setTimeout(function () { b.style.opacity = 0; }, ms / speed)); }
       return b;
     }
-    function flash(color, ms) {
+    function flash(color, ms, op) {
       var f = el('bt-flash', null, L); f.style.background = color;
-      var a = anim(f, [{ opacity: .55 }, { opacity: 0 }], { duration: ms / speed, fill: 'forwards' });
+      var a = anim(f, [{ opacity: op || .55 }, { opacity: 0 }], { duration: ms / speed, fill: 'forwards' });
       timers.push(setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, ms / speed + 50));
       if (!a) f.style.opacity = .3;
     }
@@ -108,6 +108,7 @@ var BATTLE = (function () {
     function kill() {
       if (finished) return; finished = true;
       var img = boss && boss.querySelector('img'), FR = reduced ? 0 : 240 + big * 50, B = reduced ? 160 : 880 + big * 170, END = B + (reduced ? 500 : 1050 + big * 150);
+      [].forEach.call(L.querySelectorAll('.bt-banner,.bt-pop.hdmg,.bt-pop.hcrit,.bt-pop.heal'), function (n) { n.remove(); });
       setBars(0, last.heroHp, 0); hint.style.opacity = 0; rl.style.opacity = 0;
       snds.forEach(function (h) { SND.stop(h, 25); }); snds = []; sfx('kill', { big: big, B: B, freeze: FR });
       buzz(typeof jPat === 'function' && !reduced ? jPat([[0, 55], [FR + 60, 8], [FR + 180, 10], [FR + 300, 12], [FR + 400, 14], [B - 180, 18], [B, 150 + big * 60], [B + 230, 35], [B + 330, 20]]) : 60);
@@ -137,7 +138,7 @@ var BATTLE = (function () {
           s.className = 'bt-shard'; s.style.cssText = geo + 'background:url(' + src + ') 0 0/100% 100% no-repeat;clip-path:polygon(' + q.map(P).join(',') + ');transform-origin:' + P([(q[0][0] + q[2][0]) / 2, cy]);
           boss.appendChild(s); extra.push(s);
           anim(s, [{ transform: 'none', opacity: 1, filter: 'brightness(2.6)', easing: 'cubic-bezier(.1,.7,.5,1)' }, { transform: 'translate(' + dx * .6 + 'px,' + up + 'px) rotate(' + rt * .4 + 'deg)', opacity: 1, filter: 'brightness(1.2)', offset: .34, easing: 'cubic-bezier(.5,0,.9,.6)' }, { transform: 'translate(' + dx + 'px,' + dn + 'px) rotate(' + rt + 'deg) scale(.9)', opacity: 1, offset: .74, filter: 'brightness(.9)' }, { transform: 'translate(' + dx * 1.06 + 'px,' + dn + 'px) rotate(' + rt * 1.03 + 'deg) scale(.5)', opacity: 0, filter: 'brightness(1.6)' }], { duration: 950 + Math.random() * 200, fill: 'forwards' }); }
-        flash('#fff', 330 * speed); shake(10 + big * 4); burst(boss); var p = anchor(boss, 0, boss.getBoundingClientRect().height * .25);
+        flash('#fff', 260 * speed, .95); shake(10 + big * 4); burst(boss); var p = anchor(boss, 0, boss.getBoundingClientRect().height * .25);
         for (i = 0; i < 2 + (big ? 1 : 0); i++) { var r = el('bt-wave', null, L); r.style.left = p.x + 'px'; r.style.top = p.y + 'px'; anim(r, [{ transform: 'translate(-50%,-50%) scale(.1)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(' + (1.1 + i * .4) + ')', opacity: 0 }], { duration: 560 + i * 140, delay: i * 90, easing: 'cubic-bezier(.1,.7,.4,1)', fill: 'both' }); }
         /* the winners jump */
         [[hero, -26, 260], [pet, -34, 380]].forEach(function (h) { if (h[0]) anim(h[0], [{ translate: '0 0', scale: '1' }, { translate: '0 ' + h[1] + 'px', scale: '1.04', offset: .45 }, { translate: '0 0', scale: '1' }], { duration: 420, delay: h[2], iterations: 2, easing: 'ease-out' }); });
@@ -255,7 +256,7 @@ var BATTLE = (function () {
       finished = false; finale(true);
     }
     function destroy() {
-      if (destroyed) return; destroyed = true;
+      if (destroyed) return; destroyed = true; document.body.classList.remove('infight');
       timers.forEach(clearTimeout); timers = [];
       anims.forEach(function (a) { try { a.cancel(); } catch (e) {} }); anims = [];
       if (L.parentNode) L.parentNode.removeChild(L);
