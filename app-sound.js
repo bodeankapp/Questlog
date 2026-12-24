@@ -101,9 +101,9 @@ var SND=(function(){
   var VICTORY=[CORE.concat(ANSWER.slice(0,3),[[4.5,1.3,86],[6,0.5,81],[6.5,0.75,86],[7.25,0.25,83],[7.5,4,90]]),CORE.concat(ANSWER.slice(0,3),[[4.5,1.3,86],[6,0.5,81],[6.5,0.75,86],[7.25,0.25,83],[7.5,0.9,88],[8.5,4,90]]),
     CORE.concat(ANSWER.slice(0,3),[[4.5,1.3,86],[6,0.5,79],[6.5,0.75,83],[7.25,0.25,81],[7.5,1.3,85],[9,0.5,81],[9.5,0.75,86],[10.25,0.25,83],[10.5,4,90]])],DEFEAT=[[0,0.5,69],[0.5,0.75,74],[1.25,0.25,71],[1.5,1.5,76]];
   Object.assign(DEF,{
-    fhit:function(P,t,o){var v=o.v|0,p=pv(v),k=v%4;whoosh(P,t-0.03>P.ctx.currentTime?t-0.03:t,0.07,900*p,2600*p,0.3);if(k===0){thump(P,t,0.75,150*p);steel(P,t,0.55,640*p,0.05);}else if(k===1){knock(P,t,0.95,0.85*p);thump(P,t,0.6,170*p);}else if(k===2){thump(P,t,0.55,180*p);steel(P,t,0.35,860*p,0.03);thump(P,t+0.075,0.65,140*p);knock(P,t+0.075,0.5,p);}else{steel(P,t,0.75,500*p,0.075);thump(P,t,0.7,125*p);}},
+    fhit:function(P,t,o){var v=o.v|0,p=pv(v),k=v%4;whoosh(P,t-0.03>P.ctx.currentTime?t-0.03:t,0.07,900*p,2600*p,0.3);if(k===0){thump(P,t,0.75,150*p);steel(P,t,0.55,640*p,0.05);}else if(k===1){knock(P,t,0.95,0.85*p);thump(P,t,0.6,170*p);}else if(k===2){thump(P,t,0.34,180*p);steel(P,t,0.24,860*p,0.03);thump(P,t+0.075,0.42,140*p);knock(P,t+0.075,0.32,p);}else{steel(P,t,0.75,500*p,0.075);thump(P,t,0.7,125*p);}},
     fcrit:function(P,t,o){var p=pv(o.v);whoosh(P,t,0.1,700,2900,0.6);thump(P,t,1.3,120*p);boom(P,t,0.55);steel(P,t,1.1,560*p,0.13);knock(P,t,0.7,0.8);bell(P,t+0.012,71,0.35,0.35);bell(P,t+0.08,78,0.8,0.6);},
-    fhurt:function(P,t,o){var p=pv(o.v);thump(P,t,o.crit?1.25:0.8,98*p);knock(P,t,o.crit?0.8:0.4,0.55*p);if(o.crit){growl(P,t,0.22,150*p,95*p,0.6);boom(P,t+0.02,0.4);}},
+    fhurt:function(P,t,o){var p=pv(o.v);thump(P,t,o.crit?0.8:0.8,98*p);knock(P,t,o.crit?0.5:0.4,0.55*p);if(o.crit){growl(P,t,0.22,150*p,95*p,0.35);boom(P,t+0.02,0.22);}},
     fmiss:function(P,t,o){var p=pv(o.v);whoosh(P,t,0.15,2300*p,600*p,0.7);whoosh(P,t+0.06,0.1,1100*p,1900*p,0.25);},
     fblock:function(P,t,o){var p=pv(o.v);steel(P,t,0.8,980*p,0.045);steel(P,t+0.006,0.5,730*p,0.06);knock(P,t,0.6,1.25);},
     frage:function(P,t){boom(P,t,0.7);growl(P,t+0.02,0.75,96,190,1.1);creak(P,t+0.1,0.4,170,260,0.25);thump(P,t+0.42,0.6,90);},
@@ -125,7 +125,7 @@ var SND=(function(){
       boom(P,E,0.9+g*0.12);chord(P,E,[62,66,69,74,78],50,g?1.35:1.05,1.3,{open:2600,choir:[0.25,0.6,1][g]});[74,78,81].forEach(function(m,i){bell(P,E+i*0.03,m,2,0.4);});shimmer(P,E+0.22,g?9:6,0.075,0.2,86);},
     /* not a sad one: the motif asks a question and leaves the door open */
     defeat:function(P,t){lead(P,t,DEFEAT,0.62,{pluck:0.7,bell:0.6,horn:0.22,last:0.8});pad(P,t,[57,62,69],0.55,0.5,1000);pad(P,t+1.5*BEAT,[55,62,69],1.1,0.6,1100);bell(P,t+3.1*BEAT,81,1.2,0.22);}});
-  var GAIN={fhit:0.34,fcrit:0.46,fhurt:0.36,fmiss:0.4,fblock:0.4,frage:0.5,fphase:0.5,fpet:0.36,fpotion:0.42,kill:0.8,victory:0.8,defeat:0.6,motif:[0.54,0.61,0.68,0.76,0.86,0.96],level:0.76,finale:0.88,theme:0.88,land:0.45,tick:0.6};
+  var GAIN={fhit:0.72,fcrit:0.52,fhurt:0.8,fmiss:1.2,fblock:1.15,frage:0.5,fphase:0.5,fpet:0.36,fpotion:0.42,kill:0.8,victory:0.8,defeat:0.6,motif:[0.54,0.61,0.68,0.76,0.86,0.96],level:0.76,finale:0.88,theme:0.88,land:0.45,tick:0.6};
   function gainOf(n,o){var g=GAIN[n==='chest'||n==='open'?'motif':n]||0.7;return typeof g==='number'?g:g[o.r|0];}
   function schedule(ctx,name,o,t0){o=o||{};var P=player(ctx,gainOf(name,o),name==='tick'||/^f[a-z]+$/.test(name)&&name!=='finale'?0.12:0.32+0.04*(o.r|0));P.t0=t0;DEF[name](P,t0,o);return P;}
 
