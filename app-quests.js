@@ -120,7 +120,7 @@ function advWorld(area){return BGS.filter(function(b){return b.adv===area;})[0];
 function advFinish(){var a=adv(),c=a.cur;if(!c||!c.fin)return;while(c.box.length){var bx=rollSet(1,true)[0];c.box.pop();bagAdd(bx);state.chestsOpened++;state.gold+=chestGold('quest');}
   var W=advWorld(c.a),newW=!bgOpen(W),n=c.w<=3?2:c.w<=8?3:4,items=rollSet(n,false,LOOT.MONTHLY_MODS,true),gd=chestGold('month'),tot=c.log.length,t=today(),days=daysApart(c.st,t)+1,held=null,sl=showLevelUp,mq;
   items.forEach(function(it){bagAdd(it);});state.gold+=gd;state.chestsOpened++;
-  a.done.push({id:c.id,bp:c.bp,t:c.t,a:c.a,win:c.win,st:c.st,end:t,n:tot,ch:c.ch.length});if(a.done.length>200)a.done.shift();a.title=c.id;delete a.cur;delete a.tip;a.roll=0;
+  a.done.push({id:c.id,bp:c.bp,t:c.t,a:c.a,win:c.win,st:c.st,end:t,n:tot,ch:c.ch.length});if(a.done.length>200)a.done.shift();a.title=c.id;state.petTtl='';delete a.cur;delete a.tip;a.roll=0;
   var st0=c.ch[c.ch.length-1].s[0];a.keep={t:st0[0],m:st0[1],a:c.a,wd:c.log.slice(-c.dpw).map(function(l){return FEAT.parseKey(l[0]).getDay();})};if(newW)a.gift=W.id;
   state.quests=state.quests.filter(function(q){if(q.aq!==c.id)return true;q.aend=t;return q.lastDone===t;}); /* what he ticked today stays in the list until midnight */
   mq=mk('main',c.t,c.a,c.w>=8?2:1);mq.adv=c.id;state.quests.push(mq);
@@ -137,7 +137,7 @@ function advStop(quiet){var a=adv(),c=a.cur,t=today();if(!c)return;state.quests=
 function advResume(id){var a=adv(),c=a.shelf.filter(function(x){return x.id===id;})[0];if(!c)return;if(a.cur)advStop(true);a.shelf=a.shelf.filter(function(x){return x!==c;});
   state.quests=state.quests.filter(function(q){return q.aq!==c.id;});a.cur=c;delete c.off;a.tipAt=today();if(!c.fin){advWeek(c);}advObjs(c);commit();}
 /* the title under his name on the Hero page */
-function advTitle(){var a=state.adv;if(!a||!a.title||!Array.isArray(a.done))return '';var d=a.done.filter(function(x){return x.id===a.title;})[0];return d?d.win:'';}
+function advTitle(){var pt=petTitle();if(pt)return pt;var a=state.adv;if(!a||!a.title||!Array.isArray(a.done))return '';var d=a.done.filter(function(x){return x.id===a.title;})[0];return d?d.win:'';}
 
 /* ---------- the page ---------- */
 function advDay(d){var t=today();return d===t?'Today':d===FEAT.addDays(t,1)?'Tomorrow':new Date(d+'T12:00:00').toLocaleDateString(undefined,{weekday:'long'});}
@@ -187,7 +187,7 @@ function advKeep(a){var k=a.keep,g=a.gift&&bgById(a.gift);return (g&&state.bg!==
 function advOldCount(){return state.quests.filter(function(q){return (q.kind==='main'||q.kind==='side')&&!q.done;}).length+state.projects.filter(function(p){return p.status!=='done';}).length;}
 function advFoot(a){var n=advOldCount(),o=!!(ui.open&&ui.open.aqd);
   return (a.shelf.length?'<section class="aq-sh"><div class="cap">Paused</div>'+a.shelf.map(function(c){return '<button class="aq-row" data-act="aq-resume" data-id="'+c.id+'"><span class="aq-tp" style="background-image:url('+advPic(c.bg+'-s')+')"></span><span><b>'+esc(c.t)+'</b><span class="small muted">Chapter '+(c.ci+1)+' of '+c.ch.length+' \u00b7 '+c.log.length+' steps done</span></span><em>Pick up</em></button>';}).join('')+'</section>':'')+
-   (a.done.length?foldRow('aqd',ic('trophy'),a.done.length+(a.done.length===1?' quest finished':' quests finished'),advTitle()?'You wear: '+esc(advTitle()):'',o)+(o?'<section class="aq-sh">'+a.done.slice().reverse().map(function(d){var on=a.title===d.id;return '<button class="aq-row" data-act="aq-title" data-id="'+d.id+'" aria-pressed="'+on+'"><span class="aq-tp q" style="--c:var(--'+d.a+')">'+ic('trophy')+'</span><span><b>'+esc(d.win)+'</b><span class="small muted">'+esc(d.t)+' \u00b7 '+dayLabel(d.end)+' \u00b7 '+d.n+' steps</span></span><em>'+(on?'Wearing':'Wear')+'</em></button>';}).join('')+'</section>':''):'')+
+   (a.done.length?foldRow('aqd',ic('trophy'),a.done.length+(a.done.length===1?' quest finished':' quests finished'),advTitle()?'You wear: '+esc(advTitle()):'',o)+(o?'<section class="aq-sh">'+a.done.slice().reverse().map(function(d){var on=a.title===d.id&&!petTitle();return '<button class="aq-row" data-act="aq-title" data-id="'+d.id+'" aria-pressed="'+on+'"><span class="aq-tp q" style="--c:var(--'+d.a+')">'+ic('trophy')+'</span><span><b>'+esc(d.win)+'</b><span class="small muted">'+esc(d.t)+' \u00b7 '+dayLabel(d.end)+' \u00b7 '+d.n+' steps</span></span><em>'+(on?'Wearing':'Wear')+'</em></button>';}).join('')+'</section>':''):'')+
    '<button class="linkb aq-old" data-act="qtab" data-id="'+(state.quests.some(function(q){return q.kind==='main'&&!q.done;})||!state.projects.length?'main':'projects')+'">Projects and old quests'+(n?' ('+n+')':'')+'</button>';}
 function advView(){var a=adv(),c=a.cur,last=a.done[a.done.length-1];
   return '<div class="aqp"><div class="row sp phead"><h2 class="disp">'+(c?'Quests':'Choose your quest')+'</h2></div>'+(c?advRun(a):
@@ -237,7 +237,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   else if(k==='today'&&c){p=advOpenPlan(c)[0];if(p){p.o=p.o||p.d;p.d=t;commit();}}
   else if(k==='later'&&c){p=advOpenPlan(c).filter(function(x){return x.d===t;})[0];if(p){var d=advMove(c,p,FEAT.addDays(t,1));ui.menuId=null;toast(d?'Moved to '+advDay(d).toLowerCase().replace(/^[a-su-z]/,function(x){return x.toUpperCase();}):'No room left this week, so it rests. No harm done.');commit();}}
   else if(k==='see'){ui.tab='plan';ui.sub=null;ui.qtab='quest';ui.menuId=null;window.scrollTo(0,0);render();}
-  else if(k==='title'){a.title=a.title===id?'':id;commit();}
+  else if(k==='title'){a.title=a.title===id&&!state.petTtl?'':id;state.petTtl='';commit();}
   else if(k==='tip-ok'&&a.tip){if(a.tip.k==='n'){a.next=a.tip.x;toast('Saved for after this quest');}else{state.tasks.push({id:rid(),title:a.tip.x,date:t,done:false,size:'q',tmin:0,subs:[]});toast('On your notepad for today');}delete a.tip;a.tipAt=t;commit();}
   else if(k==='tip-no'){delete a.tip;a.tipAt=t;commit();}
   else if(k==='keep'&&a.keep){var q=mk('daily',a.keep.t,a.keep.a,a.keep.m>10?2:1);q.days=(a.keep.wd||[]).filter(function(x,i,l){return l.indexOf(x)===i;});q.tmin=a.keep.m|0;state.quests.push(q);delete a.keep;toast('It is a habit now');commit();}

@@ -43,7 +43,8 @@ var INTRO={
   troph:{t:'Trophies',b:[
     'Every big boss you beat leaves a trophy here. The lore cards you find are below them.']},
   pets:{t:'Your companions',b:[
-    'Bring one companion along. It gives a bonus, fights bosses next to you and levels up to '+PET_MAX+'. Every level makes it stronger.']},
+    'Bring one companion along. It gives a bonus, fights bosses next to you and levels up to '+PET_MAX+'. Every level makes it stronger.',
+    'A companion rewards you at level '+PET_T+', '+PET_G+' and '+PET_MAX+': a title, a legendary piece of gear, and half of its bonus for good, even when another one walks with you.']},
   bgs:{t:'Backgrounds',b:[
     'Pick the world your hero stands in. Each one unlocks with an achievement.']},
   stats:{t:'Stats',b:[

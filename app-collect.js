@@ -75,10 +75,32 @@ function petPct(L){return 0.06+0.19*(L-1)/(PET_MAX-1);}
 function petBoost(id){var b=COMP.boostOf(id)||{},m=petMult(petLv(id)),o={};Object.keys(b).forEach(function(k){o[k]=Math.round(b[k]*m*10)/10;});return o;}
 function petProg(id){var L=petLv(id),xp=petXpOf(id);if(L>=PET_MAX)return {L:L,pct:100};var a=petCum(L),b=petCum(L+1);return {L:L,pct:Math.max(0,Math.min(100,Math.floor(100*(xp-a)/(b-a))))};}
 function petObj(){var id=state&&state.companion;if(!id||compOpen(achCount()).indexOf(id)<0)return null;var c=COMP.LIST.filter(function(x){return x.id===id;})[0];return c?{name:c.name,pct:Math.round(petPct(petLv(id))*1000)/1000}:null;}
+/* WHY LEVEL ONE UP: the title it lends you at PET_T, a legendary piece of gear at PET_G, and at the highest level half of its bonus for good,
+   whoever walks with you. Title and bond follow from the level; only the gift is remembered (state.petGift), so it is given once. */
+var PET_T=10,PET_G=20,PET_GIFT={
+  chick:['helm','Emberdown Hood','It still smells a bit like toast.'],fox:['boots','Ashtail Runners','Quick, quiet and slightly on fire.'],
+  wolf:['weapon','Moonhowl Dagger','The pack trusts you with it.'],owl:['helm','Lantern Crown','You see what needs doing. Even at night.'],
+  hound:['legs','Shadehunter Leggings','Excuses run when they see these.'],lion:['helm','Sunmane Helm','Heavy is the head. Great is the hair.'],
+  golem:['chest','Crystal Core Plate','It gave you a piece of itself.'],griffin:['boots','Skyreach Boots','One step closer to flying.'],
+  serpent:['weapon','Stormcoil Staff','Hums before the thunder does.'],phoenix:['chest','Dawnfeather Robe','For everyone who started over.'],
+  dragon:['trinket','Hoardkeeper Amulet','The first thing it ever gave away.'],kraken:['weapon','Voidtide Spear','From very deep down, with love.']};
+function petBonds(un){return COMP.LIST.filter(function(c){return un.indexOf(c.id)>=0&&petLv(c.id)>=PET_MAX;}).map(function(c){return c.id;});}
+function petBond(id){var b=COMP.boostOf(id)||{},o={};Object.keys(b).forEach(function(k){o[k]=Math.round(b[k]*petMult(PET_MAX)*5)/10;});return o;}
+function petTitle(){var id=state&&state.petTtl,c=id&&COMP.LIST.filter(function(x){return x.id===id;})[0];return c&&compOpen(achCount()).indexOf(id)>=0&&petLv(id)>=PET_T?c.title:'';}
+function petGifts(){var un=compOpen(achCount()),g=state.petGift||{};return COMP.LIST.filter(function(c){return un.indexOf(c.id)>=0&&!g[c.id]&&petLv(c.id)>=PET_G;});}
+function petChests(){return petGifts().map(function(c){return {key:'ch-p'+c.id,act:'open-pet',id:c.id,title:'A gift from '+c.name,sub:'It has been saving this for you',mods:null,head:'1 legendary piece of gear.',note:'Every companion has one gift. You get it at level '+PET_G+'.'};});}
+function openPetGift(id){var c=petGifts().filter(function(x){return x.id===id;})[0],g=PET_GIFT[id];if(!c||!g)return;(state.petGift||(state.petGift={}))[id]=Date.now();state.chestsOpened++;state.legendaryFound=true;
+  var it=LOOT.makeItem(g[0],'legendary',lvl());it.id='pet-'+id;it.name=g[1];it.flavour=g[2];it.unique=false;bagAdd(it);ui.modal={type:'loot',ids:[itemId(it)],title:'A gift from '+c.name,note:''};commit();}
+/* the three rewards in its window: what is still ahead stays a surprise */
+function petRoad(c,L){var R=[[PET_T,'A title for you','You can wear the title \u201c'+c.title+'\u201d'],[PET_G,'A legendary piece of gear',(state.petGift||{})[c.id]?PET_GIFT[c.id][1]+' is yours':'Its gift is waiting for you'],
+    [PET_MAX,'A bond for life',COMP.boostParts(petBond(c.id)).join(', ')+' forever, whoever walks with you']],nx=R.filter(function(r){return L<r[0];})[0];
+  return '<ol class="ptr">'+R.map(function(r){var ok=L>=r[0],b='';if(ok&&r[0]===PET_T)b='<button class="btn sm" data-act="pet-ttl" data-id="'+c.id+'">'+(state.petTtl===c.id?'Take off':'Wear')+'</button>';
+     if(ok&&r[0]===PET_G&&!(state.petGift||{})[c.id])b='<button class="btn pri sm" data-act="open-pet" data-id="'+c.id+'">Open</button>';
+     return '<li class="'+(ok?'ok':r===nx?'nx':'')+'"><i class="num">'+(ok?ic('check'):r[0])+'</i><span>'+esc(ok?r[2]:r[1])+(ok?'':'<small>Level '+r[0]+'</small>')+'</span>'+b+'</li>';}).join('')+'</ol>';}
 /* called from award(): the companion with you earns the same XP (and loses it again on an undo) */
 function petGain(amount){var id=state&&state.companion;if(!amount||!id||compOpen(achCount()).indexOf(id)<0)return;var cx=state.compXp||(state.compXp={}),b4=petLv(id);
   cx[id]=Math.max(0,(+cx[id]||0)+amount);var L=petLv(id);
-  if(amount>0&&L>b4){var p=COMP.boostParts(petBoost(id)).join(', ');setTimeout(function(){bubSay('Level '+L+(L>=PET_MAX?', max level!':'!')+' My bonus is now '+p+'.'+(L%10===0?' I hit harder in boss fights too.':''));},900);}}
+  if(amount>0&&L>b4){var p=COMP.boostParts(petBoost(id)).join(', ');setTimeout(function(){bubSay('Level '+L+(L>=PET_MAX?', max level!':'!')+' My bonus is now '+p+'.'+(b4<PET_T&&L>=PET_T?' You can wear my title now.':b4<PET_G&&L>=PET_G?' I have a gift for you on Home!':L>=PET_MAX?' We are bonded for life: half of it stays with you, always.':''));},900);}}
 /* called from fightBoss(): per-companion boss counters (fights, wins, total damage from its strikes) */
 function petFought(hero,res){var id=state&&state.companion;if(!id||!hero||!hero.pet||!res)return;var cs=state.compStats||(state.compStats={}),s=cs[id]||(cs[id]={fights:0,wins:0,dmg:0});
   s.fights++;if(res.win)s.wins++;s.dmg+=Math.round((res.frames||[]).reduce(function(a,f){return a+(+f.pDealt||0);},0));}
@@ -105,11 +127,11 @@ function petModal(m){var c=COMP.LIST.filter(function(x){return x.id===m.id;})[0]
   var head='<div class="cpd-art'+(ok?'':' lockd')+'">'+petPic(c.id)+'</div><div class="disp cpd-n">'+(ok?esc(c.name):'???')+'</div>'+(ok?'<div class="cap cpd-t">'+esc(c.title)+'</div><p class="cpd-bio">'+esc(PET_BIO[c.id]||c.desc)+'</p>':'');
   if(!ok)return head+'<p class="cpd-bio">Still a mystery. Unlock it to find out who this is.</p><div class="cpd-box"><span class="cap">How to unlock</span><div style="font-weight:600;margin-top:4px">'+esc(c.hint)+'</div>'+
     '<div class="bar" style="margin:8px 0 4px"><i style="width:'+Math.min(100,Math.round(100*n/Math.max(1,c.unlockAt)))+'%"></i></div><div class="small muted num">'+Math.min(n,c.unlockAt)+' / '+c.unlockAt+' achievements</div></div>'+
-    '<div class="cpd-st">'+row('Bonus at level 1',esc(COMP.boostParts(c.boost).join(' · ')))+'</div><button class="btn full" data-act="close" style="margin-top:12px">Close</button>';
+    '<div class="cpd-st">'+row('Bonus',ic('lock')+' Hidden until it joins you')+'</div><button class="btn full" data-act="close" style="margin-top:12px">Close</button>';
   return head+'<div class="cpd-tag'+(on?' on':'')+'">'+(on?'With you':'Resting at camp')+'</div>'+
     '<div class="cpd-box"><div class="row sp"><span class="cap">Level</span><b class="num cpd-lv">'+L+' / '+PET_MAX+'</b></div><div class="bar" style="margin:8px 0 4px"><i style="width:'+(mx?100:petProg(c.id).pct)+'%"></i></div>'+
     '<div class="small muted num cpd-xp">'+(mx?'Max level':fmtN(Math.max(0,xp-a))+' / '+fmtN(z-a)+' XP to level '+(L+1))+'</div></div>'+
-    '<div class="cpd-st">'+row('Total XP',fmtN(xp))+row('Bonus',esc(COMP.boostParts(petBoost(c.id)).join(' · ')))+row('Bonus strength',Math.round(petMult(L)*100)+'% of base')+
+    petRoad(c,L)+'<div class="cpd-st">'+row('Total XP',fmtN(xp))+row('Bonus',esc(COMP.boostParts(petBoost(c.id)).join(' · ')))+row('Bonus strength',Math.round(petMult(L)*100)+'% of base')+
      row('Boss strike',Math.round(petPct(L)*100)+'% of your hit, every round')+row('Boss fights',fmtN(st.fights)+(st.fights?' · '+fmtN(st.wins)+' won':''))+row('Boss damage',fmtN(st.dmg))+'</div>'+
     (on?'':'<button class="btn pri full" data-act="pet" data-id="'+c.id+'" style="margin-top:12px">Set as companion</button>')+'<button class="btn full" data-act="close" style="margin-top:8px">Close</button>';}
 

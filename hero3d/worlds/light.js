@@ -8,7 +8,7 @@ export const PIC={w:1600,h:960,u:160,x:800,y:756};
 /* projection for a box of w x h pixels in which one unit (at the hero) is u pixels and the feet stand at x,y */
 export function project(cam,w,h,u,x,y){const n=.1,f=140,k=n/CAM.d/u;cam.projectionMatrix.makePerspective(-x*k,(w-x)*k,(y-CAM.y*u)*k,(y-CAM.y*u-h)*k,n,f);cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();cam.position.set(0,CAM.y,CAM.d);cam.rotation.set(0,0,0);cam.updateMatrixWorld();}
 /* where the hero stands in a box: whole hero, a raised weapon and the companion always fit; pad = pixels kept free below the feet */
-export function fit(w,h,pet){const low=.33,u=Math.min(h/(3.62+low),w/2/(pet?1.6:1.47));return {u,x:w/2,y:h-low*u-(h-(3.62+low)*u)/2};}
+export function fit(w,h,pet){const low=.33,u=Math.min(h/(3.62+low),w/2/(pet?2.12:1.47));return {u,x:w/2,y:h-low*u-(h-(3.62+low)*u)/2};}
 /* look: key = the brightest thing of the world, it throws the shadow; fill = soft light from the front; rim, rim2 = light from behind.
    Each is [colour, strength, [x,y,z] where it comes from]. sky/ground/hemi = light from above and the bounce of the ground. */
 export const PLAIN={key:['#ffe0b0',3.6,[-3.2,5,3.6]],fill:['#7f93c4',.75,[4,1,3]],rim:['#ffb870',3.4,[3,3.4,-4.5]],rim2:['#8fa2ff',1,[-4,1.5,-4]],sky:'#b9c2dc',ground:'#3a2c1c',hemi:.85,exp:1.12,shade:['#0a0705',.0],pool:.55};

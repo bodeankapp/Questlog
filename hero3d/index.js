@@ -38,6 +38,12 @@ export function idle(J,t){if(!J.base){J.base={};J.sway=[];Object.keys(J).forEach
   R('armL',S(t*.85)*.018,0,b*.022+w*.012);R('armR',S(t*.85+2)*.018,0,-b*.022+w*.012);R('foreL',b*.03+S(t*.6)*.02,0,0);R('foreR',-b*.025+S(t*.55)*.02,0,0);R('handL',0,0,S(t*.7+1)*.03);R('handR',0,0,S(t*.8)*.02);
   for(const [o,r,c] of J.sway){const p=t*(c.s||1)+(c.p||0),k=c.one?gust*(.5+.36*S(p)+.14*S(p*2.3)):gust*(.75*S(p)+.25*S(p*2.1+1));o.rotation.set(r.x+(c.x||0)*k,r.y+(c.y||0)*k,r.z+(c.z||0)*k);}}
 export function lights(scene){const D=(c,i,x,y,z)=>{const l=new THREE.DirectionalLight(c,i);l.position.set(x,y,z);return l;},g=new THREE.Group();g.add(D('#ffe0b0',3.6,-3.2,5,3.6),D('#7f93c4',.75,4,1,3),D('#ffb870',3.4,3,3.4,-4.5),D('#8fa2ff',1.0,-4,1.5,-4));scene.add(g,new THREE.HemisphereLight('#b9c2dc','#3a2c1c',.85));return g;}
+/* ROOM FOR THE COMPANION. Below ROOM.top nothing around the hero (rings, tails, floating things) reaches further than ROOM.r, whichever way he is turned.
+   The companion starts GAP further out, never reaches past ROOM.out (the edge of the stage, see fit in worlds/light.js), and stays there while the hero turns */
+export const ROOM={r:1.14,gap:.12,out:2.03,top:1.75};
+function reach(o,top){let m=0;const v=new THREE.Vector3();o.traverse(k=>{const a=k.geometry&&k.geometry.attributes.position;if(!a||k.isPoints)return;for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).applyMatrix4(k.matrixWorld);if(v.y<top)m=Math.max(m,Math.hypot(v.x,v.z));}});return m;}
+export function tuck(J){const R=J.root;R.updateMatrixWorld(true);R.children.filter(c=>c!==J.hips).forEach(function go(c){if(reach(c,ROOM.top)<=ROOM.r)return;if(c.isGroup&&!c.userData.live&&c.children.length>1){c.children.slice().forEach(go);return;}const k=ROOM.r/reach(c,ROOM.top),p=c.parent,g=new THREE.Group();if(c.userData.live)g.userData={live:true};g.scale.set(k,1,k);p.add(g);g.add(c);});return J;}
+export function beside(root){root.updateMatrixWorld(true);let b=new THREE.Box3().setFromObject(root),k=Math.min(.94,(ROOM.out-ROOM.r-ROOM.gap)/(b.max.x-b.min.x));const g=new THREE.Group();g.add(root);g.scale.setScalar(k);g.position.x=ROOM.r+ROOM.gap-b.min.x*k;g.userData.box=[ROOM.r+ROOM.gap,(ROOM.r+ROOM.gap)+(b.max.x-b.min.x)*k,b.max.y*k,(b.min.z+b.max.z)/2*k];return g;}
 export function create(host,opts={}){if(!host||!supported())return null;let R;try{R=new THREE.WebGLRenderer({alpha:true,antialias:true});}catch(e){return null;}
   R.setClearColor(0,0);R.toneMapping=THREE.ACESFilmicToneMapping;R.autoClear=false;R.info.autoReset=false;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;R.shadowMap.autoUpdate=false;const cv=R.domElement;cv.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;touch-action:pan-y;outline:none;-webkit-tap-highlight-color:transparent';cv.setAttribute('aria-label','3D hero viewer');host.appendChild(cv);
   const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(),L=lightRig(scene),turn=new THREE.Group(),shade=ground.shade(),pools=ground.pools(),veil=ground.veil(),TWO=Math.PI*2,SPEED=1.4/60*TWO;shadow(L.key,768,3.4,3.2);turn.add(pools);scene.add(turn,shade);
@@ -47,8 +53,8 @@ export function create(host,opts={}){if(!host||!supported())return null;let R;tr
   function size(){W=host.clientWidth;H=host.clientHeight;if(!W||!H)return;R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));R.setSize(W,H,false);frame();draw();}
   const solid=o=>o.traverse(m=>{if(m.isMesh&&(['matte','metal','all'].includes(m.userData.k)))m.castShadow=true;});
   function put(o,on,to){if(o){to.remove(o.root);free(o.root);}if(on){solid(on.root);to.add(on.root);}return on;}
-  function apply(c){cfg=c;const s=JSON.stringify([c.tier,c.equipped,c.colors,c.look]);if(s!==sig){sig=s;hero=put(hero,character(c),turn);}
-    const p=c.companion+'|'+JSON.stringify(c.colors);if(p!==psig){psig=p;let q=null;try{q=c.companion?pets.build(c.companion,c.colors||{}):null;}catch(e){console.warn('pet',e&&e.message);}const had=!!pet;pet=put(pet,q,turn);if(had!==!!pet&&W)frame();}
+  function apply(c){cfg=c;const s=JSON.stringify([c.tier,c.equipped,c.colors,c.look]);if(s!==sig){sig=s;const h=character(c);try{tuck(h.joints);}catch(e){console.warn('room',e&&e.message);}hero=put(hero,h,turn);}
+    const p=c.companion+'|'+JSON.stringify(c.colors);if(p!==psig){psig=p;let q=null;try{q=c.companion?pets.build(c.companion,c.colors||{}):null;}catch(e){console.warn('pet',e&&e.message);}const had=!!pet;if(q&&q.root)q={...q,root:beside(q.root)};pet=put(pet,q,scene);if(had!==!!pet&&W)frame();}
     const w=c.world||'';if(w!==wsig){wsig=w;const D=WORLDS[w];look=L.set(D&&D.look);R.toneMappingExposure=look.exp;shade.material.color.set(look.shade[0]);shade.material.opacity=look.shade[1];shade.visible=look.shade[1]>0;pools.material.color.set(look.shade[0]);pools.material.opacity=look.pool;veil.material.uniforms.k.value=look.reflect||0;
       let n=null;try{n=D&&D.near?D.near():null;}catch(e){console.warn('world',w,e&&e.message);}near=put(near,n,scene);}}
   function draw(){if(!alive||lost||!hero||!cv.width)return;try{turn.rotation.y=yaw;idle(hero.joints,t);hero.ticks.forEach(f=>f(t));if(pet&&pet.tick)pet.tick(t);if(near&&near.tick)near.tick(t);
@@ -70,6 +76,7 @@ export function create(host,opts={}){if(!host||!supported())return null;let R;tr
     /* lay the picture again (after the stage was rebuilt or moved) */
     refit(){if(!alive)return;if(host.clientWidth!==W||host.clientHeight!==H)size();else if(W)frame();},
     /* a point that turns along with hero and companion, as pixels from the top left of the host */
+    petSpot(){if(!pet)return null;const b=pet.root.userData.box,q=(x,y)=>{const p=new THREE.Vector3(x,y,b[3]).project(cam);return [(p.x+1)/2*W,(1-p.y)/2*H];},a=q(b[0],0),c=q(b[1],b[2]);return [a[0],c[1],c[0],a[1]];},
     spot(x,y,z){const p=new THREE.Vector3(x,y,z).applyAxisAngle(new THREE.Vector3(0,1,0),yaw).project(cam);return [(p.x+1)/2*W,(1-p.y)/2*H];},
     resetView(){yaw=0;vel=0;zoom=1;auto=spin;if(W)frame();draw();},setAutoRotate(v){spin=!!v;auto=spin;},setAzimuth(a){yaw=-a;vel=0;draw();},
     pause(){paused=true;stop();},resume(){paused=false;start();},snapshot(){try{draw();return cv.toDataURL('image/png');}catch(e){return '';}},

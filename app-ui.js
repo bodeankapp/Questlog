@@ -63,8 +63,7 @@ function viewerDrew(inst){try{return !inst._dbg||!!inst._dbg().hero;}catch(e){re
 function viewerLive(on){var st=$('#viewer3d');if(st)st.classList.toggle('live',on);}
 function vSpin(){return !!ui.vRot&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);}
 /* is this point on the companion? It always stands at the same spot beside the hero (SPOT in hero3d/parts/pets) */
-function vOnPet(x,y){try{var r=V.host.getBoundingClientRect(),a=V.inst.spot(1.04,.5,.41),b=V.inst.spot(1.04,1.05,.41);
-  return Math.hypot(x-r.left-a[0],y-r.top-a[1])<Math.max(24,Math.hypot(a[0]-b[0],a[1]-b[1]));}catch(e){return false;}}
+function vOnPet(x,y){try{var r=V.host.getBoundingClientRect(),b=V.inst.petSpot(),p=6;x-=r.left;y-=r.top;return !!b&&x>b[0]-p&&x<b[2]+p&&y>b[1]-p&&y<b[3]+p;}catch(e){return false;}}
 /* the picture of the world lies exactly under the 3D hero, also when he comes closer */
 function vView(v){var st=V.host&&V.host.closest('.stage3d')||V.mount;if(st)bgPut(st,v);}
 /* touch on the hero: drag turns him, he starts turning again by himself after a while. On the Hero tab a tap on the
