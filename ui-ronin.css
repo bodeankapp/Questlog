@@ -1,0 +1,179 @@
+/* ronin interface style: ink on paper. Empty space, one colour, and everything that counts is painted with a brush:
+   the ring around a finished habit, the main button, the line that shows how far you are. Behind it all: ink mountains and a red sun.
+   Dark is the same place at night. The art in ink/ is our own, made by tools/ink_art.py; each file is only a shape, the colour comes from here.
+   Every rule starts with :root[data-ui="ronin"] */
+@import url('https://fonts.googleapis.com/css2?family=Zen+Antique&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap');
+
+:root[data-ui="ronin"],
+:root[data-ui="ronin"][data-theme="dark"]{
+  --disp:"Zen Antique","Shippori Mincho",Georgia,serif;--ui:"Zen Kaku Gothic New",system-ui,-apple-system,Roboto,sans-serif;
+  --bg:#100e0d;--panel:#1a1715;--panel2:#26211d;--line:rgba(239,226,200,.13);--line2:rgba(239,226,200,.26);
+  --fg:#f5ecdb;--muted:#b0a490;
+  --accent:#d8391f;--accent-ink:#fff8ee;--accent-text:#ff8468;--danger:#ff7d6b;--good:#9dbb7a;--track:rgba(239,226,200,.14);
+  --body:#e58a4e;--mind:#83a9cf;--craft:#93b87c;--career:#b39ad0;--spirit:#e07f96;
+  --ring:#f5ecdb;--glow:transparent;--hero-bg-glow:transparent;--ink:#f5ecdb;--hills:.17;--sun:.92;
+  --shadow:none;--shadow-lg:0 20px 50px rgba(0,0,0,.6);--toast-bg:#26211d;--toast-fg:#f5ecdb;
+  color-scheme:dark;
+}
+:root[data-ui="ronin"][data-theme="light"]{
+  --bg:#efe6d4;--panel:#fbf6eb;--panel2:#f3ebda;--line:rgba(40,30,20,.14);--line2:rgba(40,30,20,.30);
+  --fg:#1c1815;--muted:#62584b;
+  --accent:#c22d18;--accent-ink:#fff8ee;--accent-text:#ae2612;--danger:#a92415;--good:#4c7436;--track:rgba(40,30,20,.13);
+  --body:#b4541c;--mind:#2f629a;--craft:#4c7436;--career:#6d4c9c;--spirit:#ab3757;
+  --ring:#1c1815;--ink:#1c1815;--hills:.62;--sun:.95;
+  --shadow:none;--shadow-lg:0 18px 44px rgba(60,40,20,.22);--toast-bg:#1c1815;--toast-fg:#f5ecdb;
+  color-scheme:light;
+}
+
+/* base: big, clean, readable */
+:root[data-ui="ronin"] body{font:500 16px/1.5 var(--ui);background:var(--bg);}
+:root[data-ui="ronin"] .disp{font-family:var(--disp);text-transform:none;letter-spacing:0;font-weight:700}
+:root[data-ui="ronin"] .top h1{font:400 28px/1.1 var(--disp);letter-spacing:0;text-transform:none;color:var(--fg)}
+:root[data-ui="ronin"] h2.disp,:root[data-ui="ronin"] .phead h2{font-family:var(--disp);font-weight:800;letter-spacing:0;text-transform:none}
+:root[data-ui="ronin"] .cap{font:600 14px/1.35 var(--ui);color:var(--muted)}
+:root[data-ui="ronin"] .small{font-size:13.5px}
+:root[data-ui="ronin"] .qt,:root[data-ui="ronin"] .todo .qt{font:600 16px/1.35 var(--ui)}
+:root[data-ui="ronin"] :focus-visible{outline:2.5px solid var(--ring);outline-offset:3px;box-shadow:0 0 18px var(--glow)}
+
+/* tiles: frosted glass, big radius */
+:root[data-ui="ronin"] .card,
+:root[data-ui="ronin"] .boss,
+:root[data-ui="ronin"] .mo,
+:root[data-ui="ronin"] .item,
+:root[data-ui="ronin"] .q,
+:root[data-ui="ronin"] .ach{border-radius:6px;border:1px solid var(--line);background:var(--panel);box-shadow:var(--shadow)}
+:root[data-ui="ronin"] .stage3d{border-radius:6px;border:1px solid var(--line2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05),0 0 40px var(--hero-bg-glow)}
+:root[data-ui="ronin"] .hname{font:400 20px/1.1 var(--disp)}
+/* the hero stage is always dark, so its level pill stays light in both themes */
+
+:root[data-ui="ronin"] .pill{font:700 12px/1.6 var(--ui);letter-spacing:.06em;border-radius:4px;border:1.5px solid var(--accent-text);color:var(--accent-text);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+:root[data-ui="ronin"] .stat3 b{font:400 28px/1.15 var(--disp);letter-spacing:0}
+:root[data-ui="ronin"] .stat3>div+div{border-left:1px solid var(--line)}
+:root[data-ui="ronin"] .menu li+li,
+:root[data-ui="ronin"] .tsep{border-top:1px solid var(--line)}
+:root[data-ui="ronin"] .num,:root[data-ui="ronin"] .stat3 b{font-variant-numeric:tabular-nums}
+
+/* buttons: soft rounded, primary is a lit console button */
+:root[data-ui="ronin"] .btn{border-radius:6px;border:1px solid var(--line2);background:var(--panel2);color:var(--fg);font:600 14.5px var(--ui);transition:transform .12s,box-shadow .12s,border-color .12s}
+:root[data-ui="ronin"] .btn:hover{border-color:var(--ring);box-shadow:0 0 0 2px color-mix(in srgb,var(--ring) 35%,transparent)}
+:root[data-ui="ronin"] .btn:active{transform:scale(.97)}
+:root[data-ui="ronin"] .btn.pri{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 85%,#fff) 0%,var(--accent) 100%);border-color:transparent;color:var(--accent-ink);box-shadow:0 6px 20px var(--glow)}
+:root[data-ui="ronin"] .btn.pri:hover{box-shadow:0 0 0 2.5px var(--ring),0 6px 24px var(--glow)}
+:root[data-ui="ronin"] .btn.ghost{background:transparent;border-color:transparent}
+:root[data-ui="ronin"] .btn.dng{color:var(--danger)}
+:root[data-ui="ronin"] .btn[disabled]{box-shadow:none;opacity:.55}
+/* disabled main button ('Finish all steps to claim'): neutral and readable, not a faded blue */
+:root[data-ui="ronin"] .btn.pri[disabled]{background:var(--panel2);color:var(--muted);border:1.5px dashed var(--line2);box-shadow:none;opacity:1;cursor:default}
+
+/* chips and the Day / Week / Month / Year switch: the selected tab gets the focus ring */
+:root[data-ui="ronin"] .chip,:root[data-ui="ronin"] .sg{border-radius:4px;border:1px solid var(--line2);background:var(--panel2);color:var(--fg);font:600 14px var(--ui)}
+:root[data-ui="ronin"] .chip[aria-pressed="true"],:root[data-ui="ronin"] .sg[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ring),0 0 16px var(--glow)}
+
+/* checkmarks: rounded squares that light up */
+:root[data-ui="ronin"] .check::before{border-radius:4px;border:2px solid var(--line2);background:transparent}
+:root[data-ui="ronin"] .check[aria-pressed="true"]::before{background:var(--good);border-color:var(--good);box-shadow:0 0 14px color-mix(in srgb,var(--good) 60%,transparent)}
+:root[data-ui="ronin"] .check[aria-pressed="true"]{color:#04150d}
+:root[data-ui="ronin"] .todo.done .qt{color:var(--muted)}
+:root[data-ui="ronin"] .more{border-radius:4px}
+
+/* progress bars: thin, bright, glowing tip */
+:root[data-ui="ronin"] .bar{height:8px;border-radius:2px;background:var(--track)}
+:root[data-ui="ronin"] .bar i{border-radius:2px;background:var(--c,linear-gradient(90deg,var(--accent),var(--accent)));box-shadow:0 0 12px var(--glow)}
+
+/* forms */
+:root[data-ui="ronin"] input[type=text],:root[data-ui="ronin"] input[type=date],:root[data-ui="ronin"] input[type=time],:root[data-ui="ronin"] input[type=number]:not(.tmin),
+:root[data-ui="ronin"] input[type=datetime-local],:root[data-ui="ronin"] input[type=email],:root[data-ui="ronin"] input[type=password],:root[data-ui="ronin"] select,:root[data-ui="ronin"] textarea{
+  border-radius:6px;border:1px solid var(--line2);background:var(--panel2);color:var(--fg);font:500 15px var(--ui)}
+:root[data-ui="ronin"] input:focus,:root[data-ui="ronin"] select:focus,:root[data-ui="ronin"] textarea:focus{outline:0;border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in srgb,var(--ring) 30%,transparent),0 0 16px var(--glow)}
+
+/* menu rows */
+:root[data-ui="ronin"] .mrow{border-radius:6px;font:600 15px var(--ui)}
+:root[data-ui="ronin"] .mrow:active{background:var(--panel2)}
+:root[data-ui="ronin"] .mrow svg{color:var(--accent-text)}
+:root[data-ui="ronin"] .mo b{font:400 22px/1.15 var(--disp)}
+:root[data-ui="ronin"] .sech .cap{color:var(--fg)}
+
+/* bottom bar: a floating glass dock, the current tab is lit */
+
+/* trophy-style popups: toasts, companion box, unlock card, sheets, modals */
+:root[data-ui="ronin"] .toast{border-radius:6px;background:var(--toast-bg);color:var(--toast-fg);font:600 14px var(--ui);border:1px solid rgba(255,255,255,.10);box-shadow:var(--shadow-lg)}
+:root[data-ui="ronin"] .cbub{border-radius:6px;border:1px solid var(--line2);background:color-mix(in srgb,var(--bg) 82%,transparent);font:600 14px var(--ui);box-shadow:var(--shadow-lg)}
+:root[data-ui="ronin"] .cbub-av{background:color-mix(in srgb,var(--accent) 22%,var(--panel2))}
+:root[data-ui="ronin"] .celeb{border-radius:6px;border:1px solid var(--line2);background:color-mix(in srgb,var(--bg) 85%,transparent);box-shadow:var(--shadow-lg),0 0 30px var(--glow)}
+:root[data-ui="ronin"] .celeb-ic{border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#e7a83a 60%,#9a6512);color:#3a2400;box-shadow:0 0 18px rgba(255,200,90,.55)}
+:root[data-ui="ronin"] .celeb .cap{color:var(--accent-text)}
+:root[data-ui="ronin"] .celeb-b b{font:400 17px/1.25 var(--disp)}
+:root[data-ui="ronin"] .sheet-card{border-radius:6px;border:1px solid var(--line2);background:color-mix(in srgb,var(--bg) 88%,transparent);box-shadow:var(--shadow-lg)}
+:root[data-ui="ronin"] .sheet-card h2{font:400 24px/1.15 var(--disp);text-transform:none}
+:root[data-ui="ronin"] .sheet-card li::marker,:root[data-ui="ronin"] .gl li::marker{color:var(--accent-text)}
+:root[data-ui="ronin"] .modal>div{border-radius:6px;border:1px solid var(--line2);background:color-mix(in srgb,var(--bg) 92%,transparent);box-shadow:var(--shadow-lg)}
+:root[data-ui="ronin"] .tour-tip{border-radius:6px}
+:root[data-ui="ronin"] .updb{border-radius:6px;box-shadow:0 6px 20px var(--glow)}
+
+/* quotes in sentence case */
+:root[data-ui="ronin"] .quote{border-radius:6px;border:1px solid var(--line)}
+:root[data-ui="ronin"] .quote p{font:400 22px/1.25 var(--disp);text-transform:none;letter-spacing:0}
+:root[data-ui="ronin"] .quote.long p,:root[data-ui="ronin"] .quote.qsm p{font-size:16px}
+
+@media (prefers-reduced-motion:reduce){:root[data-ui="ronin"] .btn{transition:none}}
+
+/* dark: frosted tiles catch a thin light edge on top so they float above the ambient glow (colour/shadow only) */
+:root[data-ui="ronin"][data-theme="dark"] .card{box-shadow:inset 0 1px 0 rgba(255,255,255,.09),var(--shadow)}
+:root[data-ui="ronin"][data-theme="dark"] .fs{background:var(--panel2);border-color:var(--line)}
+
+/* Home and the menu bar */
+:root[data-ui="ronin"] .lvr b{font-size:19px;font-weight:700}:root[data-ui="ronin"] .stage3d.home3d{border:0;border-radius:0;box-shadow:none}:root[data-ui="ronin"] .who .hname{font-size:18px}
+:root[data-ui="ronin"] .shh,:root[data-ui="ronin"] .sg2[aria-pressed="true"]{font-family:var(--disp);font-weight:700}
+:root[data-ui="ronin"] .sgs i.on{background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 60%,var(--accent)));box-shadow:0 0 10px var(--glow)}
+:root[data-ui="ronin"] .nb[aria-current="page"] .nbi{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--ring) 70%,transparent),0 0 16px var(--glow)}
+
+/* ---------- the place: a red sun and mountains in mist, still, behind every page ---------- */
+:root[data-ui="ronin"]{--jr:6px;--hr:6px;--r-l:6px;--r-m:6px;--r-s:4px}
+:root[data-ui="ronin"] body::before,:root[data-ui="ronin"] body::after{content:"";position:fixed;z-index:-1;pointer-events:none}
+:root[data-ui="ronin"] body::before{right:0;top:-30px;width:156px;height:190px;background:var(--accent);opacity:var(--sun);-webkit-mask:url(ink/sun.webp) left top/190px 190px no-repeat;mask:url(ink/sun.webp) left top/190px 190px no-repeat}
+:root[data-ui="ronin"] body::after{left:0;right:0;bottom:0;height:min(86vh,111vw);background:var(--ink);opacity:var(--hills);-webkit-mask:url(ink/hills.webp) center bottom/max(100%,430px) auto no-repeat;mask:url(ink/hills.webp) center bottom/max(100%,430px) auto no-repeat}
+/* pages with the hero on top need no sun: the picture is the sky. It ends in wet ink instead of a straight line */
+:root[data-ui="ronin"] .stage3d:is(.home3d,.hstage){border:0;border-radius:0!important;box-shadow:none}
+:root[data-ui="ronin"] .stage3d:is(.home3d,.hstage)::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:34px;z-index:1;pointer-events:none;background:var(--bg);-webkit-mask:url(ink/edge.webp) center bottom/100% 100% no-repeat;mask:url(ink/edge.webp) center bottom/100% 100% no-repeat}
+
+/* ---------- brush work ---------- */
+:root[data-ui="ronin"] .btn.pri:not([disabled]){position:relative;isolation:isolate;border:0;border-radius:0;background:none;box-shadow:none;color:var(--accent-ink);font-weight:700}
+:root[data-ui="ronin"] .btn.pri:not([disabled])::before{content:"";position:absolute;inset:-3px -5px;z-index:-1;background:var(--accent);-webkit-mask:url(ink/btn.webp) center/100% 100% no-repeat;mask:url(ink/btn.webp) center/100% 100% no-repeat}
+:root[data-ui="ronin"] .btn{border-radius:4px;font-weight:700}
+/* the ring: thin until it is done, then painted in one turn */
+@property --turn{syntax:"<angle>";inherits:false;initial-value:360deg}
+:root[data-ui="ronin"] .check::before{border-radius:50%!important;border:1.5px solid color-mix(in srgb,var(--fg) 45%,transparent)!important;background:transparent;box-shadow:none}
+:root[data-ui="ronin"] .check[aria-pressed="true"]::before{width:44px!important;height:44px!important;border:0!important;border-radius:0!important;background:var(--accent);box-shadow:none;transition:none;--turn:360deg;-webkit-mask:url(ink/enso.webp) center/100% 100%,conic-gradient(from 216deg,#000 var(--turn),transparent 0);-webkit-mask-composite:source-in;mask:url(ink/enso.webp) center/100% 100%,conic-gradient(from 216deg,#000 var(--turn),transparent 0);mask-composite:intersect}
+:root[data-ui="ronin"] .check[aria-pressed="true"]{color:var(--accent-text)}
+:root[data-ui="ronin"] .check.jpaint::before{animation:enso .55s cubic-bezier(.5,.05,.2,1)}
+@keyframes enso{from{--turn:0deg}to{--turn:360deg}}
+/* how far you are: one stroke, dry at the end */
+:root[data-ui="ronin"] .bar{height:10px;border-radius:0;background:linear-gradient(var(--track),var(--track)) center/100% 2px no-repeat;overflow:hidden}
+:root[data-ui="ronin"] .bar i{border-radius:0;box-shadow:none;background:var(--c,var(--accent));-webkit-mask:url(ink/line.webp) left center/100% 100% no-repeat;mask:url(ink/line.webp) left center/100% 100% no-repeat}
+:root[data-ui="ronin"] .cp-bar{border-radius:0;background:linear-gradient(var(--track),var(--track)) center/100% 2px no-repeat}:root[data-ui="ronin"] .cp-bar i{border-radius:0;-webkit-mask:url(ink/line.webp) left center/100% 100% no-repeat;mask:url(ink/line.webp) left center/100% 100% no-repeat}
+:root[data-ui="ronin"] .sgs i{border-radius:1px}:root[data-ui="ronin"] .sgs i.on{background:var(--accent);box-shadow:none}
+/* where you are: a red stamp */
+:root[data-ui="ronin"] .nb[aria-current="page"] .nbi{position:relative;isolation:isolate;background:none;box-shadow:none;color:var(--accent-ink)}
+:root[data-ui="ronin"] .nb[aria-current="page"] .nbi::before{content:"";position:absolute;inset:-4px 8px;z-index:-1;background:var(--accent);-webkit-mask:url(ink/seal.webp) center/100% 100% no-repeat;mask:url(ink/seal.webp) center/100% 100% no-repeat}
+:root[data-ui="ronin"] .nav{background:var(--panel);border-top:1px solid var(--line)}
+/* chosen: solid ink. Only the main button and what you finished are red */
+:root[data-ui="ronin"] :is(.chip,.sg,.sg2,.aq-seg button)[aria-pressed="true"]{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important;box-shadow:none}
+
+/* ---------- paper ---------- */
+:root[data-ui="ronin"] .card{border:1px solid var(--line);box-shadow:none!important;background:var(--panel)}
+:root[data-ui="ronin"] .top h1,:root[data-ui="ronin"] h2.disp,:root[data-ui="ronin"] .phead h2,:root[data-ui="ronin"] .hbr h2{font-family:var(--disp);font-weight:400;font-size:30px!important;line-height:1.15;letter-spacing:.01em}
+:root[data-ui="ronin"] .disp,:root[data-ui="ronin"] :is(.lvr b,.hs-pow b,.is-st b,.stat3 b){font-weight:400}
+:root[data-ui="ronin"] .cap{font-weight:700;color:var(--muted)}:root[data-ui="ronin"] .small{font-size:14px}
+:root[data-ui="ronin"] :is(.addb,.tw-h,.tw-o,.hs-chip,.hd,.hd-a,.st-c,.fg-g,.fg-m,.fg-l li,.wd,.mood button,.aq-ld,.tour-tip,.foldr,.potc,.cp-av,.gt,.hbar,.bty,.lkb,.lkc,.weak,.aq-po,.aq-st,.aq-row,.aq-seg button,.aq-why,.aq-d,.wo-sp button,.wo-stp,.wo-wd button,.wo-un button){border-radius:6px!important}
+:root[data-ui="ronin"] :is(.hd,.fg-g,.fg-l li){border:1px solid var(--line);box-shadow:none}
+:root[data-ui="ronin"] .hs-chip{background:rgba(16,14,13,.74);color:#f5ecdb;border:1px solid rgba(239,226,200,.3);box-shadow:none}
+:root[data-ui="ronin"] :is(.cbub,.celeb,.sheet-card,.modal>div){background:var(--panel)}
+:root[data-ui="ronin"] .celeb-ic{border-radius:0;background:var(--accent);color:var(--accent-ink);box-shadow:none;-webkit-mask:url(ink/seal.webp) center/100% 100% no-repeat;mask:url(ink/seal.webp) center/100% 100% no-repeat}
+@media (prefers-reduced-motion:reduce){:root[data-ui="ronin"] .check.jpaint::before{animation:none}}
+:root[data-ui="ronin"] body{isolation:isolate}
+:root[data-ui="ronin"] .stage3d.hstage::after{height:20px}
+:root[data-ui="ronin"] .wd[aria-pressed="true"],:root[data-ui="ronin"] .wd[aria-current],:root[data-ui="ronin"] .mood button[aria-pressed="true"]{background:var(--ink)!important;color:var(--bg)!important;box-shadow:none!important}
+/* the sun rises with the page and scrolls away; what stands on it is written in paper white */
+:root[data-ui="ronin"] body::before{position:absolute}
+:root[data-ui="ronin"] .hbr>h2~*{color:#fff8ee!important;font-weight:700}
+:root[data-ui="ronin"] .ach.lock{opacity:.78}

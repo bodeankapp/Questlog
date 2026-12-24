@@ -192,6 +192,7 @@ function jTickFx(c,p){
   var g=jGroup(440),pop=own;JT.live++;setTimeout(function(){JT.live--;},400);
   if(!same){pop=jEl('check j-ghost',ic('check'));pop.setAttribute('aria-pressed','true');pop.setAttribute('aria-hidden','true');pop.style.cssText='left:'+c.l+'px;top:'+c.t+'px;width:'+c.w+'px;height:'+c.h+'px';g.appendChild(pop);}
   jA(pop,same?[{transform:'scale(.7)'},{transform:'scale(1.32)',offset:0.45},{transform:'none'}]:[{transform:'scale(.7)',opacity:1},{transform:'scale(1.32)',opacity:1,offset:0.5},{transform:'scale(1.1)',opacity:0}],{duration:240,easing:'ease-out',fill:same?'none':'both'});
+  pop.classList.add('jpaint'); /* Ronin: the ring paints itself */
   if(JT.live<4)jSparks(g,cx,cy,7,'var(--accent)',34,320);
   if(p.xp>0&&!lv){var f=jEl('j-xp num','+'+fxs(p.xp,c.L)+' XP'),x0=Math.max(54,cx),y0=Math.min(cy-22,fl-14),tx=vis?bi.left+bi.width/2:x0+8,ty=vis?bi.top+bi.height/2:Math.max(30,y0-84),T=function(x,y,s){return 'translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%) scale('+s+')';};
     f.setAttribute('aria-hidden','true');g.appendChild(f);

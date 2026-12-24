@@ -3,7 +3,7 @@
 :root{--jr:14px;--jd:50%;--jf:800 1em/1.15 var(--ui)}
 :root[data-ui="bloom"]{--jr:24px}
 :root[data-ui="arcade"]{--jr:0px;--jd:0}
-:root[data-ui="pixelrpg"]{--jr:4px;--jd:0}
+
 
 /* closed chest and opening */
 .jc{position:fixed;inset:0;z-index:240;overflow:hidden;display:grid;place-items:center;padding:calc(16px + var(--sa-top)) 16px calc(16px + var(--sa-bottom));background:rgba(8,8,16,.985);color:#f4f1ff;cursor:pointer;touch-action:manipulation;outline:0;-webkit-user-select:none;user-select:none;--jc:#ffe2a0}

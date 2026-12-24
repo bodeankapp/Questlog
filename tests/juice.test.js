@@ -34,7 +34,7 @@ const w=await p.evaluate(()=>{jcTap();const ok=document.querySelectorAll('.modal
 console.log('skip: window at once',w,'| skip tap closed nothing:',await p.evaluate(()=>!!document.querySelector('.modal')),'| items kept:',await p.evaluate(i=>i.every(x=>findBag(x)>=0),ids));
 // 3. up to four items, in every style and on a small phone: nothing collides, leaves the screen or gets cut off
 const bad={c:[],o:[],n:[]};let lay=0;
-for(const [vw,vh] of [[390,844],[320,568]]){await p.setViewportSize({width:vw,height:vh});for(const st of ['classic','arcade','bloom','pixelrpg','neon','console'])for(const th of ['dark','light']){lay++;
+for(const [vw,vh] of [[390,844],[320,568]]){await p.setViewportSize({width:vw,height:vh});for(const st of ['classic','arcade','bloom','ronin','neon','console'])for(const th of ['dark','light']){lay++;
   const r=await p.evaluate(([st,th])=>{state.ui=st;state.theme=th;applyTheme();ui.modal=null;render();const ids=__chest(['common','rare','ultra','legendary']);state.inventory.forEach(x=>{if(ids.indexOf(x.id)>=0)x.name='Disciplined Noise-Cancelling Helm of the Lone Wolf of Focus';});
     JC.at=0;jcOpen();JC.ts.forEach(clearTimeout);document.querySelectorAll('#jchest .jc-in,#jchest .jc-in *').forEach(e=>e.getAnimations().forEach(a=>{a.pause();a.currentTime=JC.plan.end;}));
     const L=[...document.querySelectorAll('#jchest .jc-ch,#jchest .jc-gold,#jchest .jc-rest,#jchest .jc-it')].map(e=>e.getBoundingClientRect());let c=0,o=0;
