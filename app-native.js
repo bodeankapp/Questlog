@@ -97,10 +97,16 @@ function updPop(kind,ver,id){if(NV.popped===ver)return;
   document.body.appendChild(el);
   el.addEventListener('click',function(e){var b=e.target.closest('[data-u]');e.stopPropagation();if(!b)return;
     if(b.dataset.u==='later'||kind==='apk'){el.remove();return;}
-    b.disabled=true;b.textContent='Updating…';save();if(kind==='live')try{localStorage.setItem('ql-upd-try',String(ver));}catch(x){}
+    b.disabled=true;b.textContent='Updating…';save();draftKeep();if(kind==='live')try{localStorage.setItem('ql-upd-try',String(ver));}catch(x){}
     if(kind==='web'){location.reload();return;}
     var U=nPlug('CapacitorUpdater'),fail=function(){/* the download may be gone from the phone: forget it, so the next opening fetches it again */try{localStorage.removeItem('ql-live');localStorage.removeItem('ql-live-id');}catch(x){}el.querySelector('p').textContent='Almost there: close the app and open it again.';b.remove();el.querySelector('[data-u="later"]').textContent='Okay';};
     if(!U||!id)fail();else Promise.resolve(U.set({id:id})).catch(fail);});}
+/* A downloaded version takes over when the app goes to the background, and that restarts it. Never while he is writing: as long as a field has the focus or
+   holds text that is not saved, the updater waits ('kill' = not before the app is really closed) */
+function updBusy(){if(/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||''))return true;
+  return [].some.call(document.querySelectorAll('textarea,input[type=text],input[type=number],input:not([type])'),function(e){return e.value!==e.defaultValue||(JFIELDS[e.id]&&!!e.value.trim());});}
+function updHold(){var U=nPlug('CapacitorUpdater'),b;if(!U||!U.setMultiDelay)return;b=updBusy();if(b===NV.hold)return;NV.hold=b;var p=b?U.setMultiDelay({delayConditions:[{kind:'kill',value:''}]}):U.cancelDelay();if(p&&p.catch)p.catch(function(){NV.hold=null;});}
+['focusin','input'].forEach(function(n){document.addEventListener(n,updHold);});document.addEventListener('focusout',function(){setTimeout(updHold,400);});
 function updNote(s){NV.updMsg=s+' · '+new Date().toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});if(ui.tab==='more'&&ui.sub==='settings')render();}
 function updCard(){return isNative()?setRow('App version '+APP_VER,NV.updMsg?esc(NV.updMsg):'','<button class="btn sm" data-act="upd-now">Check now</button>'):'';}
 document.addEventListener('click',function(e){if(e.target.closest('[data-act="upd-now"]')){updNote('Checking…');updCheck(true);}});

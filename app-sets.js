@@ -24,13 +24,14 @@ function setGive(id){SETGOT=null;if(!SETS.get(id))return null;var m=SETS.missing
   else{r=setLow(id);if(!r)return null;n=SETS.make(id,r.slot,L);for(k in {ilvl:1,stats:1,perks:1})r[k]=n[k];}
   SETGOT={id:id,r:r,grow:!m.length};return r;}
 /* boss chests, on the first win: always one from a big boss, sometimes from a small one */
-function setChest(c){var id=setAt(c.boss);return id&&setCan(id)&&(c.kind!=='minor'||Math.random()*100<SETS.ODDS.small)?setGive(id):null;}
-/* weekly and monthly chests: the piece takes the place of the weakest item. The piece itself is already in Storage */
-function setSwap(items,pct){var id=setPick(),w=0,L=lvl();if(!id||Math.random()*100>=pct)return null;items.forEach(function(x,i){if(LOOT.itemScore(x)<LOOT.itemScore(items[w]))w=i;});items.splice(w,1);return setGive(id);}
+function setChest(c){var id=setAt(c.boss);return id&&setCan(id)&&c.kind!=='minor'?setGive(id):null;}
+/* the one rule for luck: a Legendary that comes out of a chest is a set piece, so pieces are exactly as rare as the rarity table says.
+   sure: always one, in the place of the weakest item (the end of a big quest). The piece itself is already in Storage */
+function setSwap(items,sure){var w=-1,id;items.forEach(function(x,i){if(w<0&&x&&x.rarity==='legendary'&&!x.mythic&&!x.set)w=i;});if(w<0&&!sure)return null;id=setPick();if(!id)return null;
+  if(w<0){w=0;items.forEach(function(x,i){if(LOOT.itemScore(x)<LOOT.itemScore(items[w]))w=i;});}items.splice(w,1);return setGive(id);}
 function setSay(r){if(!r||!SETGOT||SETGOT.r!==r)return '';var d=SETS.get(SETGOT.id);return SETGOT.grow?', '+r.name+' grew to level '+r.ilvl:', '+d.name+' set '+setN(d.id)+' of 6';}
-/* a daily chest: luck, and never more than ODDS.days without a piece. Then it is one of the set closest to full */
-function setDay(){var s=setSt(),id=setTarget(),sure;if(!id)return {r:null,tip:''};s.p++;sure=s.p>=SETS.ODDS.days;if(sure||Math.random()*100<SETS.ODDS.day){s.p=0;return {r:setGive(sure?id:setPick()),tip:''};}
-  return {r:null,tip:''};}
+/* the daily chest: a Legendary is a set piece, and never more than ODDS.days chests without one. Then it is one of the set closest to full */
+function setDay(items){var s=setSt(),id=setTarget(),r;if(!id)return null;s.p++;r=setSwap(items);if(!r&&s.p>=SETS.ODDS.days){items.pop();r=setGive(id);}if(r)s.p=0;return r;}
 /* the big bosses come back once, stronger */
 function setRiseAt(i){return BOSS.BOSSES[i].recLevel+BOSS.RISE-2;}
 function setRiseLeft(i){return i>=0&&i<9&&bDead(i)&&setSt().r.indexOf(i)<0;}
@@ -39,7 +40,7 @@ function setRiseWin(i){var id=setAt(i),g=BOSS.BOSSES[i].reward.gold,r;setSt().r.
   return {s:'got',id:id,gold:g,item:r?itemId(r):'',name:r?r.name:'',slot:r?r.slot:'',grow:!!r&&SETGOT.grow,il:r?r.ilvl:0};}
 function setResult(m){var d=m.sd;if(!d||d.s!=='got')return m.risen&&!m.res.win?'<p class="small muted">Your set piece waits here until you win.</p>':'<p class="small muted">You already have its rewards. This one was for fun.</p>';
   return (d.item?'<button class="st-got" data-act="set-open" data-id="'+d.id+'" style="--sc:'+SETS.get(d.id).color+'"><span class="gt" style="--rc:'+rc('legendary')+'">'+setPic(d.id,d.slot)+'</span><span><b>'+esc(d.name)+'</b><small>'+(d.grow?'It grew to level '+d.il:SETS.get(d.id).name+' set, '+setN(d.id)+' of 6')+'</small></span></button>':'')+'<p class="small num">+'+d.gold+' gold</p>';}
-function setChestNote(c){var id=setAt(c.boss);return id&&setCan(id)?(c.kind!=='minor'?'One item is always':'With some luck there is')+' a piece of the '+SETS.get(id).name+' set.':'';}
+function setChestNote(c){var id=setAt(c.boss);return id&&setCan(id)?(c.kind!=='minor'?'One item is always':'A Legendary in here is')+' a piece of the '+SETS.get(id).name+' set.':'';}
 
 /* ---------- pictures ---------- */
 function setItem(id,sl){var d=SETS.get(id),m;if(sl===d.crown){m=MYTHIC.byId((setRefs().some(function(r){return r.mythic==='e_'+id;})?'e_':'m_')+id);return {slot:sl,name:m.name,rarity:'mythic',mythic:m.id};}return {slot:sl,name:d.p[sl][0],rarity:'legendary',set:id};}

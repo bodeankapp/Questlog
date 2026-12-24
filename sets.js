@@ -2,19 +2,20 @@
    A piece has the stats of any other legendary of its level (loot.js). This file: the pieces, the small bonus for 2, 4 and 6 worn, and where they drop. Needs loot.js first. No DOM.
    WHERE THEY DROP (numbers in ODDS, texts in app-sets.js):
      first win over the big boss      always one new piece, next to the mythic
-     first win over a small boss      10%: the chest item is a piece of the set of that part of the tower
      big boss, once more and stronger (BOSS.risen, 10 levels higher)   always one piece of its set, one time per boss
-     daily chest 12%                  and after 29 without one the 30th always has one: a missing piece of the set closest to full
-     weekly chest 25%, monthly chest and every chapter of a big quest always: one item is a piece
+     any other chest                  a Legendary that comes out of it is a set piece. So they are as rare as Legendaries: per item 0.7 to 4% in a daily chest,
+                                      4 to 10% in a weekly one, 15% in the monthly one (loot.js)
+     30 daily chests without a piece  the 30th has one, of the set closest to full
+     the end of a big quest           always one
    Nothing to choose: chests give missing pieces of the sets you have reached, and a set you already have more of comes up more often.
    So sets come from habits. There is no reason to fight the same boss over and over.
    A piece comes LAG levels under yours, so a set never makes the tower easy (tests/_setsim.js: the same level, half a floor further).
    Never a double while something is missing. A finished set keeps going: a drop brings its lowest piece up to date.
-   Playing every day: about three weeks for the four pieces after the big boss. */
+   Playing every day: about two pieces a month from chests, next to what bosses and quests give. */
 var SETS = (function () {
   'use strict';
   var SL = ['weapon', 'helm', 'chest', 'legs', 'boots', 'trinket'];
-  var ODDS = { big: 100, small: 10, day: 12, days: 30, week: 25, month: 100 }, LAG = 8;
+  var ODDS = { days: 30 }, LAG = 8;
   /* pieces: slot: [name, four perks, line]. bonus: [2 pieces, 4 pieces, 6 pieces] = [stat, amount]: percent for atk def hp, points for crit and luck. They add up */
   var LIST = [
     { id: 'snooze', name: 'Dawnbreaker', crown: 'weapon', color: '#ff9a48', line: 'The sun came up. So did you.', bonus: [['atk', 2], ['hp', 3], ['atk', 3]], p: {

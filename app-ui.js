@@ -31,7 +31,7 @@ var DICT={rec:null,on:false,base:'',target:'',fails:0};
 function dictSR(){return window.SpeechRecognition||window.webkitSpeechRecognition||null;}
 function dictLang(){var l='';try{l=localStorage.getItem('ql-speech-lang')||'';}catch(e){}return l||navigator.language||'en-US';}
 function dictSync(){var on=DICT.on;[].forEach.call(document.querySelectorAll('[data-act=dict]'),function(b){var mine=b.dataset.id===DICT.target;b.setAttribute('aria-pressed',String(on&&mine));var l=b.querySelector('.dl');if(l)l.textContent=on&&mine?'Listening... tap to stop':'Speak';});}
-function dictSet(txt){var ta=$('#'+DICT.target);if(ta)ta.value=txt;if(DICT.target==='j-text')ui.jDraft=txt;}
+function dictSet(txt){var ta=$('#'+DICT.target);if(ta)ta.value=txt;if(DICT.target==='j-text'){ui.jDraft=txt;draftKeep();}}
 function dictStop(){DICT.on=false;try{if(DICT.rec){DICT.rec.onend=null;DICT.rec.stop();}}catch(e){}DICT.rec=null;dictSync();}
 function dictRun(){var SR=dictSR(),ta=$('#'+DICT.target);if(!SR||!ta||!DICT.on)return;
   var r=new SR();r.lang=dictLang();r.interimResults=true;r.continuous=false;DICT.base=ta.value;DICT.rec=r;
@@ -107,6 +107,16 @@ var JFIELDS={'j-text':'jDraft','j-tags':'jTags','je-text':'jEText','je-tags':'jE
 function jKeep(){var a=document.activeElement;if(a&&(JFIELDS[a.id]||/^wo-/.test(a.id))&&!ui.jFocus){try{ui.jFocus={id:a.id,s:a.selectionStart,e:a.selectionEnd};}catch(x){ui.jFocus={id:a.id};}}}
 function jRestore(){Object.keys(JFIELDS).forEach(function(id){var el=document.getElementById(id),v=ui[JFIELDS[id]];if(el&&typeof v==='string'&&el.value!==v)el.value=v;});
   var f=ui.jFocus;ui.jFocus=null;if(!f)return;var el=document.getElementById(f.id);if(!el)return;try{el.focus({preventScroll:true});if(f.s!=null)el.setSelectionRange(f.s,f.e);}catch(x){}}
+/* And they survive a restart (an update, Android closing the app): every letter is also written to the phone, outside the save, and cleared once the text is saved.
+   draftBack() puts it back at the start; when he was writing less than an hour ago the app opens right there again */
+function draftKeep(){var o={},any=false,s;Object.keys(JFIELDS).forEach(function(id){var v=ui[JFIELDS[id]];if(typeof v==='string'&&v.trim()){o[JFIELDS[id]]=v;any=true;}});
+  if(any){o.jMood=ui.jMood;o.jDate=ui.jDate;o.jEdit=ui.jEdit;o.jEMood=ui.jEMood;o.at=ui.tab==='more'&&(ui.sub==='journal'||ui.sub==='feedback')?ui.sub:'';}
+  s=any?JSON.stringify(o):'';if(s===draftKeep.was)return;draftKeep.was=s;try{if(any){o.t=Date.now();localStorage.setItem('ql-draft',JSON.stringify(o));}else localStorage.removeItem('ql-draft');}catch(e){}}
+function draftBack(){var o=null;try{o=JSON.parse(localStorage.getItem('ql-draft')||'null');}catch(e){}if(!o||typeof o!=='object')return;
+  if(o.jEdit&&!state.journal.some(function(x){return x.id===o.jEdit;})){if(o.jEText&&!o.jDraft)o.jDraft=o.jEText;o.jEdit=null;}
+  ['jDraft','jTags','fbText'].forEach(function(k){if(typeof o[k]==='string')ui[k]=o[k];});if(o.jEdit){ui.jEdit=o.jEdit;['jEText','jETags'].forEach(function(k){if(typeof o[k]==='string')ui[k]=o[k];});if(+o.jEMood)ui.jEMood=+o.jEMood;}
+  if(+o.jMood)ui.jMood=+o.jMood;if(/^\d{4}-\d\d-\d\d$/.test(o.jDate||''))ui.jDate=o.jDate;
+  if((o.at==='journal'||o.at==='feedback')&&Date.now()-(+o.t||0)<36e5){ui.tab='more';ui.sub=o.at;}}
 /* filled menu icons: they stay clear at a small size */
 var NAVIC={dungeon:'M12 1.800l8.700 10.200L12 22.200 3.300 12zm0 5.700L8.100 12l3.900 4.500 3.900-4.500z',
   plan:'M6 3h12a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2zm4.800 12.900l6.100-6.100-1.600-1.600-4.500 4.500-2.100-2.100-1.600 1.600z',
@@ -135,6 +145,7 @@ function render(){
   if(typeof loreCheck==='function')loreCheck();
   introCheck();
   if(typeof newPaint==='function')newPaint();
+  draftKeep();if(typeof updHold==='function')updHold();
   ui.flash=false;
   if(ui.focusPj){var fp=document.getElementById(ui.focusPj);if(fp)fp.focus();ui.focusPj=null;}
   if(ui.focusTsub){var ti2=document.getElementById('tsub-in');if(ti2)ti2.focus();ui.focusTsub=null;}

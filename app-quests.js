@@ -140,17 +140,17 @@ function advTip(a){var t=today(),c=a.cur,gap;if(!c||c.fin){delete a.tip;return;}
 function advChests(){return advRuns().reduce(function(l,c){return l.concat(advChests1(c));},[]);}
 function advChests1(c){return (c.fin?[{key:'ch-qf'+c.id,act:'aq-finish',id:c.id,title:'Quest complete',sub:c.t,mods:LOOT.MONTHLY_MODS,head:'The big one: gear, gold and something only quests give.',note:'Longer quests hold more items.'}]:[]).concat(
   c.box.map(function(i){return {key:'ch-q'+c.id+i,act:'aq-chest',id:c.id+':'+i,title:'Chapter chest',sub:'Chapter '+(i+1)+': '+c.ch[i].n,mods:LOOT.WEEKLY_MODS,head:'1 item and gold.',note:'You get one at the end of every chapter.'};}));}
-function advOpenChest(i){i=String(i).split(':');if(i[1]!=null){advFront(i[0]);i=i[1];}else i=i[0];var c=adv().cur,x=c?c.box.indexOf(+i):-1;if(x<0)return;c.box.splice(x,1);c.was=null;var sid=setPick(),sp=sid?setGive(sid):null,it=sp||rollSet(1,true)[0],gd=chestGold('quest');state.chestsOpened++;state.gold+=gd;if(!sp)bagAdd(it); /* a chapter always gives a set piece */
+function advOpenChest(i){i=String(i).split(':');if(i[1]!=null){advFront(i[0]);i=i[1];}else i=i[0];var c=adv().cur,x=c?c.box.indexOf(+i):-1;if(x<0)return;c.box.splice(x,1);c.was=null;var its=rollSet(1,true),sp=setSwap(its),it=sp||its[0],gd=chestGold('quest');state.chestsOpened++;state.gold+=gd;if(!sp)bagAdd(it); /* a Legendary in it is a set piece */
   ui.modal={type:'loot',kind:'quest',ids:[itemId(it)],title:'Chapter chest',note:'+'+gd+' gold'+setSay(sp)};commit();}
 function advWorld(area){return BGS.filter(function(b){return b.adv===area;})[0];}
 function advFinish(id){advFront(id);var a=adv(),c=a.cur;if(!c||!c.fin)return;while(c.box.length){var bx=rollSet(1,true)[0];c.box.pop();bagAdd(bx);state.chestsOpened++;state.gold+=chestGold('quest');}
-  var W=advWorld(c.a),newW=!bgOpen(W),n=c.w<=3?2:c.w<=8?3:4,items=rollSet(n,false,LOOT.MONTHLY_MODS,true),gd=chestGold('month'),tot=c.log.length,t=today(),days=daysApart(c.st,t)+1,held=null,sl=showLevelUp,mq;
+  var W=advWorld(c.a),newW=!bgOpen(W),n=c.w<=3?2:c.w<=8?3:4,items=rollSet(n,false,LOOT.MONTHLY_MODS,true),gd=chestGold('month'),tot=c.log.length,t=today(),days=daysApart(c.st,t)+1,sp=setSwap(items,true),held=null,sl=showLevelUp,mq;
   items.forEach(function(it){bagAdd(it);});state.gold+=gd;state.chestsOpened++;
   a.done.push({id:c.id,bp:c.bp,t:c.t,a:c.a,win:c.win,st:c.st,end:t,n:tot,ch:c.ch.length,w:c.w});if(a.done.length>200)a.done.shift();a.title=c.id;state.petTtl='';advDrop(a);delete a.tip;a.roll=0;
   var st0=c.ch[c.ch.length-1].s[0];a.keep={t:st0[0],m:st0[1],a:c.a,wd:c.log.slice(-c.dpw).map(function(l){return FEAT.parseKey(l[0]).getDay();})};if(newW)a.gift=W.id;
   state.quests=state.quests.filter(function(q){if(q.aq!==c.id)return true;q.aend=t;return q.lastDone===t;}); /* what he ticked today stays in the list until midnight */
   mq=mk('main',c.t,c.a,c.w>=8?2:1);mq.adv=c.id;state.quests.push(mq);
-  var ids=items.map(itemId),fin=typeof questFinale==='function';
+  var ids=(sp?[itemId(sp)]:[]).concat(items.map(itemId)),fin=typeof questFinale==='function';
   if(!fin)ui.modal={type:'loot',kind:'quest',ids:ids,title:'Quest complete',note:'+'+gd+' gold',tip:'You are now "'+c.win+'"'+(newW?', and the world '+W.name+' is yours.':'.')};
   else showLevelUp=function(x,y,g){held=[x,y,g];};
   ui.tab='plan';ui.sub=null;ui.qtab='quest';

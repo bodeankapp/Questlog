@@ -51,4 +51,16 @@ await p.click('[data-act=jedit][data-id=j1]');await p.fill('#je-text','throw thi
 console.log('after cancel:',await p.evaluate(()=>window.__ql.state.journal[0].text));
 await p.click('[data-form=journal] button[type=submit]');await p.waitForTimeout(300);
 console.log('new entry:',JSON.stringify(await p.evaluate(()=>window.__ql.state.journal.map(e=>e.text))),'| box now',JSON.stringify(await val('j-text')));
+// 5. the app restarts in the middle of a sentence (an update, or Android closing it): text, tags, mood and page are back
+await openJournal();await p.click('#j-text');await p.keyboard.type('Today I was thinking ab');await p.fill('#j-tags','calm');await p.evaluate(()=>{ui.jMood=4;});await p.evaluate(()=>window.__ql.render());
+await p.reload();await p.waitForTimeout(900);console.log('after a restart:',await val('j-text'),'|',await val('j-tags'),'| mood',await p.evaluate(()=>ui.jMood),'| page',await p.evaluate(()=>ui.sub));
+await p.evaluate(()=>{const o=JSON.parse(localStorage.getItem('ql-draft'));o.t-=5*36e5;localStorage.setItem('ql-draft',JSON.stringify(o));});await p.reload();await p.waitForTimeout(900);
+console.log('hours later:',await p.evaluate(()=>ui.tab));await openJournal();console.log('still there:',await val('j-text'));
+await p.evaluate(()=>{ui.jEdit=null;});await p.click('[data-form=journal] button[type=submit]');await p.waitForTimeout(300);console.log('gone once saved:',await p.evaluate(()=>localStorage.getItem('ql-draft')));
+await p.evaluate(()=>{ui.modal=null;ui.tab='more';ui.sub='journal';window.__ql.render();});await p.click('[data-act=jedit][data-id=j1]');await p.fill('#je-text','A better ending');await p.reload();await p.waitForTimeout(900);console.log('an edit too:',await val('je-text'));
+await p.evaluate(()=>{localStorage.setItem('ql-draft','{broken');});await p.reload();await p.waitForTimeout(700);console.log('broken draft:',await p.evaluate(()=>!!document.querySelector('.nav')));
+// 6. the updater waits while he writes
+await p.evaluate(()=>{window.__u=[];const o=nPlug;window.nPlug=n=>n==='CapacitorUpdater'?{setMultiDelay:x=>{__u.push('hold '+x.delayConditions[0].kind);return Promise.resolve();},cancelDelay:()=>{__u.push('free');return Promise.resolve();}}:o(n);NV.hold=false;});
+await openJournal();await p.click('#j-text');await p.keyboard.type('Dear diary');await p.evaluate(()=>document.activeElement.blur());await p.waitForTimeout(600);const mid=await p.evaluate(()=>__u.join());
+await p.click('[data-form=journal] button[type=submit]');await p.waitForTimeout(800);console.log('updates wait:',mid,'| after saving:',await p.evaluate(()=>__u.join()));
 console.log('errors',errs);await b.close();})();

@@ -50,7 +50,8 @@ function clPush(){if(!cloudOn()||!CL.session||CL.choice)return Promise.resolve()
   return clFresh().then(function(){return clPack(clWire(state));}).then(function(data){var cu=Date.now();
     return clFetch('/rest/v1/saves',{method:'POST',headers:{'Prefer':'resolution=merge-duplicates,return=minimal'},body:{user_id:CL.session.user.id,data:data,client_updated:cu}}).then(function(){clSet('ql-sync',{uid:CL.session.user.id,hash:h,cu:cu});CL.status='saved';CL.lastOk=Date.now();clBadge();});})
    .catch(function(e){CL.status=e.offline?'offline':'error';CL.err=e.message;clBadge();});}
-function clSoon(){if(!cloudOn()||!CL.session)return;clearTimeout(CL.timer);CL.timer=setTimeout(clPush,4000);}
+function clSoon(){if(!cloudOn()||!CL.session)return;clearTimeout(CL.timer);var n=Date.now();if(!CL.since)CL.since=n; /* 4 seconds after the last change, but never later than 8 after the first */
+  CL.timer=setTimeout(function(){CL.since=0;clPush();},Math.max(0,Math.min(4000,CL.since+8000-n)));}
 /* compare this device with the account: adopt the account's newer progress, upload this device's changes,
    or ask once when a device with its own progress is linked to an account that already has progress */
 function clSync(first){if(!cloudOn()||!CL.session||CL.pulling)return Promise.resolve();CL.pulling=true;

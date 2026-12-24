@@ -1,7 +1,7 @@
 /* Herobit: start-up. Part 7 of 7, loaded in order by index.html; all parts share one global scope. */
 'use strict';
 /* ---------- boot ---------- */
-state=load();if(!state)state=normalize(seed());ui.seenLv=lvl();
+state=load();if(!state)state=normalize(seed());ui.seenLv=lvl();draftBack();
 applyTheme();try{commit();}catch(e){render();} /* check achievements against the saved history on every start */
 document.addEventListener('input',function(e){var t=e.target;if(!t||!t.id||t.id.indexOf('fz-')!==0)return;var dn=$('#fz-days'),fr=$('#fz-from'),to=$('#fz-to');if(!dn||!fr||!to||!fr.value)return;if(t.id==='fz-days'){var n=Math.max(1,Math.min(365,+dn.value||0));if(dn.value!=='')to.value=FEAT.addDays(fr.value,n-1);}else if(to.value&&to.value>=fr.value){dn.value=Math.round((new Date(to.value+'T12:00:00')-new Date(fr.value+'T12:00:00'))/864e5)+1;}});
 setInterval(tmCheck,1000);document.addEventListener('visibilitychange',function(){tmCheck();if(!document.hidden&&state&&touchLogin())commit();});tmCheck();

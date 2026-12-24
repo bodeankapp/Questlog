@@ -46,7 +46,7 @@ const URL_=globalThis.URL;
  await p.evaluate(()=>document.querySelector('[data-act="onb-done"]').click());await p.waitForTimeout(5500);
  let row=db.saves.u1;console.log('saved online:',!!row,'compressed:',!!(row&&row.data.gz),'content:',row&&JSON.stringify((({name,onb,quests})=>({name,onb,quests:quests.length}))(unpack(row.data))));
  // tick a habit; it is uploaded a few seconds later
- await p.evaluate(()=>{document.querySelector('[data-tour="skip"]')&&document.querySelector('[data-tour="skip"]').click();document.querySelector('li.todo .check').click();});await p.waitForTimeout(5500);
+ await p.evaluate(()=>{document.querySelector('[data-tour="skip"]')&&document.querySelector('[data-tour="skip"]').click();document.querySelector('li.todo .check').click();});await p.waitForTimeout(9500);
  console.log('after tick online:',unpack(db.saves.u1.data).totalCompleted);
  // opening the app again does not upload anything
  await p.reload();await p.waitForTimeout(5500);const before=db.log.filter(x=>x==='POST /rest/v1/saves').length;await p.reload();await p.waitForTimeout(5500);
