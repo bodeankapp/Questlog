@@ -143,18 +143,18 @@ function openStart(k){var s=state.starter,ix=s?s.open.indexOf(k):-1,x=START[k];i
     var it=LOOT.makeItem(sl,r,lvl());if(it.rarity==='legendary')state.legendaryFound=true;bagAdd(it);ids.push(itemId(it));});
   var gd=chestGold(k.charAt(0)==='l'?'level':'start');state.gold+=gd;state.shards+=x.sh||0;state.potions=state.potions||{heal:0,power:0};if(x.heal)state.potions.heal=Math.min(POTMAX,(state.potions.heal||0)+x.heal);if(x.power)state.potions.power=Math.min(POTMAX,(state.potions.power||0)+x.power);
   var ex=['+'+gd+' gold'];if(x.sh)ex.push('+'+x.sh+' shards');if(x.heal)ex.push('+1 health potion');if(x.power)ex.push('+1 power elixir');
-  var n=k.charAt(0)==='d'?+k.slice(1):0,tip=n===1?'Equip it, then go beat your first boss in the Dungeon. Tomorrow there is another chest.':n===START_DAYS-1?'One more to go. The last one is the best.':n&&n<START_DAYS?'Come back tomorrow, the next one is waiting. They keep getting better.':'';
+  var n=k.charAt(0)==='d'?+k.slice(1):0,tip=n===1?'Equip it, then go beat your first boss in the Dungeon. Tomorrow brings your next starter chest.':n===START_DAYS-1?'One more to go. The last one is the best.':n&&n<START_DAYS?'Your next starter chest is waiting tomorrow. They keep getting better.':'';
   ui.modal={type:'loot',ids:ids,title:startTitle(k),note:ex.join(', '),tip:tip};commit();}
 function chestList(){var t=today(),L=[],mon=monday(),cym=t.slice(0,7);
   (state.starter?state.starter.open:[]).forEach(function(k){if(START[k])L.push({key:'ch-s'+k,act:'open-start',id:k,title:startTitle(k),sub:k.charAt(0)==='l'?'You earned this one':+k.slice(1)===START_DAYS?'Best starter chest':'Starter chest '+k.slice(1)+' of '+START_DAYS,mods:null,head:'A surprise, and always gear for your weakest slots.',note:'You get one on each of your first '+START_DAYS+' active days. They do not have to be in a row.'});});
   [cym,prevMonth(cym)].forEach(function(ym,i){if(monthChest(ym).eligible)L.push({key:'ch-m'+ym,act:'open-mchest',id:ym,title:'Monthly chest',sub:(i?'Last month':monthName(ym).split(' ')[0])+' \u00b7 the big one',mods:LOOT.MONTHLY_MODS,head:'4 items, plus gold.',note:'Fixed odds: your level and luck do not change them. No Common, Uncommon or Rare.'});});
   [mon,FEAT.addDays(mon,-7)].forEach(function(wk,i){if(FEAT.chestStatus(state,wk,t).eligible)L.push({key:'ch-w'+wk,act:'open-chest',id:wk,title:'Weekly chest',sub:i?'Last week':'This week',mods:LOOT.WEEKLY_MODS,head:'3 items.',note:'If 3 weekly chests in a row have nothing Rare or better, the next one guarantees a Rare or better.'});});
-  dayChestList().forEach(function(dk){L.push({key:'ch-d'+dk,act:'open-day',id:dk,title:'Daily chest',sub:(petObj()?petObj().name+' brought it back':'For '+dayLabel(dk)),mods:DAYMODS,head:'1 item and gold.',note:'If 5 daily chests in a row have nothing Rare or better, the next one guarantees a Rare or better.'});});
+  dayChestList().forEach(function(dk){L.push({key:'ch-d'+dk,act:'open-day',id:dk,title:'Daily chest',sub:dk===t?'Earned today':petObj()?petObj().name+' kept it safe for you':'From '+dayLabel(dk),mods:DAYMODS,head:'1 item and gold.',note:'If 5 daily chests in a row have nothing Rare or better, the next one guarantees a Rare or better.'});});
   return advChests().concat(L,bountyChests());}
 /* painted item art (itemart.js) with the old icon as fallback */
 function iaArt(k,o,fb){return typeof ITEMART!=='undefined'?ITEMART.svg(k,o):(fb||'');}
 /* one row for every chest: they open one after another */
-function chestSlider(){var L=chestList(),c=L[0],n=L.length;if(!c)return '';
+function chestSlider(){var L=chestList();if(dayOnBar())L=L.filter(function(c){return c.key!=='ch-d'+today();});var c=L[0],n=L.length;if(!c)return '';
   return '<div class="cs" role="group" aria-label="Chests ready"><button class="banner" data-act="'+c.act+'" data-id="'+c.id+'" aria-label="Open: '+esc(c.title)+'">'+iaArt(typeof ITEMART!=='undefined'?ITEMART.chestKind(c.act):'',{size:56,cls:'ia-bob'},ic('chest'))+'<span class="bt"><b>'+(n>1?n+' chests waiting':esc(c.title))+'</b><span class="small">'+esc(n>1?'First: '+c.title:c.sub)+'</span></span></button>'+infoBtn(c.key)+
     '<button class="btn pri cs-o" data-act="'+c.act+'" data-id="'+c.id+'" tabindex="-1" aria-hidden="true">Open</button></div>'+oddsBox(c.key,c.mods,c.head,c.note);}
 var SLOTIC={weapon:'M21 3l-1.5 5.5L11 17l-4-4 8.5-8.5zM5.5 11.5l7 7M9 15l-5 5',helm:'M5 15v-4a7 7 0 0114 0v4M5 15l2 4h10l2-4M8 12h8M12 12v7',chest:'M8 4L4 7l2 4 2-1v10h8V10l2 1 2-4-4-3c-1 2-2 3-4 3S9 6 8 4z',legs:'M7 3h10l1 18h-5l-1-10-1 10H6z',boots:'M8 3h6v9l6 3v4H6v-5l2-1z',trinket:'M7 3c0 6 2 8 5 8s5-2 5-8M12 11v2M12 13a4 4 0 100 8 4 4 0 000-8z'};
@@ -190,8 +190,9 @@ function goldLf(){return LOOT.levelFactor(lvl());} /* gold grows with level like
 function goldFor(xp){return Math.max(2,Math.round(Math.max(2,xp*0.3)*goldLf()*cbm('gold')));}
 function taskGold(units){return Math.max(1,Math.round(units*0.5*goldLf()*cbm('gold')));}
 function potPrice(k){return Math.round(POTS[k].price*(1+(goldLf()-1)*0.5));}
-function dayChestList(){return FEAT.dayChests(state,today());}
-function openDayChest(dk){if(dayChestList().indexOf(dk)<0)return;var it=LOOT.rollChest(lvl(),heroStats().luck,null,{chestsSinceRare:state.dayPity|0,need:PITY_DAY},DAYMODS),gold=chestGold('day');state.dayPity=lowR(it)?(state.dayPity|0)+1:0;
+function dayChestList(){return (dayReady()?[today()]:[]).concat(FEAT.dayChests(state,today()));}
+function openDayChest(dk){if(dayChestList().indexOf(dk)<0)return;var fx=document.getElementById('jfx'),lu=document.getElementById('lvup');if(fx)fx.innerHTML='';if(lu){clearTimeout(LVUP);lu.remove();}$('#toast').className='toast'; /* opened right after the last tick: one celebration at a time */
+  var it=LOOT.rollChest(lvl(),heroStats().luck,null,{chestsSinceRare:state.dayPity|0,need:PITY_DAY},DAYMODS),gold=chestGold('day');state.dayPity=lowR(it)?(state.dayPity|0)+1:0;
   bagAdd(it);state.gold+=gold;state=FEAT.openDayMark(state,dk,Date.now());ui.modal={type:'loot',ids:[itemId(it)],title:'Daily chest · '+dayLabel(dk),note:'+'+gold+' gold'};commit();}
 function hashStr(t){var h=2166136261;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
 function shopPrice(it){return Math.max(12,Math.round(LOOT.itemScore(it)*2.4));}

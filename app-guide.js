@@ -63,6 +63,7 @@ var GUIDE_RULES=[
     'Be honest about it. Nobody checks, but nobody else levels up either.',
     'Streaks pay extra: +10% XP for every day in a row, up to +50%.',
     'Everything you finish pays, always. On a monster day the extra XP counts for a little less, so marking it all Epic is no shortcut. Showing up tomorrow is.',
+    'Three or more habits today? Do four out of five (or all of a short list) and the daily chest on your progress bar opens right away. One a day.',
     'The daily bounty on Home is one small goal from what you already planned. Finish it for a small chest. Miss it and nothing happens.',
     'Gold comes with every bit of XP. Tasks and events also drop forge shards, with a daily limit.']],
   ['Streaks',[

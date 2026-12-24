@@ -580,13 +580,22 @@ var FEAT = (function () {
   };
   var DAY_CHEST_MIN = 3, DAY_CHEST_PCT = 0.8;
   F.DAY_CHEST_MIN = DAY_CHEST_MIN; F.DAY_CHEST_PCT = DAY_CHEST_PCT;
-  // Day chests earned by a past day (not today): at least 3 dailies due and >= 80% done. Looks back 7 days.
+  // state.dayEarn[day] = how many habits earned that day's chest. The ticks of the day itself are counted, so a habit added,
+  // retired or deleted afterwards does not take an earned chest away; unticking below the goal does.
+  F.dayEarned = function (state, dk) {
+    var g = state && state.dayEarn && +state.dayEarn[dk], n = 0;
+    if (!g) return false;
+    (state.activity || []).forEach(function (a) { if (a.d === dk && a.k === 'habit') n++; });
+    return n >= g;
+  };
+  // Unopened day chests of past days: at least 3 dailies due and >= 80% done (looks back 7 days), or earned and still waiting.
   F.dayChests = function (state, todayKey) {
     var hist = (state && state.history) || {}, opened = (state && state.dayChests) || {}, out = [], i, dk, h;
     for (i = 1; i <= 7; i++) {
       dk = addDays(todayKey, -i); h = hist[dk];
       if (h && h.dailiesTotal >= DAY_CHEST_MIN && h.dailiesDone / h.dailiesTotal >= DAY_CHEST_PCT && !opened[dk]) { out.push(dk); }
     }
+    Object.keys((state && state.dayEarn) || {}).sort().reverse().forEach(function (d) { if (d < todayKey && !opened[d] && out.indexOf(d) < 0 && F.dayEarned(state, d)) out.push(d); });
     return out;
   };
   F.openDayMark = function (state, dk, ts) { var st = clone(state); st.dayChests = st.dayChests || {}; st.dayChests[dk] = ts || Date.now(); return st; };
