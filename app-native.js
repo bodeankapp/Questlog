@@ -17,15 +17,15 @@ var REM_IDS=[101,102,103,104,105,106,107,108];
 function remPlan(){var L=nPlug('LocalNotifications');if(!L)return;var r=remCfg(),t=today(),hs=agenda(t).all.filter(function(i){return i.t==='h';}),left=hs.filter(function(i){return !i.done;}).length,best=0;
   state.quests.forEach(function(q){best=Math.max(best,liveStreak(q));});
   var ls=(state.login&&state.login.streak)||0,saves=!(state.login&&state.login.graceAt)||daysApart(state.login.graceAt,FEAT.addDays(t,1))>=GRACE_GAP;
-  var key=[r.on,r.time,t,left,best,ls].join('|');if(key===NV.lastRem)return;NV.lastRem=key;
+  var key=[r.on,r.time,t,left,best,ls,JSON.stringify(cpRem({1:['',''],2:['',''],4:['',''],7:['','']}))].join('|');if(key===NV.lastRem)return;NV.lastRem=key;
   L.cancel({notifications:REM_IDS.map(function(id){return {id:id};})}).catch(function(){}).then(function(){if(!r.on)return;
     var hm=r.time.split(':'),now=new Date(),list=[],k,at=function(add){return new Date(now.getFullYear(),now.getMonth(),now.getDate()+add,+hm[0]||0,+hm[1]||0);};
-    if(left&&at(0)>now)list.push({id:101,title:left===1?'One habit left today':left+' habits left today',body:best>=2?'Keep your '+best+'-day streak going. One small win is enough.':'One small win is enough to keep going.',schedule:{at:at(0),allowWhileIdle:true}});
+    if(left&&at(0)>now)list.push({id:101,title:left===1?'One habit left today':left+' habits left today',body:cpLv()&&cpFirst()?'Start with \u201c'+cpFirst().title+'\u201d. The rest can wait.':best>=2?'Keep your '+best+'-day streak going. One small win is enough.':'One small win is enough to keep going.',schedule:{at:at(0),allowWhileIdle:true}});
     /* the next days, if the app stays closed: a nudge for the streak, then "two becomes a habit", then only two friendly ones */
     var msg={1:ls>=2?['Don\u2019t let your '+ls+'-day streak end','You are doing so well. One tick keeps it going.']:['Your habits are waiting','One small win is enough for today.'],
       2:['One missed day is fine. Two becomes a habit.',ls>=2&&saves?'Your '+ls+'-day streak is still alive. Come save it.':'Come tick one thing. That is all it takes.'],
       4:['Your companion saved you a spot','A comeback bonus is waiting. Tick one thing and it is yours.'],7:['A new week, a fresh start','Your hero is ready when you are. The comeback bonus is still there.']};
-    for(k=1;k<=7;k++)if(msg[k])list.push({id:101+k,title:msg[k][0],body:msg[k][1],schedule:{at:at(k),allowWhileIdle:true}});
+    msg=cpRem(msg);for(k=1;k<=7;k++)if(msg[k])list.push({id:101+k,title:msg[k][0],body:msg[k][1],schedule:{at:at(k),allowWhileIdle:true}});
     return L.schedule({notifications:list});}).catch(function(){});}
 function remSet(on,time){var L=nPlug('LocalNotifications'),r=remCfg();r.time=time||r.time;
   if(!on){r.on=false;NV.lastRem='';save();remPlan();render();return;}
@@ -39,7 +39,7 @@ function remCard(){var r=remCfg(),nat=!!nPlug('LocalNotifications');
 /* ---------- home-screen widget data ---------- */
 function widgetPush(){var W=nPlug('WidgetBridge');if(!W)return;var t=today(),hs=agenda(t).all.filter(function(i){return i.t==='h';}),best=0;
   state.quests.forEach(function(q){best=Math.max(best,liveStreak(q));});
-  var d={name:state.name||'Hero',lv:lvl(),streak:best,done:hs.filter(function(i){return i.done;}).length,total:hs.length,next:hs.filter(function(i){return !i.done;}).slice(0,3).map(function(i){return i.title;}),todo:hs.filter(function(i){return !i.done&&!lockOn(i.q);}).slice(0,12).map(function(i){return {i:i.q.id,t:i.title};}),day:t},s=JSON.stringify(d);
+  var d={name:state.name||'Hero',lv:lvl(),streak:best,done:hs.filter(function(i){return i.done;}).length,total:hs.length,next:cpTop(hs).filter(function(i){return !i.done;}).slice(0,3).map(function(i){return i.title;}),todo:cpTop(hs).filter(function(i){return !i.done&&!lockOn(i.q);}).slice(0,12).map(function(i){return {i:i.q.id,t:i.title};}),day:t},s=JSON.stringify(d);
   if(s===NV.lastWidget)return;NV.lastWidget=s;W.update({json:s}).catch(function(){});}
 
 /* ---------- automatic backups ---------- */

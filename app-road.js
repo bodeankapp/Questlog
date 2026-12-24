@@ -92,6 +92,6 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
     else if(w==='anchor'){q=roadHabits().filter(function(x){return !x.anchor;}).sort(function(x,y){return roadTotal(y)-roadTotal(x);})[0];if(q){ui.menuId=null;ui.form=true;ui.editId=q.id;ui.evForm=null;ui.tab='plan';ui.sub=null;window.scrollTo(0,0);render();}}
     else{var p=document.querySelector('.aq-pos');if(p)p.scrollIntoView({behavior:'smooth',block:'start'});}}});
 /* the companion points at it once, when there is really something to do */
-function roadHint(){if(!state||!state.onb||ui.tab!=='home'||STK_SKIP||!petObj())return;var r=roadSt(),s=roadNow().step;if(!/^(grow|chest|low)$/.test(s.k)||r.said===s.key+today().slice(0,7))return;r.said=s.key+today().slice(0,7);save();
+function roadHint(){if(!state||!state.onb||ui.tab!=='home'||STK_SKIP||CPS.spoke||!petObj())return;var r=roadSt(),s=roadNow().step;if(!/^(grow|chest|low)$/.test(s.k)||r.said===s.key+today().slice(0,7))return;r.said=s.key+today().slice(0,7);save();
   bubSay(s.k==='chest'?'There is a chest for you on the Quests page.':s.k==='low'?'Just one thing today. That is plenty.':'You are ready for more. Have a look at Quests.');}
 setTimeout(roadHint,9000);

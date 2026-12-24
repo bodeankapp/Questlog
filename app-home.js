@@ -173,7 +173,7 @@ function homeView(){var L=lvl(),p=BOSS.progress(state.xp,lvlCap()),t=today(),ag=
   var head='<section class="card hh"><div class="stage3d home3d'+moodClass()+'" data-bg="'+bgNow()+'" id="viewer3d" style="'+heroVarsStyle()+'">'+bgTrace()+'<div class="fb"><div class="fbh">'+heroSvg()+'</div><div class="fbp">'+COMP.render(state.companion)+'</div></div>'+
     '<div class="hud">'+lvRing(L,p.pct,dayFull())+'<div class="who"><div class="hname">'+esc(state.name)+'</div><div class="small">'+left+'</div></div>'+
     '<button class="hstk num'+(ui.stkBump?' bump':'')+'" data-act="streak" aria-label="'+day+' day'+(day===1?'':'s')+' in a row. Show your streak">'+ic('flame')+streakDay(day)+'</button><span class="gold num" aria-label="'+state.gold+' gold"><i class="coin"></i>'+fmtN(state.gold)+'</span></div></div></section>';
-  var banner=comebackBanner()+chestSlider();
+  var banner=comebackBanner()+cpCard()+chestSlider();
   var todayCard=goalsCard(ag,t);
   return updBanner()+(ui.form?formHtml():'')+(ui.evForm?eventForm():'')+head+banner+s3Card()+todayCard+
    quoteHtml(FEAT.quoteOfDay(t),true,true);}
@@ -187,7 +187,7 @@ function shopView(){shopSync();var stock=shopStock(),sold=state.shop.sold;
    The Shop also has a button on the Hero tab; Quest ideas (suggest) live on the Quests tab. Old ids still open their page, see SUBTABS. */
 ICONS.shop='M6 8h12l1 12H5zM9 8V6a3 3 0 0 1 6 0v2';
 if(!ICONS.chat)ICONS.chat='M4 5h16v11H10l-4 4v-4H4z';
-var MENU=[[['tools','tools','Tools','Workouts · Journal'],['shop','shop','Shop','Potions · Forge shards · Gear'],['pets','paw','Customize','Companions · Backgrounds'],['ach','trophy','Progress','Achievements · Trophies · Stats']],
+var MENU=[[['tools','tools','Tools','Workouts · Journal'],['shop','shop','Shop','Potions · Forge shards · Gear'],['pets','paw','Customize','Companions · Backgrounds'],['ach','trophy','Progress','Achievements · Stats · Compass']],
   [['guide','quests','Guide','How everything works'],['settings','gear','Settings','Account, reminders, look, backup'],['feedback','chat','Send feedback','Tell us what to fix or add']]];
 function menuList(){return MENU.map(function(g){return '<div class="card" style="margin-top:12px"><ul class="menu">'+g.map(function(r){var lk=r[0]==='shop'&&!unlocked('shop');return '<li><button class="mrow'+(lk?' lk':'')+'" data-act="go" data-id="'+r[0]+'">'+ic(r[1])+'<span style="display:grid;gap:2px;min-width:0"><span>'+r[2]+'</span><span class="small muted">'+(lk?'Opens at level '+UNLOCK.shop[0]:r[3])+'</span></span><span class="chev">'+ic('chev')+'</span></button></li>';}).join('')+'</ul></div>';}).join('');}
 
