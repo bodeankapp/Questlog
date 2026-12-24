@@ -31,7 +31,6 @@ function setSay(r){if(!r||!SETGOT||SETGOT.r!==r)return '';var d=SETS.get(SETGOT.
 /* a daily chest: luck, and never more than ODDS.days without a piece. Then it is one of the set closest to full */
 function setDay(){var s=setSt(),id=setTarget(),sure;if(!id)return {r:null,tip:''};s.p++;sure=s.p>=SETS.ODDS.days;if(sure||Math.random()*100<SETS.ODDS.day){s.p=0;return {r:setGive(sure?id:setPick()),tip:''};}
   return {r:null,tip:''};}
-function setDayTxt(n){return n===1?'Your next daily chest holds one for sure':'At the latest in '+n+' daily chests';}
 /* the big bosses come back once, stronger */
 function setRiseAt(i){return BOSS.BOSSES[i].recLevel+BOSS.RISE-2;}
 function setRiseLeft(i){return i>=0&&i<9&&bDead(i)&&setSt().r.indexOf(i)<0;}
@@ -40,8 +39,7 @@ function setRiseWin(i){var id=setAt(i),g=BOSS.BOSSES[i].reward.gold,r;setSt().r.
   return {s:'got',id:id,gold:g,item:r?itemId(r):'',name:r?r.name:'',slot:r?r.slot:'',grow:!!r&&SETGOT.grow,il:r?r.ilvl:0};}
 function setResult(m){var d=m.sd;if(!d||d.s!=='got')return m.risen&&!m.res.win?'<p class="small muted">Your set piece waits here until you win.</p>':'<p class="small muted">You already have its rewards. This one was for fun.</p>';
   return (d.item?'<button class="st-got" data-act="set-open" data-id="'+d.id+'" style="--sc:'+SETS.get(d.id).color+'"><span class="gt" style="--rc:'+rc('legendary')+'">'+setPic(d.id,d.slot)+'</span><span><b>'+esc(d.name)+'</b><small>'+(d.grow?'It grew to level '+d.il:SETS.get(d.id).name+' set, '+setN(d.id)+' of 6')+'</small></span></button>':'')+'<p class="small num">+'+d.gold+' gold</p>';}
-function setOddsNote(k){var id=setTarget();if(id&&k==='days')return ' '+SETS.ODDS.day+'% chance of a set piece too. After '+(SETS.ODDS.days-1)+' without one, the next always has one.';return id?' '+(SETS.ODDS[k]>=100?'One item is always':SETS.ODDS[k]+'% chance that one item is')+' a piece of a set.':'';}
-function setChestNote(c){var id=setAt(c.boss);return id&&setCan(id)?(c.kind!=='minor'?'One item is always':SETS.ODDS.small+'% chance that one item is')+' a piece of the '+SETS.get(id).name+' set.':'';}
+function setChestNote(c){var id=setAt(c.boss);return id&&setCan(id)?(c.kind!=='minor'?'One item is always':'With some luck there is')+' a piece of the '+SETS.get(id).name+' set.':'';}
 
 /* ---------- pictures ---------- */
 function setItem(id,sl){var d=SETS.get(id),m;if(sl===d.crown){m=MYTHIC.byId((setRefs().some(function(r){return r.mythic==='e_'+id;})?'e_':'m_')+id);return {slot:sl,name:m.name,rarity:'mythic',mythic:m.id};}return {slot:sl,name:d.p[sl][0],rarity:'legendary',set:id};}
@@ -64,7 +62,7 @@ function setWorld(id){var b=bgOfSet(id);if(!b||bgNow()===b.id)return '';return '
   (bgOpen(b)?'<button class="btn sm" data-act="set-world" data-id="'+id+'">Go to its world</button>':'<span class="small muted">Its world opens with the achievement '+esc(achNameOf(b.need))+'</span>')+'</div>';}
 function setGoWorld(id){var b=bgOfSet(id);if(!b||!bgOpen(b))return;state.bg=b.id;$('#toast').className='toast';ui.modal=null;ui.sub=null;ui.tab='hero';window.scrollTo(0,0);commit();}
 /* one set: the hero in it, the six pieces, where the next one comes from */
-function setSheet(id){var d=SETS.get(id);if(!d)return '';var refs=setRefs(),have=SETS.have(id,refs),n=Object.keys(have).length,w=SETS.worn(state.equipped)[id]||0,s=setSt(),o=SETS.ODDS,f=setFloors(id),t=setTarget(),can=setCan(id),miss=SETS.missing(id,refs),big=SETS.index(id),
+function setSheet(id){var d=SETS.get(id);if(!d)return '';var refs=setRefs(),have=SETS.have(id,refs),n=Object.keys(have).length,w=SETS.worn(state.equipped)[id]||0,f=setFloors(id),can=setCan(id),miss=SETS.missing(id,refs),big=SETS.index(id),
     order=['weapon','helm','chest','legs','boots','trinket'];
   return '<div class="st-h" style="--sc:'+d.color+'"><button class="is-x" data-act="close" aria-label="Close">'+pdIcon('M6 6l12 12M18 6L6 18',2.4)+'</button>'+setImg(id)+'<div class="st-ht"><h2>'+esc(d.name)+'</h2><p>'+esc(d.line)+'</p><b class="num">'+n+' of 6</b></div></div>'+
    '<div class="st-6">'+order.map(function(sl){var it=setItem(id,sl),own=have[sl],r=own?refs.filter(function(x){return SETS.of(x)===id&&slotOf(x)===sl;})[0]:null,on=r&&state.equipped[sl]===r;
@@ -75,8 +73,8 @@ function setSheet(id){var d=SETS.get(id);if(!d)return '';var refs=setRefs(),have
    (can?'<h3>'+(miss.length?'Where the next piece drops':'The set is full. It can still grow')+'</h3><ul class="st-w">'+
      (have[d.crown]?'':'<li>'+ic('trophy')+'<span><b>'+esc(b1(BOSS.BOSSES[big].name))+'</b> on floor '+f[f.length-1]+'<small>First win: the mythic and one more piece, always</small></span></li>')+
      (setRiseLeft(big)?'<li>'+ic('trophy')+'<span><b>'+esc(BOSS.risen(big).name.replace(/,.*$/,''))+'</b> on floor '+f[f.length-1]+'<small>'+(setRisen(big)?'':'From level '+setRiseAt(big)+'. ')+'One piece, always'+'</small></span>'+(setRisen(big)?'<button class="btn sm" data-act="enter" data-id="'+big+'">Go</button>':'')+'</li>':'')+
-     '<li>'+ic('chest')+'<span><b>Your chests</b><small>Daily '+o.day+'%, weekly '+o.week+'%. Monthly chests and quest chapters always hold a piece'+(t===id&&miss.length?'. '+setDayTxt(o.days-s.p):'')+'</small></span></li></ul>'+
-     '<p class="is-n">'+(miss.length?'Never a double. New pieces come at level '+SETS.level(lvl())+'.':'A drop lifts your lowest piece to level '+SETS.level(lvl())+'.')+'</p>':'<p class="is-n">Full, and as strong as it gets at your level.</p>');}
+     '<li>'+ic('chest')+'<span><b>Your chests</b><small>Any chest can hold one. Bigger chests more often</small></span></li></ul>'+
+     (miss.length?'':'<p class="is-n">Every new drop makes your weakest piece stronger.</p>'):'<p class="is-n">Full, and as strong as it gets at your level.</p>');}
 /* the line in the window of an item */
 function setLine(r){var id=SETS.of(r),d=SETS.get(id);return d?'<button class="is-set" data-act="set-open" data-id="'+id+'" style="--sc:'+d.color+'">'+SETIC+'<span><b>'+esc(d.name)+' set</b> <span class="num">'+setN(id)+' of 6</span></span>'+ic('chev')+'</button>':'';}
 /* "Equip upgrades" leaves a piece of a set you wear alone, unless the other one is clearly better */
@@ -98,10 +96,10 @@ SETS.LIST.forEach(function(d){FEAT.ACHIEVEMENTS.push({id:'set_'+d.id,set:d.id,na
 (function(){var full=function(c){var o=(c&&c.sets)||{};return Object.keys(o).filter(function(k){return o[k]>=6;}).length;};
   FEAT.ACHIEVEMENTS.push({id:'set_all',name:'Nine Wardrobes',desc:'Complete all nine sets.',icon:'relic',xp:400,stat:'spirit',target:9,prog:full,test:function(s,c){return full(c)>=9;}});})();
 /* the surest next step for a set: [text, small text, boss to go to] */
-function setNext(id){var z=SETS.index(id),b=BOSS.BOSSES[z],nm=esc(b1(b.name)),s=setSt(),f=setFloors(id),n=SETS.ODDS.days-s.p;
+function setNext(id){var z=SETS.index(id),b=BOSS.BOSSES[z],nm=esc(b1(b.name)),f=setFloors(id);
   if(!bDead(z))return ['Beat '+nm+' on floor '+f[f.length-1],bUnlocked(z)?'Its mythic and one more piece':'The first win gives its mythic and one more piece',bUnlocked(z)?z:-1];
   if(setRisen(z))return ['Beat '+esc(BOSS.risen(z).name.replace(/,.*$/,'')),'One piece, always',z];
-  return ['Any chest can hold the next piece',setTarget()===id?setDayTxt(n):setRiseLeft(z)?esc(BOSS.risen(z).name.replace(/,.*$/,''))+' has one too, at your level '+setRiseAt(z):'Keep opening them',-1];}
+  return ['Any chest can hold the next piece',setRiseLeft(z)?esc(BOSS.risen(z).name.replace(/,.*$/,''))+' has one too, at your level '+setRiseAt(z):'Keep opening them',-1];}
 function setQuests(){var t=setTarget();return SETS.LIST.map(function(d){return d.id;}).filter(function(id){var n=setN(id);return n>0&&n<6;}).sort(function(a,b){return (b===t)-(a===t)||setN(b)-setN(a)||SETS.index(b)-SETS.index(a);});}
 /* on the Quests page */
 function setHunts(){var l=setQuests(),o=!!(ui.open&&ui.open.shq),t=setTarget();if(!l.length)return '';

@@ -116,8 +116,7 @@ function oddsRows(mods){var L=lvl(),lk=heroStats().luck,R=['common','uncommon','
   if(mods&&mods.monthly){rows=[['ultra',100-mods.odds.mythic-mods.odds.legendary],['legendary',mods.odds.legendary],['mythic',mods.odds.mythic]];}
   else{o=LOOT.odds(L,lk,mods);my=LOOT.mythicOdds(L,lk,mods);for(k=0;k<5;k++)rows.push([R[k],o[k]*(1-my/100)]);rows.push(['mythic',my]);}
   return rows.filter(function(r){return r[1]>=0.05;});}
-function oddsBox(key,mods,head,note){if(!(ui.info&&ui.info[key]))return '';
-  return '<div class="infon upn" role="note"><div class="small muted">'+head+(mods===null?'':' Chance per item at level '+lvl()+(mods&&mods.monthly?':':', with your luck:'))+'</div>'+(mods===null?[]:oddsRows(mods)).map(function(r){return '<div class="upi"><b style="color:'+rc(r[0])+'">'+rlabel(r[0])+'</b> <span class="num">'+r[1].toFixed(1)+'%</span></div>';}).join('')+(note?'<div class="small muted" style="margin-top:6px">'+note+'</div>':'')+'</div>';}
+function oddsBox(key,mods,head,note){return ui.info&&ui.info[key]?'<div class="infon upn" role="note"><div class="small muted">'+head+(note?' '+note:'')+'</div></div>':'';} /* what is in it, never the odds: that stays a surprise */
 function chestTier(c){var b=BOSS.BOSSES[c.boss],rl=b?b.recLevel:1; /* minor bosses: harder ones give more items and better odds */
   if(c.kind==='guard')return {n:4,mods:GUARD_MODS};if(c.kind!=='minor')return {n:3,mods:LOOT.BOSS_MODS};return rl>=100?{n:3,mods:LOOT.MINOR_HIGH}:rl>=50?{n:2,mods:LOOT.MINOR_MID}:{n:1,mods:LOOT.MINOR_MODS};}
 /* ---------- early rewards: a guaranteed chest on each of the first 7 active days, gifts for levels 2 to 10, and a comeback bonus ---------- */
@@ -151,9 +150,9 @@ function openStart(k,slot){var s=state.starter,ix=s?s.open.indexOf(k):-1,x=START
   ui.modal={type:'loot',ids:ids,title:startTitle(k),note:ex.join(', '),tip:tip};commit();}
 function chestList(){var t=today(),L=[],mon=monday(),cym=t.slice(0,7);
   (state.starter?state.starter.open:[]).forEach(function(k){if(START[k])L.push({key:'ch-s'+k,act:'open-start',id:k,title:startTitle(k),sub:k.charAt(0)==='l'?'You earned this one':+k.slice(1)===START_DAYS?'Best starter chest':'Starter chest '+k.slice(1)+' of '+START_DAYS,mods:null,head:'A surprise, and always gear for your weakest slots.',note:'You get one on each of your first '+START_DAYS+' active days. They do not have to be in a row.'});});
-  [cym,prevMonth(cym)].forEach(function(ym,i){if(monthChest(ym).eligible)L.push({key:'ch-m'+ym,act:'open-mchest',id:ym,title:'Monthly chest',sub:(i?'Last month':monthName(ym).split(' ')[0])+' \u00b7 the big one',mods:LOOT.MONTHLY_MODS,head:'4 items, plus gold.',note:'Fixed odds: your level and luck do not change them. No Common, Uncommon or Rare.'+setOddsNote('month')});});
-  [mon,FEAT.addDays(mon,-7)].forEach(function(wk,i){if(FEAT.chestStatus(state,wk,t).eligible)L.push({key:'ch-w'+wk,act:'open-chest',id:wk,title:'Weekly chest',sub:i?'Last week':'This week',mods:LOOT.WEEKLY_MODS,head:'3 items.',note:'If 3 weekly chests in a row have nothing Rare or better, the next one guarantees a Rare or better.'+setOddsNote('week')});});
-  dayChestList().forEach(function(dk){L.push({key:'ch-d'+dk,act:'open-day',id:dk,title:'Daily chest',sub:dk===t?'Earned today':petObj()?petObj().name+' kept it safe for you':'From '+dayLabel(dk),mods:DAYMODS,head:'1 item and gold.',note:'If 5 daily chests in a row have nothing Rare or better, the next one guarantees a Rare or better.'+setOddsNote('days')});});
+  [cym,prevMonth(cym)].forEach(function(ym,i){if(monthChest(ym).eligible)L.push({key:'ch-m'+ym,act:'open-mchest',id:ym,title:'Monthly chest',sub:(i?'Last month':monthName(ym).split(' ')[0])+' \u00b7 the big one',mods:LOOT.MONTHLY_MODS,head:'4 items and gold, Ultra or better.'});});
+  [mon,FEAT.addDays(mon,-7)].forEach(function(wk,i){if(FEAT.chestStatus(state,wk,t).eligible)L.push({key:'ch-w'+wk,act:'open-chest',id:wk,title:'Weekly chest',sub:i?'Last week':'This week',mods:LOOT.WEEKLY_MODS,head:'3 items and gold.'});});
+  dayChestList().forEach(function(dk){L.push({key:'ch-d'+dk,act:'open-day',id:dk,title:'Daily chest',sub:dk===t?'Earned today':petObj()?petObj().name+' kept it safe for you':'From '+dayLabel(dk),mods:DAYMODS,head:'1 item and gold.'});});
   return advChests().concat(petChests(),L,bountyChests());}
 /* painted item art (itemart.js) with the old icon as fallback */
 function iaArt(k,o,fb){return typeof ITEMART!=='undefined'?ITEMART.svg(k,o):(fb||'');}

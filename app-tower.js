@@ -150,13 +150,12 @@ function trophyCells(){return BOSS.BOSSES.map(function(b,i){return i;}).filter(f
 function keySheet(){var n=baseDone(),cells=trophyCells(),up=bUnlocked(GUARD)&&!bDead(GUARD);
   return sheetHead(n>=9?'The key is whole':'Key: '+n+' of 9 pieces')+'<div class="dgn-k9">'+keySvg()+'<p class="small muted">'+(state.doorOpen?'The door on the roof is open. Rocks float beyond it, and each one has a boss.':doorReady()?'The Warden is beaten. Turn the key in the lock on the roof.':up?'The Warden of the door is awake. Beat him and the door opens.':n>=9?'Climb on to the roof. The Warden of the door waits there at level 99.':'Every big boss leaves one piece. The whole key wakes the Warden of the door on the roof. Until the door opens, XP stops at level 99.')+'</p>'+
    (state.doorOpen?'':doorReady()?'<button class="btn pri full" data-act="door">Open the door</button>':up?'<button class="btn pri full" data-act="enter" data-id="'+GUARD+'">Face the Warden</button>':'')+'<h3>Trophies</h3><div class="tshelf">'+cells+'</div></div>';}
-/* short and clear; the odds are a small table per chest behind "See the odds" */
-function towerSheet(){var op=!!(ui.open&&ui.open.odds),sm=realmOrder(false).filter(function(i){return !bBig(BOSS.BOSSES[i]);}),nx=sm.filter(function(i){return !bDead(i);})[0],T=[['Small chest','minor',nx==null?sm[sm.length-1]:nx],['Boss chest','major',0],['Warden\'s chest','guard',GUARD]];
+/* short and clear */
+function towerSheet(){
   return sheetHead('How the tower works')+'<div class="dgn-i"><ul class="tw-how">'+
      [['M12 20V5M6 11l6-6 6 6','<b>Climb.</b> Beat the boss on your floor to go one floor up.'],['M6 12.500l4 4 8-9','<b>No risk.</b> A loss costs nothing. Try again when you are stronger.'],['M4 10h16v9H4zM4 10l2-5h12l2 5M12 10v4','<b>Loot.</b> The first win over a boss gives a chest.'],['K','<b>The key.</b> Nine big bosses each hold a piece. The whole key wakes the Warden of the door.']].map(function(x){return '<li>'+(x[0]==='K'?KEYIC:pdIcon(x[0],2.4))+'<span>'+x[1]+'</span></li>';}).join('')+'</ul>'+
    '<p class="tw-pw"><span>Your power</span><b class="num">'+fmtN(Math.round(BOSS.power(heroObj().stats)))+'</b></p>'+
-   '<button class="linkb bw-f" data-act="fold" data-id="odds" aria-expanded="'+op+'">'+(op?'Hide the odds':'See the odds')+'</button>'+
-   (op?T.map(function(t){var c=chestTier({kind:t[1],boss:t[2]}),rows=oddsRows(c.mods);return '<table class="tw-od"><caption>'+t[0]+' <span>'+c.n+(c.n===1?' item':' items')+(t[1]==='major'?' + the boss\'s mythic. One is a set piece':t[1]==='guard'?', one always Legendary':'')+'</span></caption><tbody><tr>'+rows.map(function(r){return '<th scope="col"><i style="background:'+rc(r[0])+'"></i>'+rlabel(r[0])+'</th>';}).join('')+'</tr><tr>'+rows.map(function(r){return '<td class="num">'+(r[1]<10?r[1].toFixed(1):Math.round(r[1]))+'%</td>';}).join('')+'</tr></tbody></table>';}).join('')+'<p class="small muted">Chance per item, at your level and luck.</p>':'')+bossChestRow()+'</div>';}
+   bossChestRow()+'</div>';}
 /* ---------- the map: the whole tower on one screen. Two pictures made with hero3d/dev/tower.mjs: the dark tower, and the lit one that shows up to your floor.
    Places are worked out the same way as in hero3d/tower/tower.js: 1 unit = one floor, view 34.8 wide and 58 high from y -4, camera tilted .09 */
 var TM={h:58,w:34.8,el:.09,cy:25};

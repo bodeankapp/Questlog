@@ -27,12 +27,12 @@ export function tsuka(y0,y1,c,trim,{r=.050}={}){const o=grip(y0,y1,r,{wrap:c,tri
 export function sheath({main=INK,ring='#f3f1ea',trim=GOLD,cord='#1d7f86',P=[[.40,.10,.36],[.475,-.02,.10],[.53,-.16,-.20],[.55,-.32,-.52],[.52,-.44,-.80]],w=.060}={}){const V=new THREE.CatmullRomCurve3(P.map(p=>new THREE.Vector3(...p))),seg=(a,b,n,r,c)=>M(pipe(Array.from({length:n+1},(_,i)=>[...V.getPoint(a+(b-a)*i/n).toArray(),r]),{n:6,flat:.62}),c);
   return [seg(0,1,7,w,main),seg(0,.045,1,w*1.22,trim),seg(.95,1,1,w*1.14,trim),seg(.12,.19,1,w*1.12,ring),seg(.21,.225,1,w*1.16,trim),seg(.55,.62,1,w*1.12,ring),seg(.64,.655,1,w*1.16,trim),
     /* the cord */M(pipe([[...V.getPoint(.23).toArray(),.020],[.55,-.16,.04,.018],[.56,-.30,-.02,.016],[.54,-.42,.0,.022],[.54,-.50,.0,0]],{n:4}),cord,{jit:.2})];}
-/* low guard: blade down and behind him, thumb to the pommel; the free hand comes up in front of the chest */
+/* low guard: blade down and behind him, thumb to the pommel */
 /* in the whole set: drawn over the shoulder, the blade across the moon, clear of the armour */
 export const HIGH={at:[-.74,2.62,.0],el:[-1.6,2.1,-.1],dir:[.82,.56,-.10],face:[0,.2,1]};
 export const inSet=o=>{const E=o.eq||{};return ['helm','chest','legs','boots','trinket'].every(k=>/^s_wraith_/.test((E[k]||{}).id||''));};
 export const LOW={at:[-.62,1.60,.32],el:[-1.25,1.66,-.45],dir:[-.45,-.82,-.32],face:[-.35,.35,-1],rev:true};
-export const guard=(W,o)=>{const p=W.pose,all=inSet(o);/* in the whole set: a throwing knife in the free hand */if(all){W.grips=[...W.grips,'L'];const k=kunai();k.position.set(...HOLD);k.rotation.x=Math.PI/2;k.scale.setScalar(1.35);W.add.handL=[k];}W.pose=(J,f)=>{p(J,f);const k=(f.sh+.12)/1.12,y=J.hips.position.y-1.44+.86*(f.ty-1);reach(J,'L',[.36*k,1.96+y,.62*(f.dp+1)/2],[1.20*k,1.45+y,.20],new THREE.Vector3(-.80,.45,.30).normalize(),f);};return W;};
+export const guard=(W,o)=>{const p=W.pose;/* the free hand rests on the sheath at his hip, thumb by the mouth */W.grips=[...W.grips,'L'];W.pose=(J,f)=>{p(J,f);const G=[[.47,1.58,.30],[1.15,1.50,-.50],[.22,-.42,-.88]],y=J.hips.position.y-1.44,k=(f.hp+1)/2;reach(J,'L',[G[0][0]*k,G[0][1]+y,G[0][2]*(f.dp+1)/2],[G[1][0],G[1][1]+y,G[1][2]],new THREE.Vector3(...G[2]).normalize(),f);};return W;};
 export function build(o){const S=[],L=[],K=curve(),END=.86;
   const CUT=[[0,0],[.13,.20],[.33,.26],[.44,.52],[.66,.60],[.76,.83],[.86,.90]];S.push(...shards(K,CUT,{colour:i=>[[WHITE,'#fffdf6'],[CEL,'#dcece5'],[WHITE,'#fffdf6'],[INK,'#e9f1ea'],[WHITE,'#fffdf6'],[CEL,'#f3f7f0']][i]}),seam(K,END,.040,.010),...veins(K,CUT));
   /* what is missing is one golden line, and two splinters that found their place */

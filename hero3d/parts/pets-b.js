@@ -103,7 +103,7 @@ function griffin(col){const FUR='#a8702f',FUR2='#8a5626',CR='#e9dab4',CR2='#c9ad
       /* ear tufts and a swept crest */
       mesh(leaf([s*.085,.17,-.01],[s*.16,.30,-.17],.040,[s,.4,.6]),GR,{seed:i+3}),mesh(leaf([s*.10,.13,-.03],[s*.19,.20,-.17],.040,[s,.4,.6]),FUR,{seed:i+5})]),...[[0,.22,.03,.36,-.12,.05],[.04,.2,-.02,.31,-.17,.045],[-.04,.2,-.02,.31,-.17,.045],[0,.16,-.08,.20,-.24,.05]].map((q,i)=>mesh(leaf([q[0],q[1],q[2]],[q[0]*2.2,q[3],q[4]],q[5],[0,1,.6]),i%2?FUR:GR,{seed:i})),e);head.scale.setScalar(1.1);
   const tail=part([0,.14,-.32],null,mesh(tube([[0,0,0,.045],[.14,-.06,-.07,.038],[.27,-.05,.0,.032],[.325,.08,.05,.028],[.29,.20,.03,.024]],{n:5,k:6}),FUR,{jit:.1}),...[0,1,2,3,4].map(i=>mesh(leaf([.295,.17,.035],[.285+cos(i*1.26)*.07,.38-(i%2)*.04,.03+sin(i*1.26)*.07],.05,[cos(i*1.26),0,sin(i*1.26)]),i%2?GR:GR2,{seed:i})));
-  return {root:group(st,wL,wR,head,tail),tick(t){const b=sin(t*1.7),q=glance(t,3),f=sin(t*1.7-.5)*.05+Math.max(0,sin(t*.45))**8*sin(t*9)*.10;st.scale.set(1+b*.007,1+b*.006,1+b*.012);turn(wL,0,-f*.6,f);turn(wR,0,f*.6,-f);turn(head,-q*.20+b*.02,-q*.65+Math.round(sin(t*.37)*1.4)*.12*(1-q),q*.10);head.position.y=.76+b*.005;turn(tail,sin(t*1.1)*.05,sin(t*.9)*.12,sin(t*1.3)*.05);e.scale.y=blink(t,1);}};}
+  return {root:group(...(col.stage?[ledge(.42,17,'#7b7f88','#626773','#66763f')]:[]),st,wL,wR,head,tail),tick(t){const b=sin(t*1.7),q=glance(t,3),f=sin(t*1.7-.5)*.05+Math.max(0,sin(t*.45))**8*sin(t*9)*(col.stage?.30:.10);st.scale.set(1+b*.007,1+b*.006,1+b*.012);turn(wL,0,-f*.6,f);turn(wR,0,f*.6,-f);turn(head,-q*.20+b*.02,-q*.65+Math.round(sin(t*.37)*1.4)*.12*(1-q),q*.10);head.position.y=.76+b*.005;turn(tail,sin(t*1.1)*.05,sin(t*.9)*.12,sin(t*1.3)*.05);e.scale.y=blink(t,1);}};}
 
 /* ---------- Storm Serpent: a coil of thunder ---------- */
 function serpent(col){const B1='#2f4763',B2='#24354d',BE='#b9c4c4',Y1='#fffbd0',Y2='#ffc21f',HO='#d8cfb0';
@@ -147,7 +147,7 @@ function phoenix(col){const R1='#b8341f',R2='#8a2119',OR='#e0702a',GO='#f0b03c',
   const O={main:R1,dark:R2,cover:GO,tip:'#ff5a08',glow:'#ffd75a',ends:8,size:1.06,hot:OR},wL=wing(1,[.095,.80,-.01],[.08,.68,-.22],O),wR=wing(-1,[-.095,.80,-.01],[.08,-.36,.30],O),fly=group(bodyP,tail,head,wL,wR);
   const sp=[0,1,2,3].map(i=>part([0,0,0],null,lum(gem(.014+(i%3)*.004,1.6),F1,F2)));
   const bend=flex(tail,(x,y,z,t)=>{const k=Math.min(0,y)**2*4;return [sin(t*1.9+y*7+x*3)*.05*k,0,cos(t*1.5+y*6)*.05*k];});
-  return {root:group(nest,fl,fly,sp),tick(t){const b=sin(t*2.1),q=glance(t,1.5);fly.position.y=b*.022-.035;turn(wL,0,-b*.10,b*.13);turn(wR,0,b*.10,-b*.13);turn(head,-q*.2+b*.03,-q*.65+sin(t*.6)*.13,q*.1);bend(t);crest.scale.set(1+.07*sin(t*11),1+.10*sin(t*8.3)+.05*sin(t*13),1);turn(crest,sin(t*5)*.05,0,sin(t*3.7)*.06);
+  return {root:group(...(col.stage?[]:[nest,fl]),fly,sp),tick(t){const b=sin(t*2.1),q=glance(t,1.5),w=col.stage?sin(t*4.1)*1.9:b;fly.position.y=b*.022-.035;turn(wL,0,-w*.10,w*.13);turn(wR,0,w*.10,-w*.13);turn(head,-q*.2+b*.03,-q*.65+sin(t*.6)*.13,q*.1);bend(t);crest.scale.set(1+.07*sin(t*11),1+.10*sin(t*8.3)+.05*sin(t*13),1);turn(crest,sin(t*5)*.05,0,sin(t*3.7)*.06);
     fl.forEach((f,i)=>{f.scale.set(1+.1*sin(t*7+i),1+.22*sin(t*9+i*2)+.1*sin(t*15+i),1);f.rotation.y=t*.8+i;});sp.forEach((m,i)=>{const w=(t*.28+i/4)%1,a=i*2.4+w*3;m.position.set(cos(a)*(.10+w*.20),.08+w*.85,sin(a)*(.10+w*.14)+.03);m.scale.setScalar(Math.max(.01,sin(w*PI)));});e.scale.y=blink(t,3);}};}
 
 /* ---------- Aurum Dragon: guards a hoard built one day at a time ---------- */
@@ -174,7 +174,7 @@ function dragon(col){const G1='#8a5426',G2='#57331d',GP='#f2bd48',CRM='#a5332a',
   const tail=part([0,.17+by,-.24],null,mesh(tq.g,G1,{jit:.12}),ts,...[[-.10,0,0,.05],[-.02,.07,.0,.035],[-.03,-.05,.02,.035]].map((d,i)=>lum(leaf([.14,.0,.50],[.14+d[0],.01+d[1],.505+d[2]],d[3],[0,0,1]),'#ffc23a','#ff6a10')));
   const heat=part([0,.44+by,.20],null,soft(0,.17,'#ff7a1c',[0,.02,.07],10));
   const puff=[0,1,2].map(i=>{const m=part([0,0,.25],null,lum(gem(.014+i*.003,1.4),F1,F2));head.add(m);return m;});
-  return {root:group(bake(hoard),st,neck,wL,wR,tail,heat),tick(t){const b=sin(t*1.35),q=glance(t,2);st.scale.set(1+b*.009,1+b*.004,1+b*.012);turn(neck,b*.025,sin(t*.5)*.07-q*.2,0);turn(head,-b*.03-q*.12,-q*.5+sin(t*.5+.5)*.10,q*.08);turn(jaw,b*.03+Math.max(0,sin(t*.62))**10*.25);const f=b*.05+Math.max(0,sin(t*.4+1))**10*sin(t*7)*.09;turn(wL,0,-f,f*.7);turn(wR,0,f,-f*.7);turn(tail,0,sin(t*.8)*.035,0);heat.scale.set(1+b*.14,1+b*.12,1);e.scale.y=blink(t,1.7);
+  return {root:group(bake(hoard),...(col.stage?[ledge(.42,31,'#6a625c','#544e4c','#5f6b3a')]:[]),st,neck,wL,wR,tail,heat),tick(t){const b=sin(t*1.35),q=glance(t,2);st.scale.set(1+b*.009,1+b*.004,1+b*.012);turn(neck,b*.025,sin(t*.5)*.07-q*.2,0);turn(head,-b*.03-q*.12,-q*.5+sin(t*.5+.5)*.10,q*.08);turn(jaw,b*.03+Math.max(0,sin(t*.62))**10*.25);const f=b*.05+Math.max(0,sin(t*.4+1))**10*sin(t*7)*(col.stage?.28:.09);turn(wL,0,-f,f*.7);turn(wR,0,f,-f*.7);turn(tail,0,sin(t*.8)*.035,0);heat.scale.set(1+b*.14,1+b*.12,1);e.scale.y=blink(t,1.7);
     puff.forEach((m,i)=>{const w=(t*.55+i/3)%1;m.position.set((i-1)*.02+sin(w*6+i)*.012,.03+w*.15,.255+w*.05);m.scale.setScalar(Math.max(.01,sin(w*PI)));});}};}
 
 /* ---------- Void Kraken: haloed leviathan from beyond the map ---------- */
@@ -200,6 +200,10 @@ function kraken(col){const P1='#4a3470',P2='#2c2050',P3='#6d4d9c',UN='#c79ad6',S
   return {root:group(all,motes),tick(t){const b=sin(t*1.2),q=glance(t,4.5);all.position.y=.03+b*.025;bend(t);head.scale.set(1-b*.018,1+b*.02,1-b*.018);turn(head,-q*.16+b*.02,-q*.36+sin(t*.45)*.10,sin(t*.7)*.03);halo.rotation.z=t*.16;gl.scale.set(1+b*.012,1+b*.012,1);fins.forEach((f,i)=>turn(f,0,(i?-1:1)*sin(t*2.4)*.16,(i?-1:1)*sin(t*2.4+.6)*.12));e.scale.y=blink(t,2.6);motes.forEach((m,i)=>{const a=t*.4+i*1.57;m.position.set(cos(a)*.34,.34+sin(t*.9+i*1.7)*.12,sin(a)*.30);m.rotation.y=t+i;});}};}
 
 const MAKE={golem,griffin,serpent,phoenix,dragon,kraken};
+/* a ledge to look down from: a stack of worn rocks with moss on the shaded side */
+function ledge(h,seed,c1,c2,moss){const p=[],n=4;for(let i=0;i<n;i++){const f=i/(n-1),r=.40-.09*sin(f*PI)-(i===n-1?.0:.02);p.push(mesh(rock(r,seed+i,.20),i%2?c1:c2,{at:[(i%2?-.03:.03),-h+.16+f*(h-.30),0],scale:[1.02,h/n/r*.78,.92],seed:seed+i,jit:.16,grad:.45}));}
+  p.push(mesh(loft([{y:-.17,rx:.30,rz:.28},{y:-.06,rx:.45,rz:.40},{y:-.005,rx:.42,rz:.37}],{n:9,jag:.03,seed}),c1,{jit:.16,grad:.3}),mesh(rock(.13,seed+7,.2),c2,{at:[.30,-h+.07,.16],seed:seed+7}),mesh(rock(.09,seed+8,.2),c1,{at:[-.32,-h+.05,.14],seed:seed+8}),
+    ...[[.20,-.20,.24],[-.24,-.34,.20],[.05,-.55,.30]].map((q,i)=>mesh(rock(.085,seed+i+11,.25),moss,{at:q,scale:[1.5,.55,.8],seed:seed+i})));return bake(group(...p));}
 /* place = [x,z,turn,scale] beside the hero, clear of the left boot and hand */
 const SPOT={golem:[1.05,.40,-.40,.93],griffin:[1.04,.41,-.42,.92],serpent:[1.05,.41,-.34,.96],phoenix:[1.06,.43,-.34,.82],dragon:[1.04,.42,-.38,.88],kraken:[1.06,.43,-.34,.90]};
 export function build(id,colors){const f=MAKE[id];if(!f)return null;const p=f(colors||{}),s=SPOT[id],root=new THREE.Group();p.root.position.set(s[0],0,s[1]);p.root.rotation.y=s[2];p.root.scale.setScalar(s[3]);root.add(p.root);root.traverse(o=>{if(o.isMesh&&o.userData.k==='haze')o.material=softMat();});p.tick(0);return {root,tick:p.tick};}

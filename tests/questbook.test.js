@@ -1,5 +1,5 @@
 const APP='file://'+require('path').resolve(__dirname,'..','index.html');
-require('./_setup');
+const SHOTS=process.env.SHOTS||'';require('./_setup');
 // The Quests page (app-quests.js, questbook.js): one big quest, its week plan, chapters, chests, finish, suggestions and the old quests.
 const {chromium}=require('playwright');
 const seed={name:'Dean',onb:1,tourDone:1,curve:2,xp:900,totalCompleted:8,gold:100,stats:{body:50,mind:300,craft:200,career:250,spirit:220},lvGift:10,starter:{n:7,last:'',open:[]},bossesDefeated:[],achievements:{},
@@ -21,7 +21,7 @@ console.log('book:',await ev(()=>{const bad=[];QUESTBOOK.forEach(q=>{if(q.w.inde
 await tab('plan');console.log('cards:',await ev(()=>[...document.querySelectorAll('.aq-po')].length+' in '+new Set(advSug(3).map(x=>x.b.a)).size+' areas | first: '+advSug(3)[0].b.a+', '+advSug(3)[0].why+' | second: '+advSug(3)[1].why),'| fits:',await wide());
 const c1=await ev(()=>document.querySelector('.aq-pt').textContent+advSug(3).map(x=>x.b.id));await ck('[data-act="aq-roll"]');console.log('others:',c1!==await ev(()=>document.querySelector('.aq-pt').textContent+advSug(3).map(x=>x.b.id)));
 await ck('.aq-pb');console.log('details:',await ev(()=>!!document.querySelector('.bsheet .aq-road li')),'| fits:',await wide());await ck('[data-act="close"]');
-await ck('[data-act="aq-go"]');console.log('one tap:',await ev(()=>!!state.adv.cur&&!ui.modal&&state.quests.filter(q=>q.aq).length>0),'| map:',await ev(()=>!!document.querySelector('.aq-map .aq-me')),'| today first:',await ev(()=>state.adv.cur.plan.some(x=>x.d===today())),'| fits:',await wide());
+await ck('[data-act="aq-go"]');console.log('a book asks its size first:',await ev(()=>!!ui.modal&&!!document.querySelector('#aq-p')&&/pages at a time/.test(document.querySelector('#aq-ld').textContent)));await ck('[data-act="aq-accept"]');console.log('one tap:',await ev(()=>!!state.adv.cur&&!ui.modal&&state.quests.filter(q=>q.aq).length>0),'| map:',await ev(()=>!!document.querySelector('.aq-map .aq-me')),'| today first:',await ev(()=>state.adv.cur.plan.some(x=>x.d===today())),'| fits:',await wide());
 /* pause keeps it; then a known quest, with a day that is full */
 await ck('[data-act="aq-menu"]');await ck('[data-act="aq-ask"]');await ck('[data-act="aq-stop"]');console.log('paused:',await ev(()=>!state.adv.cur&&state.adv.shelf.length===1&&!state.quests.some(q=>q.aq)&&!!document.querySelector('[data-act="aq-resume"]')));
 await ev(()=>{state.adv.shelf=[];state.events.push({id:'e1',title:'Long day',date:'2026-03-04',time:'09:00',mins:480,done:false,note:''});advAccept({bp:'run5',w:10,d:3});});
@@ -58,4 +58,19 @@ await tab('plan');await ck('.aq-old');console.log('old quests:',await ev(()=>[..
 console.log('side:',sd,'| project:',await ev(()=>/New kitchen/.test(document.querySelector('#app').innerText)));await ck('.aq-bk');console.log('and back:',await ev(()=>!!document.querySelector('.aqp')));
 /* six months, narrow phone */
 await ev(()=>{advAccept({bp:'lang',w:26,d:6});});await p.setViewportSize({width:360,height:740});const f=[];for(const u of ['classic','arcade','bloom','pixelrpg','blocky','console']){await ev(u=>{state.ui=u;applyTheme();ui.advMenu=true;render();},u);if(!await wide())f.push(u);}console.log('six months:',await ev(()=>state.adv.cur.ch.length+' chapters'),'| too wide:',f.join()||'none');
+/* several at once, a book with a size, his own picture */
+await ev(()=>{state.adv={};state.quests=state.quests.filter(q=>!q.aq);state.events=[];ui.modal=null;commit();const f=[];[[120,5],[250,5],[400,5],[700,4],[1200,7]].forEach(([p,d])=>{const w=advPBest(p,d),n=advPps(p,w,d);f.push(p+'p/'+d+'d: '+w+'wk '+n+'p '+advPMin(n)+'min');});window.__b=f.join(' | ');});console.log('book sizes:',await ev(()=>__b));
+console.log('three weeks for 400 pages offered:',await ev(()=>advPWeeks(400,5).includes(3)),'| every length can be done:',await ev(()=>QUESTBOOK.every(b=>{const ws=b.pg?advPWeeks(250*b.pg,b.dd):b.w;return ws.includes(b.pg?advPBest(250*b.pg,b.dd):b.dw)&&(!b.pg||ws.every(w=>advPMin(advPps(250*b.pg,w,b.dd))<=35||ws.length===1));})));
+console.log('counts add up:',await ev(()=>{const c=(id,w,d)=>advTotal({ch:advBuild({bp:id,w,d})});return [c('cook',5,2)>=10,c('cook',8,2)>=10,c('thanks',3,5)>=15].join();}));
+await ev(()=>{advAccept({bp:'book1',p:400,w:6,d:5});advAccept({bp:'run5',w:10,d:3});ui.modal=null;advOpen('');Object.assign(ui.modal,{t:'Build a tree house',a:'craft',bg:'ocean',w:4,d:2});advAccept(ui.modal);});
+console.log('three at once:',await ev(()=>advRuns().length+' tabs '+document.querySelectorAll('.aq-tabs button').length+' own first '+state.adv.cur.t+' '+state.adv.cur.bg+' map '+!!document.querySelector('.aq-map svg path')+' homes '+new Set(state.quests.filter(q=>q.aq).map(q=>q.aq)).size));
+console.log('fourth waits:',await ev(()=>{advAccept({bp:'medit',w:4,d:5});return advRuns().length;}));
+if(SHOTS){await p.waitForTimeout(3200);await ev(()=>document.querySelectorAll('.cbub,.celeb,#lvup').forEach(e=>e.hidden=true));await p.screenshot({path:SHOTS+'/multi.png'});}
+const bk=await ev(()=>state.adv.more.find(c=>c.bp==='book1').id);await ev(id=>document.querySelector('.aq-tabs [data-id="'+id+'"]').click(),bk);await ck('[data-act="aq-menu"]');await p.fill('#aq-at','150');await p.fill('#aq-of','600');if(SHOTS)await p.screenshot({path:SHOTS+'/book.png'});await ck('[data-act="aq-page"]');
+console.log('thicker book:',await ev(()=>{const c=state.adv.cur;return c.bp+' page '+advPage(c)+' of '+c.pg.n+' | fits '+((advTotal(c)-c.log.length)*c.pg.p>=450)+' '+(c.pg.p<=22)+' | '+c.ch[c.ci].s[0][0];}));
+console.log('ticking one leaves the others:',await ev(()=>{const q=state.quests.find(x=>x.aq&&dueToday(x)&&!isDone(x)),n=advRuns().map(c=>c.log.length).join('');toggleRec(q.id);const m=advRuns().map(c=>c.log.length);return n+' '+m.reduce((a,b)=>a+b,0)+' '+m.filter(x=>x).length;}));
+console.log('survives a reload:',await ev(()=>{const s=normalize(JSON.parse(JSON.stringify(clWire(state))));return s.adv.more.length+' '+s.quests.filter(q=>q.aq).length+'='+state.quests.filter(q=>q.aq).length;}));
+await ev(()=>advStop());console.log('pause one:',await ev(()=>advRuns().length+' '+state.adv.shelf.length));
+await ev(()=>{const c=advRuns()[1];c.box.push(0);commit();const o=chestList().filter(x=>x.act==='aq-chest')[0];advOpenChest(o.id);ui.modal=null;commit();});console.log('chest of the other:',await ev(()=>advRuns().every(c=>!c.box.length)));
+if(SHOTS){await ev(()=>{advOpen('');});await p.waitForTimeout(400);await p.screenshot({path:SHOTS+'/own.png'});await ev(()=>{advOpen('book3');});await p.waitForTimeout(400);await p.screenshot({path:SHOTS+'/book3.png'});}
 console.log('errors',JSON.stringify(errs));await b.close();})();

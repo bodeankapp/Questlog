@@ -70,7 +70,7 @@ var ROAD = (function () {
     /* what he set for himself says more than what he only ticks */
     arr(state.quests).forEach(function (q) { if (!q || q.aq) return; add(q.title, q.kind === 'main' ? 3 : q.kind === 'side' ? 1 : q.sp && q.sp === q.title ? 0.4 : 1.6); arr(q.subs).forEach(function (s) { if (s) add(s.title, 0.4); }); });
     arr(state.projects).forEach(function (p) { if (p) add(p.title, 2.2); }); arr(state.mastered).forEach(function (m) { if (m) add(m.title, 3); });
-    qst(adv.cur, 3); arr(adv.done).forEach(function (c) { qst(c, 3.5); }); arr(adv.shelf).forEach(function (c) { qst(c, 0.8); });
+    qst(adv.cur, 3); arr(adv.more).forEach(function (c) { qst(c, 3); }); arr(adv.done).forEach(function (c) { qst(c, 3.5); }); arr(adv.shelf).forEach(function (c) { qst(c, 0.8); });
     arr(state.onbAnswers && state.onbAnswers.area).forEach(function (k) { area[k] = (area[k] || 0) + 1.5; });
     /* posters he scrolled past and ideas he waved away count against it */
     Object.keys(adv.pass || {}).forEach(function (id) { var b = bp(id); if (b) R.bookTags(b).forEach(function (t) { if (a[t]) a[t] -= 0.35 * Math.min(4, adv.pass[id]); }); });
@@ -107,7 +107,7 @@ var ROAD = (function () {
     arr(state.mastered).forEach(function (m) { if (m && (m.done | 0) > o.best) { o.best = m.done | 0; o.bestT = m.title; } });
     for (i in wk) o.skills = Math.max(o.skills, Object.keys(wk[i]).length);
     o.perfect = env.perfect(); o.journal = arr(state.journal).length; o.grown = rd.up | 0; o.anchor = arr(state.quests).filter(function (q) { return q && q.kind === 'daily' && !q.aq && q.anchor; }).length;
-    o.started = done.length + (a.cur ? 1 : 0) + arr(a.shelf).length; o.quests = done.length;
+    o.started = done.length + (a.cur ? 1 : 0) + arr(a.more).length + arr(a.shelf).length; o.quests = done.length;
     o.longq = done.filter(function (d) { return d.w >= 6 || (d.st && d.end && env.gap(d.st, d.end) >= 38); }).length; o.own = done.filter(function (d) { return !d.bp; }).length + arr(state.quests).filter(function (q) { return q && q.kind === 'main' && q.done && !q.adv; }).length;
     return o;
   };

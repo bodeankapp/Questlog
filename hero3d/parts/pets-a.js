@@ -106,7 +106,7 @@ const MAKE={
   const stone=[mesh(loft([{y:0,rx:.25,rz:.20,z:.17},{y:.09,rx:.235,rz:.185,z:.17},{y:.15,rx:.185,rz:.145,z:.16}],{n:7,rot:.2,jag:.08,seed:12}),'#6b665c',{jit:.14,grad:.35}),mesh(loft([{y:.105,rx:.10,rz:.08},{y:.155,rx:.07,rz:.05}],{n:5,jag:.1}),C.moss,{at:[.13,0,.12],jit:.16})];
   return stand([body,...ruff,...legs,...stone,T,H],{s:.92,x:-.12,z:.08},t=>{const w=beat(t,13,8,3.6),l=beat(t,13,3,2.6),b=Math.sin(t*1.8);H.position.set(0,.66+b*.005+w*.03,.20-w*.02);H.rotation.set(-l*.28-w*.95+b*.012,Math.sin(t*.5)*.13*(1-w)-l*.75,Math.sin(t*.8)*.03+w*Math.sin(t*3)*.03);J.rotation.x=w*.42+l*.06;E.scale.y=1;blink(E,t,4.4,1.7);if(w>.3)E.scale.y=Math.min(E.scale.y,1-w*.75);K.scale.setScalar(1+Math.sin(t*2.2)*.05+w*.35);K.position.y=.315+Math.sin(t*1.3)*.010+w*.10;K.rotation.y=Math.sin(t*.9)*.25;T.rotation.set(0,Math.sin(t*1.5)*.16,Math.sin(t*1.1)*.05);});},
 
- owl(){const B='#7a5a40',D='#46342b',W='#e0cb9c',G='#ffc94a';
+ owl(c={}){const B='#7a5a40',D='#46342b',W='#e0cb9c',G='#ffc94a';
   const head=fur(loft([{y:-.15,rx:.17,rz:.15},{y:-.05,rx:.245,rz:.195},{y:.08,rx:.25,rz:.195},{y:.17,rx:.17,rz:.15},{y:.205,rx:.07,rz:.07}],{n:10,rot:.31,jag:.02,seed:3}),B,(x,y,z,r)=>r>.72?D:r<.12?'#96724f':0);
   const disc=(s,k)=>stick(k,head,s*.108,.005,.018,.72);
   const E=part([0,.005,.20],...[-1,1].map(s=>disc(s,group(mesh(oval(.158,.158,8,.020),'#5a3410',{kind:'glow',jit:0}),mesh(oval(.146,.146,8,.023),'#f59a1f',{kind:'glow'}),mesh(oval(.116,.116,8,.026),G,{kind:'glow'}),mesh(oval(.066,.084,6,.029,-s*.006),'#1d120c',{kind:'glow',jit:0}),mesh(oval(.026,.026,4,.032,-.022,.024,0),'#ffffff',{kind:'glow'})))));
@@ -121,6 +121,13 @@ const MAKE={
   const feet=[-1,1].flatMap(s=>[-1,0,1].map(k=>mesh(box(.030,.045,.085,{topZ:.6}),'#d08a3a',{at:[s*.075+k*.033,.335,.12+(k?0:.015)],rot:[.25,k*.3,0]})));
   const post=[fur(loft([{y:0,rx:.215,rz:.20},{y:.07,rx:.155,rz:.15},{y:.22,rx:.150,rz:.145},{y:.315,rx:.175,rz:.165}],{n:8,rot:.2,jag:.06,seed:6}),C.wood,(x,y,z,r)=>r>.75?'#5c3d26':0,{jit:.15,grad:.4}),mesh(loft([{y:.300,rx:.150,rz:.140},{y:.322,rx:.145,rz:.135}],{n:8,rot:.2}),'#c49a66'),mesh(loft([{y:.20,rx:.172,rz:.165},{y:.30,rx:.196,rz:.185},{y:.325,rx:.15,rz:.14}],{n:8,rot:.2,jag:.10,seed:4,cap:false}),C.moss,{jit:.18}),
     aim(mesh(loft([{y:0,rx:.042,rz:.042},{y:.16,rx:.026,rz:.026}],{n:5}),C.wood),[.11,.15,.04],[.9,.55,.25]),...[[.19,.19,1],[-.18,.17,.9],[.02,.20,.8]].map((q,i)=>aim(mesh(spike(.09,.13),i?'#5c3d26':C.wood),[q[0]*.7,.07,q[1]*.6],[q[0]*4,-.35,q[1]*3]))];
+  /* next to the hero he sits on a tall falconer's stand: stone foot, turned pole, padded crossbar with brass ends, a ring and a leather strap */
+  if(c.stage){const WD='#5c3d26',WL='#7a5233',BR=C.brass,ME={kind:'metal'},Y=-1.05,lt=(rows,col,o)=>mesh(loft(rows.map(([y,r])=>({y,rx:r,rz:r})),{n:8,rot:.2,...(o&&o.l)}),col,o&&o.m||{jit:.12});post.length=0;post.push(
+    lt([[Y,.36],[Y+.07,.35],[Y+.13,.25],[Y+.17,.24]],'#6d6a70',{l:{jag:.03,seed:9},m:{jit:.18,grad:.4}}),lt([[Y+.17,.15],[Y+.23,.14],[Y+.27,.085]],BR,{m:ME}),
+    lt([[Y+.25,.062],[Y+.50,.060],[Y+.56,.090],[Y+.62,.060],[.02,.054],[.08,.082],[.14,.060],[.24,.060]],WD,{m:{jit:.14,grad:.35}}),lt([[Y+.53,.098],[Y+.59,.098]],BR,{m:ME}),lt([[.05,.090],[.11,.090]],BR,{m:ME}),
+    mesh(tube([[-.40,.262,.02,.052],[0,.270,.02,.056],[.40,.262,.02,.052]],{n:7,k:3}),WL,{jit:.14}),mesh(tube([[-.23,.268,.02,.068],[0,.274,.02,.070],[.23,.268,.02,.068]],{n:8,k:3}),'#8a2f24',{jit:.12}),
+    ...[-1,1].flatMap(s=>[mesh(gem(.075,1.1),BR,{kind:'metal',at:[s*.45,.262,.02]}),mesh(ring(.062,.013,{n:8,m:4}),BR,{kind:'metal',at:[s*.33,.150,.02]}),mesh(tube([[s*.05,.17,.03,.022],[s*.17,.23,.03,.020]],{n:4,k:2}),WD)]),
+    mesh(tube([[-.33,.09,.02,.016],[-.345,-.06,.03,.020],[-.32,-.22,.02,.012],[-.33,-.30,.02,.002]],{n:4,k:4}),'#8a2f24'));}
   const plume=[[-.075,.72],[.075,.72],[0,.66],[-.10,.60],[.10,.60],[0,.54]].map((q,i)=>aim(mesh(spike(.15,.19,{d:.35,n:3}),i%3===2?B:D,{seed:i}),[q[0],q[1],-.16+Math.abs(q[0])*.35],[q[0]*1.5,-1,-.20]));
   const tail=[-1,0,1].map(k=>aim(mesh(spike(.11,.28,{d:.3}),k?D:B),[k*.05,.44,-.12],[k*.25,-1,-.42]));
   return stand([body,...chest,...feet,...post,...plume,...tail,...Wg,H],{s:.97,x:-.04},t=>{const l=beat(t,10,3,3),r=beat(t,10,7.2,1.6),b=Math.sin(t*1.7);H.position.y=.71+b*.006;H.rotation.set(-l*.30,Math.sin(t*.4)*.18-l*.95+r*.45,b*.02+r*.38);Wg.forEach((w,i)=>{const s=i?1:-1;w.rotation.z=s*(.02+b*.02+r*(.55+Math.sin(t*11)*.18));});blink(E,t,4.7,2);L.scale.set(1+Math.sin(t*2.6)*.03,(1+Math.sin(t*2.6)*.05)*(E.scale.y*.6+.4),1);});},
