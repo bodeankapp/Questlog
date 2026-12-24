@@ -1,0 +1,121 @@
+/* Life Questlog: sound. Everything is made on the spot with Web Audio, there are no sound files.
+   THE MOTIF ("the lid"): four notes, short-LONG-tiny-LOOONG, each leap a bit wider than the last, like a lid that comes loose.
+     core    A4  D5  B4  F#5   scale steps 5 1 6 3   leaps +5 -3 +7   lengths 1/2, 3/4, 1/4, long (one beat = 0.4 s)
+     answer  E5  A5  F#5 D6    the same shape higher, and home on the 1: only legendary, mythic and the quest finale get it
+     level   D5  A5  F#5 D6    the same rhythm, starting where the core wanted to go
+   Chests, level-ups and finished quests all use it, so the ear learns it. Rarer = more instruments and a longer tail, never other notes.
+   Only an AudioContext, never an <audio> element: that would stop the music of other apps. It starts at the first touch and sleeps again right after a sound.
+   One switch in Settings (state.snd === false turns it off). Loaded before app-juice.js. */
+'use strict';
+var SND=(function(){
+  var BEAT=0.4,CORE=[[0,0.5,69],[0.5,0.75,74],[1.25,0.25,71],[1.5,3,78]],ANSWER=[[3,0.5,76],[3.5,0.75,81],[4.25,0.25,78],[4.5,4,86]],LEVEL=[[0,0.5,74],[0.5,0.75,81],[1.25,0.25,78],[1.5,3,86]],
+    THEME=CORE.concat([[3,0.5,76],[3.5,0.75,81],[4.25,0.25,78],[4.5,1.5,85],[6,0.5,79],[6.5,0.75,83],[7.25,0.25,81],[7.5,1.4,86],[9,0.6,81],[9.65,0.9,86],[10.6,0.4,83],[11,1.9,90],[13,0.5,88],[13.5,5,86]]),
+    THEME_END=13.5*BEAT;
+  var hz=function(m){return 440*Math.pow(2,(m-69)/12);};
+  /* one kit per context: the shared chain (reverb, gentle limiter) and the noise it is made of */
+  function kit(ctx){if(ctx._ql)return ctx._ql;var R=ctx.sampleRate,seed=7,rnd=function(){seed=(seed*16807)%2147483647;return seed/1073741823.5-1;},i,c,
+      K={ctx:ctx,mix:ctx.createGain(),send:ctx.createGain()},hp=ctx.createBiquadFilter(),pk=ctx.createBiquadFilter(),lp=ctx.createBiquadFilter(),co=ctx.createDynamicsCompressor(),sh=ctx.createWaveShaper(),out=ctx.createGain(),cv=ctx.createConvolver(),wet=ctx.createGain();
+    hp.type='highpass';hp.frequency.value=150;pk.type='peaking';pk.frequency.value=3700;pk.Q.value=0.8;pk.gain.value=-5;lp.type='lowpass';lp.frequency.value=8500;
+    co.threshold.value=-15;co.knee.value=10;co.ratio.value=5;co.attack.value=0.004;co.release.value=0.2;
+    var W=new Float32Array(1025);for(i=0;i<1025;i++){var x=(i/512-1)*1.6;W[i]=0.86*Math.tanh(x)/Math.tanh(1.6);}sh.curve=W;out.gain.value=0.72;
+    var L=Math.round(R*1.7),ir=ctx.createBuffer(2,L,R);for(c=0;c<2;c++){var d=ir.getChannelData(c),y=0;for(i=0;i<L;i++){var u=i/L;y+=(rnd()-y)*(0.55-0.42*u);d[i]=y*Math.pow(1-u,2.6)*(i<R*0.012?i/(R*0.012):1);}}
+    cv.buffer=ir;wet.gain.value=0.9;K.mix.connect(hp);K.send.connect(cv);cv.connect(wet);wet.connect(hp);hp.connect(pk);pk.connect(lp);lp.connect(co);co.connect(sh);sh.connect(out);out.connect(ctx.destination);
+    var N=K.noise=ctx.createBuffer(1,R*2,R),n=N.getChannelData(0);for(i=0;i<n.length;i++)n[i]=rnd();ctx._ql=K;return K;}
+  /* a player: everything one sound consists of hangs on its own bus, so it can fade out when the player skips. Notes that lie in the past are left out */
+  function player(ctx,gain,reverb){var K=kit(ctx),b=ctx.createGain(),s=ctx.createGain(),d=ctx.createGain(),P={ctx:ctx,K:K,bus:b,dry:d,fade:[b,d],q:[],end:0,t0:0};b.gain.value=d.gain.value=gain;s.gain.value=reverb==null?0.35:reverb;b.connect(K.mix);d.connect(K.mix);b.connect(s);s.connect(K.send);return P;}
+  /* notes are only built shortly before they sound: a phone never carries the whole piece at once */
+  var AHEAD=0.45;function soon(f){return function(P,t){if(t>P.ctx.currentTime+AHEAD){var a=arguments,b=P.bus;P.q.push([t,function(){var o=P.bus;P.bus=b;f.apply(null,a);P.bus=o;}]);P.end=Math.max(P.end,t+0.5);}else f.apply(null,arguments);};}
+  function pump(P){var n=P.ctx.currentTime+AHEAD;P.q=P.q.filter(function(x){if(x[0]>n)return true;x[1]();return false;});}
+  function amp(P,t,a,peak,hold,rel,to){var g=P.ctx.createGain(),q=g.gain;q.setValueAtTime(0,t);q.linearRampToValueAtTime(peak,t+a);if(hold)q.setTargetAtTime(peak*0.72,t+a,hold);q.setTargetAtTime(0,t+a+(hold||0),rel);g.connect(to||P.bus);P.end=Math.max(P.end,t+a+(hold||0)+rel*6);return g;}
+  function osc(P,type,f,t,stop,to,det){var o=P.ctx.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);if(det)o.detune.value=det;o.connect(to);o.start(t);o.stop(stop);return o;}
+  function filt(P,type,f,q,to){var x=P.ctx.createBiquadFilter();x.type=type;x.frequency.value=f;x.Q.value=q;x.connect(to);return x;}
+  function late(P,t){return t<P.ctx.currentTime-0.03;}
+  function hiss(P,t,d,to){var n=P.ctx.createBufferSource();n.buffer=P.K.noise;n.loop=true;n.start(t,(t*0.37)%1.5);n.stop(t+d);n.connect(to);return n;}
+  /* ---- instruments: t in seconds, m = midi note, d = length, v = loudness ---- */
+  function horn(P,t,m,d,v){if(late(P,t))return;var f=hz(m),g=amp(P,t,0.028,v*0.2,Math.max(0.05,d*0.7),0.09+d*0.1),l=filt(P,'lowpass',700,0.8,g),e=t+d+0.9;l.frequency.setValueAtTime(f*1.3,t);l.frequency.linearRampToValueAtTime(Math.min(3000,f*3.4),t+0.06);l.frequency.setTargetAtTime(Math.min(1900,f*2),t+0.08,0.2);
+    [-8,0,7].forEach(function(c){var o=osc(P,'sawtooth',f,t,e,l,c);o.frequency.setValueAtTime(f*0.985,t);o.frequency.linearRampToValueAtTime(f,t+0.035);});osc(P,'triangle',f/2,t,e,l,3);}
+  function bell(P,t,m,d,v){if(late(P,t))return;var f=hz(m),g=amp(P,t,0.003,v*0.3,0,d*0.3),e=t+d*1.9,c=osc(P,'sine',f,t,e,g),i=P.ctx.createGain();i.gain.setValueAtTime(f*1.7,t);i.gain.setTargetAtTime(f*0.12,t,0.07);i.connect(c.frequency);osc(P,'sine',f*2,t,e,i,4);
+    var h=amp(P,t,0.002,v*0.055,0,0.09);osc(P,'sine',Math.min(f*2.756,3300),t,t+0.7,h);var w=amp(P,t,0.004,v*0.09,0,d*0.42);osc(P,'sine',f,t,e,w,9);}
+  function pluck(P,t,m,v){if(late(P,t))return;var f=hz(m),g=amp(P,t,0.003,v*0.34,0,0.13);osc(P,'triangle',f,t,t+0.9,g);var h=amp(P,t,0.002,v*0.1,0,0.035);osc(P,'sine',f*4,t,t+0.3,h);}
+  function pad(P,t,ms,d,v,open){if(late(P,t))return;var g=amp(P,t,Math.min(0.12,d*0.3),v*0.05,d*0.8,0.22),l=filt(P,'lowpass',open||1500,0.5,g);ms.forEach(function(m,i){osc(P,'sawtooth',hz(m),t,t+d+1.6,l,-6+i*2);osc(P,'sawtooth',hz(m),t,t+d+1.6,l,7-i*2);});}
+  function bass(P,t,m,d,v){if(late(P,t))return;var g=amp(P,t,0.012,v*0.3,d*0.7,0.14),l=filt(P,'lowpass',950,0.9,g);osc(P,'sawtooth',hz(m),t,t+d+1,l,-4);osc(P,'triangle',hz(m)*2,t,t+d+1,l,4);}
+  function choir(P,t,ms,d,v){if(late(P,t))return;var g=amp(P,t,0.16,v*0.19,d*0.8,0.35),a=filt(P,'bandpass',760,3,g),b=filt(P,'bandpass',1180,4,g),lf=P.ctx.createGain();lf.gain.value=7;osc(P,'sine',5.2,t,t+d+2.4,lf);var u=P.ctx.createGain();u.connect(a);u.connect(b);ms.slice(-3).forEach(function(m,i){var o=osc(P,'sawtooth',hz(m),t,t+d+2.4,u,i%2?-9:9);lf.connect(o.detune);});}
+  function boom(P,t,v){if(late(P,t))return;var g=amp(P,t,0.003,v*0.75,0,0.11),o=osc(P,'sine',230,t,t+0.9,g);o.frequency.exponentialRampToValueAtTime(82,t+0.22);var h=amp(P,t,0.002,v*0.34,0,0.045),k=osc(P,'triangle',390,t,t+0.4,h);k.frequency.exponentialRampToValueAtTime(180,t+0.1);hiss(P,t,0.4,filt(P,'lowpass',900,0.7,amp(P,t,0.002,v*0.4,0,0.05)));}
+  /* wood on wood: three short resonances */
+  function knock(P,t,v,k){if(late(P,t))return;[430,790,1340].forEach(function(f,i){var g=amp(P,t,0.0015,v*[1.5,0.9,0.4][i],0,0.018-i*0.004);hiss(P,t,0.16,filt(P,'bandpass',f*(k||1),9,g));});var h=amp(P,t,0.002,v*0.22,0,0.022),o=osc(P,'triangle',310*(k||1),t,t+0.2,h);o.frequency.exponentialRampToValueAtTime(190*(k||1),t+0.05);}
+  function clink(P,t,v,f){if(late(P,t))return;[1,1.51,2.18].forEach(function(r,i){osc(P,'sine',Math.min(f*r,5200),t,t+0.35,amp(P,t,0.001,v*[0.1,0.07,0.03][i],0,0.03+0.02*i));});}
+  /* an old hinge: a grating tone that slides and stutters */
+  function creak(P,t,d,f0,f1,v){if(late(P,t))return;var g=amp(P,t,d*0.25,v*0.5,d*0.5,0.03),a=filt(P,'bandpass',f0*2.1,7,g),b=filt(P,'bandpass',f0*3.4,8,g),m=P.ctx.createGain(),o=osc(P,'sawtooth',f0/7,t,t+d+0.2,m),n;m.gain.value=1;o.frequency.linearRampToValueAtTime(f1/6,t+d*0.6);o.frequency.linearRampToValueAtTime(f1/8,t+d);
+    m.connect(a);m.connect(b);[a,b].forEach(function(x,i){x.frequency.setValueAtTime(f0*(i?3.4:2.1),t);x.frequency.linearRampToValueAtTime(f1*(i?3.4:2.1),t+d*0.7);});n=P.ctx.createGain();n.gain.value=0.35;hiss(P,t,d+0.1,n);n.connect(a);}
+  function whoosh(P,t,d,f0,f1,v){if(late(P,t))return;var g=amp(P,t,d*0.45,v*0.4,0,d*0.2),b=filt(P,'bandpass',f0,0.9,g);b.frequency.setValueAtTime(f0,t);b.frequency.exponentialRampToValueAtTime(f1,t+d);hiss(P,t,d*2,b);}
+  function shimmer(P,t,n,gap,v,base){var S=[0,2,4,7,9,12,14,16,19];for(var i=0;i<n;i++)bell(P,t+i*gap,(base||86)+S[i%9]-(i%9>5?0:0),0.55,v*(1-i/n*0.5));}
+  function coins(P,t,n,v){for(var i=0;i<n;i++)clink(P,t+0.05+i*0.043+(i*7%5)*0.011,v*(1-i/n*0.6),1500+((i*733)%900));}
+  horn=soon(horn);bell=soon(bell);pluck=soon(pluck);pad=soon(pad);bass=soon(bass);choir=soon(choir);boom=soon(boom);knock=soon(knock);clink=soon(clink);creak=soon(creak);whoosh=soon(whoosh);
+  function lead(P,t0,notes,v,o){notes.forEach(function(n,i){var t=t0+n[0]*BEAT,d=n[1]*BEAT,last=i===notes.length-1,big=n[1]>=1;if(o.pluck)pluck(P,t,n[2],v*o.pluck);if(o.bell)bell(P,t,n[2],big?2.2:0.9,v*o.bell*(big?1:0.8));if(o.horn)horn(P,t,n[2],last?Math.min(d,o.last||0.9):d*0.92,v*o.horn);if(o.oct)bell(P,t,n[2]+12>98?n[2]:n[2]+12,1.1,v*o.oct);if(o.low)horn(P,t,n[2]-12,last?Math.min(d,o.last||0.9):d*0.92,v*o.low);});}
+  function chord(P,t,ms,b,d,v,o){pad(P,t,ms,d,v,o&&o.open);if(b)bass(P,t,b,d,v*0.9);if(o&&o.choir)choir(P,t,ms.map(function(m){return m+(m<62?12:0);}),d,v*o.choir);}
+  /* ---- the sounds. t0 = start; times in o are ms, as in the animation ---- */
+  var D=[62,66,69],DEF={
+    /* the reward itself. r = rarity 0..5 */
+    motif:function(P,t,o){var r=o.r|0,B=BEAT,full=r>=4;
+      if(r===0)lead(P,t,CORE,0.85,{pluck:1,bell:0.55});
+      else if(r===1)lead(P,t,CORE,0.9,{pluck:0.8,bell:0.8,horn:0.25,last:0.5});
+      else lead(P,t,full?CORE.concat(ANSWER):CORE,1,{bell:0.85,horn:r===2?0.55:0.8,oct:r>=3?0.16:0,low:r>=3?0.35:0,last:r===2?0.7:r===3?1:1.7});
+      if(r<2)chord(P,t+1.5*B,D,0,r?0.7:0.35,r?0.9:0.55);
+      if(r===1)bell(P,t+1.5*B,74,1.6,0.4);
+      if(r===2||r===3){bass(P,t,50,0.5,0.6);bass(P,t+0.5*B,57,0.3,0.45);chord(P,t+1.5*B,D.concat(r>2?[74]:[]),50,r>2?1.4:1,r>2?1.15:0.95,{open:r>2?2000:1600});[74,81].forEach(function(m,i){bell(P,t+(1.5+0.02*i)*B,m,2,0.35);});}
+      if(r===3)shimmer(P,t+1.75*B,6,0.075,0.2,86);
+      if(full){chord(P,t,[62,66,69],50,1.4*B,0.9,{open:1500});chord(P,t+1.5*B,[59,62,66,71],43+12,1.45*B,1,{open:1800,choir:r===5?0.5:0});chord(P,t+3*B,[57,62,64,69],57,1.2*B,1.05,{open:2100,choir:r===5?0.6:0});boom(P,t+3*B,0.35);bass(P,t+4.25*B,57,0.09,0.8);
+        boom(P,t+4.5*B,r===5?1:0.75);chord(P,t+4.5*B,[62,66,69,74,78],50,r===5?2.4:1.9,1.3,{open:2500,choir:r===5?1:0.45});[74,78,81].forEach(function(m,i){bell(P,t+4.5*B+i*0.03,m,2.6,0.4);});shimmer(P,t+4.8*B,r===5?9:7,r===5?0.085:0.08,0.2,86);
+        if(r===5){whoosh(P,t+3.2*B,1.3*B,500,2600,0.5);lead(P,t+4.5*B+0.72,[[0,0.5,81],[0.5,0.75,86],[1.25,0.25,83],[1.5,3,90]].map(function(n){return [n[0]*0.6,n[1]*0.6,n[2]];}),0.32,{bell:1});}}},
+    /* the wait: rattling wood, a hinge that gives, a held open fifth that gains a voice each time the light climbs. Ends dead at o.quiet */
+    tension:function(P,t,o){var q=o.quiet/1000,r=o.r|0,st=o.steps||[],metal=o.metal|0,b=P.bus,x=P.ctx.createGain(),V=[57,64,69,71,76],i;x.gain.setValueAtTime(1,Math.max(0,t));if(t+q>0.03){x.gain.setValueAtTime(1,Math.max(0,t+q-0.025));x.gain.linearRampToValueAtTime(0,t+q);}else x.gain.setValueAtTime(0,0);x.connect(P.dry);P.bus=x; /* no echo: the hush has to be a hush */var end=P.end;
+      (o.hits||[]).forEach(function(h,i){var k=i/Math.max(1,o.hits.length-1);knock(P,t+h/1000,0.32+0.4*k,(i%2?1.12:0.94)*(metal>2?0.82:1));if(metal&&i%2)clink(P,t+h/1000+0.012,0.4+0.5*k,1250+i*37%300);});
+      creak(P,t+0.03,Math.min(0.42,q*0.4),190,270,0.42);if(q>0.8)creak(P,t+q*0.52,q*0.36,230,390,0.5);
+      whoosh(P,t+q*0.35,q*1.45,380,1900,0.16+r*0.07);
+      for(i=0;i<=st.length;i++){var at=i?st[i-1]/1000:q*0.15,d=q-at;if(d<0.05||late(P,t+at))continue;if(r||!i){var g=amp(P,t+at,d*0.95,0.05+0.012*r,0,0.05),l=filt(P,'lowpass',600,2,g);l.frequency.setValueAtTime(420,t+at);l.frequency.linearRampToValueAtTime(900+r*330,t+q);osc(P,'sawtooth',hz(V[i%5]),t+at,t+q+0.05,l,-7);osc(P,'sawtooth',hz(V[i%5]),t+at,t+q+0.05,l,7);}
+        if(i){bell(P,t+at,V[i%5]+12,0.5,0.42);boom(P,t+at,0.16+0.05*i);}}
+      P.bus=b;P.end=Math.max(end,P.end,t+q+0.1);},
+    /* the lid flies open */
+    open:function(P,t,o){var r=o.r|0;boom(P,t,[0.4,0.45,0.6,0.7,0.95,1.15][r]);knock(P,t,0.9,0.8);clink(P,t,0.9,1180);whoosh(P,t,0.3+r*0.05,700,2600,0.4+r*0.09);coins(P,t+0.12,5+r*2,0.42);},
+    chest:function(P,t,o){DEF.tension(P,t,o);DEF.open(P,t+o.B/1000,o);DEF.motif(P,t+o.B/1000,o);},
+    land:function(P,t,o){boom(P,t,0.4);knock(P,t,0.7,0.8);knock(P,t+0.09,0.3,1);if(o.metal)clink(P,t+0.01,0.5,1100);},
+    /* o.at = the moment the new number lands: the long note */
+    level:function(P,t,o){var L=(o.at||1550)/1000,s=t+L-1.5*BEAT;if(L>1)whoosh(P,t+0.1,L-0.6,300,1500,0.22);pad(P,Math.max(t+0.02,s-0.35),[57,62,64],1.5*BEAT+0.3,0.55,1100);
+      lead(P,s,LEVEL,0.95,{bell:0.8,horn:0.7,oct:0.12,last:1});bass(P,s,57,0.5,0.55);boom(P,t+L,0.6);chord(P,t+L,[62,66,69,74],50,1.1,1.1,{open:2200});[78,81].forEach(function(m){bell(P,t+L+0.02,m,2,0.35);});shimmer(P,t+L+0.3,5,0.07,0.22,90);},
+    theme:function(P,t,o){var B=BEAT,H=[[0,1.4,[62,66,69],50],[1.5,1.4,[59,62,66,71],59],[3,1.4,[57,61,64,69],57],[4.5,1.4,[57,61,66,69],54],[6,1.4,[59,62,67,71],55],[7.5,1.4,[57,62,66,69],54],[9,1.9,[57,62,64,69],57],[11,1.9,[59,62,66,67,74],55],[13,0.45,[57,61,64,69],57]];
+      lead(P,t,THEME,0.95,{bell:0.7,horn:0.8,oct:0.13,low:0.32,last:1.2});H.forEach(function(h,i){chord(P,t+h[0]*B,h[2],h[3],h[1]*B,0.85+i*0.04,{open:1500+i*120,choir:i<2?0.25:0.3+i*0.05});});
+      [0,3,6,9,11].forEach(function(b,i){boom(P,t+b*B,i===4?0.7:0.4);});for(var i=0;i<9;i++)boom(P,t+(11.9+i*0.17)*B,0.1+i*0.035);whoosh(P,t+11.6*B,1.8*B,400,2600,0.5);
+      var e=t+13.5*B;boom(P,e,1.15);chord(P,e,[62,66,69,74,78],50,1.25,1.35,{open:2600,choir:0.9});[74,78,81,86].forEach(function(m,i){bell(P,e+i*0.035,m,1.9,0.36);});shimmer(P,e+0.25,9,0.09,0.2,86);},
+    finale:function(P,t,o){DEF.tension(P,t,o);DEF.open(P,t+o.B/1000,o);DEF.theme(P,t+o.B/1000,o);},
+    /* a habit ticked off: one soft wooden note, the first of the motif */
+    tick:function(P,t){pluck(P,t,81,0.3);knock(P,t,0.07,1.2);}};
+  var GAIN={motif:[0.54,0.61,0.68,0.76,0.86,0.96],level:0.76,finale:0.88,theme:0.88,land:0.45,tick:0.6};
+  function gainOf(n,o){var g=GAIN[n==='chest'||n==='open'?'motif':n]||0.7;return typeof g==='number'?g:g[o.r|0];}
+  function schedule(ctx,name,o,t0){o=o||{};var P=player(ctx,gainOf(name,o),name==='tick'?0.12:0.32+0.04*(o.r|0));P.t0=t0;DEF[name](P,t0,o);return P;}
+
+  /* ---- live playing ---- */
+  var A={ctx:null,sleep:0,live:[],n:0};
+  function on(){return typeof state!=='undefined'&&!!state&&state.snd!==false;}
+  function make(){if(A.ctx)return A.ctx;var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
+    /* iPhone: mix with other apps and stay quiet when the phone is on silent */
+    try{if(navigator.audioSession)navigator.audioSession.type='ambient';}catch(e){}
+    try{A.ctx=new C({latencyHint:'interactive'});kit(A.ctx);}catch(e){A.ctx=null;}return A.ctx;}
+  function rest(ms){clearTimeout(A.sleep);A.sleep=setTimeout(function(){var c=A.ctx;if(c&&c.state==='running')try{c.suspend().then(null,function(){});}catch(e){}},ms);}
+  /* wake the sound card a moment before it is needed, so the sound starts together with the picture */
+  function warm(){if(!on()||document.hidden)return;var c=make();if(!c)return;try{if(c.state!=='running'){var p=c.resume();if(p&&p.then)p.then(null,function(){});}}catch(e){}if(!A.live.length)rest(4000);}
+  /* o.t = performance.now() of the moment the animation started: a sound card that wakes up late joins in at the right place */
+  function play(name,o){o=o||{};if(!on()||document.hidden)return null;var c=make();if(!c)return null;var h={name:name,P:null,dead:false},at=o.t||performance.now();A.live.push(h);A.n++;clearTimeout(A.sleep);
+    var go=function(){if(h.dead||h.P)return;if(c.state!=='running'){drop(h);return;}var gone=(performance.now()-at)/1000,lat=Math.min(0.08,c.outputLatency||c.baseLatency||0);if(gone>1.5&&name!=='finale'&&name!=='chest'){drop(h);return;}
+        h.P=schedule(c,name,o,c.currentTime+Math.max(-gone-lat,-20)+(gone<0.01?0.012:0));h.pump=setInterval(function(){pump(h.P);if(!h.P.q.length){clearInterval(h.pump);h.to=setTimeout(function(){drop(h);},Math.max(0.1,h.P.end-c.currentTime)*1000+300);}},120);};
+    if(c.state==='running')go();else{var p=null;try{p=c.resume();}catch(e){}if(p&&p.then)p.then(go,function(){drop(h);});setTimeout(function(){if(!h.P&&!h.dead)drop(h);},1600);}
+    return h;}
+  function drop(h){h.dead=true;clearTimeout(h.to);clearInterval(h.pump);var i=A.live.indexOf(h);if(i>=0)A.live.splice(i,1);if(h.P)try{h.P.fade.forEach(function(g){g.disconnect();});}catch(e){}if(!A.live.length)rest(1200);}
+  function stop(h,ms){if(!h||h.dead)return;if(!h.P){drop(h);return;}var t=A.ctx.currentTime,d=(ms||90)/1000;clearInterval(h.pump);h.P.q=[];h.P.fade.forEach(function(n){var g=n.gain;try{g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+d);}catch(e){}});clearTimeout(h.to);h.to=setTimeout(function(){drop(h);},d*1000+60);}
+  function stopAll(ms){A.live.slice().forEach(function(h){stop(h,ms);});}
+  document.addEventListener('visibilitychange',function(){if(document.hidden){A.live.slice().forEach(drop);if(A.ctx&&A.ctx.state==='running')try{A.ctx.suspend().then(null,function(){});}catch(e){}}});
+  /* the browser only allows sound after a touch: the first one wakes it, once */
+  ['pointerup','click','keydown'].forEach(function(n){document.addEventListener(n,function f(){if(A.ctx||!on())return;warm();},true);});
+  /* Settings */
+  function card(){return setRow('Sounds','The chest tune, level-ups and finished quests. Other music keeps playing.','<button class="jsw" role="switch" data-act="snd" aria-checked="'+on()+'" aria-label="Sounds"><i></i></button>');}
+  document.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('[data-act="snd"]'):null;if(!b||!state)return;state.snd=!on();if(!on())stopAll(40);commit();if(on())play('motif',{r:0});var n=document.querySelector('[data-act="snd"]');if(n)n.focus({preventScroll:true});});
+  return {on:on,play:play,stop:stop,stopAll:stopAll,warm:warm,card:card,schedule:schedule,pump:pump,BEAT:BEAT,CORE:CORE,ANSWER:ANSWER,LEVEL:LEVEL,THEME:THEME,THEME_END:THEME_END,A:A};})();

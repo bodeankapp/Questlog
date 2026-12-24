@@ -1,7 +1,7 @@
 /* Life Questlog: game feel. Opening a chest as a short event, and small effects when something is ticked off
    (pop, sparks, XP flying to the bar, critical hits, the last habit of the day). Loaded after app-lore.js.
    Everything animates transform and opacity only (Web Animations), lives outside #app so a render never restarts it,
-   and removes its own nodes. One switch in Settings turns it off (state.fx === false). No sound. */
+   and removes its own nodes. One switch in Settings turns it off (state.fx === false). Sound: app-sound.js, called from here so it hits together with picture and buzz. */
 'use strict';
 function juiceOn(){return !!state&&state.fx!==false;}
 function jReduced(){try{return matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}}
@@ -19,88 +19,134 @@ function jSparks(host,x,y,n,col,dist,dur,delay){for(var i=0;i<n;i++){var a=(i+Ma
     if(delay)s.style.opacity=0;}}
 
 /* ---------- settings ---------- */
-function juiceCard(){var on=juiceOn();return setRow('Effects and vibration','Sparks, chest openings and a tiny buzz when you tick something off.','<button class="jsw" role="switch" data-act="juice-fx" aria-checked="'+on+'" aria-label="Effects and vibration"><i></i></button>');}
+function juiceCard(){var on=juiceOn();return setRow('Effects and vibration','Sparks, chest openings and a tiny buzz when you tick something off.','<button class="jsw" role="switch" data-act="juice-fx" aria-checked="'+on+'" aria-label="Effects and vibration"><i></i></button>')+(typeof SND!=='undefined'?SND.card():'');}
 
 /* ---------- opening a chest ---------- */
 /* ui.modal type 'loot' first shows as a closed chest; m.juiced marks it opened, and then the normal loot window is drawn.
    ui.modal stays set the whole time, so level-ups, achievement cards and companion messages keep waiting. */
-var JC={m:null,el:null,t:0,run:false,at:0,ts:[]};
+var JC={m:null,el:null,t:0,run:false,at:0,ts:[],snd:null};
 var JCOL={common:'#c3cbd6',uncommon:'#58d68d',rare:'#55aaff',ultra:'#c486ff',legendary:'#ffb432',mythic:'#ff5c7a'},JORD=['common','uncommon','rare','ultra','legendary','mythic'];
-var JC_SHAKE=620,JC_MAX=2300,JC_FADE=180; /* ms: JC_MAX + JC_FADE stays under 2.5 s */
+var JTIER=['wood','iron','gold','legend','mythic'],JTOF=[0,0,1,2,3,4],JC_FADE=180;
+function jSnd(n,o){return typeof SND!=='undefined'?SND.play(n,o):null;}
+/* The script of one opening, in ms, per rarity 0..5. Picture, sound and buzz all read it, so they hit at the same moment.
+   quiet = the rattling stops and everything freezes, B = the lid flies open, land = the best item lands (on the long note of the motif), end = the loot window.
+   hits = every rattle, steps = every time the light climbs one rarity (only up, and never further than what is inside). */
+function jcPlan(r){var B=[760,900,1200,1450,1750,2050][r],hold=[110,130,170,220,290,340][r],P={r:r,B:B,quiet:B-hold,land:B+(r>3?1800:600),end:[1960,2280,2700,3000,4150,4300][r],hits:[],steps:[]},t=50,i;
+  while(t<P.quiet-45){P.hits.push(Math.round(t));t+=150-88*(t/P.quiet);}for(i=1;i<=r;i++)P.steps.push(Math.round(P.quiet*(0.22+0.68*i/r)));return P;}
+/* [[at,length],...] in ms -> the on/off list the phone wants */
+function jPat(ev){var p=[0],t=0;ev.sort(function(a,b){return a[0]-b[0];}).forEach(function(e){var at=Math.max(e[0],t+12);p.push(Math.round(at-t),Math.round(e[1]));t=at+e[1];});return p.length>98?p.slice(0,97):p;}
+/* the buzz of a chest: the rattle grows, silence, one hard hit on the opening, then the rhythm of the motif for the rarer ones */
+function jcBuzz(P){var r=P.r,n=P.hits.length,ev=P.hits.map(function(h,i){return [h,Math.round(6+(i/n)*(8+r*5))];});ev.push([P.B,[38,46,60,78,105,140][r]]);
+  if(r>1)ev.push([P.B+200,14+r*3],[P.B+500,12+r*2],[P.B+600,30+r*14]);if(r>3)ev.push([P.B+1200,24],[P.B+1400,34],[P.B+1700,18],[P.B+1800,r>4?170:120]);return jPat(ev);}
 /* called by modalView on every render; true means the closed chest is showing and no window should be drawn */
-function juiceModal(m){if(!m||m.type!=='loot'||m.juiced||!juiceOn()||!jCan()){if(JC.el&&JC.m!==m)jcDrop();return false;}
+function juiceModal(m){if(!m||m.type!=='loot'||m.juiced||!juiceOn()||!jCan()){if(JC.el&&JC.m!==m)jcDrop();
+    if(m&&m.type==='loot'&&!m.juiced&&!m.sung){m.sung=1;jSnd('motif',{r:jcBest(jcItems(m))});}return false;} /* effects off: the window comes at once, with only the tune */
   if(JC.m!==m)jcShow(m);return true;}
-function jcDrop(){JC.ts.forEach(clearTimeout);JC.ts=[];if(JC.el&&JC.el.parentNode)JC.el.remove();JC.el=null;JC.m=null;JC.run=false;}
-function jcArt(m){return iaArt(/Monthly|Boss/.test(m.title||'')?'chest-gold':/Weekly|Echo/.test(m.title||'')?'chest-iron':'chest-wood',{size:140},ic('chest'));}
-function jcShow(m){jcDrop();JC.m=m;JC.at=performance.now();
-  var e=jEl('jc'),art=jcArt(m);e.id='jchest';e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');e.setAttribute('aria-label',m.title||'Chest');e.tabIndex=-1;
-  e.innerHTML='<div class="jc-tint"></div><div class="jc-in"><div class="cap jc-cap">'+esc(m.title||'Chest')+'</div>'+
-    '<div class="jc-box"><div class="jc-sun"></div><div class="jc-beam"></div><div class="jc-sh"><div class="jc-ch"><div class="jc-half jc-base">'+art+'</div><div class="jc-mouth"></div><div class="jc-half jc-lid">'+art+'</div><div class="jc-seam"></div></div></div></div>'+
-    '<div class="jc-line"><button type="button" class="jc-tap">Tap to open</button></div></div>';
-  JC.el=e;document.body.appendChild(e);
+function jcDrop(){JC.ts.forEach(clearTimeout);JC.ts=[];if(JC.snd&&typeof SND!=='undefined')SND.stop(JC.snd,60);JC.snd=null;if(JC.el&&JC.el.parentNode)JC.el.remove();JC.el=null;JC.m=null;JC.run=false;}
+function jcKind(m){return /Monthly|Boss/.test(m.title||'')?2:/Weekly|Echo/.test(m.title||'')?1:0;}
+function jcSrc(t,f){return 'icons3d/coffer-'+t+'-'+f+'.webp';}
+function jcFrame(t,f,cls){return '<img class="jc-f'+(cls?' '+cls:'')+'" alt="" draggable="false" src="'+jcSrc(t,f)+'"'+(f===0&&t!=='quest'?' onerror="this.onerror=null;this.src=\'sprites/chest-'+(JTIER.indexOf(t)+1)+'.png\'"':'')+'>';}
+/* the light in the seams: a mask over one flat colour */
+function jcLeak(t,col){return '<i class="jc-leak" style="--lc:'+col+';-webkit-mask-image:url('+jcSrc(t,'l')+');mask-image:url('+jcSrc(t,'l')+')"></i>';}
+var JPRE=[];function jcLoad(t){JPRE=[0,1,2,3,'l'].map(function(f){var i=new Image();i.src=jcSrc(t,f);if(i.decode)i.decode().then(null,function(){});return i;});}
+function jcShow(m){jcDrop();JC.m=m;JC.at=performance.now();var k=jcKind(m);
+  var e=jEl('jc');e.id='jchest';e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');e.setAttribute('aria-label',m.title||'Chest');e.tabIndex=-1;
+  e.innerHTML='<div class="jc-sc"><div class="jc-tint"></div><div class="jc-in"><div class="cap jc-cap">'+esc(m.title||'Chest')+'</div>'+
+    '<div class="jc-box"><div class="jc-sun"></div><div class="jc-rays"></div><div class="jc-sh"><div class="jc-ch">'+jcFrame(JTIER[k],0,'jc-b0')+'</div></div><div class="jc-beam"></div><div class="jc-mouth"></div></div>'+
+    '<div class="jc-line"><button type="button" class="jc-tap">Tap to open</button></div></div></div>';
+  JC.el=e;document.body.appendChild(e);jcLoad(JTIER[Math.max(k,JTOF[jcBest(jcItems(m))])]);if(typeof SND!=='undefined')SND.warm();
   e.addEventListener('click',jcTap);
   e.addEventListener('keydown',function(k){if(k.key==='Escape'||(JC.run&&(k.key==='Enter'||k.key===' '))){k.preventDefault();jcEnd();}});
   var b=e.querySelector('.jc-tap');try{b.focus({preventScroll:true});}catch(x){}
+  JC.at=performance.now(); /* counted from here: building it may take a slow phone a while */
   jA(e,[{opacity:0},{opacity:1}],{duration:160});
   if(jReduced())return;
+  jSnd('land',{metal:k,t:JC.at+276});JC.ts.push(setTimeout(function(){jBuzz(14);},276));
   jA(e.querySelector('.jc-sh'),[{transform:'translate3d(0,-70vh,0) scale(1,1.08)'},{transform:'translate3d(0,0,0) scale(1.14,.82)',offset:0.6,easing:'ease-out'},{transform:'translate3d(0,-14px,0) scale(.96,1.05)',offset:0.78,easing:'ease-in'},{transform:'none'}],{duration:460,easing:'cubic-bezier(.5,0,.9,.6)'});
   jA(e.querySelector('.jc-ch'),[{transform:'none'},{transform:'none',offset:0.62},{transform:'rotate(-5deg)',offset:0.68},{transform:'rotate(5deg) translate3d(0,-4px,0)',offset:0.75},{transform:'rotate(-4deg)',offset:0.82},{transform:'rotate(2deg)',offset:0.89},{transform:'none'}],{duration:1700,delay:300,iterations:Infinity});
   jA(b,[{opacity:0,transform:'translate3d(0,8px,0)'},{opacity:1,transform:'none'}],{duration:220,delay:320});}
 /* first tap opens, the next one skips to the end */
 function jcTap(){if(!JC.el||!JC.m)return;var dt=performance.now()-JC.at;if(JC.run){if(dt>180)jcEnd();return;}if(dt>220)jcOpen();} /* the short waits keep a double tap from opening or skipping by accident */
-function jcEnd(){var e=JC.el,m=JC.m;if(!e||!m)return;m.juiced=true;JC.ts.forEach(clearTimeout);JC.ts=[];JC.el=JC.m=null;JC.run=false;
+function jcEnd(){var e=JC.el,m=JC.m,P=JC.plan;if(!e||!m)return;m.juiced=true;JC.ts.forEach(clearTimeout);JC.ts=[];
+  /* skipped before the lid opened: the wait stops, the tune still comes */
+  if(JC.run&&P&&JC.snd&&performance.now()-JC.at<P.B){SND.stop(JC.snd,60);jSnd('motif',{r:P.r});}
+  if(JC.run&&P&&performance.now()-JC.at<P.land)jBuzz(24);
+  JC.snd=null;JC.el=JC.m=null;JC.run=false;
   if(ui.modal===m)render();
   /* the fading layer keeps catching taps for a moment, so a skip tap never lands on "Equip" or closes the loot window */
   jA(e,[{opacity:1},{opacity:0}],{duration:JC_FADE,easing:'ease-out'});setTimeout(function(){if(e.parentNode)e.remove();},JC_FADE+80);}
-function jcItems(m){return m.ids.map(function(id){var i=findBag(id),it=i>=0?resolveItem(state.inventory[i],lvl()):null;return {it:it,r:it?JORD.indexOf(it.rarity):-1};}).sort(function(a,b){return a.r-b.r;});} /* the best one comes last */
-function jcOpen(){var e=JC.el,m=JC.m,L=jcItems(m),best=Math.max(0,L.length?L[L.length-1].r:0),col=JCOL[JORD[best]],q=function(s){return e.querySelector(s);};
-  JC.run=true;JC.at=performance.now();e.classList.add('run');e.style.setProperty('--jc',col);
-  var box=q('.jc-box'),y0=box.getBoundingClientRect().top;
-  if(jReduced()){jA(q('.jc-tint'),[{opacity:0},{opacity:1}],{duration:240});jBuzz(20);JC.ts.push(setTimeout(jcEnd,300));return;}
+function jcItems(m){return (m.ids||[]).map(function(id){var i=findBag(id),it=i>=0?resolveItem(state.inventory[i],lvl()):null;return {it:it,r:it?JORD.indexOf(it.rarity):-1};}).sort(function(a,b){return a.r-b.r;});} /* the best one comes last */
+function jcBest(L){return Math.max(0,L.length?L[L.length-1].r:0);}
+/* the rattle of the chest, the light that climbs, the freeze and the lid. Also used by the quest finale. host = .jc-ch, rays = .jc-rays, sc = what shakes with it */
+function jcBurst(o){var P=o.plan,r=P.r,B=P.B,n=P.hits.length,T=B+520,kf=[{transform:'none',offset:0}],sk=[{transform:'none',offset:0}],i,ch=o.host,amp=1+r*0.28;
+  ch.getAnimations&&ch.getAnimations().forEach(function(a){a.cancel();});
+  P.hits.forEach(function(h,i){var k=i/n,s=i%2?1:-1,a=(1.6+k*5.5)*amp,g=1+k*0.05,q=(h+34)/T;kf.push({transform:'none',offset:h/T},{transform:'translate3d('+(s*a*0.6).toFixed(1)+'px,'+(-a*0.55).toFixed(1)+'px,0) rotate('+(s*a*0.62).toFixed(2)+'deg) scale('+g.toFixed(3)+')',offset:q});
+    var b=k*k*(1+r*1.25);sk.push({transform:'none',offset:h/T},{transform:'translate3d('+(-s*b).toFixed(1)+'px,'+(b*0.6).toFixed(1)+'px,0)',offset:q});});
+  kf.push({transform:'scale(1.07,.93)',offset:P.quiet/T},{transform:'scale(1.09,.91)',offset:B/T},{transform:'scale(.93,1.1) translate3d(0,-6px,0)',offset:(B+80)/T},{transform:'scale(1.03,.98)',offset:(B+210)/T},{transform:'none',offset:1});
+  /* the hit: the whole screen jumps, harder for rarer, and rings out */
+  var S=[3,4,7,10,15,20][r];sk.push({transform:'none',offset:P.quiet/T},{transform:'scale('+(1+r*0.006)+')',offset:(B-4)/T});[1,-0.8,0.62,-0.46,0.32,-0.2,0.1].forEach(function(f,i){sk.push({transform:'translate3d('+(f*S*0.7).toFixed(1)+'px,'+(-Math.abs(f)*S*(i%2?-1:1)).toFixed(1)+'px,0) rotate('+(f*S*0.055).toFixed(2)+'deg)',offset:(B+18+i*58)/T});});sk.push({transform:'none',offset:1});
+  jA(ch,kf,{duration:T});jA(o.sc,sk,{duration:T});
+  /* frames: closed, ajar in the freeze, half, open. A chest with something rare inside turns into its true form at the last climb */
+  var up=o.tier!==o.from,tp=up?P.steps[P.steps.length-1]:0,q=function(f){return ch.querySelector('.jc-t'+f);},show=function(el,a,b){if(!el)return;var k=[{opacity:0,offset:0}],D=P.end;if(a>0)k.push({opacity:0,offset:a/D},{opacity:1,offset:Math.min(1,(a+1)/D)});else k[0].opacity=1;if(b)k.push({opacity:1,offset:(b-1)/D},{opacity:0,offset:b/D},{opacity:0,offset:1});else k.push({opacity:1,offset:1});jA(el,k,{duration:D});};
+  if(up)show(ch.querySelector('.jc-b0'),0,tp);show(q(0),tp,P.quiet);show(q(1),P.quiet,B+45);show(q(2),B+45,B+120);show(q(3),B+120);
+  /* light: one layer of seam light and one glow per climb; each new colour comes in with a kick */
+  var lk=ch.querySelectorAll('.jc-leak'),hl=o.rays.querySelectorAll('.jc-halo'),ry=o.rays.querySelectorAll('.jc-ray'),at=[0].concat(P.steps);
+  [].forEach.call(lk,function(l,i){var a=at[i],b=at[i+1]||P.quiet,last=i===lk.length-1,D=B+140;jA(l,[{opacity:0,offset:0},{opacity:0,offset:a/D},{opacity:i?1:0.12,offset:Math.min(0.97,(a+40)/D)},{opacity:last?1:0.75,offset:b/D},{opacity:last?1:0,offset:Math.min(0.985,(last?B:b+90)/D)},{opacity:0,offset:1}],{duration:D});});
+  [].forEach.call(hl,function(l,i){var a=at[i],b=at[i+1]||B,last=i===hl.length-1,D=last?P.end:b+160;jA(l,[{opacity:0,transform:'scale(.4)',offset:0},{opacity:0,transform:'scale('+(0.45+i*0.06)+')',offset:a/D},{opacity:0.75,transform:'scale('+(0.72+i*0.09)+')',offset:(a+60)/D},{opacity:0.5,transform:'scale('+(0.62+i*0.09)+')',offset:Math.min(0.96,(a+170)/D)},{opacity:0.62,transform:'scale('+(0.72+i*0.09)+')',offset:Math.min(0.97,b/D)}].concat(last?[{opacity:1,transform:'scale(1.35)',offset:(B+70)/D},{opacity:0.55,transform:'scale(1.15)',offset:1}]:[{opacity:0,transform:'scale(1)',offset:1}]),{duration:D});});
+  [].forEach.call(ry,function(l,i){var s=+l.getAttribute('data-s'),ang=+l.getAttribute('data-a'),a=at[s]+(i%3)*22,D=B+90,R='rotate('+ang+'deg) ',nx=at[s+1];if(nx){D=nx+90;jA(l,[{opacity:0,transform:R+'scale(.4,0)',offset:0},{opacity:0,transform:R+'scale(.4,0)',offset:a/D},{opacity:0.9,transform:R+'scale(1,.62)',offset:Math.min(0.92,(a+70)/D)},{opacity:0.7,transform:R+'scale(.9,.6)',offset:Math.min(0.95,nx/D)},{opacity:0,transform:R+'scale(.5,.8)',offset:1}],{duration:D});return;}jA(l,[{opacity:0,transform:R+'scale(.4,0)',offset:0},{opacity:0,transform:R+'scale(.4,0)',offset:a/D},{opacity:0.95,transform:R+'scale(1,.7)',offset:Math.min(0.9,(a+70)/D)},{opacity:0.7,transform:'rotate('+(ang+(i%2?5:-5))+'deg) scale(.8,.62)',offset:P.quiet/D},{opacity:1,transform:'rotate('+(ang+(i%2?5:-5))+'deg) scale(1.25,1)',offset:B/D},{opacity:0,transform:R+'scale(1.6,1.5)',offset:1}],{duration:D});});}
+/* the layers jcBurst moves */
+function jcLayers(host,rays,tier,cols){host.insertAdjacentHTML('beforeend',[0,1,2,3].map(function(f){return jcFrame(tier,f,'jc-t'+f);}).join('')+cols.map(function(c){return jcLeak(tier,c);}).join(''));[].forEach.call(host.querySelectorAll('.jc-t0,.jc-t1,.jc-t2,.jc-t3'),function(x){x.style.opacity=0;});
+  var A=[-58,34,-20,62,-40,12,48,-68],F=[-84,-62,-41,-22,-4,15,35,55,80],h='',n=0;cols.forEach(function(c,i){h+='<i class="jc-halo" style="--jc:'+c+'"></i>';});cols.forEach(function(c,i){var z=i===cols.length-1,m=!i?0:z?Math.min(9,3+i*2):2;for(var k=0;k<m;k++)h+='<i class="jc-ray" data-s="'+i+'" data-a="'+(z?F[Math.round(k*8/Math.max(1,m-1))]:A[n++%8])+'" style="--jc:'+c+'"></i>';});rays.innerHTML=h;}
+function jcOpen(){var e=JC.el,m=JC.m,L=jcItems(m),best=jcBest(L),col=JCOL[JORD[best]],q=function(s){return e.querySelector(s);},P=JC.plan=jcPlan(best),k=jcKind(m),tier=JTIER[Math.max(k,JTOF[best])];
+  JC.ts.forEach(clearTimeout);JC.ts=[];JC.run=true;JC.at=performance.now();q('.jc-sh').getAnimations&&q('.jc-sh').getAnimations().forEach(function(a){a.finish();});
+  var box=q('.jc-box'),b0=box.getBoundingClientRect(),y0=b0.top+b0.height/2;e.classList.add('run');e.style.setProperty('--jc',col);
+  if(jReduced()){jA(q('.jc-tint'),[{opacity:0},{opacity:1}],{duration:240});jBuzz(20);jSnd('motif',{r:best});JC.ts.push(setTimeout(jcEnd,300));return;}
+  JC.snd=jSnd('chest',{r:best,B:P.B,quiet:P.quiet,hits:P.hits,steps:P.steps,metal:Math.max(k,JTOF[best]),t:JC.at});jBuzz(jcBuzz(P));
   /* the contents enter the page only now */
   var gm=/\+(\d+) gold/.exec(m.note||''),gold=gm?+gm[1]:0,rest=(m.note||'').split(', ').filter(function(x){return x&&!/^\+\d+ gold$/.test(x);});
   q('.jc-line').innerHTML=(gold?'<span class="jc-gold num"><i class="coin"></i><span class="jc-n"><i>+'+gold+'</i><b>+0</b></span></span>':'')+(rest.length?'<span class="jc-rest">'+esc(rest.join(' · '))+'</span>':'');
-  var wrap=jEl('jc-items'+(L.length===1?' one':''));
+  var wrap=jEl('jc-items'+(L.length===1?' one':'')),pic=function(it){return typeof SPRITE!=='undefined'&&SPRITE.forItem(it)?SPRITE.img(it):GEARICON.svg(it,'gi-n');};
   wrap.innerHTML=L.map(function(x){var it=x.it,r=x.r;if(!it)return '<div class="jc-it" style="--jc:#c3cbd6"><div class="jc-tx"><b>Storage was full</b><span>Sold for gold</span></div></div>';
-    return '<div class="jc-it jr'+r+'" style="--jc:'+JCOL[it.rarity]+'"><span class="jc-ic">'+(typeof SPRITE!=='undefined'&&SPRITE.forItem(it)?SPRITE.img(it):GEARICON.svg(it,'gi-n'))+'</span><div class="jc-tx"><span>'+rlabel(it.rarity)+' · '+SLOTNAME[it.slot]+'</span><b>'+esc(it.name)+'</b></div>'+(r>=3?'<i class="jc-shine"></i>':'')+'<i class="jc-fl"></i></div>';}).join('');
+    return '<div class="jc-it jr'+r+'" style="--jc:'+JCOL[it.rarity]+'"><span class="jc-ic">'+pic(it)+'</span><div class="jc-tx"><span>'+rlabel(it.rarity)+' · '+SLOTNAME[it.slot]+'</span><b>'+esc(it.name)+'</b></div>'+(r>=3?'<i class="jc-shine"></i>':'')+'<i class="jc-fl"></i></div>';}).join('');
   q('.jc-in').appendChild(wrap);
+  jcLayers(q('.jc-ch'),q('.jc-rays'),tier,JORD.slice(0,best+1).map(function(x){return JCOL[x];}));if(tier===JTIER[k])q('.jc-b0').remove();
   /* one layout read, then only writes */
-  var rows=[].slice.call(wrap.children),er=e.getBoundingClientRect(),br=box.getBoundingClientRect(),dy=y0-br.top,rr=rows.map(function(x){return x.getBoundingClientRect();}),cx=br.left+br.width/2-er.left,cy=br.top+br.height*0.45-er.top;
-  var B=JC_SHAKE,fx=jEl('jc-fx');e.appendChild(fx);
-  /* shake, with the light of the best rarity leaking out */
-  jA(q('.jc-cap'),[{transform:'translate3d(0,'+dy+'px,0)',opacity:1},{transform:'translate3d(0,'+(dy-10)+'px,0)',opacity:0}],{duration:120,delay:B-120}); /* out of the way of the flying lid; the loot window repeats the name */
-  jA(box,[{transform:'translate3d(0,'+dy+'px,0)'},{transform:'none'}],{duration:260,delay:B,easing:'cubic-bezier(.2,.9,.3,1)'});
-  var kf=[{transform:'none'}],i;for(i=1;i<13;i++){var amp=2+i*0.55,sg=i%2?1:-1;kf.push({transform:'translate3d('+sg*amp+'px,'+(i%3?0:-amp*0.6)+'px,0) rotate('+sg*amp*0.55+'deg) scale('+(1+i*0.007)+')'});}kf.push({transform:'scale(1.1,.88)'});
-  q('.jc-ch').getAnimations&&q('.jc-ch').getAnimations().forEach(function(a){a.cancel();});
-  jA(q('.jc-ch'),kf,{duration:B,easing:'linear'});
-  jA(q('.jc-ch'),[{transform:'scale(1.1,.88)'},{transform:'scale(.92,1.12)',offset:0.35},{transform:'none'}],{duration:260,delay:B,easing:'ease-out',fill:'forwards'});
-  jA(q('.jc-tint'),[{opacity:0},{opacity:0.9,offset:0.26},{opacity:1,offset:0.3},{opacity:0.55}],{duration:JC_MAX});
-  jA(q('.jc-seam'),[{opacity:0,transform:'scaleX(.1)'},{opacity:1,transform:'scaleX(.8)',offset:0.4},{opacity:1,transform:'scaleX(1.12)',offset:0.92},{opacity:0,transform:'scaleX(1.25)'}],{duration:B+40});
-  jA(q('.jc-sun'),[{opacity:0,transform:'scale(.35) rotate(0deg)'},{opacity:0.45,transform:'scale(.55) rotate(6deg)',offset:0.1},{opacity:0.9,transform:'scale(.78) rotate(14deg)',offset:0.26},{opacity:0.95,transform:'scale(1.05) rotate(20deg)',offset:0.32},{opacity:best>=3?0.8:0.45,transform:'scale(1) rotate(62deg)'}],{duration:JC_MAX});
-  /* burst: the lid flies off, light and sparks come out */
-  jA(q('.jc-lid'),[{transform:'none',opacity:1},{transform:'translate3d(16px,-74px,0) rotate(16deg)',opacity:1,offset:0.5},{transform:'translate3d(34px,-96px,0) rotate(38deg) scale(.9)',opacity:0}],{duration:480,delay:B,easing:'cubic-bezier(.15,.8,.4,1)'});
-  jA(q('.jc-mouth'),[{opacity:0},{opacity:1}],{duration:50,delay:B});
-  jA(q('.jc-beam'),[{opacity:0,transform:'scaleY(.2)'},{opacity:1,transform:'scaleY(1.1)',offset:0.2},{opacity:0.6,transform:'scaleY(1)'}],{duration:600,delay:B,easing:'ease-out'});
-  jSparks(fx,cx,cy,10+best*2,col,110+best*12,560,B);
-  if(best>=4){var fl=jEl('jc-flash');e.insertBefore(fl,q('.jc-in'));jA(fl,[{opacity:0},{opacity:0.75,offset:0.2},{opacity:0}],{duration:320,delay:B});}
+  var rows=[].slice.call(wrap.children),er=e.getBoundingClientRect(),br=box.getBoundingClientRect(),dy=y0-br.top-br.height/2,rr=rows.map(function(x){return x.getBoundingClientRect();}),cx=br.left+br.width/2-er.left,cy=br.top+br.height*0.52-er.top,Z=JC_ZOOM,cY=cy+dy;
+  var B=P.B,sc=q('.jc-sc'),fx=jEl('jc-fx');sc.appendChild(fx);
+  /* when each row lands: on the notes of the motif, the best one last on the long note */
+  var N=rows.length,slot=best>3?[600,1200,1400,1700]:[200,350,475],lands=rows.map(function(x,i){if(i===N-1)return P.land;var s=N-1<=slot.length?(best>3?slot[i]:slot[slot.length-(N-1)+i]):slot[0]+(P.land-B-150-slot[0])*i/(N-1);return B+s;}),zoomAt=Math.min((lands[0]||P.end)-300,B+(best>3?700:160));zoomAt=Math.max(B+40,zoomAt);
+  jA(q('.jc-cap'),[{transform:'translate3d(0,'+dy+'px,0)',opacity:1},{transform:'translate3d(0,'+(dy-14)+'px,0)',opacity:0}],{duration:160,delay:P.quiet-200}); /* out of the way of the light; the loot window repeats the name */
+  jA(box,[{transform:'translate3d(0,'+dy+'px,0) scale('+Z+')'},{transform:'translate3d(0,'+dy+'px,0) scale('+(Z*1.08)+')',offset:P.quiet/zoomAt},{transform:'translate3d(0,'+dy+'px,0) scale('+Z*1.08+')'}],{duration:zoomAt});
+  jA(box,[{transform:'translate3d(0,'+dy+'px,0) scale('+Z*1.08+')'},{transform:'none'}],{duration:280,delay:zoomAt,easing:'cubic-bezier(.3,.8,.3,1)',fill:'forwards'});
+  jcBurst({plan:P,host:q('.jc-ch'),rays:q('.jc-rays'),sc:sc,tier:tier,from:JTIER[k]});
+  /* everything behind the chest darkens while it waits, then takes the colour */
+  jA(q('.jc-tint'),[{opacity:0},{opacity:0.3,offset:P.quiet/P.end},{opacity:0.15,offset:(B-10)/P.end},{opacity:1,offset:(B+50)/P.end},{opacity:0.55}],{duration:P.end});
+  jA(q('.jc-sun'),[{opacity:0,transform:'scale(.3) rotate(0deg)'},{opacity:0,transform:'scale(.3) rotate(8deg)',offset:(B-1)/P.end},{opacity:0.35+best*0.13,transform:'scale('+(0.72+best*0.07)+') rotate(14deg)',offset:(B+110)/P.end},{opacity:0.2+best*0.1,transform:'scale('+(0.7+best*0.06)+') rotate(70deg)'}],{duration:P.end});
+  P.steps.forEach(function(t,i){jSparks(fx,cx,cY,4+i,JCOL[JORD[i+1]],80+i*14,360,t);});
+  /* the lid is open: light column, sparks, flash, rings */
+  jA(q('.jc-mouth'),[{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'scale(1.15)',offset:0.25},{opacity:0.5,transform:'none'}],{duration:700,delay:B});
+  jA(q('.jc-beam'),[{opacity:0,transform:'scale(.5,.1)'},{opacity:1,transform:'scale(1.15,1.1)',offset:0.12},{opacity:0.75,transform:'scale(1)',offset:0.6},{opacity:0.3,transform:'scale(.9,1)'}],{duration:P.end-B,delay:B,easing:'ease-out'});
+  jSparks(fx,cx,cY,10+best*4,col,130+best*22,560+best*60,B);if(best>=3)jSparks(fx,cx,cY,8+best*2,'#fff6d8',90+best*16,480,B+60);
+  var fl=jEl('jc-flash');sc.insertBefore(fl,q('.jc-in'));jA(fl,[{opacity:0},{opacity:0.2+best*0.13,offset:0.12},{opacity:0}],{duration:240+best*50,delay:B});
+  for(var w=0;w<(best>4?3:best>2?2:best>0?1:0);w++){var wv=jEl('jc-wave','',col);fx.appendChild(wv);wv.style.opacity=0;jA(wv,[{opacity:0.9,transform:'translate3d('+cx+'px,'+cY+'px,0) scale(.12)'},{opacity:0,transform:'translate3d('+cx+'px,'+cY+'px,0) scale('+(1+w*0.35+best*0.08)+')'}],{duration:520+w*130,delay:B+w*110,easing:'cubic-bezier(.1,.7,.4,1)',fill:'none'});}
   /* gold counts up */
-  if(gold){jA(q('.jc-gold'),[{opacity:0,transform:'scale(.5)'},{opacity:1,transform:'scale(1.12)',offset:0.6},{opacity:1,transform:'none'}],{duration:240,delay:B+60});
+  if(gold){jA(q('.jc-gold'),[{opacity:0,transform:'scale(.5)'},{opacity:1,transform:'scale(1.12)',offset:0.6},{opacity:1,transform:'none'}],{duration:240,delay:zoomAt+220});
     var nb=q('.jc-n b'),t0=0,step=function(ts){if(!nb.isConnected||!JC.run)return;if(!t0)t0=ts;var k=Math.min(1,(ts-t0)/480);nb.textContent='+'+Math.round(gold*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(step);};
-    JC.ts.push(setTimeout(function(){requestAnimationFrame(step);},B+80));}
-  if(rest.length)jA(q('.jc-rest'),[{opacity:0,transform:'translate3d(0,6px,0)'},{opacity:1,transform:'none'}],{duration:200,delay:B+360});
-  /* items: a spark shoots from the chest to its place, and the card flips open there */
-  var gap=Math.min(240,900/Math.max(1,rows.length)),s0=B+240,last=s0;
-  rows.forEach(function(row,i){var r=L[i].r,c=r>=0?JCOL[JORD[r]]:JCOL.common,at=s0+i*gap,b=rr[i],ix=b.left+b.width/2-er.left,iy=b.top+b.height/2-er.top,o=jEl('j-orb','',c);last=at;fx.appendChild(o);o.style.opacity=0;
-    jA(o,[{transform:'translate3d('+cx+'px,'+cy+'px,0) scale(.6)',opacity:1},{transform:'translate3d('+ix+'px,'+iy+'px,0) scale(1.3)',opacity:1,offset:0.9},{transform:'translate3d('+ix+'px,'+iy+'px,0) scale(2)',opacity:0}],{duration:130,delay:at,easing:'ease-in',fill:'none'});
-    jA(row,[{opacity:0,transform:'perspective(700px) rotateX(-95deg) scale(.7)'},{opacity:1,transform:'perspective(700px) rotateX(18deg) scale('+(1.02+Math.max(0,r)*0.008)+')',offset:0.6},{opacity:1,transform:'perspective(700px) rotateX(0deg) scale(1)'}],{duration:280,delay:at+100,easing:'ease-out'});
-    var fl=row.querySelector('.jc-fl');if(fl)jA(fl,[{opacity:0.95},{opacity:0}],{duration:260,delay:at+190});
-    if(r>=2)jSparks(fx,ix,iy,r>=5?14:r===4?11:r===3?8:4,c,b.width*(r>=4?0.62:0.5),420,at+190);
-    if(r>=3){var sh=row.querySelector('.jc-shine');jA(sh,[{transform:'translate3d(-130%,0,0) skewX(-18deg)'},{transform:'translate3d(430%,0,0) skewX(-18deg)'}],{duration:420,delay:at+240,easing:'ease-in-out'});}
+    JC.ts.push(setTimeout(function(){requestAnimationFrame(step);},zoomAt+260));}
+  if(rest.length)jA(q('.jc-rest'),[{opacity:0,transform:'translate3d(0,6px,0)'},{opacity:1,transform:'none'}],{duration:200,delay:zoomAt+360});
+  /* items: the ordinary ones shoot out as sparks; the best one rises out of the chest, hangs in the light and drops into its place */
+  rows.forEach(function(row,i){var r=L[i].r,c=r>=0?JCOL[JORD[r]]:JCOL.common,at=lands[i]-140,b=rr[i],ix=b.left+b.width/2-er.left,iy=b.top+b.height/2-er.top,top=i===N-1&&L[i].it;
+    if(top){var ri=jEl('jc-rise',pic(L[i].it)+(r>=3?'<i></i>':''),c),X='translate3d('+cx+'px,',hang=best>3?cY-105:cY-70,cz=best>3?1.25:1;fx.appendChild(ri);ri.style.opacity=0;var T0=B+20,D=at+140-T0,z0=Math.max(0.2,(zoomAt-T0)/D),z1=Math.min(0.9,(zoomAt+280-T0)/D),dr=Math.max(z1+0.02,(at-T0)/D),up=Math.min(z0*0.8,300/D),H2=Math.max(58,cy-34);
+      jA(ri,[{transform:X+(cY+8)+'px,0) scale(.12) rotate(-14deg)',opacity:0,offset:0,easing:'cubic-bezier(.2,.7,.3,1)'},{transform:X+hang+'px,0) scale('+cz*1.15+') rotate(5deg)',opacity:1,offset:up,easing:'ease-in-out'},{transform:X+(hang+4)+'px,0) scale('+cz+') rotate(1deg)',opacity:1,offset:z0,easing:'cubic-bezier(.3,.8,.3,1)'},{transform:X+H2+'px,0) scale(1) rotate(-2deg)',opacity:1,offset:z1,easing:'ease-in-out'},{transform:X+(H2-10)+'px,0) scale(1.08) rotate(2deg)',opacity:1,offset:dr,easing:'cubic-bezier(.6,0,.9,.5)'},{transform:'translate3d('+ix+'px,'+iy+'px,0) scale(.8)',opacity:0,offset:1}],{duration:D,delay:T0,fill:'none'});}
+    else{var o=jEl('j-orb','',c);fx.appendChild(o);o.style.opacity=0;jA(o,[{transform:'translate3d('+cx+'px,'+cy+'px,0) scale(.6)',opacity:1},{transform:'translate3d('+ix+'px,'+iy+'px,0) scale(1.3)',opacity:1,offset:0.9},{transform:'translate3d('+ix+'px,'+iy+'px,0) scale(2)',opacity:0}],{duration:140,delay:at,easing:'ease-in',fill:'none'});}
+    jA(row,[{opacity:0,transform:'perspective(700px) rotateX(-95deg) scale(.7)'},{opacity:1,transform:'perspective(700px) rotateX(18deg) scale('+(1.03+Math.max(0,r)*0.012)+')',offset:0.5},{opacity:1,transform:'perspective(700px) rotateX(0deg) scale(1)'}],{duration:280,delay:at+80,easing:'ease-out'});
+    var fl=row.querySelector('.jc-fl');if(fl)jA(fl,[{opacity:0.95},{opacity:0}],{duration:300,delay:at+150});
+    if(r>=2)jSparks(fx,ix,iy,r>=5?18:r===4?14:r===3?9:5,c,b.width*(r>=4?0.62:0.5),460,at+150);
+    if(r>=3){var sh=row.querySelector('.jc-shine');jA(sh,[{transform:'translate3d(-130%,0,0) skewX(-18deg)'},{transform:'translate3d(430%,0,0) skewX(-18deg)'}],{duration:420,delay:at+230,easing:'ease-in-out'});}
     if(r>=4)for(var k=0;k<(r===5?2:1);k++){var rg=jEl('jc-ring','',c);rg.style.cssText+=';left:'+(b.left-er.left)+'px;top:'+(b.top-er.top)+'px;width:'+b.width+'px;height:'+b.height+'px;opacity:0';fx.appendChild(rg);
-      jA(rg,[{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale('+(1.1+k*0.06)+','+(1.5+k*0.3)+')'}],{duration:380,delay:at+180+k*110,easing:'ease-out',fill:'none'});}
-    if(r>=3)JC.ts.push(setTimeout(function(){jBuzz(r>=4?[20,30,45]:18);},at+180));});
-  jBuzz([8,60,8,50,10,40,12,30,14]);JC.ts.push(setTimeout(function(){jBuzz(35);},B));
-  JC.ts.push(setTimeout(jcEnd,Math.min(JC_MAX,last+900)));}
+      jA(rg,[{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale('+(1.1+k*0.06)+','+(1.5+k*0.3)+')'}],{duration:380,delay:at+140+k*110,easing:'ease-out',fill:'none'});}});
+  JC.ts.push(setTimeout(jcEnd,P.end));}
+var JC_ZOOM=1.55;
 
 /* ---------- ticking something off ---------- */
 /* juiceTick runs inside toggleRec and shardToggle, before they save: it decides the critical hit and the end of the day.
@@ -130,8 +176,8 @@ document.addEventListener('click',function(e){var c=JT.cap,p=JT.pend,b=e.target.
   if(b){state.fx=!juiceOn();commit();if(state.fx){jBuzz(12);var n=document.querySelector('.jsw');if(n&&!jReduced()&&jCan()){var r=n.getBoundingClientRect();jSparks(jGroup(400),r.left+r.width/2,r.top+r.height/2,8,'var(--accent)',44,340);}}var f=document.querySelector('.jsw');if(f)f.focus({preventScroll:true});return;}
   if(c&&!p&&c.act==='pj-tt'){var el=jFind(c);if(el&&el.getAttribute('aria-pressed')==='true')p={xp:0,crit:'',fin:0};}
   if(!p)return;
-  if(!juiceOn()||!jCan()){if(p.crit)toast(($('#toast').textContent||'')+' · Critical hit! '+p.crit);return;} /* effects off: the reward still counts, said in the toast */
-  jBuzz(12);
+  if(!juiceOn()||!jCan()){if(!document.getElementById('lvup'))jSnd('tick');if(p.crit)toast(($('#toast').textContent||'')+' · Critical hit! '+p.crit);return;} /* effects off: the reward still counts, said in the toast */
+  if(!document.getElementById('lvup')){jBuzz(12);jSnd('tick');} /* a level-up brings its own */
   if(c&&!jReduced())jTickFx(c,p);
   if(p.crit)jQueue({k:'crit',c:c,txt:p.crit});
   if(p.fin)jQueue({k:'fin',n:p.fin});});
@@ -154,7 +200,7 @@ function jTickFx(c,p){
     if(pc&&now>from)jA(pc,[{strokeDasharray:from+' 100'},{strokeDasharray:now+' 100'}],{duration:170,delay:220,easing:'ease-out',fill:'backwards'});}}
 
 /* critical hit and end of the day: one at a time, and only when nothing else is on screen */
-function jBusy(){return !!ui.modal||!!ui.fighting||!!LVHOLD||!!document.getElementById('lvup')||(typeof CEL!=='undefined'&&(CEL.on||CEL.q.length>0))||(typeof SHEET!=='undefined'&&SHEET.open)||TR.on||!!state.tickHint||document.hidden;}
+function jBusy(){return !!ui.modal||(typeof QF!=='undefined'&&!!QF.el)||!!ui.fighting||!!LVHOLD||!!document.getElementById('lvup')||(typeof CEL!=='undefined'&&(CEL.on||CEL.q.length>0))||(typeof SHEET!=='undefined'&&SHEET.open)||TR.on||!!state.tickHint||document.hidden;}
 function jQueue(o){o.at=Date.now();JT.q.push(o);if(!JT.t)JT.t=setTimeout(function(){JT.t=0;jNext();},o.k==='crit'?190:400);} /* after the XP has left the box */
 function jNext(){if(JT.t||!JT.q.length)return;var o=JT.q[0];
   if(jBusy()){JT.t=setTimeout(function(){JT.t=0;jNext();},250);return;}
@@ -169,7 +215,7 @@ function jCrit(o){var D=1050,g=jGroup(D+40),red=jReduced(),W=innerWidth,fl=jFloo
   jSparks(g,x,y,14,'#ffb432',Math.max(90,sw*0.62),620,60);
   jA(s,[{transform:at+'scale(.2) rotate(-16deg)',opacity:0},{transform:at+'scale(1.18) rotate(-6deg)',opacity:1,offset:0.13},{transform:at+'scale(1) rotate(-3deg)',opacity:1,offset:0.22},{transform:at+'scale(1) rotate(-3deg)',opacity:1,offset:0.82},{transform:at+'translate3d(0,-14px,0) scale(.94) rotate(-3deg)',opacity:0}],{duration:D});return D;}
 var JFIN=['The couch has lost.','Tomorrow-you says thanks.','The bosses are getting nervous.','Go do something silly now.'];
-function jFin(o){var D=1700,g=jGroup(D+40),red=jReduced(),W=innerWidth,H=innerHeight,s=jEl('j-crit j-fin','<b>Day cleared!</b><span>'+(o.n>1?'All '+o.n+' habits done.':'Habit done.')+'<br>'+JFIN[hashStr(today())%JFIN.length]+'</span>');s.setAttribute('role','status');g.appendChild(s);
+function jFin(o){var D=1700,g=jGroup(D+40),red=jReduced(),W=innerWidth,H=innerHeight,s=jEl('j-crit j-fin','<b>Day cleared!</b><span>'+(o.n>1?'All '+o.n+' habits done.':'Habit done.')+'<br>'+JFIN[hashStr(today())%JFIN.length]+'</span>');s.setAttribute('role','status');g.appendChild(s);jSnd('motif',{r:0});
   var sw=s.offsetWidth,sh=s.offsetHeight,x=W/2,y=H*0.42,at='translate3d('+(x-sw/2)+'px,'+(y-sh/2)+'px,0) ',i,C=['#ffb432','#55aaff','#58d68d','#c486ff','#ff5c7a'];
   if(red){jA(s,[{transform:at,opacity:0},{transform:at,opacity:1,offset:0.1},{transform:at,opacity:1,offset:0.88},{transform:at,opacity:0}],{duration:D});return D;}
   jBuzz([14,50,14,50,40]);
@@ -177,3 +223,9 @@ function jFin(o){var D=1700,g=jGroup(D+40),red=jReduced(),W=innerWidth,H=innerHe
   for(i=0;i<28;i++){var p=jEl('j-cf','',C[i%5]),a=Math.PI*(1.05+0.9*(i+Math.random()*0.6)/28),d=H*(0.16+Math.random()*0.16),dx=Math.cos(a)*Math.min(d,W*0.5)*1.25,dy=Math.sin(a)*d,sp=(Math.random()*2-1)*620;g.insertBefore(p,s);
     jA(p,[{transform:'translate3d('+x+'px,'+y+'px,0) rotate(0deg) scale(.4)',opacity:1,easing:'cubic-bezier(.1,.8,.3,1)'},{transform:'translate3d('+(x+dx)+'px,'+(y+dy)+'px,0) rotate('+sp*0.4+'deg)',opacity:1,offset:0.35,easing:'cubic-bezier(.5,0,.9,.6)'},{transform:'translate3d('+(x+dx*1.2)+'px,'+(y+H*0.3+Math.random()*60)+'px,0) rotate('+sp+'deg)',opacity:0}],{duration:1250+Math.random()*350});}
   jA(s,[{transform:at+'scale(.3)',opacity:0},{transform:at+'scale(1.12)',opacity:1,offset:0.1},{transform:at,opacity:1,offset:0.17},{transform:at,opacity:1,offset:0.88},{transform:at+'translate3d(0,-16px,0)',opacity:0}],{duration:D});return D;}
+
+/* ---------- level up ---------- */
+/* called by showLevelUp: the long note, the buzz and the sparks land together with the new number. The buzz is the rhythm of the motif */
+function juiceLevel(el,fast){var at=jReduced()?640:fast?700:1550,s=at-600;jSnd('level',{at:at});jBuzz(jPat([[s,26],[s+200,46],[s+500,18],[s+600,130],[s+790,24],[s+850,24]]));
+  if(!juiceOn()||!jCan()||jReduced())return;setTimeout(function(){if(!el.parentNode||el.classList.contains('off'))return;var n=el.querySelector('.lvnum'),r=n.getBoundingClientRect(),g=jGroup(900),x=r.left+r.width/2,y=r.top+r.height/2,b=jEl('j-burst big');g.style.zIndex=1;el.insertBefore(g,el.firstChild);g.appendChild(b);
+    jA(b,[{transform:'translate3d('+x+'px,'+y+'px,0) scale(.15)',opacity:0},{transform:'translate3d('+x+'px,'+y+'px,0) scale(.85) rotate(10deg)',opacity:0.75,offset:0.2},{transform:'translate3d('+x+'px,'+y+'px,0) scale(1.05) rotate(34deg)',opacity:0}],{duration:850});jSparks(g,x,y,16,'#ffd257',150,640);},at);}

@@ -249,15 +249,15 @@ function lvlRoll(from,to){var old=String(from),nw=String(to),n=Math.max(old.leng
   return h;}
 var LVUP=null;
 var LVHOLD=null; /* a level-up waits until an open chest, fight result or other window is closed, so nothing overlaps */
-function lvHeld(){if(!LVHOLD||ui.modal||document.querySelector('#lvup.stk'))return;var h=LVHOLD;LVHOLD=null;showLevelUp(h.from,h.to,h.gift);}
+function lvHeld(){if(!LVHOLD||ui.modal||document.querySelector('#lvup.stk,#qfin'))return;var h=LVHOLD;LVHOLD=null;showLevelUp(h.from,h.to,h.gift);}
 function showLevelUp(from,to,gift){if(typeof streakCheck==='function')streakCheck(); /* the streak card goes first */
-  if(ui.modal||ui.fighting||document.querySelector('#lvup.stk')){LVHOLD={from:LVHOLD?LVHOLD.from:from,to:to,gift:[LVHOLD&&LVHOLD.gift,gift].filter(Boolean).join('<br>')};return;}
+  if(ui.modal||ui.fighting||document.querySelector('#lvup.stk,#qfin')){LVHOLD={from:LVHOLD?LVHOLD.from:from,to:to,gift:[LVHOLD&&LVHOLD.gift,gift].filter(Boolean).join('<br>')};return;}
   var old=document.getElementById('lvup');if(old)old.remove();clearTimeout(LVUP);
   var el=document.createElement('div');el.id='lvup';if(to<=10)el.className='fly'; /* the first levels come fast: shorter, and taps go straight through */el.setAttribute('role','status');el.setAttribute('aria-live','polite');
   el.innerHTML='<div class="lvcard"><div class="lvcap">Level up</div><div class="lvnum disp" aria-label="Level '+to+'">'+lvlRoll(from,to)+'</div><div class="lvsub">You reached level '+to+(gift?'<br><b>'+gift+'</b>':'')+'</div></div>';
   document.body.appendChild(el);
   var end=function(){clearTimeout(LVUP);el.classList.add('off');setTimeout(function(){if(el.parentNode)el.remove();},500);};
-  requestAnimationFrame(function(){requestAnimationFrame(function(){el.classList.add('on');});});
+  requestAnimationFrame(function(){requestAnimationFrame(function(){el.classList.add('on');if(typeof juiceLevel==='function')juiceLevel(el,to<=10);});});
   el.addEventListener('click',end);LVUP=setTimeout(end,to<=10?1500:2600);}
 /* New players meet the deeper systems one at a time; anyone at or past the level has them open */
 var UNLOCK={dungeon:[1,'the Dungeon','Fight bosses that stand for bad habits, and earn chests and gear.'],shop:[5,'the Shop','Spend your gold on potions, forge shards and gear.'],forge:[8,'the Forge','Upgrade your gear with the shards you collect. It lives in Storage on the Hero tab.']};
