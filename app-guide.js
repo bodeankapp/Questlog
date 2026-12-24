@@ -53,7 +53,7 @@ var INTRO={
 /* rules worth knowing, shown in the Guide */
 var GUIDE_RULES=[
   ['Where things are',[
-    'Journal: write today\'s entry, read your Adventure log and browse the Quotes.',
+    'Tools: plan and log your workouts, and your Journal with the Adventure log and the Quotes.',
     'Customize: your companions and backgrounds. Progress: your achievements, trophies, lore cards and stats.',
     'The Shop is in More, and behind the Shop button on the Hero tab. Quest ideas are behind the Ideas button on the Quests tab.',
     'A small ! means something new: loot, a skill bonus, an unlock. Follow it and open the thing to clear it.',

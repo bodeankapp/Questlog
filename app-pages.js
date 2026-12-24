@@ -288,7 +288,7 @@ function wlCounts(){var m={},y={},add=function(k,f){if(typeof k!=='string'||!/^\
 function wlPoint(e){var t=String(e.text||'').replace(/\s+/g,' ').trim(),m=t.match(/^(.{20,160}?[.!?])(\s|$)/),p=m?m[1]:t.slice(0,140)+(t.length>140?'...':'');return p;}
 function wlSummary(d,ym){var L=[],cur=today().slice(0,7),n=ym===cur?+today().slice(8):d.days.length,pm=FEAT.addDays(ym+'-01',-1).slice(0,7),prev=(wlCounts().m[pm]||{n:0}).n;
   if(!d.total)L.push(ym===cur?'Nothing ticked off yet this month.':'Nothing was ticked off this month.');
-  else{var parts=[];['habit','goal','quest','task','event'].forEach(function(k){if(d.by[k])parts.push(d.by[k]+' '+ACTN[k]+(d.by[k]===1?'':'s'));});
+  else{var parts=[];['habit','goal','quest','task','event','workout'].forEach(function(k){if(d.by[k])parts.push(d.by[k]+' '+ACTN[k]+(d.by[k]===1?'':'s'));});
     L.push('You completed '+d.total+(d.total===1?' thing: ':' things: ')+parts.join(', ')+'.');
     L.push('You were active on '+d.active+' of '+n+' days. Busiest day: '+dayLabel(d.best,true)+' ('+d.perDay[d.best]+').');
     if(d.topSk)L.push('Most trained skill: '+statName(d.topSk)+' ('+d.skN+').');

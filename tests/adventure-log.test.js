@@ -23,7 +23,8 @@ const ev=(f,a)=>p.evaluate(f,a);
 const rows=()=>ev(()=>[...document.querySelectorAll('#app details')].filter(d=>!d.parentElement.closest('details')).map(d=>d.querySelector('summary').innerText.replace(/\s+/g,' ').trim()+(d.open?' [open]':'')).join(' | '));
 const tap=id=>ev(id=>document.querySelector('[data-act="wlmo"][data-id="'+id+'"]').click(),id);
 await ev(()=>document.querySelector('.nb[data-id=more]').click());await p.waitForTimeout(300);
-// the log is a tab of the Journal page (More › Journal › Adventure log)
+// the log is a tab of the Journal page (More › Tools › Journal › Adventure log)
+await ev(()=>document.querySelector('.mrow[data-id="tools"]').click());await p.waitForTimeout(200);
 console.log('more row:',await ev(()=>{const r=document.querySelector('.mrow[data-id="journal"]');return r?r.innerText.replace(/\s+/g,' ').trim():'missing';}));
 await ev(()=>document.querySelector('.mrow[data-id="journal"]').click());await p.waitForTimeout(300);
 console.log('menu:',await ev(()=>{const r=document.querySelector('[data-act="go"][data-id="weeklog"]');return r?r.innerText.trim():'missing';}));
@@ -45,7 +46,7 @@ console.log('2025 months:',await ev(()=>[...document.querySelectorAll('.wly[open
 await tap('2025-06');await p.waitForTimeout(200);
 console.log('june 2025:',await ev(()=>document.querySelector('.wly .wlm[open]').innerText.replace(/\s+/g,' ').match(/Read 10 pages.*Started reading again\./)?'entries + journal':'missing'));
 console.log('copy text:',await ev(()=>wlText(wlStats(wlMonthDays('2026-11')),'2026-11').split('\n').slice(0,3).join(' / ')));
-await ev(()=>document.querySelector('[data-act="go"][data-id=""]').click());await p.waitForTimeout(200);
+await ev(()=>document.querySelector('.nb[data-id=more]').click());await p.waitForTimeout(200);
 await ev(()=>document.querySelector('[data-act="go"][data-id="guide"]').click());await p.waitForTimeout(300);
 console.log('guide:',await ev(()=>/Adventure log/i.test(document.querySelector('#app').innerText)),'old name left:',await ev(()=>/Weekly log/i.test(document.querySelector('#app').innerText+JSON.stringify(INTRO))));
 console.log('errors',JSON.stringify(errs));await b.close();})();
