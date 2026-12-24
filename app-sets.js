@@ -47,13 +47,13 @@ var SETIC=pdIcon('M8 4L4 7l2 4 2-1v10h8V10l2 1 2-4-4-3c-1 2-2 3-4 3S9 6 8 4z',2)
 
 /* ---------- the door on the Hero page, and the page ---------- */
 function setsDoor(){var id=setTarget(),d=SETS.get(id),n=d?setN(id):0,ds=d||SETS.LIST[0];
-  return '<button class="hd hd-sets" data-act="hsub" data-id="sets" style="--sc:'+ds.color+'" aria-label="Sets'+(d?', '+d.name+' '+n+' of 6':'')+'"><span class="hd-a">'+setImg(ds.id,!d)+'</span><b>Sets</b><span class="num">'+(d?esc(d.name)+', '+n+' of 6':'Full matching gear')+'</span>'+(d?setPips(n):'')+'</button>';}
+  return '<button class="hd hd-sets" data-act="hsub" data-id="sets" style="--sc:'+ds.color+'" aria-label="Sets'+(d?', '+d.name+' '+n+' of 6':'')+'"><span class="hd-a">'+setImg(ds.id,!d)+'</span><b>Sets</b><span class="num">'+(d?n+' of 6':'Matching gear')+'</span></button>';}
 function setsView(){var t=setTarget(),op=SETS.LIST.filter(function(d){return setOpened(d.id);}),done=SETS.LIST.filter(function(d){return setN(d.id)===6;}).length;
   return '<div class="stp">'+heroBar('Sets','<span class="sb-n num">'+done+' of 9 full</span>')+
    '<div class="st-g">'+SETS.LIST.map(function(d){var o=op.indexOf(d)>=0,n=setN(d.id),f=setFloors(d.id);
      if(!o)return '<div class="st-c lk" style="--sc:'+d.color+'" aria-label="A set you have not reached yet, floor '+f[0]+'">'+setImg(d.id,true)+'<span class="st-t"><b>???</b><span>Reach floor '+f[0]+'</span></span></div>';
      return '<button class="st-c'+(n===6?' full':'')+'" data-act="set-open" data-id="'+d.id+'" style="--sc:'+d.color+'" aria-label="'+esc(d.name)+' set, '+n+' of 6'+(d.id===t?', you hunt this one':'')+'">'+setImg(d.id)+(d.id===t&&n<6?'<em>Hunting</em>':n===6?'<em class="ok">'+ic('check')+'Full</em>':'')+'<span class="st-t"><b>'+esc(d.name)+'</b><span class="num">'+n+' of 6</span>'+setPips(n)+'</span></button>';}).join('')+'</div></div>';}
-function setB(b){return '+'+b[1]+(b[0]==='crit'||b[0]==='luck'?'% ':'% ')+PSTAT[b[0]];}
+function setB(b){return '+'+b[1]+'% '+PSTAT[b[0]];}
 /* one set: the hero in it, the six pieces, where the next one comes from */
 function setSheet(id){var d=SETS.get(id);if(!d)return '';var refs=setRefs(),have=SETS.have(id,refs),n=Object.keys(have).length,w=SETS.worn(state.equipped)[id]||0,s=setSt(),o=SETS.ODDS,f=setFloors(id),t=setTarget(),can=setCan(id),miss=SETS.missing(id,refs),big=SETS.index(id),
     order=['weapon','helm','chest','legs','boots','trinket'],bz=realmOrder(false).filter(function(i){return setAt(i)===id&&bDead(i);}).length;
@@ -62,9 +62,9 @@ function setSheet(id){var d=SETS.get(id);if(!d)return '';var refs=setRefs(),have
      return own?'<button class="gt" data-act="'+(on?'eqsel':'sopen')+'" data-id="'+(on?sl:itemId(r))+'" style="--rc:'+rc(it.rarity)+'" aria-label="'+esc(it.name)+(on?', equipped':'')+'">'+gearPic(it)+(on?'<span class="st-on">'+ic('check')+'</span>':'')+'</button>'
       :'<span class="gt miss" role="img" aria-label="Missing: '+esc(it.name)+'">'+gearPic(it)+'</span>';}).join('')+'</div>'+
    '<ul class="st-b">'+d.bonus.map(function(b,i){var on=w>=(i+1)*2;return '<li'+(on?' class="on"':'')+'><b class="num">'+(i+1)*2+'</b><span>'+setB(b)+'</span>'+(on?ic('check'):'')+'</li>';}).join('')+'</ul>'+
-   (n?'<div class="is-a st-a"><button class="btn'+(w<n?' pri':'')+'" data-act="set-wear" data-id="'+id+'"'+(w<n?'':' disabled')+'>'+(w<n?(n===6?'Wear the set':'Wear the '+(n===1?'piece':n+' pieces')):'You wear '+(n===6?'the set':'all you have'))+'</button></div>':'')+
+   (n?'<div class="is-a st-a"><button class="btn'+(w<n?' pri':'')+'" data-act="set-wear" data-id="'+id+'"'+(w<n?'':' disabled')+'>'+(w<n?(n===6?'Wear the set':'Wear the '+(n===1?'piece':n+' pieces')):'You wear '+(n===6?'the set':'all you have'))+'</button>'+(w<n?'<button class="btn" data-act="set-look" data-id="'+id+'">Only the look</button>':'')+'</div>':'')+
    (can?'<h3>'+(miss.length?'Where the next piece drops':'The set is full. It can still grow')+'</h3><ul class="st-w">'+
-     (bz?'<li>'+ic('trophy')+'<span><b>Your first rematch win of the day</b> on floor '+f[0]+(f.length>1?' to '+f[f.length-1]:'')+'<small>'+o.rematch+'% chance, '+setDays(o.pity-s.m)+(s.d===today()?'. Next try tomorrow':'')+'</small></span></li>':'')+
+     (bz?'<li>'+ic('trophy')+'<span><b>Your first rematch win of the day</b>, floor\u00a0'+f[0]+(f.length>1?'\u00a0to\u00a0'+f[f.length-1]:'')+'<small>'+o.rematch+'% chance, '+setDays(o.pity-s.m)+(s.d===today()?'. Next try tomorrow':'')+'</small></span></li>':'')+
      (have[d.crown]?'':'<li>'+ic('trophy')+'<span><b>'+esc(b1(BOSS.BOSSES[big].name))+'</b> on floor '+f[f.length-1]+'<small>First win: the mythic and one more piece, always</small></span></li>')+
      '<li>'+ic('chest')+'<span><b>Weekly and monthly chest</b>'+(t===id?', while you hunt this set':'')+'<small>'+(t===id?o.week+'% in a weekly chest, always in a monthly chest':'They look for the '+SETS.get(t).name+' set now')+'</small></span>'+(t===id?'':'<button class="btn sm" data-act="set-hunt" data-id="'+id+'">Hunt this</button>')+'</li></ul>'+
      '<p class="is-n">'+(miss.length?'Never a double. New pieces come at level '+SETS.level(lvl())+'.':'A drop lifts your lowest piece to level '+SETS.level(lvl())+'.')+'</p>':'<p class="is-n">Full, and as strong as it gets at your level.</p>');}
@@ -78,4 +78,7 @@ function setWear(id){var was=heroStats(),n=0;if(!SETS.get(id))return;SLOTS.forEa
     if(state.wear&&(l[0]||SETS.of(cur)===id))delete state.wear[sl]; /* a borrowed look would hide it */
     if(!l[0]||SETS.of(cur)===id)return;state.inventory.splice(state.inventory.indexOf(l[0]),1);if(cur)state.inventory.push(cur);state.equipped[sl]=l[0];n++;});
   ui.modal=null;ui.sub=null;ui.tab='hero';window.scrollTo(0,0);commit();if(n){statPop(was);toast(setN(id)===6?'The whole '+SETS.get(id).name+' set. Look at you.':n+(n===1?' piece':' pieces')+' equipped');}}
+/* keep the stats you have, borrow the looks of the pieces you own */
+function setLook(id){var n=0;if(!SETS.get(id))return;state.wear=state.wear||{};setRefs().forEach(function(r){if(SETS.of(r)!==id)return;var sl=slotOf(r);if(!state.equipped[sl])return;seenAdd(state,r);state.wear[sl]=r.mythic||'s_'+id+'_'+sl;n++;});
+  ui.modal=null;ui.sub=null;ui.tab='hero';window.scrollTo(0,0);commit();if(n)toast('Same stats, new look. Change it back under Look.');}
 function setHunt(id){if(!SETS.get(id)||!setOpened(id))return;setSt().h=id;toast('Chests now look for the '+SETS.get(id).name+' set');commit();}
