@@ -29,7 +29,7 @@ var ICONS={
 function loginDays(){var t=today(),l=state.login||{};return (l.last===t||l.last===FEAT.addDays(t,-1))?(l.streak||0):0;}
 function ic(n){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+ICONS[n]+'"/></svg>';}
 
-var state=null,ui={timerAlert:[],timerEdit:null,arena:null,fighting:false,vRot:true,tab:'home',sub:null,seg:'today',hGoal:'daily',qtab:'main',pDate:null,pMonth:null,pYear:null,evForm:null,evMenu:null,evConfirm:null,form:false,formKind:null,editId:null,menuId:null,confirmId:null,modal:null,cq:'all',jDate:null,jEdit:null,jDraft:'',jMood:3,jTags:'',fPreset:'pomodoro',fStat:'mind',fLabel:'',importMsg:'',report:'',flash:false,openDone:false};
+var state=null,ui={timerAlert:[],timerEdit:null,arena:null,fighting:false,vRot:true,tab:'home',sub:null,seg:'today',hGoal:'daily',qtab:'quest',pDate:null,pMonth:null,pYear:null,evForm:null,evMenu:null,evConfirm:null,form:false,formKind:null,editId:null,menuId:null,confirmId:null,modal:null,cq:'all',jDate:null,jEdit:null,jDraft:'',jMood:3,jTags:'',fPreset:'pomodoro',fStat:'mind',fLabel:'',importMsg:'',report:'',flash:false,openDone:false};
 var checking=false,toastTimer=null,tick=null,winCache={};
 
 function $(s){return document.querySelector(s);}
@@ -111,14 +111,14 @@ function liveStreak(q){if(q.kind==='daily')return streakState(q).alive?q.streak:
    - streak freezes cover a whole missed day for every habit; earned 1 per 7 perfect days, hold up to SFZ_MAX
    - frozen periods (habit freeze), repeat days and freeze days are not "due", so they never count as missed */
 var SFZ_MAX=2,SFZ_EVERY=7,GRACE_GAP=7,HABIT_DAYS=66,MASTER_MIN=18;
-function dueOn(q,dk){return FEAT.onDay(q,dk)&&!(state.sfzDays&&state.sfzDays[dk]);}
+function dueOn(q,dk){if(q.aq)return advDue(q,dk);return FEAT.onDay(q,dk)&&!(state.sfzDays&&state.sfzDays[dk]);}
 function missedBetween(q,a,b){var n=0,d=FEAT.addDays(a,1),i=0,last=null;for(;d<b&&i<400;d=FEAT.addDays(d,1),i++)if(dueOn(q,d)){n++;last=d;}return {n:n,last:last};}
 function daysApart(a,b){return Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);}
 function graceOk(q,dk){return !q.graceAt||daysApart(q.graceAt,dk)>=GRACE_GAP;}
 function streakState(q,tk){tk=tk||today();if(!q.lastDone||!(q.streak>0))return {alive:false};if(q.lastDone>=tk)return {alive:true};
   var m=missedBetween(q,q.lastDone,tk);if(m.n===0)return {alive:true};if(m.n===1&&graceOk(q,m.last))return {alive:true,grace:true,missed:m.last};return {alive:false};}
 /* runs once per new day (from checkAch): earns freezes for perfect days and spends one on a day that would end a streak */
-function sfzProcess(){var t=today(),y=FEAT.addDays(t,-1),from=state.sfzSeen||y,ch=false,saved=[],earned=0;if(from>=y)return false;
+function sfzProcess(){advSync();var t=today(),y=FEAT.addDays(t,-1),from=state.sfzSeen||y,ch=false,saved=[],earned=0;if(from>=y)return false;
   for(var d=FEAT.addDays(from,1),i=0;d<=y&&i<120;d=FEAT.addDays(d,1),i++){
     if(dayPerfect(d)){state.sfzProg=(state.sfzProg||0)+1;if(state.sfzProg>=SFZ_EVERY){state.sfzProg-=SFZ_EVERY;if(state.sfz<SFZ_MAX){state.sfz++;earned++;}}}
     else if(state.sfz>0){var dd=d,brk=state.quests.some(function(q){if(q.kind!=='daily'||!(q.streak>0)||!q.lastDone||q.lastDone>=dd||!dueOn(q,dd))return false;
@@ -187,7 +187,7 @@ function normalize(r){var s=JSON.parse(JSON.stringify(r));
   /* early rewards: people who already play keep their place (their active days count), new players start at 0 */
   if(!s.starter||typeof s.starter!=='object'||!Array.isArray(s.starter.open)){var ad={},al='';(Array.isArray(s.activity)?s.activity:[]).forEach(function(e){if(e&&e.d){ad[e.d]=1;if(e.d>al)al=e.d;}});s.starter={n:Object.keys(ad).length||(+s.totalCompleted?7:0),last:al,open:[]};}
   s.starter.n=Math.min(7,Math.max(0,+s.starter.n||0));if(!(+s.lvGift>=1))s.lvGift=Math.max(1,Math.min(10,BOSS.levelFor(s.xp,99)));
-  bountyNorm(s); /* daily bounty, app-bounty.js */
+  advNorm(s);bountyNorm(s); /* daily bounty, app-bounty.js */
   s.pots=(s.pots&&typeof s.pots==='object'&&!Array.isArray(s.pots))?s.pots:{};
   if(!s.slotFix1){ /* one-time: any empty gear slot gets the best piece from the bag (the Golem reset had emptied the chest slot) */
     ['weapon','helm','chest','legs','boots','trinket'].forEach(function(sl){if(s.equipped[sl])return;var best=-1,bs=-1;

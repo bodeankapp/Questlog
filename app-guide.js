@@ -5,8 +5,9 @@
 /* One short intro per page, shown the first time you open it. Also listed in More > Guide. */
 var INTRO={
   plan:{t:'Quests: the long game',b:[
-    'Main quests are your big goals. Break them into steps; every step you tick gives XP.',
-    'Side quests are one-offs. Projects are the big stuff, with tasks and status updates. Log shows everything you\'ve finished.']},
+    'Pick one big goal. The app cuts it into chapters and puts small steps on your Home page, on days that suit you.',
+    'Missed a step? It moves to another day. Every chapter ends with a chest, and the finish gives a title and a world you can only get here.',
+    'Your projects and older quests are behind the small button at the bottom.']},
   projects:{t:'Projects',b:[
     'For anything bigger than a to-do list: moving house, a renovation, launching something.',
     'Add tasks, then steps under each one. Waiting on someone? Drop a status update on the task.']},

@@ -38,7 +38,13 @@ var BGS=[
   {id:'valley',name:'Sunlit Valley',need:'first_weekly'},
   {id:'pier',name:'Lantern Pier',need:'journal_streak_7'},
   {id:'goldcave',name:'Golden Grotto',need:'legendary'},
-  {id:'amethyst',name:'Amethyst Cavern',need:'skill_25'}
+  {id:'amethyst',name:'Amethyst Cavern',need:'skill_25'},
+  /* only from finishing a big quest in that area (app-quests.js); look: the world whose light and air they borrow */
+  {id:'q-body',name:'Summit of Gold',need:'adv',adv:'body',look:'dawn'},
+  {id:'q-mind',name:'Emerald Starfall',need:'adv',adv:'mind',look:'stars'},
+  {id:'q-craft',name:'Blue Flame Forge',need:'adv',adv:'craft',look:'forge'},
+  {id:'q-career',name:'Midnight Throne',need:'adv',adv:'career',look:'hall'},
+  {id:'q-spirit',name:'Rosewood Grove',need:'adv',adv:'spirit',look:'whisperwood'}
 ];
 BGS.forEach(function(b){b.img='bg/w-'+b.id+'.webp';b.css="#14122a url('"+b.img+"') 50% 62%/cover no-repeat";/* small copy for the lists */b.sw="#14122a url('bg/w-"+b.id+"-s.webp') center/cover no-repeat";});
 (function(){var css=BGS.map(function(b){var sel='[data-bg="'+b.id+'"]';return '.stage3d'+sel+'{background:'+b.css+'}.bgsw'+sel+'{background:'+b.sw+'}';}).join('\n'),s=document.createElement('style');s.id='bg-css';s.textContent=css;document.head.appendChild(s);})();
@@ -49,7 +55,7 @@ function bgFlat(){var st=document.getElementById('viewer3d'),sv=st&&!st.classLis
   bgPut(st,{u:r.height*.9/3.2,x:r.left+r.width/2-a.left-st.clientLeft,y:r.bottom-r.height*.055-a.top-st.clientTop});}
 window.addEventListener('resize',function(){bgFlat();});
 function bgById(id){return BGS.filter(function(b){return b.id===id;})[0]||null;}
-function bgOpen(b){return !b.need||!!(state&&state.achievements&&(state.achievements[b.need]||b.old&&state.achievements[b.old]));}
+function bgOpen(b){if(b.adv)return !!(state&&state.adv&&Array.isArray(state.adv.done)&&state.adv.done.some(function(d){return d.a===b.adv;}));return !b.need||!!(state&&state.achievements&&(state.achievements[b.need]||b.old&&state.achievements[b.old]));}
 function bgNow(){var b=bgById(state&&state.bg);return b&&bgOpen(b)?b.id:'dusk';}
 function bgFor(achId){return BGS.filter(function(b){return b.need===achId;})[0]||null;}
 function achNameOf(id){var a=FEAT.ACHIEVEMENTS.filter(function(x){return x.id===id;})[0];return a?a.name:id;}
