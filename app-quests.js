@@ -146,7 +146,7 @@ function advFace(){var p=typeof petObj==='function'&&petObj();return p?petPic(st
 function advPic(id){return 'bg/w-'+id+'.webp';}
 /* the road: from the front of the picture to the horizon, smaller as it goes. Returns points at equal steps along the road */
 var MAPW=368,MAPH=330;
-function advRoad(n){var P=[],i,t,k,sw=n<=2?1.25:n<=4?1.9:n<=6?2.6:3.2,len=[0];for(i=0;i<=160;i++){t=i/160;k=1-t;var y=302-196*(1-Math.pow(k,1.45)),A=36+88*Math.pow(k,1.05);P.push([184+A*Math.sin(-.9+t*Math.PI*sw*(1+.12*t)),y,k]);if(i)len.push(len[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));}
+function advRoad(n){var P=[],i,t,k,sw=n<=2?1.25:n<=4?1.9:n<=6?2.6:3.2,len=[0];for(i=0;i<=160;i++){t=i/160;k=1-t;var y=302-184*(1-Math.pow(k,1.45)),A=36+88*Math.pow(k,1.05);P.push([184+A*Math.sin(-.9+t*Math.PI*sw*(1+.12*t)),y,k]);if(i)len.push(len[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));}
   return {P:P,at:function(f){var L=Math.max(0,Math.min(1,f))*len[160],j=1;while(j<160&&len[j]<L)j++;var q=(L-len[j-1])/((len[j]-len[j-1])||1),a=P[j-1],b=P[j];return [a[0]+(b[0]-a[0])*q,a[1]+(b[1]-a[1])*q,a[2]+(b[2]-a[2])*q];}};}
 function advMap(c){var n=c.ch.length,R=advRoad(n),tot=0,sum=0,i,f,h='',base='',gold='',dn=c.fin?1:0,at,cum=c.ch.map(function(x){tot+=x.need;return tot;});
   if(!dn)dn=((c.ci?cum[c.ci-1]:0)+Math.min(advDoneIn(c,c.ci),c.ch[c.ci].need))/tot;

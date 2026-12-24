@@ -1115,7 +1115,7 @@ button.fl{cursor:pointer;touch-action:manipulation}.fl:focus-visible{outline:3px
 :root[data-ui] #app .aq-pz{padding:12px}.aq-prize{display:flex;align-items:center;gap:12px}.aq-prize>div{min-width:0}
 .aq-sh{display:grid;gap:8px;min-width:0}.aq-row{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px 10px 10px;border-radius:var(--r-m);border:1px solid var(--card-line,var(--line));background:var(--card-bg,var(--panel));color:var(--fg);text-align:left;cursor:pointer;font:inherit}.aq-row>span:nth-child(2){flex:1;min-width:0;display:grid;gap:2px;overflow-wrap:anywhere}.aq-row em{flex:none;font:600 14px var(--ui);color:var(--accent-text)}
 .aq-old{justify-self:center}
-.aq-bk{margin-left:-6px}.qhd>.disp{flex:1}
+.aq-bk{margin-left:-6px}:root[data-ui] #app .qhd h2{font-size:21px;white-space:nowrap}.qhd{gap:8px}.qhd>.disp{flex:1}
 .aq-mk{display:inline-flex;align-items:center;gap:3px;margin-left:8px;color:var(--accent-text);font-weight:600;white-space:nowrap}.aq-mk svg{width:14px;height:14px;stroke-width:2.2}
 .hs-ttl{font-style:normal;font-weight:700;color:#ffd66b}
 /* the plan window */
