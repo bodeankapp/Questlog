@@ -31,7 +31,7 @@ function twBuild(){var o=realmOrder(false),e=state.doorOpen?realmOrder(true):[],
   o.forEach(function(i,x){h+=row(i,x+1,false);});
   /* the roof: the great door, and the Warden before it. Beaten but not opened yet: a tap opens the door */
   var gs=twSt(GUARD),gb=BOSS.BOSSES[GUARD],op=gs==='done'&&!state.doorOpen;
-  h+='<button class="fl big door '+gs+(state.doorOpen?' open':'')+'" data-act="'+(op?'door':'enter')+'" data-id="'+GUARD+'" data-s="'+o.length+'" style="aspect-ratio:400/'+H.door+';--acc:'+twAcc(GUARD)+'" aria-label="The roof, '+(op?'open the door':(gs==='locked'?'level '+gb.recLevel+', '+n+' of 9 key pieces':esc(gb.name)+', level '+gb.recLevel+(gs==='done'?', beaten':state.doorOpen?', a fight you can still take':', your next fight'))+(state.doorOpen?'. The door is open':'. He guards the door'))+'"></button>';
+  h+='<button class="fl big door '+gs+(state.doorOpen?' open':'')+'" data-act="'+(op?'door':'enter')+'" data-id="'+GUARD+'" data-s="'+o.length+'" style="aspect-ratio:400/'+H.door+';--acc:'+twAcc(GUARD)+'" aria-label="The roof, '+(op?'open the door':(gs==='locked'?'level '+gb.recLevel+', not reached yet, '+n+' of 9 key pieces':esc(gb.name)+', level '+gb.recLevel+(gs==='done'?', beaten':state.doorOpen?', a fight you can still take':', your next fight'))+(state.doorOpen?'. The door is open':'. He guards the door'))+'"></button>';
   e.forEach(function(i,x){h+=row(i,x+1,true);});
   h+='<div class="fl cap" style="aspect-ratio:400/'+H.cap+'" data-p="cap"></div>';
   var el=document.createElement('div');el.className='tw';el.innerHTML=h;return el;}
