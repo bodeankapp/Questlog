@@ -43,7 +43,7 @@ function juiceModal(m){if(!m||m.type!=='loot'||m.juiced||!juiceOn()||!jCan()){if
     if(m&&m.type==='loot'&&!m.juiced&&!m.sung){m.sung=1;jSnd('motif',{r:jcBest(jcItems(m))});}return false;} /* effects off: the window comes at once, with only the tune */
   if(JC.m!==m)jcShow(m);return true;}
 function jcDrop(){JC.ts.forEach(clearTimeout);JC.ts=[];if(JC.snd&&typeof SND!=='undefined')SND.stop(JC.snd,60);JC.snd=null;if(JC.el&&JC.el.parentNode)JC.el.remove();JC.el=null;JC.m=null;JC.run=false;}
-function jcKind(m){return /Monthly|Boss/.test(m.title||'')?2:/Weekly|Echo/.test(m.title||'')?1:0;}
+function jcKind(m){return /Warden/.test(m.title||'')?3:/Monthly|Boss/.test(m.title||'')?2:/Weekly|Echo/.test(m.title||'')?1:0;}
 function jcSrc(t,f){return 'icons3d/coffer-'+t+'-'+f+'.webp';}
 function jcFrame(t,f,cls){return '<img class="jc-f'+(cls?' '+cls:'')+'" alt="" draggable="false" src="'+jcSrc(t,f)+'"'+(f===0&&t!=='quest'?' onerror="this.onerror=null;this.src=\'sprites/chest-'+(JTIER.indexOf(t)+1)+'.png\'"':'')+'>';}
 /* the light in the seams: a mask over one flat colour */
