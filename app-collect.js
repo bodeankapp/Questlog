@@ -49,7 +49,8 @@ var BGS=[
 BGS.forEach(function(b){b.img='bg/w-'+b.id+'.webp';b.css="#14122a url('"+b.img+"') 50% 62%/cover no-repeat";/* small copy for the lists */b.sw="#14122a url('bg/w-"+b.id+"-s.webp') center/cover no-repeat";});
 (function(){var css=BGS.map(function(b){var sel='[data-bg="'+b.id+'"]';return '.stage3d'+sel+'{background:'+b.css+'}.bgsw'+sel+'{background:'+b.sw+'}';}).join('\n'),s=document.createElement('style');s.id='bg-css';s.textContent=css;document.head.appendChild(s);})();
 /* put the picture on the stage: v = {u,x,y} as the 3D viewer reports it (pixels per unit, feet), counted from the inside of the stage border */
-function bgPut(st,v){var k=v.u/WPIC.u;st.style.backgroundSize=(WPIC.w*k).toFixed(2)+'px '+(WPIC.h*k).toFixed(2)+'px';st.style.backgroundPosition=(v.x-WPIC.x*k).toFixed(2)+'px '+(v.y-WPIC.y*k).toFixed(2)+'px';}
+function bgPut(st,v){var W=st.clientWidth,H=st.clientHeight,k=Math.max(v.u/WPIC.u,v.y/WPIC.y,(H-v.y)/(WPIC.h-WPIC.y),v.x/WPIC.x,(W-v.x)/(WPIC.w-WPIC.x)); /* the world always fills the stage, around the hero's feet */
+  st.style.backgroundSize=(WPIC.w*k).toFixed(2)+'px '+(WPIC.h*k).toFixed(2)+'px';st.style.backgroundPosition=(v.x-WPIC.x*k).toFixed(2)+'px '+(v.y-WPIC.y*k).toFixed(2)+'px';}
 /* without 3D: the flat hero stands on the same spot of the same picture */
 function bgFlat(){var st=document.getElementById('viewer3d'),sv=st&&!st.classList.contains('live')&&st.querySelector('.fbh svg');if(!sv)return;var a=st.getBoundingClientRect(),r=sv.getBoundingClientRect();if(!r.height)return;
   bgPut(st,{u:r.height*.9/3.2,x:r.left+r.width/2-a.left-st.clientLeft,y:r.bottom-r.height*.055-a.top-st.clientTop});}
