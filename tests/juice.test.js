@@ -22,9 +22,9 @@ const held=await p.evaluate(()=>!document.getElementById('lvup'));
 await p.click('#jchest');await p.waitForTimeout(150);
 console.log('shaking:',await p.evaluate(()=>{const c=document.getElementById('jchest').style.getPropertyValue('--jc');return 'glow '+c+' = best inside '+(c===JCOL.mythic)+' | window: '+(document.querySelector('.modal')?'yes':'none');}));
 // the timers themselves are checked too: a busy test machine may run them late
-const plan=await p.evaluate(()=>JC_MAX+JC_FADE);
-await p.waitForFunction(()=>window.__t1>0,null,{timeout:15000});
-console.log('whole opening:',plan<=2500?'under 2.5 s':'too long '+plan,'| window with 4 Equip buttons:',await p.evaluate(()=>document.querySelectorAll('.modal [data-act=equip]').length===4),'| overlay gone:',await p.evaluate(()=>!document.getElementById('jchest')));
+const plan=await p.evaluate(()=>[0,1,2,3,4,5].map(r=>jcPlan(r)).map(x=>({r:x.r,ms:x.end+JC_FADE,ok:x.quiet<x.B&&x.B<x.land&&x.land<x.end&&x.steps.length===x.r&&x.steps.every(s=>s<x.quiet)&&(()=>{let t=0;const P=jcBuzz(x);for(let i=0;i<P.length;i+=2){t+=P[i];if(Math.abs(t-x.B)<1)return P[i+1]>35;t+=P[i+1];}return false;})()})));
+await p.waitForFunction(()=>window.__t1>0,null,{timeout:20000});
+console.log('whole opening:',plan[0].ms<=2500&&plan[1].ms<=2500?'common under 2.5 s':'too long','| mythic under 4.5 s:',plan[5].ms<=4500,'| rarer is longer:',plan.every((x,i)=>!i||x.ms>plan[i-1].ms),'| buzz hits on the opening:',plan.every(x=>x.ok),'| window with 4 Equip buttons:',await p.evaluate(()=>document.querySelectorAll('.modal [data-act=equip]').length===4),'| overlay gone:',await p.evaluate(()=>!document.getElementById('jchest')));
 await p.click('.modal [data-act=close]');await p.waitForTimeout(200);
 console.log('level-up: held while closed',held,'| after closing:',await p.evaluate(()=>document.getElementById('lvup')?'shown':'missing'));
 await p.evaluate(()=>{const e=document.getElementById('lvup');if(e)e.remove();});
@@ -36,7 +36,7 @@ console.log('skip: window at once',w,'| skip tap closed nothing:',await p.evalua
 const bad={c:[],o:[],n:[]};let lay=0;
 for(const [vw,vh] of [[390,844],[320,568]]){await p.setViewportSize({width:vw,height:vh});for(const st of ['classic','arcade','bloom','pixelrpg','blocky','console'])for(const th of ['dark','light']){lay++;
   const r=await p.evaluate(([st,th])=>{state.ui=st;state.theme=th;applyTheme();ui.modal=null;render();const ids=__chest(['common','rare','ultra','legendary']);state.inventory.forEach(x=>{if(ids.indexOf(x.id)>=0)x.name='Disciplined Noise-Cancelling Helm of the Lone Wolf of Focus';});
-    JC.at=0;jcOpen();JC.ts.forEach(clearTimeout);document.querySelectorAll('#jchest .jc-in,#jchest .jc-in *').forEach(e=>e.getAnimations().forEach(a=>{a.pause();a.currentTime=2300;}));
+    JC.at=0;jcOpen();JC.ts.forEach(clearTimeout);document.querySelectorAll('#jchest .jc-in,#jchest .jc-in *').forEach(e=>e.getAnimations().forEach(a=>{a.pause();a.currentTime=JC.plan.end;}));
     const L=[...document.querySelectorAll('#jchest .jc-ch,#jchest .jc-gold,#jchest .jc-rest,#jchest .jc-it')].map(e=>e.getBoundingClientRect());let c=0,o=0;
     L.forEach((a,i)=>{if(a.top<0||a.left<0||a.bottom>innerHeight+.5||a.right>innerWidth+.5)o++;const n=L[i+1];if(n&&n.top<a.bottom-1)c++;});
     const n=[...document.querySelectorAll('#jchest .jc-tx b')].filter(e=>e.scrollHeight>e.clientHeight+3).length;jcDrop();ui.modal=null;render();return {c,o,n};},[st,th]);
@@ -77,6 +77,12 @@ const s=await open();await s.evaluate(()=>{ui.tab='more';ui.sub='settings';rende
 const so=await s.evaluate(()=>{__buzz.length=0;__chest(['rare']);const o=!!document.querySelector('.modal [data-act=equip]')&&!document.getElementById('jchest');ui.modal=null;ui.tab='home';ui.sub=null;render();document.querySelector('li.todo .check[aria-pressed=false]').click();return {o,n:document.querySelectorAll('#jfx *').length===0,b:__buzz.length};});
 await s.evaluate(()=>save(true));await s.waitForTimeout(200);await s.reload();await s.waitForTimeout(600);
 console.log('switch:',s0,'->',s1,'| chest opens at once',so.o,'| no effects',so.n,'| buzzes',so.b,'| after reload:',await s.evaluate(()=>juiceOn()));
+// 10. the quest finale: two taps, shows everything, ends once, holds a level-up back
+const z=await open();const f=async(calm)=>{await z.evaluate(c=>{state.fx=!c;window.__end=0;const n=state.inventory.length;questFinaleDemo({onEnd:()=>{__end++;}});window.__same=state.inventory.length===n;showLevelUp(40,41);},calm);await z.waitForFunction(()=>QF.st===1||QF.st===3,null,{timeout:20000});};
+await f(false);await z.waitForTimeout(600);const f1=await z.evaluate(()=>({t:document.querySelector('.qf-t').textContent,l:/Compass/.test(document.getElementById('qfin').innerHTML),lv:!!document.getElementById('lvup'),same:__same}));await z.click('#qfin');await z.waitForTimeout(400);await z.click('#qfin');await z.waitForTimeout(500);
+const f2=await z.evaluate(()=>{const R=[...document.querySelectorAll('#qfin .qf-t,#qfin .qf-ut,#qfin .qf-it,#qfin .qf-go')].map(e=>e.getBoundingClientRect());return {st:QF.st,items:document.querySelectorAll('.qf-it').length,u:document.querySelector('.qf-ut b').textContent,days:document.querySelector('.qf-days').textContent,inside:R.every(r=>r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight)};});await z.click('#qfin');await z.waitForTimeout(700);
+console.log('finale:',f1.t,'| secret before the tap:',!f1.l,'| bag untouched:',f1.same,'| skip shows all:',f2.st===3,f2.items,f2.u,f2.days,'| inside the screen:',f2.inside,'| ended:',await z.evaluate(()=>__end),'| level-up waited:',!f1.lv&&await z.evaluate(()=>!!document.getElementById('lvup')));
+await z.evaluate(()=>document.getElementById('lvup').remove());await f(true);await z.waitForTimeout(500);await z.click('#qfin');await z.waitForTimeout(100);console.log('finale without effects: one tap',await z.evaluate(()=>__end===1&&!QF.el));
 const html=fs.readFileSync(path.join(ROOT,'index.html'),'utf8'),swj=fs.readFileSync(path.join(ROOT,'sw.js'),'utf8'),v=(/app-ui\.js\?v=(\d+)/.exec(html)||[])[1];
 console.log('files cached:',['app-juice.js','juice.css'].every(f=>html.includes(f+'?v='+v)&&swj.includes('./'+f+'?v='+v)));
 console.log('errors',JSON.stringify(errs));await b.close();})();

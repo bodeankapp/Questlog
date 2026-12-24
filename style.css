@@ -634,7 +634,7 @@ body.bub-on .toast{bottom:calc(98px + var(--bubh,56px) + var(--sa-bottom))}
 /* pictures of the 3D gear (icons3d): already cut to their edges with their own outline, so they fill the slot */
 .spr.spr-3d{filter:none}
 .iname .spr-3d.spr-n{width:48px;height:48px;margin:-4px 0}
-.ia-spr{display:inline-grid;place-items:center}.ia-spr img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.ia-spr{display:inline-grid;place-items:center}.ia-spr img{width:100%;height:100%;object-fit:contain}
 .ia-spr.ia-open img{filter:drop-shadow(0 0 10px rgba(255,205,90,.9)) brightness(1.12)}
 /* classic surfaces: page < card < inner tile, so boxes read apart from the page (colour, border and shadow only) */
 :root[data-ui="classic"] .fs{background:var(--tile-bg);border-color:var(--tile-line)}

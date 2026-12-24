@@ -65,8 +65,9 @@ var SPRITE = (function () {
     if (o && !MISS[o]) { e.removeAttribute('data-o'); e.className = cl(o, c); e.src = o; return; }
     e.onerror = null; if (typeof GEARICON === 'undefined' || !e.parentNode) { e.style.visibility = 'hidden'; return; }
     e.outerHTML = GEARICON.svg({ slot: e.getAttribute('data-s'), name: e.getAttribute('data-n') }, c.replace('spr-', 'gi-')); }
-  var CHEST = { 'chest-wood': 'chest-1', 'chest-iron': 'chest-2', 'chest-gold': 'chest-3', 'chest-boss': 'chest-7', 'chest-void': 'chest-8' };
+  /* 3D chests, rendered by hero3d/dev/chests.mjs; the old pixel chest stands in when a picture is missing */
+  var CHEST = { 'chest-wood': 'wood', 'chest-iron': 'iron', 'chest-gold': 'gold', 'chest-boss': 'legend', 'chest-void': 'mythic' }, OLDC = { wood: 1, iron: 2, gold: 3, legend: 7, mythic: 8 };
   function chest(kind, o) { o = o || {}; var f = CHEST[kind]; if (!f) return ''; var sz = o.size || 40;
-    return '<span class="ia ia-spr ia-' + kind + (o.open ? ' ia-open' : '') + (o.cls ? ' ' + o.cls : '') + '" style="width:' + sz + 'px;height:' + sz + 'px"' + (o.label ? ' role="img" aria-label="' + String(o.label).replace(/"/g, '&quot;') + '"' : ' aria-hidden="true"') + '><img src="sprites/' + f + '.png" alt="" decoding="async"></span>'; }
+    return '<span class="ia ia-spr ia-' + kind + (o.open ? ' ia-open' : '') + (o.cls ? ' ' + o.cls : '') + '" style="width:' + sz + 'px;height:' + sz + 'px"' + (o.label ? ' role="img" aria-label="' + String(o.label).replace(/"/g, '&quot;') + '"' : ' aria-hidden="true"') + '><img src="icons3d/coffer-' + f + '-s' + (o.open ? 'o' : '') + '.webp" alt="" decoding="async" onerror="this.onerror=null;this.src=\'sprites/chest-' + OLDC[f] + '.png\'"></span>'; }
   return { forItem: forItem, img: img, miss: miss, chest: chest };
 })();
