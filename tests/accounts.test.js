@@ -35,12 +35,12 @@ const URL_=globalThis.URL;
  const S=p=>p.evaluate(()=>({name:window.__ql.state.name,done:window.__ql.state.totalCompleted,quests:window.__ql.state.quests.length,onb:window.__ql.state.onb}));
  // phone 1: brand new
  let p=await phone();
- console.log('new phone: game first:',await p.evaluate(()=>!!document.querySelector('#s3 .s3c')&&!document.querySelector('[data-form=auth]')));
+ console.log('new phone: game first:',await p.evaluate(()=>!!document.querySelector('#s3 .s3h')&&!document.querySelector('[data-form=auth]')));
  await p.evaluate(()=>document.querySelector('[data-s3=have]').click());await p.waitForTimeout(200);await mode(p,'signup');
  console.log('gate:',(await txt(p)).slice(0,60),'| nav hidden:',await p.evaluate(()=>!document.querySelector('.nav')));
  await fill(p,{name:'Sam',email:'sam@test.dev',password:'123'});console.log('short password:',(await txt(p)).match(/Choose a password[^.]*\./)?.[0]);
  await fill(p,{name:'Sam',email:'sam@test.dev',password:'secret1'});
- console.log('after sign up:',await p.evaluate(()=>S3.step+' '+document.querySelectorAll('.s3c').length+' choices'));
+ console.log('after sign up:',await p.evaluate(()=>S3.step+' '+document.querySelectorAll('.s3h').length+' heroes'));
  await p.evaluate(()=>{ui.onbStep=1;ui.onbA={};render();});await p.waitForTimeout(200);
  for(const id of ['habits','mind','am']){await p.evaluate(id=>{document.querySelector('[data-act="onb-pick"][data-id="'+id+'"]').click();document.querySelector('[data-act="onb-next"]').click();},id);await p.waitForTimeout(200);}
  await p.evaluate(()=>document.querySelector('[data-act="onb-done"]').click());await p.waitForTimeout(5500);
