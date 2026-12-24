@@ -49,7 +49,7 @@ var SETIC=pdIcon('M8 4L4 7l2 4 2-1v10h8V10l2 1 2-4-4-3c-1 2-2 3-4 3S9 6 8 4z',2)
 function setsDoor(){var id=setTarget(),d=SETS.get(id),n=d?setN(id):0,ds=d||SETS.LIST[0];
   return '<button class="hd hd-sets" data-act="hsub" data-id="sets" style="--sc:'+ds.color+'" aria-label="Sets'+(d?', '+d.name+' '+n+' of 6':'')+'"><span class="hd-a">'+setImg(ds.id,!d)+'</span><b>Sets</b><span class="num">'+(d?n+' of 6':'Matching gear')+'</span></button>';}
 function setsView(){var t=setTarget(),op=SETS.LIST.filter(function(d){return setOpened(d.id);}),done=SETS.LIST.filter(function(d){return setN(d.id)===6;}).length;
-  return '<div class="stp">'+heroBar('Sets','<span class="sb-n num">'+done+' of 9 full</span>')+
+  return '<div class="setspg">'+heroBar('Sets','<span class="sb-n num">'+done+' of 9 full</span>')+
    '<div class="st-g">'+SETS.LIST.map(function(d){var o=op.indexOf(d)>=0,n=setN(d.id),f=setFloors(d.id);
      if(!o)return '<div class="st-c lk" style="--sc:'+d.color+'" aria-label="A set you have not reached yet, floor '+f[0]+'">'+setImg(d.id,true)+'<span class="st-t"><b>???</b><span>Reach floor '+f[0]+'</span></span></div>';
      return '<button class="st-c'+(n===6?' full':'')+'" data-act="set-open" data-id="'+d.id+'" style="--sc:'+d.color+'" aria-label="'+esc(d.name)+' set, '+n+' of 6'+(d.id===t?', you hunt this one':'')+'">'+setImg(d.id)+(d.id===t&&n<6?'<em>Hunting</em>':n===6?'<em class="ok">'+ic('check')+'Full</em>':'')+'<span class="st-t"><b>'+esc(d.name)+'</b><span class="num">'+n+' of 6</span>'+setPips(n)+'</span></button>';}).join('')+'</div></div>';}
