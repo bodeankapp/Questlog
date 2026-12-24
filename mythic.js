@@ -5,11 +5,11 @@ var MYTHIC=(function(){
   var REC=[5,12,20,30,42,55,68,80,92,102,108,115,122,129,135,141,146,149];   /* base equals a legendary; perks add a modest edge. Its real value is that it never goes out of date */
   var UNIT={atk:24,spd:0.012,def:16,hp:64,crit:0.56,luck:0.48};
   var LIST=[
-    {id:'m_snooze',boss:0,slot:'weapon',name:'Dawnbreaker, Blade of the First Alarm',flavour:'You stood up. It never saw the blade coming.',
+    {id:'m_snooze',boss:0,slot:'weapon',name:'Dawnbreaker, Blade of First Light',flavour:'You stood up. It never saw the blade coming.',
      perks:[['First Light','atk',5,'Hits harder the earlier you act.'],['Alarm Edge','spd',9,'Strikes before the snooze can answer.'],['Rise','crit',6,'Mornings are your critical hits.'],['Golden Hour','atk',6,'The first hour belongs to you.'],['Wake Call','hp',5,'Up early, never worn down.']]},
     {id:'m_drake',boss:1,slot:'helm',name:'Crown of Deadlines Met',flavour:'Worn by someone who finished on time.',
      perks:[['Due Date','def',5,'Armor forged from kept promises.'],['Clear Head','hp',6,'Calm under pressure: more health.'],['Ember Ward','def',3,'Deadline flames barely sting.'],['Early Delivery','crit',6,'Finished before anyone asked.'],['Clear Calendar','luck',5,'Room in the day for luck to land.']]},
-    {id:'m_hydra',boss:2,slot:'trinket',name:'Eye of the Quiet Feed',flavour:'It shows you what matters, and nothing else.',
+    {id:'m_hydra',boss:2,slot:'trinket',name:'Fang of the Quiet Feed',flavour:'It bites through the noise. Then it is quiet.',
      perks:[['Focus Lens','crit',10,'Sees the weak point.'],['Fortune of Few Tabs','luck',9,'Fewer distractions, better loot.'],['Single Head','atk',3,'All attention, one target.'],['One Thing at a Time','def',5,'Distraction cannot get a grip.'],['Closed Tabs','hp',6,'No mental clutter, more reserve.']]},
     {id:'m_golem',boss:3,slot:'chest',name:'Heartstone of the Open Door',flavour:'The comfortable thing is never the strong thing.',
      perks:[['Discomfort Plate','def',7,'Gets tougher the harder things get.'],['Deep Breath','hp',9,'A huge reserve of health.'],['Stone Resolve','atk',2,'Steady damage.'],['Open Door','spd',6,'You step through before it swings shut.'],['Fresh Air','luck',5,'Leaving the room brings fortune.']]},

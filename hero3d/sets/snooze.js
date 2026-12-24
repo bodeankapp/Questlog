@@ -1,5 +1,5 @@
-/* The Dawnbreaker's set: copper and bells of the alarm clock, cloth of the last night, and the sun that comes up in it. Crown piece: Dawnbreaker (mythic/m_snooze.js). */
-import {THREE,geo,loft,mesh,group,place,PI,kit,arc,arms,on,outward,strip,cut,star,lit,light,halo,live,swing,paintBy,ramp,gem,box,plate,ring,lerp,sat,
+/* The Dawnbreaker's set: copper, cloth of the last night, the sun that comes up in it, and the firebird that brings it. Crown piece: Dawnbreaker (mythic/m_snooze.js). */
+import {THREE,hull,geo,loft,mesh,group,place,PI,kit,arc,arms,on,outward,strip,cut,star,lit,light,halo,live,swing,paintBy,ramp,gem,box,plate,ring,lerp,sat,
   G,trunk,collar,vambrace,skirts,loin,cloak,yoke,buckle,hose,thigh,greave,onKnee,TOES,footOf,instep,soleOf,shaft,under,hover,hoodAndEyes,turned,byY,dart,shine,line,fx} from './_kit.js';
 const S={night:'#4a3a78',deep:'#2c2152',rose:'#e8557a',coral:'#ff7d4d',amber:'#ffb545',pale:'#fff0b0',copper:'#cb7350',copper2:'#a5553c',shade:'#7a3346',peach:'#ffcf9a',ink:'#43204a'};
 const SKY=[[0,'#241a4a'],[.34,'#4a3784'],[.56,'#b0467e'],[.74,'#f0645f'],[.88,'#ff9a48'],[1,'#ffd27a']],sky=ramp(SKY),M=mesh;
@@ -8,9 +8,9 @@ const ray=(w,l,k=.32)=>byY(shine(dart(w,l,{k}),'#fff'),[[0,S.rose],[l*.42,S.ambe
 const fan=(n,a0,a1,r,l,w,{short=.62,mid=0}={})=>Array.from({length:n},(_,i)=>{const u=i/(n-1),a=a0+(a1-a0)*u,L=l*(i%2?short:1)*(1+mid*(1-Math.abs(2*u-1)));return place(group(ray(w*(i%2?.8:1),L)),[Math.sin(a)*r,Math.cos(a)*r,0],[0,0,-a]);});
 /* half a sun that comes over a line: disc of light in bands, a copper rim */
 const rising=(R,z=0)=>{const v=[],k=9;for(let i=0;i<k;i++){const a=i/k*PI,b=(i+1)/k*PI;v.push(0,0,z+.012,Math.cos(a)*R,Math.sin(a)*R,z,Math.cos(b)*R,Math.sin(b)*R,z);}return paintBy(geo(v),(x,y)=>new THREE.Color(Math.hypot(x,y)>R*.45?'#ffab3d':'#fff3bd'),{kind:'glow',grad:0,jit:.06});};
-/* the face of the clock that will not be snoozed again: hands at six */
-const dial=(R,{n=10,hands=1}={})=>{const v=[],w=[];for(let i=0;i<n;i++){const a=i/n*2*PI,b=(i+1)/n*2*PI;v.push(0,0,.030,Math.cos(a)*R*.80,Math.sin(a)*R*.80,.024,Math.cos(b)*R*.80,Math.sin(b)*R*.80,.024);}for(let i=0;i<8;i++){const a=i/8*2*PI,c=Math.cos(a),d=Math.sin(a),e=R*.05;w.push(c*R*.56-d*e,d*R*.56+c*e,.036,c*R*.56+d*e,d*R*.56-c*e,.036,c*R*.74,d*R*.74,.036);}
-  return [M(cut(star(n,R*1.06,R*1.0,0),.026,0),S.copper,G),M(ring(R*.88,R*.13,{n:n*2,m:4}),S.peach,{...G,at:[0,0,.008]}),paintBy(geo(v),(x,y)=>sky(.45+.55*sat((y/R+1)/2)),{kind:'glow',grad:0,jit:.05}),M(geo(w),S.ink,{grad:0}),...(hands?[M(geo([-R*.05,0,.040,R*.05,0,.040,0,R*.66,.040, -R*.06,0,.040,0,-R*.48,.040,R*.06,0,.040]),S.ink,{grad:0})]:[])];};
+/* the sign of the set: two wings of a firebird round one gem */
+const dial=(R,k=1)=>{const q=[];[1,-1].forEach(d=>[[.35,1.55,.24],[.80,1.40,.22],[1.25,1.15,.20],[1.70,.85,.18]].forEach(([a,l,w],i)=>q.push(place(group(byY(shine(dart(w*R,l*R*k,{k:.40}),'#fff'),[[0,S.rose],[l*R*k*.45,S.amber],[l*R*k,S.pale]],{keep:.45})),[d*R*.16,-R*.12+.02*R*i,.004*i],[0,0,-d*a]))));
+  [-.32,0,.32].forEach((a,i)=>q.push(place(group(ray(R*.18,R*(i===1?1.15:.85))),[0,-R*.2,0],[0,0,PI+a])));q.push(M(gem(R*.34,1),'#ffb23a',{kind:'glow',at:[0,0,.035],scale:[.8,1.15,.7]}),M(gem(R*.17,1),'#fff6d0',{kind:'glow',at:[0,R*.10,.035+R*.22],scale:[.8,1.1,.4]}));return q;};
 export function helm(o){const X=kit(o),H='head',E=hoodAndEyes(o,4,'#3a2d66');X.put(H,E.head);X.ticks.push(E.tick);const Q=[];
   /* copper skull cap with a ridge, open in front */
   const cap=[{y:.665,rx:.03,rz:.03,z:-.03},{y:.635,rx:.165,rz:.18,z:-.03},{y:.53,rx:.262,rz:.285,z:-.025},{y:.395,rx:.292,rz:.310,z:-.012}];Q.push(M(arc(cap,{n:10}),S.copper,{...G,grad:.35}),M(arc([{y:.425,rx:.292,rz:.312,z:-.012,dip:.0},{y:.415,rx:.316,rz:.338,z:-.012},{y:.345,rx:.312,rz:.334,z:-.012},{y:.34,rx:.28,rz:.30,z:-.012}],{n:12}),S.peach,G));
@@ -20,7 +20,7 @@ export function helm(o){const X=kit(o),H='head',E=hoodAndEyes(o,4,'#3a2d66');X.p
   /* the sun comes up over the brow */
   Q.push(place(group(rising(.150,.010),M(arc([{y:.0,rx:.155,rz:.02},{y:-.03,rx:.165,rz:.04},{y:-.05,rx:.15,rz:.03}],{a0:-PI/2,a1:PI/2,n:4}),S.shade,G)),[0,.425,.318],[-.16,0,0]),place(group(fan(7,-1.32,1.32,.165,.30,.030,{mid:.75,short:.60})),[0,.425,.300],[-.20,0,0]));
   /* a small alarm bell on each temple */
-  [1,-1].forEach(d=>{Q.push(place(group(M(turned([[.105,0],[.098,.030],[.070,.070],[.018,.092]],{n:8,thick:0}),S.copper,G),M(turned([[.118,-.012],[.106,.016]],{n:8,thick:.012}),S.peach,G),M(gem(.024,1),S.peach,{...G,at:[0,.105,0]})),[d*.300,.385,-.02],[0,0,-d*1.45]),
+  [1,-1].forEach(d=>{Q.push(place(group(dial(.092)),[d*.325,.385,-.02],[0,d*PI/2,0]),
     /* and wings of light behind them */
     ...[[.55,.40,.040],[.95,.34,.036],[1.34,.26,.030]].map(([a,l,w],i)=>place(group(ray(w,l)),[d*(.31+.015*i),.43-.045*i,-.10-.02*i],[-.30,0,-d*a])));});
   X.put(H,place(group(Q),[0,0,0]));
@@ -34,8 +34,7 @@ export function chest(o){const X=kit(o),{put,both}=X,T='torso';
   collar(X,S.copper2,S.peach,{h:.99});
   /* shoulders: the great alarm bells, tilted outwards, with a sun ray crest */
   both((s,d,i)=>{const j='arm'+s,prof=[[.375,-.115],[.345,-.055],[.318,.060],[.235,.185],[.105,.255],[.030,.270]];
-    const b=group(paintBy(turned(prof,{n:10,thick:0}),(x,y)=>new THREE.Color(y>.20?S.peach:y>.03?S.copper:'#5a4590'),{...G,jit:.13,grad:.22}),M(turned([[.400,-.140],[.372,-.085]],{n:10,thick:.030}),S.peach,G),M(turned([[.336,.045],[.350,.020],[.352,-.005]],{n:10,thick:0}),S.peach,G),M(turned([[.33,-.10],[.05,.02]],{n:8,thick:0}),'#ff9a4a',{kind:'glow',jit:.08}),M(gem(.052,1.15),S.peach,{...G,at:[0,.310,0]}),
-      M(loft([{y:-.27,rx:.045,rz:.045},{y:-.21,rx:.060,rz:.060},{y:-.14,rx:.018,rz:.018}],{n:6}),S.shade,G));
+    const b=group(paintBy(turned(prof,{n:10,thick:0}),(x,y)=>new THREE.Color(y>.20?S.peach:y>.03?S.copper:'#5a4590'),{...G,jit:.13,grad:.22}),M(turned([[.400,-.140],[.372,-.085]],{n:10,thick:.030}),S.peach,G),M(turned([[.336,.045],[.350,.020],[.352,-.005]],{n:10,thick:0}),S.peach,G),place(group(dial(.120)),[d*.330,.060,.130],[0,d*1.15,0]));
     put(j,place(b,[d*.055,.015,0],[0,0,-d*.42]));
     put(j,place(group(fan(5,-.15,1.30,.02,.42,.036,{short:.68})),[d*.06,.17,-.13],[-.32,d<0?PI:0,0]));
     put(j,M(arc([{y:-.20,rx:.215},{y:-.34,rx:.232,dip:.03},{y:-.335,rx:.19}],{a0:d*PI/2-2,a1:d*PI/2+2,n:5}),S.copper2,{...G,grad:.3}));});
@@ -68,17 +67,15 @@ export function boots(o){const X=kit(o),Z=TOES.point;X.both((s,d,i)=>{const N='s
       M(arc([{y:-.40,rx:.170,rz:.180},{y:-.22,rx:.226,rz:.232,dip:-.07},{y:-.215,rx:.19,rz:.20,dip:-.07}],{n:8}),S.copper,{...G,grad:.3}),M(arc([{y:-.235,rx:.222,rz:.228,dip:-.07},{y:-.185,rx:.248,rz:.254,dip:-.07},{y:-.18,rx:.20,rz:.21,dip:-.07}],{n:8}),S.peach,G));
     /* ankle wings made of morning light */
     const w=live(fan(4,.25,1.45,.03,.44,.034,{short:.78}),[d*.165,-.36,-.06],[-.30,d<0?PI:0,0]);X.put(N,w.o);X.ticks.push(t=>{w.i.rotation.z=(.05+.07*Math.sin(t*2+i));});
-    X.put(N,place(group(dial(.062,{n:8,hands:0})),[d*.192,-.375,-.02],[0,d*PI/2,0]));});
+    X.put(N,place(group(dial(.062,1)),[d*.192,-.375,-.02],[0,d*PI/2,0]));});
   X.fx('root',fx('ember',{color:'#ffe08a',color2:'#ff5f7e',n:9,pts:[[.46,.08,.02],[-.50,.08,-.18],[.42,.05,.34],[-.44,.05,.14]],size:[.22,.05,.22],speed:.6,scale:.70,seed:8}));
   return X.out(['foot']);}
-/* the watch that rang first: lid open, light pouring out, on a chain that hangs in the air */
-export function trinket(o){const X=kit(o),R=.150,Q=[];Q.push(M(turned([[.02,-.060],[.120,-.052],[.172,-.010],[.172,.018]],{n:12,thick:0}).rotateX(PI/2),S.copper,{...G,at:[0,0,-.006]}),...dial(R),
-    M(loft([{y:.155,rx:.030,rz:.030},{y:.205,rx:.040,rz:.040},{y:.225,rx:.020,rz:.020}],{n:6}),S.peach,G),M(ring(.045,.012,{n:8,m:4}),S.peach,{...G,at:[0,.265,0]}));
-  /* lid, thrown open to the left, and the twin bells of the alarm */
-  Q.push(place(group(M(cut(star(12,R*1.04,R*1.0,0),.040,.012,[0,0],1),S.copper,G),M(ring(R*.92,.014,{n:14,m:3}),S.peach,G),M(cut(star(8,.060,.026),.02,0),S.amber,{kind:'glow',at:[0,0,.040]})),[-R*1.02-.075,0,.075],[0,1.05,0]));
-  [1,-1].forEach(d=>Q.push(place(group(M(turned([[.070,0],[.062,.028],[.042,.052],[.010,.062]],{n:8,thick:0}),S.copper,G),M(turned([[.078,-.008],[.070,.010]],{n:8,thick:.008}),S.peach,G)),[d*.105,.150,0],[0,0,-d*.62])));
-  Q.push(place(group(fan(12,0,2*PI*11/12,.185,.150,.018,{short:.55})),[0,0,-.02]),halo(.30,'#ffa04a',.34,[0,0,-.05],{n:16}));
+/* a small firebird that flies beside him and beats its wings */
+export function trinket(o){const X=kit(o),Q=[],w=[];
+  [1,-1].forEach(d=>{const l=live([[.55,.36,.050],[.95,.34,.046],[1.35,.27,.040],[1.75,.19,.034]].map(([a,l,k],i)=>place(group(ray(k,l)),[0,-.02*i,-.006*i],[0,0,-d*a])),[d*.045,.03,0]);Q.push(l.o);w.push([l,d]);});
+  [-.35,0,.35].forEach((a,i)=>Q.push(place(group(ray(.030,i===1?.34:.25)),[0,-.06,-.01],[0,0,PI+a])));
+  Q.push(M(hull([{z:-.05,h:[[.004,.050],[.030,.030],[.040,-.03],[.020,-.10]]},{z:.05,h:[[.004,.060],[.034,.036],[.044,-.03],[.020,-.10]]}]),'#ffb23a',{kind:'glow',jit:.2}),M(gem(.040,1),'#ffe08a',{kind:'glow',at:[0,.105,.03]}),M(gem(.018,.6),S.coral,{kind:'glow',at:[0,.100,.078],scale:[.6,.6,1.8]}),halo(.36,'#ffa04a',.34,[0,0,-.05],{n:16}));
+  X.ticks.push(t=>w.forEach(([l,d])=>{l.i.rotation.y=d*(.25+.45*Math.sin(t*3.2));}));
   hover(X,Q,{at:[.92,1.42,.24],scale:1.1});
-  const L=[];for(let i=0;i<9;i++){const u=i/8,a=lerp(.0,1,u);L.push(M(ring(.020,.0065,{n:6,m:3}),S.peach,{...G,at:[.92-.10*Math.sin(u*PI)-.42*u*u,1.70-.10*u*u*0-.62*u*u+.05*Math.sin(u*PI),.24+.04*u],rot:[i%2?PI/2:0,0,.6+u]}));}
   X.fx('root',fx('ember',{color:'#fff0b0',color2:'#ff7f6a',n:7,at:[.92,1.42,.24],size:[.34,.30,.2],speed:.6,scale:.7,seed:11}));
   return X.out([]);}

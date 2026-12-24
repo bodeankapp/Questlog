@@ -1,6 +1,6 @@
-/* Eye of the Quiet Feed: a living serpent eye in a jade coil, on a cord of jade beads. It looks around, calmly, and now and then it closes.
+/* Fang of the Quiet Feed: a raw emerald fang in a claw of gold, on a cord of jade beads.
    Effect: a serpent of teal light winds round the hero, slowly, its head resting beside his shoulder. */
-import {THREE,C,rng,geo,plate,gem,mesh,group,place,PI,kit,hull,pipe,lit,light,halo,live,cut,star,paintBy,ramp,grid,blend,lerp,sat} from './g2.js';
+import {THREE,C,rng,geo,plate,gem,mesh,group,place,PI,kit,hull,pipe,lit,light,halo,live,cut,star,paintBy,ramp,grid,blend,lerp,sat,ring,loft} from './g2.js';
 import {fx} from '../fx.js';
 const G={kind:'metal'};
 /* where a pendant hangs: low on most chest pieces, small and high above the door of the Heartstone */
@@ -37,7 +37,12 @@ export function eye({jade,jade2,gold,iris,slit='#04181c',white='#e9fff2',R=.165,
   q.push(halo(.42,iris,.26,[0,0,-.03]));
   const g=group(live(q).o,ir.o);g.userData.live=true;
   return {o:g,tick:t=>{const s=Math.sin(t*.55),l=Math.max(-1,Math.min(1,s*2.4));ir.i.position.set(l*.050,.010*Math.sin(t*.9),-.014*Math.abs(l));const c=(t+1.1)%6.4,b=Math.min(1,Math.abs(c-.35)/.24);ir.i.scale.set(1,Math.max(.05,b*b*(3-2*b)),1);}};}
-export function build(o){const X=kit(o),p=spot(o,1.0),e=eye({jade:'#2f9a74',jade2:'#7fd6a0',gold:'#e0b04a',iris:'#23d3c4'});
+/* a fang of raw emerald in a claw of gold */
+export function fang({jade,jade2,gold,glow}){const M=mesh,q=[],T=loft([{y:.10,rx:.050,rz:.040},{y:.06,rx:.082,rz:.060,x:-.004},{y:-.06,rx:.070,rz:.052,x:.006},{y:-.17,rx:.040,rz:.032,x:.030},{y:-.27,rx:.003,rz:.003,x:.070}],{n:6});
+  q.push(paintBy(T,(x,y)=>new THREE.Color(y>0?'#14836f':y>-.12?'#2fd8b4':'#c8fff0'),{kind:'glow',jit:.25,grad:.2}));[[-.115,.02,.16,.4],[.118,.0,.18,-.25]].forEach(([x,y,l,r],i)=>q.push(place(paintBy(loft([{y:.07,rx:.022,rz:.020},{y:0,rx:.032,rz:.026},{y:-l,rx:.002,rz:.002}],{n:5}),(x,y)=>new THREE.Color(y>-.05?jade:jade2),{kind:'metal',jit:.2}),[x,y+.03,0],[0,0,-r*.4])));
+  q.push(M(loft([{y:.145,rx:.060,rz:.045},{y:.12,rx:.125,rz:.060},{y:.080,rx:.135,rz:.066},{y:.062,rx:.10,rz:.055}],{n:8}),gold,{...G,jit:.12}));[-.07,0,.07].forEach(x=>q.push(M(geo([[x-.022,.085,.066],[x,-.01,.072],[x+.022,.085,.066]].flat()),'#ffd98a',G)));q.push(M(ring(.028,.010,{n:8,m:4}),gold,{...G,at:[0,.170,0]}),halo(.36,glow,.26,[0,-.04,-.04]));
+  const g=group(live(q).o);return {o:g,tick:t=>{g.rotation.z=.05*Math.sin(t*.8);}};}
+export function build(o){const X=kit(o),p=spot(o,1.0),e=fang({jade:'#2f9a74',jade2:'#7fd6a0',gold:'#e0b04a',glow:'#3fe6cf'});
   X.put('torso',cord(p,'#2f8f70','#8ff0d2'));place(e.o,p.at,null,p.k);X.put('torso',e.o);X.ticks.push(e.tick);
   const h=head(1.0,'#0b7f86','#9ffbe4','#fff3a8'),col=ramp([[0,'#0a5563'],[.35,'#0f9aa0'],[.75,'#2fd8c4'],[1,'#7ff2dc']]);
   const S=serpents([{seg:44,head:h,look:[-.35,-.12,1],turn:.75,col,R:u=>.064*Math.min(1,u*2.6)*(1-.38*sat((u-.86)/.14)),path:(u,t)=>{const v=1-u,sw=.16*Math.sin(t*.45),a=.62+sw*(.4+.6*u)+v*PI*2*1.32,w=Math.sin(v*21+t*1.5),r=.94+.05*w*Math.min(1,v*4);return [Math.sin(a)*r,2.34-1.80*Math.pow(v,.86)+.045*Math.sin(v*15+t*1.1)+(u>.9?.09*sat((u-.9)*10):0),Math.cos(a)*r*.92];}}]);

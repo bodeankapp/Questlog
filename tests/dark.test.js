@@ -1,0 +1,10 @@
+const APP='file://'+require('path').resolve(__dirname,'..','index.html');
+require('./_setup');
+// Dark must read as easily as light, in every style (ui-dark.css): no black page, cards and tiles that stand out, strong grey text, off-white text without glare.
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch(),errs=[];const p=await (await b.newContext({viewport:{width:390,height:844}})).newPage();p.on('pageerror',e=>errs.push(e.message));await p.route('**/fonts.*/**',r=>r.abort());await p.addInitScript(()=>localStorage.setItem('ql-skip-intro','1'));await p.goto(APP);await p.waitForTimeout(800);
+const bad=await p.evaluate(()=>{const c=document.createElement('canvas').getContext('2d',{willReadFrequently:true}),px=(v,u)=>{c.fillStyle=u||'#000';c.fillRect(0,0,1,1);c.fillStyle=v;c.fillRect(0,0,1,1);return [...c.getImageData(0,0,1,1).data].slice(0,3);},css=a=>'rgb('+a.join(',')+')',L=a=>{a=a.map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);});return .2126*a[0]+.7152*a[1]+.0722*a[2];},K=(a,b)=>{a=L(a);b=L(b);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);},o=[];
+ for(const [u] of UISTYLES){state.ui=u;state.theme='dark';applyTheme();const g=(n,un)=>{const e=document.createElement('i');e.style.color='var('+n+')';document.body.appendChild(e);const v=getComputedStyle(e).color;e.remove();return px(v,un&&css(un));},bg=g('--bg'),card=g('--panel',bg),tile=g('--panel2',card),t=(n,v,lo,hi)=>{if(v<lo||v>hi)o.push(u+' '+n+' '+v.toFixed(2));};
+  t('page not black',L(bg),.007,.05);t('card on page',K(card,bg),1.2,9);t('tile on card',K(tile,card),1.2,9);t('text',K(g('--fg',card),card),9.5,14.5);t('grey on card',K(g('--muted',card),card),7,99);t('grey on tile',K(g('--muted',tile),tile),5,99);t('grey on page',K(g('--muted',bg),bg),7,99);t('accent text',K(g('--accent-text',card),card),4.5,99);t('bar on card',K(g('--track',card),card),1.2,99);}
+ return o;});
+console.log('styles too dark or too weak:',bad.length,bad.join(' | '));console.log('errors',JSON.stringify(errs));await b.close();})();

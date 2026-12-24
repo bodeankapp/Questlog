@@ -1,0 +1,21 @@
+/* The dark side of every style, in one place (loaded after the ui-*.css files). Dark must read as easily as light:
+   the page is a soft dark tone and never black, a card is clearly lighter than the page and a tile clearly lighter than the card,
+   grey text is at least 7:1 on its card, body text is off-white (no glare), and an empty bar is lighter than its card, not a black hole.
+   tests/dark.test.js measures all of this. */
+:root[data-ui="classic"][data-theme="dark"]{--bg:#18181f;--panel:#2c2c37;--panel2:#3b3b49;--line:#484858;--line2:#626275;--fg:#f1ede4;--muted:#bdbac9;--accent:#efc05a;--accent-text:#f3c968;--track:#474756;--check:#9896ab;
+  --card-bg:linear-gradient(180deg,#31313d,#2c2c37 160px);--card-line:#454554;--card-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 6px 18px rgba(0,0,0,.26);--tile-bg:#3a3a48;--tile-line:#505062;--toast-bg:#3b3b49;--toast-fg:#f1ede4}
+:root[data-ui="arcade"][data-theme="dark"]{--bg:#191948;--panel:#2c2c74;--panel2:#3b3b90;--line:#6f6fdc;--line2:#9a9aff;--fg:#f4f4ff;--muted:#ccd0f8;--accent:#ffdc3d;--accent-text:#ffe05a;--track:#454598;--edge:#0e0e30;--shadow:3px 3px 0 #0e0e30;--shadow-lg:6px 6px 0 #0e0e30}
+:root[data-ui="bloom"][data-theme="dark"]{--bg:#2a1f32;--panel:#43344f;--panel2:#544262;--line:#614e70;--line2:#7b648b;--fg:#fbf0f6;--muted:#dbc8e0;--accent:#f49dc3;--accent-text:#fab4d2;--track:#624f70;--puff-soft:#1e1524;--shadow:0 3px 0 #1e1524,0 10px 22px rgba(0,0,0,.20);--shadow-lg:0 5px 0 #1e1524,0 16px 34px rgba(0,0,0,.32)}
+:root[data-ui="bloom"][data-theme="dark"] .card{background:linear-gradient(180deg,#49395a,var(--panel) 150px)}
+:root[data-ui="comic"][data-theme="dark"]{--bg:#251d38;--panel:#3f3457;--panel2:#51446d;--line:rgba(255,243,208,.42);--fg:#fffaf0;--muted:#d9d1e4;--accent:#ff6372;--accent-text:#ffd84f;--track:#5a4c77}
+:root[data-ui="comic"][data-theme="dark"] body::before{opacity:.75}:root[data-ui="comic"][data-theme="dark"] body::after{opacity:.55}
+:root[data-ui="comic"][data-theme="dark"] :is(.bar,.sgs i,.check::before){background:#2a213e}:root[data-ui="comic"][data-theme="dark"] .check:not([aria-pressed="true"])::before{background:#2a213e}:root[data-ui="comic"][data-theme="dark"] .nav{background:#31284a}
+:root[data-ui="neon"][data-theme="dark"]{--bg:#131824;--panel:#222a3b;--panel2:#30394e;--line:rgba(140,200,235,.22);--line2:rgba(140,210,240,.40);--fg:#eff5fc;--muted:#bcc8dc;--accent:#4de4f6;--accent-text:#7fecf9;--neon2:#ff6bca;--track:rgba(150,195,235,.22);--glow:rgba(77,228,246,.26);--toast-bg:#30394e}
+:root[data-ui="astral"][data-theme="dark"]{--bg:#1a1840;--panel:rgba(45,42,94,.95);--panel2:#403c7c;--line:rgba(200,190,255,.22);--line2:rgba(205,195,255,.40);--fg:#f5f3ff;--muted:#cfcbee;--accent:#c3adff;--accent-text:#d6c8ff;--track:rgba(200,195,255,.24);--sheet:#29265a}
+:root[data-ui="astral"][data-theme="dark"] body::before{background:linear-gradient(rgba(38,34,92,.46),rgba(38,34,92,.62)),url(art/astral.jpg) center/cover}
+:root[data-ui="astral"][data-theme="dark"] .nav{background:rgba(35,33,78,.97)}
+:root:is([data-ui="classic"],[data-ui="bloom"],[data-ui="neon"],[data-ui="arcade"])[data-theme="dark"] .nav{background:var(--panel)}
+/* thin light letters on dark look thinner than dark letters on light: small text gets a little more weight */
+:root[data-theme="dark"] :is(.small,.muted,.cap){font-weight:500}:root[data-theme="dark"] .cap{font-weight:600}
+:root[data-theme="dark"] ::placeholder{color:var(--muted);opacity:.85}
+:root[data-theme="dark"] .ach.lock{opacity:.72}

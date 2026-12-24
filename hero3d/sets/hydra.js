@@ -1,4 +1,4 @@
-/* The Hydra's set: jade serpents that finally look the same way. Scales of jade, gold seams, calm teal light in every eye. Crown piece: Eye of the Quiet Feed (mythic/m_hydra.js). */
+/* The Hydra's set: jade serpents that finally look the same way. Scales of jade, gold seams, calm teal light in every eye. Crown piece: Fang of the Quiet Feed (mythic/m_hydra.js). */
 import {THREE,geo,loft,mesh,group,place,PI,kit,arc,on,outward,strip,cut,star,lit,light,halo,live,swing,paintBy,ramp,gem,plate,lerp,sat,pipe,hull,rng,blend,feather,grid,
   G,trunk,collar,skirts,loin,cloak,yoke,buckle,hose,thigh,greave,onKnee,TOES,footOf,soleOf,shaft,under,legAt,TH,SH,hoodAndEyes,grip,wield,box,fx} from './_kit.js';
 const S={jade:'#2f9a74',jade2:'#1d6f5c',mint:'#8fe0b0',belly:'#d9d3a0',gold:'#e0b04a',deep:'#0b3440',cloth:'#0f4f55',teal:'#23d3c4',lo:'#0b7f86',hi:'#9ffbe4',eye:'#fff3a8'},M=mesh;

@@ -23,7 +23,7 @@ var SETS = (function () {
       chest: ['Breastplate of Easy Mornings', ['early_riser', 'eight_hours', 'sleep_hygiene', 'sunlight'], 'Warm, but not as warm as the bed. That is the point.'],
       legs: ['First Light Greaves', ['momentum', 'stretching', 'daily_walk', 'no_zero_day'], 'One leg out of bed. Then the other.'],
       boots: ['Out of Bed Boots', ['early_riser', 'momentum', 'daily_walk', 'timeboxing'], 'The floor was cold. You went anyway.'],
-      trinket: ['Pocket Watch of the First Alarm', ['early_riser', 'pomodoro', 'clutch_focus', 'showing_up'], 'There is no snooze button on it. We checked.'] } },
+      trinket: ['Firebird Charm of First Light', ['early_riser', 'pomodoro', 'clutch_focus', 'showing_up'], 'It is up before you. Every single morning.'] } },
     { id: 'drake', name: 'Deadline Drake', crown: 'helm', color: '#e2502a', line: 'Finished early. Breathes fire.', bonus: [['def', 3], ['atk', 2], ['def', 4]], p: {
       weapon: ['Duefang, the Early Axe', ['hard_first', 'eat_the_frog', 'deep_work', 'ship_it'], 'It only bites on time.'],
       chest: ['Scale Mail of Right Now', ['routine_armor', 'boundaries', 'cold_shower', 'hydration'], 'Tomorrow could not get through it.'],
