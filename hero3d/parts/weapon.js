@@ -340,4 +340,4 @@ export function wield(w,{dx=0}={}){const s=w.left?'L':'R',W=group(...w.o,...w.fl
 export function build(q){const r=Math.max(0,Math.min(5,q.r|0)),kind=MAKE[q.kind]?q.kind:'sword',P=PAL[r],w=MAKE[kind]({r,P,seed:q.seed||1,name:q.name||'',colors:q.colors||{}});if(r===4)regal(kind,w,P,q.seed||1,q.name||'');
   /* the widest ones (fire, wings) are held a little closer, to stay in frame */return wield(w,{dx:(r===5?.09:r>=3?.04:0)*(w.left?0:kind==='hammer'||kind==='axe'?.5:1)});}
 /* for the unique swords in mythic/ */
-export {GRIP,sheet,blade,bar,line,tube,shine,haze,live,grip};
+export {reach,GRIP,sheet,blade,bar,line,tube,shine,haze,live,grip};
