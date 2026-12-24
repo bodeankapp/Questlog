@@ -24,7 +24,7 @@ function newUpSlot(){var r=null;if(!unlocked('forge'))return r;SLOTS.some(functi
 function newUnlocks(){var n=achCount(),o=compOpen(n).map(function(id){return 'c:'+id;});
   BGS.forEach(function(b){if(bgOpen(b))o.push('b:'+b.id);});
   Object.keys(loreSt().seen).forEach(function(id){o.push('l:'+id);});
-  if(unlocked('shop'))o.push('f:shop');if(unlocked('forge'))o.push('f:forge');if(baseDone()>=9)o.push('f:door');
+  if(unlocked('shop'))o.push('f:shop');if(unlocked('forge'))o.push('f:forge');if(doorReady())o.push('f:door');
   var b=newSt().b;if((!b||b.u.indexOf('f:forge')>=0)&&!isNew('f:forge')&&(newUpSlot()||state.inventory.concat(SLOTS.map(function(s){return state.equipped[s];})).some(function(r){return r&&r.up;})))o.push('u:up'); /* the Forge first, then its first upgrade */
   return o;}
 function newGone(key){var p=key.charAt(0),id=key.slice(2);return !isNew(key)||p==='k'||(p==='i'&&findBag(id)<0)||(p==='o'&&bDead(+id))||(key==='f:door'&&!!state.doorOpen);}
@@ -38,7 +38,7 @@ function newCheck(){if(!state)return;var n=newSt(),lv=skillLevels(),cur=newUnloc
   clearTimeout(NW.bt);NW.bt=setTimeout(newBosses,500);}
 /* bosses you can now probably beat. Working out the odds takes a moment, so it waits until the tap is handled */
 function newBosses(){if(!state||!newSt().b||ui.fighting)return;var b=state.news.b,h=heroObj(),hit=false;
-  [false,true].forEach(function(by){realmOrder(by).forEach(function(i){if(bDead(i)||!bUnlocked(i)||b.u.indexOf('o:'+i)>=0)return;
+  [realmOrder(false).concat(GUARD),realmOrder(true)].forEach(function(l){l.forEach(function(i){if(bDead(i)||!bUnlocked(i)||b.u.indexOf('o:'+i)>=0)return;
     var k=JSON.stringify([h.level,h.stats,h.skillLevels,h.healPct,h.pet,i]);if(!(k in NW.win)){NW.win={};NW.win[k]=BOSS.winChance(h,i);}
     if(NW.win[k]>=NEW_WIN){b.u.push('o:'+i);if(b.o)newMark('o:'+i);hit=true;}});});
   if(!b.o){b.o=1;hit=true;}if(hit){save();newPaint();}}

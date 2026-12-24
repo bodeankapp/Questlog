@@ -51,10 +51,10 @@ function shareData(kind,arg){var L=lvl(),name=state.name||'Hero',best=0,bestQ=nu
     hab=act.filter(function(a){return a.k==='habit';}).length,all=act.length,pd=0,d;
   state.quests.forEach(function(q){var s=liveStreak(q);if(s>best){best=s;bestQ=q;}});
   for(d=yr+'-01-01';d<=today();d=FEAT.addDays(d,1))if(dayPerfect(d))pd++;
-  if(kind==='level')return {top:name+' reached',big:'LEVEL '+L,sub:heroTitle(),rows:[['Completed',fmtN(+state.totalCompleted||0)],['Bosses',baseDone()+'/9'],['Best streak',(function(n){return n+(n===1?' day':' days');})(state.bestStreak||best)]]};
+  if(kind==='level')return {top:name+' reached',big:'LEVEL '+L,sub:heroTitle(),rows:[['Completed',fmtN(+state.totalCompleted||0)],['Bosses',bigDone()+'/10'],['Best streak',(function(n){return n+(n===1?' day':' days');})(state.bestStreak||best)]]};
   if(kind==='streak')return {top:name+' is on a',big:best+'-DAY',sub:'streak'+(bestQ?': '+bestQ.title:''),rows:[['Level',String(L)],['Completed',fmtN(+state.totalCompleted||0)],['Streak freezes',state.sfz+'/'+SFZ_MAX]]};
-  if(kind==='year')return {top:name+'\'s',big:yr,sub:'year in Life Questlog',rows:[['Habits done',fmtN(hab)],['Perfect days',String(pd)],['Everything done',fmtN(all)],['Level',String(L)],['Bosses',baseDone()+'/9'],['Automatic habits',String((state.mastered||[]).length)]]};
-  if(kind==='boss'){var b=BOSS.BOSSES[arg];return {top:name+' defeated',big:b?b.name.toUpperCase():'A BOSS',sub:'at level '+L,rows:[['Bosses',baseDone()+'/9'],['Completed',fmtN(+state.totalCompleted||0)]]};}
+  if(kind==='year')return {top:name+'\'s',big:yr,sub:'year in Life Questlog',rows:[['Habits done',fmtN(hab)],['Perfect days',String(pd)],['Everything done',fmtN(all)],['Level',String(L)],['Bosses',bigDone()+'/10'],['Automatic habits',String((state.mastered||[]).length)]]};
+  if(kind==='boss'){var b=BOSS.BOSSES[arg];return {top:name+' defeated',big:b?b.name.toUpperCase():'A BOSS',sub:'at level '+L,rows:[['Bosses',bigDone()+'/10'],['Completed',fmtN(+state.totalCompleted||0)]]};}
   return null;}
 function mixWhite(c,t){var m=/^#?([0-9a-f]{6})$/i.exec(c.trim());if(!m){var r=/rgba?\((\d+)[ ,]+(\d+)[ ,]+(\d+)/.exec(c);if(!r)return '#c9c2ff';m=[0,((1<<24)+(+r[1]<<16)+(+r[2]<<8)+(+r[3])).toString(16).slice(1)];}var n=parseInt(m[1],16),f=function(v){return Math.round(v+(255-v)*t);};return 'rgb('+f(n>>16&255)+','+f(n>>8&255)+','+f(n&255)+')';}
 function cssv(n,f){try{var v=getComputedStyle(document.documentElement).getPropertyValue(n).trim();return v||f;}catch(e){return f;}}

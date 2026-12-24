@@ -130,7 +130,7 @@ var ITEMART = (function () {
   }
   /* which chest art fits which chest */
   function chestKind(act, bossKind) {
-    if (act === 'open-mchest' || bossKind === 'boss') return 'chest-gold';
+    if (act === 'open-mchest' || bossKind === 'boss' || bossKind === 'guard') return 'chest-gold';
     if (act === 'open-chest' || bossKind === 'echo') return 'chest-iron';
     return 'chest-wood';
   }

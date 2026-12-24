@@ -107,7 +107,9 @@ function rollSet(n,weekly,mods,force){var items=[],i,L=lvl(),lk=heroStats().luck
   state.pity.chestsSinceRare=items.some(function(x){return !lowR(x);})?0:state.pity.chestsSinceRare+1;
   items.forEach(function(it){if(it.rarity==='legendary')state.legendaryFound=true;});return items;}
 function rollOne(){return rollSet(1)[0];}
-function bossChestKind(b){return b.tier==='minor'?'minor':(b.tier==='echo'?'echo':'major');}
+function bossChestKind(b){return b.tier==='minor'?'minor':(b.tier==='echo'||b.tier==='guard'?b.tier:'major');}
+/* the Warden's chest is the best of the tower: Ultra or better, and the first item is always Legendary */
+var GUARD_MODS=[0,0,0,1,1];GUARD_MODS.monthly=true;GUARD_MODS.odds={mythic:8,legendary:42};
 function oddsRows(mods){var L=lvl(),lk=heroStats().luck,R=['common','uncommon','rare','ultra','legendary'],rows=[],k,o,my;
   if(mods&&mods.monthly){rows=[['ultra',100-mods.odds.mythic-mods.odds.legendary],['legendary',mods.odds.legendary],['mythic',mods.odds.mythic]];}
   else{o=LOOT.odds(L,lk,mods);my=LOOT.mythicOdds(L,lk,mods);for(k=0;k<5;k++)rows.push([R[k],o[k]*(1-my/100)]);rows.push(['mythic',my]);}
@@ -115,12 +117,12 @@ function oddsRows(mods){var L=lvl(),lk=heroStats().luck,R=['common','uncommon','
 function oddsBox(key,mods,head,note){if(!(ui.info&&ui.info[key]))return '';
   return '<div class="infon upn" role="note"><div class="small muted">'+head+(mods===null?'':' Chance per item at level '+lvl()+(mods&&mods.monthly?':':', with your luck:'))+'</div>'+(mods===null?[]:oddsRows(mods)).map(function(r){return '<div class="upi"><b style="color:'+rc(r[0])+'">'+rlabel(r[0])+'</b> <span class="num">'+r[1].toFixed(1)+'%</span></div>';}).join('')+(note?'<div class="small muted" style="margin-top:6px">'+note+'</div>':'')+'</div>';}
 function chestTier(c){var b=BOSS.BOSSES[c.boss],rl=b?b.recLevel:1; /* minor bosses: harder ones give more items and better odds */
-  if(c.kind!=='minor')return {n:3,mods:LOOT.BOSS_MODS};return rl>=100?{n:3,mods:LOOT.MINOR_HIGH}:rl>=50?{n:2,mods:LOOT.MINOR_MID}:{n:1,mods:LOOT.MINOR_MODS};}
+  if(c.kind==='guard')return {n:4,mods:GUARD_MODS};if(c.kind!=='minor')return {n:3,mods:LOOT.BOSS_MODS};return rl>=100?{n:3,mods:LOOT.MINOR_HIGH}:rl>=50?{n:2,mods:LOOT.MINOR_MID}:{n:1,mods:LOOT.MINOR_MODS};}
 /* ---------- early rewards: a guaranteed chest on each of the first 7 active days, gifts for levels 2 to 10, and a comeback bonus ---------- */
 var START={d1:{it:['rare']},d2:{it:['rare'],heal:1},d3:{it:['rare','rare']},d4:{it:['ultra'],power:1},d5:{it:['rare','ultra']},d6:{it:['ultra'],sh:20},d7:{it:['legendary','ultra']},
   l5:{it:['rare','rare']},l10:{it:['rare','ultra']}},START_DAYS=7,GIFT_LV=10;
 /* gold in every chest is random between two limits, each kind its own; [low, high, growth per level] */
-var CHEST_GOLD={start:[40,160,0.05],level:[60,200,0.05],day:[8,26,0.075],week:[45,130,0.045],month:[150,380,0.045],minor:[20,60,0.05],major:[80,240,0.05],echo:[150,400,0.02],bounty:[10,45,0.05]};
+var CHEST_GOLD={start:[40,160,0.05],level:[60,200,0.05],day:[8,26,0.075],week:[45,130,0.045],month:[150,380,0.045],minor:[20,60,0.05],major:[80,240,0.05],echo:[150,400,0.02],bounty:[10,45,0.05],guard:[300,700,0.05]};
 function chestGold(k){var g=CHEST_GOLD[k],m=1+g[2]*(lvl()-1);return Math.round((g[0]+Math.random()*(g[1]-g[0]))*m);}
 function startTitle(k){return k.charAt(0)==='l'?'Level '+k.slice(1)+' chest':'Day '+k.slice(1)+' chest';}
 /* called from actAdd on every completed thing: the first one of a day may earn a starter chest and the comeback bonus */
@@ -159,15 +161,12 @@ function chestSlider(){var L=chestList(),c=L[0],n=L.length;if(!c)return '';
     '<button class="btn pri cs-o" data-act="'+c.act+'" data-id="'+c.id+'" tabindex="-1" aria-hidden="true">Open</button></div>'+oddsBox(c.key,c.mods,c.head,c.note);}
 var SLOTIC={weapon:'M21 3l-1.5 5.5L11 17l-4-4 8.5-8.5zM5.5 11.5l7 7M9 15l-5 5',helm:'M5 15v-4a7 7 0 0114 0v4M5 15l2 4h10l2-4M8 12h8M12 12v7',chest:'M8 4L4 7l2 4 2-1v10h8V10l2 1 2-4-4-3c-1 2-2 3-4 3S9 6 8 4z',legs:'M7 3h10l1 18h-5l-1-10-1 10H6z',boots:'M8 3h6v9l6 3v4H6v-5l2-1z',trinket:'M7 3c0 6 2 8 5 8s5-2 5-8M12 11v2M12 13a4 4 0 100 8 4 4 0 000-8z'};
 function pdIcon(d,sw){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(sw||1.7)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';}
-function bcName(k){return k==='minor'?'Small chest':(k==='echo'?'Echo chest':'Boss chest');}
+function bcName(k){return k==='minor'?'Small chest':(k==='echo'?'Echo chest':k==='guard'?'Warden\'s chest':'Boss chest');}
 function bcDesc(c){return c.m?'It is heavy, and it glows.':c.kind==='minor'?'Something rattles inside.':'This one is hard to lift.';}
-function bchestInfo(){var L=lvl(),lk=heroStats().luck,N=['Common','Uncommon','Rare','Ultra','Legendary'];
-  function f(m){return LOOT.odds(L,lk,m).map(function(x,k){return N[k]+' '+x.toFixed(1)+'%';}).join(', ');}
-  return 'Small chest (minor boss): 1 item, Rare or better. '+f(LOOT.MINOR_MODS)+'. Boss chest (big boss): 3 items, Rare or better with a better Ultra and Legendary share, and the boss mythic. '+f(LOOT.BOSS_MODS)+'. Each item also has a small chance to be a mythic ('+LOOT.mythicOdds(L,lk,null).toFixed(2)+'%). Odds at your level '+L+' with your Luck.';}
 function openBossChest(id){var ix=-1,k;for(k=0;k<state.bossChests.length;k++)if(state.bossChests[k].id===id){ix=k;break;}if(ix<0)return;
-  var c=state.bossChests.splice(ix,1)[0];state.chestsOpened++;var L=lvl(),lk=heroStats().luck,ct=chestTier(c),n=ct.n,mods=ct.mods,items=[],ids=[],j,gd=chestGold(c.kind==='minor'||c.kind==='echo'?c.kind:'major');state.gold+=gd;
+  var c=state.bossChests.splice(ix,1)[0];state.chestsOpened++;var L=lvl(),lk=heroStats().luck,ct=chestTier(c),n=ct.n,mods=ct.mods,items=[],ids=[],j,gd=chestGold(CHEST_GOLD[c.kind]?c.kind:'major');state.gold+=gd;
   if(c.m){bagAdd(c.m);ids.push(itemId(c.m));}
-  for(j=0;j<n;j++){var it=LOOT.rollChest(L,lk,null,null,mods);if(it.rarity==='legendary')state.legendaryFound=true;bagAdd(it);ids.push(itemId(it));}
+  for(j=0;j<n;j++){var it=c.kind==='guard'&&!j?LOOT.makeItem(SLOTS[Math.floor(Math.random()*SLOTS.length)],'legendary',L):LOOT.rollChest(L,lk,null,null,mods);if(it.rarity==='legendary')state.legendaryFound=true;bagAdd(it);ids.push(itemId(it));}
   ui.modal={type:'loot',ids:ids,title:bcName(c.kind),note:'+'+gd+' gold'};commit();}
 var PITY_WEEK=3,PITY_DAY=5;
 var DAYMODS='daily',POTMAX=5,POTS={heal:{name:'Health potion',price:40,desc:'Auto-drunk in a boss fight when your HP drops below 35%. Heals 30% of your max HP, once per fight.',ic:'M9 3h6M10 3v5l-4 9a3 3 0 003 4h6a3 3 0 003-4l-4-9V3'},power:{name:'Power elixir',price:60,desc:'+20% attack for one boss fight. Used up when you fight.',ic:'M13 2L4 14h7l-1 8 9-12h-7z'}};
@@ -247,7 +246,7 @@ function winFor(i){var h=fightHero(),k=JSON.stringify([h.level,h.stats,h.skillLe
 function fightBoss(i){var preL=lvl(),b=BOSS.BOSSES[i],hero=fightHero(),useH=state.potions.heal>0&&!ui.noHeal,useP=state.potions.power>0&&!ui.noPower,res=BOSS.fight(hero,i,null,{heal:useH,power:useP}),first=state.bossesDefeated.indexOf(i)<0,rew=null,chest=null;
   var paid=state.bossPaid.indexOf(i)>=0;petFought(hero,res);
   if(res.win&&first&&paid)state.bossesDefeated.push(i);
-  if(res.win&&first&&!paid){rew=b.reward;state.bossesDefeated.push(i);if(i<9)state.trophies.push({boss:i,date:today(),level:lvl(),rounds:res.rounds});award(b.weakness,rew.xp,'Defeated '+b.name);state.gold+=rew.gold;
+  if(res.win&&first&&!paid){rew=b.reward;state.bossesDefeated.push(i);if(TROPHY[i])state.trophies.push({boss:i,date:today(),level:lvl(),rounds:res.rounds});award(b.weakness,rew.xp,'Defeated '+b.name);state.gold+=rew.gold;
     var m=MYTHIC.forBoss(i);chest={id:'bc'+Date.now().toString(36)+Math.floor(Math.random()*1e5).toString(36),boss:i,kind:bossChestKind(b),m:m?{mythic:m.id,il:MYTHIC.dropLevel(i)}:null};state.bossChests.push(chest);}
   if(useP)state.potions.power--;if(res.usedHeal)state.potions.heal--;
   var modal={type:'fight',lv:preL,i:i,res:res,first:first&&!paid,rew:rew,chest:chest},ar=$('#arena'),done=function(){ui.modal=modal;ui.arena=null;TW.focus=twSlot(i);commit();}; /* the tower waits behind the window; after a first win the hero climbs once it closes */

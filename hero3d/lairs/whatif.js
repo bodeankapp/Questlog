@@ -1,0 +1,48 @@
+/* The roof of the tower. The great door to the next realm: nine locks over the arch, and the light of the other side pressing through every crack.
+   Closed while the Warden stands before it; echo = the same roof with the door wide open. */
+import * as K from '../worlds/_kit.js';import * as B from './_big2.js';
+const {W,metal,glow,slab,at,k,mix,rng,group,place,loft,tube,box,plate,poly,gem,rock,ring,halo,mist,spot,lamp,noise}=K;
+export const look={key:['#c9a6ff',3.0,[.3,5.0,-6]],fill:['#b8b0dc',1.7,[-3,3.4,5]],rim:['#b27cff',2.4,[4,3,-3.6]],rim2:['#7a8cff',1.7,[-4,2,-3]],sky:'#5d5c98',ground:'#241a3c',hemi:.55,exp:1.12,amb:'#15122a',edge:'#43367a',haze:['#231a4c',12,46],top:.28,low:.35,bloom:1.05};
+export const lookEcho={...look,key:['#ecd8ff',3.8,[0,4.6,-6]],exp:1.15,bloom:.8};
+/* the opening of the door in picture units: half width, spring, height of the bow */
+export const DOOR={w:1.72,s:1.75,h:1.95};
+export function build({echo}={}){const g=group(),add=(...a)=>a.flat().forEach(x=>x&&g.add(x)),r=rng(31),ST='#4a4668',ST2='#322e4e',ST3='#8680b4',GO='#a8803a',GO2='#6e5226',IR='#3d3d56',LI='#b277ff',HOT='#f3e4ff',Z=-9,{w,s,h}=DOOR;
+  add(K.sky([[-.5,'#4a2c86'],[1.4,'#3a2478'],[2.8,'#241a5a'],[4.4,'#1b1150'],[5,'#1b1150']],{side:[['#8a50e8',.7,0,2.2,3.0,2.2]]}),K.stars(90,{y0:1.6,seed:5,avoid:[0,2.4,1.8]}));
+  for(const [x,y,z,a,b,q] of [[-3.0,1.15,-70,2.6,.55,3],[3.1,1.3,-72,2.8,.6,4],[-2.7,2.5,-90,1.7,.32,6],[2.9,2.95,-92,1.8,.3,8]])add(K.cloud(x,y,z,a,b,'#6e58b8','#2c2160',{seed:q,n:8,L:[x<0?.8:-.8,.3,.4],base:'#2c1f60'}));
+  /* great broken towers in the mist to both sides */
+  for(const [x,t,b,sd] of [[-2.75,2.7,.34,1],[2.95,2.35,.30,2],[-3.3,3.3,.3,3]]){const z=-46,q=k(z);add(K.flat(loft([{y:-3*q,rx:b*q,rz:b*q},{y:(t-1.95)*q,rx:b*.82*q,rz:b*.82*q},{y:(t-1.8)*q,rx:b*1.05*q,rz:b*q},{y:(t-1.55)*q,rx:b*.9*q,rz:b*q}],{n:7,jag:.06,seed:sd}),'#4c3f86','#221a4c',{L:[x<0?.9:-.9,.2,.3],seed:sd,at:[x*q,K.at(0,1.95,z)[1],z]}));add(glow(poly([[-.02,-.07],[.02,-.07],[.02,.05],[0,.08],[-.02,.05]].map(p=>p.map(v=>v*q))),'#c8a0ff',{at:at(x*.985,t-.45,z+4)}));}
+  /* roof: worn slabs */
+  add(K.paving({x0:-7,x1:7,z0:4.8,z1:-11,s:[.95,.66],color:(q,x,z)=>mix(mix(ST2,ST,q),'#5a3fa0',Math.max(0,.35-Math.hypot(x*.6,(z+7)*.3)*.13)),seed:4,grow:.03,bump:.02}),slab(40,.4,30,'#17132a',[0,-.36,-8]));
+  /* wall that carries the door */
+  const P=(x,y,z=Z)=>at(x,y,z),q=k(Z),in0=(x,y,e=0)=>Math.abs(x)<w+e&&(y<s||Math.pow(x/(w+e),2)+Math.pow((y-s)/(h+e),2)<1);
+  add(place(K.wall({x0:-2.95*q,x1:2.95*q,y0:0,y1:(3.7-1.95)*q+1.95,z:0,s:[.95,.52],d:.9,color:u=>mix(ST2,ST,u),holes:(x,y)=>{const X=x/q,Y=(y-1.95)/q+1.95;return in0(X,Y,.13)||Y>3.75-Math.pow(Math.abs(X)/2.95,3)*1.25+(Math.sin(X*9)*.12);},seed:6,gap:.03,out:.22}),[0,0,Z-.2]));
+  /* arch of the door: two rings of cut stone, a gold band, nine locks */
+  const bow=(e,u)=>{const a=Math.PI*(1-u);return [Math.cos(a)*(w+e),s+Math.sin(a)*(h+e)];},ang=(e,u)=>{const a=bow(e,u-.01),b=bow(e,u+.01);return Math.atan2(b[1]-a[1],b[0]-a[0]);};
+  for(let i=0;i<17;i++){const u=(i+.5)/17,p=bow(.24,u),o=slab(.80,.46*q*.92,1.5+(i%2)*.16,mix(ST3,ST,r()),[0,0,0],{seed:i});add(place(o,P(...p,Z+.35),[0,0,ang(.24,u)]));if(i%2)add(place(metal(B.spike(.42,.9+(i%4===1?.35:0),{d:.5}),IR,{seed:i}),P(...bow(.47,u),Z+.5),[0,0,ang(.24,u)]));}
+  for(const d of [-1,1])for(let i=0;i<5;i++){const y=s*(i+.5)/5;add(slab(.52*q*(i%2?1.1:1),s/5*q-.05,1.5,mix(ST3,ST,r()),P(d*(w+.24),y,Z+.35),{seed:i+20}));}
+  {const b=[];for(let i=0;i<=26;i++)b.push([...P(...bow(.02,i/26),Z+1.2),.10]);add(metal(tube([[...P(-w-.02,0,Z+1.2),.10],...b,[...P(w+.02,0,Z+1.2),.10]],{n:5}),GO,{jit:.18}));}
+  for(let i=0;i<9;i++){const p=bow(.24,(i+.5)/9);add(place(group(metal(ring(.30,.09,{n:8,m:4}),GO,{jit:.15}),metal(ring(.17,.05,{n:8,m:4}),GO2),W(new K.THREE.CircleGeometry(.24,8),'#0c0818',{at:[0,0,-.02]}),...(echo?[glow(gem(.17,1.3),'#ffd76a',{at:[0,0,.06]})]:[])),P(...p,Z+1.32)));if(echo)add(halo(...p,Z+1.5,.22,.22,'#ffc850',.5));}
+  /* light behind the door */
+  const F=(e,z,c,o={})=>{const n=[[...P(-w-e,-.1,z)],[...P(w+e,-.1,z)]];for(let i=20;i>=0;i--)n.push(P(...bow(e,i/20),z));const m=[0,1.6,z],v=[];n.forEach((a,i)=>{const b=n[(i+1)%n.length];v.push(...m,...a,...b);});return glow(K.geo(v),c,o);};
+  if(!echo){add(F(-.05,Z-.55,'#8a50d8'));
+    /* two leaves of black iron and wood, not quite closed; the light comes through the gap, the joints and the nail holes */
+    for(const d of [-1,1]){const N=4,gp=.045;for(let i=0;i<N;i++){const a=gp+(w-gp)*i/N,b=gp+(w-gp)*(i+1)/N-.022,top=x=>s+h*Math.sqrt(Math.max(0,1-Math.pow(x/w,2)))-.02,rows=[0,.62,1.28,1.98,2.7,3.9];for(let j=0;j<5;j++){const y0=rows[j]+.012,ya=Math.min(rows[j+1]-.012,top(a)),yb=Math.min(rows[j+1]-.012,top(b));if(ya<y0+.03)continue;const yc=Math.max(y0+.005,yb),xm=(a+b)/2,M=[[a,y0],[b,y0],[b,yc],...(j>2?[[xm,Math.max(Math.min(rows[j+1]-.012,top(xm)),(ya+yc)/2)]]:[]),[a,ya]].map(p=>[d*p[0]*q,(p[1]-1.95)*q]);if(d<0)M.reverse();add(W(plate(M,.42+.1*r(),{bevel:.03}),mix('#6a4258','#94625c',r()),{at:[0,1.95,Z-.05],seed:i*5+j,jit:.14}));}}
+      for(const [y,l] of [[.62,1.55],[1.98,1.62]]){const M=[[.12,y-.10],[l,y-.07],[l+.06,y],[l,y+.07],[.12,y+.10],[.02,y]].map(p=>[d*p[0]*q,(p[1]-1.95)*q]);if(d<0)M.reverse();add(metal(plate(M,.5,{bevel:.07}),IR,{at:[0,1.95,Z+.25],jit:.18}));for(let i=0;i<5;i++)add(metal(B.spike(.22,.42,{n:4}),GO,{at:P(d*(.24+i*.32),y,Z+.45),rot:[1.45,0,0]}));}
+      /* a ring to pull that nobody dares to touch, in the mouth of a skull */
+      add(place(B.skull([0,0,0],1.0,{color:'#8d86a8',eye:LI,seed:d+3}),P(d*.50,1.18,Z+.45),[0,0,0],1.0),metal(ring(.44,.09,{n:12,m:5}),GO,{at:P(d*.50,1.05,Z+1.05),jit:.16}));}
+    /* the light that gets out */
+    add(glow(poly([[-.05,-.02],[.05,-.02],[.055,3.62],[0,3.70],[-.055,3.62]].map(p=>[p[0]*q,(p[1]-1.95)*q])),HOT,{at:[0,1.95,Z-.35]}),halo(0,1.7,Z+1.4,.6,2.6,LI,.65),halo(0,1.9,Z+1.2,2.5,2.4,'#8a48f0',.42),K.beam([0,1.7],[0,-.5],.3,3.6,Z+3,'#b27cff',.30),spot(0,-4.5,1.2,5.5,'#b27cff',.55),spot(0,-1.5,2.8,3.2,'#8a50e0',.35));
+    for(const d of [-1,1])add(K.beam([d*.2,3.0],[d*2.6,4.8],.1,1.1,Z+1.4,'#c8a0ff',.16),K.beam([d*.2,2.0],[d*3.4,2.6],.1,.9,Z+1.4,'#c8a0ff',.12));
+  }else{/* the door is open: a sky of another world */
+    add(F(.25,Z-9,'#4a1fa8',{jit:.1}),K.stars(40,{y0:1.7,y1:3.7,z:Z-8.9,color:'#ffffff',seed:9,size:.016}).children.reduce((g0,m)=>{if(Math.abs(m.position.x/k(Z-8.9))<1.6)g0.add(m.clone());return g0;},group()),halo(0,1.75,Z-8.8,1.7,1.7,'#b070ff',.6),halo(0,1.55,Z-8.6,.62,.75,'#fff0ff',.62),halo(0,1.9,Z+1.4,2.7,2.7,'#8a48f0',.22),spot(0,-4,2.2,6.5,'#d0a4ff',.75),spot(0,-.5,3.2,3.4,'#a868ff',.45));
+    for(const [x,y,e,sd] of [[-1.0,2.7,.17,1],[.95,2.95,.13,2],[-.75,1.15,.14,3],[.98,1.55,.2,4],[.25,3.15,.09,5],[-1.25,1.9,.1,6]]){const z=Z-4,f=k(z);add(W(loft([{y:-.9*e*f,rx:.05*f*e,rz:.05*f*e},{y:-.3*e*f,rx:.6*e*f,rz:.5*e*f},{y:0,rx:e*f,rz:.7*e*f},{y:.12*e*f,rx:.8*e*f,rz:.5*e*f}],{n:7,jag:.16,seed:sd}),'#6a4cb4',{at:at(x,y,z),seed:sd}));if(sd%2)add(W(box(.3*e*f,1.1*e*f,.3*e*f,{top:.7}),'#3c2a74',{at:at(x,y+.55*e,z)}));}
+    for(const d of [-1,1]){const lf=group();for(let i=0;i<4;i++){const a=w*i/4,b=w*(i+1)/4-.03,top=x=>s+h*Math.sqrt(Math.max(0,1-Math.pow((w-x)/w,2)));const M=[[a,0],[b,0],[b,top(b)],[a,top(a)+.02]].map(p=>[d*p[0]*q,p[1]*q]);if(d<0)M.reverse();lf.add(W(plate(M,.4,{bevel:.03}),mix('#3a2438','#5a3a46',r()),{seed:i}));}lf.rotation.y=-d*1.15;lf.position.set(...P(d*w*.985,0,Z+1.0));lf.scale.setScalar(.98);lf.children.forEach(c=>{});add(lf);}}
+  /* pillars with fire bowls and chained stone wardens */
+  for(const d of [-1,1]){add(K.pillar([d*4.55,0,-5.2],7.2,.50,ST,{seed:d+4,drums:6,n:8,broken:d>0?1:0}));for(const y of [1.4,3.6])add(metal(loft([{y:y-.09,rx:.60,rz:.60},{y:y+.09,rx:.60,rz:.60}],{n:8}),GO,{at:[d*4.55,0,-5.2],jit:.18}));
+    add(place(B.hooded([0,0,0],1,{color:'#4b4570',eye:'#c79aff',seed:d+6}),[d*2.75,0,-3.1],[0,-d*.55,0],2.0),slab(1.5,.5,1.3,ST2,[d*2.75,.02,-3.1]));add(place(metal(plate([[-.10,-1.2],[.10,-1.2],[.10,1.5],[0,1.9],[-.10,1.5]],.06,{bevel:.02}),IR),[d*2.35,1.25,-2.55],[0,0,0]),B.chain([[d*3.5,2.6,-3.0,1],[d*2.75,1.55,-2.4,1],[d*2.0,2.4,-3.0,1]],.085,GO2,{seed:d+3}));
+    add(metal(loft([{y:.0,rx:.24,rz:.24},{y:.10,rx:.10,rz:.10},{y:.75,rx:.08,rz:.08},{y:.85,rx:.34,rz:.34},{y:1.05,rx:.42,rz:.42}],{n:8}),IR,{at:[d*2.45,0,-.55],jit:.15}),K.flame([d*2.45,1.0,-.55],.62,{seed:d+2,c:['#6a2ee0','#b27cff','#f6eaff']}),lamp([d*2.45,1.7,-.3],'#b27cff',7,4.6),halo(d*2.45,1.35,-.7,.75,.8,'#9a5cff',.4));}
+  /* what is left of all who came this far: swords, shields, helmets and heaps of broken keys */
+  [[-1.75,.55,.95],[-2.45,.6,1.15],[1.9,.5,1.0],[2.65,.75,1.1],[-1.55,-2.2,1.15],[1.6,-2.4,1.1],[-3.0,1.3,1.0]].forEach(([x,z,l],i)=>add(B.blade([x,.13,z],l,{seed:i,lean:[(r()-.5)*.5,(r()-.5)*.25],rot:(r()-.5)*1.2,guard:GO,color:'#7d7c9c'})));
+  add(B.helmet([-2.1,0,1.45],.62,{rot:[-.1,.6,.4],seed:2,color:'#5a5876'}),B.shield([2.2,.26,1.35],.70,{rot:[-.9,-.3,.3],color:'#4c2c6c',rim:GO,seed:3}),B.skull([1.55,0,1.7],.30,{color:'#a59cb8',rot:[0,-.4,.2],seed:4}),B.skull([-1.6,0,1.95],.28,{color:'#a59cb8',rot:[0,.5,-.2],seed:5}),B.skull([-2.75,0,.95],.34,{color:'#a59cb8',rot:[0,.7,0],seed:7}),B.skull([2.85,0,1.3],.36,{color:'#a59cb8',rot:[0,-.7,0],seed:8}));
+  for(let i=0;i<34;i++){const d=i%2?1:-1,x=d*(1.7+1.5*r()),z=1.9-3.2*r(),l=.26+.22*r();add(place(group(metal(tube([[0,0,0,.028],[l,0,0,.024]],{n:4}),i%3?GO:GO2,{seed:i}),metal(ring(.075,.022,{n:7,m:3}),GO,{at:[-.07,0,0]}),metal(box(.05,.13,.03),GO,{at:[l*.92,.06,0]}),metal(box(.04,.10,.03),GO,{at:[l*.7,.05,0]})),[x,.04+.12*r()*r(),z],[1.3+r()*.5,0,r()*6.28],1));}
+  add(mist(-6,.3,1.1,'#7a50d0',.34,{seed:3}),mist(-2.2,-.05,.42,'#4a3490',.34,{seed:6}));return {root:g};}

@@ -1,0 +1,7 @@
+/* The tower for the map: node dev/tower.mjs -> ../lairs/tower.webp (dark) and ../lairs/tower-lit.webp, 840x1400. See tower/tower.js */
+import './turn.mjs';import {build} from 'esbuild';import {createRequire} from 'module';import fs from 'fs';import os from 'os';import path from 'path';import {execSync} from 'child_process';
+const req=createRequire(execSync('npm root -g').toString().trim()+'/x.js'),{chromium}=req('playwright'),here=new URL('..',import.meta.url).pathname,tmp=fs.mkdtempSync(path.join(os.tmpdir(),'tower-'));
+await build({entryPoints:[here+'tower/page.js'],bundle:true,format:'iife',globalName:'P',target:'es2020',outfile:tmp+'/v.js'});fs.writeFileSync(tmp+'/i.html','<body><script src="v.js"></script></body>');
+const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--allow-file-access-from-files']}),p=await b.newPage();p.setDefaultTimeout(0);p.on('pageerror',e=>console.log('PAGE ERROR',e.message));await p.goto('file://'+tmp+'/i.html');
+for(const lit of [false,true]){const r=await p.evaluate(lit=>{const r=P.draw(lit,1680,2800),c=document.createElement('canvas');c.width=840;c.height=1400;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(r.cv,0,0,840,1400);return {u:c.toDataURL('image/webp',.82),t:r.tris};},lit),B=Buffer.from(r.u.split(',')[1],'base64');fs.writeFileSync(path.resolve(here,'../lairs/tower'+(lit?'-lit':'')+'.webp'),B);console.log(lit?'lit':'dark',Math.round(B.length/1024)+' KB',r.t+' triangles');}
+await b.close();fs.rmSync(tmp,{recursive:true});

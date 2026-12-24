@@ -105,19 +105,9 @@ var DUNGEON = (function () {
     else s += K.p([x0, y - 1.500, x1, y - 1.500, x1, y + 2.500, x0, y + 2.500], z.t, 1.1, 0);
     return s;
   }
-  /* the thick floor: tiles on top, a carved stone edge in front */
-  function slab(K, z, x0, x1, y, dt, h, big) {
-    var s = '', i, n = Math.round((x1 - x0) / 34), w = (x1 - x0) / n;
-    for (i = 0; i < n; i++) { var a = x0 + i * w, b = a + w, q = function (x) { return 200 + (x - 200) * .95; }; s += K.q(q(a), y - dt, q(b) - .8, y - dt, b - .8, y, a, y, z.s, 1.2 + (K.r() - .5) * .16); }
-    s += K.p([x0, y, x1, y, x1 + 3, y + 4, x0 - 3, y + 4], z.s, 1.3, .05);
-    n = Math.round((x1 - x0) / 52); w = (x1 - x0 + 6) / n;
-    for (i = 0; i < n; i++) s += K.box(x0 - 3 + i * w, y + 4, w - .6, h - 9, z.s, 3);
-    return s + K.p([x0 + 4, y + h - 5, x1 - 4, y + h - 5, x1 - 10, y + h, x0 + 10, y + h], z.s, .45, .05);
-  }
-  var WARM = [1.15, .78, .42];
 
   /* ---- sizes. A lair picture is 400 wide and 360 high in these units, with its floor line at 286 (lairs/, 800x720) ---- */
-  var H = { floor: 274, big: 348, base: 250, door: 400, cap: 190, isle: 332, bigIsle: 412 }, SLAB = { floor: 38, big: 50 };
+  var H = { floor: 274, big: 348, base: 250, door: 372, cap: 190, isle: 332, bigIsle: 412 }, SLAB = { floor: 38, big: 50 };
   /* how high the feet stand above the lower edge of a floor; hero, ladder and boss are places from the left */
   var GEO = { foot: { floor: 60, big: 74, isle: 118, bigIsle: 138 }, line: 286, hero: 62, ladder: 34, boss: 226 };
   function skull(K, a, b, k, c) { c = c || '#a89f8c'; return K.p([a - 11 * k, b - 9 * k, a - 7 * k, b - 19 * k, a, b - 21 * k, a + 1 * k, b, a - 5 * k, b, a - 6 * k, b - 4 * k], c, 1.05) + K.p([a, b - 21 * k, a + 6 * k, b - 20 * k, a + 11 * k, b - 10 * k, a + 6 * k, b - 4 * k, a + 5 * k, b, a + 1 * k, b], c, .74) + P([a - 7 * k, b - 11 * k, a - 1.500 * k, b - 9 * k, a - 3 * k, b - 5 * k, a - 6 * k, b - 6 * k], '#0c0810') + P([a + 1.500 * k, b - 9 * k, a + 7 * k, b - 11 * k, a + 6 * k, b - 6 * k, a + 3 * k, b - 5 * k], '#0c0810'); }
@@ -136,7 +126,7 @@ var DUNGEON = (function () {
       s += gem(48, y + 24, 7, -26, '#a870ff', -4) + gem(356, y + 26, 6, -20, '#a870ff', 5) + gem(118, y + 40, 5, -16, '#c79aff', 0) + gem(284, y + 44, 6, -22, '#a870ff', 2);
       return svg(400, h, s);
     }
-    /* only a gentle dark edge: the lair must show */
+    if (!o.roof) { /* only a gentle dark edge: the lair must show */
     s += '<rect width="40" height="' + y0 + '" fill="url(#a)"/><rect x="-400" width="40" height="' + y0 + '" fill="url(#a)" transform="scale(-1 1)"/><rect width="400" height="36" fill="url(#b)"/>';
     /* broken outer walls, with the sky behind them */
     [0, 1].forEach(function (d) { var X = function (q) { return d ? 400 - q : q; }, sk = hex(sky(f)); s += P([X(0), 0, X(9), 0, X(9), y0, X(0), y0], sk);
@@ -145,6 +135,7 @@ var DUNGEON = (function () {
     /* a torn ceiling: teeth of stone and chains with hooks */
     for (x = 12; x < 388; x += w) { w = 14 + r() * 26; y = 5 + r() * r() * 26 + (Math.abs(x - 200) > 120 ? 6 : 0); s += K.p([x, 0, x + w * .5, 0, x + w * (.3 + r() * .3), y], wl, .8) + K.p([x + w * .5, 0, x + w, 0, x + w * .45, y], wl, .5); }
     [40 + r() * 34, 296 + r() * 30].forEach(function (c, q) { if (r() < .3) return; var l = 26 + r() * (o.big ? 74 : 46); s += chain(K, c, 0, l, 3.4) + '<path d="M' + n1(c) + ' ' + n1(l) + 'v7q0 7-6 6-4-1-4-5" stroke="' + K.lit(fe, c, l, 0) + '" stroke-width="3" fill="none"/>'; });
+    }
     /* the slab: great blocks with a broken upper edge, held together by iron */
     s += P([3, y0 + 3, 397, y0 + 3, 397, h, 3, h], K.lit(mix(st, '#000000', .6), 200, h, 0));
     for (x = 0; x < 400; x += w) { w = Math.min(400 - x, 46 + r() * 44); if (400 - x - w < 26) w = 400 - x; var t1 = y0 - 1 + r() * 5, t2 = y0 - 1 + r() * 5, m = x + w * (.3 + r() * .4), t = 1 + (r() - .5) * .22;
@@ -204,29 +195,6 @@ var DUNGEON = (function () {
     s += spike(K, 122, 186, 44, 1.050, -3) + spike(K, 282, 188, 50, 1.150, 4) + spike(K, 98, 206, 62, 1.300, 3) + spike(K, 312, 210, 58, 1.300, -4) + skull(K, 148, 212, 1) + skull(K, 262, 226, 1.200) + skull(K, 350, 216, .9);
     return svg(400, h, s);
   }
-  /* the summit: battlements and the door with its nine locks. n = key pieces, open = the door stands open */
-  function door(n, open, st) {
-    var h = H.door, z = Z[8], K = Kit(77, st === 'locked' ? [.5, .52, .72] : [.66, .6, .66], [{ x: 200, y: 210, r: 110, c: open ? [.9, .6, 1.3] : WARM, k: open ? .9 : .4 + n * .06 }]), r = K.r, s = '<defs>' + glow('hw', '#ffc25a', .85) + glow('hv', '#b070ff', .95) + '</defs>', i, y = h - 50;
-    s += '<linearGradient id="sk" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="' + hex(sky(1)) + '"/><stop offset="1" stop-color="#1b1150"/></linearGradient><rect width="400" height="' + h + '" fill="url(#sk)"/>' + stars(r, 0, 0, 400, y, 70);
-    s += P([318, 40, 334, 34, 350, 40, 356, 56, 350, 72, 334, 78, 318, 72, 312, 56], '#fff0c4') + P([334, 34, 350, 40, 356, 56, 350, 72, 334, 78, 340, 56], '#e6cf98') + cloud(r, 330, 92, 110, '#6a62b8', .75) + cloud(r, 40, 150, 130, '#5a52a8', .7);
-    s += halo(open ? 'hv' : 'hw', 200, 200, 190, 190);
-    /* battlements */
-    for (i = 0; i < 8; i++) if (i < 2 || i > 5) s += K.box(16 + i * 47, y - 42, 34, 46, z.w, 4) + K.p([14 + i * 47, y - 42, 52 + i * 47, y - 42, 48 + i * 47, y - 50, 18 + i * 47, y - 50], z.s, 1.2);
-    s += K.wall(18, y - 14, 382, y, 40, 14, z.w);
-    [-1, 1].forEach(function (d) { var x = 200 + d * 112; for (i = 0; i < 6; i++) s += K.q(x - 15, y - 26 - i * 27, x + 15, y - 26 - i * 27, x + 15, y - i * 27, x - 15, y - i * 27, z.s, 1.05 - d * .12); s += K.box(x - 21, y - 14, 42, 16, z.t) + K.box(x - 20, y - 174, 40, 14, z.t) + gem(x, y - 176, 11, 34, open ? '#b070ff' : '#7f78d8', 0); });
-    s += K.box(76, y - 4, 248, 12, z.s, 3);
-    /* the door leaves, or the light behind them */
-    var pts = archPts(200, 206, 78, 96, y - 4, 14);
-    s += P(pts, open ? '#7a3fe0' : '#2a2140');
-    if (open) { s += '<clipPath id="dr"><path d="M' + pts.map(n1).join(' ').replace(/(\S+ \S+) /g, '$1L') + 'Z"/></clipPath><g clip-path="url(#dr)">'; for (i = 0; i < 26; i++) { var a = i / 26 * 6.283, b = (i + 1) / 26 * 6.283, q = 200; s += P([200, 226, 200 + Math.cos(a) * q, 226 + Math.sin(a) * q, 200 + Math.cos(b) * q, 226 + Math.sin(b) * q], ['#8a4cf0', '#a066ff', '#c08aff', '#7438d8'][i % 4]); } s += halo('hv', 200, 226, 80) + '<ellipse cx="200" cy="226" rx="30" ry="38" fill="#fff" opacity=".9"/>' + stars(r, 130, 120, 140, 220, 24) + '</g>'; }
-    else { [-1, 1].forEach(function (d) { for (i = 0; i < 4; i++) { var xa = 200 + d * (2 + i * 18.500), xb = 200 + d * (20 + i * 18.500), yt = function (x) { var u = Math.min(1, Math.abs(x - 200) / 76); return 208 - Math.sqrt(1 - u * u) * 92; }; s += K.q(xa, yt(xa), xb, yt(xb), xb, y - 5, xa, y - 5, '#7a4e36', 1.15 - i * .08); } [250, 312].forEach(function (yy) { s += K.p([200 + d * 3, yy, 200 + d * 74, yy, 200 + d * 62, yy + 5, 200 + d * 74, yy + 10, 200 + d * 3, yy + 10], z.t, d < 0 ? 1.1 : .85); }); });
-      s += K.p([200, 190, 226, 218, 200, 246, 174, 218], z.t, 1.2) + K.p([200, 190, 226, 218, 200, 246], z.t, .8) + P([200, 206, 206, 212, 203, 218, 206, 231, 194, 231, 197, 218, 194, 212], n >= 9 ? '#fff3b8' : '#1a1020'); if (n >= 9) s += halo('hw', 200, 218, 60); }
-    s += archRing(K, 200, 206, 78, 96, y - 4, 22, z.s, 9);
-    /* one light per key piece */
-    for (i = 0; i < 9; i++) { var t = Math.PI - Math.PI * (i + .5) / 9, gx = 200 + Math.cos(t) * 90, yy2 = 206 - Math.sin(t) * 108, ok = i < n; if (ok) s += halo('hw', gx, yy2, 20); s += P([gx, yy2 - 8, gx + 7, yy2, gx, yy2 + 8, gx - 7, yy2], ok ? '#ffd45e' : '#1f1a3c') + P([gx, yy2 - 8, gx + 7, yy2, gx, yy2], ok ? '#fff2ba' : '#352d5e'); }
-    s += slab(K, z, 5, 395, y + 10, 26, 40, 1) + edge(K, z, 6, 394, y + 12, r, 1);
-    return svg(400, h, s);
-  }
   /* sky above the door while it is shut: flags and stars */
   function cap() {
     var h = H.cap, r = rng(12), s = '<linearGradient id="sk" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#1b1150"/><stop offset="1" stop-color="#0d0a2a"/></linearGradient><rect width="400" height="' + h + '" fill="url(#sk)"/>' + stars(r, 0, 0, 400, h, 60);
@@ -234,5 +202,5 @@ var DUNGEON = (function () {
   }
   /* a boss's own colour, calmed down with the light of its part of the tower */
   function tone(acc, zone) { return hex(mix(mix(col(acc), zone < 0 ? '#b070ff' : Z[zone].g, .55), '#ffb060', .18)); }
-  return { tone: tone, H: H, GEO: GEO, frame: frame, ladder: ladder, cave: cave, base: base, door: door, cap: cap };
+  return { tone: tone, H: H, GEO: GEO, frame: frame, ladder: ladder, cave: cave, base: base, cap: cap };
 })();
