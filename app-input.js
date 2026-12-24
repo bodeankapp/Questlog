@@ -154,6 +154,8 @@ document.addEventListener('change',function(e){var t=e.target;if(!state)return;
   else if(t.id==='ics-in'){var f2=t.files[0];if(!f2)return;var r2=new FileReader();r2.onload=function(){try{ui.icsMsg=icsImport(String(r2.result));commit();}catch(x){ui.icsMsg='That file could not be read as a calendar.';render();}};r2.readAsText(f2);}
   else if(t.id==='bk-in'){var f=t.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);if(!o||!Array.isArray(o.quests))throw 0;state=normalize(o);state.updatedAt=Date.now();save(true);applyTheme();ui.importMsg='Backup restored.';render();}catch(x){ui.importMsg='That file is not a Herobit backup.';render();}};r.readAsText(f);}});
 document.addEventListener('input',function(e){var t=e.target;if(t.id==='j-text'){ui.jDraft=t.value;if(DICT.on&&DICT.target==='j-text')DICT.base=t.value;}if(t.id==='j-tags')ui.jTags=t.value;if(t.id==='je-text')ui.jEText=t.value;if(t.id==='je-tags')ui.jETags=t.value;draftKeep();});
+/* three skills at most on a habit or goal. One that already had more keeps them until he changes them */
+document.addEventListener('change',function(e){var t=e.target;if(t.name==='stats'&&t.checked&&t.form&&t.form.querySelectorAll('input[name=stats]:checked').length>3){t.checked=false;toast('Three is the most. Tap one to swap it out');}});
 document.addEventListener('submit',function(e){var f=e.target;e.preventDefault();if(!state)return;var kind=f.dataset.form;
   if(kind==='quest'){var title=f.elements.title.value.trim();if(!title){f.elements.title.focus();return;}
     var picked=[].slice.call(f.querySelectorAll('input[name=stats]:checked')).map(function(i){return i.value;});if(!picked.length){toast('Pick at least one skill');return;}

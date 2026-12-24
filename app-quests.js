@@ -22,7 +22,7 @@ function advCurOk(c){return !!(c&&typeof c==='object'&&c.id&&c.t&&Array.isArray(
 function advNorm(s){var a=s.adv;if(a===undefined)return;if(!a||typeof a!=='object'||Array.isArray(a)){delete s.adv;return;}
   ['done','shelf','more'].forEach(function(k){a[k]=(Array.isArray(a[k])?a[k]:[]).filter(function(x){return k==='done'?x&&x.id&&x.t:advCurOk(x);});});
   if(a.cur&&!advCurOk(a.cur))delete a.cur;if(!a.cur&&a.more.length)a.cur=a.more.shift();
-  [a.cur].concat(a.more,a.shelf).forEach(function(c){if(!c)return;['plan','log','box','park'].forEach(function(k){if(!Array.isArray(c[k]))c[k]=[];});c.ci=Math.max(0,Math.min(c.ch.length-1,c.ci|0));c.dpw=Math.max(1,Math.min(7,c.dpw|0||3));if(!STATS.some(function(x){return x[0]===c.a;}))c.a='mind';});
+  [a.cur].concat(a.more,a.shelf).forEach(function(c){if(!c)return;['plan','log','box','park'].forEach(function(k){if(!Array.isArray(c[k]))c[k]=[];});c.ci=Math.max(0,Math.min(c.ch.length-1,c.ci|0));c.dpw=Math.max(1,Math.min(7,c.dpw|0||3));if(!STATS.some(function(x){return x[0]===c.a;}))c.a='mind';if(c.sk)c.sk=advSk(c);});
   s.quests=s.quests.filter(function(q){return !q.aq||q.aend||[a.cur].concat(a.more).some(function(c){return c&&c.id===q.aq;});});}
 
 /* ---------- building a journey ---------- */
@@ -42,6 +42,9 @@ function advPWeeks(n,d){var l=ADV_PW.filter(function(w){var p=advPps(n,w,d);retu
 /* the calm choice: about a quarter of an hour at a time */
 function advPBest(n,d){var l=advPWeeks(n,d);return l.filter(function(w){return advPps(n,w,d)<=14;})[0]||l[l.length-1];}
 function advPages(b,m){return Math.max(20,Math.min(3000,m.p|0||250))*(b.pg||1);}
+/* the skills a quest grows: 1 to 3, the first one leads (it picks the kind of road and the picture) */
+var SK_MAX=3;
+function advSk(c){var l=[c.a];(Array.isArray(c.sk)?c.sk:[]).forEach(function(s){if(l.indexOf(s)<0&&l.length<SK_MAX&&STATS.some(function(x){return x[0]===s;}))l.push(s);});return l;}
 function advBuild(m){var b=qbById(m.bp),t=(b?b.t:String(m.t||'').trim()).slice(0,60),ch=advChapters(b?b.s:advOwnStages(m.a,t||'Your goal'),m.w,m.d,b&&b.hard),p;
   if(b&&b.pg){p=advPps(advPages(b,m),m.w,m.d);ch.forEach(function(h){h.s=h.s.slice(0,1).map(function(s){return [s[0]+', '+p+' pages',advPMin(p)];});});}return ch;}
 function advSum(ch,d){var n=0,m=0;ch.forEach(function(h){n+=h.need;m+=h.need*h.s.reduce(function(s,x){return s+x[1];},0)/h.s.length;});return {n:n,h:m/60,wk:m/Math.max(1,n)*d};}
@@ -50,7 +53,7 @@ function advHrs(h){return h<1?Math.round(h*60/5)*5+' minutes':h<9.5?String(Math.
 function advAccept(m){var a=adv(),b=qbById(m.bp),t=(b?b.t:String(m.t||'').trim()).slice(0,60),area=b?b.a:m.a;if(!t)return;if(a.pass&&b)delete a.pass[b.id];if(advRuns().length>=ADV_MAX){toast('You have '+ADV_MAX+' quests running. Pause one first.');return;}
   var ch=advBuild(m),c={id:'v'+rid(),bp:b?b.id:'',t:t,a:area,bg:b?b.bg:ADV_BGS.indexOf(m.bg)>=0?m.bg:ADV_AREA[area],win:b?b.win:'',last:b?b.fin:'',fin:0,hard:b&&b.hard?1:0,st:today(),w:m.w,dpw:m.d,ch:ch,ci:0,plan:[],log:[],box:[],park:[],wk:'',ease:0};
   if(m.ed)Object.keys(m.ed).forEach(function(k){var p=k.split('.'),h=ch[+p[0]],v=String(m.ed[k]).trim().slice(0,80);if(h&&h.s[+p[1]]&&v)h.s[+p[1]][0]=v;});
-  if(!c.win)c.win=advOwnWin(area);if(b&&b.pg)c.pg={n:advPages(b,m),p:advPps(advPages(b,m),m.w,m.d),from:0,at:0};
+  if(!c.win)c.win=advOwnWin(area);if(!b)c.sk=advSk(m);if(b&&b.pg)c.pg={n:advPages(b,m),p:advPps(advPages(b,m),m.w,m.d),from:0,at:0};
   if(a.cur)a.more.unshift(a.cur);a.cur=c;ui.advAdd=0;ui.advMenu=ui.advAsk=false;if(a.next===c.bp)delete a.next;delete a.tip;delete a.keep;delete a.gift;a.tipAt=today();advWeek(c,true);advObjs(c);
   ui.modal=null;ui.qtab='quest';ui.advNew=1;window.scrollTo(0,0);commit();toast('Quest accepted! Your first step is on Home today.');}
 function advOwnWin(a){return {body:'The Unstoppable',mind:'The Curious',craft:'The Self-Made',career:'The Climber',spirit:'The Kindled'}[a];}
@@ -88,7 +91,7 @@ function advObjs(c){var t=today(),s=c.ch[c.ci].s,open=advOpenPlan(c),left=c.ch[c
   for(k=0;k<4;k++){var id=advStepId(c,k),q=byId(id),ds=c.plan.filter(function(p){return p.a===k&&!p.x;}),pk=c.park.filter(function(x){return x.id===id;})[0],now=q&&q.lastDone===t;
     if(!ds.length&&!now){if(q){state.quests=state.quests.filter(function(x){return x.id!==id;});c.park=c.park.filter(function(x){return x.id!==id;}).concat([q]);}continue;}
     if(!q){if(!s[k])continue;q=pk||mk('daily',s[k][0],c.a,1);q.id=id;q.aq=c.id;q.fz=[];q.req=q.req||[];q.anchor='';state.quests.push(q);c.park=c.park.filter(function(x){return x.id!==id;});}
-    if(s[k]&&!now){var nt=last&&last.a===k&&c.last||s[k][0];q.title=nt;q.stat=c.a;q.stats=[c.a];q.effort=s[k][1]>10?2:1;if((q.tmin|0)!==s[k][1]){q.tmin=s[k][1];delete state.timers['q'+id];}}
+    if(s[k]&&!now){var nt=last&&last.a===k&&c.last||s[k][0];q.title=nt;q.stat=c.a;q.stats=advSk(c);q.effort=s[k][1]>10?2:1;if((q.tmin|0)!==s[k][1]){q.tmin=s[k][1];delete state.timers['q'+id];}}
     q.days=ds.map(function(p){return FEAT.parseKey(p.d).getDay();}).concat(now?[FEAT.parseKey(t).getDay()]:[]).filter(function(x,i,l){return l.indexOf(x)===i;}).sort();}}
 /* app-state.js asks this for streaks and freezes: a step only counts as missed when its day in this week's plan is still open */
 function advDue(q,dk){var c=advRuns().filter(function(x){return x.id===q.aq;})[0];return !!c&&c.plan.some(function(p){return p.d===dk&&!p.x&&advStepId(c,p.a)===q.id;});}
@@ -149,7 +152,7 @@ function advFinish(id){advFront(id);var a=adv(),c=a.cur;if(!c||!c.fin)return;whi
   a.done.push({id:c.id,bp:c.bp,t:c.t,a:c.a,win:c.win,st:c.st,end:t,n:tot,ch:c.ch.length,w:c.w});if(a.done.length>200)a.done.shift();a.title=c.id;state.petTtl='';advDrop(a);delete a.tip;a.roll=0;
   var st0=c.ch[c.ch.length-1].s[0];a.keep={t:st0[0],m:st0[1],a:c.a,wd:c.log.slice(-c.dpw).map(function(l){return FEAT.parseKey(l[0]).getDay();})};if(newW)a.gift=W.id;
   state.quests=state.quests.filter(function(q){if(q.aq!==c.id)return true;q.aend=t;return q.lastDone===t;}); /* what he ticked today stays in the list until midnight */
-  mq=mk('main',c.t,c.a,c.w>=8?2:1);mq.adv=c.id;state.quests.push(mq);
+  mq=mk('main',c.t,c.a,c.w>=8?2:1);mq.adv=c.id;mq.stats=advSk(c);state.quests.push(mq);
   var ids=(sp?[itemId(sp)]:[]).concat(items.map(itemId)),fin=typeof questFinale==='function';
   if(!fin)ui.modal={type:'loot',kind:'quest',ids:ids,title:'Quest complete',note:'+'+gd+' gold',tip:'You are now "'+c.win+'"'+(newW?', and the world '+W.name+' is yours.':'.')};
   else showLevelUp=function(x,y,g){held=[x,y,g];};
@@ -246,7 +249,7 @@ function advPrev(m){var ch=advBuild(m);return ch.map(function(h,i){return '<li><
 SHEETS.advq=function(m){var b=qbById(m.bp),ws=b?b.pg?advPWeeks(advPages(b,m),m.d):b.w:[2,4,8,12,26],full=advRuns().length>=ADV_MAX,lo=b?b.d[0]:1,hi=b?b.d[1]:m.a==='body'?4:7,ds=[],i;for(i=lo;i<=hi;i++)ds.push(i);if(m.d>hi)m.d=hi;if(ws.indexOf(m.w)<0)m.w=b&&b.pg?advPBest(advPages(b,m),m.d):ws[0];
   var seg=function(l,cur,act,f){return '<div class="aq-seg" role="group">'+l.map(function(x){return '<button data-act="'+act+'" data-id="'+x+'" aria-pressed="'+(x===cur)+'">'+f(x)+'</button>';}).join('')+'</div>';};
   return '<div class="aq-sheet"><div class="is-h"><div><h2>'+(b?esc(b.t):'Your own goal')+'</h2></div><button class="x" data-act="close" aria-label="Close">\u00d7</button></div>'+
-   (b?'':'<label class="f"><span class="cap">What do you want to reach?</span><input type="text" id="aq-t" maxlength="60" autocomplete="off" placeholder="Build a tree house" value="'+esc(m.t||'')+'"></label><div class="cap">Which skill does it grow?</div>'+seg(STATS.map(function(s){return s[0];}),m.a,'aq-area',function(x){return statName(x);})+'<div class="cap">Your picture</div><div class="aq-bgs" role="group">'+ADV_BGS.map(function(x){return '<button data-act="aq-bg" data-id="'+x+'" aria-label="'+esc((bgById(x)||{}).name||x)+'" aria-pressed="'+(x===(m.bg||ADV_AREA[m.a]))+'" style="background-image:url('+advPic(x+'-s')+')"></button>';}).join('')+'</div>')+
+   (b?'':'<label class="f"><span class="cap">What do you want to reach?</span><input type="text" id="aq-t" maxlength="60" autocomplete="off" placeholder="Build a tree house" value="'+esc(m.t||'')+'"></label><div class="cap">What does it grow? Up to '+SK_MAX+'</div><div class="aq-seg" role="group">'+STATS.map(function(s){return '<button data-act="aq-area" data-id="'+s[0]+'" aria-pressed="'+(advSk(m).indexOf(s[0])>=0)+'">'+s[1]+'</button>';}).join('')+'</div><div class="cap">Your picture</div><div class="aq-bgs" role="group">'+ADV_BGS.map(function(x){return '<button data-act="aq-bg" data-id="'+x+'" aria-label="'+esc((bgById(x)||{}).name||x)+'" aria-pressed="'+(x===(m.bg||ADV_AREA[m.a]))+'" style="background-image:url('+advPic(x+'-s')+')"></button>';}).join('')+'</div>')+
    (b&&b.pg?'<label class="f"><span class="cap">'+(b.pg>1?'How many pages is one book, about?':'How many pages is your book?')+'</span><input type="number" inputmode="numeric" id="aq-p" min="20" max="3000" value="'+(m.p||250)+'"></label>':'')+
    '<div class="cap">How long?</div>'+seg(ws,m.w,'aq-w',function(w){return advLen(w).replace(' weeks',' wk').replace(' months',' mo');})+
    (ds.length>1?'<div class="cap">Days a week</div>'+seg(ds,m.d,'aq-d',function(d){return d;}):'')+
@@ -269,7 +272,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   else if(k==='roll'){a.pass=a.pass&&typeof a.pass==='object'?a.pass:{};advSug(3).forEach(function(x){a.pass[x.b.id]=Math.min(4,(a.pass[x.b.id]|0)+1);});a.roll=(a.roll|0)+1;RD.k='';save();render();}
   else if(k==='accept'){if(!m)return;if(!m.bp&&!(m.t||'').trim()){var f=$('#aq-t');if(f)f.focus();toast('Give your goal a name first');return;}advAccept(m);}
   else if(k==='w'||k==='d'){m[k]=+id;if(k==='w')m.ed=null;else if(m.p)m.w=advPBest(advPages(qbById(m.bp),m),m.d);render();}
-  else if(k==='area'){m.a=id;m.ed=null;render();}
+  else if(k==='area'){var sl=advSk(m),at=sl.indexOf(id);if(at>=0){if(sl.length<2){toast('Keep at least one skill');return;}sl.splice(at,1);}else if(sl.length>=SK_MAX){toast('Three is the most. Tap one to swap it out');return;}else sl.push(id);if(sl[0]!==m.a){m.a=sl[0];m.ed=null;}m.sk=sl;render();}
   else if(k==='edit'){m.edit=!m.edit;render();}
   else if(k==='chest')advOpenChest(id);
   else if(k==='finish')advFinish(id);

@@ -1348,3 +1348,4 @@ body.s3-on .jc{background:radial-gradient(90% 60% at 50% 45%,rgba(24,16,58,.62),
 .aq-ld{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--panel2);line-height:1.45}.aq-pg{padding-bottom:12px;margin-bottom:12px}.aq-pg label{display:flex;align-items:center;gap:8px;font:600 15px var(--ui)}.aq-pg input{width:78px;min-height:44px;margin:0}
 .aq-mn .aq-seg,.aq-sheet .aq-seg:has(>:nth-child(6)){display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%}.aq-seg:has(>:nth-child(6)) button{min-width:0;padding:8px 4px}
 .aq-mn.aq-pg{display:grid;grid-template-columns:1.6fr 1fr auto;gap:10px;align-items:end}.aq-pg label{display:grid;gap:4px;min-width:0}.aq-pg input{width:100%;min-width:0;box-sizing:border-box}.aq-pg .btn{min-height:46px;margin:0}
+:root[data-ui] .stage3d.hstage{--side-l:80px} /* the gear slots on the left: he never steps behind them when a big companion needs room */
