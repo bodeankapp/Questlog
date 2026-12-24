@@ -1,4 +1,4 @@
-/* Life Questlog: the companion reacting to today's habits, and shareable picture cards
+/* Herobit: the companion reacting to today's habits, and shareable picture cards
    (level, streak, year in review, boss defeated). Loaded after app-onboard.js. */
 'use strict';
 /* ---------- the companion reacts to today, only ever encouraging ---------- */
@@ -53,7 +53,7 @@ function shareData(kind,arg){var L=lvl(),name=state.name||'Hero',best=0,bestQ=nu
   for(d=yr+'-01-01';d<=today();d=FEAT.addDays(d,1))if(dayPerfect(d))pd++;
   if(kind==='level')return {top:name+' reached',big:'LEVEL '+L,sub:heroTitle(),rows:[['Completed',fmtN(+state.totalCompleted||0)],['Bosses',bigDone()+'/10'],['Best streak',(function(n){return n+(n===1?' day':' days');})(state.bestStreak||best)]]};
   if(kind==='streak')return {top:name+' is on a',big:best+'-DAY',sub:'streak'+(bestQ?': '+bestQ.title:''),rows:[['Level',String(L)],['Completed',fmtN(+state.totalCompleted||0)],['Streak freezes',state.sfz+'/'+SFZ_MAX]]};
-  if(kind==='year')return {top:name+'\'s',big:yr,sub:'year in Life Questlog',rows:[['Habits done',fmtN(hab)],['Perfect days',String(pd)],['Everything done',fmtN(all)],['Level',String(L)],['Bosses',bigDone()+'/10'],['Automatic habits',String((state.mastered||[]).length)]]};
+  if(kind==='year')return {top:name+'\'s',big:yr,sub:'year in Herobit',rows:[['Habits done',fmtN(hab)],['Perfect days',String(pd)],['Everything done',fmtN(all)],['Level',String(L)],['Bosses',bigDone()+'/10'],['Automatic habits',String((state.mastered||[]).length)]]};
   if(kind==='boss'){var b=BOSS.BOSSES[arg];return {top:name+' defeated',big:b?b.name.toUpperCase():'A BOSS',sub:'at level '+L,rows:[['Bosses',bigDone()+'/10'],['Completed',fmtN(+state.totalCompleted||0)]]};}
   return null;}
 function mixWhite(c,t){var m=/^#?([0-9a-f]{6})$/i.exec(c.trim());if(!m){var r=/rgba?\((\d+)[ ,]+(\d+)[ ,]+(\d+)/.exec(c);if(!r)return '#c9c2ff';m=[0,((1<<24)+(+r[1]<<16)+(+r[2]<<8)+(+r[3])).toString(16).slice(1)];}var n=parseInt(m[1],16),f=function(v){return Math.round(v+(255-v)*t);};return 'rgb('+f(n>>16&255)+','+f(n>>8&255)+','+f(n&255)+')';}
@@ -70,9 +70,9 @@ function shareCanvas(kind,arg){var D=shareData(kind,arg),W=1080,H=1350,c=documen
   g.fillStyle=mixWhite(acc,.45);g.font='600 46px '+ui2;var sub=D.sub.length>40?D.sub.slice(0,39)+'…':D.sub;g.fillText(sub,W/2,y0+(lines.length-1)*fs*0.95+90);
   var rows=D.rows,cols=rows.length>3?3:rows.length,rh=170,top=830;
   rows.forEach(function(r,k){var cx=(k%cols+0.5)*(W-120)/cols+60,cy=top+Math.floor(k/cols)*rh;g.fillStyle='#fff';g.font='600 72px '+disp;g.fillText(r[1],cx,cy);g.fillStyle='rgba(255,255,255,.6)';g.font='500 32px '+ui2;g.fillText(r[0],cx,cy+48);});
-  g.fillStyle='rgba(255,255,255,.85)';g.font='600 40px '+disp;g.fillText('LIFE QUESTLOG',W/2,H-90);g.fillStyle='rgba(255,255,255,.5)';g.font='400 28px '+ui2;g.fillText('Turn your habits into a game',W/2,H-48);
+  g.fillStyle='rgba(255,255,255,.85)';g.font='600 40px '+disp;g.fillText('HEROBIT',W/2,H-90);g.fillStyle='rgba(255,255,255,.5)';g.font='400 28px '+ui2;g.fillText('Turn your habits into a game',W/2,H-48);
   return c;}
-function shareCard(kind,arg){var c=shareCanvas(kind,arg),name='questlog-'+kind+'-'+today()+'.png',text={level:'I reached level '+lvl()+' in Life Questlog!',streak:'My streak in Life Questlog',year:'My year in Life Questlog',boss:'Boss defeated in Life Questlog!'}[kind]||'Life Questlog';
+function shareCard(kind,arg){var c=shareCanvas(kind,arg),name='herobit-'+kind+'-'+today()+'.png',text={level:'I reached level '+lvl()+' in Herobit!',streak:'My streak in Herobit',year:'My year in Herobit',boss:'Boss defeated in Herobit!'}[kind]||'Herobit';
   var FS=nPlug('Filesystem'),SH=nPlug('Share');
   if(FS&&SH){FS.writeFile({path:name,data:c.toDataURL('image/png').split(',')[1],directory:'CACHE'}).then(function(r){return SH.share({title:text,text:text,url:r.uri,dialogTitle:'Share your progress'});}).catch(function(){toast('Could not share the picture');});return;}
   c.toBlob(function(blob){var f=null;try{f=new File([blob],name,{type:'image/png'});}catch(e){}

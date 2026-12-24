@@ -1,4 +1,4 @@
-/* Life Questlog - LOOT + CHEST system. Plain ES5, no DOM, no modules.
+/* Herobit - LOOT + CHEST system. Plain ES5, no DOM, no modules.
  *
  * ODDS FORMULA (percent), t = (level-1)/98:
  *   base[r]  = L1[r] + (L99[r]-L1[r]) * t            L1  = 60, 28, 9.5, 2.3, 0.2

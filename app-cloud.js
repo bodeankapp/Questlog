@@ -1,4 +1,4 @@
-/* Life Questlog: online accounts and saving progress online (Supabase), loaded after app-input.js.
+/* Herobit: online accounts and saving progress online (Supabase), loaded after app-input.js.
    The phone keeps working offline: progress is saved on the device first and uploaded when there is a connection.
    Data: one row per account in table "saves" (user_id, data, client_updated). Database rules only allow
    each signed-in person to read and write their own row. The saved data is gzip-compressed when the browser can. */
@@ -99,7 +99,7 @@ function authView(){var m=CL.mode,b=CL.busy,ttl={signup:'Create your account',si
    (m!=='reset'?'<label class="f"><span class="cap">Email</span><input type="email" name="email" autocomplete="email" inputmode="email" required placeholder="you@example.com"></label>':'')+
    (m!=='forgot'?'<label class="f"><span class="cap">'+(m==='reset'?'New password':'Password')+'</span><span class="pwrow"><input type="password" name="password" id="au-pw" minlength="6" autocomplete="'+(m==='signin'?'current-password':'new-password')+'" required placeholder="At least 6 characters"><button type="button" class="btn sm" data-act="au-show">Show</button></span></label>':'')+
    '<button class="btn pri full" type="submit"'+(b?' disabled':'')+'>'+(b?'One moment…':{signup:'Create account',signin:'Sign in',forgot:'Send reset link',reset:'Save new password'}[m])+'</button></form>';
-  return '<div class="authw"><section class="card authc"><div class="authl">'+ic('hero')+'<span>Life Questlog</span></div><h1 class="disp">'+ttl+'</h1>'+
+  return '<div class="authw"><section class="card authc"><div class="authl">'+ic('hero')+'<span>Herobit</span></div><h1 class="disp">'+ttl+'</h1>'+
    (CL.msg?'<p class="small authm" role="status">'+esc(CL.msg)+'</p>':'')+(CL.err?'<p class="small autherr" role="alert">'+esc(CL.err)+'</p>':'')+
    (m==='check'?'<button class="btn pri full" data-act="au-mode" data-id="signin">I confirmed it, sign in</button>':f)+((m==='signup'||m==='signin')&&typeof gcalAuthBtn==='function'?gcalAuthBtn():'')+
    '<div class="authlinks">'+(m==='signup'?'<button class="linkb" data-act="au-mode" data-id="signin">I already have an account</button>':'')+(m==='signin'?'<button class="linkb" data-act="au-mode" data-id="signup">Create a new account</button><button class="linkb" data-act="au-mode" data-id="forgot">Forgot your password?</button>':'')+((m==='forgot'||m==='reset')?'<button class="linkb" data-act="au-mode" data-id="signin">Back to sign in</button>':'')+(ui.auth&&!CL.session&&!clGet('ql-known')?'<button class="linkb" data-act="s3-noauth">Not now</button>':'')+'</div>'+

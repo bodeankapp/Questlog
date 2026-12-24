@@ -1,4 +1,4 @@
-/* Life Questlog: the finale of a big quest. The biggest moment in the app: its own hall, its own chest (nowhere else to be seen), the hero beside it and the whole theme.
+/* Herobit: the finale of a big quest. The biggest moment in the app: its own hall, its own chest (nowhere else to be seen), the hero beside it and the whole theme.
    questFinale({title,area,days,done,total,chapters,items:[bag ids],unique:{name,...},onEnd:fn})
      chapters: a number or a list; unique: a gear item, or {name, sub, img (address of a picture), rarity}. Everything except title may be left out.
      The items must already be in the bag: this only shows them. onEnd runs once, after the last tap, when the screen is gone.

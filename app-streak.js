@@ -1,4 +1,4 @@
-/* Life Questlog: the daily streak moment. On the first open of a new day the streak counter rolls up like a level-up. After one missed
+/* Herobit: the daily streak moment. On the first open of a new day the streak counter rolls up like a level-up. After one missed
    day the same card says that one day is fine and two becomes a habit, and the streak survives (once every GRACE_GAP days).
    touchLogin() in app-state.js fills ui.streakNew; render() calls streakCheck(); the evening notification is in remPlan (app-native.js). */
 'use strict';

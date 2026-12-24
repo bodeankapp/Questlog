@@ -1,4 +1,4 @@
-// Life Questlog: read-only Google Calendar for signed-in players (Supabase Edge Function "gcal").
+// Herobit: read-only Google Calendar for signed-in players (Supabase Edge Function "gcal").
 // One file, no imports: paste it into Supabase > Edge Functions > Deploy a new function > Via Editor.
 //
 // The app never keeps the Google refresh token. Right after connecting it sends the token here once; this

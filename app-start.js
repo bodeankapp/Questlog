@@ -1,4 +1,4 @@
-/* Life Questlog: the first minute. A brand-new player picks a hero (one tap, the middle one is ready) and then taps three times: pick what to work on, do one tiny real quest, open the chest.
+/* Herobit: the first minute. A brand-new player picks a hero (one tap, the middle one is ready) and then taps three times: pick what to work on, do one tiny real quest, open the chest.
    After that the hero wears his first piece of gear and Home opens with a short plan. Loaded after app-juice.js.
    It runs on its own layer (#s3) above an empty page: while S3.on is true gateView() is true as well, so toasts, cards, the tour,
    the companion and update windows wait. Rewards follow the normal rules: toggleRec() pays the quest, commit() levels up and gives the

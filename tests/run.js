@@ -1,4 +1,4 @@
-// Life Questlog regression tests.
+// Herobit regression tests.
 // Run all:      node tests/run.js
 // Run some:     node tests/run.js freeze projects
 // Needs Playwright with Chromium (npm i --no-save playwright && npx playwright install chromium).
@@ -83,7 +83,7 @@ const EXPECT = {
                      /settings has replay: true/, /3 area plan: 6 habits, all ticked: true \| About 60 min a day \| minutes (5[5-9]|6[0-5])$/m, /start visible on 6-habit loadout: true \| big goal tag: Career/, /areas covered: body,career,mind,spirit/,
                      /replay keeps progress: done 1/, /replay starts: 1 of 12 This is you/, /tour hole around hero card: true tip inside screen: true/, /tour steps: 12 \|/,
                      /tour done: 1 overlay gone: \(no tour\)/, /home shows all 6 starter habits: 6 of 6 \| fold button: false/, /existing player: questions shown: false \| home: true \| hint: none/, /existing player tour: 1 of 12/, /skipped: \(no tour\) 1/, /errors \[\]/],
-  'accounts':       [/gate: Life Questlog CREATE YOUR ACCOUNT/i, /short password: Choose a password of at least 6 characters\./, /new phone: game first: true/, /after sign up: hero 6 heroes/,
+  'accounts':       [/gate: Herobit CREATE YOUR ACCOUNT/i, /short password: Choose a password of at least 6 characters\./, /new phone: game first: true/, /after sign up: hero 6 heroes/,
                      /saved online: true compressed: true content: \{"name":"Sam","onb":1/, /after tick online: 1/, /reopen uploads: 0 still signed in: true/,
                      /offline status: Offline\./, /back online: 2 \| status: Saved online/, /wrong password: Wrong email or password\./,
                      /phone 2 got progress: \{"name":"Sam","done":2,"quests":5,"onb":1\} questions shown: false/, /phone 1 sees change: Samuel/,
@@ -91,7 +91,7 @@ const EXPECT = {
                      /signed out: .*WELCOME BACK.* local cleared: true/i, /back in: \{"name":"Samuel","done":2/, /deleted: true \| screen: .*CREATE YOUR ACCOUNT/i,
                      /reset: we sent a link to set a new password/, /errors \[\]/],
   'hero-share-icons': [/start: .* \| stage3d home3d mood0/, /one done: 1 of 2 done\. Keep going! \| stage3d home3d mood2/, /all done: All done today! I'm proud of you\. \| stage3d home3d mood4 proud/,
-                     /card level 1080x1350:true/, /card streak 1080x1350:true/, /card year 1080x1350:true/, /download: questlog-level-\d{4}-\d\d-\d\d\.png/,
+                     /card level 1080x1350:true/, /card streak 1080x1350:true/, /card year 1080x1350:true/, /download: herobit-level-\d{4}-\d\d-\d\d\.png/,
                      /kinds: sword,hammer,bow sneaker watch/, /weapon tile icon matches item: true \| storage row icon: true/, /errors \[\]/],
   'hero3d': [/viewer live on home: true/, /all slots: boots=sneaker\/legendary chest=hoodie\/common helm=hood\/ultra legs=greaves\/uncommon trinket=amulet\/mythic weapon=hammer\/rare \| names: true \| mythic: Eye of the Quiet Feed/,
              /unequip: true/, /equipped with the button on Hero: bow \| live: true/, /every model builds: true/, /arena picture: true/, /worlds: 36 \| same anchor: true \| without light: none \| without picture: none/, /feet on the ground: home true closer true hero true wide true true/, /home again: true/, /no 3D: flat hero: true/, /missing icons: sprites\/sword\.png \| true/, /errors \[\]/],

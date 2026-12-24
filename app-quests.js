@@ -1,4 +1,4 @@
-/* Life Questlog: the Quests page. One big quest at a time: a journey of 2 weeks to 6 months with chapters, built from questbook.js.
+/* Herobit: the Quests page. One big quest at a time: a journey of 2 weeks to 6 months with chapters, built from questbook.js.
    The app fills the week with small steps. A step is a normal daily habit object in state.quests with aq (id of the journey), so XP, streak, sync,
    reminders and widgets work by themselves; which weekday it is due comes from the plan below. Missed steps move on, and the plan gets lighter when a
    week was too full: nothing is ever taken away. advSync() runs inside sfzProcess(), so on every start and after every change.

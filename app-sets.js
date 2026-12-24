@@ -1,4 +1,4 @@
-/* Life Questlog: full sets. The Sets page (Hero tab), a set's window, and where the pieces come from. The pieces, bonuses and odds are in sets.js.
+/* Herobit: full sets. The Sets page (Hero tab), a set's window, and where the pieces come from. The pieces, bonuses and odds are in sets.js.
    state.sets = {h:set you hunt ('' = the newest unfinished one), m:rematch days without a piece, d:day of the last try}. A piece is a normal legendary with set:'<id>'. Loaded after app-tower.js. */
 'use strict';
 function setSt(){var s=state.sets;if(!s||typeof s!=='object'||Array.isArray(s))s=state.sets={};s.h=SETS.get(s.h)?s.h:'';s.m=Math.max(0,s.m|0);s.d=typeof s.d==='string'?s.d:'';return s;}

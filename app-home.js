@@ -1,4 +1,4 @@
-/* Life Questlog: Home: habits, goals, calendars, status updates, freezes, timers, notepad, calendar files. Part 3 of 7, loaded in order by index.html; all parts share one global scope. */
+/* Herobit: Home: habits, goals, calendars, status updates, freezes, timers, notepad, calendar files. Part 3 of 7, loaded in order by index.html; all parts share one global scope. */
 'use strict';
 /* ---------- views ---------- */
 function quoteBy(q){return '— '+esc(q.by)+(q.from?', '+esc(q.from):'');}
@@ -86,7 +86,7 @@ function tmSilent(){return typeof isNative==='function'&&isNative()&&!!nPlug('Lo
 function tmKeepAlive(){var run=tmRunKeys().length&&!tmSilent(),au=TMS.au;
   if(run&&!ui.timerAlert.length){au=tmAudio();var u=tmUrls().keep;if(au.dataset.k!=='keep'){au.src=u;au.dataset.k='keep';}au.volume=1;var p=au.play();if(p&&p.catch)p.catch(function(){});tmMedia();}
   else if(au&&au.dataset.k==='keep'){au.pause();au.removeAttribute('src');au.dataset.k='';if('mediaSession' in navigator){try{navigator.mediaSession.metadata=null;}catch(x){}}}}
-function tmMedia(){if(!('mediaSession' in navigator))return;var k=tmRunKeys()[0],it=k&&tmItem(k);try{navigator.mediaSession.metadata=new MediaMetadata({title:it?it.title:'Timer',artist:'Life Questlog timer'});
+function tmMedia(){if(!('mediaSession' in navigator))return;var k=tmRunKeys()[0],it=k&&tmItem(k);try{navigator.mediaSession.metadata=new MediaMetadata({title:it?it.title:'Timer',artist:'Herobit timer'});
   navigator.mediaSession.setActionHandler('pause',function(){tmRunKeys().forEach(function(x){tmPause(x);});tmKeepAlive();commit();});navigator.mediaSession.setActionHandler('play',function(){});}catch(x){}}
 function tmVal(f){var v=f.elements.tmin?Math.round(+f.elements.tmin.value):0;return v>=1?Math.min(600,v):0;}
 function tmItem(key){var t=key.charAt(0),id=key.slice(1);return t==='q'?byId(id):t==='e'?evById(id):state.tasks.filter(function(x){return x.id===id;})[0];}
@@ -233,7 +233,7 @@ function icsImport(txt){var list=icsParse(txt),t=today(),from=FEAT.addDays(t,-7)
     state.events.push({id:rid(),title:e.title.slice(0,80),date:d,time:e.start.time,done:false,note:'',uid:uid,mins:icsMins(e)});added++;if(e.rec)rec++;});
   return 'Imported '+added+' event'+(added===1?'':'s')+(dup?', '+dup+' already there':'')+(out?', '+out+' outside the next year skipped':'')+(rec?'. '+rec+' repeating: only the first date was imported':'')+'.';}
 function icsEsc(v){return String(v).replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');}
-function icsExport(){var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Life Questlog//EN'];
+function icsExport(){var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Herobit//EN'];
   state.events.forEach(function(e){var d=e.date.replace(/-/g,'');L.push('BEGIN:VEVENT','UID:'+(e.uid||e.id+'@questlog'),'SUMMARY:'+icsEsc(e.title));
     if(e.time){var et2=hm(e.time,e.mins||60);L.push('DTSTART:'+d+'T'+e.time.replace(':','')+'00','DTEND:'+d+'T'+et2.replace(':','')+'00');}
     else{L.push('DTSTART;VALUE=DATE:'+d);}

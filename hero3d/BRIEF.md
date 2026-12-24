@@ -1,6 +1,6 @@
 # Low-poly hero: brief for every part maker
 
-**Goal.** The app's 3D hero (Life Questlog, a habit-tracker RPG) gets a new art style: chunky low-poly with visible facets, hand-painted earthy colours (moss, leather brown, slate, bone, rust-orange accents), heavy proportions, layered worn gear, straps, buckles, pouches, torn cloth edges, a strong readable silhouette and warm rim light. Style reference: /mnt/user-data/uploads/304577bd-image.jpg (an ad for another game). Use it for the STYLE only: original designs, never a copy of that archer or its outfit, no logos. The owner compares every result with that picture and is quick to say when it looks too plain, thin or blocky.
+**Goal.** The app's 3D hero (Herobit, a habit-tracker RPG) gets a new art style: chunky low-poly with visible facets, hand-painted earthy colours (moss, leather brown, slate, bone, rust-orange accents), heavy proportions, layered worn gear, straps, buckles, pouches, torn cloth edges, a strong readable silhouette and warm rim light. Style reference: /mnt/user-data/uploads/304577bd-image.jpg (an ad for another game). Use it for the STYLE only: original designs, never a copy of that archer or its outfit, no logos. The owner compares every result with that picture and is quick to say when it looks too plain, thin or blocky.
 The quality bar and the look to match: hero3d/dev/out/base2.png (the hero without any gear).
 Every item the player equips must visibly change on the hero, and be recognisable as its kind at phone size (hero about 250-350 px tall).
 

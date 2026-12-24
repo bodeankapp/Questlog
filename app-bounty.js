@@ -1,4 +1,4 @@
-/* Life Questlog: real life meets the game. The daily bounty (one small goal from today's own plan, with a small chest),
+/* Herobit: real life meets the game. The daily bounty (one small goal from today's own plan, with a small chest),
    Fired up (things done today = attack in boss fights today) and the boss tip after a loss. Loaded after app-lore.js. */
 'use strict';
 

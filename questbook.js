@@ -1,4 +1,4 @@
-/* Life Questlog: the quest book. One blueprint per big goal; app-quests.js turns one into a journey with chapters and weekly steps.
+/* Herobit: the quest book. One blueprint per big goal; app-quests.js turns one into a journey with chapters and weekly steps.
    id, t title, a area, bg the world on its poster, w lengths in weeks (first good default = dw), d [fewest, most] days a week, dd the usual number,
    hard 1 = training: keeps rest days between steps, k words that match habits he already has, win the title he earns, fin the very last step,
    s stages in rising order: [name, [step, minutes], ...]. In one week the steps of a stage take turns; short journeys skip stages, long ones stay longer.

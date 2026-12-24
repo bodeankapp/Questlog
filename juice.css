@@ -1,4 +1,4 @@
-/* Life Questlog: game feel (app-juice.js). Chest opening, tick effects, critical hits, the Settings switch.
+/* Herobit: game feel (app-juice.js). Chest opening, tick effects, critical hits, the Settings switch.
    Animations are started from app-juice.js; here is only how things look at rest. */
 :root{--jr:14px;--jd:50%;--jf:800 1em/1.15 var(--ui)}
 :root[data-ui="bloom"]{--jr:24px}

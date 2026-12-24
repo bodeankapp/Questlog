@@ -1,4 +1,4 @@
-/* Life Questlog: constants, small helpers, saving and loading, hero stats, streaks, theme. Part 1 of 7, loaded in order by index.html; all parts share one global scope. */
+/* Herobit: constants, small helpers, saving and loading, hero stats, streaks, theme. Part 1 of 7, loaded in order by index.html; all parts share one global scope. */
 'use strict';
 var KEY='life-questlog-v1',TKEY='ql-timer-v1';
 var STATS=[['body','Body'],['mind','Mind'],['craft','Craft'],['career','Career'],['spirit','Spirit']];

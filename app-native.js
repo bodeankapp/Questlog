@@ -1,8 +1,8 @@
-/* Life Questlog: features of the Android app (and automatic backups everywhere). Loaded after app-share.js.
+/* Herobit: features of the Android app (and automatic backups everywhere). Loaded after app-share.js.
    - Daily reminder at a time you choose (Android app): today's reminder only fires if habits are still open.
    - Home-screen widget data (Android app): level, streak, today's habits; the widget itself is native code.
    - Automatic backups: one compressed copy per day on the device, the last 7 kept, restorable from Settings;
-     the Android app also writes a readable copy per weekday to Documents/Life Questlog on the phone.
+     the Android app also writes a readable copy per weekday to Documents/Herobit on the phone.
    - Update check for testers (Android app): shows a banner when a newer test build is published. */
 'use strict';
 /* from this file's own address: the app-boot tag comes later in the page and does not exist yet at this point (that made this 0 up to v170) */
@@ -30,7 +30,7 @@ function remPlan(){var L=nPlug('LocalNotifications');if(!L)return;var r=remCfg()
 function remSet(on,time){var L=nPlug('LocalNotifications'),r=remCfg();r.time=time||r.time;
   if(!on){r.on=false;NV.lastRem='';save();remPlan();render();return;}
   if(!L){toast('Reminders work in the Android app.');return;}
-  L.requestPermissions().then(function(p){if(p&&p.display==='granted'){r.on=true;NV.lastRem='';save();remPlan();toast('Daily reminder set for '+r.time+'.');}else{r.on=false;save();toast('Allow notifications for Life Questlog in your phone settings to get reminders.');}render();},function(){toast('Could not set the reminder.');});}
+  L.requestPermissions().then(function(p){if(p&&p.display==='granted'){r.on=true;NV.lastRem='';save();remPlan();toast('Daily reminder set for '+r.time+'.');}else{r.on=false;save();toast('Allow notifications for Herobit in your phone settings to get reminders.');}render();},function(){toast('Could not set the reminder.');});}
 function remCard(){var r=remCfg(),nat=!!nPlug('LocalNotifications');
   return setGroup('Reminders',nat?setRow('Daily reminder',r.on?'On, at '+esc(r.time)+'. At most one a day, only when it helps.':'At most one a day: when habits are still open, or your streak is about to end.',
     '<form data-form="rem" class="set-b"><input type="time" name="time" aria-label="Reminder time" value="'+esc(r.time)+'"><button class="btn sm'+(r.on?'':' pri')+'" type="submit">'+(r.on?'Save time':'Turn on')+'</button>'+(r.on?'<button class="btn sm" type="button" data-act="rem-off">Turn off</button>':'')+'</form>','col')
@@ -48,14 +48,14 @@ function snapTake(){var t=today();if(NV.snapDay===t||clFreshState(state))return;
   clPack(state).then(function(p){var c=snapList().filter(function(s){return s.d!==t;});c.unshift({d:t,lv:lvl(),done:+state.totalCompleted||0,p:p});c=c.slice(0,7);
     try{localStorage.setItem('ql-snaps',JSON.stringify(c));}catch(e){try{localStorage.setItem('ql-snaps',JSON.stringify(c.slice(0,3)));}catch(e2){}}});
   if(docsOk()){var FS=nPlug('Filesystem'),wd=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][new Date().getDay()],data=JSON.stringify(state),
-      put=function(name){return FS.writeFile({path:'Life Questlog/'+name+'.json',data:data,directory:'DOCUMENTS',encoding:'utf8',recursive:true});};
+      put=function(name){return FS.writeFile({path:'Herobit/'+name+'.json',data:data,directory:'DOCUMENTS',encoding:'utf8',recursive:true});};
     /* after a reinstall Android no longer lets the app overwrite its old files, so it writes new names instead */
     put('backup-'+wd).catch(function(){var id=localStorage.getItem('ql-bkid');if(!id){id=Math.random().toString(36).slice(2,6);try{localStorage.setItem('ql-bkid',id);}catch(e){}}return put('backup-'+wd+'-'+id);}).catch(function(){});}}
 /* Documents copies only on Android 11 and newer: older versions would ask for storage permission */
 function docsOk(){var m=/Android (\d+)/.exec(navigator.userAgent||'');return !!(nPlug('Filesystem')&&m&&+m[1]>=11);}
 function snapRestore(i){var s=snapList()[i];if(!s)return;clUnpack(s.p).then(function(o){if(!o||!Array.isArray(o.quests)){toast('That backup could not be read.');return;}state=normalize(o);state.updatedAt=Date.now();ui.seenLv=lvl();ui.snapAsk=null;save();applyTheme();render();toast('Restored your progress from '+dayLabel(s.d,true)+'.');});}
 function snapCard(){var l=snapList(),open=!!(ui.open&&ui.open.snaps);if(!l.length)return '';
-  return foldRow('snaps','','Automatic backups','One copy a day, the last 7 days',open)+(open?(docsOk()?'<p class="small muted">A readable copy is also saved per weekday in Documents \u203a Life Questlog on your phone.</p>':'')+
+  return foldRow('snaps','','Automatic backups','One copy a day, the last 7 days',open)+(open?(docsOk()?'<p class="small muted">A readable copy is also saved per weekday in Documents \u203a Herobit on your phone.</p>':'')+
    l.map(function(s,i){return '<div class="set-r'+(ui.snapAsk===i?' col':'')+'"><div class="set-t"><b>'+dayLabel(s.d,true)+'</b><span class="small muted">Level '+s.lv+' \u00b7 '+s.done+' done</span></div>'+(ui.snapAsk===i?setBtns('<button class="btn sm dng" data-act="snap-yes" data-id="'+i+'">Replace my progress</button><button class="btn sm" data-act="snap-no">Cancel</button>'):'<button class="btn sm" data-act="snap-ask" data-id="'+i+'">Restore</button>')+'</div>';}).join(''):'');}
 
 /* ---------- updates in the Android app ----------
@@ -93,7 +93,7 @@ function updPop(kind,ver,id){if(NV.popped===ver)return;
   NV.popped=ver;if(kind==='apk'&&id)try{localStorage.setItem('ql-apk-asked',id);}catch(e){}var old=document.getElementById('updp');if(old)old.remove();
   var el=document.createElement('div');el.id='updp';el.className='modal';el.innerHTML='<div role="dialog" aria-modal="true" aria-labelledby="updt"><div class="updi" aria-hidden="true">'+iaArt('chest-wood',{size:72},ic('chest'))+'</div><h2 id="updt">'+(kind==='apk'&&id?'Better widget available':'New version ready')+'</h2><p class="muted">'+
     (kind==='apk'?(again?'The quick update to version '+ver+' did not work on this phone. Install it once instead: download it, open the file and tap Install.':id?'There is a new Android part, for example to tick habits on the widget. Download it, open the file and tap Install. You can also skip this.':'Version '+ver+' needs a quick install over this one. Download it, open the file and tap Install.')+' Your progress is kept.':'Version '+ver+' is here. It takes a second and your progress is kept.')+'</p>'+
-    (kind==='apk'?'<a class="btn pri full" data-u="go" href="https://github.com/bodeankapp/Questlog/releases/latest/download/LifeQuestlog.apk" target="_blank" rel="noopener">Download</a>':'<button class="btn pri full" type="button" data-u="go">Update now</button>')+'<button class="linkb" type="button" data-u="later">Later</button></div>';
+    (kind==='apk'?'<a class="btn pri full" data-u="go" href="https://github.com/bodeankapp/Questlog/releases/latest/download/Herobit.apk" target="_blank" rel="noopener">Download</a>':'<button class="btn pri full" type="button" data-u="go">Update now</button>')+'<button class="linkb" type="button" data-u="later">Later</button></div>';
   document.body.appendChild(el);
   el.addEventListener('click',function(e){var b=e.target.closest('[data-u]');e.stopPropagation();if(!b)return;
     if(b.dataset.u==='later'||kind==='apk'){el.remove();return;}
@@ -106,7 +106,7 @@ function updCard(){return isNative()?setRow('App version '+APP_VER,NV.updMsg?esc
 document.addEventListener('click',function(e){if(e.target.closest('[data-act="upd-now"]')){updNote('Checking…');updCheck(true);}});
 /* after an update took over: say so once */
 function liveNote(){if(!isNative())return;var was=+(localStorage.getItem('ql-ver')||0);try{localStorage.setItem('ql-ver',String(APP_VER));}catch(e){}if(was&&APP_VER>was)setTimeout(function(){toast('Updated to the newest version.');},1800);}
-function updBanner(){if(!NV.upd||ui.tab!=='home')return '';return '<a class="updb" href="https://github.com/bodeankapp/Questlog/releases/latest/download/LifeQuestlog.apk" target="_blank" rel="noopener"><b>New version ready</b><span class="small">Tap to download version '+NV.upd+', then install it over this one. Your progress is kept.</span></a>';}
+function updBanner(){if(!NV.upd||ui.tab!=='home')return '';return '<a class="updb" href="https://github.com/bodeankapp/Questlog/releases/latest/download/Herobit.apk" target="_blank" rel="noopener"><b>New version ready</b><span class="small">Tap to download version '+NV.upd+', then install it over this one. Your progress is kept.</span></a>';}
 
 /* ---------- timer alarms (Android app) ----------
    A running timer is also scheduled as an exact, alarm-style notification at its end time, so it rings with the
@@ -119,7 +119,7 @@ function taId(k){var h=0,i;for(i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))|0;ret
 function taKeep(){try{localStorage.setItem('ql-tmal',JSON.stringify(TA.sched));}catch(e){}}
 function taWant(){var o={},k,r,it;for(k in state.timers){r=state.timers[k];if(!r||!r.end)continue;it=tmItem(k);if(it&&!taDone(k,it))o[k]=r.end;}return o;}
 function taDone(k,it){return k.charAt(0)==='q'?isDone(it):!!it.done;}   /* finished early: habits and quests count as done for today */
-function taNote(k,e){var it=tmItem(k),n={id:taId(k),title:'\u23F0 '+(it&&it.title||'Timer')+': time\'s up!',body:'Your '+((it&&it.tmin)|0)+'-minute timer is done. Tap to open Life Questlog.',
+function taNote(k,e){var it=tmItem(k),n={id:taId(k),title:'\u23F0 '+(it&&it.title||'Timer')+': time\'s up!',body:'Your '+((it&&it.tmin)|0)+'-minute timer is done. Tap to open Herobit.',
   sound:'ql_alarm.wav',autoCancel:true,schedule:{at:new Date(e),allowWhileIdle:true},extra:{ql:'timer',key:k,end:e}};if(TA.ch)n.channelId='ql-timer';return n;}
 /* the native notification already rang for this timer (the app was in the background), so the app stays quiet */
 function taRang(k,e){return isNative()&&!TA.denied&&TA.sched[k]===e&&(document.hidden||Date.now()-e>1500);}
@@ -146,7 +146,7 @@ function taSync(){var L=nPlug('LocalNotifications');if(!L||!state)return;if(TA.b
 function taPerm(L){L.checkPermissions().then(function(p){if(p&&p.display&&p.display!=='granted')return L.requestPermissions().then(function(q){TA.denied=!(q&&q.display==='granted');});}).catch(function(){})
   .then(function(){return L.checkExactNotificationSetting();}).then(function(r){if(!r||r.exact_alarm!=='denied'||localStorage.getItem('ql-exact-ask'))return;
     try{localStorage.setItem('ql-exact-ask','1');}catch(e){}
-    if(!window.confirm('Timers can ring a few minutes late while the phone sleeps. To ring right on time, allow "Alarms & reminders" for Life Questlog. Open that setting now?'))return;
+    if(!window.confirm('Timers can ring a few minutes late while the phone sleeps. To ring right on time, allow "Alarms & reminders" for Herobit. Open that setting now?'))return;
     return L.changeExactNotificationSetting().then(function(s){if(s&&s.exact_alarm==='granted'){for(var k in TA.sched)if(typeof TA.sched[k]==='number')delete TA.sched[k];taSync();}});}).catch(function(){});}
 setInterval(function(){if(!state||document.hidden||!isNative())return;var now=Date.now(),k;for(k in TA.sched)if(typeof TA.sched[k]==='number'&&TA.sched[k]-now<=TA.FG&&TA.sched[k]>now){taSync();return;}},500);
 document.addEventListener('visibilitychange',function(){if(document.hidden&&state&&isNative())taSync();});   /* leaving the app: the last seconds ring natively again */

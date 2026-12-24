@@ -1,4 +1,4 @@
-/* Life Questlog: small things that make a day feel like a game. Loaded after app-streak.js; all parts share one global scope.
+/* Herobit: small things that make a day feel like a game. Loaded after app-streak.js; all parts share one global scope.
    - the daily chest on the day bar, open as soon as it is earned
    - the boss's weak spot on its card
    - the big show on streak milestones

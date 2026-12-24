@@ -11,7 +11,7 @@
         android:id="@+id/w_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Life Questlog"
+        android:text="Herobit"
         android:textColor="#ECE7DA"
         android:textSize="16sp"
         android:textStyle="bold"

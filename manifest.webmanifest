@@ -1,6 +1,6 @@
 {
-  "name": "Life Questlog",
-  "short_name": "Questlog",
+  "name": "Herobit",
+  "short_name": "Herobit",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

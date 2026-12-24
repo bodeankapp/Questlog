@@ -1,4 +1,4 @@
-/* Life Questlog: Quests page, forms, dungeon, projects, More menu, adventure log, journal. Part 4 of 7, loaded in order by index.html; all parts share one global scope. */
+/* Herobit: Quests page, forms, dungeon, projects, More menu, adventure log, journal. Part 4 of 7, loaded in order by index.html; all parts share one global scope. */
 'use strict';
 /* ---------- plan ---------- */
 function evMenuHtml(e){if(ui.evMenu!==e.id)return '';

@@ -1,4 +1,4 @@
-/* Life Questlog: Google Calendar, read-only. Loaded after app-cloud.js.
+/* Herobit: Google Calendar, read-only. Loaded after app-cloud.js.
    Connect: Supabase Auth's Google sign-in with the read-only calendar scope. A player who is not signed in is signed
    in with Google (that makes the account; the usual first-sign-in merge in app-cloud.js keeps this phone's progress).
    A player signed in with email gets Google linked to that same account (GoTrue manual identity linking), unless
@@ -88,7 +88,7 @@ function gcalReturn(href){var u,pend=clGet('ql-gc-pending');if(!pend)return fals
   if(!isNative()){try{history.replaceState(null,'',location.pathname);}catch(x){}}
   else{var B=nPlug('Browser');if(B&&B.close)B.close().catch(function(){});}
   if(err){var desc=q.get('error_description')||h.get('error_description')||err,ec=q.get('error_code')||h.get('error_code')||'';
-    GCAL.msg=/identity_already_exists|already linked to another/i.test(ec+' '+desc)?'That Google account already belongs to another Life Questlog account. Sign in with it, or pick another Google account.'
+    GCAL.msg=/identity_already_exists|already linked to another/i.test(ec+' '+desc)?'That Google account already belongs to another Herobit account. Sign in with it, or pick another Google account.'
       :/access_denied/.test(err)&&!ec?'Google Calendar was not connected.':'Google sign-in failed: '+desc.replace(/\+/g,' ');
     GCAL.busy=false;if(!CL.session)CL.err=GCAL.msg;toast(GCAL.msg);render();return true;}
   GCAL.busy=true;if(!CL.session)CL.busy=true;render();
@@ -103,7 +103,7 @@ function gcalReturn(href){var u,pend=clGet('ql-gc-pending');if(!pend)return fals
       if(!grt){GCAL.d={uid:usr.id,on:true,email:email,status:'reconnect',reason:'norefresh',events:keep||[]};gcalSave();return;}
       return clFetch('/functions/v1/gcal/connect',{method:'POST',body:{refresh_token:grt}}).then(function(r){
         if(r&&r.status==='ok'){GCAL.d={uid:usr.id,on:true,email:email,status:'ok',events:keep||[]};gcalSave();toast('Google Calendar connected'+(email?': '+email:'')+'.',true);return gcalPull(true);}
-        if(r&&r.reason==='scope'){GCAL.d=null;gcalSave();GCAL.msg='Google Calendar is not connected: tick the box that lets Life Questlog see your calendar events, then try again.';toast(GCAL.msg);return;}
+        if(r&&r.reason==='scope'){GCAL.d=null;gcalSave();GCAL.msg='Google Calendar is not connected: tick the box that lets Herobit see your calendar events, then try again.';toast(GCAL.msg);return;}
         GCAL.d={uid:usr.id,on:true,email:email,status:'reconnect',reason:r&&r.reason||'',events:keep||[]};gcalSave();});})
    .catch(function(e){CL.busy=false;GCAL.msg='Could not connect Google Calendar: '+e.message;if(!CL.session)CL.err=GCAL.msg;toast(GCAL.msg);})
    .then(function(){GCAL.busy=false;render();});

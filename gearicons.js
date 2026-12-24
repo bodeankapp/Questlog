@@ -1,4 +1,4 @@
-/* Life Questlog gear icons: one line icon per kind of item (24x24, drawn with strokes), picked from the item's
+/* Herobit gear icons: one line icon per kind of item (24x24, drawn with strokes), picked from the item's
    name and slot, so a Habit Hammer looks like a hammer and Trail Shoes look like sneakers. ES5, no DOM.
    Global: GEARICON.path(item or slot) returns SVG path data; GEARICON.svg(item, extraClass) returns an <svg>. */
 var GEARICON = (function () {

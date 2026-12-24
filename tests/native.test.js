@@ -59,7 +59,7 @@ for(let i=0;i<6;i++){const n=await p.evaluate(()=>{const x=document.querySelecto
 await p.waitForTimeout(3600);
 cs=await calls();sch=cs.filter(x=>x.p==='LN'&&x.m==='schedule');last=sch[sch.length-1].a.notifications;
 console.log('after all done ids:',last.map(n=>n.id).join(','));
-const fs=cs.filter(x=>x.p==='FS'&&x.m==='writeFile');console.log('documents backup:',fs.length,fs.length&&fs[0].a.directory+' '+/^Life Questlog\/backup-(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day\.json$/.test(fs[0].a.path)+' '+(JSON.parse(fs[0].a.data).quests.length>0));
+const fs=cs.filter(x=>x.p==='FS'&&x.m==='writeFile');console.log('documents backup:',fs.length,fs.length&&fs[0].a.directory+' '+/^Herobit\/backup-(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day\.json$/.test(fs[0].a.path)+' '+(JSON.parse(fs[0].a.data).quests.length>0));
 const w=JSON.parse(cs.filter(x=>x.p==='WB'&&x.m==='update').pop().a.json);console.log('widget now:',w.done+'/'+w.total,'next='+w.next.length);
 // turn off
 await p.evaluate(()=>{document.querySelector('.nb[data-id="more"]').click();});await p.waitForTimeout(200);await p.evaluate(()=>document.querySelector('[data-act="go"][data-id="settings"]').click());await p.waitForTimeout(300);
@@ -91,7 +91,7 @@ console.log('did not take:',await p.evaluate(()=>{NV.popped=0;const d=document.g
 // content up to date, Android part older: offered once, never again
 const once=async()=>{await p.evaluate(()=>{NV.popped=0;const d=document.getElementById('updp');if(d)d.remove();window.__v=APP_VER;APP_VER=999;updCheck(true);});await p.waitForTimeout(1200);return pop();};
 console.log('new part:',await once(),'| again:',await once());await p.evaluate(()=>{APP_VER=window.__v;});
-await p.evaluate(()=>{NV.popped=0;const d=document.getElementById('updp');if(d)d.remove();updPop('apk',999);});console.log('apk pop:',await pop(),await p.evaluate(()=>/LifeQuestlog\.apk$/.test(document.querySelector('#updp a').href)));
+await p.evaluate(()=>{NV.popped=0;const d=document.getElementById('updp');if(d)d.remove();updPop('apk',999);});console.log('apk pop:',await pop(),await p.evaluate(()=>/Herobit\.apk$/.test(document.querySelector('#updp a').href)));
 await c.close();
 // ---- the website: an open tab notices a new version ----
 c=await b.newContext({viewport:{width:390,height:844}});p=await c.newPage();p.on('pageerror',e=>errs.push('PAGEERR '+e.message));await p.route('**/fonts.*/**',r=>r.abort());await p.route('**/sw.js?t=*',r=>r.fulfill({status:200,contentType:'text/javascript',body:"const V='questlog-v999';"}));

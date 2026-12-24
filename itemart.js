@@ -1,4 +1,4 @@
-/* Life Questlog: original painted-style item art (chests, potions, gold, showcase weapons) as inline SVG.
+/* Herobit: original painted-style item art (chests, potions, gold, showcase weapons) as inline SVG.
    ITEMART.svg(kind, {size, open, label}) returns an SVG string wrapped in <span class="ia">.
    Kinds: chest-wood, chest-iron, chest-gold (opts.open for the open version), potion-heal, potion-power,
    potion-green, coin, coins, gold-pile, sword, axe, dagger. Loaded before app code; callers check typeof ITEMART. */

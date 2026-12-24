@@ -1,4 +1,4 @@
-/* Life Questlog: hero backgrounds (unlocked by achievements), companion levels, and the achievement unlock card.
+/* Herobit: hero backgrounds (unlocked by achievements), companion levels, and the achievement unlock card.
    Loaded after app-share.js. */
 'use strict';
 

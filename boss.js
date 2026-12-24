@@ -1,4 +1,4 @@
-/* Life Questlog - level curve, bosses, fight sim. Plain ES5, no DOM. Global: BOSS */
+/* Herobit - level curve, bosses, fight sim. Plain ES5, no DOM. Global: BOSS */
 var BOSS = (function () {
   var FORM_SPREAD = 0.14; // each fight the boss is between 14% weaker and 14% stronger
   var HEAL_PCT = 0.3; // a health potion restores 30% of max HP, once per fight

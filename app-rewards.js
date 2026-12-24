@@ -1,4 +1,4 @@
-/* Life Questlog: toasts, XP and rewards, ticking quests, loot, gear, forge, boss fights. Part 2 of 7, loaded in order by index.html; all parts share one global scope. */
+/* Herobit: toasts, XP and rewards, ticking quests, loot, gear, forge, boss fights. Part 2 of 7, loaded in order by index.html; all parts share one global scope. */
 'use strict';
 /* ---------- toast, log, xp ---------- */
 function isNative(){var C=window.Capacitor;return !!(C&&C.isNativePlatform&&C.isNativePlatform());}

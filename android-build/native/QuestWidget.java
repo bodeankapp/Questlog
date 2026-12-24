@@ -86,7 +86,7 @@ public class QuestWidget extends AppWidgetProvider {
     static RemoteViews build(Context ctx, AppWidgetManager mgr, int widgetId) {
         RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.quest_widget);
         SharedPreferences p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        String title = "Life Questlog";
+        String title = "Herobit";
         String line = "Open the app to start your day.";
         int done = 0, total = 0, shown = 0;
         String today = todayKey();

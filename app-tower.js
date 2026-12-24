@@ -1,4 +1,4 @@
-/* Life Questlog: the Dungeon tab. One tall tower that you climb: every boss lives on its own floor, a tap opens its window, and your hero
+/* Herobit: the Dungeon tab. One tall tower that you climb: every boss lives on its own floor, a tap opens its window, and your hero
    stands on the floor you reached. The art comes from dungeon.js. Loaded after app-pages.js; all parts share one global scope. */
 'use strict';
 /* Places on the way up ("slots"): 0-35 the floors, 36 the door on the roof, 37 and up the rocks Beyond.

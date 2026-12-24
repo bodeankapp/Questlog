@@ -1,4 +1,4 @@
-/* Life Questlog: first start for a new player (3 quick multi-pick questions, then pre-ticked starter habits, then one
+/* Herobit: first start for a new player (3 quick multi-pick questions, then pre-ticked starter habits, then one
    pointer at the first checkbox) and the guided tour (replayable from Settings and the Guide). */
 'use strict';
 /* ---------- tune these ---------- */
@@ -61,7 +61,7 @@ function onbView(){var ONB_Q=obQs();var st=Math.max(1,ui.onbStep||1),a=ui.onbA||
   for(i=1;i<=steps;i++)dots+='<i class="'+(i<=st?'on':'')+'"></i>';dots+='</div>';
   var qi=st-1;if(qi<ONB_Q.length){var Q=ONB_Q[qi],sel=obArr(a[Q.k],Q.k);
     return '<div class="authw"><section class="card authc">'+dots+
-     (qi===0?'<div class="authl">'+ic('hero')+'<span>Life Questlog</span></div><p class="small muted onbhi">'+(ui.onbTune?'Two quick questions, then your plan fits you better.':'Three quick questions, then your quest log is ready.')+'</p>':'')+
+     (qi===0?'<div class="authl">'+ic('hero')+'<span>Herobit</span></div><p class="small muted onbhi">'+(ui.onbTune?'Two quick questions, then your plan fits you better.':'Three quick questions, then your quest log is ready.')+'</p>':'')+
      '<p class="cap">Question '+(qi+1)+' of '+ONB_Q.length+' · pick one or more</p><h1 class="disp onbq">'+esc(Q.q)+'</h1>'+
      '<div class="onbchips" role="group" aria-label="'+esc(Q.q)+'">'+Q.o.map(function(o){return '<button class="chip onbchip" data-act="onb-pick" data-k="'+Q.k+'" data-id="'+o[0]+'" aria-pressed="'+(sel.indexOf(o[0])>=0)+'"><span class="onbck">'+ic('check')+'</span><span>'+esc(o[1])+'</span></button>';}).join('')+'</div>'+
      '<button class="btn pri full onbnext" data-act="onb-next"'+(sel.length?'':' disabled')+'>Next</button>'+

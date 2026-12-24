@@ -1,4 +1,4 @@
-/* Life Questlog: item pictures for gear, and pixel-art chests.
+/* Herobit: item pictures for gear, and pixel-art chests.
    SPRITE.forItem(item) gives the picture of the item in the style of the 3D hero: icons3d/<slot>-<kind>-<rarity 0..5>.webp,
    rendered from the same models by hero3d/dev/icons.mjs; a mythic has its own picture, icons3d/<mythic id>.webp. SPRITE.img(item, cls) draws it; when that file is missing it falls
    back to the old pixel sprite (sprites/*.png, cut from Dean's gear sheet) and then to the GEARICON line icon.

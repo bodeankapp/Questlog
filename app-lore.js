@@ -1,4 +1,4 @@
-/* Life Questlog: habit lore. At real habit moments the companion drops one short line of habit science in its floating box
+/* Herobit: habit lore. At real habit moments the companion drops one short line of habit science in its floating box
    (once per tip, ever, and at most one tip a day). Every tip it has said unlocks a Lore card in More › Collection.
    Loaded after app-guide.js. Hooks: loreCheck() after bubCheck() in render(), loreSection() at the end of collView(). */
 'use strict';

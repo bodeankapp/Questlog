@@ -32,7 +32,7 @@ with wave.open(str(raw / 'ql_alarm.wav'), 'wb') as w:
     w.setnchannels(1); w.setsampwidth(2); w.setframerate(R); w.writeframes(bytes(pcm))
 m = app / 'AndroidManifest.xml'
 t = m.read_text()
-receiver = '''        <receiver android:name=".QuestWidget" android:exported="false" android:label="Life Questlog">
+receiver = '''        <receiver android:name=".QuestWidget" android:exported="false" android:label="Herobit">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/quest_widget_info" />
         </receiver>

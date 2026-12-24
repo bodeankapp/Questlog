@@ -1,4 +1,4 @@
-/* Life Questlog: first-visit intros on every page, the Guide (everything in one place), and reminders switched on
+/* Herobit: first-visit intros on every page, the Guide (everything in one place), and reminders switched on
    by default in the Android app. Loaded after app-native.js. */
 'use strict';
 
@@ -204,7 +204,7 @@ function remAuto(){var L=nPlug('LocalNotifications'),r=remCfg();state.remAuto=1;
     if(ok){r.on=true;NV.lastRem='';save();remPlan();}
     sheetShow(ok?'Reminders are on':'Reminders are blocked',ok?
       ['You get one nudge a day at '+r.time+', and only if you still have habits open. No spam, promise.','Want a different time, or none at all? Settings › Daily reminder.']:
-      ['Your phone is blocking notifications for Life Questlog, so no reminders for now.','To get them, allow notifications for Life Questlog in your phone\'s settings, then turn on Settings › Daily reminder.']);
+      ['Your phone is blocking notifications for Herobit, so no reminders for now.','To get them, allow notifications for Herobit in your phone\'s settings, then turn on Settings › Daily reminder.']);
     if(ok)render();}).catch(function(){});}
 
 /* More > Guide */

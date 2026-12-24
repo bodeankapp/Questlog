@@ -1,4 +1,4 @@
-/* Life Questlog hero: procedural SVG wanderer. ES5, no DOM. */
+/* Herobit hero: procedural SVG wanderer. ES5, no DOM. */
 var HERO = (function () {
   var RC = { common: '#9aa3ad', uncommon: '#4fbf7a', rare: '#4a9eff', ultra: '#b068f0', legendary: '#f2a93b' };
   var RI = { common: 0, uncommon: 1, rare: 2, ultra: 3, legendary: 4 };

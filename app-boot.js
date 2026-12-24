@@ -1,4 +1,4 @@
-/* Life Questlog: start-up. Part 7 of 7, loaded in order by index.html; all parts share one global scope. */
+/* Herobit: start-up. Part 7 of 7, loaded in order by index.html; all parts share one global scope. */
 'use strict';
 /* ---------- boot ---------- */
 state=load();if(!state)state=normalize(seed());ui.seenLv=lvl();

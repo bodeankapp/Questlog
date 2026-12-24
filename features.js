@@ -1,4 +1,4 @@
-/* Life Questlog - FEATURE LOGIC module. Pure data + functions, no DOM, ES5.
+/* Herobit - FEATURE LOGIC module. Pure data + functions, no DOM, ES5.
  * Global: var FEAT.
  *
  * AMBIGUITIES / DECISIONS

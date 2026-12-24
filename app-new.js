@@ -1,4 +1,4 @@
-/* Life Questlog: the small "!" badges that point at things the player has not looked at yet: a new item, a skill level-up,
+/* Herobit: the small "!" badges that point at things the player has not looked at yet: a new item, a skill level-up,
    an unlocked companion. A badge leads the way step by step (bottom bar, then the row or tab, then the thing itself) and
    goes away once that thing was really opened, or after NEW_DAYS days. Loaded after app-lore.js; all parts share one global scope.
 

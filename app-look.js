@@ -1,4 +1,4 @@
-/* Life Questlog: what your hero looks like: male or female, build and skin colour. Free, changeable at any time.
+/* Herobit: what your hero looks like: male or female, build and skin colour. Free, changeable at any time.
    The 3D model does the rest (hero3d/figure.js); gear reshapes to fit every body. */
 'use strict';
 var LOOK_B=[['assassin','Assassin','Lean and tall'],['mid','Balanced','A bit of both'],['bruiser','Bruiser','Big and broad']];

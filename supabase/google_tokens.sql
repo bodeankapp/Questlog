@@ -1,4 +1,4 @@
--- Life Questlog: Google Calendar connection, one row per account.
+-- Herobit: Google Calendar connection, one row per account.
 -- Holds the Google refresh token that lets the "gcal" Edge Function read the player's calendar (read-only).
 -- Only that function touches this table (with the service role). The app itself can never read or write it:
 -- row level security is on with no policies, and the app's roles (anon, authenticated) have no rights at all.

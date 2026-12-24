@@ -1,4 +1,4 @@
-/* Life Questlog: taps, forms and inputs; Google Calendar sync. Part 6 of 7, loaded in order by index.html; all parts share one global scope. */
+/* Herobit: taps, forms and inputs; Google Calendar sync. Part 6 of 7, loaded in order by index.html; all parts share one global scope. */
 'use strict';
 /* ---------- events ---------- */
 document.addEventListener('click',function(e){
@@ -71,7 +71,7 @@ document.addEventListener('click',function(e){
   else if(a==='equip-ups')equipUps();
   else if(a==='boss-jump'){var bj=document.querySelector('.bcard.next');if(bj)bj.scrollIntoView({behavior:'smooth',block:'center'});}
   else if(a==='fold'){ui.open=ui.open||{};ui.open[id]=!ui.open[id];render();}
-  else if(a==='ics-export'){saveFile('questlog-events.ics',icsExport(),'text/calendar');ui.icsMsg='Calendar file saved to your downloads.';render();}
+  else if(a==='ics-export'){saveFile('herobit-events.ics',icsExport(),'text/calendar');ui.icsMsg='Calendar file saved to your downloads.';render();}
   else if(a==='hgoal'){ui.hGoal=id;ui.menuId=null;ui.confirmId=null;ui.evMenu=null;var td=today();ui.pDate=td;ui.pMonth=td.slice(0,7);ui.pYear=+td.slice(0,4);render();}
   else if(a==='toggle'){if(ui.tab==='home'&&b.closest('.card.today')){if(HOLD.ids[id]&&performance.now()-HOLD.at<350)return; /* a double tap does not undo the tick */
     holdRow(id);bountyHold();}toggleRec(id);}
@@ -141,7 +141,7 @@ document.addEventListener('click',function(e){
   else if(a==='jedit'){var je=state.journal.filter(function(x){return x.id===id;})[0];if(!je)return;ui.jEdit=id;ui.jEText=je.text;ui.jETags=(je.tags||[]).join(', ');ui.jEMood=je.mood;ui.jFocus={id:'je-text',s:je.text.length,e:je.text.length};render();}
   else if(a==='jcancel'){ui.jEdit=null;ui.jEText=null;ui.jETags=null;ui.jEMood=null;render();}
   else if(a==='jdel'){state=FEAT.journalDelete(state,id);ui.jEdit=null;commit();}
-  else if(a==='export'){saveFile('questlog-backup-'+today()+'.json',JSON.stringify(state),'application/json');ui.importMsg='Backup saved to your downloads.';render();}
+  else if(a==='export'){saveFile('herobit-backup-'+today()+'.json',JSON.stringify(state),'application/json');ui.importMsg='Backup saved to your downloads.';render();}
 });
 document.addEventListener('change',function(e){var t=e.target;if(!state)return;
   if(t.id==='s-name'){state.name=t.value.trim().slice(0,16)||'Hero';commit();}
@@ -152,7 +152,7 @@ document.addEventListener('change',function(e){var t=e.target;if(!state)return;
   else if(t.id==='f-kind'||t.id==='f-effort'||(t.dataset&&t.dataset.req!==undefined))updatePrev();
   else if(t.id==='s-lang'){try{localStorage.setItem('ql-speech-lang',t.value);}catch(x){}if(DICT.on){var tg=DICT.target;dictStop();dictToggle(tg);}}
   else if(t.id==='ics-in'){var f2=t.files[0];if(!f2)return;var r2=new FileReader();r2.onload=function(){try{ui.icsMsg=icsImport(String(r2.result));commit();}catch(x){ui.icsMsg='That file could not be read as a calendar.';render();}};r2.readAsText(f2);}
-  else if(t.id==='bk-in'){var f=t.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);if(!o||!Array.isArray(o.quests))throw 0;state=normalize(o);state.updatedAt=Date.now();save(true);applyTheme();ui.importMsg='Backup restored.';render();}catch(x){ui.importMsg='That file is not a Questlog backup.';render();}};r.readAsText(f);}});
+  else if(t.id==='bk-in'){var f=t.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);if(!o||!Array.isArray(o.quests))throw 0;state=normalize(o);state.updatedAt=Date.now();save(true);applyTheme();ui.importMsg='Backup restored.';render();}catch(x){ui.importMsg='That file is not a Herobit backup.';render();}};r.readAsText(f);}});
 document.addEventListener('input',function(e){var t=e.target;if(t.id==='j-text'){ui.jDraft=t.value;if(DICT.on&&DICT.target==='j-text')DICT.base=t.value;}if(t.id==='j-tags')ui.jTags=t.value;if(t.id==='je-text')ui.jEText=t.value;if(t.id==='je-tags')ui.jETags=t.value;});
 document.addEventListener('submit',function(e){var f=e.target;e.preventDefault();if(!state)return;var kind=f.dataset.form;
   if(kind==='quest'){var title=f.elements.title.value.trim();if(!title){f.elements.title.focus();return;}

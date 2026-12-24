@@ -1,4 +1,4 @@
-/* Life Questlog: the Tools page (More > Tools) and the workout tracker on it. Loaded after app-quests.js, before app-boot.js; shares the global scope.
+/* Herobit: the Tools page (More > Tools) and the workout tracker on it. Loaded after app-quests.js, before app-boot.js; shares the global scope.
 
    state.wo = {u:'kg'|'lb', g:workouts a week, p:[own workouts], h:[finished workouts, oldest first], c:the one going on now or absent,
                b:{exercise:[weight,reps]} bests of workouts that fell off the list, xd:day the XP was paid, pay:what was paid, to take it back}

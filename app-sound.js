@@ -1,4 +1,4 @@
-/* Life Questlog: sound. Everything is made on the spot with Web Audio, there are no sound files.
+/* Herobit: sound. Everything is made on the spot with Web Audio, there are no sound files.
    THE MOTIF ("the lid"): four notes, short-LONG-tiny-LOOONG, each leap a bit wider than the last, like a lid that comes loose.
      core    A4  D5  B4  F#5   scale steps 5 1 6 3   leaps +5 -3 +7   lengths 1/2, 3/4, 1/4, long (one beat = 0.4 s)
      answer  E5  A5  F#5 D6    the same shape higher, and home on the 1: only legendary, mythic and the quest finale get it

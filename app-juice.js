@@ -1,4 +1,4 @@
-/* Life Questlog: game feel. Opening a chest as a short event, and small effects when something is ticked off
+/* Herobit: game feel. Opening a chest as a short event, and small effects when something is ticked off
    (pop, sparks, XP flying to the bar, critical hits, the last habit of the day). Loaded after app-lore.js.
    Everything animates transform and opacity only (Web Animations), lives outside #app so a render never restarts it,
    and removes its own nodes. One switch in Settings turns it off (state.fx === false). Sound: app-sound.js, called from here so it hits together with picture and buzz. */

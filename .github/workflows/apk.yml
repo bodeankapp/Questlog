@@ -1,7 +1,7 @@
 name: Build Android APK
 # Builds the Android app from the files in this repo on every push to main,
-# and publishes it as the "Life Questlog test build" release, so the newest APK
-# is always at: https://github.com/bodeankapp/Questlog/releases/latest/download/LifeQuestlog.apk
+# and publishes it as the "Herobit test build" release, so the newest APK
+# is always at: https://github.com/bodeankapp/Questlog/releases/latest/download/Herobit.apk
 on:
   workflow_dispatch:
   push:
@@ -57,7 +57,7 @@ jobs:
           sed -i 's#<script src="viewer3d.js#<script src="capacitor.js"></script>\n<script src="viewer3d.js#' www/index.html
           grep -q 'src="capacitor.js"' www/index.html
           cat > capacitor.config.json <<'JSON'
-          {"appId":"app.lifequestlog","appName":"Life Questlog","webDir":"www","backgroundColor":"#0f131b","android":{"allowMixedContent":false},"plugins":{"LocalNotifications":{"smallIcon":"ic_stat_quest","iconColor":"#E7B33F"},"CapacitorUpdater":{"autoUpdate":false,"statsUrl":"","channelUrl":"","appReadyTimeout":10000,"autoDeletePrevious":true}}}
+          {"appId":"app.lifequestlog","appName":"Herobit","webDir":"www","backgroundColor":"#0f131b","android":{"allowMixedContent":false},"plugins":{"LocalNotifications":{"smallIcon":"ic_stat_quest","iconColor":"#E7B33F"},"CapacitorUpdater":{"autoUpdate":false,"statsUrl":"","channelUrl":"","appReadyTimeout":10000,"autoDeletePrevious":true}}}
           JSON
           # the same web files as a zip: phones with the app download it to update themselves
           (cd www && zip -qr ../web.zip .) && unzip -l web.zip | grep -E " (index.html|capacitor.js|app-boot.js)$"
@@ -107,7 +107,9 @@ jobs:
           ./gradlew assembleDebug --no-daemon -q > ../build.log 2>&1 || { cat ../build.log; grep -E "error:|\.java:[0-9]+|AAPT|What went wrong" ../build.log | head -15 | while IFS= read -r l; do echo "::error::$l"; done; exit 1; }
           cp app/build/outputs/apk/debug/app-debug.apk ../LifeQuestlog.apk
           cd .. && unzip -l LifeQuestlog.apk | grep -E "assets/public/(index.html|app-boot.js|app-native.js|capacitor.js)|res/layout/quest_widget.xml"
-          ls -la LifeQuestlog.apk
+          # the same file under the new name; the old name stays for phones that still ask for it
+          cp LifeQuestlog.apk Herobit.apk
+          ls -la LifeQuestlog.apk Herobit.apk
           # refuse to publish an APK that is not signed with the fixed key
           WANT=$(keytool -list -v -keystore android-build/debug.keystore -storepass android | grep -m1 "SHA256:" | awk '{print $2}')
           GOT=$(keytool -printcert -jarfile LifeQuestlog.apk | grep -m1 "SHA256:" | awk '{print $2}')
@@ -122,10 +124,10 @@ jobs:
           Newest test build: app version v${{ steps.ver.outputs.app }}, Android part k${{ steps.ver.outputs.native }}, web sha256 ${{ steps.cap.outputs.websha }}, build ${{ github.run_number }} (commit ${{ github.sha }}).
 
           How to install on Android:
-          1. Open this page on your phone and tap LifeQuestlog.apk.
+          1. Open this page on your phone and tap Herobit.apk.
           2. When Android asks, allow installs from this source (your browser or Files app).
-          3. Open Life Questlog. Your data stays on your phone. Back up with Settings > Export, or sign in once accounts are on.
-          4. Optional: Settings > Daily reminder, and long-press your home screen > Widgets > Life Questlog.
+          3. Open Herobit. Your data stays on your phone. Back up with Settings > Export, or sign in once accounts are on.
+          4. Optional: Settings > Daily reminder, and long-press your home screen > Widgets > Herobit.
 
           Updating: the app updates its content by itself. A newer APK is only needed for new Android parts such as the widget: install it over the old one. Your data is kept.
           TXT
@@ -136,9 +138,10 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-latest
-          name: Life Questlog test build
+          name: Herobit test build
           make_latest: true
           files: |
+            Herobit.apk
             LifeQuestlog.apk
             web.zip
           body_path: release.md

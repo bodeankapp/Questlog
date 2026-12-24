@@ -1,4 +1,4 @@
-/* Life Questlog - QUEST SUGGESTION ENGINE. Plain ES5, no DOM, no network. Global: var SUGGEST.
+/* Herobit - QUEST SUGGESTION ENGINE. Plain ES5, no DOM, no network. Global: var SUGGEST.
  * Reuses FEAT date helpers when FEAT is loaded (falls back to local copies). Never mutates input.
  * DECISIONS: see suggest-notes.md. Deterministic: seeded by local date key, no Math.random.
  */
@@ -467,7 +467,7 @@ var SUGGEST = (function () {
     state = state || {};
     var now = nowMs == null ? Date.now() : nowMs, today = dk(now), an = S.analyze(state, now), L = [], tot = an.totalXp;
     var ints = S.interests(state, now).slice(0, 8), rec = arr(state.quests).filter(function (q) { return q && !q.done; });
-    L.push('LIFE QUESTLOG PROGRESS REPORT (' + today + ')');
+    L.push('HEROBIT PROGRESS REPORT (' + today + ')');
     L.push('Total XP: ' + (+state.xp || 0) + (state.level ? ' | Level ' + state.level : '') + ' | Skill XP total: ' + tot);
     L.push('Skills (xp, share): ' + SK.map(function (s) { return s + ' ' + (+(state.stats && state.stats[s]) || 0) + ' (' + Math.round(an.skillBalance[s] * 100) + '%)'; }).join(', '));
     if (an.neglected.length) L.push('Neglected skills (<8% of XP): ' + an.neglected.join(', '));

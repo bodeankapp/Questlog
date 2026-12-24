@@ -1,4 +1,4 @@
-/* Life Questlog companions + armor skins. ES5, no DOM. Global: var COMP. */
+/* Herobit companions + armor skins. ES5, no DOM. Global: var COMP. */
 var COMP = (function () {
   var n = 0;
   var A = 'var(--hero-accent,#f2b83d)', CL = 'var(--hero-cloth,#1a1d26)', C2 = 'var(--hero-cloth-2,#2a3040)',
