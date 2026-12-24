@@ -19,5 +19,5 @@ export function build(o){const S=[],L=[],K=curve({y:.22,len:1.72,bend:.50,w:.104
     M(loft([{y:.06,rx:.050,rz:.045},{y:.13,rx:.085,rz:.060},{y:.25,rx:.112,rz:.046},{y:.28,rx:.104,rz:.040}],{n:6}),GOLD),...[1,-1].map(s=>shine(gem(.034,1.5),'#fffbe8',{at:[0,.17,s*.060],scale:[1,1,.6]})));
   S.push(...tsuka(-.64,.070,DEEP,GOLD,{r:.052}),shine(gem(.042,1.7),JADE,{at:[0,-.76,0]}));
   const f=fx('mote',{color:'#a8ffe6',color2:'#ffe08a',n:9,at:[.1,1.2,0],size:[.6,1.7,.5],scale:.85,speed:.8,seed:6}),g=fx('petal',{color:'#f2fffa',color2:'#4fc4bb',n:8,pts:[.2,.4,.6,.8,.95].map(k=>[...K.at(k,-1),0]),size:[.08,.2,.08],scale:.55,speed:.8,seed:3});L.push(f.o,g.o);
-  const W=wield({o:S,fl:L,hold:{...LOW,at:[-.60,1.58,.30]},ticks:[f.tick,g.tick,t=>{const k=.5+.5*Math.sin(t*1.0),q=.5+.5*Math.sin(t*1.0+1.7);A.children[0].position.set(-.012*k,.006*q,.010*k);B.children[0].position.set(.012*q,-.006*k,-.010*q);}]});
+  const W=wield({o:S,fl:L,hold:{...LOW,at:[-.60,1.71,.32]},ticks:[f.tick,g.tick,t=>{const k=.5+.5*Math.sin(t*1.0),q=.5+.5*Math.sin(t*1.0+1.7);A.children[0].position.set(-.012*k,.006*q,.010*k);B.children[0].position.set(.012*q,-.006*k,-.010*q);}]});
   W.add.belt=[group(sheath({main:'#14162c',ring:JADE,trim:GOLD,cord:TEAL,w:.066,P:[[.40,.14,.42],[.48,.02,.12],[.54,-.14,-.22],[.56,-.32,-.58],[.52,-.46,-.90]]}))];return guard(W,o);}

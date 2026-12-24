@@ -28,7 +28,7 @@ export function sheath({main=INK,ring='#f3f1ea',trim=GOLD,cord='#1d7f86',P=[[.40
   return [seg(0,1,7,w,main),seg(0,.045,1,w*1.22,trim),seg(.95,1,1,w*1.14,trim),seg(.12,.19,1,w*1.12,ring),seg(.21,.225,1,w*1.16,trim),seg(.55,.62,1,w*1.12,ring),seg(.64,.655,1,w*1.16,trim),
     /* the cord */M(pipe([[...V.getPoint(.23).toArray(),.020],[.55,-.16,.04,.018],[.56,-.30,-.02,.016],[.54,-.42,.0,.022],[.54,-.50,.0,0]],{n:4}),cord,{jit:.2})];}
 /* low guard: blade down and behind him, thumb to the pommel; the free hand comes up in front of the chest */
-export const LOW={at:[-.62,1.50,.30],el:[-1.25,1.62,-.45],dir:[-.52,-.74,-.40],face:[-.35,.35,-1],rev:true};
+export const LOW={at:[-.62,1.60,.32],el:[-1.25,1.66,-.45],dir:[-.45,-.82,-.32],face:[-.35,.35,-1],rev:true};
 export const guard=(W,o)=>{const p=W.pose,E=o.eq||{},all=['helm','chest','legs','boots','trinket'].every(k=>/^s_wraith_/.test((E[k]||{}).id||''));/* in the whole set: a throwing knife in the free hand */if(all){W.grips=[...W.grips,'L'];const k=kunai();k.position.set(...HOLD);k.rotation.x=Math.PI/2;k.scale.setScalar(1.35);W.add.handL=[k];}W.pose=(J,f)=>{p(J,f);const k=(f.sh+.12)/1.12,y=J.hips.position.y-1.44+.86*(f.ty-1);reach(J,'L',[.36*k,1.96+y,.62*(f.dp+1)/2],[1.20*k,1.45+y,.20],new THREE.Vector3(-.80,.45,.30).normalize(),f);};return W;};
 export function build(o){const S=[],L=[],K=curve(),END=.86;
   const CUT=[[0,0],[.13,.20],[.33,.26],[.44,.52],[.66,.60],[.76,.83],[.86,.90]];S.push(...shards(K,CUT,{colour:i=>[[WHITE,'#fffdf6'],[CEL,'#dcece5'],[WHITE,'#fffdf6'],[INK,'#e9f1ea'],[WHITE,'#fffdf6'],[CEL,'#f3f7f0']][i]}),seam(K,END,.040,.010),...veins(K,CUT));
