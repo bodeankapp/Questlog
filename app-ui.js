@@ -57,7 +57,7 @@ function heroVarsStyle(){var c=heroFixed();return '--hero-accent:'+c.accent+';--
 function cssVar(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
 /* what the 3D hero wears: per slot the kind of item (GEARICON), rarity, name and a seed that stays the same for that item */
 function heroCfg(){var g=gearMap(),eq={};SLOTS.forEach(function(s){var it=g[s];var w=it&&wornLook(s);if(w)it={slot:s,name:w.n,rarity:w.r,mythic:w.m||'',set:w.s||''};eq[s]=it?{kind:GEARICON.kind(it),rarity:it.rarity,name:it.name,id:it.mythic||(it.set?'s_'+it.set+'_'+s:''),seed:it.mythic||it.name}:null;});
-  return {tier:HERO.tierForLevel(lvl()),equipped:eq,companion:ui.tab==='home'&&petAway()?null:state.companion,theme:'dark',world:(bgById(bgNow())||{}).look||bgNow(),look:lookCfg(),colors:heroFixed()};}
+  return {tier:HERO.tierForLevel(lvl()),equipped:eq,companion:state.companion,theme:'dark',world:(bgById(bgNow())||{}).look||bgNow(),look:lookCfg(),colors:heroFixed()};}
 /* set() only logs its own errors, so look whether a hero really stands there */
 function viewerDrew(inst){try{return !inst._dbg||!!inst._dbg().hero;}catch(e){return false;}}
 function viewerLive(on){var st=$('#viewer3d');if(st)st.classList.toggle('live',on);}

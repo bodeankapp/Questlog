@@ -1,22 +1,27 @@
 /* Life Questlog: small things that make a day feel like a game. Loaded after app-streak.js; all parts share one global scope.
-   - the daily chest on the day bar, and the companion that goes to fetch it
+   - the daily chest on the day bar, open as soon as it is earned
    - the boss's weak spot on its card
    - the big show on streak milestones
    - habits ticked on the Android widget */
 'use strict';
-/* ---------- the daily chest: earned at DAY_CHEST_PCT of at least DAY_CHEST_MIN habits, opens the next day ---------- */
+/* ---------- the daily chest: earned at DAY_CHEST_PCT of at least DAY_CHEST_MIN habits, and open at once. One a day (state.dayChests) ---------- */
 function dayGoal(n){return n>=FEAT.DAY_CHEST_MIN?Math.ceil(n*FEAT.DAY_CHEST_PCT-1e-9):0;}
 function dayCount(){var l=agenda(today()).all.filter(function(i){return i.t==='h';});return {d:l.filter(function(i){return i.done;}).length,n:l.length};}
 function dayWon(){var c=dayCount(),g=dayGoal(c.n);return !!g&&c.d>=g;}
-/* the companion is away from the moment the chest is earned until the next day */
-function petAway(){return !!petObj()&&dayWon();}
-function dayBar(d,n){var g=dayGoal(n),won=!!g&&d>=g,full=n>0&&d>=n,b=segBar(d,n),p=petObj();if(!n)return '';
-  if(g)b=b.replace('<span class="sgs">','<span class="sgw"><span class="sgs">').replace('</span><b class="num">','</span><button class="dch'+(won?' won':'')+'" style="left:'+(g>=n?'calc(100% - 15px)':(g/n*100).toFixed(1)+'%')+'" data-act="info" data-id="dchest" aria-expanded="'+!!(ui.info&&ui.info.dchest)+'" aria-label="Daily chest: '+(won?'earned, opens tomorrow':'at '+g+' of '+n+' habits')+'">'+iaArt('chest-wood',{size:30},ic('chest'))+'</button></span><b class="num">').replace('role="img" ','');
+function dayGot(){return !!(state.dayChests&&state.dayChests[today()]);}
+function dayReady(){return !dayGot()&&(dayWon()||FEAT.dayEarned(state,today()));}
+/* today's chest sits on the day bar; without a bar it waits in the chest row like the others */
+function dayOnBar(){return (ui.hGoal||'daily')==='daily'&&dayGoal(dayCount().n)>0;}
+function dayBar(d,n){var g=dayGoal(n),got=dayGot(),rdy=!!g&&dayReady(),full=n>0&&d>=n,b=segBar(d,n),t=today(),inf=ui.info&&ui.info.dchest;if(!n)return '';
+  if(g)b=b.replace('<span class="sgs">','<span class="sgw"><span class="sgs">').replace('</span><b class="num">','</span><button class="dch'+(rdy?' won':got?' got':'')+'" style="left:'+(g>=n?'calc(100% - 15px)':(g/n*100).toFixed(1)+'%')+'" '+(rdy?'data-act="open-day" data-id="'+t+'" aria-label="Open your daily chest"':'data-act="info" data-id="dchest" aria-expanded="'+!!inf+'" aria-label="Daily chest: '+(got?'opened today':'at '+g+' of '+n+' habits')+'"')+'>'+iaArt('chest-wood',{size:30},ic('chest'))+(got?'<i class="dch-ok">'+ic('check')+'</i>':'')+'</button></span><b class="num">').replace('role="img" ','');
   if(full)b=b.replace('class="segs','class="segs fire');if(g)b=b.replace('class="segs','class="segs hasch');
-  return b+(ui.info&&ui.info.dchest?'<p class="small muted infon" role="note">Do '+g+' of your '+n+' habits today and you earn a daily chest. It opens tomorrow. Any day with '+FEAT.DAY_CHEST_MIN+' habits or more counts.</p>':'')+
-    (won&&!Object.keys(HOLD.ids).length?'<p class="dcl">'+(p?esc(p.name)+' is off to fetch your chest. Back tomorrow!':'Chest earned! It opens tomorrow.')+'</p>':'');}
-/* called after every commit: the companion says goodbye once, at the moment the chest is earned */
-function daySync(){if(!state)return;if(!state.look)state.look=lookClean(null);var t=today(),w=dayWon();if(DAY.day===t&&w&&!DAY.won&&petObj()&&DAY.said!==t){DAY.said=t;setTimeout(function(){bubSay('Chest earned! I\'ll go and get it for you.');},1500);}DAY.day=t;DAY.won=w;}
+  return b+(inf&&!rdy?'<p class="small muted infon" role="note">'+(got?'Opened! There is a new chest to earn every day.':'Do '+g+' of your '+n+' habits today and this chest opens right away. Any day with '+FEAT.DAY_CHEST_MIN+' habits or more has one.')+'</p>':'')+
+    (rdy&&!Object.keys(HOLD.ids).length?'<button class="dcl" data-act="open-day" data-id="'+t+'">Your daily chest is ready<b>Open</b></button>':'');}
+/* called after every commit: notes the earned chest, and the companion points at it once */
+function daySync(){if(!state)return;if(!state.look)state.look=lookClean(null);var t=today(),c=dayCount(),g=dayGoal(c.n),E=state.dayEarn,w;
+  if(g&&c.d>=g&&!dayGot()){if(!E)E=state.dayEarn={};E[t]=Math.min(E[t]||g,g);}
+  if(E)Object.keys(E).forEach(function(k){if((state.dayChests||{})[k]||(k<t&&!FEAT.dayEarned(state,k)))delete E[k];});
+  w=dayReady();if(DAY.day===t&&w&&!DAY.won&&petObj()&&DAY.said!==t){DAY.said=t;setTimeout(function(){if(dayReady())bubSay('Chest earned! Go on, open it.');},1500);}DAY.day=t;DAY.won=w;}
 var DAY={day:'',won:false,said:''};
 
 /* ---------- the boss's weak spot ---------- */

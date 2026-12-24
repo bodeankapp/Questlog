@@ -5,8 +5,8 @@ const {chromium}=require('playwright');const SHOTS='/home/claude/style-shots';
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];p.on('pageerror',e=>errs.push(String(e)));
 await p.route('**/fonts.*/**',r=>r.abort());await p.goto(APP);await p.waitForTimeout(1000);
 console.log('new player:',await p.evaluate(()=>state.starter.n+' chests '+state.starter.open.length+' gift level '+state.lvGift));
-await p.evaluate(()=>document.querySelector('li.todo .check').click());await p.waitForTimeout(900);await p.screenshot({path:SHOTS+'/early-0-levelup.png'});
-console.log('level-up shows gift:',await p.evaluate(()=>{const e=document.querySelector('#lvup .lvsub');return e?e.innerText.replace(/\s+/g,' '):'none';}));await p.waitForTimeout(2500);
+const GIFT=await p.evaluate(async()=>{document.querySelector('li.todo .check').click();for(let i=0;i<40;i++){const e=document.querySelector('#lvup .lvsub');if(e)return e.innerText.replace(/\s+/g,' ');await new Promise(r=>setTimeout(r,50));}return 'none';});/* it only shows for 1.5 s, so read it the moment it is there: a slow machine missed it */
+console.log('level-up shows gift:',GIFT);await p.waitForTimeout(2500);
 console.log('banner:',await p.evaluate(()=>{const e=document.querySelector('[data-act="open-start"]');return e?e.innerText.replace(/\s+/g,' '):'none';}));await p.screenshot({path:SHOTS+'/early-1-home.png'});
 await p.waitForTimeout(4500);await p.evaluate(()=>document.querySelector('[data-act="open-start"]').click());await p.waitForTimeout(400);await p.click('#jchest');await p.waitForTimeout(300);await p.evaluate(()=>{if(JC.el)jcEnd();});await p.waitForTimeout(500);/* tap to open, tap to skip */await p.screenshot({path:SHOTS+'/early-2-chest.png'});
 console.log('opened:',await p.evaluate(()=>document.querySelector('.modal').innerText.replace(/\s+/g,' ').slice(0,260)),'| rare:',await p.evaluate(()=>state.inventory.some(r=>r.rarity==='rare')));

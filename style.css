@@ -984,7 +984,6 @@ button.fl{cursor:pointer;touch-action:manipulation}.fl:focus-visible{outline:3px
 .dch .ia,.dch svg{filter:grayscale(.75) brightness(.85) drop-shadow(0 0 2px var(--panel)) drop-shadow(0 0 2px var(--panel))}
 .dch.won .ia,.dch.won svg{filter:drop-shadow(0 0 2px var(--panel)) drop-shadow(0 0 8px #ffb432)}.dch.won::before{content:"";position:absolute;inset:4px;border-radius:50%;background:radial-gradient(circle,rgba(255,190,70,.55),transparent 70%)}.dch>*{position:relative}
 .dch.won{animation:dchp 2.4s ease-in-out infinite}@keyframes dchp{0%,100%{transform:none}50%{transform:translateY(-2px) scale(1.06)}}
-.dcl{margin:4px 0 6px;font-size:14px;font-weight:600;color:var(--accent-text)}
 /* the whole day done: the bar and the level ring burn */
 .segs.fire .sgs{position:relative}.segs.fire .sgs i.on{background:linear-gradient(90deg,#ff5a1f,#ffb02e 35%,#ffe08a 50%,#ffb02e 65%,#ff5a1f);background-size:220px 100%;animation:sgf 1.3s linear infinite}
 .segs.fire .sgs::before{content:"";position:absolute;inset:-9px -4px -3px;border-radius:12px;background:radial-gradient(60% 100% at 20% 100%,rgba(255,120,30,.75),transparent),radial-gradient(40% 90% at 52% 100%,rgba(255,170,40,.7),transparent),radial-gradient(50% 100% at 84% 100%,rgba(255,110,30,.75),transparent);filter:blur(4px);animation:sgg .9s ease-in-out infinite alternate}
@@ -1294,3 +1293,10 @@ body.s3-on .jc{background:radial-gradient(90% 60% at 50% 45%,rgba(24,16,58,.62),
 :root[data-ui=arcade] #app .wo-in{font-size:19px}:root[data-ui=arcade] :is(.wo-r>.muted,.wo-stp b,.wo-stp span){font-size:17px}:root[data-ui=arcade] .wo-stp button{width:40px}:root:is([data-ui=arcade],[data-ui=blocky]) #app .wo-r .check::before{border-radius:0}
 /* the row of tabs reaches exactly to the screen edges, whatever the page margin of the style is */
 :root[data-ui] #app .seg{margin-left:calc(-1*var(--pad));margin-right:calc(-1*var(--pad));padding-left:var(--pad);padding-right:var(--pad)}:root[data-ui] #app :is(.sg,.wo-hd>.btn){min-height:44px}
+/* ---------- daily chest you can open the same day, and the page intros (app-day.js, app-guide.js) ---------- */
+.dcl{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;margin:2px 0 -6px;padding:0;border:0;background:none;color:var(--accent-text);font:inherit;font-size:14px;font-weight:600;text-align:left;cursor:pointer}
+.dcl b{padding:7px 14px;border-radius:var(--r-s);background:var(--accent);color:var(--accent-ink);font-weight:700}
+.dch.got .ia,.dch.got>svg{opacity:.55}.dch-ok{position:absolute!important;right:3px;bottom:5px;display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#2f9e5b;color:#fff}.dch .dch-ok svg{width:11px;height:11px;filter:none;opacity:1}
+.tips{opacity:0;transition:opacity .2s;touch-action:none}.tips.in{opacity:1}.tips:not(.in) :is(.tour-hole,.tour-tip){transition:none}.tips .tour-hole{outline-offset:0}.tips .tour-tip{outline:0;padding:14px 16px 12px}.tips .tour-tip p{font-size:15px}.tips .linkb{min-height:44px}
+@media (prefers-reduced-motion:reduce){.tips{transition:none}}
+@media (max-width:380px){:root[data-ui] #app .phead.qhd h2{font-size:18px;min-width:0}.qhd,.qhd .row{gap:6px}.qhd .btn,.qhd .idea{padding-left:10px;padding-right:10px}}

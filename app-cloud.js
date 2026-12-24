@@ -39,7 +39,7 @@ function clPack(obj){var txt=JSON.stringify(obj);if(typeof CompressionStream!=='
 function clUnpack(d){if(!d||typeof d.gz!=='string')return Promise.resolve(d);var bin=atob(d.gz),u=new Uint8Array(bin.length),i;for(i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
   return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text().then(function(t){return JSON.parse(t);});}
 /* fingerprint of the progress without the "last saved" time, so opening the app does not count as a change */
-function clHash(){var n=normalize(state);n.updatedAt=0;delete n.login;delete n.pots;delete n.curveNote;delete n.news;/* looking at a new thing is not progress: it travels along with the next real change */var s=JSON.stringify(n),h=5381,i;for(i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return h+':'+s.length;}
+function clHash(){var n=normalize(state);n.updatedAt=0;delete n.login;delete n.pots;delete n.curveNote;delete n.news;delete n.tips;/* looking at a new thing is not progress: it travels along with the next real change */var s=JSON.stringify(n),h=5381,i;for(i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return h+':'+s.length;}
 function clFreshState(s){return !s||(!(+s.totalCompleted)&&!((s.activity||[]).length)&&!s.onb);} /* no progress and no starter plan yet */
 
 /* ---------- saving and loading ---------- */
@@ -66,7 +66,7 @@ function clSync(first){if(!cloudOn()||!CL.session||CL.pulling)return Promise.res
       if(changed)return clPush();});})
    .catch(function(e){CL.status=e.offline?'offline':'error';CL.err=e.message;clBadge();})
    .then(function(){CL.pulling=false;});}
-function clAdopt(cloud,cu){var keepName=state&&state.name;state=normalize(cloud);save();clSet('ql-sync',{uid:CL.session.user.id,hash:clHash(),cu:cu});CL.status='saved';CL.lastOk=Date.now();ui.seenLv=lvl();if(!state.name&&keepName)state.name=keepName;render();}
+function clAdopt(cloud,cu){var keepName=state&&state.name,tips=state&&state.tips;state=normalize(cloud);if(tips)state.tips=tipsJoin(state.tips,tips);save();clSet('ql-sync',{uid:CL.session.user.id,hash:clHash(),cu:cu});CL.status='saved';CL.lastOk=Date.now();ui.seenLv=lvl();if(!state.name&&keepName)state.name=keepName;render();}
 function clBadge(){var el=document.getElementById('cl-status');if(el)el.textContent=clStatusText();}
 function clStatusText(){if(!CL.session)return 'Not signed in';if(CL.status==='saving')return 'Saving online…';if(CL.status==='offline')return 'Offline. Your progress is saved on this phone and goes online when you reconnect.';if(CL.status==='error')return 'Could not save online: '+CL.err;
   return CL.lastOk?'Saved online '+new Date(CL.lastOk).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}):'Saved online';}
