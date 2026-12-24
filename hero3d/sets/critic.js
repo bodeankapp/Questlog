@@ -66,13 +66,13 @@ export function weapon(o){const Q=[],L=[];
   /* string of light, and one quill resting on it */
   Q.push(M(pipe([[.272,-1.10,0,.011],[.285,0,0,.011],[.272,1.10,0,.011]],{n:4}),'#ffe3e6',{kind:'glow',jit:.02,grad:0}));
   const ar=[M(pipe([[.44,.10,.085,.015],[-.26,.10,.085,.015]],{n:5}),S.por,G),
-    M(cut([[-.47,0],[-.38,.032],[-.29,.066],[-.21,.024],[-.21,-.024],[-.29,-.066],[-.38,-.032]],.026,.026,[-.30,0],1),S.gold,{...G,at:[0,.10,.085]}),M(geo([-.45,0,.012,-.32,.006,.028,-.32,-.006,.028]),S.ink,{at:[0,.10,.085],grad:0}),
+    M(cut([[-.41,0],[-.35,.034],[-.29,.066],[-.21,.024],[-.21,-.024],[-.29,-.066],[-.38,-.032]],.026,.026,[-.30,0],1),S.gold,{...G,at:[0,.10,.085]}),M(geo([-.45,0,.012,-.32,.006,.028,-.32,-.006,.028]),S.ink,{at:[0,.10,.085],grad:0}),
     ...[1,-1].flatMap(d=>[0,1,2,3].map(i=>place(group(plume(.20-.018*i,.034,i,.08)),[.25+.055*i,.10,.085],[0,0,-PI/2+d*(.50-.03*i)]))),place(group(...heart(.075,.028)),[-.12,.10,.105])];
   Q.push(...ar,M(gem(.022,1),'#fff0f0',{kind:'glow',at:[.284,.10,.07]}));
   /* a ribbon from the lower ring, in the wind */
   const r=group(ribbon([-.02,-.22,-.05],-1,.42,.034,'#f3c9bd',S.ink,{seed:3,drop:1.35}));r.userData.live=true;L.push(r);
   const f=fx('petal',{color:'#ffd0cc',color2:'#e27488',n:6,at:[-.05,.55,0],size:[.5,1.0,.3],speed:.7,scale:.62,seed:4}),g=fx('mote',{color:'#fff0d0',color2:'#ff9a98',n:6,pts:[[.28,.9,0],[.285,.4,0],[.285,-.4,0],[.28,-.9,0]],size:[.05,.3,.05],speed:.6,scale:.55,seed:6});L.push(f.o,g.o);
-  return wield({o:Q,fl:L,hold:{at:[-.80,1.52,.60],el:[-1.1,1.15,-.5],dir:[-.05,1,.02],face:[.10,0,1]},ticks:[f.tick,g.tick]});}
+  return wield({o:Q,fl:L,hold:{at:[-.77,1.64,.52],el:[-1.1,1.15,-.5],dir:[-.05,1,.02],face:[.10,0,1]},ticks:[f.tick,g.tick]});}
 /* a letter to himself, sealed with a heart. It has wings, because it could not wait */
 export function trinket(o){const X=kit(o),Q=[],w=.215,h=.145;
   Q.push(M(plate([[-w,-h],[w,-h],[w,h],[-w,h]],.045,{bevel:.010}),S.por,{jit:.05,grad:.12}),...[1,-1].flatMap(z=>[M(geo([-w*.97,h*.97,.026*z,0,-h*.18,.050*z,w*.97,h*.97,.026*z]),S.blush,{jit:.03,grad:0}),M(geo([-w*.95,-h*.95,.026*z,w*.95,-h*.95,.026*z,0,h*.05,.034*z]),S.por2,{jit:.03,grad:0})]),...[1,-1].flatMap(d=>[M(pipe([[d*w,h,.028,.009],[0,-h*.18,.056,.009]],{n:3}),S.gold,G),M(pipe([[d*w,h,.0,.014],[d*w,-h,.0,.014]],{n:4}),S.gold,G)]),...[1,-1].map(d=>M(pipe([[-w,d*h,0,.014],[w,d*h,0,.014]],{n:4}),S.gold,G)),

@@ -1,15 +1,18 @@
 /* Good Enough, the Blade: a katana of porcelain that broke, was mended with gold and never finished. The point is only drawn: a golden line where it could have gone on.
    Its sheath hangs at his left hip. katana() and sheath() are shared with the Beyond version (e_wraith.js). */
-import {THREE,geo,loft,gem,mesh,group,place,tint,float,shell,shatter,tile,bar,shine,line,grip,pipe,wield,fx} from './_forge.js';
+import {THREE,geo,loft,gem,mesh,group,float,tile,bar,shine,line,grip,pipe,wield,fx} from './_forge.js';
 const WHITE='#f6f4ee',CEL='#a9cfc2',INK='#1f4a5c',GOLD='#f2b53a',LIT='#ffd566',M=(g,c,k={})=>mesh(g,c,{kind:'metal',jit:.10,...k});
 /* the curve of the blade: u 0 at the hilt .. 1 at the point. at(u,s): s -1 = cutting edge (outside of the curve), 1 = the back */
-export function curve({y=.17,len=1.66,bend=.27,w=.082}={}){const c=u=>bend*Math.pow(u,2.1),d=u=>bend*2.1*Math.pow(u,1.1)/len,W=u=>w*(1-.20*u);
+export function curve({y=.17,len=1.62,bend=.40,w=.086}={}){const c=u=>bend*Math.pow(u,2.1),d=u=>bend*2.1*Math.pow(u,1.1)/len,W=u=>w*(1-.20*u);
   const at=(u,s)=>{const k=d(u),l=Math.hypot(k,1);return [c(u)+s*W(u)/l,y+u*len-s*W(u)*k/l];};return {at,mid:u=>at(u,0),y,len};}
-/* shards along the blade from u0 to u1; ragged = it stops where the work stopped. colour(i) -> [face, rim] */
-export function shards(K,{n=9,u1=1,gap=.020,d=.034,ragged=1,colour,point=0}={}){const U=[0,.09,.18,.27,.36,.45,.54,.63,.72,.81,.90,1].map(u=>u*u1),A=U.map(u=>K.at(u,-1)),B=U.map(u=>K.at(u,1));
-  const tip=point?[K.at(u1+.045,.60)]:ragged?[K.at(u1-.012,-.35),K.at(u1+.035,.05),K.at(u1-.030,.45)]:[],out=[...A,...tip,...B.reverse()],seeds=[];
-  for(let i=0;i<n;i++){const u=(i+.5)/n*u1;seeds.push(K.at(u+.012,i%2?.42:-.40));if(i%3===1)seeds.push(K.at(u+.030,i%2?-.62:.62));}
-  return shatter(out,seeds,gap).flatMap((p,i)=>{const [c,r]=colour(i,p.c),[e,f]=tile(p,d);return [M(e,r,{seed:i,grad:.05}),M(f,c,{seed:i+20,grad:.06})];});}
+/* the blade in long pieces, broken across at a slant. cuts = [[u at the edge, u at the back],..]; s0..s1 = which part of the width; colour(i) -> [face, rim] */
+export function shards(K,cuts,{s0=-1,s1=1,gap=.007,d=.034,colour,inset=.74}={}){const o=[];for(let i=0;i<cuts.length-1;i++){const [a,b]=cuts[i],[c,e]=cuts[i+1],n=3,P=[];for(let k=0;k<=n;k++)P.push(K.at(a+gap+(c-a-2*gap)*k/n,s0));for(let k=n;k>=0;k--)P.push(K.at(b+gap+(e-b-2*gap)*k/n,s1));
+    /* the ridge runs along the middle, not to one point: a long cut face */
+    const m=(s0+s1)/2,h=(s1-s0)/2*inset,F=[],v=[],w=[],u0=(a+b)/2,u1=(c+e)/2,q=(u,s,z)=>[...K.at(u,s),z],N=3;for(let k=0;k<N;k++){const t0=k/N,t1=(k+1)/N,L=(x,y,t)=>x+gap+(y-x-2*gap)*t,A=L(a,c,t0),B=L(a,c,t1),C=L(b,e,t0),D=L(b,e,t1),mA=(A*.62+C*.38),mB=(B*.62+D*.38),sm=s0+(s1-s0)*.62;for(const z of [1,-1]){v.push(...q(A,s0,.004*z),...q(B,s0,.004*z),...q(mB,sm,d*z),...q(A,s0,.004*z),...q(mB,sm,d*z),...q(mA,sm,d*z));w.push(...q(mA,sm,d*z),...q(mB,sm,d*z),...q(D,s1,d*.72*z),...q(mA,sm,d*z),...q(D,s1,d*.72*z),...q(C,s1,d*.72*z));}w.push(...q(C,s1,d*.72),...q(D,s1,d*.72),...q(D,s1,-d*.72),...q(C,s1,d*.72),...q(D,s1,-d*.72),...q(C,s1,-d*.72));}
+    [[a,b,0,gap],[c,e,1,-gap]].forEach(([x,y,t,g])=>{const A=q(x+g,s0,0),M1=q((x*.62+y*.38)+g,s0+(s1-s0)*.62,d),M2=q((x*.62+y*.38)+g,s0+(s1-s0)*.62,-d),C1=q(y+g,s1,d*.72),C2=q(y+g,s1,-d*.72);v.push(...A,...M1,...M2,...M1,...C1,...C2,...M1,...C2,...M2);});
+    const [f,r]=colour(i);o.push(M(geo(v),r,{seed:i,grad:.04,jit:.05}),M(geo(w),f,{seed:i+20,grad:.05,jit:.06}));}return o;}
+/* gold poured into every break, a little proud of the porcelain, with a side arm here and there */
+export const veins=(K,cuts,{s0=-1,s1=1,z=.036,w=.011,c=LIT}={})=>cuts.slice(1,-1).flatMap(([a,b],i)=>{const m=a*.62+b*.38,q=s0+(s1-s0)*.62,o=[mesh(line([[...K.at(a,s0*.97),.35],[...K.at(m,q),1.15],[...K.at(b,s1*.97),.8]],w,z),c,{kind:'glow',jit:.05})];if(i%2===0)o.push(mesh(line([[...K.at(m,q),.9],[...K.at(m+.055,q-.35),.7],[...K.at(m+.085,q-.10),.1]],w*.7,z),c,{kind:'glow',jit:.05}));return o;});
 /* the gold that holds them: a bright core, a little slimmer than the porcelain */
 export const seam=(K,u1,w,d,c=LIT)=>shine(bar(Array.from({length:12},(_,i)=>K.mid(i/11*u1)),w,d),c);
 /* small round guard, lying across the grip */
@@ -22,7 +25,7 @@ export function sheath({main=INK,ring='#f3f1ea',trim=GOLD,cord='#2f7f80',P=[[.40
   return [seg(0,1,7,w,main),seg(0,.045,1,w*1.22,trim),seg(.95,1,1,w*1.14,trim),seg(.12,.19,1,w*1.12,ring),seg(.21,.225,1,w*1.16,trim),seg(.55,.62,1,w*1.12,ring),seg(.64,.655,1,w*1.16,trim),
     /* the cord */M(pipe([[...V.getPoint(.23).toArray(),.020],[.55,-.16,.04,.018],[.56,-.30,-.02,.016],[.54,-.42,.0,.022],[.54,-.50,.0,0]],{n:4}),cord,{jit:.2})];}
 export function build(o){const S=[],L=[],K=curve(),END=.86;
-  S.push(...shards(K,{u1:END,colour:(i,[x,y])=>i===2||i===9?[INK,'#2f6878']:i%5===3?[CEL,'#cfe5dc']:[WHITE,'#fffdf6']}),seam(K,END-.008,.070,.020));
+  const CUT=[[0,0],[.13,.20],[.33,.26],[.44,.52],[.66,.60],[.76,.83],[.86,.90]];S.push(...shards(K,CUT,{colour:i=>[[WHITE,'#fffdf6'],[CEL,'#dcece5'],[WHITE,'#fffdf6'],[INK,'#e9f1ea'],[WHITE,'#fffdf6'],[CEL,'#f3f7f0']][i]}),seam(K,END,.040,.010),...veins(K,CUT));
   /* what is missing is one golden line, and two splinters that found their place */
   const g=(P,w=.012,d=.014)=>M(bar(P,P.map((_,i)=>w*(i===P.length-1?.5:1)),d),GOLD);S.push(g([K.at(END-.02,-.93),K.at(.92,-.86),K.at(.97,-.50),K.at(1.03,.78)]),g([K.at(END-.03,.93),K.at(.94,.92),K.at(1.03,.80)]),g([K.at(.93,.90),K.at(.955,-.55)],.007,.009));
   L.push(float([0,0,0],{bob:[.2,.012,0]},...[[.905,.12,.034],[.965,.28,.024]].flatMap(([u,s,r],i)=>{const [x,y]=K.at(u,s),p=[[-r,-r],[r*.9,-r*.8],[r*.7,r],[-r*.5,r*.9]].map(q=>[x+q[0],y+q[1]*1.2]),[e,f]=tile({pts:p,c:[x,y]},.026);return [M(e,GOLD),M(f,i?CEL:WHITE)];})));
@@ -32,4 +35,4 @@ export function build(o){const S=[],L=[],K=curve(),END=.86;
   S.push(...tsuka(-.50,.075,INK,GOLD));
   const t=float([0,-.565,0],{},M(gem(.028,1.2),GOLD,{at:[0,-.03,0]}),mesh(loft([{y:-.30,rx:.046,rz:.046},{y:-.20,rx:.036,rz:.036},{y:-.06,rx:.018,rz:.018}],{n:5,jag:.08}),'#2f7f80',{jit:.22}));L.push(t);
   const f=fx('petal',{color:'#ffffff',color2:'#bfe0d4',n:6,at:[.05,1.2,0],size:[.3,.9,.2],scale:.50,speed:.8,seed:2}),q=fx('stardust',{color:'#fff0b0',color2:'#f0a828',n:12,pts:[.2,.4,.6,.8,.95].map(u=>[...K.mid(u),0]),size:[.10,.22,.10],scale:.80,speed:.7,seed:4});L.push(f.o,q.o);
-  const W=wield({o:S,fl:L,hold:{at:[-.72,1.55,.56],el:[-1.0,1.25,-.7],dir:[-.17,.985,.02],face:[-.10,0,1]},ticks:[f.tick,q.tick,t0=>{t.children[0].rotation.set(Math.sin(t0*1.3)*.12,0,-.16+Math.sin(t0*1.05)*.10);}]});W.add.belt=[group(sheath())];return W;}
+  const W=wield({o:S,fl:L,hold:{at:[-.72,1.55,.56],el:[-1.0,1.25,-.7],dir:[-.24,.97,.02],face:[-.10,0,1]},ticks:[f.tick,q.tick,t0=>{t.children[0].rotation.set(Math.sin(t0*1.3)*.12,0,-.16+Math.sin(t0*1.05)*.10);}]});W.add.belt=[group(sheath())];return W;}
