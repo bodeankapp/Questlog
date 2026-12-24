@@ -114,7 +114,7 @@ function advTip(a){var t=today(),c=a.cur,gap;if(!c||c.fin){delete a.tip;return;}
 /* ---------- chests and the finish ---------- */
 function advChests(){var c=state.adv&&state.adv.cur;if(!c)return [];return (c.fin?[{key:'ch-qf',act:'aq-finish',id:'x',title:'Quest complete',sub:'Your big reward is waiting',mods:LOOT.MONTHLY_MODS,head:'The big one: gear, gold and something only quests give.',note:'Longer quests hold more items.'}]:[]).concat(
   c.box.map(function(i){return {key:'ch-q'+i,act:'aq-chest',id:String(i),title:'Chapter chest',sub:'Chapter '+(i+1)+': '+c.ch[i].n,mods:LOOT.WEEKLY_MODS,head:'1 item and gold.',note:'You get one at the end of every chapter.'};}));}
-function advOpenChest(i){var c=adv().cur,x=c?c.box.indexOf(+i):-1;if(x<0)return;c.box.splice(x,1);c.was=null;var sid=setTarget(),sp=sid?setGive(sid):null,it=sp||rollSet(1,true)[0],gd=chestGold('quest');state.chestsOpened++;state.gold+=gd;if(!sp)bagAdd(it); /* a chapter always gives a piece of the set you hunt */
+function advOpenChest(i){var c=adv().cur,x=c?c.box.indexOf(+i):-1;if(x<0)return;c.box.splice(x,1);c.was=null;var sid=setPick(),sp=sid?setGive(sid):null,it=sp||rollSet(1,true)[0],gd=chestGold('quest');state.chestsOpened++;state.gold+=gd;if(!sp)bagAdd(it); /* a chapter always gives a set piece */
   ui.modal={type:'loot',kind:'quest',ids:[itemId(it)],title:'Chapter chest',note:'+'+gd+' gold'+setSay(sp)};commit();}
 function advWorld(area){return BGS.filter(function(b){return b.adv===area;})[0];}
 function advFinish(){var a=adv(),c=a.cur;if(!c||!c.fin)return;while(c.box.length){var bx=rollSet(1,true)[0];c.box.pop();bagAdd(bx);state.chestsOpened++;state.gold+=chestGold('quest');}

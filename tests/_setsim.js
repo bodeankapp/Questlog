@@ -12,11 +12,12 @@ function run({days,sets,seed,xp=150,hunt=false}){const rng=BOSS.makeRng(seed),P=
   const piece=z=>{const id=SETS.LIST[z].id,m=SETS.missing(id,all());if(!m.length){const lo=all().filter(r=>r.set===id).sort((a,b)=>a.ilvl-b.ilvl)[0];if(lo&&lo.ilvl<SETS.level(L())){const n=SETS.make(id,lo.slot,SETS.level(L()),rng);Object.assign(lo,{ilvl:n.ilvl,stats:n.stats,perks:n.perks});}return;}
     put(SETS.make(id,m[Math.floor(rng()*m.length)],SETS.level(L()),rng));if(m.length===1&&!P.done[id])P.done[id]=P.day;};
   const roll=(n,mods,sp)=>{for(let i=0;i<n;i++){if(sets&&i===0&&sp!=null)piece(sp);else put(LOOT.rollChest(L(),0,rng,null,mods));}},open=()=>P.dead.length?Math.max(...P.dead.map(zone)):-1,O=SETS.ODDS;
-  /* the set you hunt: the newest one that is not finished */
-  const target=()=>{for(let z=open();z>=0;z--)if(SETS.missing(SETS.LIST[z].id,all()).length)return z;return open();};
-  for(let d=1;d<=days;d++){P.day=d;const active=rng()<.85;if(active){P.xp+=xp*(.7+rng()*.6);roll(1,'daily');if(sets){const t=target();if(t>=0&&++P.miss>=O.days){P.miss=0;piece(t);}}}
-    if(d%7===0){const t=target();roll(3,LOOT.WEEKLY_MODS,t>=0&&rng()*100<O.week?t:null);}
-    if(d%30===0){const t=target();roll(4,LOOT.MONTHLY_MODS,t>=0?t:null);}
+  /* the same choice as setPool and setPick in app-sets.js */
+  const pool=()=>{const l=[];for(let z=open();z>=0;z--){const k=SETS.missing(SETS.LIST[z].id,all()).length;if(k)l.push([z,6-k]);}return l.sort((a,b)=>b[1]-a[1]);},target=()=>{const l=pool();return l.length?l[0][0]:open();},
+    pick=()=>{const l=pool();let x=rng()*l.reduce((s,o)=>s+(o[1]+1)**2,0);for(const o of l)if((x-=(o[1]+1)**2)<0)return o[0];return target();};
+  for(let d=1;d<=days;d++){P.day=d;const active=rng()<.85;if(active){P.xp+=xp*(.7+rng()*.6);roll(1,'daily');if(sets){const t=target();if(t>=0){const sure=++P.miss>=O.days;if(sure||rng()*100<O.day){P.miss=0;piece(sure?t:pick());}}}}
+    if(d%7===0){const t=pick();roll(3,LOOT.WEEKLY_MODS,t>=0&&rng()*100<O.week?t:null);}
+    if(d%30===0){const t=pick();roll(4,LOOT.MONTHLY_MODS,t>=0?t:null);}
     if(!active)continue;
     for(let k=0;k<3;k++){const i=ORDER[P.dead.length];if(i==null)break;const h=hero();if(BOSS.winChance(h,i,60)<.6)break;const b=B[i],big=b.tier!=='minor',z=zone(i);P.dead.push(i);P.xp+=b.reward.xp;
       if(big){const m=MYTHIC.forBoss(i);if(m)put({mythic:m.id,il:MYTHIC.dropLevel(i)});}

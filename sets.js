@@ -1,11 +1,12 @@
 /* FULL SETS: one set of six for each of the nine big bosses. The boss's own mythic (or its Beyond version) is the crown piece; the other five are legendary pieces with fixed names.
-   A piece has the stats of any other legendary of its level (loot.js). This file: the pieces, the small bonus for 2, 4 and 6 worn, and the rules of the hunt. Needs loot.js first. No DOM.
-   THE HUNT (numbers in ODDS, texts in app-sets.js):
+   A piece has the stats of any other legendary of its level (loot.js). This file: the pieces, the small bonus for 2, 4 and 6 worn, and where they drop. Needs loot.js first. No DOM.
+   WHERE THEY DROP (numbers in ODDS, texts in app-sets.js):
      first win over the big boss      always one new piece, next to the mythic
      first win over a small boss      10%: the chest item is a piece of the set of that part of the tower
      big boss, once more and stronger (BOSS.risen, 10 levels higher)   always one piece of its set, one time per boss
-     every 7th daily chest            always one piece of the set you hunt: seven good days, never luck
-     weekly chest 25%, monthly chest and every chapter of a big quest always: one item is a piece of the set you hunt
+     daily chest 12%                  and after 29 without one the 30th always has one: a missing piece of the set closest to full
+     weekly chest 25%, monthly chest and every chapter of a big quest always: one item is a piece
+   Nothing to choose: chests give missing pieces of the sets you have reached, and a set you already have more of comes up more often.
    So sets come from habits. There is no reason to fight the same boss over and over.
    A piece comes LAG levels under yours, so a set never makes the tower easy (tests/_setsim.js: the same level, half a floor further).
    Never a double while something is missing. A finished set keeps going: a drop brings its lowest piece up to date.
@@ -13,7 +14,7 @@
 var SETS = (function () {
   'use strict';
   var SL = ['weapon', 'helm', 'chest', 'legs', 'boots', 'trinket'];
-  var ODDS = { big: 100, small: 10, days: 7, week: 25, month: 100 }, LAG = 8;
+  var ODDS = { big: 100, small: 10, day: 12, days: 30, week: 25, month: 100 }, LAG = 8;
   /* pieces: slot: [name, four perks, line]. bonus: [2 pieces, 4 pieces, 6 pieces] = [stat, amount]: percent for atk def hp, points for crit and luck. They add up */
   var LIST = [
     { id: 'snooze', name: 'Dawnbreaker', crown: 'weapon', color: '#ff9a48', line: 'The sun came up. So did you.', bonus: [['atk', 2], ['hp', 3], ['atk', 3]], p: {
