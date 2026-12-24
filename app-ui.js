@@ -103,7 +103,7 @@ function heroPicSync(){var all=function(){return [].slice.call(document.querySel
 /* ---------- render ---------- */
 /* Unsaved text boxes: the input listener keeps their text in ui, so any render (timer, tick, commit, a button) puts it back. jKeep notes which one has focus and where the caret is; jRestore refills and refocuses after the page is rebuilt. */
 var JFIELDS={'j-text':'jDraft','j-tags':'jTags','je-text':'jEText','je-tags':'jETags','fb-text':'fbText'};
-function jKeep(){var a=document.activeElement;if(a&&JFIELDS[a.id]&&!ui.jFocus){try{ui.jFocus={id:a.id,s:a.selectionStart,e:a.selectionEnd};}catch(x){ui.jFocus={id:a.id};}}}
+function jKeep(){var a=document.activeElement;if(a&&(JFIELDS[a.id]||/^wo-/.test(a.id))&&!ui.jFocus){try{ui.jFocus={id:a.id,s:a.selectionStart,e:a.selectionEnd};}catch(x){ui.jFocus={id:a.id};}}}
 function jRestore(){Object.keys(JFIELDS).forEach(function(id){var el=document.getElementById(id),v=ui[JFIELDS[id]];if(el&&typeof v==='string'&&el.value!==v)el.value=v;});
   var f=ui.jFocus;ui.jFocus=null;if(!f)return;var el=document.getElementById(f.id);if(!el)return;try{el.focus({preventScroll:true});if(f.s!=null)el.setSelectionRange(f.s,f.e);}catch(x){}}
 /* filled menu icons: they stay clear at a small size */
@@ -117,13 +117,13 @@ function render(){
   if(s3Gate())return; /* the first minute, app-start.js */
   var gate=gateView();if(gate){viewerDetach();tourEnd(true);$('#app').innerHTML=gate;return;}
   var t=ui.tab,sub=ui.sub,html='';
-  if(t==='more'&&sub){html={journal:journalView,weeklog:weeklogView,ach:achView,troph:trophView,pets:petsView,bgs:bgsView,quotes:quotesView,stats:statsView,suggest:sugView,settings:settingsView,shop:shopView,projects:projectsView,guide:guideView,feedback:feedbackView}[sub]();}
+  if(t==='more'&&sub){html={journal:journalView,weeklog:weeklogView,ach:achView,troph:trophView,pets:petsView,bgs:bgsView,quotes:quotesView,stats:statsView,suggest:sugView,settings:settingsView,shop:shopView,projects:projectsView,guide:guideView,feedback:feedbackView,tools:toolsView,workouts:workoutsView}[sub]();}
   else html={home:homeView,plan:planView,dungeon:dungeonView,hero:heroView,more:moreView}[t]();
   var navs=[['dungeon','Dungeon'],['plan','Quests'],['home','Home'],['hero','Hero'],['more','More']];
   viewerDetach();jKeep();
   var bs=$('.bsheet>div'),bsi=$('.bw-in'),biy=bsi?bsi.scrollTop:0,bsk=bs?bs.getAttribute('data-k'):'',bsy=bs?bs.scrollTop:0; /* an open sheet keeps its place */
   var twy=window.scrollY;
-  $('#app').innerHTML=timerBanner()+html+
+  $('#app').innerHTML=timerBanner()+woBar()+html+
    '<nav class="nav" aria-label="Main"><div>'+navs.map(function(n){var lk=n[0]==='dungeon'&&!unlocked('dungeon');return '<button class="nb'+(n[0]==='home'?' mid':'')+(lk?' lk':'')+'" data-act="tab" data-id="'+n[0]+'"'+(ui.tab===n[0]?' aria-current="page"':'')+' aria-label="'+n[1]+'"><i class="nbi"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="'+NAVIC[n[0]]+'"/></svg></i><span>'+n[1]+'</span></button>';}).join('')+'</div></nav>'+modalView();
   towerSync(twy);bfitAll($('#app'));jRestore();
   if(bsy&&(bs=$('.bsheet>div'))&&bs.getAttribute('data-k')===bsk)bs.scrollTop=bsy;

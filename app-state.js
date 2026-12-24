@@ -187,7 +187,7 @@ function normalize(r){var s=JSON.parse(JSON.stringify(r));
   /* early rewards: people who already play keep their place (their active days count), new players start at 0 */
   if(!s.starter||typeof s.starter!=='object'||!Array.isArray(s.starter.open)){var ad={},al='';(Array.isArray(s.activity)?s.activity:[]).forEach(function(e){if(e&&e.d){ad[e.d]=1;if(e.d>al)al=e.d;}});s.starter={n:Object.keys(ad).length||(+s.totalCompleted?7:0),last:al,open:[]};}
   s.starter.n=Math.min(7,Math.max(0,+s.starter.n||0));if(!(+s.lvGift>=1))s.lvGift=Math.max(1,Math.min(10,BOSS.levelFor(s.xp,99)));
-  advNorm(s);bountyNorm(s); /* daily bounty, app-bounty.js */
+  advNorm(s);bountyNorm(s);woNorm(s); /* daily bounty, app-bounty.js */
   s.pots=(s.pots&&typeof s.pots==='object'&&!Array.isArray(s.pots))?s.pots:{};
   if(!s.slotFix1){ /* one-time: any empty gear slot gets the best piece from the bag (the Golem reset had emptied the chest slot) */
     ['weapon','helm','chest','legs','boots','trinket'].forEach(function(sl){if(s.equipped[sl])return;var best=-1,bs=-1;
