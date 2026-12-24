@@ -6,7 +6,7 @@ await p.route('**/fonts.*/**',r=>r.abort());
 await p.goto(APP);await p.waitForTimeout(4200);
 const ev=(f,a)=>p.evaluate(f,a);const sub=async(sel,vals)=>{await ev(([sel,vals])=>{var f=document.querySelector(sel);Object.keys(vals).forEach(k=>{f.elements[k].value=vals[k];});f.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}));},[sel,vals]);await p.waitForTimeout(250);};
 await ev(()=>document.querySelector('.nb[data-id=more]').click());await p.waitForTimeout(300);
-await ev(()=>document.querySelector('.nb[data-id=plan]').click());await p.waitForTimeout(300);await ev(()=>document.querySelector('[data-act=qtab][data-id=projects]').click());await p.waitForTimeout(300);
+await ev(()=>{document.querySelector('.nb[data-id=plan]').click();document.querySelector('.aq-old').click();});await p.waitForTimeout(300);await ev(()=>document.querySelector('[data-act=qtab][data-id=projects]').click());await p.waitForTimeout(300);
 console.log('list empty:',await ev(()=>document.body.innerText.includes('Projects are big goals')));
 await ev(()=>document.querySelector('[data-act=pj-new]').click());await p.waitForTimeout(250);
 await sub('[data-form=pjnew]',{title:'Launch Life Questlog',goal:'A polished app I use every day',due:'2027-02-01',stat:'craft',effort:'5'});

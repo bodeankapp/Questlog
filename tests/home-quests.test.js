@@ -45,7 +45,7 @@ await ck('[data-act="hgoal"][data-id="yearly"]');console.log('YEAR: months:',awa
 await p.evaluate(()=>document.querySelectorAll('.mgrid .mo')[5].click());await p.waitForTimeout(300);
 console.log('pgoto -> tab:',await p.evaluate(()=>document.querySelector('[data-act="hgoal"][aria-pressed="true"]').dataset.id),'month:',await p.evaluate(()=>document.querySelector('.cal .md').dataset.id.slice(0,7)));
 // Quests tab
-await ck('.nb[data-id="plan"]');t=await txt();
+await ck('.nb[data-id="plan"]');await ck('.aq-old');t=await txt();
 console.log('QUESTS: title:',await p.evaluate(()=>document.querySelector('.phead h2').textContent),'chips:',await p.evaluate(()=>[...document.querySelectorAll('.sg')].map(b=>b.textContent).join('|')),'big goal quest:',/Choose one big goal/.test(t));
 await shot('quests',true);
 await ck('[data-act="new"][data-kind="main"]');console.log('form kind:',await p.evaluate(()=>document.querySelector('#f-kind').value),await p.evaluate(()=>document.querySelector('#f-sub').textContent));
@@ -61,7 +61,7 @@ await tick();await p.waitForTimeout(200);console.log('after a tick:',await card(
 await ck('[data-act="new"][data-kind="main"]');await p.selectOption('#f-kind','daily');await p.fill('#f-title','Drink water');await p.evaluate(()=>document.querySelector('[data-form=quest]').dispatchEvent(new Event('submit',{cancelable:true,bubbles:true})));await p.waitForTimeout(400);
 console.log('habit from quests -> tab:',await p.evaluate(()=>document.querySelector('.nb[aria-current]').dataset.id),'listed:',/Drink water/.test(await txt()));
 // Side + Projects + Log
-await ck('.nb[data-id="plan"]');await ck('[data-act="qtab"][data-id="side"]');console.log('side button:',await p.evaluate(()=>document.querySelector('[data-act="new"][data-kind="side"]').textContent));
+await ck('.nb[data-id="plan"]');await ck('.aq-old');await ck('[data-act="qtab"][data-id="side"]');console.log('side button:',await p.evaluate(()=>document.querySelector('[data-act="new"][data-kind="side"]').textContent));
 await ck('[data-act="qtab"][data-id="projects"]');t=await txt();console.log('PROJECTS: back bar:',/‹ Back/.test(t),'new btn:',await p.evaluate(()=>!!document.querySelector('[data-act="pj-new"]')));
 await ck('[data-act="pj-new"]');await p.fill('form[data-form=pjnew] input[name=title]','Build Questlog').catch(async()=>{await p.fill('form[data-form=pjnew] input','Build Questlog');});
 await p.evaluate(()=>document.querySelector('form[data-form=pjnew]').dispatchEvent(new Event('submit',{cancelable:true,bubbles:true})));await p.waitForTimeout(400);

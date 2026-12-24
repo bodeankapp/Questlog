@@ -16,7 +16,7 @@ console.log('home:',await sheet(p));
 await tab(p,'plan');await p.waitForTimeout(500);console.log('quests first time:',await sheet(p));
 await ok(p);await p.waitForTimeout(400);console.log('after got it:',await sheet(p));
 await tab(p,'home');await p.waitForTimeout(300);await tab(p,'plan');await p.waitForTimeout(500);console.log('quests again:',await sheet(p));
-await p.evaluate(()=>{const b=[...document.querySelectorAll('[data-act="qtab"]')].find(x=>x.dataset.id==='projects');b.click();});await p.waitForTimeout(500);console.log('projects:',await sheet(p));await ok(p);await p.waitForTimeout(300);
+await p.evaluate(()=>{document.querySelector('.aq-old').click();const b=[...document.querySelectorAll('[data-act="qtab"]')].find(x=>x.dataset.id==='projects');b.click();});await p.waitForTimeout(500);console.log('projects:',await sheet(p));await ok(p);await p.waitForTimeout(300);
 await tab(p,'dungeon');await p.waitForTimeout(500);console.log('dungeon, open from the start:',await sheet(p));await ok(p);await p.waitForTimeout(300);
 await tab(p,'hero');await p.waitForTimeout(500);console.log('hero:',await sheet(p));await ok(p);await p.waitForTimeout(300);
 await tab(p,'more');await p.waitForTimeout(300);await p.evaluate(()=>document.querySelector('[data-act="go"][data-id="guide"]').click());await p.waitForTimeout(400);
