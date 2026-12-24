@@ -64,9 +64,9 @@ function s3Step(st){var e=s3Box(),u=e.querySelector('.s3ui'),h='';S3.step=st;e.s
       '<button type="button" class="s3go" data-s3="done">Done</button><p class="s3rw"><span>Reward</span><b>+'+fxs(UNIT.daily)+' XP</b><b>level 2</b><b>a chest</b></p></section>'+
       s3Links([['back','Back'],['other','Give me another one'],['skip','Skip']])+'</div>';
     var left=q[2],me=++S3.ck;(function tick(){if(S3.ck!==me||S3.step!=='quest')return;var b=S3.el&&S3.el.querySelector('.s3clock');if(!b)return;b.querySelector('b').textContent=left;if(left<=0){b.classList.add('up');b.querySelector('b').innerHTML=ic('check');b.querySelector('span').textContent='';return;}left--;S3.cktm=setTimeout(tick,1000);})();}
-  else if(st==='won')h=s3Ring()+'<div class="s3low s3center"><h1 class="s3t s3pop">Quest done!</h1><p class="s3p">'+esc(S3.q?S3.q.title:'')+'. For real, too.</p></div>';
+  else if(st==='won')h=s3Ring()+'<div class="s3low s3center"><h1 class="s3t s3pop">Quest done!</h1><p class="s3p">And in real life, too.</p></div>';
   else if(st==='chest')h='';
-  else if(st==='worn'){var it=S3.item;h='<div class="s3low"><section class="s3card s3loot" style="--c:'+rc(it.rarity)+'"><div class="s3row"><span class="s3pic">'+gearPic(it)+'</span><div><div class="s3cap">'+rlabel(it.rarity)+' '+SLOTNAME[it.slot].toLowerCase()+'</div><h1 class="s3n">'+esc(it.name)+'</h1><p class="s3p">'+(S3.gain>0?'<b>+'+S3.gain+' power.</b> ':'')+'Already on your hero.</p></div></div><button type="button" class="s3go s3auto" data-s3="home"><i></i><span>To your plan</span></button></section></div>';}
+  else if(st==='worn'){var it=S3.item;h=s3Ring()+'<div class="s3low"><section class="s3card s3loot" style="--c:'+rc(it.rarity)+'"><div class="s3row"><span class="s3pic">'+gearPic(it)+'</span><div><div class="s3cap">'+rlabel(it.rarity)+' '+SLOTNAME[it.slot].toLowerCase()+'</div><h1 class="s3n">'+esc(it.name)+'</h1><p class="s3p">'+(S3.gain>0?'<b>+'+S3.gain+' power.</b> ':'')+'Already equipped.</p></div></div>'+(S3.lv?'<p class="s3rw s3lv"><b>Level '+S3.lv.to+'!</b><span>'+S3.lv.gift+'</span></p>':'')+'<button type="button" class="s3go s3auto" data-s3="home"><i></i><span>To your plan</span></button></section></div>';}
   u.innerHTML=h;if(V.inst&&S3.el.contains(V.host))requestAnimationFrame(function(){if(V.inst)V.inst.refit();});
   var f=u.querySelector('h1');if(f&&st!=='pick'){f.tabIndex=-1;try{f.focus({preventScroll:true});}catch(x){}}}
 S3.ck=0;
@@ -104,7 +104,9 @@ function s3Chest(){if(!S3.on)return;var lu=document.getElementById('lvup');if(lu
   if(!state.starter||state.starter.open.indexOf('d1')<0)return s3Home();
   s3Step('chest');openStart('d1','weapon');} /* a weapon: the piece you see best. commit() renders, s3Gate shows the closed chest */
 function s3Worn(){var m=ui.modal,id=m.ids[0],i=findBag(id);if(i<0){ui.modal=null;return s3Home();}
-  S3.item=resolveItem(state.inventory[i],lvl());ui.modal=null;S3.step='worn';equip(id);var p=document.querySelector('.hs-pop');if(p)p.remove();
+  S3.item=resolveItem(state.inventory[i],lvl());S3.step='worn';equip(id);ui.modal=null;
+  S3.lv=LVHOLD;LVHOLD=null; /* the first chest is an achievement too, and that often gives the next level: told on this card, so nothing covers the plan */
+  var p=document.querySelector('.hs-pop');if(p)p.remove();
   S3.gain=Math.round(gearPower()-S3.was);S3.t2=Date.now();s3Step('worn');s3Hero();s3Spin();
   s3Later(s3Home,jReduced()?5000:4200);} /* goes on by itself: no fourth tap needed */
 function s3Spin(){if(jReduced()||!V.inst||!V.inst.setAzimuth)return;var t0=0;requestAnimationFrame(function f(t){if(S3.step!=='worn'||!V.inst)return;t0=t0||t;var k=Math.min(1,(t-t0)/1300);V.inst.setAzimuth(-Math.PI*2*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f);});}
@@ -114,9 +116,9 @@ function s3Skip(){s3Plan(S3.area&&S3.step==='quest'?[S3.area]:['body','mind'],nu
 
 /* ---------- later, on Home: one card at a time ---------- */
 function s3Card(){if(!state.s3||SKIP_INTRO||state.tickHint)return '';var ds=agenda(today()).all.filter(function(i){return i.t==='h';}),dn=ds.filter(function(i){return i.done;}).length,old=state.s3<today(),
-    box=function(k,t,p,act,lb){return '<section class="card s3home"><button class="x" data-act="s3-x" data-id="'+k+'" aria-label="Close">\u00d7</button><b class="s3h">'+t+'</b><p class="small muted">'+p+'</p><button class="linkb" data-act="'+act+'">'+lb+'</button></section>';};
-  if(s3Guest()&&!state.s3a&&(old||state.totalCompleted>=3))return box('a','Keep your hero safe','Right now he lives on this phone only. A free account saves him online.','s3-auth','Make an account');
-  if(state.s3p&&state.s3>=FEAT.addDays(today(),-2))return box('p','Your plan for today',(dn&&!old?dn+' done, '+(ds.length-dn)+' to go. ':'')+'Change or remove a habit with the three dots next to it.','s3-tune','Make it fit me better (2 questions)');
+    box=function(k,t,p,act,lb){return '<section class="card s3home"><button class="x" data-act="s3-x" data-id="'+k+'" aria-label="Close">\u00d7</button><b class="s3h">'+t+'</b><p class="small muted">'+p+' <button class="linkb" data-act="'+act+'">'+lb+'</button></p></section>';};
+  if(s3Guest()&&!state.s3a&&(old||state.totalCompleted>=3))return box('a','Keep your hero safe','He lives on this phone only.','s3-auth','Make an account');
+  if(state.s3p&&state.s3>=FEAT.addDays(today(),-2))return box('p','Your plan for today',(dn&&!old?dn+' done, '+(ds.length-dn)+' to go.':'Small on purpose.'),'s3-tune','Make it fit me better');
   return '';}
 function s3Account(){return s3Guest()?setRow('No account yet','Your hero lives on this phone only. A free account saves him online.',setBtns('<button class="btn sm pri" data-act="s3-auth">Make an account</button>'),'col'):'';}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b||!state)return;var a=b.dataset.act;
