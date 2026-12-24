@@ -1121,7 +1121,7 @@ body.s3-on .jc{background:radial-gradient(90% 60% at 50% 45%,rgba(24,16,58,.62),
 .aqp{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.aqp .phead{margin:0}.aqp>*{min-width:0}
 .aq-lead{margin:-8px 0 0;color:var(--muted);font-size:calc(15px*var(--uk,1));line-height:1.45}.aq-lead b{color:var(--fg)}
 /* posters: the world of the quest is the card */
-.aq-pos{display:grid;gap:12px}
+.aq-pos{display:grid;gap:12px}:root:is([data-ui=pixelrpg],[data-ui=blocky],[data-ui=arcade]) .aq-pt{font-size:20px}:root:is([data-ui=pixelrpg],[data-ui=blocky],[data-ui=arcade]) .big .aq-pt{font-size:23px}
 .aq-po{position:relative;overflow:hidden;display:flex;align-items:flex-end;min-height:148px;border-radius:var(--r-l);background:#14122a 50% 58%/cover no-repeat;border:1px solid rgba(255,255,255,.14);box-shadow:var(--card-shadow,var(--shadow));color:#fff}
 .aq-po.big{min-height:212px}
 .aq-po::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(9,7,20,.92),rgba(9,7,20,.62) 42%,rgba(9,7,20,.05) 82%)}
@@ -1326,3 +1326,13 @@ body.s3-on .jc{background:radial-gradient(90% 60% at 50% 45%,rgba(24,16,58,.62),
 @keyframes bgtr{0%,100%{opacity:.26}50%{opacity:.46}}@keyframes bgtrf{0%,100%{opacity:.30}50%{opacity:.60}}
 .st-wd{display:flex;align-items:center;gap:10px;margin:12px 0 0}.st-wd .bgsw{flex:none;width:64px;height:40px;margin:0;border-radius:10px}.st-wd .btn{flex:1}
 .toast.show .tgo{pointer-events:auto;margin-left:8px;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:rgba(0,0,0,.24);color:inherit;font:inherit}
+
+/* the guiding card on the Quests page and the road sheet (app-road.js) */
+:root[data-ui] #app .rdc{padding:0;overflow:hidden}.rd-t{display:flex;gap:12px;padding:14px 14px 0}.rd-t>div{flex:1;min-width:0}.rd-t .cap{margin:0 0 2px;overflow-wrap:anywhere}.rd-t b{display:block;font:700 calc(18px*var(--uk,1))/1.25 var(--ui);overflow-wrap:anywhere}.rd-t p{margin:5px 0 0;line-height:1.4}
+.rd-b{display:flex;gap:10px;padding:14px 14px 0}:root[data-ui] #app .rd-b .btn{flex:1 1 0;width:auto;min-width:0;max-width:none;padding-left:10px;padding-right:10px}
+.rd-l{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;margin-top:14px;padding:10px 14px;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.rdc>.rd-l:first-child{margin-top:0;border-top:0}.rd-l>span:first-child{flex:1;min-width:0}.rd-l b{font:600 calc(15px*var(--uk,1))/1.3 var(--ui);margin-right:8px}.rd-l small{color:var(--muted);font-size:14px;white-space:nowrap}.rd-l svg{flex:none;width:18px;height:18px;color:var(--muted)}
+.rd-p{display:flex;gap:4px}.rd-p i{width:8px;height:8px;border-radius:50%;background:var(--line2)}.rd-p i.on{background:var(--accent)}.rd-p i.now{background:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 28%,transparent)}
+.aq-h{margin:8px 0 0;font:700 calc(20px*var(--uk,1))/1.25 var(--ui)}.aq-h+.aq-lead{margin-top:-8px}
+.rd-r li.rd-off>i{background:var(--panel2);color:var(--muted)}.rd-r li.rd-on b{color:var(--muted)}.rd-r .rd-now b{font-size:18px}.rd-m{display:flex;justify-content:space-between;gap:12px;margin-top:6px;font-size:15px}.rd-m em{color:var(--muted);flex:none}.rd-m.ok{color:var(--muted)}.rd-m.ok em{color:var(--accent-text)}.rd-m svg{width:18px;height:18px}
+.rd-f{margin:0 0 6px 40px}.rd-s h3{margin:14px 0 2px;font:700 17px/1.3 var(--ui)}.rd-c{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.rd-c button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border-radius:22px;border:1px solid var(--line2);background:var(--panel2);color:var(--fg);font:600 15px var(--ui);cursor:pointer}.rd-c span{color:var(--muted);font-size:18px;line-height:1}.rd-c .off{opacity:.6;text-decoration:line-through}
+.rd-hi{animation:rdhi 1.6s ease 2}@keyframes rdhi{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 55%,transparent)}}@media (prefers-reduced-motion:reduce){.rd-hi{animation:none}}

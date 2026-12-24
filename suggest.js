@@ -452,6 +452,15 @@ var SUGGEST = (function () {
     return out;
   };
 
+  /* the whole library that is not on his list yet, for the road (app-road.js). A follow-up needs its habit first */
+  S.ideas = function (state) {
+    var qs = arr(state.quests).filter(Boolean), have = {}, no = {};
+    qs.forEach(function (q) { matchTags(qText(q)).forEach(function (t) { have[t] = 1; }); });
+    arr(state.dismissedSuggestions).concat(arr(state.acceptedSuggestions)).forEach(function (id) { no[id] = 1; });
+    return LIB.filter(function (t) { return !no[t.id] && (!t.after || have[t.after]) && (!t.needs.length || t.needs.some(function (n) { return have[n]; })) && !sameAsExisting(t, qs); })
+      .map(function (t) { return { id: t.id, title: t.title, kind: t.kind, stat: t.stat, effort: t.effort, tags: t.tags.slice(), why: t.why, book: t.id.indexOf('book_') === 0 }; });
+  };
+
   /* ---------- 4. DISMISS / ACCEPT ---------- */
   function mark(state, id, field) {
     var st = clone(state);

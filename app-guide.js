@@ -5,6 +5,7 @@
 /* What every page is for, as listed in More > Guide. The intros on the pages themselves are in TIPS, below. */
 var INTRO={
   plan:{t:'Quests: the long game',b:[
+    'The card on top knows one good next step. Keep a habit up and it offers a slightly harder one. Struggling? It makes it smaller. Tap the line below it to see your whole road.',
     'Pick one big goal. The app cuts it into chapters and puts small steps on your Home page, on days that suit you.',
     'Missed a step? It moves to another day. Every chapter ends with a chest, and the finish gives a title and a world you can only get here.',
     'Your projects and older quests are behind the small button at the bottom.']},
@@ -100,6 +101,7 @@ var TIP_MAX=3,TIPS={
     ['.tw-k','The key','Each big boss drops a piece. Nine pieces wake the Warden of the door.']],
   plan:[
     ['.aq-fin','You made it','Every step is done. Claim your big reward!'],
+    ['.rdc','What now?','Out of ideas or motivation? This card always knows one good next step.'],
     ['.aq-po.big','One big goal','Pick a quest. The app turns it into small steps in your week.'],
     ['[data-act="aq-own"]','Your own idea','Not in the list? Make your own quest.'],
     ['.aq-st','Your next step','Do this one and you are done here. It shows up on Home too.'],

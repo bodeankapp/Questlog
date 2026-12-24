@@ -4,8 +4,8 @@
 'use strict';
 var STK_LINES=['You showed up. That is most of the work.','Another day, another brick in the wall.','Your future self just did a tiny fist pump.','Look at you, being all consistent.','Showing up is the real boss fight. You won.','The habit monsters are getting nervous.','Still going. This is how it is done.'];
 var STK_SKIP=(function(){try{return !!localStorage.getItem('ql-skip-intro')&&!localStorage.getItem('ql-streak');}catch(e){return false;}})();
-/* yesterday had habits planned and nothing at all was done */
-function idleYesterday(){var y=FEAT.addDays(today(),-1),a=state.activity||[],i;for(i=a.length-1;i>=0;i--)if(a[i].d===y)return false;return a.length>0&&state.quests.some(function(q){return q.kind==='daily'&&dueOn(q,y);});}
+/* yesterday had habits planned and nothing at all was done. Somebody who only started today missed nothing */
+function idleYesterday(){var y=FEAT.addDays(today(),-1),a=state.activity||[],i;for(i=a.length-1;i>=0;i--)if(a[i].d===y)return false;return a.some(function(e){return e.d<y;})&&state.quests.some(function(q){return q.kind==='daily'&&dueOn(q,y);});}
 function streakBlocked(){return STK_SKIP||!state||!state.onb||!!gateView()||TR.on||!!state.tickHint||SHEET.open||!!ui.modal||!!ui.form||!!ui.evForm||ui.fighting||!!document.getElementById('lvup');}
 /* It comes when the app is up and in sight, not under the loading. Until it has been on screen for a moment it stays in the save */
 var STK_T0=Date.now(),STK_T=0,STK_WAIT=900;

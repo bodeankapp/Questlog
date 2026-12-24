@@ -31,4 +31,5 @@ console.log('flame after:',await p.evaluate(()=>document.querySelector('.hstk').
 await p.evaluate(()=>{state.login={last:FEAT.addDays(today(),-1),streak:7,best:9};state.activity=[{d:FEAT.addDays(today(),-1),t:1,k:'habit',key:'x',title:'x',xp:10,m:1,st:'body',c:'daily'}];ui.form='x';document.dispatchEvent(new Event('visibilitychange'));});await p.waitForTimeout(900);
 const held=await p.evaluate(()=>!document.querySelector('#lvup.stk'));await p.evaluate(()=>{ui.form=null;});await p.waitForTimeout(1200);
 console.log('back after a night: waits',held,'| then',await p.evaluate(()=>{const e=document.querySelector('#lvup.stk .lvnum');return e&&e.getAttribute('aria-label');}));
+await p.evaluate(()=>{state.login={last:FEAT.addDays(today(),-1),streak:0,best:0};state.activity=[{d:today(),t:1,k:'habit',key:'x',title:'x',xp:10,m:1,st:'body',c:'daily'}];state.quests=[mk('daily','x','body',1)];});console.log('started today, missed nothing:',await p.evaluate(()=>!idleYesterday()));
 console.log('errors',JSON.stringify(errs));await b.close();})();

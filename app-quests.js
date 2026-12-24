@@ -30,7 +30,7 @@ function advChapters(stages,w,dpw,hard){var n=advChN(w),S=stages.length,seen={},
   return out;}
 function advOwnStages(a,t){return QB_OWN[a].map(function(st){return st.map(function(x,i){return i?[x[0].replace('%t',t).slice(0,80),x[1]]:x;});});}
 /* m: what the sheet or the one-tap button chose */
-function advAccept(m){var a=adv(),b=qbById(m.bp),t=(b?b.t:String(m.t||'').trim()).slice(0,60),area=b?b.a:m.a;if(!t)return;if(a.cur)advStop(true);
+function advAccept(m){var a=adv(),b=qbById(m.bp),t=(b?b.t:String(m.t||'').trim()).slice(0,60),area=b?b.a:m.a;if(!t)return;if(a.pass&&b)delete a.pass[b.id];if(a.cur)advStop(true);
   var ch=advChapters(b?b.s:advOwnStages(area,t),m.w,m.d,b&&b.hard),c={id:'v'+rid(),bp:b?b.id:'',t:t,a:area,bg:b?b.bg:ADV_AREA[area],win:b?b.win:'',last:b?b.fin:'',fin:0,hard:b&&b.hard?1:0,st:today(),w:m.w,dpw:m.d,ch:ch,ci:0,plan:[],log:[],box:[],park:[],wk:'',ease:0};
   if(m.ed)Object.keys(m.ed).forEach(function(k){var p=k.split('.'),h=ch[+p[0]],v=String(m.ed[k]).trim().slice(0,80);if(h&&h.s[+p[1]]&&v)h.s[+p[1]][0]=v;});
   if(!c.win)c.win=advOwnWin(area);
@@ -94,14 +94,19 @@ function advSync(){var a=state&&state.adv,c,t=today(),mon=monday(),i,q;if(!a||ty
 
 /* ---------- suggestions ---------- */
 function advFit(b){var r=new RegExp(b.k,'i');return state.quests.filter(function(q){return CAD[q.kind]&&!q.aq&&r.test(q.title);})[0]||null;}
-/* three quests: his weakest skill, one that fits a habit he has, and a surprise from another area. New ones every week, after a finish, and when he asks */
-function advSug(n){var a=adv(),seed=monday()+'|'+(a.roll|0)+'|'+a.done.length,low=STATS.map(function(s){return s[0];}).sort(function(x,y){return (state.stats[x]||0)-(state.stats[y]||0)||hashStr(seed+x)%7-hashStr(seed+y)%7;}),
-    new_=lvl()<6,ds=a.done.map(function(d){return d.bp;}),out=[],pool=QUESTBOOK.filter(function(b){return ds.slice(-12).indexOf(b.id)<0&&!(a.cur&&a.cur.bp===b.id)&&!a.shelf.some(function(s){return s.bp===b.id;});}),
-    rnd=function(b){return hashStr(seed+b.id)%100/50-(new_&&b.dw>8?1.5:0);},used={},add=function(l,why){l=l.filter(function(b){return !used[b.a];}).sort(function(x,y){return rnd(y)-rnd(x);});if(l[0]){used[l[0].a]=1;out.push({b:l[0],why:why(l[0])});}};
-  if(a.next&&qbById(a.next))add([qbById(a.next)],function(){return 'You saved this one';});
-  add(pool.filter(function(b){return b.a===low[0];}),function(){return 'Grows your lowest skill';});
-  add(pool.filter(function(b){return advFit(b);}),function(b){return 'Fits your habit: '+advFit(b).title;});
-  while(out.length<3&&out.length<pool.length){var o=out.length;add(pool,function(){return 'Something different';});if(out.length===o)break;}
+/* three quests: two that fit what he likes (road.js learns that from his habits, goals and finished quests), and one from another corner, his weakest skill first.
+   A harder one (af) shows up once the one before it is finished, and then goes first. New ones every week, after a finish, and when he asks */
+function advSug(n){var a=adv(),seed=monday()+'|'+(a.roll|0)+'|'+a.done.length,L=ROAD.likes(state,Date.now(),QUESTBOOK),low=STATS.map(function(s){return s[0];}).sort(function(x,y){return (state.stats[x]||0)-(state.stats[y]||0)||hashStr(seed+x)%7-hashStr(seed+y)%7;}),
+    new_=lvl()<6,ds=a.done.map(function(d){return d.bp;}),out=[],pool=QUESTBOOK.filter(function(b){return (!b.af||ds.indexOf(b.af)>=0)&&ds.slice(-12).indexOf(b.id)<0&&!(a.cur&&a.cur.bp===b.id)&&!a.shelf.some(function(s){return s.bp===b.id;});}),
+    rnd=function(b){return hashStr(seed+b.id)%100/50-(new_&&b.dw>8?1.5:0)-.5*Math.min(3,(a.pass||{})[b.id]|0);},sc={},
+    add=function(l,score,why){l=l.filter(function(b){return !out.some(function(o){return o.b===b;});}).sort(function(x,y){return score(y)-score(x);});if(l[0])out.push({b:l[0],why:why(l[0])});},
+    fit=function(b){return (sc[b.id]=sc[b.id]||ROAD.fit(b,L));},like=function(b){return fit(b).s*3+(b.af?1.2:0)+rnd(b)*.3;},
+    because=function(b){var d=b.af&&a.done.filter(function(x){return x.bp===b.af;})[0],w=fit(b).why;return d?'After "'+d.t+'"':w?'Fits you: '+w:'Something different';};
+  if(a.next&&qbById(a.next))add([qbById(a.next)],rnd,function(){return 'You saved this one';});
+  add(pool.filter(function(b){return fit(b).s>=.25||b.af;}),like,because);
+  add(pool.filter(function(b){return (fit(b).s>=.25||b.af)&&!out.some(function(o){return o.b.a===b.a&&(fit(b).s<.45||fit(o.b).tag===fit(b).tag);});}),like,because);
+  low.some(function(s){if(out.some(function(o){return o.b.a===s;}))return false;add(pool.filter(function(b){return b.a===s;}),rnd,function(){return 'Grows your lowest skill';});return true;});
+  while(out.length<3&&out.length<pool.length){var o=out.length;add(pool.filter(function(b){return !out.some(function(x){return x.b.a===b.a;});}),rnd,function(){return 'Something different';});if(out.length===o){add(pool,rnd,function(){return 'Something different';});if(out.length===o)break;}}
   return out.slice(0,n||3);}
 function advDefault(b){var many=state.quests.filter(function(q){return q.kind==='daily'&&!q.aq;}).length>=7;return {bp:b.id,w:b.dw,d:Math.max(b.d[0],b.dd-(many&&b.dd>2&&b.dd<7?1:0))};}
 /* while a quest runs: one small idea every 5 to 7 days, gone again after 3. In turns a small extra for this quest and a next adventure */
@@ -120,7 +125,7 @@ function advWorld(area){return BGS.filter(function(b){return b.adv===area;})[0];
 function advFinish(){var a=adv(),c=a.cur;if(!c||!c.fin)return;while(c.box.length){var bx=rollSet(1,true)[0];c.box.pop();bagAdd(bx);state.chestsOpened++;state.gold+=chestGold('quest');}
   var W=advWorld(c.a),newW=!bgOpen(W),n=c.w<=3?2:c.w<=8?3:4,items=rollSet(n,false,LOOT.MONTHLY_MODS,true),gd=chestGold('month'),tot=c.log.length,t=today(),days=daysApart(c.st,t)+1,held=null,sl=showLevelUp,mq;
   items.forEach(function(it){bagAdd(it);});state.gold+=gd;state.chestsOpened++;
-  a.done.push({id:c.id,bp:c.bp,t:c.t,a:c.a,win:c.win,st:c.st,end:t,n:tot,ch:c.ch.length});if(a.done.length>200)a.done.shift();a.title=c.id;state.petTtl='';delete a.cur;delete a.tip;a.roll=0;
+  a.done.push({id:c.id,bp:c.bp,t:c.t,a:c.a,win:c.win,st:c.st,end:t,n:tot,ch:c.ch.length,w:c.w});if(a.done.length>200)a.done.shift();a.title=c.id;state.petTtl='';delete a.cur;delete a.tip;a.roll=0;
   var st0=c.ch[c.ch.length-1].s[0];a.keep={t:st0[0],m:st0[1],a:c.a,wd:c.log.slice(-c.dpw).map(function(l){return FEAT.parseKey(l[0]).getDay();})};if(newW)a.gift=W.id;
   state.quests=state.quests.filter(function(q){if(q.aq!==c.id)return true;q.aend=t;return q.lastDone===t;}); /* what he ticked today stays in the list until midnight */
   mq=mk('main',c.t,c.a,c.w>=8?2:1);mq.adv=c.id;state.quests.push(mq);
@@ -190,7 +195,7 @@ function advFoot(a){var n=advOldCount(),o=!!(ui.open&&ui.open.aqd);
    (a.done.length?foldRow('aqd',ic('trophy'),a.done.length+(a.done.length===1?' quest finished':' quests finished'),advTitle()?'You wear: '+esc(advTitle()):'',o)+(o?'<section class="aq-sh">'+a.done.slice().reverse().map(function(d){var on=a.title===d.id&&!petTitle();return '<button class="aq-row" data-act="aq-title" data-id="'+d.id+'" aria-pressed="'+on+'"><span class="aq-tp q" style="--c:var(--'+d.a+')">'+ic('trophy')+'</span><span><b>'+esc(d.win)+'</b><span class="small muted">'+esc(d.t)+' \u00b7 '+dayLabel(d.end)+' \u00b7 '+d.n+' steps</span></span><em>'+(on?'Wearing':'Wear')+'</em></button>';}).join('')+'</section>':''):'')+
    '<button class="linkb aq-old" data-act="qtab" data-id="'+(state.quests.some(function(q){return q.kind==='main'&&!q.done;})||!state.projects.length?'main':'projects')+'">Projects and old quests'+(n?' ('+n+')':'')+'</button>';}
 function advView(){var a=adv(),c=a.cur,last=a.done[a.done.length-1];
-  return '<div class="aqp"><div class="row sp phead"><h2 class="disp">'+(c?'Quests':'Choose your quest')+'</h2></div>'+(c?advRun(a):
+  return '<div class="aqp"><div class="row sp phead"><h2 class="disp">Quests</h2></div>'+(c?advRun(a)+roadCard(!!a.tip):roadCard()+'<h3 class="aq-h">Take on something bigger</h3>'+
    (last&&daysApart(last.end,today())<3?'<p class="aq-lead">You finished <b>'+esc(last.t)+'</b>. What will the next story be?</p>'+advKeep(a):'<p class="aq-lead">One big goal. The app plans the small steps into your week.</p>')+
    '<div class="aq-pos">'+advSug(3).map(function(x,i){return advPoster(x,!i);}).join('')+'</div><div class="aq-two"><button class="btn" data-act="aq-roll">Show me others</button><button class="btn" data-act="aq-own">'+ic('plus')+'My own goal</button></div>')+setHunts()+advFoot(a)+'</div>';}
 /* old main and side quests, projects and the log, one tap away */
@@ -222,7 +227,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   if(k==='go')advAccept(advDefault(qbById(id)));
   else if(k==='open')advOpen(id);
   else if(k==='own')advOpen('');
-  else if(k==='roll'){a.roll=(a.roll|0)+1;save();render();}
+  else if(k==='roll'){a.pass=a.pass&&typeof a.pass==='object'?a.pass:{};advSug(3).forEach(function(x){a.pass[x.b.id]=Math.min(4,(a.pass[x.b.id]|0)+1);});a.roll=(a.roll|0)+1;RD.k='';save();render();}
   else if(k==='accept'){if(!m)return;if(!m.bp&&!(m.t||'').trim()){var f=$('#aq-t');if(f)f.focus();toast('Give your goal a name first');return;}advAccept(m);}
   else if(k==='w'||k==='d'){m[k]=+id;if(k==='w')m.ed=null;render();}
   else if(k==='area'){m.a=id;m.ed=null;render();}

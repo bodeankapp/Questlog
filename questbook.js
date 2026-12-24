@@ -34,7 +34,7 @@ var QUESTBOOK=[
  {id:'book1',t:'Read one full book',a:'mind',bg:'whisperwood',w:[2,3,4,6],dw:3,d:[3,7],dd:5,k:'read|book|page',win:'Page Turner',fin:'Read the last pages',s:[
   ['Open the book',['Read your book',15]],['Lost in it',['Read your book',20]],['The final stretch',['Read your book',25]]],
   b:['Put your book on your pillow','Tell someone what your book is about','Find a cosy reading spot']},
- {id:'book3',t:'Read three books',a:'mind',bg:'temple-ivy',w:[8,12,16],dw:12,d:[3,7],dd:5,k:'read|book|page',win:'The Well-Read',fin:'Finish book three',s:[
+ {id:'book3',af:'book1',t:'Read three books',a:'mind',bg:'temple-ivy',w:[8,12,16],dw:12,d:[3,7],dd:5,k:'read|book|page',win:'The Well-Read',fin:'Finish book three',s:[
   ['Book one, first half',['Read book one',15]],['Book one, the end',['Read book one',20]],['Book two',['Read book two',20]],['Halfway hero',['Read on in book two',25]],['Book three',['Read book three',25]]],
   b:['Pick your next book already','Write down one line you loved','Visit the library']},
  {id:'lang',t:'Speak a new language',a:'mind',bg:'blossom',w:[8,12,16,26],dw:12,d:[3,6],dd:5,k:'language|duolingo|spanish|french|german|english|words',win:'Tongue of Many',fin:'Have a 5 minute chat in your new language',s:[
@@ -100,6 +100,63 @@ var QUESTBOOK=[
   ['Phones away',['Eat together without phones',30],['Ask a real question and just listen',10]],['Play',['Play a game together',30],['Do a chore together',20]],['Make memories',['Go outside together',45],['Look at old photos together',20]],['Traditions',['Do your new weekly thing',45],['Cook together',45]]],
   b:['Hide a small note for someone','Call someone you miss','Plan one thing for the weekend']}
 ];
+/* part two: a harder goal that opens once the one before it (af) is finished. This is how the book grows along with him */
+QUESTBOOK.push(
+ {id:'run10',af:'run5',t:'Run 10 km',a:'body',bg:'ember',w:[8,12,16],dw:12,d:[2,4],dd:3,hard:1,k:'run|walk|jog|cardio',win:'The Tireless',fin:'Run your 10 km',s:[
+  ['Back on the road',['Easy run, slow enough to talk',30],['Short easy run',20]],['A bit further',['Long slow run, 6 km',42],['Easy run with 4 faster minutes',25]],['Strong legs',['Long slow run, 7 km',50],['Easy run with a few hills',28]],['Nearly there',['Long slow run, 8 km or more',58],['Short easy run',25]]],
+  b:['Run a route you have never done','Check if your shoes are worn out','Sign up for a local run']},
+ {id:'pullup',af:'strong',t:'Do your first pull-ups',a:'body',bg:'fallen',w:[6,8,12],dw:8,d:[2,3],dd:3,hard:1,k:'gym|push|strength|train|lift',win:'The Unbowed',fin:'Your best set of pull-ups',s:[
+  ['Hang on',['Hang from a bar, 4 times, then rows',15],['Push-ups and plank',20]],['Slow way down',['Step up, lower yourself slowly, 4 sets',20],['Rows and push-ups',25]],['With a little help',['Pull-ups with a band or a foot on a chair',22],['Rows and push-ups',25]],['On your own',['Try full pull-ups, rest long',22],['Slow lowering, 5 sets',22]]],
+  b:['Find a bar you can use','Rest your hands for a day','Film one set and look at it']},
+ {id:'hike',af:'walks',t:'Hike 20 km in one day',a:'body',bg:'terrace',w:[6,8,12],dw:8,d:[2,4],dd:3,hard:1,k:'walk|steps|hike|move',win:'Peakfinder',fin:'The 20 km day',s:[
+  ['Longer legs',['Walk 5 km',60],['Short brisk walk',25]],['Up and down',['Walk 8 km, find some hills',95],['Short brisk walk',25]],['Pack your bag',['Walk 11 km with a backpack',135],['Short brisk walk',30]],['Dress rehearsal',['Walk 14 km',170],['Easy walk',30]]],
+  b:['Pick the route for the big day','Break in your shoes','Ask someone to come along']},
+ {id:'feast',af:'cook',t:'Cook a three course dinner',a:'body',bg:'hall',w:[3,4,6],dw:4,d:[2,3],dd:2,k:'cook|meal|food|eat',win:'Master of the Feast',fin:'Dinner is served, all three courses',s:[
+  ['One course',['Try a starter you never made',35],['Write your menu',10]],['Two at once',['Cook a main and a side together',60],['Try a dessert',45]],['Rehearsal',['Cook two of your courses in one evening',75],['Write the shopping list and the order of work',15]]],
+  b:['Invite your guests','Ask what they do not eat','Pick the music']},
+ {id:'book10',af:'book3',t:'Read ten books',a:'mind',bg:'temple-ivy',w:[26],dw:26,d:[4,7],dd:6,k:'read|book|page',win:'Keeper of the Library',fin:'Close book ten',s:[
+  ['Books one and two',['Read your book',25]],['Something new',['Read a kind of book you never pick',25]],['Halfway',['Read your book',30]],['The thick one',['Read that big book you always skip',30]],['The last shelf',['Read your book',30]]],
+  b:['Make a list of what is next','Give away a book you loved','Read one hour in one go']},
+ {id:'lang2',af:'lang',t:'Read a book in your new language',a:'mind',bg:'blossom',w:[8,12,16],dw:12,d:[3,6],dd:5,k:'language|duolingo|spanish|french|german|english|words',win:'The Translator',fin:'Read the last page',s:[
+  ['A thin one',['Read 2 pages, look up 5 words',15],['Repeat your words',10]],['Fewer look-ups',['Read 3 pages, guess first',20],['Tell the story so far out loud',10]],['Flow',['Read 5 pages',25],['Listen to a podcast in the language',20]],['The end in sight',['Read 6 pages',30],['Write 5 sentences about the book',15]]],
+  b:['Pick a book you already know','Find someone to talk to','Change your phone to the language for a day']},
+ {id:'chess2',af:'chess',t:'Play like you mean it',a:'mind',bg:'hall',w:[8,12],dw:8,d:[3,5],dd:4,k:'chess|puzzle|game',win:'Grandmind',fin:'Play your best game yet',s:[
+  ['Sharper eyes',['Solve 10 puzzles',15],['Play a slow game and look back',30]],['Your opening',['Learn one opening for white',25],['Play it in a slow game',30]],['Black as well',['Learn one answer for black',25],['Play a slow game and look back',30]],['Endgames',['Practise pawn endings',20],['Play a slow game and look back',30]]],
+  b:['Visit a chess club once','Play somebody stronger','Replay a famous game']},
+ {id:'teach',af:'course',t:'Teach somebody what you know',a:'mind',bg:'temple-crystal',w:[3,4,6],dw:4,d:[2,4],dd:3,k:'study|course|learn',win:'The Mentor',fin:'Teach it to a real person',s:[
+  ['Pick your lesson',['Write down what a beginner needs',20],['Cut it to three points',15]],['Make it clear',['Make an example for every point',25],['Explain it out loud to nobody',10]],['Try it out',['Explain it to a friend, ask what was unclear',20],['Fix the part that got lost',20]]],
+  b:['Ask who would like to learn it','Remember how it felt not to know','Collect two good questions']},
+ {id:'focus2',af:'focus',t:'Two deep hours a day',a:'mind',bg:'temple-sky',w:[4,6,8],dw:6,d:[3,5],dd:4,k:'phone|screen|focus|social',win:'The Deep Diver',fin:'Two deep hours, all yours',s:[
+  ['One block',['60 minutes on one thing, phone away',60]],['A second one',['60 minutes, a break, then 30 more',90],['Plan tomorrow\'s deep block',5]],['All in',['Two blocks of 60 minutes',120],['60 minutes on the hardest thing',60]]],
+  b:['Tell people when you are not reachable','Find your best hours','Clear your desk']},
+ {id:'songs5',af:'guitar',t:'Play five songs by heart',a:'craft',bg:'ocean',w:[12,16,26],dw:16,d:[3,6],dd:5,k:'guitar|music|instrument|piano',win:'The Troubadour',fin:'Play all five, one after the other',s:[
+  ['Song two',['Practise the hard part, slowly',20],['Play song one from memory',10]],['Song three',['Learn the new song in small bits',25],['Play your old songs',15]],['Song four',['Learn the new song in small bits',25],['Play along with the recording',20]],['Song five',['Learn the new song in small bits',25],['Play all songs, keep going when it slips',25]],['The set',['Play your whole set',30],['Fix the weakest minute',20]]],
+  b:['Write your set list','Record yourself once','Play for one person']},
+ {id:'draw2',af:'draw',t:'Make one big artwork',a:'craft',bg:'skytemple',w:[4,6,8],dw:6,d:[2,5],dd:3,k:'draw|sketch|paint|art',win:'The Artificer',fin:'Sign it and hang it',s:[
+  ['The idea',['Make 5 tiny sketches of it',20],['Collect pictures that feel right',15]],['Practice',['Practise the hardest part on scrap',30],['Test your colours',20]],['The real one',['Work on the big one',45],['Step back, fix one thing',15]],['Finishing',['Work on the details',45],['Leave it, look again fresh',10]]],
+  b:['Buy the good paper','Show it half finished','Find a spot on the wall']},
+ {id:'side2',af:'side',t:'Get ten people to use it',a:'craft',bg:'forge',w:[6,8,12],dw:8,d:[2,5],dd:3,k:'project|build|code|side',win:'The Founder',fin:'User number ten',s:[
+  ['The first three',['Show it to someone and just watch',25],['Write down where they got stuck',10]],['Fix what hurts',['Fix the biggest complaint',45],['Ask what they would miss',15]],['Out there',['Share it in one new place',25],['Fix one small thing',30]],['Keep them',['Ask two people why they came back',20],['Improve what they use most',45]]],
+  b:['Reply to every message','Say no to one idea','Take a screenshot of day one']},
+ {id:'story2',af:'story',t:'Write a small book',a:'craft',bg:'gravewatch',w:[12,16,26],dw:16,d:[3,6],dd:5,k:'write|journal|blog|story',win:'The Author',fin:'Write the last line',s:[
+  ['The bones',['Write one line for every chapter',20],['Get to know one character',15]],['Going',['Write 300 words, no fixing',30]],['The muddy middle',['Write 300 words, no fixing',30],['Write what goes wrong next',10]],['Towards the end',['Write 400 words',35]],['Second look',['Read a chapter out loud and fix it',35]]],
+  b:['Tell one person you are writing it','Write somewhere else today','Print the first chapter']},
+ {id:'photo2',af:'photo',t:'Make a photo series',a:'craft',bg:'moonlake',w:[4,6,8],dw:6,d:[2,4],dd:2,k:'photo|camera',win:'The Eye',fin:'Show the series, ten photos',s:[
+  ['One subject',['Shoot your subject in three kinds of light',30],['Pick 3, delete the rest',15]],['Go back',['Return to the same place, get closer',30],['Pick and edit 3 photos',25]],['The missing ones',['Shoot what the series still needs',30],['Put them in order',20]]],
+  b:['Give the series a name','Look at one photo book','Shoot a whole day in black and white']},
+ {id:'save2',af:'save',t:'Put your money to work',a:'career',bg:'goldcave',w:[6,8,12],dw:8,d:[1,3],dd:2,k:'money|save|budget|finance|invest',win:'The Goldsmith',fin:'Write down your own money plan',s:[
+  ['Learn the words',['Read about one money subject',20],['Write down what you learned',10]],['See it all',['List what you own and owe',20],['Compare the cost of two options',20]],['Your rules',['Write down how much risk lets you sleep',15],['Read about spreading your money',20]],['The plan',['Write one part of your plan',25],['Talk it over with someone you trust',20]]],
+  b:['Check the fees you pay','Wait a day before a big buy','Ask one silly question']},
+ {id:'lead',af:'skill',t:'Take the lead at work',a:'career',bg:'crystal',w:[4,6,8],dw:6,d:[2,4],dd:3,k:'work|learn|skill|career',win:'The Captain',fin:'Hand over something you led',s:[
+  ['Raise your hand',['Find one thing nobody owns',15],['Tell your boss what you would like to lead',15]],['Get people along',['Plan the first step with somebody',25],['Ask what they need from you',10]],['Keep it moving',['Clear one thing that blocks the others',30],['Say thanks, and for what',5]],['Finish well',['Finish one part completely',40],['Write down what you would do again',15]]],
+  b:['Give someone else the credit','Prepare one meeting really well','Ask for honest feedback']},
+ {id:'still20',af:'medit',t:'Twenty minutes of silence',a:'spirit',bg:'stars',w:[4,6,8],dw:6,d:[4,7],dd:5,k:'meditat|breath|calm|quiet',win:'The Mountain',fin:'Sit for twenty quiet minutes',s:[
+  ['Settle in',['Sit in silence',10]],['A bit longer',['Sit in silence',13],['Walk in silence',15]],['Stay with it',['Sit in silence',16],['Sit outside and just listen',15]],['Wide open',['Sit in silence',20]]],
+  b:['Sit somewhere new','Start your day without a screen','Sit together with someone']},
+ {id:'giver',af:'family',t:'Be there for somebody',a:'spirit',bg:'forest',w:[4,6,8,12],dw:6,d:[1,3],dd:2,k:'family|kid|friend|partner|kind|help',win:'The Shield',fin:'Do the big thing for them',s:[
+  ['Look around',['Ask someone how they really are',15],['Do a small thing nobody asked for',15]],['Show up',['Help someone with a chore',45],['Send a message to someone who is alone',5]],['Give time',['Spend an hour on somebody else',60],['Write someone what they mean to you',15]]],
+  b:['Remember a birthday','Bring someone food','Volunteer once']}
+);
 /* steps for a goal he writes himself: per area, in rising order; %t is his title */
 var QB_OWN={
  body:[['Start easy',['%t: an easy session',15],['Walk or stretch',15]],['Find the rhythm',['%t: normal session',20],['Walk or stretch',20]],['Build up',['%t: a bit more than last week',25],['Easy recovery session',20]],['Strong finish',['%t: your best session',30],['Easy recovery session',20]]],
