@@ -276,7 +276,10 @@ var UPG=[0,0.08,0.17,0.25];
 function resolveItem(r,L){if(!r)return r;var it=r.mythic?MYTHIC.resolve(r,L):r,n=Math.min(3,r.up|0);if(!n||!it||!it.stats)return it;
   var c={},k,m=1+UPG[n];for(k in it)if(Object.prototype.hasOwnProperty.call(it,k))c[k]=it[k];c.stats={};
   for(k in it.stats)if(Object.prototype.hasOwnProperty.call(it.stats,k)){var v=it.stats[k]*m;c.stats[k]=k==='spd'?Math.round(v*1000)/1000:(k==='crit'||k==='luck')?Math.round(v*10)/10:Math.round(v);}
-  c.up=n;c.name=it.name+' +'+n;return c;}
+  c.up=n;c.name=r.mythic?upName(it.name,n):it.name+' +'+n;return c;}
+/* a mythic grows a name with every upgrade; other gear keeps its number */
+var UPNAME=['','Greater','Ultra','Supreme'];
+function upName(s,n){return n?UPNAME[n]+' '+s.replace(/^The /,''):s;}
 var UPB=[8,10,12,15,20,25],UPF=[1,0.4,0.25],TIERN=['Basic shards','Refined shards','Perfect shards'],TIERK=['shards','shards2','shards3'],CONV=[5,3];
 function upCost(r){var ri=r.mythic?5:Math.max(0,LOOT.RARITIES.map(function(x){return x.id;}).indexOf(r.rarity));return Math.max(1,Math.round(UPB[ri]*UPF[Math.min(2,r.up|0)]));}
 function upTier(r){return Math.min(2,r.up|0);}
@@ -284,7 +287,7 @@ function convertShards(n){var f=TIERK[n],t=TIERK[n+1],c=CONV[n];if(state[f]<c){t
 /* the Forge (shard counts and conversions) is its own page: forgeView() in app-pages.js */
 function upRef(id){if(id.indexOf('e:')===0)return state.equipped[id.slice(2)]||null;var i=findBag(id);return i>=0?state.inventory[i]:null;}
 function upgradeItem(id){var r=upRef(id);if(!r||(r.up|0)>=3)return;var c=upCost(r);var tk=TIERK[upTier(r)];if(state[tk]<c){toast('Need '+c+' '+TIERN[upTier(r)].toLowerCase());return;}
-  state[tk]-=c;r.up=(r.up|0)+1;toast('Upgraded to +'+r.up);commit();}
+  state[tk]-=c;r.up=(r.up|0)+1;toast(r.mythic?'It is now the '+resolveItem(r,lvl()).name:'Upgraded to +'+r.up);commit();}
 function upInfo(r,id){var n=Math.min(3,r.up|0),L=lvl(),cur=resolveItem(r,L),k,rows='',ik='u'+id;
   if(!(ui.info&&ui.info[ik]))return '';
   var fv=function(key,v){return key==='spd'?spdP(v):key==='crit'||key==='luck'?v.toFixed(1):fmtN(v);};

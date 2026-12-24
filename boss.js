@@ -286,7 +286,7 @@ var BOSS = (function () {
   var RISE = 10, RISE_K = [1.48, 1.4, 1.36, 1.35, 1.35, 1.37, 1.33, 1.36, 1.34], RISEN = {};
   function risen(i) {
     if (!RISE_K[i]) return null;
-    if (!RISEN[i]) { var b = BOSSES[i], c = {}, k; for (k in b) c[k] = b[k]; c.recLevel = b.recLevel + RISE; c.hp = b.hp * RISE_K[i]; c.atk = b.atk * RISE_K[i]; c.def = b.def * RISE_K[i]; RISEN[i] = c; }
+    if (!RISEN[i]) { var b = BOSSES[i], c = {}, k; for (k in b) c[k] = b[k]; c.name = 'Ultra ' + b.name.replace(/^The /, ''); c.recLevel = b.recLevel + RISE; c.hp = b.hp * RISE_K[i]; c.atk = b.atk * RISE_K[i]; c.def = b.def * RISE_K[i]; RISEN[i] = c; }
     return RISEN[i];
   }
   function fight(hero, bossIndex, rng, opts) {

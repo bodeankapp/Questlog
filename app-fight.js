@@ -16,7 +16,7 @@ var FW={m:null,h:null};
 /* called by modalView on every render: the music belongs to this window and stops with it */
 function fwinSync(m){if(FW.m&&m!==FW.m){if(FW.h&&typeof SND!=='undefined')SND.stop(FW.h,140);FW.h=FW.m=null;}}
 function fwinNum(n,suf,cls){return '<span class="fw-n '+cls+'"><b data-n="'+n+'"><i>+'+fmtN(n)+'</i><u>+'+fmtN(n)+'</u></b> '+suf+'</span>';}
-function fightResult(m){var b=BOSS.BOSSES[m.i],r=m.res,lf=(r.frames||[]).slice(-1)[0],left=lf&&lf.bossMax?Math.max(1,Math.round(lf.bossHp/lf.bossMax*100)):0,big=fightBig(m.i),
+function fightResult(m){var b=m.risen?BOSS.risen(m.i):BOSS.BOSSES[m.i],r=m.res,lf=(r.frames||[]).slice(-1)[0],left=lf&&lf.bossMax?Math.max(1,Math.round(lf.bossHp/lf.bossMax*100)):0,big=fightBig(m.i),
     c=r.win&&m.chest&&state.bossChests.some(function(x){return x.id===m.chest.id;})?m.chest:null,tro=r.win&&m.first&&!!TROPHY[m.i],dr=r.win&&m.i===GUARD&&!state.doorOpen&&doorReady(),pet=petFight(),fresh=!m.shown;
   if(fresh){m.shown=1;FW.m=m;setTimeout(function(){fwinShow(m,big);},0);}
   var hero='<div class="fw-hero" data-fit data-hero style="'+heroVarsStyle()+'"></div>'+(pet?'<div class="fw-pet">'+petPic(pet.id)+'</div>':''),

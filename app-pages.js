@@ -91,7 +91,7 @@ function fightLbl(b){return b.guard?'Face '+esc(b.name.replace(/^The /,'the ')):
 /* one tap from the tower: the arena opens and the fight starts by itself */
 function fightGo(i){if(ui.fighting||ui.fightGo!=null||!bUnlocked(i))return;ui.modal=null;ui.arena=i;ui.fightGo=i;window.scrollTo(0,0);render();
   setTimeout(function(){var ok=ui.fightGo===i&&ui.arena===i&&ui.tab==='dungeon'&&!ui.sub&&!ui.modal;ui.fightGo=null;if(ok)fightBoss(i);},900);}
-function arenaView(i){var b=BOSS.BOSSES[i],go=ui.fightGo===i;
+function arenaView(i){var b=setRisen(i)||BOSS.BOSSES[i],go=ui.fightGo===i;
   return '<div class="row sp arh"><button class="btn sm" data-act="arena-back">\u2039 Tower</button><span class="small muted">'+bplace(i)+' \u00b7 level '+b.recLevel+'</span></div>'+
    '<div class="arena ar2'+(go?' go':'')+'" id="arena" style="--acc:'+bacc(i)+'">'+lairImg(i,'arena-bg')+'<div class="a-shadow"></div><div class="a-boss'+(bBig(b)?' big':'')+'" data-fit>'+bart(i)+'</div><i class="a-hsh"></i><div class="a-hero" data-fit data-hero style="'+heroVarsStyle()+'"></div>'+petArena()+
    '<div class="a-name"><b>'+esc(b.name)+'</b><i>'+esc(b.title)+'</i></div>'+(go?'':'<div class="a-act"><button class="btn pri full fightbtn" data-act="fight" data-id="'+i+'">'+(bDead(i)?'Fight again':'Fight')+'</button></div>')+'</div>';}
