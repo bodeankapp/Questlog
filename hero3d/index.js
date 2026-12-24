@@ -11,7 +11,7 @@ import * as helm from './parts/helm.js';import * as chest from './parts/chest.js
 import * as weapon from './parts/weapon.js';import * as trinket from './parts/trinket.js';import * as pets from './parts/pets.js';import * as ground from './parts/ground.js';
 import {rig as lightRig,fit,project,shadow,PIC,CAM} from './worlds/light.js';import {WORLDS} from './worlds/index.js';
 export {PIC,WORLDS};export const place=(w,h,pet)=>fit(w,h,pet);
-import {MYTH} from './mythic/index.js';
+import {MYTH} from './mythic/index.js';import {SETS} from './sets/index.js';
 export const PARTS={helm,chest,legs,boots,weapon,trinket};
 export const SLOTS=['chest','legs','boots','helm','weapon','trinket'],RAR=['common','uncommon','rare','ultra','legendary','mythic'];
 let ok=null;
@@ -19,7 +19,7 @@ export function supported(){if(ok!==null)return ok;try{const c=document.createEl
 export function norm(slot,e){if(!e)return null;if(typeof e==='string')e={rarity:e};const r=typeof e.rarity==='number'?e.rarity:Math.max(0,RAR.indexOf(e.rarity));return {slot,kind:e.kind||'',r,name:e.name||'',id:e.id||'',seed:hash(e.seed||e.name||slot+r)};}
 /* builds the whole character. Returns {root, joints, ticks} */
 export function character(cfg){C.skin=(cfg.look&&cfg.look.skin)||'#d19a6b';const colors=cfg.colors||{},look=cfg.look||{},fig=figure(look),J=rig(fig),grip={},hide={},ticks=[],eq={};SLOTS.forEach(s=>{eq[s]=norm(s,(cfg.equipped||{})[s]);});
-  SLOTS.forEach(s=>{const e=eq[s];if(!e)return;let p=null;try{p=(MYTH[e.id]||PARTS[s]).build({...e,colors,eq,tier:cfg.tier|0,female:fig.female});}catch(x){console.warn('part',s,e.kind,x&&x.message);}if(!p)return;(p.hide||[]).forEach(h=>{hide[h]=1;});(p.grips||[]).forEach(h=>{grip[h]=1;});
+  SLOTS.forEach(s=>{const e=eq[s];if(!e)return;let p=null;try{p=(MYTH[e.id]||SETS[e.id]||PARTS[s]).build({...e,colors,eq,tier:cfg.tier|0,female:fig.female});}catch(x){console.warn('part',s,e.kind,x&&x.message);}if(!p)return;(p.hide||[]).forEach(h=>{hide[h]=1;});(p.grips||[]).forEach(h=>{grip[h]=1;});
     Object.keys(p.add||{}).forEach(a=>{if(J[a])[].concat(p.add[a]).forEach(m=>{if(m){m.userData.part=1;J[a].add(m);}});});if(p.tick)ticks.push(p.tick);if(p.pose)p.pose(J,fig);});
   /* the hero always wears something on the head: without a helm he gets the starter hood */
   if(!eq.helm&&helm.starterHood){try{const p=helm.starterHood(colors,eq,fig.female),a=p&&p.add||{head:p};((p&&p.hide)||[]).forEach(h=>{hide[h]=1;});Object.keys(a).forEach(n=>{if(J[n])[].concat(a[n]).forEach(m=>{if(m&&m.isObject3D){m.userData.part=1;J[n].add(m);}});});if(p&&p.tick)ticks.push(p.tick);}catch(x){console.warn('starter hood',x&&x.message);}}
