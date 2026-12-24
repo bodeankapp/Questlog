@@ -114,7 +114,7 @@ function woHist(){var h=wo().h.slice().reverse(),mon=monday(),out='',cur='',lim=
   return out+'</div>'+(h.length>lim?'<button class="linkb wo-free" data-act="wo-all">Show all '+h.length+'</button>':'');}
 function woNames(){var seen={},l=[];wo().h.slice().reverse().forEach(function(h){h.x.forEach(function(x){var k=x[0].toLowerCase();if(!seen[k]){seen[k]=1;l.push(x[0]);}});});return l;}
 function woProg(){var l=woNames();if(!l.length)return '<div class="empty">Finish a workout and every exercise gets its own line here.</div>';
-  return '<div class="card wo-ls">'+l.map(function(n){var b=woBest(n);return '<div class="wo-p"><button data-act="wo-ex" data-n="'+esc(n)+'"><b>'+esc(n)+'</b><span class="small muted">Best '+woSetT(n,b[0],b[1])+'</span></button>'+woLine(woPts(n),84,36)+'</div>';}).join('')+'</div>';}
+  return '<div class="card wo-ls">'+l.map(function(n){var b=woBest(n);var P=woPts(n);return '<div class="wo-p"><button data-act="wo-ex" data-n="'+esc(n)+'"><b>'+esc(n)+'</b><span class="small muted">Best '+woSetT(n,b[0],b[1])+'</span></button>'+(P.l.length>1?woLine(P,84,36):'')+'</div>';}).join('')+'</div>';}
 
 /* ---------- logging: one card per exercise, one row per set ---------- */
 function woOwner(){return ui.woBk==='edit'?woPreset(ui.woEd):ui.woBk==='past'?ui.woPast:wo().c;} /* what is being changed: an own workout, a past one, or the one going on */
