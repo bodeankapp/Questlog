@@ -34,7 +34,7 @@ function setResult(m){var d=m.sd,o=SETS.ODDS;if(!d||d.s==='none')return '<p clas
   if(d.s==='miss')return '<p class="small muted">No set piece today. Every day has a '+o.rematch+'% chance, '+setDays(d.left)+'.</p>';
   return '<button class="st-got" data-act="set-open" data-id="'+d.id+'" style="--sc:'+SETS.get(d.id).color+'"><span class="gt" style="--rc:'+rc('legendary')+'">'+setPic(d.id,d.slot)+'</span><span><b>'+esc(d.name)+'</b><small>'+(d.grow?'It grew to level '+d.il:SETS.get(d.id).name+' set, '+setN(d.id)+' of 6')+'</small></span></button>';}
 function setBossLine(i){if(!bDead(i))return '';var id=setAt(i),s=setSt();if(!id||!setCan(id))return '';
-  return '<p class="bw-r st-l"><b>Rematch</b> <span>'+(s.d===today()?'Set piece: next try tomorrow':SETS.ODDS.rematch+'% for a set piece, '+setDays(SETS.ODDS.pity-s.m))+'</span></p>';}
+  return '<p class="bw-m st-l"><b>Rematch</b> <span>'+(s.d===today()?'Set piece: next try tomorrow':SETS.ODDS.rematch+'% for a set piece, '+setDays(SETS.ODDS.pity-s.m))+'</span></p>';}
 function setOddsNote(k){var id=setTarget();return id?' '+(SETS.ODDS[k]>=100?'One item is always':SETS.ODDS[k]+'% chance that one item is')+' a piece of the '+SETS.get(id).name+' set.':'';}
 function setChestNote(c){var id=setAt(c.boss);return id&&setCan(id)?(c.kind!=='minor'?'One item is always':SETS.ODDS.small+'% chance that one item is')+' a piece of the '+SETS.get(id).name+' set.':'';}
 
