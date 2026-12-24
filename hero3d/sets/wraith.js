@@ -3,7 +3,7 @@
 import {THREE,geo,loft,mesh,group,place,PI,kit,arc,on,outward,strip,cut,star,lit,light,halo,live,swing,paintBy,ramp,gem,plate,lerp,sat,pipe,rng,box,grid,C,blend,
   G,ringOf,skirts,TOES,footOf,soleOf,shaft,under,hover,hoodAndEyes,mosaic,legAt,TH,SH,onLeg,pelvis,arms,grow,fx} from './_kit.js';
 import {herZ} from '../herface.js';import {tsuka,sheath} from '../mythic/m_wraith.js';
-const S={white:'#f3f1ea',cel:'#b4d3c8',night:'#262b48',night2:'#1a1d33',cloth:'#343b62',lac:'#1f2136',lac2:'#2c2f4e',gold:'#f2b53a',lit:'#ffd566',teal:'#2ea7a2',scarf:'#1d7f86',rope:'#d9c79a'},M=mesh;
+const S={white:'#f3f1ea',cel:'#b4d3c8',night:'#222a50',night2:'#171b36',cloth:'#2f3a70',lac:'#1b1f3a',lac2:'#272d55',gold:'#f2b53a',lit:'#ffd566',teal:'#2ea7a2',scarf:'#1d7f86',rope:'#d9c79a'},M=mesh;
 const glaze=(ink,cel)=>i=>ink.includes(i)?S.lac2:cel.includes(i)?S.cel:S.white;
 const wire=(P,r=.010,n=4)=>M(pipe(P.map(p=>p.length>3?p:[...p,r]),{n}),S.gold,G);
 export const whole=eq=>!!eq&&['weapon','helm','chest','legs','boots','trinket'].every(k=>/^([me]_wraith|s_wraith_)/.test((eq[k]||{}).id||''));
@@ -38,7 +38,7 @@ export function helm(o){const X=kit(o),H='head',E=hoodAndEyes(o,2,'#1b1f38'),her
   X.put(H,group(Q));return X.out(['hair','face']);}
 /* lacquered lames with a gold edge: rows for arc() plus the thin gold hem */
 const lame=(y,h,x,z,A,c,o={})=>[M(arc([{y,rx:x-.022,rz:z-.022},{y:y-.02,rx:x,rz:z},{y:y-h,rx:x+.020,rz:z+.020,dip:o.dip||0}],A),c,{...G,jit:.08,grad:.35}),M(arc([{y:y-h+.016,rx:x+.024,rz:z+.024,dip:o.dip||0},{y:y-h-.012,rx:x+.026,rz:z+.026,dip:o.dip||0}],A),S.gold,G)];
-const kunai=(k=1)=>group(M(cut([[0,-.17],[.040,-.045],[.014,0],[-.014,0],[-.040,-.045]],.014,.014,[0,-.05],1),'#c9d6dc',G),M(pipe([[0,0,0,.013],[0,.085,0,.015]],{n:5}),S.night2),M(new THREE.TorusGeometry(.024,.008,4,8),S.gold,{...G,at:[0,.108,0]}));
+export const kunai=(k=1)=>group(M(cut([[0,-.17],[.040,-.045],[.014,0],[-.014,0],[-.040,-.045]],.014,.014,[0,-.05],1),'#c9d6dc',G),M(pipe([[0,0,0,.013],[0,.085,0,.015]],{n:5}),S.night2),M(new THREE.TorusGeometry(.024,.008,4,8),S.gold,{...G,at:[0,.108,0]}));
 export function chest(o){const X=kit(o),{put,both}=X,T='torso',at=(u,v,e)=>on(v,u,e);
   put(T,M(arc(grow(.010),{n:10,tw:1,jag:.02,seed:4}),S.night,{jit:.13,grad:.35}));arms(X,{sleeve:S.night,under:S.night2});
   /* the crossed wrap, one side over the other */
@@ -74,7 +74,7 @@ export function chest(o){const X=kit(o),{put,both}=X,T='torso',at=(u,v,e)=>on(v,
   /* a short sword across the back, handle over the right shoulder */
   const sw=group(...sheath({main:S.lac,ring:S.white,trim:S.gold,cord:S.scarf,P:[[0,0,0],[.005,-.2,0],[.015,-.4,0],[.03,-.6,.0],[.05,-.78,0]],w:.058}).slice(0,-1),place(group(...tsuka(-.33,.02,S.night,S.gold,{r:.040})),[0,.0,0],[0,0,PI]),M(loft([{y:.0,rx:.075,rz:.062},{y:.03,rx:.080,rz:.066}],{n:4,rot:PI/4}),S.gold,G));put('back',place(sw,[-.29,.30,-.135],[.10,0,.72]));
   X.fx(T,fx('stardust',{color:'#fff0b0',color2:'#f0a828',n:6,pts:[[.5,.95,.1],[-.5,.95,.1],[.35,.6,.42],[.62,.7,.1]],size:[.2,.2,.1],speed:.5,scale:.62,seed:2}));
-  return X.out(['torso','upper','fore','skirt','scarf','beltbase']);}
+  return X.out(['torso','upper','fore','skirt','scarf','beltbase'],{glove:'#2a3056'});}
 /* the stance: lower, left foot forward, body turned, head to the front. Two-bone legs, feet flat */
 function crouch(J,f){const V=(...a)=>new THREE.Vector3(...a),Qn=()=>new THREE.Quaternion(),D=V(0,-1,0);J.hips.position.y-=.15;J.hips.rotation.set(0,-.34,0);J.torso.rotation.set(.20,.04,.02);J.head.rotation.set(-.12,.26,-.02);J.root.updateMatrixWorld(true);
   const a=.60*f.ll,b=.56*f.ll,y=.17*f.ft+.002,w=(f.hp+f.lt)/2;[['L',.33*w+.06,.24,.26,[.55,1,1.0]],['R',-.36*w-.07,-.30,-.62,[-.80,1,.55]]].forEach(([s,x,z,yaw,k])=>{const leg=J['leg'+s],shin=J['shin'+s],foot=J['foot'+s],hq=J.hips.getWorldQuaternion(Qn()),P=leg.getWorldPosition(V()),u=V(x,y,z).sub(P),d=Math.min(u.length(),(a+b)*.999);u.normalize();const c=Math.min(1,(a*a+d*d-b*b)/(2*a*d)),n=V(k[0],0,k[2]);n.addScaledVector(u,-n.dot(u)).normalize();
@@ -98,7 +98,7 @@ export function boots(o){const X=kit(o),Z=[[-.185,.100,-.115,.06],[-.06,.128,-.1
       ...mosaic((u,v,e)=>[u*.115,.100-.52*Math.max(0,v+.02)+.0+e-.10*u*u-.0,.02+v],[[0,.215],[.55,.12],[.50,-.02],[0,-.055],[-.50,-.02],[-.55,.12]],[[-.25,.02],[.28,.03],[.0,.14]],{gap:.03,h:.022,base:.030,c:glaze(i?[1]:[],[2]),seam:S.lit,seed:i,bed:1}),under('#2ea7a2',.34,.40));
     X.put(N,shaft([[-.62,.122,.132],[-.44,.146,.154],[-.25,.176,.182]],S.night2));for(let k=0;k<5;k++)X.put(N,M(arc([{y:-.235-k*.072,rx:.190-k*.010,z:(k%2-.5)*.012},{y:-.318-k*.072,rx:.183-k*.010}],{n:8,jag:.03,seed:k+i*3}),k%2?S.cloth:S.night,{jit:.12}));
     X.put(N,...mosaic((u,v,e)=>{const y=-.21-v*.34,r=lerp(.198,.158,v)+.020*Math.cos(u*1.2)+e;return [d*Math.sin(u)*r,y,Math.cos(u)*(r+.006)];},[[0,-.22],[.50,.04],[.74,.30],[.55,.72],[.18,1.02],[-.12,.86],[-.52,.74],[-.74,.30],[-.50,.04]],[[-.25,.12],[.30,.16],[.0,.42],[-.45,.50],[.42,.55],[.05,.80]],{gap:.055,h:.032,c:i?glaze([4],[1]):glaze([3],[2]),seam:S.lit,seed:i+2}),...[-.30,-.47].map(y=>M(arc([{y:y+.014,rx:.200+(y+.30)*.16},{y:y-.014,rx:.198+(y+.30)*.16}],{a0:.85,a1:2*PI-.85,n:7}),S.rope,{jit:.15})));});
-  X.fx('root',fx('smoke',{color:'#4a5a86',color2:'#11132a',n:6,pts:[[.46,.05,.0],[-.50,.05,-.18],[.42,.05,.30],[-.44,.05,.12]],size:[.4,.04,.4],speed:.45,scale:.85,alpha:.55,seed:8}));
+  X.fx('root',fx('smoke',{color:'#4a5a86',color2:'#11132a',n:6,pts:[[.46,.05,.0],[-.50,.05,-.18],[.42,.05,.30],[-.44,.05,.12]],size:[.4,.04,.4],speed:.5,scale:1.15,alpha:.85,seed:8}));
   return X.out(['foot']);}
 /* The Mended Star: a throwing star somebody broke and could not throw away. It turns on its own and comes back on its own */
 export function trinket(o){const X=kit(o),Q=[],R=.315,P=(r,a)=>[Math.sin(a)*r,Math.cos(a)*r];

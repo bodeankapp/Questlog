@@ -40,12 +40,12 @@ var SETS = (function () {
       legs: ['Greaves of New Ground', ['routine_armor', 'daily_walk', 'open_door', 'stretching'], 'Heavy, until you start walking.'],
       boots: ['Doorstep Boots', ['open_door', 'daily_walk', 'beginners_luck', 'momentum'], 'You always stand on the good side of the door.'],
       trinket: ['Key to Somewhere New', ['open_door', 'eureka', 'network', 'beginners_luck'], 'It fits every door you have been avoiding.'] } },
-    { id: 'wraith', name: 'Good Enough', crown: 'weapon', color: '#7fc8c0', line: 'Broken, mended, done.', bonus: [['atk', 2], ['crit', 1], ['atk', 3]], p: {
-      helm: ['Helm of Nobody Is Perfect', ['pattern_spotter', 'journaling', 'clutch_focus', 'gratitude'], 'The mask sleeps. It has nothing left to judge.'],
+    { id: 'wraith', name: 'Good Enough', crown: 'weapon', color: '#3fa3ae', line: 'Broken, mended, already behind you.', bonus: [['atk', 2], ['crit', 1], ['atk', 3]], p: {
+      helm: ['Helm of Nobody Is Perfect', ['pattern_spotter', 'journaling', 'clutch_focus', 'gratitude'], 'The mask cracked. Nobody saw it, nobody sees anything.'],
       chest: ['Breastplate of Beautiful Cracks', ['gratitude', 'rest_day', 'clean_desk', 'no_zero_day'], 'Every crack is where some gold got in.'],
       legs: ['Greaves of the Rough Draft', ['one_percent', 'momentum', 'stretching', 'say_no'], 'One piece is missing. Nobody noticed.'],
-      boots: ['Boots of Out the Door', ['momentum', 'showing_up', 'pomodoro', 'one_percent'], 'They left before they were finished.'],
-      trinket: ['The Mended Cup', ['ship_it', 'gratitude', 'eureka', 'compound'], 'Still holds tea. Still holds up.'] } },
+      boots: ['Boots of Out the Door', ['momentum', 'showing_up', 'pomodoro', 'one_percent'], 'They left before they were finished. Nobody heard them go.'],
+      trinket: ['The Mended Star', ['ship_it', 'gratitude', 'eureka', 'compound'], 'You throw it away. It comes back.'] } },
     { id: 'critic', name: 'Kind Words', crown: 'legs', color: '#ee7f8c', line: 'Talks to you like a friend.', bonus: [['hp', 3], ['luck', 1], ['hp', 4]], p: {
       weapon: ['Kind Regards, the Bow', ['deep_work', 'ship_it', 'flow_state', 'gratitude'], 'The arrow is a letter. It always lands gently.'],
       helm: ['Crown of Second Chances', ['gratitude', 'journaling', 'open_door', 'clutch_focus'], 'It opens a little more every time you try again.'],
