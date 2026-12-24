@@ -141,9 +141,9 @@ function comeback(){var t=today(),y=FEAT.addDays(t,-1),a=state.activity||[],last
 function comebackBanner(){var c=comeback();return c?'<div class="cs"><div class="banner cback">'+iaArt('gold-pile',{size:52},ic('gift'))+'<span class="bt"><b>Welcome back! Good to see you.</b><span class="small">Tick one thing: +'+fxs(c.xp)+' XP, +'+c.gold+' gold</span></span></div></div>':'';}
 function levelGift(){var L=Math.min(GIFT_LV,lvl()),g=0,ch=false;while((state.lvGift||1)<L){state.lvGift=(state.lvGift||1)+1;g+=state.lvGift*10;if(START['l'+state.lvGift]){state.starter.open.push('l'+state.lvGift);ch=true;}}
   state.gold+=g;return g?'+'+g+' gold'+(ch?' and a chest':''):'';}
-function openStart(k){var s=state.starter,ix=s?s.open.indexOf(k):-1,x=START[k];if(ix<0||!x)return;s.open.splice(ix,1);state.chestsOpened++;
+function openStart(k,slot){var s=state.starter,ix=s?s.open.indexOf(k):-1,x=START[k];if(ix<0||!x)return;s.open.splice(ix,1);state.chestsOpened++;
   var g=gearMap(),used={},ids=[];
-  x.it.forEach(function(r){var sl=LOOT.SLOTS.filter(function(a){return !used[a];}).sort(function(a,b){return (g[a]?LOOT.itemScore(g[a]):0)-(g[b]?LOOT.itemScore(g[b]):0);})[0];used[sl]=1; /* fills your weakest slot, so it is always an upgrade */
+  x.it.forEach(function(r){var sl=slot&&!used[slot]?slot:LOOT.SLOTS.filter(function(a){return !used[a];}).sort(function(a,b){return (g[a]?LOOT.itemScore(g[a]):0)-(g[b]?LOOT.itemScore(g[b]):0);})[0];used[sl]=1; /* fills your weakest slot, so it is always an upgrade */
     var it=LOOT.makeItem(sl,r,lvl());if(it.rarity==='legendary')state.legendaryFound=true;bagAdd(it);ids.push(itemId(it));});
   var gd=chestGold(k.charAt(0)==='l'?'level':'start');state.gold+=gd;state.shards+=x.sh||0;state.potions=state.potions||{heal:0,power:0};if(x.heal)state.potions.heal=Math.min(POTMAX,(state.potions.heal||0)+x.heal);if(x.power)state.potions.power=Math.min(POTMAX,(state.potions.power||0)+x.power);
   var ex=['+'+gd+' gold'];if(x.sh)ex.push('+'+x.sh+' shards');if(x.heal)ex.push('+1 health potion');if(x.power)ex.push('+1 power elixir');

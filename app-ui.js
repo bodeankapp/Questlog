@@ -114,6 +114,7 @@ var NAVIC={dungeon:'M12 1.800l8.700 10.200L12 22.200 3.300 12zm0 5.700L8.100 12l
   more:'M4.300 5h15.400a1.300 1.300 0 010 2.600H4.300a1.300 1.300 0 010-2.600zm0 5.700h15.400a1.300 1.300 0 010 2.600H4.300a1.300 1.300 0 010-2.600zm0 5.700h15.400a1.300 1.300 0 010 2.600H4.300a1.300 1.300 0 010-2.600z'};
 function render(){
   if(!state){$('#app').innerHTML='<p class="muted">Loading your hero...</p>';return;}
+  if(s3Gate())return; /* the first minute, app-start.js */
   var gate=gateView();if(gate){viewerDetach();tourEnd(true);$('#app').innerHTML=gate;return;}
   var t=ui.tab,sub=ui.sub,html='';
   if(t==='more'&&sub){html={journal:journalView,weeklog:weeklogView,ach:achView,troph:trophView,pets:petsView,bgs:bgsView,quotes:quotesView,stats:statsView,suggest:sugView,settings:settingsView,shop:shopView,projects:projectsView,guide:guideView,feedback:feedbackView}[sub]();}

@@ -96,7 +96,7 @@ function introCheck(){if(introBlocked())return;
 function introBlocked2(){return !state||TR.on||!!document.getElementById('lvup')||ui.modal||ui.fighting;}
 
 /* reminders: on by default in the Android app, once, with a heads-up */
-function remAutoDue(){return isNative()&&!state.remAuto&&state.tourDone&&!state.tickHint&&ui.tab==='home'&&!!nPlug('LocalNotifications');} /* not before the first tick */
+function remAutoDue(){return isNative()&&!state.remAuto&&state.tourDone&&!state.tickHint&&!s3Quiet('rem')&&ui.tab==='home'&&!!nPlug('LocalNotifications');} /* not before the first tick */
 function remAuto(){var L=nPlug('LocalNotifications'),r=remCfg();state.remAuto=1;save();
   if(r.on)return;
   L.requestPermissions().then(function(p){var ok=p&&p.display==='granted';

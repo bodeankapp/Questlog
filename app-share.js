@@ -22,7 +22,7 @@ function dayMood(){var t=today(),hs=agenda(t).all.filter(function(i){return i.t=
 var BUB={t:0,rt:0,opened:false,el:null,msg:'',pending:null,pendAt:0},BUB_GAP=4*3600e3,BUB_SHOW=3000,BUB_RANK={start:0,first:1,half:2,done:3};
 function bubGet(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}}
 function bubPut(k,v){try{localStorage.setItem(k,v);}catch(e){}}
-function bubBlocked(){return !state||!!ui.modal||!!gateView()||TR.on||!!state.tickHint||/* first-tick pointer is up */(typeof SHEET!=='undefined'&&SHEET.open)||!!document.getElementById('lvup');}
+function bubBlocked(){return !state||s3Quiet('bub')||!!ui.modal||!!gateView()||TR.on||!!state.tickHint||/* first-tick pointer is up */(typeof SHEET!=='undefined'&&SHEET.open)||!!document.getElementById('lvup');}
 function bubBox(){if(BUB.el)return BUB.el;var e=document.createElement('button');e.type='button';e.id='cbub';e.className='cbub';e.hidden=true;e.addEventListener('click',bubHide);document.body.appendChild(e);return (BUB.el=e);}
 /* the level-up screen or the tour is showing: keep the message and show it once they are gone (within 30 s) */
 function bubWait(msg){BUB.pending=msg;BUB.pendAt=Date.now();clearTimeout(BUB.rt);if(state&&!gateView())BUB.rt=setTimeout(bubCheck,700);}

@@ -1,0 +1,163 @@
+/* Life Questlog: the first minute. A brand-new player picks a hero (one tap, the middle one is ready) and then taps three times: pick what to work on, do one tiny real quest, open the chest.
+   After that the hero wears his first piece of gear and Home opens with a short plan. Loaded after app-juice.js.
+   It runs on its own layer (#s3) above an empty page: while S3.on is true gateView() is true as well, so toasts, cards, the tour,
+   the companion and update windows wait. Rewards follow the normal rules: toggleRec() pays the quest, commit() levels up and gives the
+   level gift, dayFirst() earns the day 1 chest and openStart() opens it. Everything is saved at the second tap, so closing the app
+   halfway loses nothing: the chest then waits on Home.
+   state.s3 = the day somebody started this way ('' or missing for everyone who played before), s3p = the plan card is showing, s3a = account card closed. */
+'use strict';
+/* [area, name, plain words, picture] */
+var S3_AREAS=[['body','Body','Move, sleep, eat','boots-sneaker-4'],['mind','Mind','Read, learn, focus','trinket-bookmark-4'],['craft','Craft','Hobbies, making','weapon-hammer-4'],['career','Career','Work, study, money','trinket-key-4'],['spirit','Spirit','Calm, faith, people','trinket-orb-4']];
+/* tiny quests: [title, hint, seconds, a starter habit it would double]. Each fits in a minute and still makes sense as a habit tomorrow */
+var S3_TINY={
+  body:[['Stretch for 20 seconds','Stand up, reach for the ceiling, hold it. Creaking is allowed.',20,/^Stretch/],['Drink a glass of water','Your hero drinks potions. You start with the tap.',30,/glass of water/],['Do 5 slow squats','Slow counts double. Not really, but it feels like it.',30]],
+  mind:[['Read one page','Any book, any page. The back of the shampoo is a stretch.',60,/^Read for/],['Write one line about today','On paper or in your notes. One line is plenty.',40,/^Write down one thing/],['Learn one new word','Look one up and say it out loud like you always knew it.',40,/^Learn something/]],
+  craft:[['Write down one idea','Bad ideas count. They bring their friends.',40,/^Jot down/],['Doodle for 30 seconds','Any pen, any paper. Nobody will see it.',30],['Lay out what you need to make something','Half of starting is finding the scissors.',50]],
+  career:[['Write down your next small step','One line. Small enough to do before lunch.',40,/top 3 tasks/],['Clear one thing off your desk','One. The rest can keep trembling.',30],['Delete 5 old emails','They had their chance.',30,/^Inbox/]],
+  spirit:[['Take three slow breaths','In through the nose, out through the mouth. Follow the ring.',24,/meditation/],['Name one thing you are thankful for','Say it out loud, or just to yourself.',20,/grateful/],['Send someone a kind word','Three words will do. They will remember it.',45,/^Message/]]
+};
+/* ready-made heroes: looks only. g = what the starting kit is called, which decides how it looks; its stats never change.
+   Pictures: icons3d/hero-<id>.webp, made by hero3d/dev/heroes.cjs. Run that again after changing one. */
+var S3_HEROES=[
+  {id:'shade',n:'Shade',l:'Quiet feet, loud results.',look:{b:'assassin',f:0,s:5},g:{weapon:'Shadow Dagger',helm:'Quiet Hood',chest:'Night Vest',legs:'Light Leggings',boots:'Soft Sneakers'}},
+  {id:'wren',n:'Wren',l:'In, done, gone. Even with the dishes.',look:{b:'assassin',f:1,s:1},g:{weapon:'Willow Bow',helm:'Forest Hood',chest:'Trail Jacket',legs:'Climbing Tights',boots:'Trail Boots'}},
+  {id:'finn',n:'Finn',l:'A bit of everything, and snacks.',look:{b:'mid',f:0,s:2},g:{weapon:'First Sword',helm:'Traveller Cap',chest:'Road Hoodie',legs:'Road Pants',boots:'Road Boots'}},
+  {id:'maya',n:'Maya',l:'Has a plan. And a backup plan.',look:{b:'mid',f:1,s:4},g:{weapon:'Bright Staff',helm:'Star Circlet',chest:'Study Robe',legs:'Garden Leggings',boots:'Morning Boots'}},
+  {id:'bram',n:'Bram',l:'Big arms, soft heart.',look:{b:'bruiser',f:0,s:8},g:{weapon:'Barn Hammer',helm:'Dented Helmet',chest:'Old Breastplate',legs:'Work Greaves',boots:'Heavy Boots'}},
+  {id:'greta',n:'Greta',l:'Lifts the mood. And the sofa.',look:{b:'bruiser',f:1,s:0},g:{weapon:'Woodland Axe',helm:'Strong Headband',chest:'Smith Breastplate',legs:'Smith Greaves',boots:'Heavy Boots'}}
+];
+var S3_HABITS=3,S3_MIN=30; /* the plan next to the tiny quest: this many habits, about this many minutes a day */
+var S3={hero:2,tc:-1e3,on:false,el:null,step:'',area:'',n:0,q:null,ts:[],t0:0,homeAt:0,live:false,force:false};
+
+/* ---------- who sees it ---------- */
+/* this phone has been signed in before, or somebody already played on it */
+function s3Known(){return !!(CL.session||clGet('ql-known')||bubGet('ql-bub'));}
+/* '' = no, 'wait' = signed in, but the account's progress is not here yet, 'go' = a new player */
+function s3Want(){if(SKIP_INTRO||!state||state.s3||state.onb||ui.onbStep||ui.auth||CL.choice||CL.reset||!clFreshState(state))return '';
+  if(!cloudOn())return 'go';if(!CL.session)return s3Known()?'':'go';
+  var sy=clGet('ql-sync')||{};return sy.uid===CL.session.user.id||S3.force?'go':'wait';}
+/* played as a guest: no account yet, and none asked for until later */
+function s3Guest(){return cloudOn()&&!CL.session&&!!state&&!!state.s3&&!clGet('ql-known')&&!CL.reset;}
+/* called at the start of render(): true while the first minute (or its waiting screen) is on screen */
+function s3Gate(){if(!S3.on){var w=s3Want();if(!w)return false;S3.on=true;$('#app').innerHTML='';tourEnd(true);s3Step(w==='wait'?'wait':'hero');return true;}
+  if(S3.step==='look'){if(!ui.modal){s3Step('pick');s3Hero();}else{s3Sheet();s3Hero();}return true;}
+  if(S3.step==='hero'||S3.step==='pick'||S3.step==='wait'){var n=s3Want();if(!n){s3Off();return false;}if((n==='wait')!==(S3.step==='wait'))s3Step(n==='wait'?'wait':'hero');}
+  else if(S3.step==='chest'&&ui.modal&&ui.modal.type==='loot'&&!juiceModal(ui.modal))s3Worn();
+  return true;}
+/* the quiet minutes after it: everything that wants attention gets its own turn */
+var S3_QUIET={cel:5000,bub:15000};
+function s3Quiet(k){if(k==='day')return !!(state&&state.s3&&state.s3===today());if(k==='rem')return s3Quiet('day')&&state.totalCompleted<2;return !!S3.homeAt&&Date.now()-S3.homeAt<S3_QUIET[k];}
+
+/* ---------- the layer ---------- */
+function s3Later(f,ms){S3.ts.push(setTimeout(f,ms));}
+function s3Box(){if(S3.el)return S3.el;var e=document.createElement('div');e.id='s3';
+  e.innerHTML='<div class="stage3d s3stage" data-bg="'+bgNow()+'" id="viewer3d" style="'+heroVarsStyle()+'"><div class="fb"><div class="fbh"></div></div></div><div class="s3sun" aria-hidden="true"></div><div class="s3shade" aria-hidden="true"></div><div class="s3bg" style="background-image:url(bg/w-dusk.webp)" aria-hidden="true"></div><div class="s3ui"></div><div class="s3sheet"></div>';
+  document.body.appendChild(e);document.body.classList.add('s3-on');S3.el=e;e.addEventListener('click',s3Tap);
+  /* the words and the choices are painted and work first, then the 3D hero steps in */
+  requestAnimationFrame(function(){setTimeout(s3Hero,S3.step==='hero'?600:30);});return e;}
+function s3Hero(){if(!S3.on||!S3.el)return;var f=S3.el.querySelector('.fbh');if(!viewerOk()){f.innerHTML=heroSvg();S3.el.classList.add('flat');bgFlat();return;}
+  if(!V.inst||!S3.el.contains(V.host)){viewerSync();if(!V.inst){s3Hero2(f);return;}}else V.inst.set(heroCfg());
+  S3.el.classList.add('in3d');}
+function s3Hero2(f){f.innerHTML=heroSvg();S3.el.classList.add('flat');bgFlat();}
+function s3Off(){S3.ts.forEach(clearTimeout);S3.ts=[];S3.on=false;var e=S3.el;S3.el=null;S3.step='';document.body.classList.remove('s3-on');if(!e)return;
+  var st=e.querySelector('.s3stage');if(st)st.removeAttribute('id');e.classList.add('off');setTimeout(function(){e.remove();},480);}
+function s3Ring(){return '<div class="s3xp">'+lvRing(lvl(),BOSS.progress(state.xp,lvlCap()).pct)+'</div>';}
+function s3Tiny(){var l=S3_TINY[S3.area];return l[S3.n%l.length];}
+function s3Links(l){return '<div class="s3links">'+l.map(function(x){return '<button type="button" data-s3="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>';}
+function s3Step(st){var e=s3Box(),u=e.querySelector('.s3ui'),h='';S3.step=st;e.setAttribute('data-step',st);
+  if(st==='wait'){var bad=CL.status==='offline'||CL.status==='error';h='<div class="s3low s3center"><h1 class="s3t">'+(bad?'No connection':'Finding your hero')+'</h1><p class="s3p">'+(bad?'We could not reach your account yet. Your progress is safe there.':'One moment, he is putting his boots on.')+'</p>'+(bad?'<button type="button" class="s3go" data-s3="retry">Try again</button>'+s3Links([['force','Start a new hero']]):'')+'</div>';
+    clearTimeout(S3.wt);S3.wt=setTimeout(function(){if(S3.on&&S3.step==='wait')render(),S3.on&&S3.step==='wait'&&(CL.status==='offline'||CL.status==='error')!==bad&&s3Step('wait');},500);}
+  else if(st==='hero')h='<div class="s3top"><h1 class="s3t">Choose<br>your hero</h1><p class="s3p">Looks only. They are all equally strong.</p></div>'+
+    '<div class="s3line" role="group" aria-label="Heroes">'+S3_HEROES.map(function(x,i){return '<button type="button" class="s3h" data-s3="hero" data-id="'+i+'" aria-label="'+x.n+', '+s3Type(x)+'"><img src="icons3d/hero-'+x.id+'.webp" alt="" width="460" height="640" draggable="false"></button>';}).join('')+'</div>'+
+    '<div class="s3who" aria-live="polite"></div><button type="button" class="s3go" data-s3="choose"></button>'+s3Links([['details','Change details']].concat(cloudOn()&&!CL.session?[['have','I already have an account']]:[]));
+  else if(st==='look')h='';
+  else if(st==='pick')h='<div class="s3top"><h1 class="s3t">Level up<br>your real life</h1><p class="s3p">One tiny quest. Your first loot is a minute away.</p></div>'+
+    '<div class="s3low"><h2 class="s3q" id="s3q">What do you want to work on?</h2><div class="s3grid" role="group" aria-labelledby="s3q">'+S3_AREAS.map(function(a){return '<button type="button" class="s3c" data-s3="area" data-id="'+a[0]+'" style="--c:var(--'+a[0]+')"><img src="icons3d/'+a[3]+'.webp" alt="" width="64" height="64"><b>'+a[1]+'</b><span>'+a[2]+'</span></button>';}).join('')+'</div>'+
+    s3Links([['heroes','Change hero'],['skip','Skip']])+'</div>';
+  else if(st==='quest'){var q=s3Tiny();h=s3Ring()+'<div class="s3low"><section class="s3card" style="--c:var(--'+S3.area+')"><div class="s3cap">Your first quest</div><div class="s3row"><div><h1 class="s3n">'+esc(q[0])+'</h1><p class="s3p">'+esc(q[1])+'</p></div>'+
+      '<div class="s3clock'+(S3.area==='spirit'&&S3.n%3===0?' breathe':'')+'" aria-hidden="true" style="--s:'+q[2]+'s"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28"/><circle class="p" cx="32" cy="32" r="28" pathLength="100"/></svg><b>'+q[2]+'</b><span>sec</span></div></div>'+
+      '<button type="button" class="s3go" data-s3="done">Done</button><p class="s3rw"><span>Reward</span><b>+'+fxs(UNIT.daily)+' XP</b><b>level 2</b><b>a chest</b></p></section>'+
+      s3Links([['back','Back'],['other','Give me another one'],['skip','Skip']])+'</div>';
+    var left=q[2],me=++S3.ck;(function tick(){if(S3.ck!==me||S3.step!=='quest')return;var b=S3.el&&S3.el.querySelector('.s3clock');if(!b)return;b.querySelector('b').textContent=left;if(left<=0){b.classList.add('up');b.querySelector('b').innerHTML=ic('check');b.querySelector('span').textContent='';return;}left--;S3.cktm=setTimeout(tick,1000);})();}
+  else if(st==='won')h=s3Ring()+'<div class="s3low s3center"><h1 class="s3t s3pop">Quest done!</h1><p class="s3p">And in real life, too.</p></div>';
+  else if(st==='chest')h='';
+  else if(st==='worn'){var it=S3.item;h=s3Ring()+'<div class="s3low"><section class="s3card s3loot" style="--c:'+rc(it.rarity)+'"><div class="s3row"><span class="s3pic">'+gearPic(it)+'</span><div><div class="s3cap">'+rlabel(it.rarity)+' '+SLOTNAME[it.slot].toLowerCase()+'</div><h1 class="s3n">'+esc(it.name)+'</h1><p class="s3p">'+(S3.gain>0?'<b>+'+S3.gain+' power.</b> ':'')+'Already equipped.</p></div></div>'+(S3.lv?'<p class="s3rw s3lv"><b>Level '+S3.lv.to+'!</b><span>'+S3.lv.gift+'</span></p>':'')+'<button type="button" class="s3go s3auto" data-s3="home"><i></i><span>To your plan</span></button></section></div>';}
+  if(st!=='look')e.querySelector('.s3sheet').innerHTML='';
+  u.innerHTML=h;if(st==='hero')s3Line();if(V.inst&&S3.el.contains(V.host))requestAnimationFrame(function(){if(V.inst)V.inst.refit();});
+  var f=u.querySelector('h1');if(f&&st!=='pick'&&st!=='hero'){f.tabIndex=-1;try{f.focus({preventScroll:true});}catch(x){}}}
+S3.ck=0;
+
+/* ---------- the taps ---------- */
+function s3Tap(e){var b=e.target.closest('[data-s3]');if(!b)return;var a=b.dataset.s3;
+  if(a==='hero'){var i=+b.dataset.id;if(i===S3.hero)s3Choose();else s3To(i,true);}
+  else if(a==='choose')s3Choose();
+  else if(a==='details'){s3Wear(S3.hero);ui.modal={type:'look'};s3Step('look');s3Sheet();s3Hero();}
+  else if(a==='heroes')s3Step('hero');
+  else if(a==='area'){if(performance.now()-S3.tc<350)return;S3.area=b.dataset.id;S3.n=0;jBuzz(12);s3Step('quest');S3.t0=performance.now();}
+  else if(a==='other'){S3.n++;s3Step('quest');}
+  else if(a==='back')s3Step('pick');
+  else if(a==='done'){if(performance.now()-S3.t0>350)s3Done(b);} /* a double tap on a choice never counts as done */
+  else if(a==='home')s3Home();
+  else if(a==='skip')s3Skip();
+  else if(a==='have'){ui.auth=1;CL.mode='signin';CL.err=CL.msg='';render();}
+  else if(a==='retry'){CL.status='';clSync(false).then(function(){render();});s3Step('wait');}
+  else if(a==='force'){S3.force=true;render();}}
+/* the plan: a few habits for this area that do not double the tiny quest. sp = still the title we gave it, see onbFinish */
+function s3Plan(areas,tiny){var sk=tiny&&tiny[3],l=onbSuggest({area:areas},{n:S3_HABITS,min:S3_MIN,skip:function(t){return !!sk&&sk.test(t);}}).map(function(h){var q=mk(h.kind,h.title,h.stat,h.effort);q.anchor=h.anchor;q.sp=q.title;return q;});
+  state.quests=l;state.onb=1;state.s3=today();state.s3p=1;state.tourDone=1;state.onbAnswers={goal:[],area:areas,time:[]};}
+function s3Done(btn){if(S3.step!=='quest')return;var tiny=s3Tiny(),q=mk('daily',tiny[0],S3.area,1),pct=BOSS.progress(state.xp,lvlCap()).pct||0,r=btn.getBoundingClientRect();
+  s3Plan([S3.area],tiny);state.quests.unshift(q);S3.q=q;S3.t1=Date.now();
+  ui.modal={type:'s3'};toggleRec(q.id);if(typeof JT!=='undefined')JT.pend=null; /* saved now; the level-up waits for the XP to land */
+  s3Step('won');jBuzz([14,40,24]);s3Fly(r,pct,byId(q.id).lastXp);
+  s3Later(function(){var l=S3.el&&S3.el.querySelector('.s3low');if(l)l.classList.add('gone');ui.modal=null;lvHeld();},jReduced()?250:900);
+  s3Later(s3Chest,jReduced()?1900:2750);}
+/* XP flies from the button into the level ring */
+function s3Fly(r,pct,xp){var bar=S3.el.querySelector('.lvr');if(!bar||jReduced()||!jCan())return;var b=bar.getBoundingClientRect(),g=jEl('s3fx'),cx=r.left+r.width/2,cy=r.top+r.height/2,tx=b.left+b.width/2,ty=b.top+b.height/2,i,num=bar.querySelector('b'),p=bar.querySelector('.p');
+  S3.el.appendChild(g);jSparks(g,cx,cy,14,'#ffd766',120,560);num.textContent='1';
+  for(i=0;i<14;i++){var o=jEl('s3orb'),x0=cx+(Math.random()-.5)*r.width*.8,y0=cy+(Math.random()-.5)*40,mx=x0+(Math.random()-.5)*180,my=(y0+ty)/2+(Math.random()-.5)*120,T=function(x,y,s){return 'translate3d('+x+'px,'+y+'px,0) scale('+s+')';};g.appendChild(o);
+    jA(o,[{transform:T(x0,y0,.3),opacity:0},{transform:T(mx,my,1.2),opacity:1,offset:.45},{transform:T(tx,ty,.5),opacity:1}],{duration:520,delay:i*22,easing:'cubic-bezier(.4,0,.7,1)'});s3Later(function(){o.remove();},530+i*22);}
+  var f=jEl('s3num num','+'+fxs(xp,1)+' XP');g.appendChild(f);jA(f,[{transform:'translate(-50%,30px) scale(.4)',opacity:0},{transform:'translate(-50%,0) scale(1.15)',opacity:1,offset:.25},{transform:'translate(-50%,-6px) scale(1)',opacity:1,offset:.8},{transform:'translate(-50%,-40px) scale(.9)',opacity:0}],{duration:1000});
+  jA(p,[{strokeDasharray:pct+' 100'},{strokeDasharray:'100 100'}],{duration:420,delay:420,easing:'ease-out',fill:'backwards'});
+  jA(bar,[{transform:'none'},{transform:'scale(1.35)',offset:.4},{transform:'none'}],{duration:380,delay:760});
+  s3Later(function(){num.textContent=lvl();jSparks(g,tx,ty,12,'#ffd766',70,480);},860);setTimeout(function(){g.remove();},1700);}
+function s3Chest(){if(!S3.on)return;var lu=document.getElementById('lvup');if(lu)lu.remove();S3.was=gearPower();
+  if(!state.starter||state.starter.open.indexOf('d1')<0)return s3Home();
+  s3Step('chest');openStart('d1','weapon');} /* a weapon: the piece you see best. commit() renders, s3Gate shows the closed chest */
+function s3Worn(){var m=ui.modal,id=m.ids[0],i=findBag(id);if(i<0){ui.modal=null;return s3Home();}
+  S3.item=resolveItem(state.inventory[i],lvl());S3.step='worn';equip(id);ui.modal=null;
+  S3.lv=LVHOLD;LVHOLD=null; /* the first chest is an achievement too, and that often gives the next level: told on this card, so nothing covers the plan */
+  var p=document.querySelector('.hs-pop');if(p)p.remove();
+  S3.gain=Math.round(gearPower()-S3.was);S3.t2=Date.now();s3Step('worn');s3Hero();s3Spin();
+  s3Later(s3Home,jReduced()?5000:4200);} /* goes on by itself: no fourth tap needed */
+function s3Spin(){if(jReduced()||!V.inst||!V.inst.setAzimuth)return;var t0=0;requestAnimationFrame(function f(t){if(S3.step!=='worn'||!V.inst)return;t0=t0||t;var k=Math.min(1,(t-t0)/1300);V.inst.setAzimuth(-Math.PI*2*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f);});}
+function s3Home(){if(!S3.on)return;S3.homeAt=Date.now();ui.modal=null;ui.streakNew=null;/* day one has had its party */ui.tab='home';ui.sub=null;ui.hGoal='daily';s3Off();render();window.scrollTo(0,0);}
+/* Skip: straight to Home with a small plan and the pointer at the first checkbox, which gives the same level and chest */
+function s3Skip(){s3Plan(S3.area&&S3.step==='quest'?[S3.area]:['body','mind'],null);state.tickHint=1;ui.streakNew=null;s3Off();ui.tab='home';ui.hGoal='daily';commit();window.scrollTo(0,0);}
+
+/* ---------- later, on Home: one card at a time ---------- */
+function s3Card(){if(!state.s3||SKIP_INTRO||state.tickHint)return '';var ds=agenda(today()).all.filter(function(i){return i.t==='h';}),dn=ds.filter(function(i){return i.done;}).length,old=state.s3<today(),
+    box=function(k,t,p,act,lb){return '<section class="card s3home"><button class="x" data-act="s3-x" data-id="'+k+'" aria-label="Close">\u00d7</button><b class="s3ht">'+t+'</b><p class="small muted">'+p+' <button class="linkb" data-act="'+act+'">'+lb+'</button></p></section>';};
+  if(s3Guest()&&!state.s3a&&(old||state.totalCompleted>=3))return box('a','Keep your hero safe','He lives on this phone only.','s3-auth','Make an account');
+  if(state.s3p&&state.s3>=FEAT.addDays(today(),-2))return box('p','Your plan for today',(dn&&!old?dn+' done, '+(ds.length-dn)+' to go.':'Small on purpose.'),'s3-tune','Make it fit me better');
+  return '';}
+function s3Account(){return s3Guest()?setRow('No account yet','Your hero lives on this phone only. A free account saves him online.',setBtns('<button class="btn sm pri" data-act="s3-auth">Make an account</button>'),'col'):'';}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b||!state)return;var a=b.dataset.act;
+  if(a==='s3-x'){if(b.dataset.id==='a')state.s3a=1;else state.s3p=0;save();render();}
+  else if(a==='s3-auth'){ui.auth=1;CL.mode='signup';CL.err=CL.msg='';render();window.scrollTo(0,0);}
+  else if(a==='s3-noauth'){ui.auth=0;CL.err=CL.msg='';render();window.scrollTo(0,0);}
+  else if(a==='s3-tune'){ui.onbTune=1;ui.onbStep=1;ui.onbList=null;ui.onbA={area:((state.onbAnswers||{}).area||['mind']).slice()};state.onb=0;render();window.scrollTo(0,0);}
+  else if(a==='onb-cancel'){state.onb=1;ui.onbStep=0;ui.onbTune=0;ui.onbList=null;save();render();window.scrollTo(0,0);}});
+if(CL.session)clSet('ql-known',1);
+/* a ready-made hero: his look, and the names (so the look) of the starting kit */
+function s3Wear(i){var h=S3_HEROES[i];state.look=lookClean(h.look);Object.keys(h.g).forEach(function(k){if(state.equipped[k])state.equipped[k].name=h.g[k];});state.wear={};state.seen={};seenAll(state);save();}
+/* the line-up: swipe, or tap a neighbour; the one in the middle is chosen */
+function s3Type(h){return LOOK_B.filter(function(x){return x[0]===h.look.b;})[0][1];}
+function s3To(i,smooth){var l=S3.el.querySelector('.s3line'),b=l.children[i];l.scrollTo({left:b.offsetLeft+b.offsetWidth/2-l.clientWidth/2,behavior:smooth&&!jReduced()?'smooth':'auto'});s3Pick(i);}
+function s3Pick(i){var h=S3_HEROES[i],e=S3.el;S3.hero=i;[].forEach.call(e.querySelectorAll('.s3h'),function(b,k){b.classList.toggle('on',k===i);b.setAttribute('aria-pressed',String(k===i));});
+  e.querySelector('.s3who').innerHTML='<div class="s3dots" aria-hidden="true">'+S3_HEROES.map(function(x,k){return '<i'+(k===i?' class="on"':'')+'></i>';}).join('')+'</div><h2>'+h.n+' <span>'+s3Type(h)+'</span></h2><p class="s3p">'+h.l+'</p>';
+  e.querySelector('[data-s3=choose]').textContent='Choose '+h.n;}
+function s3Line(){var l=S3.el.querySelector('.s3line'),w=0;s3To(S3.hero);
+  l.addEventListener('scroll',function(){if(w)return;w=requestAnimationFrame(function(){w=0;if(!l.isConnected)return;var c=l.scrollLeft+l.clientWidth/2,best=0,d=1e9;[].forEach.call(l.children,function(b,k){var x=Math.abs(b.offsetLeft+b.offsetWidth/2-c);if(x<d){d=x;best=k;}});if(best!==S3.hero)s3Pick(best);});},{passive:true});}
+function s3Choose(){s3Wear(S3.hero);S3.tc=performance.now();jBuzz(12);s3Step('pick');s3Hero();if(V.inst&&V.inst.setAzimuth)V.inst.setAzimuth(-.35);}
+/* the normal look sheet (app-look.js) on top of the live hero; its own Done button goes on */
+function s3Sheet(){S3.el.querySelector('.s3sheet').innerHTML='<div class="modal bsheet lookm"><div role="dialog" aria-modal="true" aria-label="Your look">'+lookSheet()+'</div></div>';}

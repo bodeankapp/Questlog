@@ -1,6 +1,6 @@
 const APP='file://'+require('path').resolve(__dirname,'..','index.html');
 require('./_http'); // served over http, not file:// (see _http.js)
-// First start without online accounts: 3 multi-pick questions (Next stays off until something is picked), a pre-ticked
+// The full starter questions (Settings > Answer the starter questions again; new players start with tests/start3.test.js): 3 multi-pick questions (Next stays off until something is picked), a pre-ticked
 // starter loadout of 5 to 6 habits worth about 60 minutes a day, then home with one pointer at the first checkbox.
 // The 12-step tour is skipped for new players but can be replayed. A player who already has progress skips the
 // questions but still gets the tour once. Both can be replayed from Settings.
@@ -17,7 +17,9 @@ const {chromium}=require('playwright');
  const next=async p=>{await click(p,'[data-act="onb-next"]');await p.waitForTimeout(250);};
  const plan=p=>p.evaluate(()=>[...document.querySelectorAll('.onbh')].map(h=>(h.getAttribute('aria-pressed')==='true'?'[x] ':'[ ] ')+h.innerText.replace(/\s+/g,' ')));
  const tot=p=>p.evaluate(()=>document.getElementById('onbtot').textContent);
- let p=await page();
+ // a new player now starts with the three-tap start; here the older questions are opened directly
+ const ask=p=>p.evaluate(()=>{ui.onbStep=1;ui.onbA={};render();});
+ let p=await page();await ask(p);await p.waitForTimeout(200);
  const t0=await txt(p);
  console.log('first screen is question 1:',/QUESTION 1 OF 3/i.test(t0),'| name step gone:',!(await p.evaluate(()=>!!document.querySelector('[data-form=onbname]'))),'| nav hidden:',await p.evaluate(()=>!document.querySelector('.nav')));
  console.log('q1:',t0.slice(t0.search(/QUESTION 1/i),t0.search(/QUESTION 1/i)+90));
@@ -79,7 +81,7 @@ const {chromium}=require('playwright');
  console.log('tour steps:',seen.length,'|',seen.join(' / '));
  console.log('tour done:',await p.evaluate(()=>window.__ql.state.tourDone),'overlay gone:',await tip(p));
  // a brand-new player with 3 picks: all 6 starter habits are on home, none folded away
- p=await page();for(const q of [['habits','goal','feel'],['body','craft','career'],['am','pm','bed']]){for(const id of q)await pick(p,id);await next(p);}
+ p=await page();await ask(p);await p.waitForTimeout(200);for(const q of [['habits','goal','feel'],['body','craft','career'],['am','pm','bed']]){for(const id of q)await pick(p,id);await next(p);}
  const six=await p.evaluate(()=>ui.onbList.map(h=>h.title));await click(p,'[data-act="onb-done"]');await p.waitForTimeout(1400);
  console.log('home shows all 6 starter habits:',await p.evaluate(six=>{const on=[...document.querySelectorAll('#app li.todo .qt')].map(x=>x.textContent);return six.filter(t=>on.includes(t)).length+' of '+six.length+' | fold button: '+!!document.querySelector('[data-act="fold"][data-id="habits"]');},six));
  // a player with progress: no questions, tour once

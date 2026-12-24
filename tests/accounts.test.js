@@ -35,10 +35,13 @@ const URL_=globalThis.URL;
  const S=p=>p.evaluate(()=>({name:window.__ql.state.name,done:window.__ql.state.totalCompleted,quests:window.__ql.state.quests.length,onb:window.__ql.state.onb}));
  // phone 1: brand new
  let p=await phone();
+ console.log('new phone: game first:',await p.evaluate(()=>!!document.querySelector('#s3 .s3h')&&!document.querySelector('[data-form=auth]')));
+ await p.evaluate(()=>document.querySelector('[data-s3=have]').click());await p.waitForTimeout(200);await mode(p,'signup');
  console.log('gate:',(await txt(p)).slice(0,60),'| nav hidden:',await p.evaluate(()=>!document.querySelector('.nav')));
  await fill(p,{name:'Sam',email:'sam@test.dev',password:'123'});console.log('short password:',(await txt(p)).match(/Choose a password[^.]*\./)?.[0]);
  await fill(p,{name:'Sam',email:'sam@test.dev',password:'secret1'});
- console.log('after sign up:',(await txt(p)).replace(/^.*?(?=QUESTION 1)/i,'').slice(0,50));
+ console.log('after sign up:',await p.evaluate(()=>S3.step+' '+document.querySelectorAll('.s3h').length+' heroes'));
+ await p.evaluate(()=>{ui.onbStep=1;ui.onbA={};render();});await p.waitForTimeout(200);
  for(const id of ['habits','mind','am']){await p.evaluate(id=>{document.querySelector('[data-act="onb-pick"][data-id="'+id+'"]').click();document.querySelector('[data-act="onb-next"]').click();},id);await p.waitForTimeout(200);}
  await p.evaluate(()=>document.querySelector('[data-act="onb-done"]').click());await p.waitForTimeout(5500);
  let row=db.saves.u1;console.log('saved online:',!!row,'compressed:',!!(row&&row.data.gz),'content:',row&&JSON.stringify((({name,onb,quests})=>({name,onb,quests:quests.length}))(unpack(row.data))));
@@ -55,7 +58,7 @@ const URL_=globalThis.URL;
  offline=false;await p.evaluate(()=>window.dispatchEvent(new Event('online')));await p.waitForTimeout(1500);
  console.log('back online:',unpack(db.saves.u1.data).totalCompleted,'| status:',await p.evaluate(()=>document.getElementById('cl-status').textContent.slice(0,12)));
  // phone 2: sign in, wrong password first
- const p2=await phone();await mode(p2,'signin');
+ const p2=await phone();await p2.evaluate(()=>document.querySelector('[data-s3=have]').click());await p2.waitForTimeout(200);
  await fill(p2,{email:'sam@test.dev',password:'wrong!!'});console.log('wrong password:',(await txt(p2)).match(/Wrong email or password\./)?.[0]);
  await fill(p2,{email:'sam@test.dev',password:'secret1'});await p2.waitForTimeout(800);
  console.log('phone 2 got progress:',JSON.stringify(await S(p2)),'questions shown:',/Question 1/.test(await txt(p2)));
