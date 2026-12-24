@@ -25,7 +25,7 @@ function clErrText(j,st){var c=j&&(j.error_code||j.code||j.error||''),m=j&&(j.ms
   if(/over_email_send_rate_limit|over_request_rate_limit/.test(c)||st===429)return 'Too many tries. Wait a few minutes and try again.';
   if(/validation_failed|email_address_invalid/.test(c)||/invalid email|unable to validate email/i.test(m))return 'That email address does not look right.';
   return m||('Something went wrong (error '+st+'). Try again.');}
-function clKeep(s){if(!s||!s.access_token)return null;var o={access_token:s.access_token,refresh_token:s.refresh_token,expires_at:s.expires_at||Math.floor(Date.now()/1000)+(s.expires_in||3600),user:{id:s.user&&s.user.id,email:s.user&&s.user.email}};CL.session=o;clSet('ql-session',o);return o;}
+function clKeep(s){if(!s||!s.access_token)return null;var o={access_token:s.access_token,refresh_token:s.refresh_token,expires_at:s.expires_at||Math.floor(Date.now()/1000)+(s.expires_in||3600),user:{id:s.user&&s.user.id,email:s.user&&s.user.email}};CL.session=o;clSet('ql-session',o);clSet('ql-known',1);return o;}
 function clFresh(){if(!CL.session)return Promise.reject(new Error('Signed out'));if(CL.session.expires_at-60>Date.now()/1000)return Promise.resolve(CL.session);
   return clFetch('/auth/v1/token?grant_type=refresh_token',{method:'POST',auth:false,body:{refresh_token:CL.session.refresh_token}}).then(clKeep,function(e){if(e.status===400||e.status===401){clSignedOut('Your session ended. Sign in again.');}throw e;});}
 
@@ -73,7 +73,7 @@ function clStatusText(){if(!CL.session)return 'Not signed in';if(CL.status==='sa
 
 /* ---------- signing in and out ---------- */
 function clSignedOut(msg){CL.session=null;clSet('ql-session',null);CL.mode='signin';CL.msg=msg||'';CL.err='';CL.choice=null;render();}
-function clAfterLogin(name){CL.err='';CL.msg='';if(name&&clFreshState(state))state.name=name.slice(0,16);
+function clAfterLogin(name){CL.err='';CL.msg='';ui.auth=0;if(name&&(clFreshState(state)||state.name==='Hero'))state.name=name.slice(0,16);
   save();render();clSync(true).then(function(){render();});}
 function clSubmit(f){var mode=CL.mode,email=(f.elements.email?f.elements.email.value:'').trim(),pw=f.elements.password?f.elements.password.value:'',name=f.elements.name?f.elements.name.value.trim():'';
   CL.err='';CL.msg='';CL.busy=true;render();var done=function(){CL.busy=false;render();};
@@ -102,13 +102,13 @@ function authView(){var m=CL.mode,b=CL.busy,ttl={signup:'Create your account',si
   return '<div class="authw"><section class="card authc"><div class="authl">'+ic('hero')+'<span>Life Questlog</span></div><h1 class="disp">'+ttl+'</h1>'+
    (CL.msg?'<p class="small authm" role="status">'+esc(CL.msg)+'</p>':'')+(CL.err?'<p class="small autherr" role="alert">'+esc(CL.err)+'</p>':'')+
    (m==='check'?'<button class="btn pri full" data-act="au-mode" data-id="signin">I confirmed it, sign in</button>':f)+((m==='signup'||m==='signin')&&typeof gcalAuthBtn==='function'?gcalAuthBtn():'')+
-   '<div class="authlinks">'+(m==='signup'?'<button class="linkb" data-act="au-mode" data-id="signin">I already have an account</button>':'')+(m==='signin'?'<button class="linkb" data-act="au-mode" data-id="signup">Create a new account</button><button class="linkb" data-act="au-mode" data-id="forgot">Forgot your password?</button>':'')+((m==='forgot'||m==='reset')?'<button class="linkb" data-act="au-mode" data-id="signin">Back to sign in</button>':'')+'</div>'+
+   '<div class="authlinks">'+(m==='signup'?'<button class="linkb" data-act="au-mode" data-id="signin">I already have an account</button>':'')+(m==='signin'?'<button class="linkb" data-act="au-mode" data-id="signup">Create a new account</button><button class="linkb" data-act="au-mode" data-id="forgot">Forgot your password?</button>':'')+((m==='forgot'||m==='reset')?'<button class="linkb" data-act="au-mode" data-id="signin">Back to sign in</button>':'')+(ui.auth&&!CL.session&&!clGet('ql-known')?'<button class="linkb" data-act="s3-noauth">Not now</button>':'')+'</div>'+
    '<p class="small muted authp">Your progress is saved in your account, so you keep it on a new phone. Only you can see it.</p></section></div>';}
 function choiceView(){var c=CL.choice.cloud,lp=BOSS.levelFor(state.xp,99),lc=BOSS.levelFor(c.curve===2?+c.xp||0:BOSS.carryXp(c.xp),99),n=function(s){return (s.quests||[]).length;};
   return '<div class="authw"><section class="card authc"><h1 class="disp">Which progress do you want to keep?</h1><p class="small muted">'+(CL.choice.both?'Your progress changed on this phone and on another device while one of them was offline.':'This phone and your account both have progress.')+' Pick one; the other is replaced.</p>'+
    '<div class="stack" style="margin-top:12px"><button class="btn full chb" data-act="cl-keep" data-id="phone"><b>This phone</b><span class="small">Level '+lp+' · '+n(state)+' habits and quests · '+(+state.totalCompleted||0)+' completed</span></button>'+
    '<button class="btn full chb" data-act="cl-keep" data-id="cloud"><b>My account</b><span class="small">Level '+lc+' · '+n(c)+' habits and quests · '+(+c.totalCompleted||0)+' completed</span></button></div></section></div>';}
-function accountCard(){if(!cloudOn()||!CL.session)return '';var u=CL.session.user||{};
+function accountCard(){if(!cloudOn()||!CL.session)return s3Account();var u=CL.session.user||{};
   return '<div class="set-r col"><div class="set-t"><b>'+esc(u.email||'')+'</b><span class="small muted" id="cl-status">'+esc(clStatusText())+'</span></div>'+
    setBtns('<button class="btn sm" data-act="cl-sync">Save online now</button><button class="btn sm" data-act="cl-out">Sign out</button><button class="linkb qc-del" data-act="cl-del-ask">Delete account</button>')+
    (ui.clDelAsk?'<p class="small">Delete your account and all its progress for good?</p>'+setBtns('<button class="btn sm dng" data-act="cl-del">Delete for good</button><button class="btn sm" data-act="cl-del-no">Keep it</button>'):'')+

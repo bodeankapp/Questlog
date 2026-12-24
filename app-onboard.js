@@ -32,37 +32,40 @@ function obArr(v,k){var Q=ONB_Q.filter(function(q){return q.k===k;})[0],ok=Q?Q.o
   v=Object.prototype.toString.call(v)==='[object Array]'?v:(v?[v]:[]);return ok.filter(function(id){return v.indexOf(id)>=0;});}
 function obHas(h,f){return (h[4]||'').indexOf(f)>=0;}
 /* the starter habits for a set of answers: OB_HABIT_COUNT habits, about OB_DAILY_MIN minutes a day in total */
-function onbSuggest(a){var areas=obArr(a.area,'area'),goals=obArr(a.goal,'goal'),slots=obArr(a.time,'time');if(!areas.length)areas=['mind'];
-  var n=OB_HABIT_COUNT[Math.min(areas.length,OB_HABIT_COUNT.length)-1],out=[],seen={},r,k;
+/* o (optional) = {n: number of habits, min: minutes a day, skip: function(title) that leaves a habit out} */
+function onbSuggest(a,o){o=o||{};var areas=obArr(a.area,'area'),goals=obArr(a.goal,'goal'),slots=obArr(a.time,'time');if(!areas.length)areas=['mind'];
+  var n=o.n||OB_HABIT_COUNT[Math.min(areas.length,OB_HABIT_COUNT.length)-1],out=[],seen={},r,k;
   function fits(h){return !slots.length||slots.indexOf(h[2])>=0?0:(obHas(h,'l')?2:1);} /* real-minute habits first, then the tiny ones; each at a picked time of day before the rest */
-  var pools=areas.map(function(ar){return ONB_LIB[ar].map(function(h,i){return {h:h,i:i,s:fits(h),stat:ar,o:fits(h)+(obHas(h,'f')?1.5:0)};}).sort(function(x,y){return x.o-y.o||x.i-y.i;});});
+  var pools=areas.map(function(ar){return ONB_LIB[ar].filter(function(h){return !o.skip||!o.skip(h[0]);}).map(function(h,i){return {h:h,i:i,s:fits(h),stat:ar,o:fits(h)+(obHas(h,'f')?1.5:0)};}).sort(function(x,y){return x.o-y.o||x.i-y.i;});});
   function add(e){if(out.length>=n||seen[e.h[0]])return false;seen[e.h[0]]=1;out.push(e);return true;}
   for(r=0;r<5&&out.length<n;r++){areas.forEach(function(ar,ai){if(pools[ai][r])add(pools[ai][r]);});
     if(r===0)goals.some(function(g){var f=ONB_GOAL[g];return f&&add({h:f,s:fits(f),stat:f[5],grp:g==='goal'?'goal':''});});}
   k=0;out.forEach(function(e){e.anchor=(e.s===1)?OB_SLOTS[slots[k++%slots.length]]:e.h[3];});
-  obMinutes(out,areas);
+  obMinutes(out,areas,o.min||OB_DAILY_MIN);
   return out.map(function(e){return {kind:'daily',title:e.h[0].replace('{m}',e.m),anchor:e.anchor,stat:e.stat,on:true,effort:1,min:e.m};});}
 /* spread OB_DAILY_MIN over the picked areas: fixed habits keep their minutes, the rest share what is left in steps of 5 */
-function obMinutes(list,areas){var fixed=0,groups={},flex=[],left;
+function obMinutes(list,areas,total){var fixed=0,groups={},flex=[],left;
   list.forEach(function(e){if(obHas(e.h,'f')){e.m=e.h[1];fixed+=e.m;return;}var g=e.grp||(areas.indexOf(e.stat)>=0?e.stat:areas[0]);(groups[g]=groups[g]||[]).push(e);flex.push(e);});
-  var gk=Object.keys(groups),share=Math.max(0,OB_DAILY_MIN-fixed)/(gk.length||1);
+  var gk=Object.keys(groups),share=Math.max(0,total-fixed)/(gk.length||1);
   gk.forEach(function(g){var sb=groups[g].reduce(function(s,e){return s+e.h[1];},0);
     groups[g].forEach(function(e){e.t=share*e.h[1]/sb;e.hi=Math.min(45,Math.max(15,Math.ceil(e.h[1]*3/5)*5));e.m=Math.min(e.hi,Math.max(5,Math.floor(e.t/5)*5));});});
-  left=Math.round((OB_DAILY_MIN-fixed)/5)*5-flex.reduce(function(s,e){return s+e.m;},0);
+  left=Math.round((total-fixed)/5)*5-flex.reduce(function(s,e){return s+e.m;},0);
   for(var guard=0;guard<40&&left;guard++){var up=left>0,c=flex.filter(function(e){return up?e.m<e.hi:e.m>5;}).sort(function(x,y){return up?(y.t-y.m)-(x.t-x.m):(x.t-x.m)-(y.t-y.m);})[0];
     if(!c)break;c.m+=up?5:-5;left+=up?-5:5;}
   return list.reduce(function(s,e){return s+e.m;},0);}
 function obTotal(list){var m=list.reduce(function(s,h){return s+(h.on?h.min||0:0);},0);return m>=10?Math.round(m/5)*5:m;}
 function obTotTxt(list){var m=obTotal(list);return m?'About '+m+' min a day':'Nothing ticked. That\'s allowed too.';}
-function onbView(){var st=Math.max(1,ui.onbStep||1),a=ui.onbA||(ui.onbA={}),steps=ONB_Q.length+1,dots='<div class="onbdots" aria-hidden="true">',i;
+/* the card on Home asks only what the first minute did not */
+function obQs(){return ui.onbTune?ONB_Q.filter(function(q){return q.k!=='area';}):ONB_Q;}
+function onbView(){var ONB_Q=obQs();var st=Math.max(1,ui.onbStep||1),a=ui.onbA||(ui.onbA={}),steps=ONB_Q.length+1,dots='<div class="onbdots" aria-hidden="true">',i;
   for(i=1;i<=steps;i++)dots+='<i class="'+(i<=st?'on':'')+'"></i>';dots+='</div>';
   var qi=st-1;if(qi<ONB_Q.length){var Q=ONB_Q[qi],sel=obArr(a[Q.k],Q.k);
     return '<div class="authw"><section class="card authc">'+dots+
-     (qi===0?'<div class="authl">'+ic('hero')+'<span>Life Questlog</span></div><p class="small muted onbhi">Welcome! Three quick questions, then your quest log is ready.</p>':'')+
+     (qi===0?'<div class="authl">'+ic('hero')+'<span>Life Questlog</span></div><p class="small muted onbhi">'+(ui.onbTune?'Two quick questions, then your plan fits you better.':'Three quick questions, then your quest log is ready.')+'</p>':'')+
      '<p class="cap">Question '+(qi+1)+' of '+ONB_Q.length+' · pick one or more</p><h1 class="disp onbq">'+esc(Q.q)+'</h1>'+
      '<div class="onbchips" role="group" aria-label="'+esc(Q.q)+'">'+Q.o.map(function(o){return '<button class="chip onbchip" data-act="onb-pick" data-k="'+Q.k+'" data-id="'+o[0]+'" aria-pressed="'+(sel.indexOf(o[0])>=0)+'"><span class="onbck">'+ic('check')+'</span><span>'+esc(o[1])+'</span></button>';}).join('')+'</div>'+
      '<button class="btn pri full onbnext" data-act="onb-next"'+(sel.length?'':' disabled')+'>Next</button>'+
-     (qi>0?'<button class="linkb" data-act="onb-back" style="margin-top:12px">Back</button>':'')+'</section></div>';}
+     (qi>0?'<button class="linkb" data-act="onb-back" style="margin-top:12px">Back</button>':state.onbAnswers?'<button class="linkb" data-act="onb-cancel" style="margin-top:12px">Never mind</button>':'')+'</section></div>';}
   var list=ui.onbList||(ui.onbList=onbSuggest(a));
   return '<div class="authw"><section class="card authc">'+dots+'<h1 class="disp">Your starter loadout</h1><p class="small muted">'+list.length+' small habits, already ticked. Tap one to drop it. You can change anything later.</p>'+
    '<p class="onbtot" id="onbtot">'+obTotTxt(list)+'</p>'+
@@ -70,23 +73,24 @@ function onbView(){var st=Math.max(1,ui.onbStep||1),a=ui.onbA||(ui.onbA={}),step
    '<button class="linkb" data-act="onb-back" style="margin-top:12px">Back</button><div class="onbbar"><button class="btn pri full onbgo" data-act="onb-done">Start</button></div></section></div>';}
 function onbFinish(){var list=(ui.onbList||[]).filter(function(h){return h.on;}),A=ui.onbA||{};
   if(clFreshState(state))state.quests=[];
+  state.quests=state.quests.filter(function(q){return !(q.sp&&q.sp===q.title&&!q.lastDone);}); /* the first plan makes room, unless you used or changed it */
   var have={};state.quests.forEach(function(q){have[String(q.title).toLowerCase()]=1;});
   list.forEach(function(h){if(have[h.title.toLowerCase()])return;var q=mk(h.kind,h.title,h.stat,h.effort);q.anchor=h.anchor;state.quests.push(q);});
   state.onb=1;state.onbAnswers={goal:obArr(A.goal,'goal'),area:obArr(A.area,'area'),time:obArr(A.time,'time')};
   /* a new player skips the 12-step tour (it is in Settings and the Guide) and gets one pointer at the first checkbox instead */
   if(!state.tourDone){state.tourDone=1;}if(list.length&&!(+state.totalCompleted))state.tickHint=1;
-  ui.onbStep=0;ui.onbList=null;ui.tab='home';ui.sub=null;ui.hGoal='daily';commit();window.scrollTo(0,0);}
+  state.s3p=0;ui.onbTune=0;ui.onbStep=0;ui.onbList=null;ui.tab='home';ui.sub=null;ui.hGoal='daily';commit();window.scrollTo(0,0);}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b||!state)return;var a=b.dataset.act;
   if(a==='onb-pick'){var A=ui.onbA=ui.onbA||{},k=b.dataset.k,v=obArr(A[k],k),id=b.dataset.id,j=v.indexOf(id);if(j>=0)v.splice(j,1);else v.push(id);A[k]=obArr(v,k);ui.onbList=null;
     b.setAttribute('aria-pressed',String(j<0));var nx=document.querySelector('[data-act="onb-next"]');if(nx)nx.disabled=!A[k].length;}
-  else if(a==='onb-next'){var Q=ONB_Q[(ui.onbStep||1)-1];if(!Q||!obArr((ui.onbA||{})[Q.k],Q.k).length)return;ui.onbStep=(ui.onbStep||1)+1;render();window.scrollTo(0,0);}
+  else if(a==='onb-next'){var Q=obQs()[(ui.onbStep||1)-1];if(!Q||!obArr((ui.onbA||{})[Q.k],Q.k).length)return;ui.onbStep=(ui.onbStep||1)+1;render();window.scrollTo(0,0);}
   else if(a==='onb-back'){ui.onbStep=Math.max(1,(ui.onbStep||1)-1);render();}
   else if(a==='onb-tog'){var h=ui.onbList[+b.dataset.id];h.on=!h.on;b.setAttribute('aria-pressed',String(h.on));var t=document.getElementById('onbtot');if(t)t.textContent=obTotTxt(ui.onbList);}
   else if(a==='onb-done'){onbFinish();}
   else if(a==='tour-again'){hintOff();state.tourDone=0;ui.tab='home';ui.sub=null;ui.hGoal='daily';save();render();window.scrollTo(0,0);}
-  else if(a==='onb-again'){state.onb=0;ui.onbStep=1;ui.onbA={};ui.onbList=null;save();render();window.scrollTo(0,0);}
+  else if(a==='onb-again'){state.onb=0;ui.onbTune=0;ui.onbStep=1;ui.onbA={};ui.onbList=null;save();render();window.scrollTo(0,0);}
   else if(a==='toggle'&&state.tickHint&&b.closest('li.todo,article.q')){hintOff();}});
-function gateView(){if(cloudOn()&&!CL.session&&!SKIP_INTRO)return authView();if(CL.choice)return choiceView();
+function gateView(){if(S3.on||s3Want())return '<i></i>';if(cloudOn()&&!CL.session&&!SKIP_INTRO&&(ui.auth||!s3Guest()))return authView();if(CL.choice)return choiceView();
   if(!state.onb&&!SKIP_INTRO){if(!ui.onbStep)ui.onbStep=1;return onbView();}return '';}
 
 /* ---------- first-tick pointer: a ring around the first habit's checkbox and one line of text ---------- */
