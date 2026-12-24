@@ -22,7 +22,7 @@ await p.click('.bw-n.nx');await p.waitForTimeout(200);console.log('window stays 
 console.log('locked:',await p.evaluate(()=>{const x=document.querySelector('.bossm [role=dialog]');return x.querySelector('h2').textContent+' | '+x.querySelector('.bw-t').textContent+' | fight '+!!x.querySelector('[data-act^=fight]')+' | leaks '+x.outerHTML.includes(BOSS.BOSSES[22].name);}));
 await p.click('.bw-n.nx');await p.waitForTimeout(200);console.log('two up:',await p.evaluate(()=>document.querySelector('.bw-t').textContent+' | leaks '+[22,23].some(i=>document.querySelector('.bossm').outerHTML.includes(BOSS.BOSSES[i].name))));
 for(let i=0;i<3;i++){await p.click('.bw-n.pv');await p.waitForTimeout(150);}
-console.log('beaten:',await p.evaluate(()=>{const x=document.querySelector('.bossm');return x.querySelector('.bw-ok').textContent+' | '+x.querySelector('.dgn-go').textContent+' | first win row '+!!x.querySelector('.bw-r');}));
+console.log('beaten:',await p.evaluate(()=>{const x=document.querySelector('.bossm');return (x.querySelector('.bw-ok')||{textContent:'none'}).textContent+' | '+x.querySelector('.dgn-go').textContent+' | first win row '+!!x.querySelector('.bw-r');}));
 await close();await p.click('.tw-k');await p.waitForTimeout(200);console.log('key:',await p.evaluate(()=>document.querySelector('.bsheet h2').textContent+' | trophies '+document.querySelectorAll('.tcell').length));await close();
 await p.addStyleTag({content:'.toast,.celeb,#lvup{display:none!important}'});
 
