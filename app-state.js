@@ -372,8 +372,8 @@ function makeCtx(){var best=state.bestStreak||0;state.quests.forEach(function(q)
 var skinKeys=[];
 function themeName(){return document.documentElement.getAttribute('data-theme')==='light'?'light':'dark';}
 /* styles that were replaced: whoever had one gets its successor */
-var UIOLD={blocky:'neon',pixelrpg:'ronin'};
-var UISTYLES=[['classic','Classic','Soft cards, bottom bar'],['arcade','Arcade','Pixel 8-bit game menu'],['bloom','Bloom','Cozy and soft, like a farming game'],['ronin','Ronin','Ink, paper and a red sun'],['neon','Neon','Clean cyberpunk, dark with neon light'],['console','Console','Sleek game-console home screen']];
+var UIOLD={blocky:'neon',pixelrpg:'comic',ronin:'comic',console:'astral'};
+var UISTYLES=[['classic','Classic','Soft cards, bottom bar'],['arcade','Arcade','Pixel 8-bit game menu'],['bloom','Bloom','Cozy and soft, like a farming game'],['comic','Comic','Bold panels, thick lines and big colours'],['neon','Neon','Clean cyberpunk, dark with neon light'],['astral','Astral','Deep space, stars and a ringed planet']];
 function applyTheme(){var p=state?state.theme:'light',light=p==='light'||(p==='system'&&window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);
   document.documentElement.setAttribute('data-theme',light?'light':'dark');
   if(state&&UIOLD[state.ui])state.ui=UIOLD[state.ui];

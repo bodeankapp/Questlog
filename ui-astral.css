@@ -1,0 +1,154 @@
+/* astral interface style: deep space. A ringed planet over every page, frosted night panels, and progress as a line of stars with one bright star where you are.
+   Light theme: the same sky in the morning. Pictures: art/astral.jpg and art/astral-day.jpg, our own (tools/astral_art.py). Every rule starts with :root[data-ui="astral"] */
+@import url('https://fonts.googleapis.com/css2?family=Marcellus&family=Manrope:wght@500;600;700;800&display=swap');
+
+:root[data-ui="astral"],:root[data-ui="astral"][data-theme=dark]{--disp:"Marcellus",serif;--ui:"Manrope",sans-serif;--bg:#080818;--panel:rgba(16,16,42,.80);--panel2:rgba(60,58,120,.45);--line:rgba(190,180,255,.16);--line2:rgba(200,190,255,.32);--fg:#f4f2ff;--muted:#b3b0d6;--accent:#b79bff;--a2:#6fe6ff;--accent-ink:#120a2c;--accent-text:#cbb8ff;--danger:#ff8095;--good:#8ff0ff;--track:rgba(190,190,255,.15);--body:#ff9a76;--mind:#7cc4ff;--craft:#6ff0c8;--career:#c3a4ff;--spirit:#ff93cf;--ring:#fff;--glow:rgba(170,140,255,.5);--shadow:none;--shadow-lg:0 20px 60px #000;--toast-bg:#1a1940;--toast-fg:#fff;color-scheme:dark;--r-l:18px;--r-m:18px;--r-s:15px;--jr:18px;--hr:18px}
+/* base: big, clean, readable */
+:root[data-ui="astral"] body{font:500 16px/1.5 var(--ui);background:var(--bg);}
+:root[data-ui="astral"] .disp{font-family:var(--disp);text-transform:none;letter-spacing:-.01em;font-weight:700}
+:root[data-ui="astral"] .top h1{font:800 28px/1.1 var(--disp);letter-spacing:-.02em;text-transform:none;color:var(--fg)}
+:root[data-ui="astral"] h2.disp,:root[data-ui="astral"] .phead h2{font-family:var(--disp);font-weight:800;letter-spacing:-.015em;text-transform:none}
+:root[data-ui="astral"] .cap{font:600 14px/1.35 var(--ui);color:var(--muted)}
+:root[data-ui="astral"] .small{font-size:13.5px}
+:root[data-ui="astral"] .qt,:root[data-ui="astral"] .todo .qt{font:600 16px/1.35 var(--ui)}
+:root[data-ui="astral"] :focus-visible{outline:2.5px solid var(--ring);outline-offset:3px;box-shadow:0 0 18px var(--glow)}
+
+/* tiles: frosted glass, big radius */
+:root[data-ui="astral"] .card,
+:root[data-ui="astral"] .boss,
+:root[data-ui="astral"] .mo,
+:root[data-ui="astral"] .item,
+:root[data-ui="astral"] .q,
+:root[data-ui="astral"] .ach{border-radius:22px;border:1px solid var(--line);background:var(--panel);box-shadow:var(--shadow)}
+:root[data-ui="astral"] .stage3d{border-radius:20px;border:1px solid var(--line2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05),0 0 40px var(--hero-bg-glow)}
+:root[data-ui="astral"] .hname{font:800 20px/1.1 var(--disp)}
+/* the hero stage is always dark, so its level pill stays light in both themes */
+
+:root[data-ui="astral"] .pill{font:700 12px/1.6 var(--ui);letter-spacing:.06em;border-radius:999px;border:1.5px solid var(--accent-text);color:var(--accent-text);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+:root[data-ui="astral"] .stat3 b{font:800 28px/1.15 var(--disp);letter-spacing:-.02em}
+:root[data-ui="astral"] .stat3>div+div{border-left:1px solid var(--line)}
+:root[data-ui="astral"] .menu li+li,
+:root[data-ui="astral"] .tsep{border-top:1px solid var(--line)}
+:root[data-ui="astral"] .num,:root[data-ui="astral"] .stat3 b{font-variant-numeric:tabular-nums}
+
+/* buttons: soft rounded, primary is a lit console button */
+:root[data-ui="astral"] .btn{border-radius:14px;border:1px solid var(--line2);background:var(--panel2);color:var(--fg);font:600 14.5px var(--ui);transition:transform .12s,box-shadow .12s,border-color .12s}
+:root[data-ui="astral"] .btn:hover{border-color:var(--ring);box-shadow:0 0 0 2px color-mix(in srgb,var(--ring) 35%,transparent)}
+:root[data-ui="astral"] .btn:active{transform:scale(.97)}
+:root[data-ui="astral"] .btn.pri{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 85%,#fff) 0%,var(--accent) 100%);border-color:transparent;color:var(--accent-ink);box-shadow:0 6px 20px var(--glow)}
+:root[data-ui="astral"] .btn.pri:hover{box-shadow:0 0 0 2.5px var(--ring),0 6px 24px var(--glow)}
+:root[data-ui="astral"] .btn.ghost{background:transparent;border-color:transparent}
+:root[data-ui="astral"] .btn.dng{color:var(--danger)}
+:root[data-ui="astral"] .btn[disabled]{box-shadow:none;opacity:.55}
+/* disabled main button ('Finish all steps to claim'): neutral and readable, not a faded blue */
+:root[data-ui="astral"] .btn.pri[disabled]{background:var(--panel2);color:var(--muted);border:1.5px dashed var(--line2);box-shadow:none;opacity:1;cursor:default}
+
+/* chips and the Day / Week / Month / Year switch: the selected tab gets the focus ring */
+:root[data-ui="astral"] .chip,:root[data-ui="astral"] .sg{border-radius:999px;border:1px solid var(--line2);background:var(--panel2);color:var(--fg);font:600 14px var(--ui)}
+:root[data-ui="astral"] .chip[aria-pressed="true"],:root[data-ui="astral"] .sg[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ring),0 0 16px var(--glow)}
+
+/* checkmarks: rounded squares that light up */
+:root[data-ui="astral"] .check::before{border-radius:9px;border:2px solid var(--line2);background:transparent}
+:root[data-ui="astral"] .check[aria-pressed="true"]::before{background:var(--good);border-color:var(--good);box-shadow:0 0 14px color-mix(in srgb,var(--good) 60%,transparent)}
+:root[data-ui="astral"] .check[aria-pressed="true"]{color:#04150d}
+:root[data-ui="astral"] .todo.done .qt{color:var(--muted)}
+:root[data-ui="astral"] .more{border-radius:12px}
+
+/* progress bars: thin, bright, glowing tip */
+:root[data-ui="astral"] .bar{height:8px;border-radius:99px;background:var(--track)}
+:root[data-ui="astral"] .bar i{border-radius:99px;background:var(--c,linear-gradient(90deg,var(--accent),var(--a2)));box-shadow:0 0 12px var(--glow)}
+
+/* forms */
+:root[data-ui="astral"] input[type=text],:root[data-ui="astral"] input[type=date],:root[data-ui="astral"] input[type=time],:root[data-ui="astral"] input[type=number]:not(.tmin),
+:root[data-ui="astral"] input[type=datetime-local],:root[data-ui="astral"] input[type=email],:root[data-ui="astral"] input[type=password],:root[data-ui="astral"] select,:root[data-ui="astral"] textarea{
+  border-radius:14px;border:1px solid var(--line2);background:var(--panel2);color:var(--fg);font:500 15px var(--ui)}
+:root[data-ui="astral"] input:focus,:root[data-ui="astral"] select:focus,:root[data-ui="astral"] textarea:focus{outline:0;border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in srgb,var(--ring) 30%,transparent),0 0 16px var(--glow)}
+
+/* menu rows */
+:root[data-ui="astral"] .mrow{border-radius:16px;font:600 15px var(--ui)}
+:root[data-ui="astral"] .mrow:active{background:var(--panel2)}
+:root[data-ui="astral"] .mrow svg{color:var(--accent-text)}
+:root[data-ui="astral"] .mo b{font:800 22px/1.15 var(--disp)}
+:root[data-ui="astral"] .sech .cap{color:var(--fg)}
+
+/* bottom bar: a floating glass dock, the current tab is lit */
+
+/* trophy-style popups: toasts, companion box, unlock card, sheets, modals */
+:root[data-ui="astral"] .toast{border-radius:16px;background:var(--toast-bg);color:var(--toast-fg);font:600 14px var(--ui);border:1px solid rgba(255,255,255,.10);box-shadow:var(--shadow-lg)}
+:root[data-ui="astral"] .cbub{border-radius:18px;border:1px solid var(--line2);background:color-mix(in srgb,var(--bg) 82%,transparent);font:600 14px var(--ui);box-shadow:var(--shadow-lg)}
+:root[data-ui="astral"] .cbub-av{background:color-mix(in srgb,var(--accent) 22%,var(--panel2))}
+:root[data-ui="astral"] .celeb{border-radius:18px;border:1px solid var(--line2);background:color-mix(in srgb,var(--bg) 85%,transparent);box-shadow:var(--shadow-lg),0 0 30px var(--glow)}
+:root[data-ui="astral"] .celeb-ic{border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#e7a83a 60%,#9a6512);color:#3a2400;box-shadow:0 0 18px rgba(255,200,90,.55)}
+:root[data-ui="astral"] .celeb .cap{color:var(--accent-text)}
+:root[data-ui="astral"] .celeb-b b{font:800 17px/1.25 var(--disp)}
+:root[data-ui="astral"] .sheet-card{border-radius:26px;border:1px solid var(--line2);background:color-mix(in srgb,var(--bg) 88%,transparent);box-shadow:var(--shadow-lg)}
+:root[data-ui="astral"] .sheet-card h2{font:800 24px/1.15 var(--disp);text-transform:none}
+:root[data-ui="astral"] .sheet-card li::marker,:root[data-ui="astral"] .gl li::marker{color:var(--accent-text)}
+:root[data-ui="astral"] .modal>div{border-radius:24px;border:1px solid var(--line2);background:color-mix(in srgb,var(--bg) 92%,transparent);box-shadow:var(--shadow-lg)}
+:root[data-ui="astral"] .tour-tip{border-radius:20px}
+:root[data-ui="astral"] .updb{border-radius:18px;box-shadow:0 6px 20px var(--glow)}
+
+/* quotes in sentence case */
+:root[data-ui="astral"] .quote{border-radius:22px;border:1px solid var(--line)}
+:root[data-ui="astral"] .quote p{font:800 22px/1.25 var(--disp);text-transform:none;letter-spacing:-.01em}
+:root[data-ui="astral"] .quote.long p,:root[data-ui="astral"] .quote.qsm p{font-size:16px}
+
+@media (prefers-reduced-motion:reduce){:root[data-ui="astral"] .btn{transition:none}}
+
+/* dark: frosted tiles catch a thin light edge on top so they float above the ambient glow (colour/shadow only) */
+:root[data-ui="astral"][data-theme="dark"] .card{box-shadow:inset 0 1px 0 rgba(255,255,255,.09),var(--shadow)}
+:root[data-ui="astral"][data-theme="dark"] .fs{background:var(--panel2);border-color:var(--line)}
+
+/* Home and the menu bar */
+:root[data-ui="astral"] .lvr b{font-size:19px;font-weight:700}:root[data-ui="astral"] .stage3d.home3d{border:0;border-radius:0 0 22px 22px;box-shadow:none}:root[data-ui="astral"] .who .hname{font-size:18px}
+:root[data-ui="astral"] .shh,:root[data-ui="astral"] .sg2[aria-pressed="true"]{font-family:var(--disp);font-weight:700}
+:root[data-ui="astral"] .sgs i.on{background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 60%,var(--a2)));box-shadow:0 0 10px var(--glow)}
+:root[data-ui="astral"] .nb[aria-current="page"] .nbi{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--ring) 70%,transparent),0 0 16px var(--glow)}
+
+:root[data-ui="astral"] :is(.addb,.tw-h,.tw-o,.hs-chip,.hd,.hd-a,.st-c,.fg-g,.fg-m,.fg-l li,.wd,.mood button,.aq-ld,.tour-tip,.foldr,.potc,.cp-av,.gt,.hbar,.bty,.lkb,.lkc,.weak,.aq-po,.aq-st,.aq-row,.aq-seg button,.aq-why,.aq-d,.sg2,.today .todo,.hbox .todo,.todo,.q,.ach,.item,.card,.btn,.chip,.sg,.mrow){border-radius:18px!important}
+:root[data-ui="astral"] body{isolation:isolate}:root[data-ui="astral"] .card{box-shadow:none}:root[data-ui="astral"] .stage3d:is(.home3d,.hstage){border:0;border-radius:0!important;box-shadow:none}
+
+:root[data-ui="astral"] body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(art/astral.jpg) center/cover}
+:root[data-ui="astral"] .top h1,:root[data-ui="astral"] h2.disp,:root[data-ui="astral"] .phead h2,:root[data-ui="astral"] .hbr h2{font:400 31px/1.1 var(--disp)!important;letter-spacing:.02em}
+:root[data-ui="astral"] .card{box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+:root[data-ui="astral"] .btn{border-radius:99px!important}
+:root[data-ui="astral"] .btn.pri:not([disabled]){background:linear-gradient(100deg,#d8c4ff,#a98bff 45%,#74dfff);color:#120a2c;border:0;box-shadow:0 0 26px rgba(150,130,255,.45);font-weight:700}
+:root[data-ui="astral"] .chip,:root[data-ui="astral"] .sg,:root[data-ui="astral"] .sg2,:root[data-ui="astral"] .aq-seg button{border-radius:99px!important}
+:root[data-ui="astral"] .bar{height:12px;overflow:visible;border-radius:0;background:radial-gradient(circle,rgba(210,205,255,.55) 0 2px,transparent 2.6px) 0 50%/12.5% 100%,linear-gradient(rgba(200,195,255,.25),rgba(200,195,255,.25)) 0 50%/100% 1px no-repeat}
+:root[data-ui="astral"] .bar i{position:relative;border-radius:0;box-shadow:none;background:linear-gradient(90deg,transparent,var(--c,#b79bff)) 0 50%/100% 2px no-repeat}
+:root[data-ui="astral"] .bar i::after{content:"";position:absolute;right:-9px;top:-3px;width:18px;height:18px;background:#fff;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%)}
+:root[data-ui="astral"] .cp-bar{background:rgba(200,195,255,.25);height:2px;margin:18px 0}
+:root[data-ui="astral"] .cp-bar i{position:relative;background:linear-gradient(90deg,transparent,#cbb8ff)}
+:root[data-ui="astral"] .cp-bar i::after{content:"";position:absolute;right:-10px;top:-9px;width:20px;height:20px;background:#fff;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%)}
+:root[data-ui="astral"] .sgs i.on{background:linear-gradient(90deg,#a98bff,#74dfff);box-shadow:0 0 12px rgba(150,130,255,.6)}
+:root[data-ui="astral"] .check::before{border-radius:50%;border:1.5px solid rgba(210,200,255,.45)}
+:root[data-ui="astral"] .check[aria-pressed="true"]{color:transparent}
+:root[data-ui="astral"] .check[aria-pressed="true"]::before{width:40px;height:40px;border:0;border-radius:0;box-shadow:none;background:radial-gradient(circle,#fff 0 12%,#d9ccff 26%,#8fe9ff 60%);clip-path:polygon(50% 0,57% 34%,72% 28%,66% 43%,100% 50%,66% 57%,72% 72%,57% 66%,50% 100%,43% 66%,28% 72%,34% 57%,0 50%,34% 43%,28% 28%,43% 34%)}
+:root[data-ui="astral"] :is(.chip,.sg,.sg2,.aq-seg button)[aria-pressed="true"]{background:#f4f2ff;color:#15123a;border-color:#f4f2ff;box-shadow:0 0 18px rgba(170,140,255,.4)}
+:root[data-ui="astral"] .nav{background:rgba(10,10,28,.94);border-top:1px solid rgba(190,180,255,.18)}
+:root[data-ui="astral"] .nb[aria-current="page"] .nbi{background:rgba(183,155,255,.2);color:#e2d6ff;box-shadow:0 0 18px rgba(170,140,255,.45)}
+:root[data-ui="astral"] .lvr b,:root[data-ui="astral"] .stat3 b,:root[data-ui="astral"] .shh{font-family:var(--ui);font-weight:700}
+:root[data-ui="astral"] .home3d{-webkit-mask:linear-gradient(#000 72%,transparent);mask:linear-gradient(#000 72%,transparent)}:root[data-ui="astral"][data-theme="light"]{--bg:#dcd8f6;--panel:rgba(255,255,255,.86);--panel2:#efecfd;--line:rgba(60,40,130,.15);--line2:rgba(60,40,130,.32);--fg:#1b1540;--muted:#57507e;--accent:#6a45d8;--a2:#1a8fb5;--accent-ink:#fff;--accent-text:#5a37c4;--danger:#c02a4c;--good:#0e7f9e;--track:rgba(70,50,150,.16);--body:#c4511c;--mind:#2468c8;--craft:#0b8567;--career:#7141cf;--spirit:#c03488;--ring:#4a2bb0;--glow:rgba(106,69,216,.28);--shadow-lg:0 18px 48px rgba(50,30,120,.25);--toast-bg:#1f1850;--toast-fg:#fff;color-scheme:light;}
+
+:root[data-ui="astral"][data-theme="light"] body::before{background:url(art/astral-day.jpg) center/cover}
+:root[data-ui="astral"][data-theme="light"] .btn.pri:not([disabled]){background:linear-gradient(100deg,#7d55ea,#5a37c4 60%,#2f7fc4);color:#fff}
+:root[data-ui="astral"][data-theme="light"] .bar{background:radial-gradient(circle,rgba(70,45,150,.5) 0 2px,transparent 2.6px) 0 50%/12.5% 100%,linear-gradient(rgba(70,45,150,.28),rgba(70,45,150,.28)) 0 50%/100% 1px no-repeat}
+:root[data-ui="astral"][data-theme="light"] .bar i::after,:root[data-ui="astral"][data-theme="light"] .cp-bar i::after{background:#4a2bb0}
+:root[data-ui="astral"][data-theme="light"] .cp-bar{background:rgba(70,45,150,.28)}
+:root[data-ui="astral"][data-theme="light"] .cp-bar i{background:linear-gradient(90deg,transparent,#6a45d8)}
+:root[data-ui="astral"][data-theme="light"] .check::before{border-color:rgba(70,45,150,.45)}
+:root[data-ui="astral"][data-theme="light"] .check[aria-pressed="true"]::before{background:radial-gradient(circle,#fff 0 8%,#9b78ff 24%,#5a37c4 60%)}
+:root[data-ui="astral"][data-theme="light"] :is(.chip,.sg,.sg2,.aq-seg button)[aria-pressed="true"]{background:#2a1f63;color:#fff;border-color:#2a1f63}
+:root[data-ui="astral"][data-theme="light"] .nav{background:rgba(250,248,255,.96);border-top-color:rgba(60,40,130,.16)}
+:root[data-ui="astral"][data-theme="light"] .nb[aria-current="page"] .nbi{background:#6a45d8;color:#fff}
+/* a finished habit: the star lights up */
+:root[data-ui="astral"] .check.jpaint::before{animation:starup .6s cubic-bezier(.2,1.3,.4,1)}
+@keyframes starup{0%{transform:scale(0) rotate(-90deg)}55%{transform:scale(1.45) rotate(8deg)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){:root[data-ui="astral"] .check.jpaint::before{animation:none}}
+
+/* details */
+:root[data-ui="astral"]{--nf:var(--ui)}:root[data-ui="astral"] :is(.hs-pow b,.wd b,.stat3 b,.is-st b,.fg-g b,.gt-n,b.disp,.num.disp){font-family:var(--ui)!important;font-weight:800;letter-spacing:-.01em}
+:root[data-ui="astral"] :is(.modal>div,.sheet-card){background:var(--sheet)!important}
+:root[data-ui="astral"] .ach.lock{opacity:.8}:root[data-ui="astral"] .x{font-size:24px;font-family:system-ui,sans-serif}
+:root[data-ui="astral"]{--sheet:#141238}:root[data-ui="astral"][data-theme="light"]{--sheet:#f6f4ff}
+:root[data-ui="astral"] .check::before{border-radius:50%!important}:root[data-ui="astral"] .check[aria-pressed="true"]::before{border-radius:0!important}

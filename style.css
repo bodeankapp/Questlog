@@ -254,7 +254,7 @@ button.banner{cursor:pointer}.banner>svg{width:44px;height:44px;flex:none;color:
 /* the lists: no boxes around them on the plain styles; the pixel styles keep a panel, their page background is too busy for text */
 #app>.card.today,#app>.card.hbox{margin-top:4px}
 #app>.card.hbox{margin-top:20px}
-:root:is([data-ui="classic"],[data-ui="bloom"],[data-ui="console"]) #app>:is(.card.today,.card.hbox){padding:0;border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+:root:is([data-ui="classic"],[data-ui="bloom"]) #app>:is(.card.today,.card.hbox){padding:0;border:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .hhd,.shd{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px}
 .shh{font:700 20px/1.2 var(--ui);letter-spacing:-.01em}
 .seg2{display:flex;align-items:center;gap:clamp(8px,3.4vw,14px);min-width:0}
@@ -836,7 +836,7 @@ button.fl{cursor:pointer;touch-action:manipulation}.fl:focus-visible{outline:3px
 .uim-s{display:grid;grid-template-rows:1fr 14px;gap:5px;width:100%;height:68px;padding:9px;border-radius:14px;background:var(--a);box-shadow:0 0 0 1px var(--line2);grid-template-columns:1fr 1fr}
 .uim-s i{border-radius:6px;background:var(--b);box-shadow:0 0 0 1px rgba(110,110,160,.16)}.uim-s i:first-child{grid-column:1/-1}.uim-s i:last-child{background:var(--c)}
 .uim[aria-pressed=true] .uim-s{box-shadow:0 0 0 3px var(--accent)}.uim[aria-pressed=true] b{color:var(--accent-text)}
-.um-arcade,.um-arcade i{border-radius:0!important}.um-neon,.um-neon i,.um-ronin,.um-ronin i{border-radius:3px!important}.um-arcade i{box-shadow:2px 2px 0 #000}.um-bloom i,.um-console i{border-radius:10px}
+.um-arcade,.um-arcade i,.um-comic,.um-comic i{border-radius:0!important}.um-neon,.um-neon i{border-radius:3px!important}.um-arcade i{box-shadow:2px 2px 0 #000}.um-bloom i,.um-astral i{border-radius:10px}
 :root[data-theme="light"] .qc .stp.s-wait{color:#855500}:root[data-theme="light"] .qc .stp.s-doing{color:#235bb8}:root[data-theme="light"] .qc .stp.s-block{color:#b02c2c}
 /* the same screens in the other interface styles: their own corners and frames, and letters that stay readable */
 :root[data-ui] .qhd .idea{background:var(--panel2);color:var(--fg)}
@@ -864,7 +864,6 @@ button.fl{cursor:pointer;touch-action:manipulation}.fl:focus-visible{outline:3px
 .nwb::before{content:"!"}
 .nwb.nw-up{background:#58c98a;color:#06210f}:root[data-theme="light"] .nwb.nw-up{background:#147a48;color:#fff}
 
-:root[data-ui="console"][data-theme="dark"] .nwb:not(.nw-up){background:#1f6fe6}
 .nw-pop{animation:nwpop .34s cubic-bezier(.3,1.5,.6,1) both}@keyframes nwpop{from{transform:scale(0)}to{transform:scale(1)}}
 .nw-nav,.nw-cor,.nw-cell,.nw-card,.nw-low,.nw-out{position:absolute;z-index:4}
 .nb,.petc,.bgc,.bc-go,[data-act="skin"]{position:relative}.nw-sk{scroll-margin-top:calc(var(--sa-top) + 12px)}
@@ -885,8 +884,8 @@ button.fl{cursor:pointer;touch-action:manipulation}.fl:focus-visible{outline:3px
 @media (max-width:379px){:root{--ht:54px;--hx:8px}:root:is([data-ui="arcade"]){--ht:50px;--hx:6px}}
 :root[data-ui] .stage3d.hstage{height:424px;color:#f4f1ff}
 /* soft styles: from edge to edge, no frame around a frame */
-:root:is([data-ui="classic"],[data-ui="bloom"],[data-ui="console"],[data-ui="neon"],[data-ui="ronin"]) .stage3d.hstage{margin:0 calc(-1*max(16px,var(--sa-right))) 0 calc(-1*max(16px,var(--sa-left)));border:0;border-radius:0 0 28px 28px;box-shadow:none}
-:root:is([data-ui="classic"],[data-ui="bloom"],[data-ui="console"],[data-ui="neon"],[data-ui="ronin"]) #app>.hstage:first-child{margin-top:-16px}
+:root:is([data-ui="classic"],[data-ui="bloom"],[data-ui="neon"],[data-ui="astral"],[data-ui="comic"]) .stage3d.hstage{margin:0 calc(-1*max(16px,var(--sa-right))) 0 calc(-1*max(16px,var(--sa-left)));border:0;border-radius:0 0 28px 28px;box-shadow:none}
+:root:is([data-ui="classic"],[data-ui="bloom"],[data-ui="neon"],[data-ui="astral"],[data-ui="comic"]) #app>.hstage:first-child{margin-top:-16px}
 /* framed styles: a little wider than the text column, so the hero keeps his room between the tiles */
 :root:is([data-ui="arcade"]) .stage3d.hstage{margin:0 -10px 6px}
 /* the hero stands between the top line and the power number */
@@ -1001,7 +1000,7 @@ button.fl{cursor:pointer;touch-action:manipulation}.fl:focus-visible{outline:3px
 /* ---------- Home in boxes: every tab, the day bar, the bounty, each habit, event and task has its own box ---------- */
 :root{--bx:var(--card-bg,var(--panel));--bxl:var(--card-line,var(--line));--bxi:var(--tile-bg,var(--panel2));--bxil:var(--tile-line,var(--line))}
 #app>.card.today{margin-top:12px}#app>.card.hbox{margin-top:16px}
-:root:is([data-ui="classic"],[data-ui="bloom"],[data-ui="console"]) #app>.card.hbox{padding:8px 14px 14px;border:1px solid var(--bxl);border-radius:var(--r-l);background:var(--bx);box-shadow:var(--card-shadow,var(--shadow))}
+:root:is([data-ui="classic"],[data-ui="bloom"]) #app>.card.hbox{padding:8px 14px 14px;border:1px solid var(--bxl);border-radius:var(--r-l);background:var(--bx);box-shadow:var(--card-shadow,var(--shadow))}
 .hhd{display:block;min-height:0}:root .seg2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 :root .sg2,:root .sg2[aria-pressed]{min-width:0;min-height:48px;padding:0 2px;border:1px solid var(--bxl);border-radius:var(--r-m);background:var(--bx);color:var(--muted);font-size:15px;font-weight:600;letter-spacing:0;transition:transform .08s}.sg2:active{transform:scale(.96)}
 :root .sg2[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink);font-weight:700}
