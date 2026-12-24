@@ -175,7 +175,7 @@ function homeView(){var L=lvl(),p=BOSS.progress(state.xp,lvlCap()),t=today(),ag=
     '<button class="hstk num'+(ui.stkBump?' bump':'')+'" data-act="streak" aria-label="'+day+' day'+(day===1?'':'s')+' in a row. Show your streak">'+ic('flame')+streakDay(day)+'</button><span class="gold num" aria-label="'+state.gold+' gold"><i class="coin"></i>'+fmtN(state.gold)+'</span></div></div></section>';
   var banner=comebackBanner()+cpCard()+chestSlider();
   var todayCard=goalsCard(ag,t);
-  return updBanner()+(ui.form?formHtml():'')+(ui.evForm?eventForm():'')+head+banner+s3Card()+todayCard+
+  return updBanner()+(ui.form?formHtml():'')+(ui.evForm?eventForm():'')+head+banner+s3Card()+todayCard+roadHome()+
    quoteHtml(FEAT.quoteOfDay(t),true,true);}
 function shopView(){shopSync();var stock=shopStock(),sold=state.shop.sold;
   return backBar('Shop')+(typeof ITEMART!=='undefined'?'<div class="shophero" aria-hidden="true">'+ITEMART.svg('axe',{size:62,cls:'sh-l'})+ITEMART.svg('gold-pile',{size:96})+ITEMART.svg('sword',{size:62,cls:'sh-r'})+'</div>':'')+'<div class="card"><div class="row sp"><span class="cap">Your gold</span><b class="num" style="font-size:20px">'+state.gold+' <i class="coin"></i></b></div><div class="row sp" style="margin-top:6px"><span class="cap">Forge shards</span><b class="num" style="color:var(--accent-text)">'+state.shards+' · '+state.shards2+' · '+state.shards3+'</b></div><p class="small muted" style="margin:6px 0 0">Earn gold from quests, chests and bosses. Sell gear from Storage on the Hero tab. Gear changes every day. Forge shards restock every Monday.</p></div>'+

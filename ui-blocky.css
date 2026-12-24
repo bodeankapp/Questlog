@@ -4,7 +4,7 @@
 
 :root[data-ui="blocky"]{
   --pix:'Silkscreen','Courier New',ui-monospace,monospace;
-  --disp:'Silkscreen','Courier New',ui-monospace,monospace;
+  --disp:var(--ui);
   --ui:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
   --bw:3px;
   /* dark: deepslate cave */
@@ -15,9 +15,9 @@
   --shadow:0 4px 0 rgba(0,0,0,.55);--shadow-lg:0 6px 0 rgba(0,0,0,.6);
   --hi:rgba(255,255,255,.28);--lo:rgba(0,0,0,.55);--edge:#000;
   --slot:#262626;--slot-hi:#5a5a5a;--slot-lo:#0d0d0d;
-  --tex:conic-gradient(from 90deg at 50% 50%,rgba(0,0,0,.10) 25%,rgba(255,255,255,.05) 0 50%,rgba(0,0,0,.04) 0 75%,rgba(255,255,255,.07) 0) 0 0/8px 8px,
-        conic-gradient(from 0deg at 50% 50%,rgba(0,0,0,.06) 25%,transparent 0 50%,rgba(255,255,255,.04) 0 75%,transparent 0) 4px 4px/12px 12px;
-  --bgtex:conic-gradient(from 90deg at 50% 50%,rgba(255,255,255,.035) 25%,rgba(0,0,0,.12) 0 50%,rgba(255,255,255,.02) 0 75%,rgba(0,0,0,.08) 0) 0 0/16px 16px,
+  --tex:conic-gradient(from 90deg at 50% 50%,rgba(0,0,0,.04) 25%,rgba(255,255,255,.02) 0 50%,rgba(0,0,0,.015) 0 75%,rgba(255,255,255,.028) 0) 0 0/8px 8px,
+        conic-gradient(from 0deg at 50% 50%,rgba(0,0,0,.025) 25%,transparent 0 50%,rgba(255,255,255,.015) 0 75%,transparent 0) 4px 4px/12px 12px;
+  --bgtex:conic-gradient(from 90deg at 50% 50%,rgba(255,255,255,.015) 25%,rgba(0,0,0,.05) 0 50%,rgba(255,255,255,.01) 0 75%,rgba(0,0,0,.035) 0) 0 0/16px 16px,
           conic-gradient(from 0deg at 50% 50%,rgba(0,0,0,.10) 25%,transparent 0 50%,rgba(255,255,255,.025) 0 75%,transparent 0) 8px 8px/24px 24px;
   --wood:#6b4a2b;--wood-fg:#f6efe6;--wood-muted:#e2d3c0;
   --woodtex:repeating-linear-gradient(180deg,transparent 0 30px,rgba(0,0,0,.42) 30px 32px,rgba(255,255,255,.08) 32px 33px,transparent 33px),
@@ -47,7 +47,7 @@
 :root[data-ui="blocky"] #app{--pad:14px;max-width:480px}
 :root[data-ui="blocky"] .top h1{font:400 24px/1.2 var(--pix);letter-spacing:.02em;color:#fff;text-shadow:3px 3px 0 #000}
 :root[data-ui="blocky"] .cap{font:700 14px/1.4 var(--ui);color:var(--muted)}
-:root[data-ui="blocky"] .disp{font-family:var(--pix);font-weight:400;letter-spacing:.01em;line-height:1.25}
+:root[data-ui="blocky"] .disp{font-family:var(--ui);font-weight:400;letter-spacing:0;line-height:1.25}
 :root[data-ui="blocky"] h2.disp{color:var(--fg)}
 :root[data-ui="blocky"] .backbar h2,:root[data-ui="blocky"] #app>.row>h2.disp{color:#fff!important;text-shadow:3px 3px 0 #000}
 :root[data-ui="blocky"] .small{font-size:14.5px}
@@ -76,7 +76,7 @@
 :root[data-ui="blocky"] .empty{border:2px dashed var(--line2);border-radius:0;background:rgba(0,0,0,.15)}
 :root[data-ui="blocky"] .qt{font:600 16px/1.3 var(--ui)}
 :root[data-ui="blocky"] .qm{font-size:13.5px;color:var(--muted)}
-:root[data-ui="blocky"] .stat3 b{font:400 16px/1.4 var(--pix)}
+:root[data-ui="blocky"] .stat3 b{font:600 16px/1.3 var(--ui)}
 :root[data-ui="blocky"] .stat3>div+div{border-left:2px solid var(--line)}
 :root[data-ui="blocky"] .menu li+li,:root[data-ui="blocky"] .todo+.todo,:root[data-ui="blocky"] .tsep{border-top:2px solid color-mix(in srgb,var(--edge) 35%,transparent)}
 :root[data-ui="blocky"] .sech .cap{color:#fff;text-shadow:2px 2px 0 #000}
@@ -135,12 +135,12 @@
 :root[data-ui="blocky"] .bar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(5.55% - 2px),#000 calc(5.55% - 2px) 5.55%);pointer-events:none;opacity:.85}
 :root[data-ui="blocky"] .ring{border-radius:0}
 :root[data-ui="blocky"] .ring>div{border-radius:0}
-:root[data-ui="blocky"] .ring b{font:400 24px var(--pix)}
+:root[data-ui="blocky"] .ring b{font:600 24px var(--ui)}
 
 /* ---------- hero card + stage ---------- */
 :root[data-ui="blocky"] .stage3d{border-radius:0;border:2px solid #000;box-shadow:inset 3px 3px 0 rgba(255,255,255,.18),inset -3px -3px 0 rgba(0,0,0,.5),0 4px 0 rgba(0,0,0,.45)}
 :root[data-ui="blocky"] .stage,:root[data-ui="blocky"] .stage.sm{border-radius:0}
-:root[data-ui="blocky"] .hh .hname,:root[data-ui="blocky"] .hname{font:400 16px/1.3 var(--pix);letter-spacing:.04em;text-transform:uppercase;text-shadow:2px 2px 0 #000}
+:root[data-ui="blocky"] .hh .hname,:root[data-ui="blocky"] .hname{font:600 16px/1.3 var(--ui);letter-spacing:0;text-transform:none;text-shadow:2px 2px 0 #000}
 :root[data-ui="blocky"] .halo{border-radius:0}
 :root[data-ui="blocky"] .gold{font:800 15px var(--ui);text-shadow:2px 2px 0 #000}
 :root[data-ui="blocky"] .tchip{border-radius:0;border:2px solid #000;font:700 13px var(--ui)}:root[data-ui="blocky"] .hbox .tchip{border:0}
@@ -150,7 +150,7 @@
 :root[data-ui="blocky"] .quote.qsm p{font-size:15px}
 
 /* ---------- menu rows ---------- */
-:root[data-ui="blocky"] .mrow{font:400 16px/1.4 var(--pix);min-height:54px;padding:12px 8px}
+:root[data-ui="blocky"] .mrow{font:600 16px/1.3 var(--ui);min-height:54px;padding:12px 8px}
 :root[data-ui="blocky"] .mrow svg{color:var(--accent-text)}
 :root[data-ui="blocky"] .mrow:active{background:var(--accent);color:#fff}
 
@@ -160,13 +160,13 @@
 :root[data-ui="blocky"] .toast{border-radius:0;border:2px solid #000;background:rgba(16,16,16,.95);color:#fff;font:600 15px/1.35 var(--ui);box-shadow:inset 2px 2px 0 rgba(255,255,255,.15),0 4px 0 rgba(0,0,0,.5)}
 :root[data-ui="blocky"] .modal{background:rgba(0,0,0,.72)}
 :root[data-ui="blocky"] .modal>div,:root[data-ui="blocky"] .sheet-card{border-radius:0;border:2px solid #000;background:var(--tex),var(--panel);color:var(--fg);box-shadow:inset 3px 3px 0 var(--hi),inset -3px -3px 0 var(--lo),0 6px 0 rgba(0,0,0,.55)}
-:root[data-ui="blocky"] .sheet-card h2{font:400 16px/1.4 var(--pix)}
+:root[data-ui="blocky"] .sheet-card h2{font:600 16px/1.3 var(--ui)}
 :root[data-ui="blocky"] .sheet-card ul{font-size:15.5px}
 :root[data-ui="blocky"] .cbub{border-radius:0;border:2px solid #000;background:rgba(16,16,16,.95);color:#fff;font:600 15px/1.35 var(--ui);box-shadow:inset 2px 2px 0 rgba(255,255,255,.15),0 4px 0 rgba(0,0,0,.5)}
 :root[data-ui="blocky"] .cbub-av{border-radius:0;background:#8b8b8b;box-shadow:inset 3px 3px 0 #373737,inset -3px -3px 0 #fff}
 :root[data-ui="blocky"] .celeb{border-radius:0;border:2px solid #000;background:rgba(16,16,16,.96);color:#fff;box-shadow:inset 2px 2px 0 rgba(255,255,255,.15),0 5px 0 rgba(0,0,0,.55)}
 :root[data-ui="blocky"] .celeb .cap{color:#ffd13b;text-shadow:2px 2px 0 #000}
-:root[data-ui="blocky"] .celeb-b b{font:400 16px/1.35 var(--pix);color:#ffd13b;text-shadow:2px 2px 0 #3a2a00}
+:root[data-ui="blocky"] .celeb-b b{font:600 16px/1.3 var(--ui);color:#ffd13b;text-shadow:2px 2px 0 #3a2a00}
 :root[data-ui="blocky"] .celeb-b .small{color:#cfcfcf}
 :root[data-ui="blocky"] .celeb-ic{border-radius:0;background:#8b8b8b;color:#1c1c1c;box-shadow:inset 3px 3px 0 #373737,inset -3px -3px 0 #fff}
 
@@ -174,17 +174,17 @@
 :root[data-ui="blocky"] .wd,:root[data-ui="blocky"] .md{border-radius:0}
 :root[data-ui="blocky"] .wd{border:2px solid var(--line)}
 :root[data-ui="blocky"] .wd span,:root[data-ui="blocky"] .mh{font:800 11px var(--ui)}
-:root[data-ui="blocky"] .wd b{font:400 16px var(--pix)}
+:root[data-ui="blocky"] .wd b{font:600 16px var(--ui)}
 :root[data-ui="blocky"] .md.tod{box-shadow:none;outline:2px solid var(--accent-text)}
-:root[data-ui="blocky"] .mo b{font:400 16px var(--pix)}
-:root[data-ui="blocky"] .timer{font:400 48px/1.2 var(--pix)}
+:root[data-ui="blocky"] .mo b{font:600 16px var(--ui)}
+:root[data-ui="blocky"] .timer{font:600 48px/1.3 var(--ui)}
 :root[data-ui="blocky"] .item{border-color:var(--rc,#000)}
 :root[data-ui="blocky"] .iname{font:700 15px/1.35 var(--ui)}
 :root[data-ui="blocky"] .rar{font:800 11px var(--ui);letter-spacing:.06em}
-:root[data-ui="blocky"] .uichoice b{font:400 16px/1.35 var(--pix)}
+:root[data-ui="blocky"] .uichoice b{font:600 16px/1.3 var(--ui)}
 :root[data-ui="blocky"] .uichoice[aria-pressed="true"]{outline:3px solid #fff;outline-offset:-1px;box-shadow:0 0 0 3px #000,inset 3px 3px 0 var(--hi),inset -3px -3px 0 var(--lo)}
 :root[data-ui="blocky"] .bcard{margin-bottom:14px}
-:root[data-ui="blocky"] .bc-t{font:400 16px/1.35 var(--pix)}
+:root[data-ui="blocky"] .bc-t{font:600 16px/1.3 var(--ui)}
 :root[data-ui="blocky"] .bc-go,:root[data-ui="blocky"] .fightbtn{border-radius:0;border:2px solid #000;font:700 15px var(--ui);box-shadow:inset 0 3px 0 rgba(255,255,255,.35),inset 0 -4px 0 rgba(0,0,0,.4)}
 :root[data-ui="blocky"] .arena{border-radius:0;border:2px solid #000}
 :root[data-ui="blocky"] .bub{border-radius:0;border:2px solid #000}
@@ -205,7 +205,7 @@
 
 /* Home and the menu bar: the scene runs edge to edge, the list sits on one stone panel, the menu is a flat hotbar */
 :root[data-ui="blocky"] .stage3d.home3d{border:0;border-bottom:3px solid #000;border-radius:0;box-shadow:none}
-:root[data-ui="blocky"] .lvr b{font-size:17px}:root[data-ui="blocky"] .hstk,:root[data-ui="blocky"] .hud .gold{font:800 16px var(--ui);text-shadow:2px 2px 0 #000;color:#fff}:root[data-ui="blocky"] .who .small{text-shadow:1px 1px 0 #000}:root[data-ui="blocky"] .hud .hname{font:400 16px/1.3 var(--pix);text-shadow:2px 2px 0 #000}
+:root[data-ui="blocky"] .lvr b{font-size:17px}:root[data-ui="blocky"] .hstk,:root[data-ui="blocky"] .hud .gold{font:800 16px var(--ui);text-shadow:2px 2px 0 #000;color:#fff}:root[data-ui="blocky"] .who .small{text-shadow:1px 1px 0 #000}:root[data-ui="blocky"] .hud .hname{font:600 16px/1.3 var(--ui);text-shadow:2px 2px 0 #000}
 :root[data-ui="blocky"] .cs{margin-top:14px;padding:6px 14px;border:2px solid var(--edge);background:var(--tex),var(--panel);box-shadow:inset var(--bw) var(--bw) 0 var(--hi),inset calc(-1*var(--bw)) calc(-1*var(--bw)) 0 var(--lo),0 4px 0 rgba(0,0,0,.45)}
 :root[data-ui="blocky"] #app>.card.today,:root[data-ui="blocky"] #app>.card.hbox{margin-top:14px;padding:8px 14px}
 :root[data-ui="blocky"] .sg2[aria-pressed="true"],:root[data-ui="blocky"] .shh{font-weight:800}
@@ -215,3 +215,7 @@
 :root[data-ui="blocky"] .nav{border-top:3px solid #000;background:var(--tex),var(--panel);box-shadow:inset 0 3px 0 var(--hi)}:root[data-ui="blocky"] .nb{font-weight:700}
 :root[data-ui="blocky"] .nbi{width:46px;height:36px;border-radius:0;border:2px solid #000;background:var(--slot);box-shadow:inset 2px 2px 0 var(--slot-lo),inset -2px -2px 0 var(--slot-hi);color:#e8e8e8}:root[data-ui="blocky"] .nb{gap:3px}
 :root[data-ui="blocky"] .nb[aria-current="page"] .nbi{background:var(--tex),var(--accent);color:#fff;outline:2px solid #fff;box-shadow:inset 2px 2px 0 rgba(255,255,255,.4),inset -2px -2px 0 rgba(0,0,0,.4)}
+
+:root[data-ui="blocky"] .hbr h2{font:400 20px/1.3 var(--pix)}:root[data-ui="blocky"] .mrow .small{font-weight:500}
+:root[data-ui="blocky"] :is(h2.disp,.phead h2){font:400 21px/1.3 var(--pix)!important;letter-spacing:0}:root[data-ui="blocky"] .aq-ttl,:root[data-ui="blocky"] b.disp{font-weight:700}
+:root[data-ui="blocky"] .disp{font-weight:700}

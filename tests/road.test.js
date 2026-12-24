@@ -8,7 +8,7 @@ const ev=(f,a)=>p.evaluate(f,a),card=()=>window.card(),shot=async n=>{if(SHOTS){
 /* o.h = [title, stat, days it exists, share of days done, extra]; the days are spread evenly */
 await ev(()=>{window.who=(o)=>{const t=today(),add=FEAT.addDays;state.onb=1;state.tourDone=1;state.tickHint=0;state.road=undefined;state.adv={};state.activity=[];state.quests=[];state.mastered=[];state.journal=[];state.history={};state.dismissedSuggestions=[];state.acceptedSuggestions=[];state.onbAnswers={area:[]};state.stats={body:100,mind:100,craft:100,career:100,spirit:100};state.xp=BOSS.cumXp(o.lv||10);
   (o.h||[]).forEach(([title,stat,age,r,x])=>{const q=Object.assign(mk('daily',title,stat,1),x||{});q.created=Date.now()-(age-1)*864e5;for(let i=age-1;i>=(o.gap||1);i--)if(Math.floor((i+1)*r)>Math.floor(i*r)&&FEAT.onDay(q,add(t,-i))){state.activity.push({d:add(t,-i),t:1,k:'habit',key:'q'+q.id,title,xp:5,m:1,st:stat,c:'daily'});q.lastDone=add(t,-i);}state.quests.push(q);});
-  Object.assign(state,o.s||{});RD.k='';ui.modal=null;ui.tab='plan';ui.qtab='quest';ui.sub=null;ui.form=null;ui.seenLv=lvl();commit();ui.modal=null;render();window.scrollTo(0,0);};
+  Object.assign(state,o.s||{});RD.k='';ui.modal=null;ui.tab='more';ui.qtab='quest';ui.sub='compass';ui.form=null;ui.seenLv=lvl();commit();ui.modal=null;render();window.scrollTo(0,0);};
  window.card=()=>{const e=document.querySelector('.rdc');return e.dataset.k+': '+e.querySelector('.rd-t').innerText.replace(/\s+/g,' ').trim()+' ['+[...e.querySelectorAll('.rd-b button')].map(x=>x.textContent).join('/')+']';};});
 const tap=s=>ev(s=>document.querySelector(s).click(),s);
 console.log('grow:',await ev(()=>['Read 10 pages','Reach 8,000 steps','Lees 10 bladzijdes','Focus block: 25 min','Bed at 22:30','Drink 2 litres of water','Gym','Fast 16 hours','Eat 500 calories less'].map(t=>ROAD.grow(t,1)||'-').join(' | ')));
@@ -20,6 +20,7 @@ await ev(o=>who(o),reader);console.log('ready:',await ev(card));await shot('grow
 console.log('likes:',await ev(()=>roadNow().likes.list.slice(0,3).map(x=>x.tag).join()),'| quests:',await ev(()=>advSug(3).map(x=>x.b.id+' ('+x.why+')').join(', ')));
 await tap('[data-act=rd-yes]');console.log('stepped:',await ev(()=>{const q=state.quests[0];return q.title+' streak kept '+(q.lastDone!==null)+' up '+state.road.up+' then '+roadNow().step.k;}));
 await ev(o=>who(o),reader);await tap('[data-act=rd-no]');console.log('not yet:',await ev(()=>roadNow().step.k!=='grow'||roadNow().step.q.title!=='Read 10 pages'));
+await ev(o=>{who(o);ui.tab='home';ui.sub=null;render();},reader);console.log('home:',await ev(()=>card()+' road '+!!document.querySelector('.rd-l')));await ev(()=>{ui.tab='plan';render();});console.log('quests page:',await ev(()=>document.querySelectorAll('.rdc').length));
 /* too much, too soon */
 await ev(()=>who({lv:9,h:[['Run 5 km','body',25,.2],['Make the bed','mind',10,.8],['Journal for one line','mind',9,.8]]}));console.log('slips:',await ev(card));await shot('small');await tap('[data-act=rd-yes]');console.log('smaller:',await ev(()=>state.quests[0].title+' up '+state.road.up));
 /* motivation gone */

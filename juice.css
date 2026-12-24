@@ -43,11 +43,11 @@
 .jc-shine{position:absolute;top:0;bottom:0;left:0;width:26%;transform:translate3d(-130%,0,0);background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent)}
 .jc-fx{position:absolute;inset:0;pointer-events:none}
 .jc-ring{position:absolute;border:3px solid currentColor;border-radius:var(--jr)}
-@media (max-height:620px){.jc-box{width:112px;height:112px}.jc-sh,.jc-ch{width:104px;height:104px}.jc-half .ia{width:104px!important;height:104px!important}.jc-sun{left:-84px;top:-84px;width:280px;height:280px}.jc-items{gap:7px}.jc-it{min-height:52px;padding:4px 10px}.jc .jc-tx b{font-size:13px;line-height:1.2}:root[data-ui="arcade"] #jchest .jc-tx b{font-size:15px;line-height:1;-webkit-line-clamp:4}}
-:root[data-ui="arcade"] .jc-tap{font:400 12px/1.4 var(--pix);border:var(--px) solid var(--edge)}
-:root[data-ui="arcade"] .jc-gold{font:400 18px/1.2 var(--pix)}
-:root[data-ui="arcade"] .jc-tx b,:root[data-ui="arcade"] .jc-rest{font:400 20px/1.05 var(--ui)}
-:root[data-ui="arcade"] .jc-tx span{font:400 9px/1.3 var(--pix);letter-spacing:0}
+@media (max-height:620px){.jc-box{width:112px;height:112px}.jc-sh,.jc-ch{width:104px;height:104px}.jc-half .ia{width:104px!important;height:104px!important}.jc-sun{left:-84px;top:-84px;width:280px;height:280px}.jc-items{gap:7px}.jc-it{min-height:52px;padding:4px 10px}.jc .jc-tx b{font-size:13px;line-height:1.2}:root[data-ui="arcade"] #jchest .jc-tx b{font-size:12px;line-height:1.3;-webkit-line-clamp:4}}
+:root[data-ui="arcade"] .jc-tap{font:600 16px/1.3 var(--ui);border:var(--px) solid var(--edge)}
+:root[data-ui="arcade"] .jc-gold{font:600 20px/1.3 var(--ui)}
+:root[data-ui="arcade"] .jc-tx b,:root[data-ui="arcade"] .jc-rest{font:500 15px/1.3 var(--ui)}
+:root[data-ui="arcade"] .jc-tx span{font:600 14px/1.3 var(--ui);letter-spacing:0}
 
 #app .xpl .bar i{transform-origin:0 50%}
 /* particles and the tick layer; never catches a tap */
@@ -63,8 +63,8 @@
 .j-crit{position:absolute;left:0;top:0;display:grid;justify-items:center;width:max-content;max-width:min(320px,calc(100vw - 32px));padding:9px 16px;border-radius:var(--jr);border:3px solid #2a1200;background:linear-gradient(180deg,#ffd257,#ff9f2e);color:#2a1200;text-align:center;opacity:0;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .j-crit b{font:900 21px/1.1 var(--ui);letter-spacing:-.01em}.j-crit span{font:700 13px/1.3 var(--ui)}
 .j-fin{padding:14px 22px}.j-fin b{font-size:28px}.j-fin span{font-size:14px;margin-top:3px}
-:root[data-ui="arcade"] .j-crit b{font:400 14px/1.4 var(--pix)}:root[data-ui="arcade"] .j-fin b{font-size:18px}:root[data-ui="arcade"] .j-crit span{font:400 20px/1.1 var(--ui)}
-:root[data-ui="arcade"] .j-xp{font:400 10px/1.5 var(--pix)}
+:root[data-ui="arcade"] .j-crit b{font:600 18px/1.3 var(--ui)}:root[data-ui="arcade"] .j-fin b{font-size:13.5px}:root[data-ui="arcade"] .j-crit span{font:500 15px/1.3 var(--ui)}
+:root[data-ui="arcade"] .j-xp{font:600 15px/1.3 var(--ui)}
 
 /* the Settings switch */
 .jsw{flex:none;position:relative;width:56px;height:44px;padding:0;border:0;background:transparent;cursor:pointer}
@@ -128,4 +128,4 @@
 .qf.done .jc-mouth{opacity:.4}.qf.done .jc-beam{opacity:.16}.qf.done .qf-sun{opacity:.45}
 @media (max-height:700px){.qf-t{font-size:23px}.qf .qf-t.long{font-size:17px}.qf-days b{font-size:24px}.qf-facts{display:none}.qf-up{width:96px;height:96px}.qf-up>img,.qf-up>svg,.qf-up>.spr{width:92px;height:92px}.qf-ug{inset:-34px}.qf-ut{padding:4px 14px 5px}.qf-ut b{font-size:15px}.qf-won{top:23%;gap:7px}.qf-it b{-webkit-line-clamp:1}.qf-it{padding:3px 4px 4px;width:80px}.qf-it span,.qf-it .spr,.qf-it svg{width:36px;height:36px}.qf-floor{transform:scale(.72)}.jc-tap:focus-visible{outline:2px solid #fff4d6;outline-offset:3px}
 .qf .qf-go{min-height:46px;bottom:calc(var(--sa-bottom) + 12px)}}
-:root[data-ui="arcade"] .qf-ut span,:root[data-ui="arcade"] .qf-cap{font:400 10px/1.4 var(--pix);letter-spacing:0}:root[data-ui="arcade"] .qf-t{font:400 19px/1.35 var(--pix)}
+:root[data-ui="arcade"] .qf-ut span,:root[data-ui="arcade"] .qf-cap{font:600 15px/1.3 var(--ui);letter-spacing:0}:root[data-ui="arcade"] .qf-t{font:600 21px/1.3 var(--ui)}

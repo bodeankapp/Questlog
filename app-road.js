@@ -1,4 +1,5 @@
-/* Herobit: the guiding thread on the Quests page. One small card with the one thing that helps most now, and under it the road from level 1 to 99.
+/* Herobit: the guiding thread. One small card with the one thing that helps most now, and under it the road from level 1 to 99.
+   The whole card lives in Progress > Compass. Under the habits on Home it only shows when there is something to do: a habit to grow or shrink, a new idea, a chest.
    It raises a habit once it is proven, makes one smaller when it does not fit, brings ideas that match what he likes, and goes quiet when all is well.
    Never called a tutorial or a main quest. The thinking is in road.js; quests are ranked by advSug (app-quests.js).
    state.road = {s:stretch he is in 0..9, up:times a habit got harder, at:day of the last change, z:{key:day it may come back}, no:{subject he said no to:1}, said:last thing the companion pointed at}
@@ -53,7 +54,9 @@ function roadIdea(v,r,want){var L=v.likes,st=STATS.map(function(s){return s[0];}
 
 /* ---------- the card ---------- */
 var RD_ACT={quest:'Pick one',own:'Write it',anchor:'Do it',journal:'Open'};
-function roadCard(quiet){var v=roadNow(),s=v.step,r=state.road,T='',B='',sm='',cap='',no='',q=s.q,ic_=ic('bulb');
+/* on Home: only what he can act on now, without the road under it. Never next to the question or the letter of the Compass */
+function roadHome(){var s=roadNow().step;return !state.onb||ui.form||cpCard()||comeback()||!/^(chest|grow|small|idea)$/.test(s.k)||s.k==='idea'&&roadHabits().length<3&&lvl()<5?'':roadCard(0,1);}
+function roadCard(quiet,bare){var v=roadNow(),s=v.step,r=state.road,T='',B='',sm='',cap='',no='',q=s.q,ic_=ic('bulb');
   if(s.k==='chest'){cap=ROAD.STAGES[r.s][1]+' is behind you';T='A chest for the road';B='Open it';ic_=ic('chest');}
   else if(s.k==='low'){cap='Quiet week?';T='Just this one: '+q.title;sm='The rest can wait. One tick and you are back.';B='Show me';no='Not now';ic_=ic('flame');}
   else if(s.k==='grow'){cap='You are ready for more';T=s.to.show;sm='You did "'+q.title+'" '+s.ok+' of the last '+s.due+' times.';B='Step it up';no='Not yet';ic_=ic('flame');}
@@ -65,7 +68,7 @@ function roadCard(quiet){var v=roadNow(),s=v.step,r=state.road,T='',B='',sm='',c
   else{cap='All good';T='Nothing to change. Just keep going.';ic_=ic('check');}
   if(/^(go|wait|calm)$/.test(s.k)&&!B)no='Give me an idea';
   return '<section class="card rdc" data-k="'+s.k+'">'+(quiet&&s.k!=='chest'?'':'<div class="rd-t"><span class="aq-tp">'+ic_+'</span><div><div class="cap">'+esc(cap)+'</div><b>'+esc(T)+'</b>'+(sm?'<p class="small muted">'+esc(sm)+'</p>':'')+'</div></div>'+
-    (B||no?'<div class="rd-b">'+(B?'<button class="btn pri" data-act="rd-yes">'+B+'</button>':'')+(no?'<button class="btn" data-act="rd-no">'+no+'</button>':'')+'</div>':''))+roadLine(v,r)+'</section>';}
+    (B||no?'<div class="rd-b">'+(B?'<button class="btn pri" data-act="rd-yes">'+B+'</button>':'')+(no?'<button class="btn" data-act="rd-no">'+no+'</button>':'')+'</div>':''))+(bare?'':roadLine(v,r))+'</section>';}
 function roadLine(v,r){var i=r.s,h='',k,wait=i<9&&!v.marks;for(k=0;k<9;k++)h+='<i class="'+(k<i?'on':k===i&&!wait?'now':'')+'"></i>';
   return '<button class="rd-l" data-act="rd-open" aria-label="Your road, stretch '+Math.min(9,i+1)+' of 9"><span><b>'+(i>8?'The whole road':wait?ROAD.STAGES[i-1]?ROAD.STAGES[i-1][1]:'':ROAD.STAGES[i][1])+'</b><small class="num">'+(i>8?'walked':wait?'done':v.marks.filter(function(m){return m.ok;}).length+' of 3')+'</small></span><span class="rd-p" aria-hidden="true">'+h+'</span>'+ic('chev')+'</button>';}
 SHEETS.road=function(){var v=roadNow(),r=state.road,L=lvl(),likes=v.likes.list.slice(0,8),no=Object.keys(r.no);
@@ -90,8 +93,8 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   else if(s.k==='low'){r.z.low=FEAT.addDays(today(),1);ui.tab='home';ui.sub=null;ui.hGoal='daily';commit();window.scrollTo(0,0);var el=document.querySelector('[data-act="toggle"][data-id="'+q.id+'"]');if(el){el.scrollIntoView({block:'center'});var li=el.closest('li,article');if(li)li.classList.add('rd-hi');}}
   else if(s.k==='mark'){var w=s.m.act;if(w==='own')advOpen('');else if(w==='journal'){ui.tab='more';ui.sub='journal';window.scrollTo(0,0);render();}
     else if(w==='anchor'){q=roadHabits().filter(function(x){return !x.anchor;}).sort(function(x,y){return roadTotal(y)-roadTotal(x);})[0];if(q){ui.menuId=null;ui.form=true;ui.editId=q.id;ui.evForm=null;ui.tab='plan';ui.sub=null;window.scrollTo(0,0);render();}}
-    else{var p=document.querySelector('.aq-pos');if(p)p.scrollIntoView({behavior:'smooth',block:'start'});}}});
+    else{if(ui.tab!=='plan'){ui.tab='plan';ui.sub=null;ui.qtab='quest';ui.advAdd=1;window.scrollTo(0,0);render();}var p=document.querySelector('.aq-pos');if(p)p.scrollIntoView({behavior:'smooth',block:'start'});}}});
 /* the companion points at it once, when there is really something to do */
 function roadHint(){if(!state||!state.onb||ui.tab!=='home'||STK_SKIP||CPS.spoke||!petObj())return;var r=roadSt(),s=roadNow().step;if(!/^(grow|chest|low)$/.test(s.k)||r.said===s.key+today().slice(0,7))return;r.said=s.key+today().slice(0,7);save();
-  bubSay(s.k==='chest'?'There is a chest for you on the Quests page.':s.k==='low'?'Just one thing today. That is plenty.':'You are ready for more. Have a look at Quests.');}
+  bubSay(s.k==='chest'?'There is a chest for you, right under your habits.':s.k==='low'?'Just one thing today. That is plenty.':'You are ready for more. Look under your habits.');}
 setTimeout(roadHint,9000);

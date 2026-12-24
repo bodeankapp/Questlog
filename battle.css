@@ -42,7 +42,7 @@
 /* v124: the small Home quote stays small in every UI style (this file loads last) */
 :root[data-ui] .quote.qsm p{font-size:18px;line-height:1.25}
 :root[data-ui] .quote.qsm.long p{font-size:16px}
-:root[data-ui="arcade"] .quote.qsm p,:root[data-ui="arcade"] .quote.qsm.long p{font-size:11px;line-height:1.6}
+:root[data-ui="arcade"] .quote.qsm p,:root[data-ui="arcade"] .quote.qsm.long p{font-size:16px;line-height:1.6}
 
 /* the companion beside the hero (app-fight.js); it leaps in battle.js */
 .arena .a-pet{position:absolute;left:29%;bottom:13%;width:21%;aspect-ratio:1;z-index:2;transform-origin:50% 90%}

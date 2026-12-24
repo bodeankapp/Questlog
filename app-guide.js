@@ -101,7 +101,6 @@ var TIP_MAX=3,TIPS={
     ['.tw-k','The key','Each big boss drops a piece. Nine pieces wake the Warden of the door.']],
   plan:[
     ['.aq-fin','You made it','Every step is done. Claim your big reward!'],
-    ['.rdc','What now?','Out of ideas or motivation? This card always knows one good next step.'],
     ['.aq-po.big','One big goal','Pick a quest. The app turns it into small steps in your week.'],
     ['[data-act="aq-own"]','Your own idea','Not in the list? Make your own quest.'],
     ['.aq-st','Your next step','Do this one and you are done here. It shows up on Home too.'],
