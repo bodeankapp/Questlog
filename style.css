@@ -798,16 +798,11 @@ button.fl{cursor:pointer;touch-action:manipulation}.fl:focus-visible{outline:3px
 
 /* after the fight */
 .fres{display:grid;justify-items:center;text-align:center;gap:6px}
-.fres-a{width:190px;height:176px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--acc) 45%,transparent),transparent 70%)}
-.won .fres-a{animation:pop .5s cubic-bezier(.2,1.4,.4,1)}.fres-a>[data-fit]{width:190px;height:176px}
 .fres h2{font-size:42px;line-height:1}.won h2{color:var(--accent-text)}
 .fres-s{font-size:15px;line-height:1.4}
 .fres-r{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin-top:6px;font:700 24px/1.2 var(--disp)}.fres-r .g{color:var(--accent-text)}
-.fres-go{margin-top:12px}.fres-go svg{width:36px;height:36px}
 .fres-q{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 24px;width:100%}.fres-q .linkb{min-height:44px;font-weight:600;font-size:15px}
 .fres .btip{width:100%;margin-top:8px;text-align:left;box-shadow:none;background:var(--panel2)}.fres>.small.muted{font-size:14px}.fres>.btn.full{margin-top:6px}
-.fres-l{width:100%;text-align:left}.fres-l summary{min-height:44px;display:grid;place-items:center;list-style:none;color:var(--muted);font-size:14px;cursor:pointer}.fres-l summary::-webkit-details-marker{display:none}
-.fres-l div{display:grid;gap:6px;max-height:40vh;overflow:auto;padding:10px 12px;border-radius:12px;background:var(--panel2);line-height:1.45}
 
 /* quests: title, how far, next step */
 .qhd>.row{gap:8px;flex:none}.qhd .idea{min-height:44px;padding:5px 14px;font-size:14px}.qhd .idea::before{inset:0}.qhd .idea svg{width:18px;height:18px}

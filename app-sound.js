@@ -48,10 +48,17 @@ var SND=(function(){
   function creak(P,t,d,f0,f1,v){if(late(P,t))return;var g=amp(P,t,d*0.25,v*0.5,d*0.5,0.03),a=filt(P,'bandpass',f0*2.1,7,g),b=filt(P,'bandpass',f0*3.4,8,g),m=P.ctx.createGain(),o=osc(P,'sawtooth',f0/7,t,t+d+0.2,m),n;m.gain.value=1;o.frequency.linearRampToValueAtTime(f1/6,t+d*0.6);o.frequency.linearRampToValueAtTime(f1/8,t+d);
     m.connect(a);m.connect(b);[a,b].forEach(function(x,i){x.frequency.setValueAtTime(f0*(i?3.4:2.1),t);x.frequency.linearRampToValueAtTime(f1*(i?3.4:2.1),t+d*0.7);});n=P.ctx.createGain();n.gain.value=0.35;hiss(P,t,d+0.1,n);n.connect(a);}
   function whoosh(P,t,d,f0,f1,v){if(late(P,t))return;var g=amp(P,t,d*0.45,v*0.4,0,d*0.2),b=filt(P,'bandpass',f0,0.9,g);b.frequency.setValueAtTime(f0,t);b.frequency.exponentialRampToValueAtTime(f1,t+d);hiss(P,t,d*2,b);}
+  /* ---- for the arena ---- */
+  function thump(P,t,v,f){if(late(P,t))return;var g=amp(P,t,0.002,v*0.6,0,0.05),o=osc(P,'triangle',f*1.9,t,t+0.45,g);o.frequency.exponentialRampToValueAtTime(f*0.8,t+0.09);hiss(P,t,0.2,filt(P,'lowpass',f*6,0.8,amp(P,t,0.001,v*0.5,0,0.024)));}
+  function steel(P,t,v,f,d){if(late(P,t))return;[1,1.48,2.31,3.17].forEach(function(r,i){var q=f*r;if(q<3400)osc(P,i?'sine':'triangle',q,t,t+d*6,amp(P,t,0.0015,v*[0.2,0.15,0.11,0.05][i],0,d*(1-i*0.18)));});hiss(P,t,0.1,filt(P,'bandpass',2200,1.2,amp(P,t,0.001,v*0.3,0,0.012)));}
+  function growl(P,t,d,f0,f1,v){if(late(P,t))return;var g=amp(P,t,d*0.2,v*0.34,d*0.6,0.09),l=filt(P,'lowpass',420,3,g),m=P.ctx.createGain(),n=P.ctx.createGain();l.frequency.setValueAtTime(320,t);l.frequency.linearRampToValueAtTime(1500,t+d*0.45);l.frequency.linearRampToValueAtTime(400,t+d*1.2);m.gain.value=0.7;m.connect(l);n.gain.value=0.4;osc(P,'sawtooth',27,t,t+d*2,n);n.connect(m.gain);
+    [-14,0,12].forEach(function(c){var o=osc(P,'sawtooth',f0,t,t+d*2,m,c);o.frequency.linearRampToValueAtTime(f1,t+d);});}
+  /* a small voice: a tone that slides */
+  function chirp(P,t,v,f0,f1,d,type){if(late(P,t))return;var g=amp(P,t,0.008,v*0.26,d*0.6,0.025),o=osc(P,type||'triangle',f0,t,t+d+0.25,filt(P,'lowpass',2600,0.8,g));o.frequency.exponentialRampToValueAtTime(f1,t+d);}
   function shimmer(P,t,n,gap,v,base){var S=[0,2,4,7,9,12,14,16,19];for(var i=0;i<n;i++)bell(P,t+i*gap,(base||86)+S[i%9]-(i%9>5?0:0),0.55,v*(1-i/n*0.5));}
   function coins(P,t,n,v){for(var i=0;i<n;i++)clink(P,t+0.05+i*0.043+(i*7%5)*0.011,v*(1-i/n*0.6),1500+((i*733)%900));}
-  horn=soon(horn);bell=soon(bell);pluck=soon(pluck);pad=soon(pad);bass=soon(bass);choir=soon(choir);boom=soon(boom);knock=soon(knock);clink=soon(clink);creak=soon(creak);whoosh=soon(whoosh);
-  function lead(P,t0,notes,v,o){notes.forEach(function(n,i){var t=t0+n[0]*BEAT,d=n[1]*BEAT,last=i===notes.length-1,big=n[1]>=1;if(o.pluck)pluck(P,t,n[2],v*o.pluck);if(o.bell)bell(P,t,n[2],big?2.2:0.9,v*o.bell*(big?1:0.8));if(o.horn)horn(P,t,n[2],last?Math.min(d,o.last||0.9):d*0.92,v*o.horn);if(o.oct)bell(P,t,n[2]+12>98?n[2]:n[2]+12,1.1,v*o.oct);if(o.low)horn(P,t,n[2]-12,last?Math.min(d,o.last||0.9):d*0.92,v*o.low);});}
+  horn=soon(horn);bell=soon(bell);pluck=soon(pluck);pad=soon(pad);bass=soon(bass);choir=soon(choir);boom=soon(boom);knock=soon(knock);clink=soon(clink);creak=soon(creak);whoosh=soon(whoosh);thump=soon(thump);steel=soon(steel);growl=soon(growl);chirp=soon(chirp);
+  function lead(P,t0,notes,v,o){var bt=o.beat||BEAT;notes.forEach(function(n,i){var t=t0+n[0]*bt,d=n[1]*bt,last=i===notes.length-1,big=n[1]>=1;if(o.pluck)pluck(P,t,n[2],v*o.pluck);if(o.bell)bell(P,t,n[2],big?2.2:0.9,v*o.bell*(big?1:0.8));if(o.horn)horn(P,t,n[2],last?Math.min(d,o.last||0.9):d*0.92,v*o.horn);if(o.oct)bell(P,t,n[2]+12>98?n[2]:n[2]+12,1.1,v*o.oct);if(o.low)horn(P,t,n[2]-12,last?Math.min(d,o.last||0.9):d*0.92,v*o.low);});}
   function chord(P,t,ms,b,d,v,o){pad(P,t,ms,d,v,o&&o.open);if(b)bass(P,t,b,d,v*0.9);if(o&&o.choir)choir(P,t,ms.map(function(m){return m+(m<62?12:0);}),d,v*o.choir);}
   /* ---- the sounds. t0 = start; times in o are ms, as in the animation ---- */
   var D=[62,66,69],DEF={
@@ -89,9 +96,38 @@ var SND=(function(){
     finale:function(P,t,o){DEF.tension(P,t,o);DEF.open(P,t+o.B/1000,o);DEF.theme(P,t+o.B/1000,o);},
     /* a habit ticked off: one soft wooden note, the first of the motif */
     tick:function(P,t){pluck(P,t,81,0.3);knock(P,t,0.07,1.2);}};
-  var GAIN={motif:[0.54,0.61,0.68,0.76,0.86,0.96],level:0.76,finale:0.88,theme:0.88,land:0.45,tick:0.6};
+  /* ---- the arena. v = a number that differs per blow: 4 ways to hit times 7 pitches, so no two rounds in a row sound the same ---- */
+  var PV=[1,1.13,0.89,1.06,0.82,1.2,0.95],pv=function(v){return PV[(v|0)%7];},VB={0:[0.33,7.5],1:[0.36,8.5],2:[0.36,10.5]};
+  var VICTORY=[CORE.concat(ANSWER.slice(0,3),[[4.5,1.3,86],[6,0.5,81],[6.5,0.75,86],[7.25,0.25,83],[7.5,4,90]]),CORE.concat(ANSWER.slice(0,3),[[4.5,1.3,86],[6,0.5,81],[6.5,0.75,86],[7.25,0.25,83],[7.5,0.9,88],[8.5,4,90]]),
+    CORE.concat(ANSWER.slice(0,3),[[4.5,1.3,86],[6,0.5,79],[6.5,0.75,83],[7.25,0.25,81],[7.5,1.3,85],[9,0.5,81],[9.5,0.75,86],[10.25,0.25,83],[10.5,4,90]])],DEFEAT=[[0,0.5,69],[0.5,0.75,74],[1.25,0.25,71],[1.5,1.5,76]];
+  Object.assign(DEF,{
+    fhit:function(P,t,o){var v=o.v|0,p=pv(v),k=v%4;whoosh(P,t-0.03>P.ctx.currentTime?t-0.03:t,0.07,900*p,2600*p,0.3);if(k===0){thump(P,t,0.75,150*p);steel(P,t,0.55,640*p,0.05);}else if(k===1){knock(P,t,0.95,0.85*p);thump(P,t,0.6,170*p);}else if(k===2){thump(P,t,0.55,180*p);steel(P,t,0.35,860*p,0.03);thump(P,t+0.075,0.65,140*p);knock(P,t+0.075,0.5,p);}else{steel(P,t,0.75,500*p,0.075);thump(P,t,0.7,125*p);}},
+    fcrit:function(P,t,o){var p=pv(o.v);whoosh(P,t,0.1,700,2900,0.6);thump(P,t,1.3,120*p);boom(P,t,0.55);steel(P,t,1.1,560*p,0.13);knock(P,t,0.7,0.8);bell(P,t+0.012,71,0.35,0.35);bell(P,t+0.08,78,0.8,0.6);},
+    fhurt:function(P,t,o){var p=pv(o.v);thump(P,t,o.crit?1.25:0.8,98*p);knock(P,t,o.crit?0.8:0.4,0.55*p);if(o.crit){growl(P,t,0.22,150*p,95*p,0.6);boom(P,t+0.02,0.4);}},
+    fmiss:function(P,t,o){var p=pv(o.v);whoosh(P,t,0.15,2300*p,600*p,0.7);whoosh(P,t+0.06,0.1,1100*p,1900*p,0.25);},
+    fblock:function(P,t,o){var p=pv(o.v);steel(P,t,0.8,980*p,0.045);steel(P,t+0.006,0.5,730*p,0.06);knock(P,t,0.6,1.25);},
+    frage:function(P,t){boom(P,t,0.7);growl(P,t+0.02,0.75,96,190,1.1);creak(P,t+0.1,0.4,170,260,0.25);thump(P,t+0.42,0.6,90);},
+    fphase:function(P,t){boom(P,t,0.7);whoosh(P,t,0.5,400,2200,0.5);growl(P,t+0.1,0.5,170,110,0.7);[69,64,57].forEach(function(m,i){bell(P,t+0.06+i*0.11,m+12,0.6,0.35);});},
+    /* the companion: a yelp as it jumps, a light tap o.at ms later when it lands */
+    fpet:function(P,t,o){var p=pv(o.v),h=t+(o.at||0)/1000;if(o.vox==='bird'){chirp(P,t,0.6,1050*p,1650*p,0.055);chirp(P,t+0.075,0.7,1250*p,1950*p,0.06);}else if(o.vox==='big')growl(P,t,0.15,170*p,250*p,0.55);else{chirp(P,t,0.75,420*p,690*p,0.05,'sawtooth');chirp(P,t+0.055,0.5,680*p,480*p,0.06,'sawtooth');}
+      knock(P,h,0.45,1.5*p);thump(P,h,0.4,240*p);pluck(P,h,[81,83,86,78][(o.v|0)%4],0.5);},
+    fpotion:function(P,t){[[0,330,470],[0.09,390,560],[0.18,470,700]].forEach(function(x){chirp(P,t+x[0],0.7,x[1],x[2],0.06,'sine');});[74,78,81].forEach(function(m,i){bell(P,t+0.27+i*0.06,m,0.8,0.4);});},
+    /* THE KILL: the last blow, cut off dead; nothing; it cracks; o.B ms later it breaks apart */
+    kill:function(P,t,o){var big=o.big|0,B=(o.B||900)/1000,f=(o.freeze||240)/1000,b=P.bus,x=P.ctx.createGain(),i,n=7+big*2;x.gain.setValueAtTime(1,Math.max(0,t));x.gain.setValueAtTime(1,Math.max(0,t+0.11));x.gain.linearRampToValueAtTime(0,Math.max(0.01,t+0.15));x.connect(P.dry);P.bus=x;if(B>0.3){DEF.fcrit(P,t,{v:0});P.bus=b;
+        x=P.ctx.createGain();x.gain.setValueAtTime(1,Math.max(0,t+f));x.gain.setValueAtTime(1,Math.max(0,t+B-0.09));x.gain.linearRampToValueAtTime(0,Math.max(0.01,t+B-0.06));x.connect(P.dry);P.bus=x;
+        for(i=0;i<n;i++){var k=i/(n-1),at=t+f+(B-0.12-f)*(1-Math.pow(1-k,1.6));knock(P,at,0.35+0.5*k,1.5-0.5*k);clink(P,at+0.008,0.5+0.5*k,1300+((i*7)%5)*170);}growl(P,t+f,B-f,120,150,0.35+big*0.2);whoosh(P,t+f+0.1,(B-f)*1.3,500,2400,0.4);}
+      P.bus=b;var h=t+B;boom(P,h,1.2+big*0.15);thump(P,h,1.2,95);knock(P,h,1,0.6);whoosh(P,h,0.45,2400,350,1);growl(P,h+0.02,0.6+big*0.25,150,62,0.7+big*0.25);boom(P,h+0.19,0.5);if(big)boom(P,h+0.42,0.45);
+      for(i=0;i<13+big*4;i++)clink(P,h+0.09+i*0.055+((i*5)%3)*0.017,0.8*(1-i/(22+big*4)),1050+((i*733)%1150));},
+    /* 4 to 6 s, a march on the motif: the brass walks up and stays up */
+    victory:function(P,t,o){var g=o.big|0,N=VICTORY[g],b=VB[g][0],E=t+VB[g][1]*b,H=[[0,1.4,[62,66,69],50],[1.5,1.4,[59,62,66,71],59],[3,1.4,[57,61,64,69],57],[4.5,1.3,[62,66,69,74],50]].concat(g<2?[[6,1.4,[59,62,67,71],55]]:[[6,1.4,[59,62,67,71],55],[7.5,1.3,[57,61,64,69],57],[9,1.4,[59,62,67,71],55]],g===1?[[7.5,0.9,[57,61,64,69],57]]:[]);
+      lead(P,t,N,1.05,{beat:b,horn:1,bell:0.5,low:g?0.5:0.3,oct:g?0.12:0.06,last:1.1});H.forEach(function(h){chord(P,t+h[0]*b,h[2],h[3],h[1]*b*0.9,g?1:0.8,{open:1700+g*300,choir:g>1?0.5:g?0.2:0});});
+      for(var i=0,m=VB[g][1];i<m-0.6;i+=1.5){thump(P,t+i*b,0.55+g*0.12,98);thump(P,t+(i+1)*b,0.3,130);thump(P,t+(i+1.25)*b,0.35,130);if(g)boom(P,t+i*b,0.3);}for(i=0;i<6;i++)thump(P,E-(6-i)*0.055,0.18+i*0.07,110);whoosh(P,E-0.5,0.55,500,2500,0.4);
+      boom(P,E,0.9+g*0.12);chord(P,E,[62,66,69,74,78],50,g?1.35:1.05,1.3,{open:2600,choir:[0.25,0.6,1][g]});[74,78,81].forEach(function(m,i){bell(P,E+i*0.03,m,2,0.4);});shimmer(P,E+0.22,g?9:6,0.075,0.2,86);},
+    /* not a sad one: the motif asks a question and leaves the door open */
+    defeat:function(P,t){lead(P,t,DEFEAT,0.62,{pluck:0.7,bell:0.6,horn:0.22,last:0.8});pad(P,t,[57,62,69],0.55,0.5,1000);pad(P,t+1.5*BEAT,[55,62,69],1.1,0.6,1100);bell(P,t+3.1*BEAT,81,1.2,0.22);}});
+  var GAIN={fhit:0.34,fcrit:0.46,fhurt:0.36,fmiss:0.4,fblock:0.4,frage:0.5,fphase:0.5,fpet:0.36,fpotion:0.42,kill:0.8,victory:0.8,defeat:0.6,motif:[0.54,0.61,0.68,0.76,0.86,0.96],level:0.76,finale:0.88,theme:0.88,land:0.45,tick:0.6};
   function gainOf(n,o){var g=GAIN[n==='chest'||n==='open'?'motif':n]||0.7;return typeof g==='number'?g:g[o.r|0];}
-  function schedule(ctx,name,o,t0){o=o||{};var P=player(ctx,gainOf(name,o),name==='tick'?0.12:0.32+0.04*(o.r|0));P.t0=t0;DEF[name](P,t0,o);return P;}
+  function schedule(ctx,name,o,t0){o=o||{};var P=player(ctx,gainOf(name,o),name==='tick'||/^f[a-z]+$/.test(name)&&name!=='finale'?0.12:0.32+0.04*(o.r|0));P.t0=t0;DEF[name](P,t0,o);return P;}
 
   /* ---- live playing ---- */
   var A={ctx:null,sleep:0,live:[],n:0};
@@ -116,6 +152,6 @@ var SND=(function(){
   /* the browser only allows sound after a touch: the first one wakes it, once */
   ['pointerup','click','keydown'].forEach(function(n){document.addEventListener(n,function f(){if(A.ctx||!on())return;warm();},true);});
   /* Settings */
-  function card(){return setRow('Sounds','The chest tune, level-ups and finished quests. Other music keeps playing.','<button class="jsw" role="switch" data-act="snd" aria-checked="'+on()+'" aria-label="Sounds"><i></i></button>');}
+  function card(){return setRow('Sounds','Chests, fights, level-ups and finished quests. Other music keeps playing.','<button class="jsw" role="switch" data-act="snd" aria-checked="'+on()+'" aria-label="Sounds"><i></i></button>');}
   document.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('[data-act="snd"]'):null;if(!b||!state)return;state.snd=!on();if(!on())stopAll(40);commit();if(on())play('motif',{r:0});var n=document.querySelector('[data-act="snd"]');if(n)n.focus({preventScroll:true});});
-  return {on:on,play:play,stop:stop,stopAll:stopAll,warm:warm,card:card,schedule:schedule,pump:pump,BEAT:BEAT,CORE:CORE,ANSWER:ANSWER,LEVEL:LEVEL,THEME:THEME,THEME_END:THEME_END,A:A};})();
+  return {on:on,play:play,stop:stop,stopAll:stopAll,warm:warm,card:card,VICTORY:VICTORY,VB:VB,DEFEAT:DEFEAT,schedule:schedule,pump:pump,BEAT:BEAT,CORE:CORE,ANSWER:ANSWER,LEVEL:LEVEL,THEME:THEME,THEME_END:THEME_END,A:A};})();

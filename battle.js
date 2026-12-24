@@ -1,5 +1,6 @@
 /* BATTLE: animated auto-battle playback inside the boss arena. ES5, no deps.
-   BATTLE.play(arenaEl, frames, {win, bossName, speed, onDone}) -> {skip, destroy} */
+   BATTLE.play(arenaEl, frames, {win, bossName, speed, pet: {name, vox}, big: 0..2, onDone}) -> {skip, destroy}
+   Sounds (app-sound.js) and buzz (app-juice.js) are optional: without them it plays silently. */
 var BATTLE = (function () {
   function fn(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
   function el(cls, txt, par) { var e = document.createElement('div'); e.className = cls; if (txt != null) e.textContent = txt; if (par) par.appendChild(e); return e; }
@@ -14,6 +15,11 @@ var BATTLE = (function () {
     var timers = [], anims = [], fx = [], done = false, finished = false, skipped = false, destroyed = false;
     var hid = [], idx = 0, phase2 = false, enrageShown = false;
     var boss = arena.querySelector('.a-boss'), hero = arena.querySelector('.a-hero');
+    var pet = opts.pet ? arena.querySelector('.a-pet') : null, extra = [], snds = [], fast = speed >= 1.25, big = opts.big | 0;
+    /* less = may be left out: on a fast fight only every other round has it */
+    function sfx(name, o, less) { if (typeof SND === 'undefined' || (less && fast && idx % 2)) return; o = o || {}; o.v = idx * 3 + (name.length % 5); var h = SND.play(name, o); if (h) snds.push(h); }
+    function buzz(p) { if (typeof jBuzz === 'function') jBuzz(p); }
+    if (typeof SND !== 'undefined') SND.warm();
     var last = frames[frames.length - 1] || { r: 0, heroHp: 1, heroMax: 1, bossHp: 0, bossMax: 1, shield: 0, end: 'boss' };
     var first = frames[0] || last;
     var bossMax = first.bossMax || 1, heroMax = first.heroMax || 1;
@@ -62,7 +68,7 @@ var BATTLE = (function () {
       var a = anim(e, [{ transform: 'translate(-50%,0) scale(.6)', opacity: 0 }, { transform: 'translate(-50%,-10px) scale(1.15)', opacity: 1, offset: .2 }, { transform: 'translate(-50%,-46px) scale(1)', opacity: 0 }], { duration: 950 / speed * 1.1, easing: 'ease-out', fill: 'forwards' });
       fx.push(e);
       var t = setTimeout(function () { if (e.parentNode) e.parentNode.removeChild(e); }, a ? 1100 / speed * 1.1 : 900 / speed);
-      timers.push(t);
+      timers.push(t); return e;
     }
     function banner(txt, cls, ms) {
       var b = el('bt-banner ' + cls, txt, L);
@@ -98,16 +104,55 @@ var BATTLE = (function () {
       }
     }
 
+    /* the boss breaks: the last blow freezes everything, light runs through the cracks, then it falls to pieces along those same cracks */
+    function kill() {
+      if (finished) return; finished = true;
+      var img = boss && boss.querySelector('img'), FR = reduced ? 0 : 240 + big * 50, B = reduced ? 160 : 880 + big * 170, END = B + (reduced ? 500 : 1050 + big * 150);
+      setBars(0, last.heroHp, 0); hint.style.opacity = 0; rl.style.opacity = 0;
+      snds.forEach(function (h) { SND.stop(h, 25); }); snds = []; sfx('kill', { big: big, B: B, freeze: FR });
+      buzz(typeof jPat === 'function' && !reduced ? jPat([[0, 55], [FR + 60, 8], [FR + 180, 10], [FR + 300, 12], [FR + 400, 14], [B - 180, 18], [B, 150 + big * 60], [B + 230, 35], [B + 330, 20]]) : 60);
+      if (reduced || !img || !boss.animate) { if (boss) { boss.style.transition = 'opacity .4s'; boss.style.opacity = 0; } timers.push(setTimeout(finish, END)); return; }
+      /* hitstop: whatever moves holds still */
+      arena.classList.add('fx-stop');
+      anims.forEach(function (a) { try { if (a.playState === 'running') a.pause(); } catch (e) {} });
+      timers.push(setTimeout(function () { anims.forEach(function (a) { try { if (a.playState === 'paused') a.play(); } catch (e) {} }); }, FR));
+      var src = img.getAttribute('src'), geo = 'position:absolute;width:' + img.offsetWidth + 'px;height:' + img.offsetHeight + 'px;left:' + img.offsetLeft + 'px;top:' + img.offsetTop + 'px;', NX = 4, NY = 6, V = [], x, y, i;
+      for (y = 0; y <= NY; y++) for (x = 0; x <= NX; x++) V.push([(x + (x && x < NX ? Math.random() * .7 - .35 : 0)) / NX * 100, (y + (y && y < NY ? Math.random() * .7 - .35 : 0)) / NY * 100]);
+      var id = function (x, y) { return V[y * (NX + 1) + x]; }, P = function (p) { return p[0].toFixed(1) + '% ' + p[1].toFixed(1) + '%'; };
+      /* the light: white silhouette and three waves of cracks, cut out by the boss itself */
+      var li = document.createElement('div'); li.className = 'bt-crk'; li.style.cssText = geo + '-webkit-mask:url(' + src + ') 0 0/100% 100% no-repeat;mask:url(' + src + ') 0 0/100% 100% no-repeat';
+      var paths = ['', '', ''];
+      for (y = 0; y <= NY; y++) for (x = 0; x <= NX; x++) [[1, 0], [0, 1]].forEach(function (d) { var X = x + d[0], Y = y + d[1]; if (X > NX || Y > NY || (d[0] && (!y || y === NY)) || (d[1] && (!x || x === NX))) return;
+        var a = id(x, y), b = id(X, Y), m = [(a[0] + b[0]) / 2 + (Math.random() * 6 - 3), (a[1] + b[1]) / 2 + (Math.random() * 4 - 2)], w = Math.min(2, Math.floor(Math.hypot((a[0] + b[0]) / 2 - 50, ((a[1] + b[1]) / 2 - 42) * .8) / 17)); paths[w] += 'M' + a.map(f1) + 'L' + m.map(f1) + 'L' + b.map(f1); });
+      function f1(v) { return v.toFixed(1); }
+      li.innerHTML = paths.map(function (d) { return '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="g" d="' + d + '"/><path class="w" d="' + d + '"/></svg>'; }).join('') + '<i></i>';
+      boss.appendChild(li); extra.push(li);
+      [].forEach.call(li.querySelectorAll('svg'), function (s, i) { var t0 = FR + (B - FR) * [.02, .3, .58][i]; anim(s, [{ opacity: 0 }, { opacity: 1, offset: .5 }, { opacity: .7, offset: .75 }, { opacity: 1 }], { duration: 170, delay: t0, fill: 'both' }); });
+      anim(li.querySelector('i'), [{ opacity: 0 }, { opacity: 0, offset: .35 }, { opacity: .95 }], { duration: B - FR, delay: FR, fill: 'both', easing: 'ease-in' });
+      var kf = [{ translate: '0 0' }]; for (i = 1; i < 16; i++) { var am = i * .45; kf.push({ translate: (i % 2 ? am : -am) + 'px ' + (i % 3 ? 0 : -am * .5) + 'px' }); } kf.push({ translate: '0 0' });
+      anim(boss, kf, { duration: B - FR, delay: FR });
+      timers.push(setTimeout(function () {
+        img.style.visibility = 'hidden'; li.style.display = 'none'; arena.classList.add('fx-dead');
+        for (y = 0; y < NY; y++) for (x = 0; x < NX; x++) { var q = [id(x, y), id(x + 1, y), id(x + 1, y + 1), id(x, y + 1)], s = document.createElement('div'), cx = (q[0][0] + q[2][0]) / 2 - 50, cy = (q[0][1] + q[2][1]) / 2, dx = cx * (1.5 + Math.random()) + (Math.random() * 40 - 20), up = -30 - (100 - cy) * .7 - Math.random() * 50, dn = (100 - cy) / 100 * img.offsetHeight * .92, rt = (Math.random() * 2 - 1) * 260;
+          s.className = 'bt-shard'; s.style.cssText = geo + 'background:url(' + src + ') 0 0/100% 100% no-repeat;clip-path:polygon(' + q.map(P).join(',') + ');transform-origin:' + P([(q[0][0] + q[2][0]) / 2, cy]);
+          boss.appendChild(s); extra.push(s);
+          anim(s, [{ transform: 'none', opacity: 1, filter: 'brightness(2.6)', easing: 'cubic-bezier(.1,.7,.5,1)' }, { transform: 'translate(' + dx * .6 + 'px,' + up + 'px) rotate(' + rt * .4 + 'deg)', opacity: 1, filter: 'brightness(1.2)', offset: .34, easing: 'cubic-bezier(.5,0,.9,.6)' }, { transform: 'translate(' + dx + 'px,' + dn + 'px) rotate(' + rt + 'deg) scale(.9)', opacity: 1, offset: .74, filter: 'brightness(.9)' }, { transform: 'translate(' + dx * 1.06 + 'px,' + dn + 'px) rotate(' + rt * 1.03 + 'deg) scale(.5)', opacity: 0, filter: 'brightness(1.6)' }], { duration: 950 + Math.random() * 200, fill: 'forwards' }); }
+        flash('#fff', 330 * speed); shake(10 + big * 4); burst(boss); var p = anchor(boss, 0, boss.getBoundingClientRect().height * .25);
+        for (i = 0; i < 2 + (big ? 1 : 0); i++) { var r = el('bt-wave', null, L); r.style.left = p.x + 'px'; r.style.top = p.y + 'px'; anim(r, [{ transform: 'translate(-50%,-50%) scale(.1)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(' + (1.1 + i * .4) + ')', opacity: 0 }], { duration: 560 + i * 140, delay: i * 90, easing: 'cubic-bezier(.1,.7,.4,1)', fill: 'both' }); }
+        /* the winners jump */
+        [[hero, -26, 260], [pet, -34, 380]].forEach(function (h) { if (h[0]) anim(h[0], [{ translate: '0 0', scale: '1' }, { translate: '0 ' + h[1] + 'px', scale: '1.04', offset: .45 }, { translate: '0 0', scale: '1' }], { duration: 420, delay: h[2], iterations: 2, easing: 'ease-out' }); });
+      }, B));
+      timers.push(setTimeout(finish, END));
+    }
+
     function finale(quick) {
+      if (victory && !quick) return kill();
       if (finished) return; finished = true;
       var fr = last;
       setBars(victory ? 0 : fr.heroHp, victory ? 0 : fr.heroHp, 0);
       if (victory) {
         setBars(0, fr.heroHp, 0);
-        burst(boss);
-        anim(boss, [{ opacity: 1, filter: 'brightness(3)' }, { opacity: 0, filter: 'blur(6px) brightness(2)', scale: '1.15' }], { duration: 900 / speed, fill: 'forwards' });
-        if (reduced || !boss || !boss.animate) { if (boss) boss.style.opacity = 0; }
-        banner('VICTORY', 'win', 1700);
+        if (boss) boss.style.opacity = 0;
       } else {
         setBars(fr.bossHp, 0, fr.shield);
         anim(hero, [{ opacity: .95 }, { translate: '-6px 14px', rotate: '-80deg', opacity: .45, filter: 'grayscale(1) brightness(.6)' }], { duration: 800 / speed, fill: 'forwards', easing: 'ease-in' });
@@ -124,6 +169,20 @@ var BATTLE = (function () {
       if (opts.onDone) { try { opts.onDone(); } catch (e) { if (window.console) console.error(e); } }
     }
 
+    /* the companion crouches, leaps in a bow, lands on the boss exactly when its number appears, and hops back */
+    function petJump(f, dead) {
+      var p = pet.getBoundingClientRect(), b = boss.getBoundingClientRect(), x = b.left + b.width * .42 - p.left - p.width / 2, y = b.top + b.height * .52 - p.top - p.height / 2, T = ROUND * .72, h = .24 / .72 * .92 + .06;
+      sfx('fpet', { at: ROUND * .28, vox: opts.pet.vox }, true);
+      anim(pet, [{ translate: '0 0', scale: '1 1', rotate: '0deg' }, { translate: '-6px 3px', scale: '1.12 .84', rotate: '-6deg', offset: .1, easing: 'ease-out' }, { translate: x * .55 + 'px ' + (y - 34) + 'px', scale: '.96 1.1', rotate: '10deg', offset: .28, easing: 'ease-in' }, { translate: x + 'px ' + y + 'px', scale: '1.16 .9', rotate: '18deg', offset: .39, easing: 'ease-out' }, { translate: x * .5 + 'px ' + (y - 24) + 'px', scale: '1', rotate: '-8deg', offset: .66, easing: 'ease-in' }, { translate: '0 0', scale: '1.1 .88', rotate: '0deg', offset: .9 }, { translate: '0 0', scale: '1 1', rotate: '0deg' }], { duration: T, fill: 'none' });
+      var tr = pet.querySelector('i'); if (tr) anim(tr, [{ opacity: 0 }, { opacity: .95, offset: .28 }, { opacity: 1, offset: .4 }, { opacity: 0, offset: .7 }, { opacity: 0 }], { duration: T });
+    }
+    function petPop(f) {
+      var e = pop('pet', fn(f.pDealt), boss, -34, boss ? boss.getBoundingClientRect().height * .34 : 60); if (e && opts.pet) e.style.color = opts.pet.col;
+      if (reduced || !pet) return; var p = anchor(boss, -34, boss.getBoundingClientRect().height * .28);
+      for (var i = 0; i < 6; i++) { var s = el('bt-spark', null, L), a = i / 6 * 6.283 + .4; s.style.left = p.x + 'px'; s.style.top = p.y + 'px'; if (opts.pet) { s.style.background = opts.pet.col; s.style.boxShadow = '0 0 6px ' + opts.pet.col; } fx.push(s);
+        anim(s, [{ transform: 'none', opacity: 1 }, { transform: 'translate(' + Math.cos(a) * 34 + 'px,' + Math.sin(a) * 34 + 'px) scale(.3)', opacity: 0 }], { duration: 330 / speed, fill: 'forwards' }); }
+    }
+
     function round() {
       var f = frames[idx];
       if (!f) return finale();
@@ -131,17 +190,20 @@ var BATTLE = (function () {
       var D = ROUND;
       rl.textContent = 'Round ' + f.r;
       if ((f.enraged || f.enrageNow) && !enrageShown) {
-        enrageShown = true; banner('ENRAGED!', 'rage', 1300); flash('#ff1f2f', 500);
+        enrageShown = true; banner('ENRAGED!', 'rage', 1300); flash('#ff1f2f', 500); sfx('frage'); buzz([30, 30, 60]);
         vig.style.opacity = 1; arena.classList.add('fx-enraged');
         anim(boss, [{ scale: 1 }, { scale: 1.035 }, { scale: 1 }], { duration: 550, iterations: Infinity });
         shake(5);
       }
       // hero attack
       lunge(hero, 100, -70, 1.1);
+      var petHit = f.pDealt > 0 && pet, dead = f.end === 'boss';
+      if (petHit) at(function () { petJump(f, dead); }, D * .2);
       at(function () {
-        var hitHp = Math.max(0, prev.bossHp - f.hDealt - (f.pDealt || 0));
-        if (f.pDealt > 0) at(function () { pop('pet', (opts.petName || 'Companion') + ' ' + fn(f.pDealt), boss, -10, -34); }, D * .16);
-        if (f.end === 'boss') hitHp = 0;
+        var hitHp = Math.max(dead && !f.pDealt ? 0 : 1, prev.bossHp - f.hDealt);
+        if (f.pDealt > 0) at(function () { petPop(f); setBars(dead ? 0 : Math.max(0, prev.bossHp - f.hDealt - f.pDealt), cur.h, f.shield); if (dead) kill(); }, D * .24);
+        if (dead && !f.pDealt) hitHp = 0;
+        if (f.hDealt > 0) { if (!dead || f.pDealt) sfx(f.hCrit ? 'fcrit' : 'fhit'); if (f.hCrit) buzz(20); } else if (f.hAbsorbed > 0) sfx('fblock'); else sfx('fmiss');
         if (f.hDealt > 0) {
           hitFlash(boss); recoil(boss, f.hCrit ? 14 : 8, 0);
           pop(f.hCrit ? 'crit' : 'dmg', (f.hCrit ? 'CRIT ' : '') + fn(f.hDealt), boss, 0, 10);
@@ -151,14 +213,16 @@ var BATTLE = (function () {
         else pop('dmg', '0', boss, 0, 10);
         if (f.hDealt > 0 && f.hAbsorbed > 0) pop('blk small', 'blocked ' + fn(f.hAbsorbed), boss, 48, 40);
         setBars(hitHp, cur.h, f.shield);
-        if (f.phase && f.end !== 'boss') { banner('NEW PHASE', 'p2', 1300); flash('#ffffff', 300); }
+        if (f.phase && f.end !== 'boss') { banner('NEW PHASE', 'p2', 1300); flash('#ffffff', 300); sfx('fphase'); buzz([20, 30, 40]); }
+        if (dead && !f.pDealt) kill();
       }, D * .24);
-      if (f.end === 'boss') { at(function () { finale(); }, D * .6); return; }
+      if (dead) return;
       // boss retaliation
       at(function () { lunge(boss, -60, 70, 1.12); }, D * .42);
       at(function () {
         var mid = Math.max(0, f.heroHp - (f.healed || 0));
         if (f.bTaken > 0) {
+          sfx('fhurt', { crit: f.bCrit }, !f.bCrit); if (f.bCrit) buzz(34);
           hitFlash(hero); recoil(hero, -16, 8);
           pop(f.bCrit ? 'hcrit' : 'hdmg', (f.bCrit ? 'CRIT ' : '') + '-' + fn(f.bTaken), hero, 0, -4);
           if (f.bCrit) { shake(8); flash('#ff3040', 240); } else shake(2.5);
@@ -170,7 +234,7 @@ var BATTLE = (function () {
       }, D * .62);
       if (f.potion === 'heal') {
         at(function () {
-          flash('#33e07a', 450); pop('heal', '+' + f.healed, hero, 0, -4);
+          sfx('fpotion'); flash('#33e07a', 450); pop('heal', '+' + f.healed, hero, 0, -4);
           var tg = el('bt-tag', 'Health potion', L); timers.push(setTimeout(function () { if (tg.parentNode) tg.parentNode.removeChild(tg); }, 1300 / speed));
           setBars(cur.b, f.heroHp, f.shield);
         }, D * .8);
@@ -187,6 +251,7 @@ var BATTLE = (function () {
       if (last.enraged && !enrageShown) { vig.style.opacity = 1; arena.classList.add('fx-enraged'); }
       rl.textContent = 'Round ' + last.r;
       Array.prototype.forEach.call(L.querySelectorAll('.bt-pop,.bt-banner,.bt-flash,.bt-tag'), function (n) { n.parentNode.removeChild(n); });
+      snds.forEach(function (h) { SND.stop(h, 60); }); extra.forEach(function (n) { n.remove(); });
       finished = false; finale(true);
     }
     function destroy() {
@@ -195,8 +260,9 @@ var BATTLE = (function () {
       anims.forEach(function (a) { try { a.cancel(); } catch (e) {} }); anims = [];
       if (L.parentNode) L.parentNode.removeChild(L);
       hid.forEach(function (h) { h[0].style.visibility = h[1] || ''; });
-      [boss, hero].forEach(function (n) { if (n) { n.style.opacity = ''; n.style.filter = ''; } });
-      arena.classList.remove('fx', 'fx-rm', 'fx-enraged');
+      extra.forEach(function (n) { n.remove(); }); var bi = boss && boss.querySelector('img'); if (bi) bi.style.visibility = '';
+      [boss, hero].forEach(function (n) { if (n) { n.style.opacity = ''; n.style.filter = ''; n.style.transition = ''; } });
+      arena.classList.remove('fx', 'fx-rm', 'fx-enraged', 'fx-stop', 'fx-dead');
       finish();
     }
     L.addEventListener('click', skip);

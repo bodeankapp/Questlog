@@ -93,16 +93,9 @@ function fightGo(i){if(ui.fighting||ui.fightGo!=null||!bUnlocked(i))return;ui.mo
   setTimeout(function(){var ok=ui.fightGo===i&&ui.arena===i&&ui.tab==='dungeon'&&!ui.sub&&!ui.modal;ui.fightGo=null;if(ok)fightBoss(i);},900);}
 function arenaView(i){var b=BOSS.BOSSES[i],go=ui.fightGo===i;
   return '<div class="row sp arh"><button class="btn sm" data-act="arena-back">\u2039 Tower</button><span class="small muted">'+bplace(i)+' \u00b7 level '+b.recLevel+'</span></div>'+
-   '<div class="arena ar2'+(go?' go':'')+'" id="arena" style="--acc:'+bacc(i)+'">'+lairImg(i,'arena-bg')+'<div class="a-shadow"></div><div class="a-boss'+(bBig(b)?' big':'')+'" data-fit>'+bart(i)+'</div><i class="a-hsh"></i><div class="a-hero" data-fit data-hero style="'+heroVarsStyle()+'"></div>'+
+   '<div class="arena ar2'+(go?' go':'')+'" id="arena" style="--acc:'+bacc(i)+'">'+lairImg(i,'arena-bg')+'<div class="a-shadow"></div><div class="a-boss'+(bBig(b)?' big':'')+'" data-fit>'+bart(i)+'</div><i class="a-hsh"></i><div class="a-hero" data-fit data-hero style="'+heroVarsStyle()+'"></div>'+petArena()+
    '<div class="a-name"><b>'+esc(b.name)+'</b><i>'+esc(b.title)+'</i></div>'+(go?'':'<div class="a-act"><button class="btn pri full fightbtn" data-act="fight" data-id="'+i+'">'+(bDead(i)?'Fight again':'Fight')+'</button></div>')+'</div>';}
-/* the window after a fight: what happened, what you won, one big button; the round-by-round log is folded away */
-function fightResult(m){var b=BOSS.BOSSES[m.i],r=m.res,lf=(r.frames||[]).slice(-1)[0],left=lf&&lf.bossMax?Math.max(1,Math.round(lf.bossHp/lf.bossMax*100)):0,c=r.win&&m.chest&&state.bossChests.some(function(x){return x.id===m.chest.id;})?m.chest:null,tro=r.win&&m.first&&!!TROPHY[m.i],dr=r.win&&m.i===GUARD&&!state.doorOpen&&doorReady();
-  return '<div class="fres '+(r.win?'won':'lost')+'" style="--acc:'+bacc(m.i)+'"><div class="fres-a">'+(tro?trophyMedal(m.i,true,true):'<span data-fit>'+bart(m.i)+'</span>')+'</div><h2 class="disp">'+(r.win?'Victory':'Defeat')+'</h2><p class="fres-s">'+(r.win?esc(b.name)+' is beaten in '+r.rounds+(r.rounds===1?' round':' rounds'):esc(b.name)+(left?' had '+left+'% health left':' won this one'))+'</p>'+
-   (r.win?(m.first?'<div class="fres-r num"><b>+'+fxs(m.rew.xp,m.lv)+' XP</b><b class="g">+'+m.rew.gold+' gold</b></div>'+(tro?'<p class="small fres-t">New trophy: '+esc(TROPHY[m.i].name)+'</p>':''):setResult(m))+
-     (dr?'<button class="btn pri full fres-go" data-act="door">Open the door</button>':c?'<button class="btn pri full fres-go" data-act="open-bchest" data-id="'+c.id+'">'+iaArt(typeof ITEMART!=='undefined'?ITEMART.chestKind('',c.kind):'',{size:36,cls:'ia-bob'})+'Open '+bcName(c.kind).toLowerCase()+'</button>':'')+
-     '<div class="fres-q">'+(m.first?'<button class="linkb" data-act="share" data-id="boss" data-arg="'+m.i+'">Share this win</button>':'')+'<button class="'+(c||dr?'linkb':'btn pri full fres-go')+'" data-act="close">'+(c||dr?'Later':'Back to the tower')+'</button></div>':
-    bossTip(m.i)+'<button class="btn full" data-act="close">Close</button>')+
-   '<details class="fres-l"><summary>Fight log</summary><div class="small">'+r.log.map(function(l){return '<p>'+esc(l)+'</p>';}).join('')+'</div></details></div>';}
+/* the window after a fight: app-fight.js */
 
 /* ---------- Hero tab: the 3D hero as the trophy with the six gear slots beside him, one line of stats, then Storage as a loot grid.
    A tapped item and "all stats" open as bottom sheets: ui.modal {type:'item',id:<item id or e:slot>} and {type:'hstats'} ---------- */
