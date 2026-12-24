@@ -88,3 +88,25 @@ function setWear(id){var was=heroStats(),n=0;if(!SETS.get(id))return;SLOTS.forEa
 function setLook(id){var n=0;if(!SETS.get(id))return;state.wear=state.wear||{};setRefs().forEach(function(r){if(SETS.of(r)!==id)return;var sl=slotOf(r);if(!state.equipped[sl])return;seenAdd(state,r);state.wear[sl]=r.mythic||'s_'+id+'_'+sl;n++;});
   ui.modal=null;ui.sub=null;ui.tab='hero';window.scrollTo(0,0);commit();if(n)toast('Same stats, new look. Change it back under Look.');}
 function setHunt(id){if(!SETS.get(id)||!setOpened(id))return;setSt().h=id;toast('Chests now look for the '+SETS.get(id).name+' set');commit();}
+
+/* ---------- the set quests: the first piece of a set starts one, all six pieces finish it with an achievement ---------- */
+function setCounts(){var o={};try{SETS.LIST.forEach(function(d){o[d.id]=setN(d.id);});}catch(e){}return o;}
+SETS.LIST.forEach(function(d){FEAT.ACHIEVEMENTS.push({id:'set_'+d.id,set:d.id,name:'Full set: '+d.name,desc:'Collect all six pieces of the '+d.name+' set.',icon:'relic',xp:60,stat:'spirit',target:6,prog:function(c){return (c.sets||{})[d.id]||0;},test:function(s,c){return !!(c&&c.sets&&c.sets[d.id]>=6);}});});
+(function(){var full=function(c){var o=(c&&c.sets)||{};return Object.keys(o).filter(function(k){return o[k]>=6;}).length;};
+  FEAT.ACHIEVEMENTS.push({id:'set_all',name:'Nine Wardrobes',desc:'Complete all nine sets.',icon:'relic',xp:400,stat:'spirit',target:9,prog:full,test:function(s,c){return full(c)>=9;}});})();
+/* the surest next step for a set: [text, small text, boss to go to] */
+function setNext(id){var z=SETS.index(id),b=BOSS.BOSSES[z],nm=esc(b1(b.name)),s=setSt(),f=setFloors(id),n=SETS.ODDS.days-s.p;
+  if(!bDead(z))return ['Beat '+nm+' on floor '+f[f.length-1],bUnlocked(z)?'Its mythic and one more piece':'The first win gives its mythic and one more piece',bUnlocked(z)?z:-1];
+  if(setRisen(z))return ['Beat '+nm+' once more','It came back stronger. One piece, always',z];
+  if(setTarget()===id)return [setDayTxt(n).replace(/\.$/,''),'Monthly chests and quest chapters hold one too',-1];
+  return [setRiseLeft(z)?nm+' comes back at level '+setRiseAt(z):'Let your chests look for this set',setRiseLeft(z)?'Or hunt this set with your daily chests':'Every '+SETS.ODDS.days+'th daily chest holds a piece',-1];}
+function setQuests(){var t=setTarget();return SETS.LIST.map(function(d){return d.id;}).filter(function(id){var n=setN(id);return n>0&&n<6;}).sort(function(a,b){return (b===t)-(a===t)||setN(b)-setN(a)||SETS.index(b)-SETS.index(a);});}
+/* on the Quests page */
+function setHunts(){var l=setQuests(),o=!!(ui.open&&ui.open.shq),t=setTarget();if(!l.length)return '';
+  return '<section class="shq"><div class="cap">Set quests</div>'+(o?l:l.slice(0,2)).map(function(id){var d=SETS.get(id),n=setN(id),x=setNext(id);
+    return '<div class="card shq-c" style="--sc:'+d.color+'"><button class="shq-o" data-act="set-open" data-id="'+id+'" aria-label="Complete the '+esc(d.name)+' set, '+n+' of 6. See where the pieces are">'+setImg(id)+'<span><b>Complete the '+esc(d.name)+' set</b><span class="shq-n">'+x[0]+'</span><small>'+x[1]+'</small><span class="shq-p">'+setPips(n)+'<em class="num">'+n+' of 6</em></span></span></button>'+
+      (x[2]>=0?'<button class="btn sm" data-act="enter" data-id="'+x[2]+'">Go</button>':t!==id?'<button class="btn sm" data-act="set-hunt" data-id="'+id+'">Hunt</button>':'')+'</div>';}).join('')+
+    (l.length>2?'<button class="linkb" data-act="fold" data-id="shq" aria-expanded="'+o+'">'+(o?'Show less':'Show '+(l.length-2)+' more')+'</button>':'')+'</section>';}
+/* under the loot: what a new piece means for its quest */
+function setLoot(refs){var seen={};return refs.map(function(r){var id=r&&SETS.of(r),d=id&&SETS.get(id),n;if(!d||seen[id])return '';seen[id]=1;n=setN(id);
+  return '<button class="is-set shq-l" data-act="set-open" data-id="'+id+'" style="--sc:'+d.color+'">'+SETIC+'<span><b>'+(n>=6?'Set complete: '+esc(d.name):n===1?'New quest: the '+esc(d.name)+' set':esc(d.name)+' set')+'</b> <span class="num">'+n+' of 6</span>'+(n<6?'<small>'+(n===1?'See where the other pieces are':setNext(id)[0])+'</small>':'<small>All six are yours</small>')+'</span>'+ic('chev')+'</button>';}).join('');}

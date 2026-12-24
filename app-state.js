@@ -359,7 +359,7 @@ function streaks(){var t=today(),hk=Object.keys(state.history||{}).concat(Object
   out.pday=runStats(d);out.pweek=runStats(w);out.pmonth=runStats(m);out.pyear=runStats(y);
   for(c in out)out[c].best=Math.max(out[c].best,sb[c]||0);return out;}
 function makeCtx(){var best=state.bestStreak||0;state.quests.forEach(function(q){best=Math.max(best,q.streak||0);});
-  return {level:lvl(),skillLevels:skillLevels(),chestsOpened:state.chestsOpened,bossesDefeated:state.bossesDefeated.length,legendaryFound:!!state.legendaryFound,totalCompleted:state.totalCompleted,bestStreak:best,streaks:streaks()};}
+  return {level:lvl(),skillLevels:skillLevels(),chestsOpened:state.chestsOpened,bossesDefeated:state.bossesDefeated.length,legendaryFound:!!state.legendaryFound,totalCompleted:state.totalCompleted,bestStreak:best,streaks:streaks(),sets:setCounts()};}
 
 /* ---------- theme ---------- */
 var skinKeys=[];

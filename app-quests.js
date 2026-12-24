@@ -192,7 +192,7 @@ function advFoot(a){var n=advOldCount(),o=!!(ui.open&&ui.open.aqd);
 function advView(){var a=adv(),c=a.cur,last=a.done[a.done.length-1];
   return '<div class="aqp"><div class="row sp phead"><h2 class="disp">'+(c?'Quests':'Choose your quest')+'</h2></div>'+(c?advRun(a):
    (last&&daysApart(last.end,today())<3?'<p class="aq-lead">You finished <b>'+esc(last.t)+'</b>. What will the next story be?</p>'+advKeep(a):'<p class="aq-lead">One big goal. The app plans the small steps into your week.</p>')+
-   '<div class="aq-pos">'+advSug(3).map(function(x,i){return advPoster(x,!i);}).join('')+'</div><div class="aq-two"><button class="btn" data-act="aq-roll">Show me others</button><button class="btn" data-act="aq-own">'+ic('plus')+'My own goal</button></div>')+advFoot(a)+'</div>';}
+   '<div class="aq-pos">'+advSug(3).map(function(x,i){return advPoster(x,!i);}).join('')+'</div><div class="aq-two"><button class="btn" data-act="aq-roll">Show me others</button><button class="btn" data-act="aq-own">'+ic('plus')+'My own goal</button></div>')+setHunts()+advFoot(a)+'</div>';}
 /* old main and side quests, projects and the log, one tap away */
 function planView(){return ui.qtab==='quest'&&!ui.form?advView():planOld();}
 

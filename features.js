@@ -478,7 +478,8 @@ var FEAT = (function () {
     var m = metrics(state, ctx), out = {};
     F.ACHIEVEMENTS.forEach(function (a) {
       var cur, goal, u = '';
-      if (a.cat) { cur = (ctx && ctx.streaks && ctx.streaks[a.cat] && ctx.streaks[a.cat].best) || 0; goal = a.target; }
+      if (a.prog) { cur = +a.prog(ctx || {}) || 0; goal = a.target; }
+      else if (a.cat) { cur = (ctx && ctx.streaks && ctx.streaks[a.cat] && ctx.streaks[a.cat].best) || 0; goal = a.target; }
       else if (PROG[a.id]) { cur = +m[PROG[a.id][0]] || 0; goal = PROG[a.id][1]; u = PROG[a.id][2] || ''; }
       else return;
       if (cur < 0) cur = 0;
