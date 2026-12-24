@@ -50,7 +50,7 @@ export function swing(at,sway,...kids){const g=bake(group(place(group(...kids),a
 export const HOLD=[0,-.145,0];
 /* one hand. d = +1 left, -1 right (its outer side); grip: closed round a handle, else hanging loosely.
    Fingerless leather glove: palm, back and first finger bones are leather, the rest is skin, so every finger reads */
-function handOf(d,grip,glove,seed){const o=[],skin=C.skin,K=[[.079,.90],[.027,1.0],[-.026,.97],[-.077,.84]],rd=.0285,L=(pts,rs,c,k)=>o.push(mesh(tube(pts.map(p=>[d*p[0],p[1],p[2]]),rs,{n:6,up:[0,0,1]}),c,{seed:seed+k,jit:.07,grad:.16}));
+function handOf(d,grip,glove,seed){const own=glove!=='#75452a',KN=own?glove:'#8a5533';const o=[],skin=C.skin,K=[[.079,.90],[.027,1.0],[-.026,.97],[-.077,.84]],rd=.0285,L=(pts,rs,c,k)=>o.push(mesh(tube(pts.map(p=>[d*p[0],p[1],p[2]]),rs,{n:6,up:[0,0,1]}),c,{seed:seed+k,jit:.07,grad:.16}));
   /* palm and back of the hand: narrow at the wrist, wide at the knuckles, hollow on the palm side */
   const pal=(y,a,b,z)=>({y,pts:[[d*b,-z*.72],[d*b,z*.72],[d*(b*.6+a*.4),z],[d*a,z*.8],[d*a,-z*.8],[d*(b*.6+a*.4),-z]]});
   o.push(mesh(loft([pal(-.205,.046,.098,.100),pal(-.165,.050,.122,.112),pal(-.095,.046,.118,.106),pal(-.035,-.020,.092,.082),pal(.03,-.062,.066,.066)]),glove,{seed,jit:.09,grad:.2}));
@@ -59,17 +59,17 @@ function handOf(d,grip,glove,seed){const o=[],skin=C.skin,K=[[.079,.90],[.027,1.
   if(grip){const cx=-.004,cy=HOLD[1],P=(a,R)=>[cx+Math.cos(a)*R,cy-Math.sin(a)*R],rad=x=>x*Math.PI/180;
     K.forEach(([z,k],i)=>{const R=.094,A=[22,62,104,146,188,222].map((a,j)=>{const q=P(rad(a),R+(j===2||j===4?.004:0));return [...q,z*(1-j*.012)];});
       L(A.slice(0,3),[rd*1.12,rd*1.16,rd*1.06],glove,i+3);L(A.slice(1).map((q,j)=>j?q:[(q[0]+A[2][0])/2,(q[1]+A[2][1])/2,q[2]]),[rd*.98,rd*1.04,rd*1.02,rd*.98,rd*.72],skin,i+9);
-      o.push(mesh(new THREE.OctahedronGeometry(rd*1.05,0),'#8a5533',{at:[d*(.104),-.176,z],scale:[.9,1.1,.95],seed:i,jit:.08}));});
+      o.push(mesh(new THREE.OctahedronGeometry(rd*1.05,0),KN,{at:[d*(.104),-.176,z],scale:[.9,1.1,.95],seed:i,jit:.08}));});
     /* thumb: from the wrist over the front of the handle, down across the first two fingers */
     L([[.022,-.075,.100],[-.048,-.060,.122]],[.040,.038],glove,20);L([[-.034,-.062,.120],[-.082,-.078,.104],[-.120,-.128,.076],[-.122,-.172,.056]],[.034,.036,.034,.022],skin,21);}
   else{K.forEach(([z,k],i)=>{const b=i===3?.016:i===0?-.008:0,l=k,q=[[.076,-.180],[.074,-.232*1],[.050,-.232-.052*l],[.006-b,-.232-.088*l],[-.034-b,-.232-.100*l]].map((p,j)=>[p[0],p[1],z*(1+j*.012)]);
       L(q.slice(0,2),[rd*1.12,rd*1.10],glove,i+3);L([[q[1][0],q[1][1]+.018,q[1][2]],...q.slice(1)],[rd*.96,rd*1.02,rd*1.0,rd*.94,rd*.66],skin,i+9);
-      o.push(mesh(new THREE.OctahedronGeometry(rd*1.05,0),'#8a5533',{at:[d*.106,-.186,z],scale:[.9,1.1,.95],seed:i,jit:.08}));});
+      o.push(mesh(new THREE.OctahedronGeometry(rd*1.05,0),KN,{at:[d*.106,-.186,z],scale:[.9,1.1,.95],seed:i,jit:.08}));});
     L([[.022,-.070,.098],[.004,-.120,.132]],[.040,.037],glove,20);L([[.006,-.110,.128],[-.012,-.160,.146],[-.036,-.208,.142]],[.034,.034,.022],skin,21);}
   /* strap over the back of the hand, folded cuff at the wrist */
-  o.push(mesh(plate([[-.088,-.024],[.088,-.024],[.080,.024],[-.080,.024]],.016),C.leatherDark,{at:[d*.118,-.110,0],rot:[0,Math.PI/2,d*.05],jit:.1}),mesh(loft([{y:-.018,rx:.104,rz:.108},{y:.05,rx:.128,rz:.132}],{n:7,rot:.2,cap:false,jag:.05,seed}),C.leather,{jit:.12}));
+  o.push(mesh(plate([[-.088,-.024],[.088,-.024],[.080,.024],[-.080,.024]],.016),C.leatherDark,{at:[d*.118,-.110,0],rot:[0,Math.PI/2,d*.05],jit:.1}),mesh(loft([{y:-.018,rx:.104,rz:.108},{y:.05,rx:.128,rz:.132}],{n:7,rot:.2,cap:false,jag:.05,seed}),own?glove:C.leather,{jit:.12}));
   return o;}
-export function body(colors,grip={},female=false){const sk=skinShade(C.skin),c={accent:colors.accent||C.orange,skin:C.skin},o={};const S=(n,a,...k)=>{(o[n]=o[n]||[]).push([a,group(...k)]);};const sh='#7b7a5a',trou='#56583a',coat='#434a5c',coatLit='#535b6e',glove='#75452a',thread='#a8946a';
+export function body(colors,grip={},female=false){const sk=skinShade(C.skin),c={accent:colors.accent||C.orange,skin:C.skin},o={};const S=(n,a,...k)=>{(o[n]=o[n]||[]).push([a,group(...k)]);};const sh='#7b7a5a',trou='#56583a',coat='#434a5c',coatLit='#535b6e',glove=colors.glove||'#75452a',thread='#a8946a';
   /* head: only the lower face shows under the hood or helmet the hero always wears. Angular jaw, chin, mouth and nose tip in the light; from the nose bridge up the skin sinks into shadow */
   const hd=(y,f,k,b)=>({y,pts:[[f[0],f[1]],[-f[0],f[1]],[-k[0],k[1]],[-b[0],b[1]],[-b[2],b[3]],[b[2],b[3]],[b[0],b[1]],[k[0],k[1]]].reverse()}),shade='#120c0a',stub='#9c6a48',lit=sk('#dfaa7a'),lip=sk('#c98a62'),F=(col,...v)=>mesh(geo(v),col,{jit:.03,grad:.06});
   S('face','head',mesh(loft([{y:-.17,rx:.125,rz:.12,z:-.035},{y:.05,rx:.13,rz:.125,z:-.03}],{n:7,cap:false}),sk('#a8744d'),{grad:.5}),
