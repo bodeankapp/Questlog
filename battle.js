@@ -64,7 +64,8 @@ var BATTLE = (function () {
     }
     function pop(cls, txt, node, dx, dy) {
       var p = anchor(node, dx, dy), e = el('bt-pop ' + cls, txt, L);
-      e.style.left = p.x + 'px'; e.style.top = p.y + 'px';
+      var hw = e.offsetWidth * .58 + 4; /* a big number never runs off the side */
+      e.style.left = Math.max(hw, Math.min(arena.clientWidth - hw, p.x)) + 'px'; e.style.top = p.y + 'px';
       var a = anim(e, [{ transform: 'translate(-50%,0) scale(.6)', opacity: 0 }, { transform: 'translate(-50%,-10px) scale(1.15)', opacity: 1, offset: .2 }, { transform: 'translate(-50%,-46px) scale(1)', opacity: 0 }], { duration: 950 / speed * 1.1, easing: 'ease-out', fill: 'forwards' });
       fx.push(e);
       var t = setTimeout(function () { if (e.parentNode) e.parentNode.removeChild(e); }, a ? 1100 / speed * 1.1 : 900 / speed);
