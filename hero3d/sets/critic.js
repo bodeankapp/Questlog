@@ -50,18 +50,29 @@ export function boots(o){const X=kit(o),Z=TOES.point;X.both((s,d,i)=>{const N='s
     const w=live([...fan(d,5,.46,.050,.35,1.45),M(cut(star(6,.050,.036),.026,.01),S.gold,{...G,at:[0,0,.045]})],[d*.170,-.40,-.05],[-.25,d*.40,0]);X.put(N,w.o);X.ticks.push(t=>{w.i.rotation.z=-d*(.03+.08*Math.sin(t*2+i));});});
   X.fx('root',fx('petal',{color:'#ffd0cc',color2:'#e27488',n:6,at:[0,.42,.05],size:[1.5,.12,1.0],speed:.6,scale:.66,seed:8}));
   return X.out(['foot']);}
-/* The Last Word: a pen as long as he is. It only writes nice things, and it is very sharp */
-export function weapon(o){const Q=[],L=[],y0=-1.28;
-  /* the shaft is the quill of one great feather, the nib on top */
-  Q.push(M(loft([{y:y0,rx:.012,rz:.012},{y:y0+.12,rx:.036,rz:.036},{y:.3,rx:.042,rz:.042},{y:1.10,rx:.050,rz:.050}],{n:6}),S.por,{...G,jit:.07}),...grip(-.18,.18,.056,{wrap:S.roseD,trim:S.gold},{turns:5}),...[-.42,.44,.98].map(y=>M(loft([{y:y-.03,rx:.054,rz:.054},{y,rx:.070,rz:.070},{y:y+.03,rx:.054,rz:.054}],{n:7}),S.gold,G)));
-  Q.push(...blade([[0,-.075,.075],[.14,-.155,.155],[.36,-.185,.185],[.62,-.105,.105],[.86,-.035,.035],[1,0,0]],{blade:S.por,edge:S.gold},{y:1.06,len:.98,t:.052,mid:.60,seed:4}),M(line([[0,2.02,.3],[0,1.62,1],[0,1.44,1]],.012,.058),S.ink,{grad:0}),...[1,-1].map(z=>M(new THREE.CircleGeometry(.038,8),S.ink,{at:[0,1.42,z*.060],grad:0})),...[1,-1].map(z=>place(group(...heart(.125,.045)),[0,1.24,z*.050],[0,z>0?0:PI,0])),M(line([[0,2.05,.2],[0,1.95,1],[0,1.86,.4]],.020,.045),'#ff8a94',{kind:'glow'}));
-  /* wings of the guard */
-  [1,-1].forEach(d=>Q.push(place(group(...fan(d,5,.56,.066,.42,1.75)),[d*.05,1.05,0]),M(bar([[d*.04,1.02],[d*.15,1.05],[d*.24,1.00],[d*.26,.90]],[.026,.024,.018,.003],[.03,.028,.02,.003]),S.gold,G)));
-  /* the vane of the feather, low on the shaft */
-  [1,-1].forEach(d=>{for(let i=0;i<5;i++)Q.push(place(group(plume(.40-.035*Math.abs(i-1.5),.050,i+3,.10)),[d*.02,-1.05+i*.115,0],[0,0,-d*(.42+.03*i)]));});
-  const r=group(ribbon([0,.44,-.05],1,.95,.044,'#f3c9bd',S.ink,{seed:3,drop:.60}));r.userData.live=true;L.push(r);
-  const f=fx('petal',{color:'#ffd0cc',color2:'#e27488',n:6,at:[0,1.35,0],size:[.7,.7,.4],speed:.7,scale:.62,seed:4}),g=fx('mote',{color:'#fff0d0',color2:'#ff9a98',n:5,at:[0,1.45,0],r:.34,size:[.7,.8,.5],speed:.6,scale:.6,seed:6});L.push(f.o,g.o);
-  return wield({o:Q,fl:L,lock:true,hold:{at:[-.92,1.40,.42],el:[-1.1,1.2,-.6],dir:[-.06,1,.03],face:[.10,0,1]},ticks:[f.tick,g.tick]});}
+/* Kind Regards: a bow of porcelain and feathers, a heart where the hand rests, a string of light, and a quill for an arrow. It always lands gently */
+export function weapon(o){const Q=[],L=[];
+  /* the limbs: a double curve, tips swept out again. x = towards the string */
+  const C=[[0,0,.060,.060],[.0,.17,.068,.066],[-.075,.38,.066,.056],[-.060,.62,.058,.048],[.075,.83,.048,.040],[.235,.98,.038,.032],[.285,1.10,.022,.022],[.245,1.22,.003,.003]];
+  [1,-1].forEach(d=>{const V=C.slice(1).map(([x,y])=>[x,d*y]);Q.push(byY(M(bar(V,C.slice(1).map(c=>c[2]),C.slice(1).map(c=>c[3])),'#fff',{...G,jit:.07}),d>0?[[.17,S.roseD],[.6,S.rose],[1.0,'#f2a3a4'],[1.22,S.gold]]:[[-1.22,S.gold],[-1.0,'#f2a3a4'],[-.6,S.rose],[-.17,S.roseD]],{keep:.8}),
+      /* gold along the back, rings, a small heart near the tip */
+      M(bar(V.slice(0,6).map(([x,y])=>[x-.055,y]),[.022,.024,.022,.019,.016,.005],[.034,.030,.028,.026,.022,.006]),S.gold,G),...[[.005,.20],[.235,.98]].map(([x,y],i)=>M(loft([{y:-.024,rx:.062-.022*i,rz:.066-.022*i},{y:0,rx:.080-.026*i,rz:.084-.026*i},{y:.024,rx:.062-.022*i,rz:.066-.022*i}],{n:7}),S.gold,{...G,at:[x,d*y,0],rot:[0,0,i?-d*.5:0]})),
+      ...[1,-1].map(z=>place(group(...heart(.070,.026)),[-.068,d*.505,z*.040],[0,z>0?0:PI,0])));
+    /* feathers grow from the back of the bow and lie along the limb */
+    [[.30,.34,.055,.95],[.42,.33,.052,.70],[.54,.30,.048,.46],[.66,.25,.042,.20]].forEach(([y,l,w,a],i)=>Q.push(place(group(plume(l,w,i+3,.10)),[-.060,d*y-d*.03,-.012+.012*i],[0,0,d>0?a:PI-a])));
+    [[.24,.20,.042,1.25],[.34,.19,.038,1.0]].forEach(([y,l,w,a],i)=>Q.push(place(group(plume(l,w,i+9,.10)),[-.050,d*y,.030],[0,0,d>0?a:PI-a])));});
+  /* handle and the heart on it */
+  Q.push(...grip(-.155,.155,.052,{wrap:S.roseD,trim:S.gold},{turns:4}));
+  /* string of light, and one quill resting on it */
+  Q.push(M(pipe([[.272,-1.10,0,.011],[.285,0,0,.011],[.272,1.10,0,.011]],{n:4}),'#ffe3e6',{kind:'glow',jit:.02,grad:0}));
+  const ar=[M(pipe([[.44,.10,.085,.015],[-.26,.10,.085,.015]],{n:5}),S.por,G),
+    M(cut([[-.47,0],[-.38,.032],[-.29,.066],[-.21,.024],[-.21,-.024],[-.29,-.066],[-.38,-.032]],.026,.026,[-.30,0],1),S.gold,{...G,at:[0,.10,.085]}),M(geo([-.45,0,.012,-.32,.006,.028,-.32,-.006,.028]),S.ink,{at:[0,.10,.085],grad:0}),
+    ...[1,-1].flatMap(d=>[0,1,2,3].map(i=>place(group(plume(.20-.018*i,.034,i,.08)),[.25+.055*i,.10,.085],[0,0,-PI/2+d*(.50-.03*i)]))),place(group(...heart(.075,.028)),[-.12,.10,.105])];
+  Q.push(...ar,M(gem(.022,1),'#fff0f0',{kind:'glow',at:[.284,.10,.07]}));
+  /* a ribbon from the lower ring, in the wind */
+  const r=group(ribbon([-.02,-.22,-.05],-1,.42,.034,'#f3c9bd',S.ink,{seed:3,drop:1.35}));r.userData.live=true;L.push(r);
+  const f=fx('petal',{color:'#ffd0cc',color2:'#e27488',n:6,at:[-.05,.55,0],size:[.5,1.0,.3],speed:.7,scale:.62,seed:4}),g=fx('mote',{color:'#fff0d0',color2:'#ff9a98',n:6,pts:[[.28,.9,0],[.285,.4,0],[.285,-.4,0],[.28,-.9,0]],size:[.05,.3,.05],speed:.6,scale:.55,seed:6});L.push(f.o,g.o);
+  return wield({o:Q,fl:L,hold:{at:[-.80,1.52,.60],el:[-1.1,1.15,-.5],dir:[-.05,1,.02],face:[.10,0,1]},ticks:[f.tick,g.tick]});}
 /* a letter to himself, sealed with a heart. It has wings, because it could not wait */
 export function trinket(o){const X=kit(o),Q=[],w=.215,h=.145;
   Q.push(M(plate([[-w,-h],[w,-h],[w,h],[-w,h]],.045,{bevel:.010}),S.por,{jit:.05,grad:.12}),...[1,-1].flatMap(z=>[M(geo([-w*.97,h*.97,.026*z,0,-h*.18,.050*z,w*.97,h*.97,.026*z]),S.blush,{jit:.03,grad:0}),M(geo([-w*.95,-h*.95,.026*z,w*.95,-h*.95,.026*z,0,h*.05,.034*z]),S.por2,{jit:.03,grad:0})]),...[1,-1].flatMap(d=>[M(pipe([[d*w,h,.028,.009],[0,-h*.18,.056,.009]],{n:3}),S.gold,G),M(pipe([[d*w,h,.0,.014],[d*w,-h,.0,.014]],{n:4}),S.gold,G)]),...[1,-1].map(d=>M(pipe([[-w,d*h,0,.014],[w,d*h,0,.014]],{n:4}),S.gold,G)),

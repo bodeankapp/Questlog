@@ -1,6 +1,6 @@
 /* The Deadline Drake's set: crimson scales, a belly of amber plates, bone horns that still glow and the drake's own wings for a cape. Crown piece: the drake's head (mythic/m_drake.js). */
 import {THREE,geo,loft,mesh,group,place,PI,kit,arc,on,outward,strip,cut,star,lit,light,halo,live,paintBy,ramp,gem,plate,lerp,sat,pipe,hull,rng,blend,
-  G,trunk,collar,skirts,buckle,hose,thigh,greave,onKnee,soleOf,shaft,under,hover,hornOf,flip,skull,byY,bar,blade,shine,line,grip,wield,float,legAt,TH,SH,fx} from './_kit.js';
+  G,trunk,collar,skirts,buckle,hose,thigh,greave,onKnee,soleOf,shaft,under,hover,hornOf,flip,skull,byY,bar,blade,shine,line,sheet,grip,wield,float,legAt,TH,SH,fx} from './_kit.js';
 const S={scale:'#b52a20',scale2:'#841b1d',dark:'#4a1119',belly:'#dc9040',belly2:'#b86a2c',bone:'#ecdcb4',boneD:'#8a5a3a',gold:'#e6ab3e',cloth:'#5c1518',ember:'#ff7a1e',hot:'#ffd36a'},M=mesh;
 const HOT=[[0,S.boneD],[.25,S.bone],[.62,'#e8a04a'],[.82,'#ff6a1e'],[1,'#ffd36a']];
 const SC=cut([[0,-.095],[.064,-.030],[.056,.05],[-.056,.05],[-.064,-.030]],.030,0,[0,-.030]);
@@ -59,22 +59,26 @@ export function boots(o){const X=kit(o);X.both((s,d,i)=>{const N='shin'+s,F='foo
     X.put(N,M(arc([{y:-.225,rx:.212,rz:.218,dip:-.05},{y:-.170,rx:.240,rz:.246,dip:-.05},{y:-.165,rx:.19,rz:.20,dip:-.05}],{n:8}),S.gold,G),hornOf(f([[.20,-.22,-.03,.040],[.32,-.15,-.09,.030],[.38,.02,-.11,0]]),HOT,{seed:8+i,n:5}),hornOf(f([[.18,-.32,-.08,.032],[.28,-.28,-.16,.022],[.33,-.15,-.19,0]]),HOT,{seed:10+i,n:4}));});
   X.fx('root',fx('ember',{n:8,pts:[[.46,.05,.30],[-.50,.05,.12],[.44,.05,.02],[-.48,.05,-.18]],size:[.24,.04,.20],speed:.7,scale:.75,seed:8}));
   return X.out(['foot']);}
-/* Duefang: a drake's jaw for a guard, and out of it comes one long tooth with the fire still in it */
-export function weapon(o){const SS=[],L=[],k=.62;
-  const sk=group(...skull({scale:S.scale,scale2:S.scale2,dark:S.dark},{len:1.0}).map(m=>m));
-  /* the head looks up along the blade: snout to +y */
-  const head=group(place(sk,[0,-.46,0]),...[1,-1].flatMap(d=>[lit(cut([[-.06,-.012],[0,-.034],[.062,.006],[.02,.032],[-.04,.022]].map(p=>[p[0]*d,p[1]]),.02),'#ff7a14','#fff0a0',{at:[d*.245,.035,.180],rot:[-.12,d*1.0,-d*.10]}),
-    hornOf((d>0?P=>P:flip)([[.165,.11,-.06,.074],[.36,.20,-.16,.062],[.56,.30,-.10,.042],[.66,.30,.12,.022],[.66,.26,.28,0]]),HOT,{seed:4}),hornOf((d>0?P=>P:flip)([[.24,-.02,-.08,.050],[.40,-.02,-.16,.036],[.52,.02,-.10,.020],[.56,.02,.04,0]]),HOT,{seed:7})]),
-    ...[[.045,.500],[.108,.445],[.142,.375],[.165,.300]].flatMap(([x,z],i)=>[1,-1].map(d=>M(pipe([[d*x,-.085,z,.020],[d*x*.98,-.14,z+.012,.012],[d*x*.95,-.17,z+.02,0]],{n:4,seed:i}),S.bone))));
-  SS.push(place(group(place(head,[0,0,.02],[-PI/2,0,0],[.80,.80,.80])),[0,.30,0],[0,PI,0]));
-  /* the tooth: bone back with a saw of small teeth, an edge that glows */
-  const st=[[0,-.095,.100],[.10,-.135,.130],[.30,-.150,.165],[.52,-.130,.195],[.74,-.085,.195],[.90,-.015,.150],[1,.105,.105]],B=blade(st,{blade:S.bone,edge:'#fff'},{y:.62,len:1.34,t:.060,mid:.48,seed:3});
-  SS.push(byY(B[0],[[.62,'#7a2a1a'],[1.0,'#d8581e'],[1.5,'#ff9a35'],[1.95,'#ffe08a']],{keep:.8}),byY(B[1],[[.62,S.boneD],[.9,'#d9b888'],[1.5,S.bone],[1.95,'#fff3cf']],{keep:.9}));
-  SS.push(byY(mesh(line([[.0,.66,.5],[-.012,.95,1.1],[.02,1.25,.8],[.045,1.48,1],[.085,1.72,.2]],.024,.066),'#fff',{kind:'glow'}),[[.66,'#ff4a10'],[1.2,'#ff8a2a'],[1.7,'#ffe08a']]),...[[.86,.10],[1.10,.085],[1.32,-.08]].map(([y,x],i)=>mesh(line([[.0,y,.9],[x*.6,y+.055,.6],[x,y+.06,.1]],.014,.066),'#ff7a22',{kind:'glow'})));
-  [[-.140,.78,.10,.050],[-.152,.95,.12,.055],[-.152,1.13,.125,.055],[-.138,1.31,.11,.048],[-.108,1.48,.09,.040]].forEach(([x,y,l,w],i)=>SS.push(M(geo([x+.03,y-w,.02,x+.03,y+w,.02,x-l*.8,y+w*1.5,0, x+.03,y+w,-.02,x+.03,y-w,-.02,x-l*.8,y+w*1.5,0]),S.bone,{...G,seed:i})));
-  SS.push(...grip(-.34,.10,.058,{wrap:'#4a1a18',trim:S.gold},{turns:4}),M(loft([{y:-.40,rx:.045,rz:.045},{y:-.34,rx:.075,rz:.075}],{n:6}),S.gold,G),hornOf([[0,-.38,0,.055],[.02,-.48,.0,.040],[.09,-.56,0,0]],HOT,{n:5}));
-  const f=fx('ember',{n:14,pts:[[.10,1.0,0],[.18,1.3,0],[.16,1.6,0],[.10,1.92,0],[.05,.75,0]],size:[.10,.20,.05],speed:.85,scale:.9,seed:3});L.push(f.o);
-  return wield({o:SS,fl:L,hold:{at:[-.70,1.60,.54],el:[-1.0,1.3,-.7],dir:[-.30,.95,-.02],face:[-.10,0,1]},ticks:[f.tick]});}
+/* Duefang: a battle axe. Its two blades are the drake's wings, spread; his head sits between them and the fire runs along both edges */
+export function weapon(o){const Q=[],L=[],Y=1.00;
+  Q.push(M(pipe([[0,-.62,0,.040],[.010,-.2,0,.046],[-.008,.35,0,.048],[0,Y+.10,0,.060]],{n:6}),'#4a2a1e',{jit:.16}),...grip(-.24,.22,.060,{wrap:'#5a1a18',trim:S.gold},{turns:5}),...[.44,.62].map(y=>M(loft([{y:y-.030,rx:.060,rz:.060},{y,rx:.076,rz:.076},{y:y+.030,rx:.060,rz:.060}],{n:7}),S.gold,G)),
+    /* the end of the shaft: a claw */
+    M(loft([{y:-.66,rx:.052,rz:.052},{y:-.58,rx:.072,rz:.072},{y:-.50,rx:.050,rz:.050}],{n:6}),S.gold,G),hornOf([[0,-.63,0,.052],[.015,-.74,0,.036],[.075,-.84,0,0]],HOT,{n:5}));
+  /* a wing as a blade: from the shaft out, scalloped below, one long horn up and one down */
+  const R=[[.030,.17,-.17,0],[.15,.17,-.20,0],[.30,.265,-.32,.03],[.405,.40,-.47,.045]],n=8,row=([x,a,b,bow])=>Array.from({length:n+1},(_,i)=>{const u=i/n;return [x+bow*Math.sin(u*PI),lerp(a,b,u)+(i===0||i===n?0:0)];});
+  const edge=Array.from({length:n+1},(_,i)=>{const u=i/n;return [.41+.105*Math.sin(u*PI)-(i===0?.015:i===n?.030:0),lerp(.49,-.57,u)];});
+  [1,-1].forEach(d=>{const f=r=>r.map(([x,y])=>[d*x,y+Y]),rows=[...R.map(row),edge].map(f),th=[.052,.046,.034,.024,.003];
+    const body=M(sheet(rows.slice(0,4),th.slice(0,4)),'#fff',{...G,jit:.16,grad:.05,seed:3}),fire=ramp([[0,'#2c0b14'],[.45,'#4a0f18'],[.8,'#7d1a1a'],[1,'#c8401c']]);
+    Q.push(paintBy(body.geometry,(x,y)=>fire(sat(Math.abs(x)/.44)),{...G,jit:.15,grad:0}),paintBy(M(sheet(rows.slice(3),th.slice(3)),'#fff').geometry,(x,y)=>ramp([[0,S.bone],[.45,'#ffe6b0'],[1,'#ff9a35']])(sat(Math.abs(y-Y)/.52)),{...G,jit:.08,grad:0}));
+    /* the fingers of the wing, bone that glows towards the edge */
+    [[0,.0],[2,.02],[4,0],[6,-.02],[8,0]].forEach(([k],q)=>{const e=edge[k],m=row(R[2])[k];Q.push(hornOf([[d*.03,Y+.10-.050*q,0,.034],[d*m[0],Y+m[1]*.96,0,.040],[d*e[0]*.985,Y+e[1]*.97,0,0]],[[0,S.boneD],[.5,S.bone],[.85,'#ff9a3a'],[1,S.hot]],{n:4,seed:q}));});
+    /* embers behind the edge: thin line of light */
+    Q.push(byY(mesh(line(row(R[3]).map(([x,y],i)=>[d*x,Y+y,i===0||i===n?.3:1]),.019,.031),'#fff',{kind:'glow'}),[[Y-.5,'#ff5a14'],[Y,'#ffd76a'],[Y+.45,'#ff5a14']]));});
+  /* his head looks out between the wings; a spine on top */
+  Q.push(place(group(...skull({scale:'#c23424',scale2:S.scale2,dark:S.dark},{len:.8}),...[1,-1].flatMap(d=>[lit(cut([[-.06,-.012],[0,-.034],[.062,.006],[.02,.032],[-.04,.022]].map(p=>[p[0]*d,p[1]]),.02),'#ff7a14','#fff0a0',{at:[d*.232,.492,.195],rot:[-.12,d*.95,-d*.10],scale:1.25}),hornOf((d>0?P=>P:flip)([[.16,.58,-.04,.080],[.30,.74,-.10,.066],[.36,.98,-.06,.040],[.28,1.16,.0,0]]),HOT,{seed:4}),M(pipe([[d*.10,.375,.42,.022],[d*.095,.29,.43,0]],{n:4}),S.bone),M(pipe([[d*.16,.375,.30,.022],[d*.155,.30,.31,0]],{n:4}),S.bone)])),[0,Y-.27,-.045],[.12,0,0],[.60,.60,.52]),
+    M(loft([{y:Y-.24,rx:.072,rz:.072},{y:Y-.18,rx:.094,rz:.094},{y:Y+.12,rx:.090,rz:.090},{y:Y+.20,rx:.05,rz:.05}],{n:7}),S.scale2,G),place(group(M(cut(star(7,.105,.068),.03),S.gold,G),lit(gem(.052,1.2),'#ff4a10','#ffe89a',{at:[0,0,.030],scale:[1,1,.6]})),[0,Y-.02,-.105],[0,PI,0]));
+  const f=fx('ember',{n:14,pts:[[.50,Y,0],[-.50,Y,0],[.46,Y+.35,0],[-.46,Y+.35,0],[.44,Y-.42,0],[-.44,Y-.42,0]],size:[.06,.24,.05],speed:.8,scale:.85,seed:3});L.push(f.o);
+  return wield({o:Q,fl:L,hold:{at:[-.75,1.38,.60],el:[-1.1,1.15,-.6],dir:[-.02,1,.06],face:[-.05,0,1]},ticks:[f.tick]});}
 /* the last egg: it hatches when you hand it in on time */
 export function trinket(o){const X=kit(o),Q=[],E=[{y:-.185,r:.055},{y:-.150,r:.120},{y:-.070,r:.168},{y:.030,r:.166},{y:.120,r:.122},{y:.180,r:.060},{y:.200,r:.004}];
   Q.push(paintBy(loft(E.map(e=>({y:e.y,rx:e.r*.93,rz:e.r*.93})),{n:9,rot:.2}),(x,y)=>ramp([[0,'#ff4a10'],[.5,'#ff9a30'],[1,'#ffe59a']])(sat((y+.18)/.36)),{kind:'glow'}));
