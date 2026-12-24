@@ -14,14 +14,14 @@ function run({days,sets,seed,xp=150,hunt=false}){const rng=BOSS.makeRng(seed),P=
   const roll=(n,mods,sp)=>{for(let i=0;i<n;i++){if(sets&&i===0&&sp!=null)piece(sp);else put(LOOT.rollChest(L(),0,rng,null,mods));}},open=()=>P.dead.length?Math.max(...P.dead.map(zone)):-1,O=SETS.ODDS;
   /* the set you hunt: the newest one that is not finished */
   const target=()=>{for(let z=open();z>=0;z--)if(SETS.missing(SETS.LIST[z].id,all()).length)return z;return open();};
-  for(let d=1;d<=days;d++){P.day=d;const active=rng()<.85;if(active){P.xp+=xp*(.7+rng()*.6);roll(1,'daily');}
+  for(let d=1;d<=days;d++){P.day=d;const active=rng()<.85;if(active){P.xp+=xp*(.7+rng()*.6);roll(1,'daily');if(sets){const t=target();if(t>=0&&++P.miss>=O.days){P.miss=0;piece(t);}}}
     if(d%7===0){const t=target();roll(3,LOOT.WEEKLY_MODS,t>=0&&rng()*100<O.week?t:null);}
     if(d%30===0){const t=target();roll(4,LOOT.MONTHLY_MODS,t>=0?t:null);}
     if(!active)continue;
     for(let k=0;k<3;k++){const i=ORDER[P.dead.length];if(i==null)break;const h=hero();if(BOSS.winChance(h,i,60)<.6)break;const b=B[i],big=b.tier!=='minor',z=zone(i);P.dead.push(i);P.xp+=b.reward.xp;
       if(big){const m=MYTHIC.forBoss(i);if(m)put({mythic:m.id,il:MYTHIC.dropLevel(i)});}
       const n=big?3:b.recLevel>=50?2:1;roll(n,big?LOOT.BOSS_MODS:LOOT.MINOR_MODS,big||rng()*100<O.small?z:null);}
-    if(sets){const t=target();if(t>=0){if(SETS.rematch(P.miss,rng)){P.miss=0;piece(t);}else P.miss++;}}
+    if(sets)P.dead.filter(i=>i<9&&!(P.rise=P.rise||{})[i]&&L()>=B[i].recLevel+BOSS.RISE-2).slice(0,1).forEach(i=>{if(BOSS.winChance(hero(),i,60,{risen:true})>=.6){P.rise[i]=1;piece(zone(i));}});
     out.push({d,lv:L(),fl:P.dead.length});}
   const h=hero();return {P,lv:L(),floors:P.dead.length,win:BOSS.ORDER?ORDER.map(i=>i):[],hero:h,log:out};}
 module.exports={run,BOSS,SETS,LOOT,MYTHIC,ORDER,zone};

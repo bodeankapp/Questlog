@@ -282,9 +282,16 @@ var BOSS = (function () {
     var gap = (boss.recLevel || 0) - (level || boss.recLevel || 0);
     return gap > 2 ? Math.max(0.15, 1 - 0.2 * (gap - 2)) : 1;
   }
+  // THE BIG BOSSES COME BACK STRONGER, once: RISE levels higher, strong enough that a hero of that level with matching gear wins about 80%
+  var RISE = 10, RISE_K = [1.48, 1.4, 1.36, 1.35, 1.35, 1.37, 1.33, 1.36, 1.34], RISEN = {};
+  function risen(i) {
+    if (!RISE_K[i]) return null;
+    if (!RISEN[i]) { var b = BOSSES[i], c = {}, k; for (k in b) c[k] = b[k]; c.recLevel = b.recLevel + RISE; c.hp = b.hp * RISE_K[i]; c.atk = b.atk * RISE_K[i]; c.def = b.def * RISE_K[i]; RISEN[i] = c; }
+    return RISEN[i];
+  }
   function fight(hero, bossIndex, rng, opts) {
     opts = opts || {};
-    var boss = BOSSES[bossIndex];
+    var boss = (opts.risen && risen(bossIndex)) || BOSSES[bossIndex];
     if (!boss) throw new Error('No such boss: ' + bossIndex);
     rng = rng || Math.random;
     var hs = hero.stats || {}, sk = hero.skillLevels || {};
@@ -387,10 +394,10 @@ var BOSS = (function () {
              frames: frames, heroMax: r0(hMax), bossMax: r0(bossMax), usedHeal: healUsed, usedPower: !!opts.power, log: log, powerRatio: Math.round(100 * power(hs) / bossPower(boss)) / 100 };
   }
 
-  function winChance(hero, bossIndex, n) {
+  function winChance(hero, bossIndex, n, opts) {
     n = n || 200;
     var rng = makeRng(12345 + bossIndex * 977), w = 0;
-    for (var i = 0; i < n; i++) if (fight(hero, bossIndex, rng).win) w++;
+    for (var i = 0; i < n; i++) if (fight(hero, bossIndex, rng, opts).win) w++;
     return w / n;
   }
   function nextBoss(defeated) {
@@ -415,7 +422,7 @@ var BOSS = (function () {
 
   function xm(L) { return 10 * Math.exp(0.0265 * (Math.max(1, L || 1) - 1)); } // display multiplier: XP numbers grow with level, pacing stays the same
   return { pressure: pressure, ORDER: ORDER, GUARD: GUARD, STAT: STAT, HEAL_PCT: HEAL_PCT, costAt: costAt, xm: xm, MAX_LEVEL: MAX_LEVEL, BASE_MAX: BASE_MAX, MAX_ROUNDS: MAX_ROUNDS, cumXp: cumXp, carryXp: carryXp, backXp: backXp, levelFor: levelFor, progress: progress,
-           skillLevelFor: skillLevelFor, baseStats: baseStats, BOSSES: BOSSES, fight: fight, power: power,
+           skillLevelFor: skillLevelFor, baseStats: baseStats, BOSSES: BOSSES, fight: fight, risen: risen, RISE: RISE, power: power,
            winChance: winChance, nextBoss: nextBoss, canFightHint: canFightHint, makeRng: makeRng };
 })();
 if (typeof module !== 'undefined' && module.exports) { module.exports = BOSS; }

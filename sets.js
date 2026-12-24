@@ -3,15 +3,17 @@
    THE HUNT (numbers in ODDS, texts in app-sets.js):
      first win over the big boss      always one new piece, next to the mythic
      first win over a small boss      10%: the chest item is a piece of the set of that part of the tower
-     first rematch you win each day   10%, and the 10th try in a row is certain
-     weekly chest 25%, monthly chest always: one item is a piece of the set you hunt
+     big boss, once more and stronger (BOSS.risen, 10 levels higher)   always one piece of its set, one time per boss
+     every 7th daily chest            always one piece of the set you hunt: seven good days, never luck
+     weekly chest 25%, monthly chest and every chapter of a big quest always: one item is a piece of the set you hunt
+   So sets come from habits. There is no reason to fight the same boss over and over.
    A piece comes LAG levels under yours, so a set never makes the tower easy (tests/_setsim.js: the same level, half a floor further).
    Never a double while something is missing. A finished set keeps going: a drop brings its lowest piece up to date.
-   Playing every day: about three weeks for the four pieces after the big boss; 40 rematch days at the very worst. */
+   Playing every day: about three weeks for the four pieces after the big boss. */
 var SETS = (function () {
   'use strict';
   var SL = ['weapon', 'helm', 'chest', 'legs', 'boots', 'trinket'];
-  var ODDS = { big: 100, small: 10, rematch: 10, pity: 10, week: 25, month: 100 }, LAG = 8;
+  var ODDS = { big: 100, small: 10, days: 7, week: 25, month: 100 }, LAG = 8;
   /* pieces: slot: [name, four perks, line]. bonus: [2 pieces, 4 pieces, 6 pieces] = [stat, amount]: percent for atk def hp, points for crit and luck. They add up */
   var LIST = [
     { id: 'snooze', name: 'Dawnbreaker', crown: 'weapon', color: '#ff9a48', line: 'The sun came up. So did you.', bonus: [['atk', 2], ['hp', 3], ['atk', 3]], p: {
@@ -83,8 +85,6 @@ var SETS = (function () {
   function worn(eq) { var n = {}, k; for (k in eq) { var id = of(eq[k]); if (id) { n[id] = (n[id] || 0) + 1; } } return n; }
   /* what the worn pieces give together: {atk,def,hp: percent, crit,luck: points} */
   function bonus(eq) { var n = worn(eq), o = { atk: 0, def: 0, hp: 0, crit: 0, luck: 0 }, id; for (id in n) { get(id).bonus.forEach(function (b, i) { if (n[id] >= (i + 1) * 2) { o[b[0]] += b[1]; } }); } return o; }
-  /* one roll of the daily rematch. miss = rematch days without a piece so far. Returns whether a piece drops */
-  function rematch(miss, rng) { return miss + 1 >= ODDS.pity || (rng || Math.random)() * 100 < ODDS.rematch; }
-  return { SLOTS: SL, LIST: LIST, ODDS: ODDS, LAG: LAG, level: level, get: get, index: index, of: of, make: make, have: have, missing: missing, worn: worn, bonus: bonus, rematch: rematch };
+  return { SLOTS: SL, LIST: LIST, ODDS: ODDS, LAG: LAG, level: level, get: get, index: index, of: of, make: make, have: have, missing: missing, worn: worn, bonus: bonus };
 }());
 if (typeof module !== 'undefined' && module.exports) { module.exports = SETS; }

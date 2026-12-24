@@ -78,6 +78,6 @@ export function create(host,opts={}){if(!host||!supported())return null;let R;tr
     /* a point that turns along with hero and companion, as pixels from the top left of the host */
     petSpot(){if(!pet)return null;const b=pet.root.userData.box,q=(x,y)=>{const p=new THREE.Vector3(x,y,b[3]).project(cam);return [(p.x+1)/2*W,(1-p.y)/2*H];},a=q(b[0],0),c=q(b[1],b[2]);return [a[0],c[1],c[0],a[1]];},
     spot(x,y,z){const p=new THREE.Vector3(x,y,z).applyAxisAngle(new THREE.Vector3(0,1,0),yaw).project(cam);return [(p.x+1)/2*W,(1-p.y)/2*H];},
-    resetView(){yaw=0;vel=0;zoom=1;auto=spin;if(W)frame();draw();},setAutoRotate(v){spin=!!v;auto=spin;},setAzimuth(a){yaw=-a;vel=0;draw();},
+    resetView(){yaw=0;vel=0;zoom=1;auto=spin;if(W)frame();draw();},setAutoRotate(v){spin=!!v;auto=spin;},setAzimuth(a){yaw=-a;vel=0;auto=false;draw();},azimuth(){return -yaw;},
     pause(){paused=true;stop();},resume(){paused=false;start();},snapshot(){try{draw();return cv.toDataURL('image/png');}catch(e){return '';}},
     destroy(){if(!alive)return;alive=false;stop();try{ro&&ro.disconnect();io&&io.disconnect();}catch(e){}window.removeEventListener('resize',size);document.removeEventListener('visibilitychange',onVis);[hero,pet,near].forEach(o=>o&&free(o.root));[shade,pools,veil].forEach(m=>{m.geometry.dispose();m.material.dispose();});dropMats();dropFx();try{R.dispose();R.forceContextLoss();}catch(e){}cv.remove();}};}

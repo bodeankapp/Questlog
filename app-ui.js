@@ -61,7 +61,7 @@ function heroCfg(){var g=gearMap(),eq={};SLOTS.forEach(function(s){var it=g[s];v
 /* set() only logs its own errors, so look whether a hero really stands there */
 function viewerDrew(inst){try{return !inst._dbg||!!inst._dbg().hero;}catch(e){return false;}}
 function viewerLive(on){var st=$('#viewer3d');if(st)st.classList.toggle('live',on);}
-function vSpin(){return !!ui.vRot&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);}
+function vSpin(){return !!ui.vRot&&!(ui.modal&&ui.modal.type==='look')&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);}
 /* is this point on the companion? It always stands at the same spot beside the hero (SPOT in hero3d/parts/pets) */
 function vOnPet(x,y){try{var r=V.host.getBoundingClientRect(),b=V.inst.petSpot(),p=6;x-=r.left;y-=r.top;return !!b&&x>b[0]-p&&x<b[2]+p&&y>b[1]-p&&y<b[3]+p;}catch(e){return false;}}
 /* the picture of the world lies exactly under the 3D hero, also when he comes closer */
@@ -75,7 +75,9 @@ function vTouch(host){var d=null,last=0,on=function(){return !!host.closest('.hs
     var s=d;d=null;if(n!=='pointerup'||!s||!on()||Math.hypot(e.clientX-s.x,e.clientY-s.y)>8||e.timeStamp-s.t>400)return;
     if(petObj()&&vOnPet(e.clientX,e.clientY)){ui.modal={type:'pet',id:state.companion};render();return;}
     if(last&&e.timeStamp-last<350){last=0;V.inst.setAutoRotate(vSpin());V.inst.resetView();}else last=e.timeStamp;});});}
-function viewerSync(){var stage=$('#viewer3d');if(!stage||!viewerOk()){viewerDestroy();return;}
+/* the look window is open: the hero stands in the part above it, in full, and only turns when you turn him. Returns whether that changed */
+function vLooking(on){var c=document.documentElement.classList;if(c.contains('looking')===on)return false;c.toggle('looking',on);return true;}
+function viewerSync(){var stage=$('#viewer3d');if(!stage||!viewerOk()){vLooking(false);viewerDestroy();return;}
   try{
     if(!V.inst){var host=document.createElement('div');host.className='v3host';stage.appendChild(host);V.mount=stage;
       var inst=VIEWER.create(host,{theme:'dark',onView:vView});V.mount=null;
@@ -85,7 +87,7 @@ function viewerSync(){var stage=$('#viewer3d');if(!stage||!viewerOk()){viewerDes
       host.addEventListener('webglcontextlost',function(){if(V.host===host){V.lost=true;viewerLive(false);bgFlat();}},true);
       host.addEventListener('webglcontextrestored',function(){if(V.host===host){V.lost=false;viewerLive(true);V.inst.refit();}},true);}
     else stage.appendChild(V.host);
-    V.inst.set(heroCfg());if(V.inst.refit)V.inst.refit();
+    V.inst.set(heroCfg());if(vLooking(!!(ui.modal&&ui.modal.type==='look'))&&V.inst.setAutoRotate){V.inst.setAutoRotate(vSpin());if(!vSpin())V.inst.resetView();}if(V.inst.refit)V.inst.refit();
     if(!viewerDrew(V.inst))throw new Error('no hero');
     if(!V.lost)viewerLive(true);
   }catch(e){V.bad++;viewerDestroy();viewerLive(false);bgFlat();}}

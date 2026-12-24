@@ -153,7 +153,7 @@ function chestList(){var t=today(),L=[],mon=monday(),cym=t.slice(0,7);
   (state.starter?state.starter.open:[]).forEach(function(k){if(START[k])L.push({key:'ch-s'+k,act:'open-start',id:k,title:startTitle(k),sub:k.charAt(0)==='l'?'You earned this one':+k.slice(1)===START_DAYS?'Best starter chest':'Starter chest '+k.slice(1)+' of '+START_DAYS,mods:null,head:'A surprise, and always gear for your weakest slots.',note:'You get one on each of your first '+START_DAYS+' active days. They do not have to be in a row.'});});
   [cym,prevMonth(cym)].forEach(function(ym,i){if(monthChest(ym).eligible)L.push({key:'ch-m'+ym,act:'open-mchest',id:ym,title:'Monthly chest',sub:(i?'Last month':monthName(ym).split(' ')[0])+' \u00b7 the big one',mods:LOOT.MONTHLY_MODS,head:'4 items, plus gold.',note:'Fixed odds: your level and luck do not change them. No Common, Uncommon or Rare.'+setOddsNote('month')});});
   [mon,FEAT.addDays(mon,-7)].forEach(function(wk,i){if(FEAT.chestStatus(state,wk,t).eligible)L.push({key:'ch-w'+wk,act:'open-chest',id:wk,title:'Weekly chest',sub:i?'Last week':'This week',mods:LOOT.WEEKLY_MODS,head:'3 items.',note:'If 3 weekly chests in a row have nothing Rare or better, the next one guarantees a Rare or better.'+setOddsNote('week')});});
-  dayChestList().forEach(function(dk){L.push({key:'ch-d'+dk,act:'open-day',id:dk,title:'Daily chest',sub:dk===t?'Earned today':petObj()?petObj().name+' kept it safe for you':'From '+dayLabel(dk),mods:DAYMODS,head:'1 item and gold.',note:'If 5 daily chests in a row have nothing Rare or better, the next one guarantees a Rare or better.'});});
+  dayChestList().forEach(function(dk){L.push({key:'ch-d'+dk,act:'open-day',id:dk,title:'Daily chest',sub:dk===t?'Earned today':petObj()?petObj().name+' kept it safe for you':'From '+dayLabel(dk),mods:DAYMODS,head:'1 item and gold.',note:'If 5 daily chests in a row have nothing Rare or better, the next one guarantees a Rare or better.'+setOddsNote('days')});});
   return advChests().concat(petChests(),L,bountyChests());}
 /* painted item art (itemart.js) with the old icon as fallback */
 function iaArt(k,o,fb){return typeof ITEMART!=='undefined'?ITEMART.svg(k,o):(fb||'');}
@@ -195,7 +195,7 @@ function potPrice(k){return Math.round(POTS[k].price*(1+(goldLf()-1)*0.5));}
 function dayChestList(){return (dayReady()?[today()]:[]).concat(FEAT.dayChests(state,today()));}
 function openDayChest(dk){if(dayChestList().indexOf(dk)<0)return;var fx=document.getElementById('jfx'),lu=document.getElementById('lvup');if(fx)fx.innerHTML='';if(lu){clearTimeout(LVUP);lu.remove();}$('#toast').className='toast'; /* opened right after the last tick: one celebration at a time */
   var it=LOOT.rollChest(lvl(),heroStats().luck,null,{chestsSinceRare:state.dayPity|0,need:PITY_DAY},DAYMODS),gold=chestGold('day');state.dayPity=lowR(it)?(state.dayPity|0)+1:0;
-  bagAdd(it);state.gold+=gold;state=FEAT.openDayMark(state,dk,Date.now());ui.modal={type:'loot',ids:[itemId(it)],title:'Daily chest · '+dayLabel(dk),note:'+'+gold+' gold'};commit();}
+  bagAdd(it);state.gold+=gold;state=FEAT.openDayMark(state,dk,Date.now());var sp=setDay();ui.modal={type:'loot',ids:(sp.r?[itemId(sp.r)]:[]).concat(itemId(it)),title:'Daily chest · '+dayLabel(dk),note:'+'+gold+' gold'+setSay(sp.r),tip:sp.tip};commit();}
 function hashStr(t){var h=2166136261;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
 function shopPrice(it){return Math.max(12,Math.round(LOOT.itemScore(it)*2.4));}
 function shopStock(){var t=today(),rng=BOSS.makeRng(hashStr('shop'+t)),L=lvl(),mods=[1,0.8,0.3,0.06,0],sl=SLOTS.slice(),out=[],i;
@@ -246,15 +246,15 @@ function itemHtml(ref,opt){opt=opt||{};var L=lvl(),it=resolveItem(ref,L);if(!it)
     '<div class="iname">'+(typeof SPRITE!=='undefined'&&SPRITE.forItem(it)?SPRITE.img(it,'spr-n'):GEARICON.svg(it,'gi-n'))+'<span>'+esc(it.name)+'</span></div><div class="stt">'+st+'</div>'+cmp+perks+(it.flavour?'<div class="perk"><i>“'+esc(it.flavour)+'”</i></div>':'')+(opt.actions||'')+'</div>';}
 
 /* ---------- boss ---------- */
-function winFor(i){var h=fightHero(),k=JSON.stringify([h.level,h.stats,h.skillLevels,h.healPct,i]);if(!winCache[k]){winCache={};}return winCache[k]||(winCache[k]=BOSS.winChance(h,i));}
-function fightBoss(i){var preL=lvl(),b=BOSS.BOSSES[i],hero=fightHero(),useH=state.potions.heal>0&&!ui.noHeal,useP=state.potions.power>0&&!ui.noPower,res=BOSS.fight(hero,i,null,{heal:useH,power:useP}),first=state.bossesDefeated.indexOf(i)<0,rew=null,chest=null;
+function winFor(i){var h=fightHero(),rz=!!setRisen(i),k=JSON.stringify([h.level,h.stats,h.skillLevels,h.healPct,i,rz]);if(!winCache[k]){winCache={};}return winCache[k]||(winCache[k]=BOSS.winChance(h,i,0,{risen:rz}));}
+function fightBoss(i){var preL=lvl(),b=BOSS.BOSSES[i],hero=fightHero(),useH=state.potions.heal>0&&!ui.noHeal,useP=state.potions.power>0&&!ui.noPower,rz=!!setRisen(i),res=BOSS.fight(hero,i,null,{heal:useH,power:useP,risen:rz}),first=state.bossesDefeated.indexOf(i)<0,rew=null,chest=null;
   var paid=state.bossPaid.indexOf(i)>=0;petFought(hero,res);
   if(res.win&&first&&paid)state.bossesDefeated.push(i);
   if(res.win&&first&&!paid){rew=b.reward;state.bossesDefeated.push(i);if(TROPHY[i])state.trophies.push({boss:i,date:today(),level:lvl(),rounds:res.rounds});award(b.weakness,rew.xp,'Defeated '+b.name);state.gold+=rew.gold;
     var m=MYTHIC.forBoss(i);chest={id:'bc'+Date.now().toString(36)+Math.floor(Math.random()*1e5).toString(36),boss:i,kind:bossChestKind(b),m:m?{mythic:m.id,il:MYTHIC.dropLevel(i)}:null};state.bossChests.push(chest);}
   if(useP)state.potions.power--;if(res.usedHeal)state.potions.heal--;
-  var sd=res.win&&!first?setRematch(i):null;
-  var modal={type:'fight',lv:preL,i:i,res:res,first:first&&!paid,rew:rew,chest:chest,sd:sd},ar=$('#arena'),done=function(){ui.modal=modal;ui.arena=null;TW.focus=twSlot(i);commit();}; /* the tower waits behind the window; after a first win the hero climbs once it closes */
+  var sd=res.win&&rz?setRiseWin(i):null;
+  var modal={type:'fight',lv:preL,i:i,res:res,first:first&&!paid,rew:rew,chest:chest,sd:sd,risen:rz},ar=$('#arena'),done=function(){ui.modal=modal;ui.arena=null;TW.focus=twSlot(i);commit();}; /* the tower waits behind the window; after a first win the hero climbs once it closes */
   if(window.BATTLE&&ar&&res.frames&&res.frames.length){state.updatedAt=Date.now();save();ui.fighting=true;
     var inst=BATTLE.play(ar,res.frames,{win:res.win,bossName:b.name,petName:hero.pet?hero.pet.name:'',onDone:function(){ui.fighting=false;try{if(inst)inst.destroy();}catch(e){}done();}});return;}
   done();}
