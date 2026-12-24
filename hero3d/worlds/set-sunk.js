@@ -2,6 +2,7 @@
 import {THREE,rng,rock,gem,loft,group,W,metal,glow,flat,sky,halo,mist,beam,terrain,noise,mix,smooth,free0,at,k,spot,lamp,motes,live,pebbles,box,plate,tube,boulder,tuft,cloth,ring} from './_kit.js';
 import {S,raw,chain,coin,GOLD,chest,hoard} from './_D.js';import {coral,brain,kelp,fish} from './temple.js';import {pic,rays} from './_S.js';
 const N=noise(6);
+import {trace} from './_trace.js';
 export const look={key:['#dff6ff',3.3,[-.8,6.4,-3.4]],fill:['#b0d8f4',2.0,[3.2,3.2,5]],rim:['#9fe4ff',3.8,[-3.6,4,-4]],rim2:['#c8f4ff',3.2,[3.8,4,-4]],sky:'#8cc8ec',ground:'#3a5c70',hemi:.95,exp:1.07,amb:'#1c4462',edge:'#2c7ca8',shade:['#021424',.58],pool:.6,haze:['#14557f',10,34],top:.40,low:.44,bloom:.85};
 export function near(){const o=pebbles(10,['#a8b0a4','#7c8c94','#d8c8a0'],{seed:3});[[-1.0,.7,.2,'#2f7a7c'],[1.12,-.42,.22,'#3a8a84'],[-1.1,-.3,.22,'#2f6f78']].forEach(([x,z,h,c],i)=>o.push(tuft(x,z,h,c,{n:7,seed:i,r:.1,w:.024,tip:'#8fe0c8',kind:'matte'})));return live(o,motes(18,{color:['#d8f6ff','#f4fdff'],size:.020,shape:1,box:[2.6,3.5,1.5],dir:[0,.26,0],wob:.10,seed:4,flick:.3}));}
 export function build(){const g=group(),add=(...a)=>a.forEach(x=>g.add(x)),r=rng(8);
@@ -37,4 +38,6 @@ export function build(){const g=group(),add=(...a)=>a.forEach(x=>g.add(x)),r=rng
   for(let i=0;i<18;i++){const u=r();add(fish(at(1.35+1.6*u+(r()-.5)*.3,3.0+.4*Math.sin(u*3)+(r()-.5)*.35,-4-2*r()),.22+.1*r(),i%4?'#f0c04c':'#ffe090',-1,(r()-.5)*.3));}for(let i=0;i<14;i++)add(fish(at(-3.1+1.5*r(),3.0+.5*r(),-7-2*r()),.24,'#4fa4c8',1,.15));
   [[-.5,-2.6,.4,1.4,-6,.30],[-.2,-1.2,.3,1.1,-5,.24],[.2,1.3,.3,1.2,-5,.26],[.5,2.7,.4,1.4,-6,.30],[-1.2,-4.2,.3,1.3,-4,.22],[1.2,4.2,.3,1.2,-4,.22]].forEach(([a,b,w,q,z,s])=>add(beam([a,5.3],[b,.5],w,q,z,'#b8f0ff',s)));add(halo(0,4.9,-20,2.4,1.1,'#c8f8ff',.45),lamp([0,5.2,-2.5],'#c8f4ff',30,9));
   add(spot(-1.3,-1.6,1.6,1.0,'#c8f4ff',.24),spot(1.4,-2.2,1.6,1.0,'#c8f4ff',.22));for(let i=0;i<64;i++){const s=.012+.030*r()*r();add(glow(new THREE.IcosahedronGeometry(s,1),'#cdf4ff',{at:at(-3.4+6.8*r(),.6+3.5*r(),-.6-4*r())}));}
+  /* the trace of the set: its weapon waits here */
+  add(trace('sunk','spear',{at:[2.95,.0,-1.35],sink:.16,rot:[-.05,-.2,-.13]}),lamp([2.6,1.7,-.3],'#d8f8ff',6,3.4));
   return {root:g};}

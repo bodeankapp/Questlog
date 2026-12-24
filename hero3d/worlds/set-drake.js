@@ -4,6 +4,7 @@ import {crust,smoke} from './_D.js';
 import {pic,pair,floor,orb,bird,rays} from './_S.js';
 import * as O from './_o.js';import {flame as fire} from './_T.js';
 const N=noise(11),A='#2a2530',B='#1c1822',C='#3c3340',BONE='#a8917e',BONE2='#7c675e';
+import {trace} from './_trace.js';
 export const look={key:['#ffa04c',3.5,[-1.2,4.4,-5.0]],fill:['#ffd0b0',2.15,[-3,3.2,5]],rim:['#ff8a2a',4.2,[3.6,2.8,-4.0]],rim2:['#ffb03c',3.6,[-3.8,2.8,-4.0]],sky:'#b06a62',ground:'#5a2414',hemi:.85,exp:1.08,amb:'#402830',edge:'#8a3a20',
   shade:['#0a0304',.66],pool:.64,haze:['#2e1220',15,60],top:.44,low:.46,bloom:.95};
 export function near(){return live(pebbles(16,['#33272c','#231b20','#5a4644'],{seed:7,s:.042}),motes(26,{color:['#ff8a34','#ffc45a','#ff5a24'],size:.014,box:[2.6,3.5,1.6],dir:[.05,.30,0],wob:.2,seed:6,flick:1.2}));}
@@ -46,4 +47,6 @@ export function build(){const g=group(),add=(...a)=>a.forEach(x=>g.add(x)),r=rng
   add(spot(0,-3.6,2.6,2.0,'#ff7a20',.5,.06));
   for(let i=0;i<46;i++){const Z=3-11*r(),x=(r()-.5)*2*(3+(8-Z)*.4);if(Math.hypot(x,Z)<1.8||(Math.abs(x)<2.4&&Z<-2))continue;const s=.05+.24*r()*r();add(boulder(s,i%3?'#33272c':'#4a383a',{seed:i,at:[x,h(x,Z)+s*.2,Z]}));}
   for(let i=0;i<70;i++)add(glow(gem(.010+.018*r(),1.5),r()<.5?'#ffc04a':'#ff6a26',{at:at(-3.4+6.8*r(),.8+3.4*r(),-1-6*r())}));
+  /* the trace of the set: its weapon waits here */
+  add(trace('drake','axe',{at:[-2.45,.02,-.55],sink:.12,rot:[-.06,.35,.16]}),lamp([-2.2,1.6,.5],'#ffd0a0',5,3));for(let i=0;i<5;i++)add(boulder(.15+.05*(i%2),'#3c3038',{seed:i+60,at:[-2.45+.24*Math.cos(i*1.26),.05,-.55+.2*Math.sin(i*1.26)]}));
   return {root:g};}

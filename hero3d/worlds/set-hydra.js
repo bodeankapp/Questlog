@@ -2,6 +2,7 @@
 import * as T from './_T.js';import {pic,rays} from './_S.js';import {raw} from './_D.js';
 const {THREE,rng,rock,gem,loft,W,metal,glow,flat,sky,halo,mist,beam,water,boulder,box,plate,slab,pillar,tube,noise,mix,smooth,k,at,spot,lamp,motes,live,pebbles,group,litter,floor,curtain,patch,wind,shrub,lily,wall,top,fern}=T;
 const TAU_=Math.PI*2,N=noise(9),ST=['#3a5a56','#476a62','#30504c'],JADE='#8fe8c8';
+import {trace} from './_trace.js';
 export const look={key:['#f0ffc8',3.8,[-1.6,6.2,-3.6]],fill:['#b8e8dc',2.1,[3,3,5]],rim:['#8affd4',3.8,[-3.6,3.4,-4.2]],rim2:['#ffe09a',3.6,[4,3.2,-3.8]],sky:'#8fc8b0',ground:'#2c4a40',hemi:.95,exp:1.08,amb:'#24443e',edge:'#2f7a68',shade:['#02110f',.62],pool:.62,reflect:.12,haze:['#174840',14,60],top:.40,low:.45,bloom:.85};
 export function near(){return live([...pebbles(9,['#5f7f74','#3f5c54'],{seed:3,s:.034}),...litter?[litter(12,r=>{const a=r()*6.283,d=.6+.9*r();return [Math.cos(a)*d,Math.sin(a)*d];},['#5f8f4a','#8db45a','#3f6b3a'],{s:.036,seed:4,kind:'matte'})]:[]],motes(16,{color:['#c8ffd8','#8affd0','#fff0b0'],size:.013,box:[2.6,3.4,1.5],dir:[.02,.07,0],wob:.2,seed:4,flick:1}));}
 export function build(){const g=group(),add=(...a)=>a.forEach(x=>g.add(x)),r=rng(8);
@@ -33,11 +34,13 @@ export function build(){const g=group(),add=(...a)=>a.forEach(x=>g.add(x)),r=rng
   add(water({y:-.20,tint:'#0c2f2c',refl:.80,rough:.013,seed:4,streak:2.2,glint:'#8affd0',z1:-15}));
   const isl=(x,z)=>Math.hypot(x*.86,z*.95)<2.15+.25*N(x*1.4,z*1.4)||(Math.abs(x)<.95+.2*N(z,3)&&z<0&&z>-6)||(z>1.2&&Math.abs(x)<2.4+.4*N(x,z));
   add(floor({x0:-3.4,x1:3.4,z0:5,z1:-5.6,inside:isl,color:q=>mix('#33504c','#557468',q),moss:'#5f8a3c',mossN:.42,seed:6}));
-  [[-2.55,-1.2,.34,3],[2.6,-1.0,.36,4],[-2.9,1.3,.42,5],[3.0,1.5,.4,6],[-1.9,-3.4,.26,7],[1.95,-3.4,.28,8]].forEach(([x,z,s,q])=>add(boulder(s,'#56766c',{seed:q,at:[x,-.08,z],moss:'#6a963f'})));
+  [[-2.2,-1.0,.34,3],[2.6,-1.0,.36,4],[-2.9,1.3,.42,5],[3.0,1.5,.4,6],[-1.9,-3.4,.26,7],[1.95,-3.4,.28,8]].forEach(([x,z,s,q])=>add(boulder(s,'#56766c',{seed:q,at:[x,-.08,z],moss:'#6a963f'})));
   [[-2.7,-.1,-2.2,.36],[2.75,-.1,-2.2,.36],[-3.5,.0,.3,.5],[3.6,.0,.4,.5]].forEach(([x,y,z,s],i)=>add(shrub(x,y,z,s,{seed:i+2})));[[-2.4,.5,.42,2],[2.45,.7,.42,3],[-3.3,-1.0,.5,4],[3.35,-.8,.5,5]].forEach(([x,z,s,q])=>add(fern(x,z,s,'#4a8a5a',{seed:q,y:-.05})));
   [[-2.3,-2.3,.22,'#ffe0a0'],[2.2,-2.0,.24,null],[-3.0,-.4,.25,null],[3.1,-.1,.22,'#ffc8e0'],[-1.8,-4.4,.24,null],[1.7,-4.6,.25,'#ffe0a0'],[-3.7,-2.6,.3,'#ffc8e0'],[3.7,-2.9,.3,null]].forEach(([x,z,s,c],i)=>add(lily(x,z,s,-.20,{seed:i,flowerC:c})));
   /* light falling in */
   [[-1.1,-2.5,.35,1.1,-5,.34],[1.1,2.4,.35,1.1,-5,.32],[-1.9,-3.7,.3,1.0,-4,.30],[1.9,3.6,.3,1.0,-4,.28]].forEach(([a,b,w,q,z,s])=>add(beam([a,5.3],[b,.5],w,q,z,'#e8ffb8',s)));
   add(spot(-1.0,-1.6,1.3,.9,'#d0ffd0',.26),spot(1.2,-2.0,1.3,.9,'#d0ffd0',.24),lamp([-2.8,1.0,-3],'#4fe8b0',9,6),lamp([2.8,1.0,-3],'#4fe8b0',9,6),lamp([0,5.0,-3.4],'#f0ffc0',16,6));
   for(let i=0;i<50;i++)add(glow(gem(.010+.014*r(),1.4),r()<.4?'#fff0b0':'#8affd0',{at:at(-3.4+6.8*r(),.7+3.0*r(),-1-5*r())}));
+  /* the trace of the set: its weapon waits here */
+  add(trace('hydra','staff',{at:[-2.15,.0,-1.05],sink:.02,rot:[0,.2,.10]}),halo(-2.0,1.9,-1.4,.6,.7,'#4fffc0',.18),lamp([-1.9,2.0,-.1],'#d8ffe0',5,3));
   return {root:g};}

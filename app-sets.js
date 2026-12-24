@@ -57,6 +57,10 @@ function setsView(){var t=setTarget(),op=SETS.LIST.filter(function(d){return set
      return '<button class="st-c'+(n===6?' full':'')+'" data-act="set-open" data-id="'+d.id+'" style="--sc:'+d.color+'" aria-label="'+esc(d.name)+' set, '+n+' of 6'+(d.id===t?', you hunt this one':'')+'">'+setImg(d.id)+(d.id===t&&n<6?'<em>Hunting</em>':n===6?'<em class="ok">'+ic('check')+'Full</em>':'')+'<span class="st-t"><b>'+esc(d.name)+'</b><span class="num">'+n+' of 6</span>'+setPips(n)+'</span></button>';}).join('')+'</div></div>';}
 function setB(b){return '+'+b[1]+'% '+PSTAT[b[0]];}
 function setDots(p){var h='',i;for(i=0;i<SETS.ODDS.days;i++)h+='<i'+(i<p?' class="on"':'')+'></i>';return '<span class="st-d" role="img" aria-label="'+p+' of '+SETS.ODDS.days+' daily chests">'+h+'</span>';}
+/* its own world: a button when it is open, else the achievement that opens it. Nothing when it is already behind you */
+function setWorld(id){var b=bgOfSet(id);if(!b||bgNow()===b.id)return '';return '<div class="st-wd"><span class="bgsw" data-bg="'+b.id+'"'+(bgOpen(b)?'':' style="filter:grayscale(.8) brightness(.55)"')+' aria-hidden="true"></span>'+
+  (bgOpen(b)?'<button class="btn sm" data-act="set-world" data-id="'+id+'">Go to its world</button>':'<span class="small muted">Its world opens with the achievement '+esc(achNameOf(b.need))+'</span>')+'</div>';}
+function setGoWorld(id){var b=bgOfSet(id);if(!b||!bgOpen(b))return;state.bg=b.id;$('#toast').className='toast';ui.modal=null;ui.sub=null;ui.tab='hero';window.scrollTo(0,0);commit();}
 /* one set: the hero in it, the six pieces, where the next one comes from */
 function setSheet(id){var d=SETS.get(id);if(!d)return '';var refs=setRefs(),have=SETS.have(id,refs),n=Object.keys(have).length,w=SETS.worn(state.equipped)[id]||0,s=setSt(),o=SETS.ODDS,f=setFloors(id),t=setTarget(),can=setCan(id),miss=SETS.missing(id,refs),big=SETS.index(id),
     order=['weapon','helm','chest','legs','boots','trinket'];
@@ -65,7 +69,7 @@ function setSheet(id){var d=SETS.get(id);if(!d)return '';var refs=setRefs(),have
      return own?'<button class="gt" data-act="'+(on?'eqsel':'sopen')+'" data-id="'+(on?sl:itemId(r))+'" style="--rc:'+rc(it.rarity)+'" aria-label="'+esc(it.name)+(on?', equipped':'')+'">'+gearPic(it)+(on?'<span class="st-on">'+ic('check')+'</span>':'')+'</button>'
       :'<span class="gt miss" role="img" aria-label="Missing: '+esc(it.name)+'">'+gearPic(it)+'</span>';}).join('')+'</div>'+
    '<ul class="st-b">'+d.bonus.map(function(b,i){var on=w>=(i+1)*2;return '<li'+(on?' class="on"':'')+'><b class="num">'+(i+1)*2+'</b><span>'+setB(b)+'</span>'+(on?ic('check'):'')+'</li>';}).join('')+'</ul>'+
-   (n?'<div class="is-a st-a"><button class="btn'+(w<n?' pri':'')+'" data-act="set-wear" data-id="'+id+'"'+(w<n?'':' disabled')+'>'+(w<n?(n===6?'Wear the set':'Wear the '+(n===1?'piece':n+' pieces')):'You wear '+(n===6?'the set':'all you have'))+'</button>'+(w<n?'<button class="btn" data-act="set-look" data-id="'+id+'">Only the look</button>':'')+'</div>':'')+
+   (n?'<div class="is-a st-a"><button class="btn'+(w<n?' pri':'')+'" data-act="set-wear" data-id="'+id+'"'+(w<n?'':' disabled')+'>'+(w<n?(n===6?'Wear the set':'Wear the '+(n===1?'piece':n+' pieces')):'You wear '+(n===6?'the set':'all you have'))+'</button>'+(w<n?'<button class="btn" data-act="set-look" data-id="'+id+'">Only the look</button>':'')+'</div>':'')+setWorld(id)+
    (can?'<h3>'+(miss.length?'Where the next piece drops':'The set is full. It can still grow')+'</h3><ul class="st-w">'+
      (t===id?'<li>'+ic('chest')+'<span><b>'+setDayTxt(o.days-s.p)+'</b>'+setDots(s.p)+'</span></li>':'')+
      (have[d.crown]?'':'<li>'+ic('trophy')+'<span><b>'+esc(b1(BOSS.BOSSES[big].name))+'</b> on floor '+f[f.length-1]+'<small>First win: the mythic and one more piece, always</small></span></li>')+
@@ -81,7 +85,8 @@ function setKeep(r){var id=SETS.of(r);return id&&(SETS.worn(state.equipped)[id]|
 function setWear(id){var was=heroStats(),n=0;if(!SETS.get(id))return;SLOTS.forEach(function(sl){var l=state.inventory.filter(function(r){return SETS.of(r)===id&&slotOf(r)===sl;}).sort(function(a,b){return LOOT.itemScore(resolveItem(b,lvl()))-LOOT.itemScore(resolveItem(a,lvl()));}),cur=state.equipped[sl];
     if(state.wear&&(l[0]||SETS.of(cur)===id))delete state.wear[sl]; /* a borrowed look would hide it */
     if(!l[0]||SETS.of(cur)===id)return;state.inventory.splice(state.inventory.indexOf(l[0]),1);if(cur)state.inventory.push(cur);state.equipped[sl]=l[0];n++;});
-  ui.modal=null;ui.sub=null;ui.tab='hero';window.scrollTo(0,0);commit();if(n){statPop(was);toast(setN(id)===6?'The whole '+SETS.get(id).name+' set. Look at you.':n+(n===1?' piece':' pieces')+' equipped');}}
+  ui.modal=null;ui.sub=null;ui.tab='hero';window.scrollTo(0,0);commit();if(n){statPop(was);var b=bgOfSet(id),go=(SETS.worn(state.equipped)[id]||0)===6&&b&&bgOpen(b)&&bgNow()!==b.id;toast(setN(id)===6?'The whole '+SETS.get(id).name+' set. Look at you.':n+(n===1?' piece':' pieces')+' equipped',go);
+    if(go){var t=$('#toast');t.insertAdjacentHTML('beforeend',' <button class="tgo" data-act="set-world" data-id="'+id+'">Go to its world</button>');}}}
 /* keep the stats you have, borrow the looks of the pieces you own */
 function setLook(id){var n=0;if(!SETS.get(id))return;state.wear=state.wear||{};setRefs().forEach(function(r){if(SETS.of(r)!==id)return;var sl=slotOf(r);if(!state.equipped[sl])return;seenAdd(state,r);state.wear[sl]=r.mythic||'s_'+id+'_'+sl;n++;});
   ui.modal=null;ui.sub=null;ui.tab='hero';window.scrollTo(0,0);commit();if(n)toast('Same stats, new look. Change it back under Look.');}

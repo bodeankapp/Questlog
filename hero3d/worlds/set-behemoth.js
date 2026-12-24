@@ -1,6 +1,7 @@
 /* The Sleeping Volcano (set Long Rest, from Lava Peaks and Rust Horizon): cooled down, overgrown, fast asleep behind the hero with two closed eyes. Mossy basalt columns, a meadow of small flowers, pale lime morning light. */
 import * as K from './_kit.js';import * as O from './_o.js';import {rays,bird} from './_S.js';import {smoke} from './_D.js';
 const {at,k,mix,noise,smooth,W,glow,THREE,loft}=K;
+import {trace} from './_trace.js';
 export const look={key:['#fff2b8',3.6,[1.5,4.8,-4.8]],fill:['#cfe0d0',2.05,[-3,3,5]],rim:['#f0ff9a',4.0,[3.6,3.2,-4.2]],rim2:['#c4ff7a',3.4,[-3.8,3,-4.2]],sky:'#c0d8b0',ground:'#4a5a34',hemi:.95,exp:1.08,shade:['#0c140a',.55],pool:.62,amb:'#3c4a3c',edge:'#7c9a54',haze:['#a8bc84',13,72],reach:13,bloom:.75,top:.44,low:.42};
 export const near=()=>K.live([...O.grass(8,'#5c7c38','#d8f08a',{h:.14}),...K.pebbles(8,['#3c3c40','#54545a'],{seed:4,s:.036}),K.flower(-.98,.72,.15,'#fff4d8',{seed:2,s:.045,kind:'matte'}),K.flower(1.16,.55,.13,'#ffb0c0',{seed:5,s:.042,kind:'matte'}),K.flower(-.62,1.10,.11,'#c8a8f0',{seed:7,s:.04,kind:'matte'})],K.motes(16,{color:['#e8ffa0','#fff4c0','#c8f070'],size:.014,box:[2.6,3.2,1.5],dir:[.04,.06,0],wob:.24,flick:1.1,seed:4}));
 export function build(){const g=O.G(),N=noise(12),r=K.rng(6),add=(...a)=>a.forEach(x=>g.add(x));
@@ -22,7 +23,7 @@ export function build(){const g=O.G(),N=noise(12),r=K.rng(6),add=(...a)=>a.forEa
   add(K.mist(-32,1.15,1.6,'#e0eca4',.75,{seed:8}));
   /* basalt columns, moss and flowers on their heads */
   const col=(cx,cz,n,H0,s,seed)=>{const q=K.rng(seed);for(let i=0;i<n;i++){const a=q()*6.28,d=Math.sqrt(q()),x=cx+Math.round(Math.cos(a)*d*3)*s*1.72,z=cz+Math.round(Math.sin(a)*d*2)*s*1.5,l=H0*(1-.62*d)*(.7+.5*q()),m=W(loft([{y:-.4,rx:s,rz:s},{y:l-.05,rx:s*.98,rz:s*.98},{y:l,rx:s*.86,rz:s*.86}],{n:6}),mix('#54565c','#34363e',q()),{at:[x,0,z],seed:seed+i,jit:.10,grad:.3,rot:[(q()-.5)*.05,0,(q()-.5)*.06]});add(m);if(q()<.75){add(W(loft([{y:0,rx:s*.98,rz:s*.98},{y:s*.22,rx:s*.80,rz:s*.80},{y:s*.30,rx:s*.3,rz:s*.3}],{n:7,jag:.12,seed:i}),mix('#6c9440','#a0c050',q()),{at:[x,l-.02,z],seed:i,jit:.14}));if(q()<.45)add(K.flower(x,z,.14,q()<.5?'#fff4d8':'#ffb0c0',{seed:i,s:.06,y:l+s*.2}));if(q()<.3)add(K.vine(x+s*.4,l,z+s*.75,l*.5,'#6c9440',{seed:i,light:'#b8d860',s:.07,sway:.05}));}}};
-  col(-3.5,-3.0,34,3.3,.27,4);col(3.6,-3.2,34,3.2,.27,8);col(-2.35,-5.4,16,1.5,.24,6);col(2.4,-5.6,16,1.6,.24,12);col(3.7,.2,12,.8,.2,15);col(-3.8,.3,12,.8,.2,16);
+  col(-4.35,-3.0,34,3.3,.27,4);col(4.1,-3.2,34,3.2,.27,8);col(-3.1,-6.4,12,1.0,.24,6);col(2.4,-5.6,16,1.6,.24,12);col(3.7,.2,12,.8,.2,15);col(-3.8,.3,12,.8,.2,16);
   /* meadow over cooled plates */
   const H=(x,z)=>K.free0(x,z,1.8,4)*(.16*N(x*.6,z*.6)+.34*smooth(2.4,6,Math.abs(x)));
   add(K.terrain({h:H,z1:-46,seed:3,color:(x,z,y,s,q)=>{const n=N(x*.8+3,z*.8);return n>.2?mix('#74904a','#94a852',q):n<-.3?mix('#4c5444','#5c6450',q):mix('#587838','#749444',q);}}));
@@ -32,4 +33,6 @@ export function build(){const g=O.G(),N=noise(12),r=K.rng(6),add=(...a)=>a.forEa
   [[-2.3,.05,-1.0,.36,3],[2.35,.05,-1.1,.38,4],[-2.8,.08,1.4,.5,5],[2.9,.06,1.6,.48,6],[-1.7,0,-3.8,.3,8],[1.75,0,-3.9,.3,9]].forEach(([x,y,z,q,s])=>add(O.stone(q,'#4c4e56',{seed:s,at:[x,y,z],moss:'#8cb044'})));
   add(K.spot(0,-3.2,2.6,2.0,'#f8ffa8',.34,.06));for(let i=0;i<40;i++)add(glow(K.gem(.010+.014*r(),1.4),'#f0ffa0',{at:at(-3.4+6.8*r(),.6+2.6*r(),-1-6*r())}));
   [[-1.55,3.05,.11],[-1.75,2.92,.08],[2.0,3.2,.09]].forEach(([x,y,s],i)=>add(bird(x,y,s,'#41685c',-40,{up:i%2?-.4:1})));
+  /* the trace of the set: its weapon waits here */
+  add(trace('behemoth','mace',{at:[-1.78,.02,-.30],sink:.10,rot:[0,.2,.13]}),K.halo(-1.85,1.4,-1.4,.75,.95,'#f4ffb8',.42),K.lamp([-1.4,1.6,.8],'#ffe0b0',2.6,3));for(let i=0;i<9;i++)add(K.flower(-1.78+.34*Math.cos(i*.7),-.30+.26*Math.sin(i*.7),.16+.05*(i%3),['#fff4d8','#ffb0c0','#c8a8f0'][i%3],{seed:i+90,s:.05}));
   return {root:g};}

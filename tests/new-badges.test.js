@@ -46,6 +46,8 @@ console.log('cap:',await p.evaluate(()=>{for(let i=0;i<60;i++)newMark('b:x'+i);c
 
 /* skills: first level-up, then every 10 levels, on the i next to Attributes */
 const skill=(k,l)=>p.evaluate(([k,l])=>{state.stats[k]=BOSS.cumXp(l)*0.5+1;commit();},[k,l]);
+/* the fifth skill earns All Trades, and that opens a world: here it was already open, so only the skill is new */
+await p.evaluate(()=>{state.achievements.well_rounded=1;const u=state.news.b.u;if(u.indexOf('b:set-golem')<0)u.push('b:set-golem');save();});
 await skill('craft',2);console.log('first skill level:',await p.evaluate(()=>Object.keys(state.news.k).join()),'|',await marks(p));
 await go(p,'hero');console.log('on hero:',await marks(p));await ck(p,'.hs-pow');console.log('i opened:',await p.evaluate(()=>{const l=[...document.querySelectorAll('.is-at .nwb')];return l.length+' '+(l[0]?l[0].parentNode.textContent.trim().toLowerCase():'');}));
 await ck(p,'[data-act="close"]');console.log('closed:',await marks(p));
