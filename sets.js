@@ -23,7 +23,7 @@ var SETS = (function () {
       boots: ['Out of Bed Boots', ['early_riser', 'momentum', 'daily_walk', 'timeboxing'], 'The floor was cold. You went anyway.'],
       trinket: ['Pocket Watch of the First Alarm', ['early_riser', 'pomodoro', 'clutch_focus', 'showing_up'], 'There is no snooze button on it. We checked.'] } },
     { id: 'drake', name: 'Deadline Drake', crown: 'helm', color: '#e2502a', line: 'Finished early. Breathes fire.', bonus: [['def', 3], ['atk', 2], ['def', 4]], p: {
-      weapon: ['Duefang, the Early Blade', ['hard_first', 'eat_the_frog', 'deep_work', 'ship_it'], 'It only bites on time.'],
+      weapon: ['Duefang, the Early Axe', ['hard_first', 'eat_the_frog', 'deep_work', 'ship_it'], 'It only bites on time.'],
       chest: ['Scale Mail of Right Now', ['routine_armor', 'boundaries', 'cold_shower', 'hydration'], 'Tomorrow could not get through it.'],
       legs: ['Greaves of Get It Done', ['say_no', 'routine_armor', 'momentum', 'rest_day'], 'They do not know the word later.'],
       boots: ['Boots With Claws', ['timeboxing', 'momentum', 'cold_shower', 'say_no'], 'Good grip on a slippery week.'],
@@ -47,7 +47,7 @@ var SETS = (function () {
       boots: ['Boots of Out the Door', ['momentum', 'showing_up', 'pomodoro', 'one_percent'], 'They left before they were finished.'],
       trinket: ['The Mended Cup', ['ship_it', 'gratitude', 'eureka', 'compound'], 'Still holds tea. Still holds up.'] } },
     { id: 'critic', name: 'Kind Words', crown: 'legs', color: '#ee7f8c', line: 'Talks to you like a friend.', bonus: [['hp', 3], ['luck', 1], ['hp', 4]], p: {
-      weapon: ['The Last Word Quill', ['deep_work', 'ship_it', 'flow_state', 'gratitude'], 'It only writes nice things, and it is very sharp.'],
+      weapon: ['Kind Regards, the Bow', ['deep_work', 'ship_it', 'flow_state', 'gratitude'], 'The arrow is a letter. It always lands gently.'],
       helm: ['Crown of Second Chances', ['gratitude', 'journaling', 'open_door', 'clutch_focus'], 'It opens a little more every time you try again.'],
       chest: ['Breastplate of a Soft Heart', ['gratitude', 'boundaries', 'journaling', 'eight_hours'], 'Soft heart, hard porcelain.'],
       boots: ['Boots of Well Done', ['showing_up', 'daily_walk', 'gratitude', 'momentum'], 'Every step is a small pat on the back.'],

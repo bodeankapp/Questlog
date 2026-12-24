@@ -295,10 +295,11 @@ function reach(J,s,at,el,y,f){J.root.updateMatrixWorld(true);const tq=J.torso.ge
     /* hand frame: z on the handle, -y as close to the forearm as that allows */
     const z=y.clone(),hy=f.clone().negate();hy.addScaledVector(z,-hy.dot(z)).normalize();hq=Q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(hy.clone().cross(z),hy,z));wrist=goal.clone().sub(H.clone().applyQuaternion(hq));}
   hand.quaternion.copy(fq.clone().invert().multiply(hq));return hq;}
+/* h.out: never closer to the middle than this, so a wide head stays beside the face of a slim hero */
 /* f = the hero's proportions: narrower shoulders bring the hands closer. What stands on the ground keeps its length, the rest follows the size of the hand */
-function carry(J,s,h,W,f,plant){const ws=plant?1:(f.hn+1)/2,P=(a,y)=>[a[0]*(f.sh+.12)/1.12,a[1]+y,a[2]*(f.dp+1)/2],Y=f.dy+.86*(f.ty-1),at=P(h.at,plant?Y*.7:Y),y=V(...h.dir).normalize(),hq=reach(J,s,at,P(h.el,Y),h.rev?y.clone().negate():y,f),z=V(...h.face);z.addScaledVector(y,-z.dot(y)).normalize();
+function carry(J,s,h,W,f,plant){const ws=plant?1:(f.hn+1)/2,P=(a,y)=>[a[0]*(f.sh+.12)/1.12,a[1]+y,a[2]*(f.dp+1)/2],Y=f.dy+.86*(f.ty-1),at=P(h.at,plant?Y*.7:Y),wide=h.out&&Math.abs(at[0])<h.out&&(at[0]=Math.sign(at[0])*h.out),y=V(...h.dir).normalize(),hq=reach(J,s,at,P(h.el,Y),h.rev?y.clone().negate():y,f),z=V(...h.face);z.addScaledVector(y,-z.dot(y)).normalize();
   const w=Q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(y.clone().cross(z),y,z));W.quaternion.copy(hq.clone().invert().multiply(w));W.scale.setScalar(ws/f.hn);const up=plant?Y*.7:h.grab||0;W.position.set(HOLD[0],HOLD[1],HOLD[2]-up*ws/f.hn);
-  if(h.off)reach(J,s==='R'?'L':'R',V(...at).addScaledVector(y,-h.off.at*ws).toArray(),P(h.off.el,Y),y,f);return {hq,w};}
+  if(h.off)reach(J,s==='R'?'L':'R',V(...at).addScaledVector(y,-h.off.at*ws).toArray(),P(h.off.el,Y),h.rev?y.clone().negate():y,f);return {hq,w};}
 const MAKE={sword,dagger,hammer,mace,kettlebell,axe,spear,staff,wand,bow,pen};
 /* ---- the legendary family: ivory feathers with golden edges, a small crown that floats and turns, golden motes ---- */
 /* fan of feathers on side s (-1, 1). from/to = angles from straight up, longest feather first */
