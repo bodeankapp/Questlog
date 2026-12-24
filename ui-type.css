@@ -1,0 +1,31 @@
+/* Letters: one rule for every style (loaded last). A style has two fonts: --ttl (its --disp, or the pixel font in Arcade) for the title of a page or a window, --ui for all the rest,
+   numbers included. The sizes and weights are the same everywhere, so changing the style never changes how big or bold something is.
+   Only the size of a page title is per style (--tt, --tw), because title fonts run wide or small. tests/type.test.js checks every screen. */
+:root[data-ui]{--ttl:var(--disp);--nf:var(--ui);--nk:.88;--uk:1;--tt:27px;--tw:700}
+:root[data-ui="classic"]{--disp:var(--ui)}#s3{--disp:"Barlow Condensed","Arial Narrow",Impact,sans-serif} /* the opening scene keeps its poster letters */
+:root[data-ui="arcade"]{--ttl:var(--pix);--tt:16px;--tw:400}:root[data-ui="bloom"]{--tw:800}:root[data-ui="comic"]{--tt:25px;--tw:400}:root[data-ui="neon"]{--tt:28px;--tw:600}:root[data-ui="astral"]{--tt:30px;--tw:400}
+/* titles */
+:root[data-ui] :is(.top h1,h2.disp,.phead h2,.hbr h2,.wo-hd h2){font-family:var(--ttl)!important;font-size:var(--tt)!important;font-weight:var(--tw)!important;line-height:1.2!important;letter-spacing:0!important;text-transform:none!important}
+:root[data-ui] :is(.is-h h2,.sheet-card h2,.modal>div>h2){font-family:var(--ttl)!important;font-size:calc(var(--tt)*.88)!important;font-weight:var(--tw)!important;line-height:1.25!important;letter-spacing:0!important;text-transform:none!important}
+/* the same text font for names, tabs, quotes, section names and every number */
+:root[data-ui] :is(.hname,.sg2,.shh,h3.disp,div.disp,b.disp,span.disp,.quote p,.quote em,.num,.lvr b,.hs-lv b,.hs-pow b,.gt-l,.stat3 b,.wd b,.fg-s b,.mo b,.md,.ring b,.fres-r,.is-st b,.a-name b,.timer){font-family:var(--ui)!important;letter-spacing:0!important}
+:root[data-ui] :is(.infob,.tw-i){font-family:var(--ui)!important;font-style:normal!important}
+:root[data-ui] .x{font-family:var(--ui)!important;font-size:22px;font-weight:500}
+/* one scale */
+:root[data-ui] .small{font-size:13.5px}:root[data-ui] :is(.who .small,.bt .small,.todo .small){font-size:13.5px}
+:root[data-ui] .cap{font-size:14px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important}
+:root[data-ui] :is(.qt,.todo .qt){font-size:16px!important;font-weight:600!important}
+:root[data-ui] :is(.bt b,.hud .gold,.hud .hstk){font-size:16px!important;font-weight:700!important}
+:root[data-ui] .hname{font-size:17px!important;font-weight:700!important}:root[data-ui] .lvr b{font-size:19px!important;font-weight:700!important}
+:root[data-ui] .shh{font-size:20px!important;font-weight:700!important}:root[data-ui] .sg2{font-size:14.5px!important;font-weight:600!important}
+:root[data-ui] .btn:not(.dgn-go){font-size:15px!important;font-weight:600!important}:root[data-ui] .btn.pri:not(.dgn-go){font-weight:700!important}:root[data-ui] .btn.sm{font-size:14px!important}
+:root[data-ui] .addb{font-size:14px!important;font-weight:700!important}:root[data-ui] .toast{font-size:14.5px!important;font-weight:600!important}
+:root[data-ui] .quote p{font-size:18px!important;font-weight:700!important}:root[data-ui] :is(.quote.long p,.quote.qsm p){font-size:16px!important}:root[data-ui] .quote em{font-size:inherit!important;font-weight:inherit!important}:root[data-ui] .tag{font-size:12px!important;font-weight:600!important}
+:root[data-ui] .nb span:not(.nbi){font-size:12px!important;font-weight:600!important}
+:root[data-ui] h3.disp{font-size:22px!important;font-weight:700!important;line-height:1.2!important}:root[data-ui] div.disp{font-size:20px!important;font-weight:700!important}:root[data-ui] b.disp{font-weight:700!important}
+:root[data-ui] .wd b{font-size:18px!important;font-weight:600!important}:root[data-ui] :is(.stat3 b,.fg-s b,.hs-pow b,.is-st b,.mo b){font-weight:700!important}
+:root[data-ui] :is(.fr-t>b,.set-r>b,.set-t>b,.iname>span){font-size:15px!important;font-weight:700!important}:root[data-ui] :is(.perk,.qm>span,.rar){font-size:12.5px!important}
+:root[data-ui] :is(b,strong):not(.num,.disp,.lvnum b){font-weight:700}
+:root[data-ui] body{font-weight:500;font-size:16px}:root[data-ui] :is(b,strong).num{font-weight:700}:root[data-ui] .chip,:root[data-ui] .sg,:root[data-ui] .aq-seg button{font-weight:600!important;font-size:14px!important}
+:root[data-ui] .celeb-b b{font-family:var(--ui)!important;font-weight:700}
+:root[data-ui] :is(.small,.notepad p.small,.f .small){font-size:13.5px!important}:root[data-ui] .small.muted{font-weight:500!important}:root[data-ui] :is(.a-key,.bn,.mw-t b){font-family:var(--ui)}

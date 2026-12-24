@@ -1361,3 +1361,6 @@ body.s3-on .jc{background:radial-gradient(90% 60% at 50% 45%,rgba(24,16,58,.62),
 .aq-sheet label.f{gap:8px}.aq-sheet label.f .cap{margin:4px 0 0}
 .aq-sheet .is-h{align-items:center}
 form[data-form=event] :is(.grid2>*,label.f>input){min-width:0}:root[data-ui="arcade"] form[data-form=event] .grid2{grid-template-columns:minmax(0,1fr)} /* the wide Arcade letters need the whole line */
+
+/* Storage: what you wear now */
+.st-worn{margin-bottom:20px}.st-worn h3,.st-ih{font:600 calc(15px*var(--uk))/1.3 var(--ui);margin-bottom:10px}.srows.six{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.st-worn .gt{cursor:pointer}
