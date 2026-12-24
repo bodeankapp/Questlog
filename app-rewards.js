@@ -122,7 +122,7 @@ function chestTier(c){var b=BOSS.BOSSES[c.boss],rl=b?b.recLevel:1; /* minor boss
 var START={d1:{it:['rare']},d2:{it:['rare'],heal:1},d3:{it:['rare','rare']},d4:{it:['ultra'],power:1},d5:{it:['rare','ultra']},d6:{it:['ultra'],sh:20},d7:{it:['legendary','ultra']},
   l5:{it:['rare','rare']},l10:{it:['rare','ultra']}},START_DAYS=7,GIFT_LV=10;
 /* gold in every chest is random between two limits, each kind its own; [low, high, growth per level] */
-var CHEST_GOLD={start:[40,160,0.05],level:[60,200,0.05],day:[8,26,0.075],week:[45,130,0.045],month:[150,380,0.045],minor:[20,60,0.05],major:[80,240,0.05],guard:[300,700,0.05],echo:[150,400,0.02],bounty:[10,45,0.05]};
+var CHEST_GOLD={start:[40,160,0.05],level:[60,200,0.05],day:[8,26,0.075],week:[45,130,0.045],month:[150,380,0.045],minor:[20,60,0.05],major:[80,240,0.05],echo:[150,400,0.02],bounty:[10,45,0.05],guard:[300,700,0.05]};
 function chestGold(k){var g=CHEST_GOLD[k],m=1+g[2]*(lvl()-1);return Math.round((g[0]+Math.random()*(g[1]-g[0]))*m);}
 function startTitle(k){return k.charAt(0)==='l'?'Level '+k.slice(1)+' chest':'Day '+k.slice(1)+' chest';}
 /* called from actAdd on every completed thing: the first one of a day may earn a starter chest and the comeback bonus */

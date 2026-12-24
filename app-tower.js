@@ -17,7 +17,7 @@ function bZone(i){var o=realmOrder(false),n=o.indexOf(i);if(n<0)return -1;return
 function dungeonView(){if(!unlocked('dungeon'))return lockedCard('dungeon');if(ui.arena!=null)return arenaView(ui.arena);
   if(typeof state.climb!=='number')state.climb=towerPos();
   var o=realmOrder(false),e=realmOrder(true),p=towerPos(),n=baseDone(),c=state.bossChests,by=p>o.length;
-  return '<section class="climb" aria-label="The tower"><div class="tw-h"><span class="dgn-f">'+(by?'Beyond <b class="num">'+(p-o.length)+'</b> of '+e.length:p===o.length?'<b>The summit</b>':'Floor <b class="num">'+(p+1)+'</b> of '+o.length)+'</span>'+
+  return '<section class="climb" aria-label="The tower"><div class="tw-h'+(c.length?' hc':'')+'"><span class="dgn-f">'+(by?'Beyond <b class="num">'+(p-o.length)+'</b><i> of '+e.length+'</i>':p===o.length?'<b>The summit</b>':'Floor <b class="num">'+(p+1)+'</b><i> of '+o.length+'</i>')+'</span>'+
      (c.length?'<button class="tw-c" data-act="open-bchest" data-id="'+c[0].id+'" aria-label="Open '+bcName(c[0].kind).toLowerCase()+', '+c.length+' waiting">'+iaArt(typeof ITEMART!=='undefined'?ITEMART.chestKind('',c[0].kind):'',{size:30,cls:'ia-bob'},ic('trophy'))+'<b class="num">'+c.length+'</b></button>':'')+
      '<button class="tw-o" data-act="tmap" aria-label="Map of the whole tower">'+MAPIC+'<span>Map</span></button><button class="tw-k" data-act="dkey" aria-label="The key: '+n+' of 9 pieces. Trophies">'+KEYIC+'<b class="num">'+n+'/9</b></button><button class="tw-i" data-act="dinfo" aria-label="How the tower works">i</button></div>'+
    '<div id="tw"></div><button class="tw-me" data-act="tw-me" hidden>'+ic('chev')+'<span>My floor</span></button></section>';}
