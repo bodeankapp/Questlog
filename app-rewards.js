@@ -79,8 +79,10 @@ function fmtP(k,v){return fmtS(k,v)+' '+(PSTAT[k]||k);} /* perk value with the s
 function fmtS(k,v){return k==='spd'?'+'+spdP(Number(v)):(k==='crit'||k==='luck')?'+'+Number(v).toFixed(1)+'%':'+'+fmtN(v);}
 function salvageValue(it){return Math.max(1,Math.round(LOOT.itemScore(resolveItem(it,lvl()))*0.6));}
 function bagAdd(ref){state.inventory.push(ref);seenAdd(state,ref);if(typeof newMark==='function')newMark('i:'+itemId(ref));
-  while(state.inventory.length>MAXBAG){var worst=-1,ws=1e9;state.inventory.forEach(function(r,i){if(r.mythic||r.fav)return;var s=LOOT.itemScore(r);if(s<ws){ws=s;worst=i;}});
+  while(bagN()>MAXBAG){var worst=-1,ws=1e9;state.inventory.forEach(function(r,i){if(r.mythic||r.fav||r.set)return;var s=LOOT.itemScore(r);if(s<ws){ws=s;worst=i;}});
     if(worst<0)break;state.gold+=salvageValue(state.inventory[worst]);state.inventory.splice(worst,1);}}
+/* mythics and set pieces are kept for ever and do not fill Storage */
+function bagN(){return state.inventory.filter(function(r){return !r.mythic&&!r.set;}).length;}
 function itemId(r){return r.mythic||r.id;}
 function findBag(id){for(var i=0;i<state.inventory.length;i++)if(itemId(state.inventory[i])===id)return i;return -1;}
 function equip(id){var i=findBag(id);if(i<0)return;var ref=state.inventory[i],sl=slotOf(ref),cur=state.equipped[sl],was=heroStats();
@@ -90,11 +92,11 @@ function equipUps(){var l=bestUps(),b=gearPower(),d,was=heroStats();if(!l.length
   d=gearPower()-b;commit();statPop(was);toast((l.length===1?'Upgrade':l.length+' upgrades')+' equipped'+(d>0?': +'+d+' power':''));}
 function sheetShut(){if(ui.modal&&ui.modal.type==='item')ui.modal=null;} /* the item on the open sheet left its place */
 function unequip(sl){var cur=state.equipped[sl],was=heroStats();if(!cur)return;delete state.equipped[sl];state.inventory.push(cur);sheetShut();commit();statPop(was);}
-function betterFor(sl){var L=lvl(),cur=state.equipped[sl],cs=cur?LOOT.itemScore(resolveItem(cur,L)):-1;
+function betterFor(sl){var L=lvl(),cur=state.equipped[sl],cs=cur?LOOT.itemScore(resolveItem(cur,L))*setKeep(cur):-1;
   return state.inventory.filter(function(r){return slotOf(r)===sl&&LOOT.itemScore(resolveItem(r,L))>cs;}).sort(function(a,b){return LOOT.itemScore(resolveItem(b,L))-LOOT.itemScore(resolveItem(a,L));});}
 function favToggle(id){var r=upRef(id);if(!r)return;r.fav=!r.fav;toast(r.fav?'Favourite: it will not be sold':'Removed from favourites');commit();}
 function favBtn(r,id){return '<button class="favb'+(r.fav?' on':'')+'" data-act="fav" data-id="'+id+'" aria-pressed="'+!!r.fav+'" aria-label="'+(r.fav?'Remove from favourites':'Favourite this gear')+'">'+(r.fav?'★':'☆')+'</button>';}
-function salvage(id){var i=findBag(id);if(i<0)return;var r=state.inventory[i];if(r.mythic||r.fav){if(r.fav)toast('Favourite gear is not sold');return;}state.gold+=salvageValue(r);state.inventory.splice(i,1);sheetShut();toast('Sold for '+salvageValue(r)+' gold');commit();}
+function salvage(id){var i=findBag(id);if(i<0)return;var r=state.inventory[i];if(r.mythic||r.fav||r.set){if(r.fav)toast('Favourite gear is not sold');return;}state.gold+=salvageValue(r);state.inventory.splice(i,1);sheetShut();toast('Sold for '+salvageValue(r)+' gold');commit();}
 /* common and uncommon gear, but never a piece that would be an upgrade */
 function junkList(){var ups=bestUps();return state.inventory.filter(function(r){return !r.mythic&&!r.fav&&lowR(r)&&ups.indexOf(r)<0;});}
 function sellJunk(){var l=junkList(),sum=0;if(!l.length)return;l.forEach(function(r){sum+=salvageValue(r);});state.inventory=state.inventory.filter(function(r){return l.indexOf(r)<0;});state.gold+=sum;ui.junk=false;toast('Sold '+l.length+' items for '+sum+' gold');commit();}
@@ -147,8 +149,8 @@ function openStart(k){var s=state.starter,ix=s?s.open.indexOf(k):-1,x=START[k];i
   ui.modal={type:'loot',ids:ids,title:startTitle(k),note:ex.join(', '),tip:tip};commit();}
 function chestList(){var t=today(),L=[],mon=monday(),cym=t.slice(0,7);
   (state.starter?state.starter.open:[]).forEach(function(k){if(START[k])L.push({key:'ch-s'+k,act:'open-start',id:k,title:startTitle(k),sub:k.charAt(0)==='l'?'You earned this one':+k.slice(1)===START_DAYS?'Best starter chest':'Starter chest '+k.slice(1)+' of '+START_DAYS,mods:null,head:'A surprise, and always gear for your weakest slots.',note:'You get one on each of your first '+START_DAYS+' active days. They do not have to be in a row.'});});
-  [cym,prevMonth(cym)].forEach(function(ym,i){if(monthChest(ym).eligible)L.push({key:'ch-m'+ym,act:'open-mchest',id:ym,title:'Monthly chest',sub:(i?'Last month':monthName(ym).split(' ')[0])+' \u00b7 the big one',mods:LOOT.MONTHLY_MODS,head:'4 items, plus gold.',note:'Fixed odds: your level and luck do not change them. No Common, Uncommon or Rare.'});});
-  [mon,FEAT.addDays(mon,-7)].forEach(function(wk,i){if(FEAT.chestStatus(state,wk,t).eligible)L.push({key:'ch-w'+wk,act:'open-chest',id:wk,title:'Weekly chest',sub:i?'Last week':'This week',mods:LOOT.WEEKLY_MODS,head:'3 items.',note:'If 3 weekly chests in a row have nothing Rare or better, the next one guarantees a Rare or better.'});});
+  [cym,prevMonth(cym)].forEach(function(ym,i){if(monthChest(ym).eligible)L.push({key:'ch-m'+ym,act:'open-mchest',id:ym,title:'Monthly chest',sub:(i?'Last month':monthName(ym).split(' ')[0])+' \u00b7 the big one',mods:LOOT.MONTHLY_MODS,head:'4 items, plus gold.',note:'Fixed odds: your level and luck do not change them. No Common, Uncommon or Rare.'+setOddsNote('month')});});
+  [mon,FEAT.addDays(mon,-7)].forEach(function(wk,i){if(FEAT.chestStatus(state,wk,t).eligible)L.push({key:'ch-w'+wk,act:'open-chest',id:wk,title:'Weekly chest',sub:i?'Last week':'This week',mods:LOOT.WEEKLY_MODS,head:'3 items.',note:'If 3 weekly chests in a row have nothing Rare or better, the next one guarantees a Rare or better.'+setOddsNote('week')});});
   dayChestList().forEach(function(dk){L.push({key:'ch-d'+dk,act:'open-day',id:dk,title:'Daily chest',sub:(petObj()?petObj().name+' brought it back':'For '+dayLabel(dk)),mods:DAYMODS,head:'1 item and gold.',note:'If 5 daily chests in a row have nothing Rare or better, the next one guarantees a Rare or better.'});});
   return L.concat(bountyChests());}
 /* painted item art (itemart.js) with the old icon as fallback */
@@ -163,12 +165,13 @@ function bcName(k){return k==='minor'?'Small chest':(k==='echo'?'Echo chest':'Bo
 function bcDesc(c){return c.m?'It is heavy, and it glows.':c.kind==='minor'?'Something rattles inside.':'This one is hard to lift.';}
 function bchestInfo(){var L=lvl(),lk=heroStats().luck,N=['Common','Uncommon','Rare','Ultra','Legendary'];
   function f(m){return LOOT.odds(L,lk,m).map(function(x,k){return N[k]+' '+x.toFixed(1)+'%';}).join(', ');}
-  return 'Small chest (minor boss): 1 item, Rare or better. '+f(LOOT.MINOR_MODS)+'. Boss chest (big boss): 3 items, Rare or better with a better Ultra and Legendary share, and the boss mythic. '+f(LOOT.BOSS_MODS)+'. Each item also has a small chance to be a mythic ('+LOOT.mythicOdds(L,lk,null).toFixed(2)+'%). Odds at your level '+L+' with your Luck.';}
+  return 'Small chest (minor boss): 1 item, Rare or better. '+f(LOOT.MINOR_MODS)+'. Boss chest (big boss): 3 items, Rare or better with a better Ultra and Legendary share, and the boss mythic. '+f(LOOT.BOSS_MODS)+'. Each item also has a small chance to be a mythic ('+LOOT.mythicOdds(L,lk,null).toFixed(2)+'%). Odds at your level '+L+' with your Luck. One item can be a piece of a full set instead: always in a boss chest, '+SETS.ODDS.small+'% in a small chest.';}
 function openBossChest(id){var ix=-1,k;for(k=0;k<state.bossChests.length;k++)if(state.bossChests[k].id===id){ix=k;break;}if(ix<0)return;
   var c=state.bossChests.splice(ix,1)[0];state.chestsOpened++;var L=lvl(),lk=heroStats().luck,ct=chestTier(c),n=ct.n,mods=ct.mods,items=[],ids=[],j,gd=chestGold(c.kind==='minor'||c.kind==='echo'?c.kind:'major');state.gold+=gd;
   if(c.m){bagAdd(c.m);ids.push(itemId(c.m));}
+  var sp=setChest(c);if(sp){ids.push(itemId(sp));n--;}
   for(j=0;j<n;j++){var it=LOOT.rollChest(L,lk,null,null,mods);if(it.rarity==='legendary')state.legendaryFound=true;bagAdd(it);ids.push(itemId(it));}
-  ui.modal={type:'loot',ids:ids,title:bcName(c.kind),note:'+'+gd+' gold'};commit();}
+  ui.modal={type:'loot',ids:ids,title:bcName(c.kind),note:'+'+gd+' gold'+setSay(sp)};commit();}
 var PITY_WEEK=3,PITY_DAY=5;
 var DAYMODS='daily',POTMAX=5,POTS={heal:{name:'Health potion',price:40,desc:'Auto-drunk in a boss fight when your HP drops below 35%. Heals 30% of your max HP, once per fight.',ic:'M9 3h6M10 3v5l-4 9a3 3 0 003 4h6a3 3 0 003-4l-4-9V3'},power:{name:'Power elixir',price:60,desc:'+20% attack for one boss fight. Used up when you fight.',ic:'M13 2L4 14h7l-1 8 9-12h-7z'}};
 function xpToggle(o,label){var t=today(),g=state.gxp&&state.gxp.day===t?state.gxp:{day:t,xp:0};
@@ -212,7 +215,7 @@ function shardShopHtml(){shardSync();var mon=new Date(weekMon(today())+'T12:00:0
     if(lock)return '<div class="card muted"><div class="row sp"><b>'+d.n+' '+(d.n===1?TIERN[i].toLowerCase().replace('shards','shard'):TIERN[i].toLowerCase())+'</b><span class="small num">Unlocks at level '+d.lv+'</span></div></div>';
     return '<div class="card"><div class="row sp"><b>'+d.n+' '+(d.n===1?TIERN[i].toLowerCase().replace('shards','shard'):TIERN[i].toLowerCase())+'</b><span class="small muted num">'+(out?'sold out':rest+' left this week')+'</span></div><div class="row" style="margin-top:8px"><button class="btn sm'+(out||state.gold<p?' ghost':' pri')+'" data-act="buy-shard" data-id="'+i+'"'+(out||state.gold<p?' disabled':'')+'>Buy for '+p+' gold</button></div></div>';}).join('')+'</div>';}
 function buyGear(id){shopSync();var it=shopStock().filter(function(x){return x.id===id;})[0];if(!it||state.shop.sold.indexOf(id)>=0)return;var p=shopPrice(it);
-  if(state.gold<p){toast('Not enough gold');return;}if(state.inventory.length>=MAXBAG){toast('Storage is full. Sell something first.');return;}
+  if(state.gold<p){toast('Not enough gold');return;}if(bagN()>=MAXBAG){toast('Storage is full. Sell something first.');return;}
   state.gold-=p;state.shop.sold.push(id);bagAdd(it);toast('Bought '+it.name);commit();}
 function buyPot(k){var P=POTS[k];if(!P)return;if(state.potions[k]>=POTMAX){toast('You can carry '+POTMAX);return;}if(state.gold<potPrice(k)){toast('Not enough gold');return;}
   state.gold-=potPrice(k);state.potions[k]++;toast('Bought '+P.name);commit();}
@@ -220,11 +223,11 @@ function monthChest(ym){var w=perfWeeks(ym),opened=!!(state.mchests&&state.mches
 function prevMonth(ym){var y=+ym.slice(0,4),m=+ym.slice(5,7)-1;if(m<1){m=12;y--;}return y+'-'+pad(m);}
 function monthName(ym){return ['January','February','March','April','May','June','July','August','September','October','November','December'][+ym.slice(5,7)-1]+' '+ym.slice(0,4);}
 function openMonthChest(ym){var st=monthChest(ym);if(!st.eligible)return;
-  var items=rollSet(4,false,LOOT.MONTHLY_MODS,true),gold=chestGold('month');state.mchests=state.mchests||{};state.mchests[ym]={opened:true,t:Date.now()};state.chestsOpened++;state.gold+=gold;
-  items.forEach(function(it){bagAdd(it);});ui.modal={type:'loot',ids:items.map(itemId),title:'Monthly chest',note:'+'+gold+' gold'};commit();}
+  var items=rollSet(4,false,LOOT.MONTHLY_MODS,true),gold=chestGold('month'),sp=setSwap(items,SETS.ODDS.month);state.mchests=state.mchests||{};state.mchests[ym]={opened:true,t:Date.now()};state.chestsOpened++;state.gold+=gold;
+  items.forEach(function(it){bagAdd(it);});ui.modal={type:'loot',ids:(sp?[itemId(sp)]:[]).concat(items.map(itemId)),title:'Monthly chest',note:'+'+gold+' gold'+setSay(sp)};commit();}
 function openWeekChest(wk){var st=FEAT.chestStatus(state,wk,today());if(!st.eligible)return;
-  var items=rollSet(3,true),gold=chestGold('week');state=FEAT.openChestMark(state,wk,Date.now());state.chestsOpened++;state.gold+=gold;
-  items.forEach(function(it){bagAdd(it);});ui.modal={type:'loot',ids:items.map(itemId),title:'Weekly chest',note:'+'+gold+' gold'};commit();}
+  var items=rollSet(3,true),gold=chestGold('week'),sp=setSwap(items,SETS.ODDS.week);state=FEAT.openChestMark(state,wk,Date.now());state.chestsOpened++;state.gold+=gold;
+  items.forEach(function(it){bagAdd(it);});ui.modal={type:'loot',ids:(sp?[itemId(sp)]:[]).concat(items.map(itemId)),title:'Weekly chest',note:'+'+gold+' gold'+setSay(sp)};commit();}
 
 /* ---------- item html ---------- */
 function sideHtml(it,cur){function v(k,x){x=x||0;return k==='spd'?spdP(x):(k==='crit'||k==='luck')?(Math.round(x*10)/10)+'%':fmtN(Math.round(x));}
@@ -250,7 +253,8 @@ function fightBoss(i){var preL=lvl(),b=BOSS.BOSSES[i],hero=fightHero(),useH=stat
   if(res.win&&first&&!paid){rew=b.reward;state.bossesDefeated.push(i);if(i<9)state.trophies.push({boss:i,date:today(),level:lvl(),rounds:res.rounds});award(b.weakness,rew.xp,'Defeated '+b.name);state.gold+=rew.gold;
     var m=MYTHIC.forBoss(i);chest={id:'bc'+Date.now().toString(36)+Math.floor(Math.random()*1e5).toString(36),boss:i,kind:bossChestKind(b),m:m?{mythic:m.id,il:MYTHIC.dropLevel(i)}:null};state.bossChests.push(chest);}
   if(useP)state.potions.power--;if(res.usedHeal)state.potions.heal--;
-  var modal={type:'fight',lv:preL,i:i,res:res,first:first&&!paid,rew:rew,chest:chest},ar=$('#arena'),done=function(){ui.modal=modal;ui.arena=null;TW.focus=twSlot(i);commit();}; /* the tower waits behind the window; after a first win the hero climbs once it closes */
+  var sd=res.win&&!first?setRematch(i):null;
+  var modal={type:'fight',lv:preL,i:i,res:res,first:first&&!paid,rew:rew,chest:chest,sd:sd},ar=$('#arena'),done=function(){ui.modal=modal;ui.arena=null;TW.focus=twSlot(i);commit();}; /* the tower waits behind the window; after a first win the hero climbs once it closes */
   if(window.BATTLE&&ar&&res.frames&&res.frames.length){state.updatedAt=Date.now();save();ui.fighting=true;
     var inst=BATTLE.play(ar,res.frames,{win:res.win,bossName:b.name,petName:hero.pet?hero.pet.name:'',onDone:function(){ui.fighting=false;try{if(inst)inst.destroy();}catch(e){}done();}});return;}
   done();}

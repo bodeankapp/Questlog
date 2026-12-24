@@ -3,8 +3,10 @@ import {THREE,C,free} from '../kit.js';
 import {rig} from '../body.js';
 import {figure} from '../figure.js';
 import {PARTS,norm,lights} from '../index.js';
-import {MYTH} from '../mythic/index.js';
-export const MYTHS=Object.keys(MYTH);
+import {MYTH as OWN} from '../mythic/index.js';
+import {SETS} from '../sets/index.js';
+const MYTH={...OWN,...SETS};
+export const MYTHS=Object.keys(OWN),PIECES=Object.keys(SETS);
 export const KINDS=Object.fromEntries(Object.keys(PARTS).map(s=>[s,PARTS[s].KINDS||[]]));
 const N=144,K=4,S=N*K,PAD=5;let R=null,scene,cam,L;
 /* camera per slot: turn (azimuth) and height in radians. Weapons are laid out diagonally instead */

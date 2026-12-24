@@ -61,6 +61,9 @@ document.addEventListener('click',function(e){
   else if(a==='lk-open'){ui.lkSlot=id;ui.sub=null;ui.modal={type:'look'};render();}
   else if(a==='fav-p'||a==='fav-b'){var fk=a==='fav-p'?'favPets':'favBgs',fl=state[fk],fi=fl.indexOf(id);if(fi<0)fl.push(id);else fl.splice(fi,1);commit();}
   else if(a==='look-f'||a==='look-b'||a==='look-s')lookSet(a.slice(5),id);
+  else if(a==='set-open'){ui.modal={type:'set',id:id};render();}
+  else if(a==='set-wear')setWear(id);
+  else if(a==='set-hunt')setHunt(id);
   else if(a==='hsub'){ui.tab='hero';ui.sub=id||null;ui.modal=null;ui.junk=false;if(!id)ui.stSlot='';window.scrollTo(0,0);render();}
   else if(a==='st-slot'){ui.stSlot=id;render();}
   else if(a==='hstats'){ui.modal={type:'hstats'};render();}

@@ -278,7 +278,7 @@ var LOOT = (function () {
   function buildUnique(def, ilvl, rng) {
     var lf = levelFactor(ilvl), perks = [], k;
     for (k = 0; k < def.perks.length; k++) { perks.push(makePerk(PERK_BY_ID[def.perks[k]], lf, rng)); }
-    return assemble(def.slot, 4, ilvl, def.name, perks, def.flavour, rng, { unique: true, minLevel: def.minLevel });
+    return assemble(def.slot, 4, ilvl, def.name, perks, def.flavour, rng, def.set ? { unique: true, minLevel: 1, set: def.set } : { unique: true, minLevel: def.minLevel });
   }
 
   function makeItem(slot, rarity, ilvl, rng) {
@@ -404,7 +404,7 @@ var LOOT = (function () {
   return {
     SLOTS: SLOTS, STATS: STATS, RARITIES: RARITIES, RARITY_COLOR: RARITY_COLOR,
     PERKS: PERKS, LEGENDARIES: LEGENDARIES, PITY_THRESHOLD: PITY_THRESHOLD,
-    WEEKLY_MODS: [0, 0.7, 1.3, 1.5, 1.6], MONTHLY_MODS: MONTHLY_MODS, MINOR_MID: [0, 0, 1, 1.4, 1.7], MINOR_HIGH: [0, 0, 0.9, 1.5, 2.2], MINOR_MODS: [0, 0, 1, 1, 1], BOSS_MODS: [0, 0, 0.8, 1.4, 2.2], odds: odds, rollChest: rollChest, rollRarityIndex: rollRarityIndex, makeItem: makeItem, totalStats: totalStats,
+    WEEKLY_MODS: [0, 0.7, 1.3, 1.5, 1.6], MONTHLY_MODS: MONTHLY_MODS, MINOR_MID: [0, 0, 1, 1.4, 1.7], MINOR_HIGH: [0, 0, 0.9, 1.5, 2.2], MINOR_MODS: [0, 0, 1, 1, 1], BOSS_MODS: [0, 0, 0.8, 1.4, 2.2], odds: odds, rollChest: rollChest, rollRarityIndex: rollRarityIndex, makeItem: makeItem, makeUnique: buildUnique, totalStats: totalStats,
     itemScore: itemScore, compare: compare, describe: describe,
     levelFactor: levelFactor, mythicOdds: mythicOdds, BASES: BASES
   };

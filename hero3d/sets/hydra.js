@@ -5,7 +5,7 @@ const S={jade:'#2f9a74',jade2:'#1d6f5c',mint:'#8fe0b0',belly:'#d9d3a0',gold:'#e0
 const SC=cut([[0,-.090],[.058,-.020],[.036,.055],[-.036,.055],[-.058,-.020]],.024,0,[0,-.030]);
 const tone=(i,j=0)=>(i*5+j*3)%11===0?S.jade:j%2?'#124c4c':'#186458';
 /* neck of a serpent along points [x,y,z,r]: jade back, pale belly on the side it looks to */
-const neck=(P,{n=6,seed=1,look=[0,0,1]}={})=>{const V=new THREE.CatmullRomCurve3(P.map(p=>new THREE.Vector3(p[0],p[1],p[2]))),k=(P.length-1)*3,L=[];for(let i=0;i<=k;i++){const u=i/k,p=V.getPoint(u),f=u*(P.length-1),j=Math.min(P.length-2,Math.floor(f));L.push([p.x,p.y,p.z,lerp(P[j][3],P[j+1][3],f-j)*(i%2?1.06:.97)]);}
+const neck=(P,{n=6,seed=1,look=[0,0,1],m=3}={})=>{const V=new THREE.CatmullRomCurve3(P.map(p=>new THREE.Vector3(p[0],p[1],p[2]))),k=(P.length-1)*m,L=[];for(let i=0;i<=k;i++){const u=i/k,p=V.getPoint(u),f=u*(P.length-1),j=Math.min(P.length-2,Math.floor(f));L.push([p.x,p.y,p.z,lerp(P[j][3],P[j+1][3],f-j)*(i%2?1.06:.97)]);}
   const pts=L.map(p=>new THREE.Vector3(p[0],p[1],p[2])),D=new THREE.Vector3(...look);return paintBy(pipe(L,{n,seed}),(x,y,z)=>{let b=0,d=9;pts.forEach((p,i)=>{const e=Math.hypot(p.x-x,p.y-y,p.z-z);if(e<d){d=e;b=i;}});const s=(x-pts[b].x)*D.x+(y-pts[b].y)*D.y+(z-pts[b].z)*D.z;return new THREE.Color(s>L[b][3]*.45?S.belly:(b%5===0)?S.mint:b%5<3?S.jade:S.jade2);},{...G,jit:.12,grad:0});};
 /* a head: long wedge, gold brow, lit eyes, small fangs, a little frill. Looks along +z */
 export const viper=(s,{frill=1,open=.10}={})=>{const sec=(z,x,t,b)=>({z:z*s,h:[[.004*s,t*s],[x*.62*s,t*.88*s],[x*s,(t+b)/2*s],[x*.8*s,b*s]]}),q=[M(hull([sec(-.12,.060,.055,-.030),sec(0,.120,.082,-.022),sec(.10,.108,.066,-.016),sec(.21,.066,.040,-.012),sec(.27,.040,.018,-.012)],{seed:2}),S.jade,{...G,jit:.13,grad:.2}),
@@ -50,7 +50,7 @@ export function chest(o){const X=kit(o),{put,both}=X,T='torso';
   buckle(X,place(viper(.62),[0,.0,-.01],[.5,0,0]));
   X.fx('back',fx('mote',{color:'#c8fff2',color2:'#22b8b0',n:9,at:[0,-.4,.2],r:.95,size:[2,1.3,1.6],speed:.5,scale:.7,seed:6}));
   return X.out(['torso','upper','fore','skirt','scarf','beltbase']);}
-const coil=(at,y0,y1,turns,r0,off,d,{a=0,n=5,k=14}={})=>neck(Array.from({length:k},(_,i)=>{const u=i/(k-1),p=at(a+u*turns*2*PI,lerp(y0,y1,u),off);return [...p,r0*(.35+.65*Math.sin(Math.min(1,u*1.35)*PI*.5))];}),{n,look:[0,0,0]});
+const coil=(at,y0,y1,turns,r0,off,d,{a=0,n=5,k=14}={})=>neck(Array.from({length:k},(_,i)=>{const u=i/(k-1),p=at(a+u*turns*2*PI,lerp(y0,y1,u),off);return [...p,r0*(.35+.65*Math.sin(Math.min(1,u*1.35)*PI*.5))];}),{n,look:[0,0,0],m:2});
 export function legs(o){const X=kit(o);hose(X,S.cloth,S.deep);X.both((s,d,i)=>{const L='leg'+s,N='shin'+s,a=legAt(TH,d),b=legAt(SH,d);
     for(let j=0;j<4;j++)for(let k=0;k<4;k++){const m=M(SC,tone(k,j),{...G,seed:k+j*5,scale:1.22,jit:.14});m.position.set(...a(-.55+k*.60+(j%2)*.3,-.10-j*.125,.028));m.rotation.order='YXZ';m.rotation.set(.14,d*(-.55+k*.60+(j%2)*.3),0);X.put(L,m);}
     /* a serpent winds up the shin and lays its head on the knee */

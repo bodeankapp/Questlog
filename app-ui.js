@@ -1,7 +1,7 @@
 /* Life Questlog: pop-ups, dictation, 3D viewer, render. Part 5 of 7, loaded in order by index.html; all parts share one global scope. */
 'use strict';
 /* ---------- modal ---------- */
-var SHEETS={item:function(m){return itemSheet(m);},hstats:function(){return statSheet();},look:function(){return lookSheet();},boss:function(m){return bossSheet(m.id);},dkey:function(){return keySheet();},dinfo:function(){return towerSheet();}}; /* windows that slide up from the bottom */
+var SHEETS={item:function(m){return itemSheet(m);},hstats:function(){return statSheet();},look:function(){return lookSheet();},boss:function(m){return bossSheet(m.id);},dkey:function(){return keySheet();},dinfo:function(){return towerSheet();},set:function(m){return setSheet(m.id);}}; /* windows that slide up from the bottom */
 function modalView(){var m=ui.modal;if(typeof juiceModal==='function'&&juiceModal(m))return ''; /* a chest that is still closed, see app-juice.js */if(!m)return '';var body='';
   if(m.type==='status'){body=statusModal(m);}
   else if(m.type==='freeze'){body=freezeModal(m);}
@@ -56,7 +56,7 @@ function heroFixed(){var v=(COMP.skinVars(state.skin,'dark'))||{};return {accent
 function heroVarsStyle(){var c=heroFixed();return '--hero-accent:'+c.accent+';--hero-cloth:'+c.cloth+';--hero-cloth-2:'+c.cloth2+';--hero-metal:'+c.metal+';';}
 function cssVar(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
 /* what the 3D hero wears: per slot the kind of item (GEARICON), rarity, name and a seed that stays the same for that item */
-function heroCfg(){var g=gearMap(),eq={};SLOTS.forEach(function(s){var it=g[s];var w=it&&wornLook(s);if(w)it={slot:s,name:w.n,rarity:w.r,mythic:w.m||''};eq[s]=it?{kind:GEARICON.kind(it),rarity:it.rarity,name:it.name,id:it.mythic||'',seed:it.mythic||it.name}:null;});
+function heroCfg(){var g=gearMap(),eq={};SLOTS.forEach(function(s){var it=g[s];var w=it&&wornLook(s);if(w)it={slot:s,name:w.n,rarity:w.r,mythic:w.m||'',set:w.s||''};eq[s]=it?{kind:GEARICON.kind(it),rarity:it.rarity,name:it.name,id:it.mythic||(it.set?'s_'+it.set+'_'+s:''),seed:it.mythic||it.name}:null;});
   return {tier:HERO.tierForLevel(lvl()),equipped:eq,companion:ui.tab==='home'&&petAway()?null:state.companion,theme:'dark',world:bgNow(),look:lookCfg(),colors:heroFixed()};}
 /* set() only logs its own errors, so look whether a hero really stands there */
 function viewerDrew(inst){try{return !inst._dbg||!!inst._dbg().hero;}catch(e){return false;}}
