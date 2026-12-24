@@ -2,7 +2,7 @@
    Animations are started from app-juice.js; here is only how things look at rest. */
 :root{--jr:14px;--jd:50%;--jf:800 1em/1.15 var(--ui)}
 :root[data-ui="bloom"]{--jr:24px}
-:root[data-ui="arcade"],:root[data-ui="blocky"]{--jr:0px;--jd:0}
+:root[data-ui="arcade"]{--jr:0px;--jd:0}
 :root[data-ui="pixelrpg"]{--jr:4px;--jd:0}
 
 /* closed chest and opening */

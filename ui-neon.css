@@ -1,0 +1,155 @@
+/* neon interface style: clean cyberpunk. Almost black, flat panels, hairlines, and light only where it means something:
+   cyan is what you can do, magenta is what you have reached. The signature is one lit corner on every panel and a cut corner on the main button.
+   Light theme: a white lab with the same lines. Every rule starts with :root[data-ui="neon"] */
+@import url('https://fonts.googleapis.com/css2?family=Oxanium:wght@500;600;700&family=Inter:wght@500;600;700&display=swap');
+
+:root[data-ui="neon"],
+:root[data-ui="neon"][data-theme="dark"]{
+  --disp:"Oxanium","Inter",system-ui,Roboto,sans-serif;--ui:"Inter",system-ui,-apple-system,Roboto,sans-serif;
+  --bg:#07080f;--panel:#0e111d;--panel2:#161b2c;--line:rgba(120,190,230,.17);--line2:rgba(120,205,240,.32);
+  --fg:#eef6ff;--muted:#96a3bd;
+  --accent:#19e6ff;--accent-ink:#021318;--accent-text:#5cecff;--neon2:#ff3dbb;--danger:#ff5d73;--good:#2df5a5;--track:rgba(140,190,230,.13);
+  --body:#ff8a4c;--mind:#4db8ff;--craft:#2df5a5;--career:#b98cff;--spirit:#ff5fc0;
+  --ring:#19e6ff;--glow:rgba(25,230,255,.38);--hero-bg-glow:rgba(25,230,255,.18);
+  --ambient:linear-gradient(180deg,rgba(25,230,255,.055),transparent 260px);
+  --shadow:none;--shadow-lg:0 18px 50px rgba(0,0,0,.6);--toast-bg:#111627;--toast-fg:#eef6ff;
+  color-scheme:dark;
+}
+:root[data-ui="neon"][data-theme="light"]{
+  --bg:#eef2f8;--panel:#ffffff;--panel2:#f1f5fb;--line:rgba(10,50,80,.14);--line2:rgba(10,60,90,.30);
+  --fg:#0a1220;--muted:#4b586e;
+  --accent:#007e96;--accent-ink:#ffffff;--accent-text:#006d82;--neon2:#c4127f;--danger:#c92a44;--good:#0b8a5c;--track:rgba(10,40,70,.10);
+  --body:#c9511d;--mind:#1a69c4;--craft:#0b8a6c;--career:#7443d6;--spirit:#c4127f;
+  --ring:#007e96;--glow:rgba(0,126,150,.25);--hero-bg-glow:rgba(0,126,150,.16);
+  --ambient:linear-gradient(180deg,rgba(0,126,150,.07),transparent 260px);
+  --shadow:none;--shadow-lg:0 16px 44px rgba(20,40,70,.18);--toast-bg:#0e1524;--toast-fg:#fff;
+  color-scheme:light;
+}
+
+/* base: big, clean, readable */
+:root[data-ui="neon"] body{font:500 16px/1.5 var(--ui);background:var(--bg);background-image:var(--ambient);background-attachment:fixed}
+:root[data-ui="neon"] .disp{font-family:var(--disp);text-transform:none;letter-spacing:-.01em;font-weight:700}
+:root[data-ui="neon"] .top h1{font:700 28px/1.1 var(--disp);letter-spacing:-.02em;text-transform:none;color:var(--fg)}
+:root[data-ui="neon"] h2.disp,:root[data-ui="neon"] .phead h2{font-family:var(--disp);font-weight:800;letter-spacing:-.015em;text-transform:none}
+:root[data-ui="neon"] .cap{font:600 14px/1.35 var(--ui);color:var(--muted)}
+:root[data-ui="neon"] .small{font-size:13.5px}
+:root[data-ui="neon"] .qt,:root[data-ui="neon"] .todo .qt{font:600 16px/1.35 var(--ui)}
+:root[data-ui="neon"] :focus-visible{outline:2.5px solid var(--ring);outline-offset:3px;box-shadow:0 0 18px var(--glow)}
+
+/* tiles: frosted glass, big radius */
+:root[data-ui="neon"] .card,
+:root[data-ui="neon"] .boss,
+:root[data-ui="neon"] .mo,
+:root[data-ui="neon"] .item,
+:root[data-ui="neon"] .q,
+:root[data-ui="neon"] .ach{border-radius:4px;border:1px solid var(--line);background:var(--panel);box-shadow:var(--shadow)}
+:root[data-ui="neon"] .stage3d{border-radius:4px;border:1px solid var(--line2);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05),0 0 40px var(--hero-bg-glow)}
+:root[data-ui="neon"] .hname{font:700 20px/1.1 var(--disp)}
+/* the hero stage is always dark, so its level pill stays light in both themes */
+
+:root[data-ui="neon"] .pill{font:700 12px/1.6 var(--ui);letter-spacing:.06em;border-radius:3px;border:1.5px solid var(--accent-text);color:var(--accent-text);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+:root[data-ui="neon"] .stat3 b{font:700 28px/1.15 var(--disp);letter-spacing:-.02em}
+:root[data-ui="neon"] .stat3>div+div{border-left:1px solid var(--line)}
+:root[data-ui="neon"] .menu li+li,
+:root[data-ui="neon"] .tsep{border-top:1px solid var(--line)}
+:root[data-ui="neon"] .num,:root[data-ui="neon"] .stat3 b{font-variant-numeric:tabular-nums}
+
+/* buttons: soft rounded, primary is a lit console button */
+:root[data-ui="neon"] .btn{border-radius:4px;border:1px solid var(--line2);background:var(--panel2);color:var(--fg);font:600 14.5px var(--ui);transition:transform .12s,box-shadow .12s,border-color .12s}
+:root[data-ui="neon"] .btn:hover{border-color:var(--ring);box-shadow:0 0 0 2px color-mix(in srgb,var(--ring) 35%,transparent)}
+:root[data-ui="neon"] .btn:active{transform:scale(.97)}
+:root[data-ui="neon"] .btn.pri{background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 85%,#fff) 0%,var(--accent) 100%);border-color:transparent;color:var(--accent-ink);box-shadow:0 6px 20px var(--glow)}
+:root[data-ui="neon"] .btn.pri:hover{box-shadow:0 0 0 2.5px var(--ring),0 6px 24px var(--glow)}
+:root[data-ui="neon"] .btn.ghost{background:transparent;border-color:transparent}
+:root[data-ui="neon"] .btn.dng{color:var(--danger)}
+:root[data-ui="neon"] .btn[disabled]{box-shadow:none;opacity:.55}
+/* disabled main button ('Finish all steps to claim'): neutral and readable, not a faded blue */
+:root[data-ui="neon"] .btn.pri[disabled]{background:var(--panel2);color:var(--muted);border:1.5px dashed var(--line2);box-shadow:none;opacity:1;cursor:default}
+
+/* chips and the Day / Week / Month / Year switch: the selected tab gets the focus ring */
+:root[data-ui="neon"] .chip,:root[data-ui="neon"] .sg{border-radius:3px;border:1px solid var(--line2);background:var(--panel2);color:var(--fg);font:600 14px var(--ui)}
+:root[data-ui="neon"] .chip[aria-pressed="true"],:root[data-ui="neon"] .sg[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ring),0 0 16px var(--glow)}
+
+/* checkmarks: rounded squares that light up */
+:root[data-ui="neon"] .check::before{border-radius:3px;border:2px solid var(--line2);background:transparent}
+:root[data-ui="neon"] .check[aria-pressed="true"]::before{background:var(--good);border-color:var(--good);box-shadow:0 0 14px color-mix(in srgb,var(--good) 60%,transparent)}
+:root[data-ui="neon"] .check[aria-pressed="true"]{color:#04150d}
+:root[data-ui="neon"] .todo.done .qt{color:var(--muted)}
+:root[data-ui="neon"] .more{border-radius:3px}
+
+/* progress bars: thin, bright, glowing tip */
+:root[data-ui="neon"] .bar{height:8px;border-radius:1px;background:var(--track)}
+:root[data-ui="neon"] .bar i{border-radius:1px;background:var(--c,linear-gradient(90deg,var(--accent),var(--neon2)));box-shadow:0 0 12px var(--glow)}
+
+/* forms */
+:root[data-ui="neon"] input[type=text],:root[data-ui="neon"] input[type=date],:root[data-ui="neon"] input[type=time],:root[data-ui="neon"] input[type=number]:not(.tmin),
+:root[data-ui="neon"] input[type=datetime-local],:root[data-ui="neon"] input[type=email],:root[data-ui="neon"] input[type=password],:root[data-ui="neon"] select,:root[data-ui="neon"] textarea{
+  border-radius:4px;border:1px solid var(--line2);background:var(--panel2);color:var(--fg);font:500 15px var(--ui)}
+:root[data-ui="neon"] input:focus,:root[data-ui="neon"] select:focus,:root[data-ui="neon"] textarea:focus{outline:0;border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in srgb,var(--ring) 30%,transparent),0 0 16px var(--glow)}
+
+/* menu rows */
+:root[data-ui="neon"] .mrow{border-radius:4px;font:600 15px var(--ui)}
+:root[data-ui="neon"] .mrow:active{background:var(--panel2)}
+:root[data-ui="neon"] .mrow svg{color:var(--accent-text)}
+:root[data-ui="neon"] .mo b{font:700 22px/1.15 var(--disp)}
+:root[data-ui="neon"] .sech .cap{color:var(--fg)}
+
+/* bottom bar: a floating glass dock, the current tab is lit */
+
+/* trophy-style popups: toasts, companion box, unlock card, sheets, modals */
+:root[data-ui="neon"] .toast{border-radius:4px;background:var(--toast-bg);color:var(--toast-fg);font:600 14px var(--ui);border:1px solid rgba(255,255,255,.10);box-shadow:var(--shadow-lg)}
+:root[data-ui="neon"] .cbub{border-radius:4px;border:1px solid var(--line2);background:color-mix(in srgb,var(--bg) 82%,transparent);font:600 14px var(--ui);box-shadow:var(--shadow-lg)}
+:root[data-ui="neon"] .cbub-av{background:color-mix(in srgb,var(--accent) 22%,var(--panel2))}
+:root[data-ui="neon"] .celeb{border-radius:4px;border:1px solid var(--line2);background:color-mix(in srgb,var(--bg) 85%,transparent);box-shadow:var(--shadow-lg),0 0 30px var(--glow)}
+:root[data-ui="neon"] .celeb-ic{border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#e7a83a 60%,#9a6512);color:#3a2400;box-shadow:0 0 18px rgba(255,200,90,.55)}
+:root[data-ui="neon"] .celeb .cap{color:var(--accent-text)}
+:root[data-ui="neon"] .celeb-b b{font:700 17px/1.25 var(--disp)}
+:root[data-ui="neon"] .sheet-card{border-radius:4px;border:1px solid var(--line2);background:color-mix(in srgb,var(--bg) 88%,transparent);box-shadow:var(--shadow-lg)}
+:root[data-ui="neon"] .sheet-card h2{font:700 24px/1.15 var(--disp);text-transform:none}
+:root[data-ui="neon"] .sheet-card li::marker,:root[data-ui="neon"] .gl li::marker{color:var(--accent-text)}
+:root[data-ui="neon"] .modal>div{border-radius:4px;border:1px solid var(--line2);background:color-mix(in srgb,var(--bg) 92%,transparent);box-shadow:var(--shadow-lg)}
+:root[data-ui="neon"] .tour-tip{border-radius:4px}
+:root[data-ui="neon"] .updb{border-radius:4px;box-shadow:0 6px 20px var(--glow)}
+
+/* quotes in sentence case */
+:root[data-ui="neon"] .quote{border-radius:4px;border:1px solid var(--line)}
+:root[data-ui="neon"] .quote p{font:700 22px/1.25 var(--disp);text-transform:none;letter-spacing:-.01em}
+:root[data-ui="neon"] .quote.long p,:root[data-ui="neon"] .quote.qsm p{font-size:16px}
+
+@media (prefers-reduced-motion:reduce){:root[data-ui="neon"] .btn{transition:none}}
+
+/* dark: frosted tiles catch a thin light edge on top so they float above the ambient glow (colour/shadow only) */
+:root[data-ui="neon"][data-theme="dark"] .card{box-shadow:inset 0 1px 0 rgba(255,255,255,.09),var(--shadow)}
+:root[data-ui="neon"][data-theme="dark"] .fs{background:var(--panel2);border-color:var(--line)}
+
+/* Home and the menu bar */
+:root[data-ui="neon"] .lvr b{font-size:19px;font-weight:700}:root[data-ui="neon"] .stage3d.home3d{border:0;border-radius:0;box-shadow:none}:root[data-ui="neon"] .who .hname{font-size:18px}
+:root[data-ui="neon"] .shh,:root[data-ui="neon"] .sg2[aria-pressed="true"]{font-family:var(--disp);font-weight:700}
+:root[data-ui="neon"] .sgs i.on{background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 60%,var(--neon2)));box-shadow:0 0 10px var(--glow)}
+:root[data-ui="neon"] .nb[aria-current="page"] .nbi{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--ring) 70%,transparent),0 0 16px var(--glow)}
+
+/* ---------- the signature ---------- */
+:root[data-ui="neon"]{--jr:3px;--hr:4px}
+/* one lit corner: two short lines, drawn in the background so nothing moves */
+:root[data-ui="neon"] .card{background:linear-gradient(var(--accent),var(--accent)) 0 0/22px 2px no-repeat border-box,linear-gradient(var(--accent),var(--accent)) 0 0/2px 22px no-repeat border-box,var(--panel);box-shadow:none!important}
+/* the main button: solid light with a cut corner */
+:root[data-ui="neon"] .btn.pri:not([disabled]){background:var(--accent);border:0;box-shadow:none;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%)}
+:root[data-ui="neon"] .btn.pri:focus-visible{outline-offset:-4px;outline-color:var(--accent-ink)}
+:root[data-ui="neon"] :is(.chip,.sg)[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);box-shadow:none}
+:root[data-ui="neon"] :is(.sg2,.hbar,.bty,.today .todo,.hbox .todo,.alld,.hbox .q,.lkb,.lkc,.weak){border-radius:3px}
+:root[data-ui="neon"] :is(.aq-po,.aq-st,.aq-row,.aq-seg button,.aq-tp,.aq-why,.aq-d,.wo-bar,.wo-d i,.wo-sp button,.wo-stp,.wo-wd button,.wo-un button,.wo-pk i,.wo-ck i){border-radius:3px}
+/* what you have reached shines: bars run from cyan to magenta */
+:root[data-ui="neon"] .bar{height:6px}
+:root[data-ui="neon"] .top h1,:root[data-ui="neon"] h2.disp,:root[data-ui="neon"] .phead h2{letter-spacing:0;font-weight:600}
+:root[data-ui="neon"] .cbub,:root[data-ui="neon"] .celeb,:root[data-ui="neon"] .sheet-card,:root[data-ui="neon"] .modal>div{background:var(--panel)}
+:root[data-ui="neon"] .modal>div{border-top:2px solid var(--accent)}
+:root[data-ui="neon"] .celeb-ic{border-radius:4px;background:var(--neon2);color:#fff;box-shadow:0 0 18px color-mix(in srgb,var(--neon2) 45%,transparent)}
+:root[data-ui="neon"] .nb[aria-current="page"] .nbi{border-radius:3px;box-shadow:0 0 14px var(--glow)}
+/* no round leftovers: everything has the same small corner */
+:root[data-ui="neon"]{--r-l:4px;--r-m:4px;--r-s:3px}
+:root[data-ui="neon"] :is(.addb,.tw-h,.tw-o,.hs-chip,.hd,.hd-a,.st-c,.fg-g,.fg-m,.fg-l li,.wd,.mood button,.aq-ld,.aq-s2,.tour-tip,.foldr,.potc,.cp-av,.gt,.a-act .btn){border-radius:4px!important}
+:root[data-ui="neon"] :is(.hd,.fg-g,.fg-l li){border:1px solid var(--line);box-shadow:none}
+:root[data-ui="neon"] .hs-chip{background:rgba(7,8,15,.72);color:#eef6ff;border:1px solid rgba(120,205,240,.4);box-shadow:none}
+:root[data-ui="neon"] .addb{border:1px solid var(--line2)}
+:root[data-ui="neon"] .wd[aria-pressed="true"],:root[data-ui="neon"] .wd[aria-current]{box-shadow:none}
+:root[data-ui="neon"] .stage3d.hstage{border-radius:0!important}

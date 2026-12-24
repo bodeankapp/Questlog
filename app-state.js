@@ -227,7 +227,7 @@ function normalize(r){var s=JSON.parse(JSON.stringify(r));
     Object.keys(wk).forEach(function(mon){var n=(wk[mon]&&wk[mon].done)|0;if(n<1||!/^\d{4}-\d{2}-\d{2}$/.test(mon))return;var end=new Date(mon+'T12:00:00');end.setDate(end.getDate()+6);var dk=ymd(end)>tk?tk:ymd(end),have=s.activity.filter(function(e){return e.k==='goal'&&e.c==='weekly'&&e.d>=mon&&e.d<=ymd(end);}),names=(s.quests||[]).filter(function(q){return q.kind==='weekly'&&q.lastDone===mon&&!have.some(function(e){return e.key==='q'+q.id;});}),need=n-have.length;
       while(need>0){var q=names.shift();s.activity.push({d:dk,t:new Date(dk+'T12:00:00').getTime(),k:'goal',key:q?'q'+q.id:'',title:q?q.title:'Weekly goal (name not saved)',xp:0,m:1,st:q?(q.stats&&q.stats.length?q.stats:[q.stat]).join(','):'',c:'weekly'});need--;}});}
   if(!s.actBack){s.actBack=true;s.tasks.forEach(function(t){if(t.done)s.activity.push({d:t.date,t:new Date(t.date+'T12:00:00').getTime(),k:'task',key:'t'+t.id,title:t.title,xp:t.gxp||0,m:1,st:''});});s.events.forEach(function(e){if(e.done)s.activity.push({d:e.date,t:new Date(e.date+'T12:00:00').getTime(),k:'event',key:'e'+e.id,title:e.title,xp:e.gxp||0,m:1,st:''});});}
-  s.ui=UISTYLES.some(function(u){return u[0]===s.ui;})?s.ui:'classic';s.themeChosen=!!s.themeChosen;if(!s.theme||(s.theme==='system'&&!s.themeChosen))s.theme='light';
+  if(UIOLD[s.ui])s.ui=UIOLD[s.ui];s.ui=UISTYLES.some(function(u){return u[0]===s.ui;})?s.ui:'classic';s.themeChosen=!!s.themeChosen;if(!s.theme||(s.theme==='system'&&!s.themeChosen))s.theme='light';
   seenAll(s);return s;}
 /* Saving safely: a save the app cannot read is never replaced by a blank hero without a copy, a blank hero is never
    written over saved progress, and the last good save is kept under KEY+'-bak' to restore from when the main copy is missing or unreadable. */
@@ -371,9 +371,12 @@ function makeCtx(){var best=state.bestStreak||0;state.quests.forEach(function(q)
 /* ---------- theme ---------- */
 var skinKeys=[];
 function themeName(){return document.documentElement.getAttribute('data-theme')==='light'?'light':'dark';}
-var UISTYLES=[['classic','Classic','Soft cards, bottom bar'],['arcade','Arcade','Pixel 8-bit game menu'],['bloom','Bloom','Cozy and soft, like a farming game'],['pixelrpg','Pixel RPG','16-bit adventure menus'],['blocky','Blocky','Survival blocks and inventory slots'],['console','Console','Sleek game-console home screen']];
+/* styles that were replaced: whoever had one gets its successor */
+var UIOLD={blocky:'neon'};
+var UISTYLES=[['classic','Classic','Soft cards, bottom bar'],['arcade','Arcade','Pixel 8-bit game menu'],['bloom','Bloom','Cozy and soft, like a farming game'],['pixelrpg','Pixel RPG','16-bit adventure menus'],['neon','Neon','Clean cyberpunk, dark with neon light'],['console','Console','Sleek game-console home screen']];
 function applyTheme(){var p=state?state.theme:'light',light=p==='light'||(p==='system'&&window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches);
   document.documentElement.setAttribute('data-theme',light?'light':'dark');
+  if(state&&UIOLD[state.ui])state.ui=UIOLD[state.ui];
   document.documentElement.setAttribute('data-ui',(state&&UISTYLES.some(function(u){return u[0]===state.ui;}))?state.ui:'classic');
   var mc=document.querySelector('meta[name=theme-color]');if(mc)mc.setAttribute('content',light?'#f3f2fb':'#0a0a0d');
   if(typeof barsStyle==='function')barsStyle(light);

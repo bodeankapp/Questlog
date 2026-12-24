@@ -126,7 +126,7 @@ label.f{display:grid;gap:4px}
 .iname{font-weight:700;overflow-wrap:anywhere}
 .rar{font:700 12px var(--ui);color:var(--rc)}
 /* rarity words on a light page: the same colour, dark enough to read (4.5:1). Use .rct on any other text in a rarity colour; borders and tiles stay bright */
-:root[data-theme="light"]{--rcm:60%}:root[data-theme="light"][data-ui="blocky"]{--rcm:38%}
+:root[data-theme="light"]{--rcm:60%}
 :root[data-theme="light"] :is(.rar,.rct,.slotbtn .ilv,.slotbtn .s .rl,.slotbtn.has .n){color:color-mix(in srgb,var(--rc,var(--fg)) var(--rcm),#000);filter:none}
 .stt{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;margin-top:6px}
 .stt b{font-variant-numeric:tabular-nums}
@@ -675,7 +675,7 @@ button.bty{cursor:pointer}.bty.ok{min-height:44px;color:var(--accent-text);font-
 .btip p{margin:6px 0 12px;font-size:14px}.btip b{overflow-wrap:anywhere}
 .lootx{text-align:center;font-size:26px;line-height:1.3;margin:4px 0}
 .todo.here{animation:here 1.2s ease-in-out 2}@keyframes here{50%{background:color-mix(in srgb,var(--accent) 22%,transparent);box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 22%,transparent);border-radius:8px}}
-:root[data-ui="arcade"] .bty,:root[data-ui="blocky"] .bty{border-radius:0}:root[data-ui="pixelrpg"] .bty{border-radius:4px}
+:root[data-ui="arcade"] .bty{border-radius:0}:root[data-ui="pixelrpg"] .bty{border-radius:4px}
 
 /* ---------- Dungeon, Quests, Settings, arena and fight result: one loud button per screen, quiet rows for the rest ---------- */
 /* a row that folds something open (or goes somewhere): icon, title, chevron */
@@ -836,34 +836,34 @@ button.fl{cursor:pointer;touch-action:manipulation}.fl:focus-visible{outline:3px
 .uim-s{display:grid;grid-template-rows:1fr 14px;gap:5px;width:100%;height:68px;padding:9px;border-radius:14px;background:var(--a);box-shadow:0 0 0 1px var(--line2);grid-template-columns:1fr 1fr}
 .uim-s i{border-radius:6px;background:var(--b);box-shadow:0 0 0 1px rgba(110,110,160,.16)}.uim-s i:first-child{grid-column:1/-1}.uim-s i:last-child{background:var(--c)}
 .uim[aria-pressed=true] .uim-s{box-shadow:0 0 0 3px var(--accent)}.uim[aria-pressed=true] b{color:var(--accent-text)}
-.um-arcade,.um-arcade i,.um-blocky,.um-blocky i{border-radius:0!important}.um-pixelrpg,.um-pixelrpg i{border-radius:3px!important}.um-arcade i{box-shadow:2px 2px 0 #000}.um-blocky i{box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.4)}.um-bloom i,.um-console i{border-radius:10px}
+.um-arcade,.um-arcade i{border-radius:0!important}.um-pixelrpg,.um-pixelrpg i,.um-neon,.um-neon i{border-radius:3px!important}.um-arcade i{box-shadow:2px 2px 0 #000}.um-bloom i,.um-console i{border-radius:10px}
 :root[data-theme="light"] .qc .stp.s-wait{color:#855500}:root[data-theme="light"] .qc .stp.s-doing{color:#235bb8}:root[data-theme="light"] .qc .stp.s-block{color:#b02c2c}
 /* the same screens in the other interface styles: their own corners and frames, and letters that stay readable */
 :root[data-ui] .qhd .idea{background:var(--panel2);color:var(--fg)}
-:root[data-ui="arcade"] .foldr,:root[data-ui="arcade"] .potc,:root[data-ui="arcade"] .ar-i .winc b,:root[data-ui="blocky"] .foldr,:root[data-ui="blocky"] .potc,:root[data-ui="blocky"] .ar-i .winc b{border-radius:0}
+:root[data-ui="arcade"] .foldr,:root[data-ui="arcade"] .potc,:root[data-ui="arcade"] .ar-i .winc b{border-radius:0}
 :root[data-ui="pixelrpg"] .foldr,:root[data-ui="pixelrpg"] .potc,:root[data-ui="pixelrpg"] .ar-i .winc b{border-radius:4px}
 :root[data-ui="arcade"] .foldr{width:calc(100% - 2*var(--px));margin-left:var(--px);border:var(--px) solid var(--line);box-shadow:3px 3px 0 var(--edge)}
-:root[data-ui="blocky"] .foldr{border:2px solid #000;background:var(--tex),var(--panel);box-shadow:inset 3px 3px 0 var(--hi),inset -3px -3px 0 var(--lo)}
+
 :root[data-ui="pixelrpg"] .foldr{width:calc(100% - 4px);margin-left:2px;border:0;background:var(--panel);box-shadow:var(--bev)}
 :root[data-ui] .set-g .foldr{width:100%;margin-left:0;border:0;border-top:1px solid var(--line);background:none;box-shadow:none}
-:root[data-ui="blocky"] .arh .small{color:#fff;text-shadow:1px 1px 0 #000,0 0 4px #000}
-:root[data-ui="blocky"] .fres-r{font-size:20px}:root[data-ui="blocky"] .fres h2{font-size:32px}:root[data-ui="blocky"] .won h2{color:var(--accent-text)}:root[data-ui="blocky"] .ar2 .a-name b{font-size:20px}
+
+
 :root[data-ui="pixelrpg"] .fres h2{font-size:38px}
 :root[data-ui="arcade"] .fres-r{font-size:12px;line-height:1.6}:root[data-ui="arcade"] .fres h2{font-size:21.5px!important}
 :root[data-ui="arcade"] .ar-i .fired,:root[data-ui="arcade"] .potc,:root[data-ui="arcade"] .winc,:root[data-ui="arcade"] .fr-t b,:root[data-ui="arcade"] .qc-nt,:root[data-ui="arcade"] .qc-x,:root[data-ui="arcade"] .set-t b,:root[data-ui="arcade"] .set-n>b,:root[data-ui="arcade"] .uim,:root[data-ui="arcade"] .fres-s,:root[data-ui="arcade"] .fres-l summary,:root[data-ui="arcade"] .ar-m,:root[data-ui="arcade"] .card.ar-i,:root[data-ui="arcade"] .ar2 .bt-hpn,:root[data-ui="arcade"] .ar2 .bt-round,:root[data-ui="arcade"] .ar2 .bt-hint{font-size:13.5px;line-height:1.3}
 :root[data-ui="arcade"] .qc-t,:root[data-ui="arcade"] .winc b{font-size:16px;line-height:1.3}
 :root[data-ui="arcade"] .btn.pri.dgn-go,:root[data-ui="arcade"] .btn.pri.fightbtn,:root[data-ui="arcade"] .btn.pri.fres-go{font-size:17px;line-height:1.5}
 :root[data-ui="arcade"] .qc-a .linkb,:root[data-ui="arcade"] .fres-q .linkb,:root[data-ui="arcade"] .set-b .linkb,:root[data-ui="arcade"] .qdl .linkb,:root[data-ui="arcade"] .ar-i .linkb,:root[data-ui="arcade"] .dgn-k9 .linkb{font:500 13.5px var(--ui)}
-:root[data-ui="blocky"] .qhd h2{font-size:22px!important;letter-spacing:0}
+
 .fres p{text-wrap:balance}
-:root[data-ui="blocky"] .ar2 .bt-name{font-size:16px}:root[data-ui="blocky"] .ar2 .bt-pop.pet{font-size:14px}
+
 :root[data-ui="arcade"] .ar2 .bt-name{font-size:16px;line-height:18px}:root[data-ui="arcade"] .ar2 .bt-pop{font-size:13px}:root[data-ui="arcade"] .ar2 .bt-pop.pet,:root[data-ui="arcade"] .ar2 .bt-pop.small{font-size:16px}:root[data-ui="arcade"] .ar2 .bt-pop.crit,:root[data-ui="arcade"] .ar2 .bt-pop.hcrit{font-size:16px}
-:root[data-ui="arcade"] .ar2 .bt-banner{font-size:26px}:root[data-ui="arcade"] .ar2 .bt-banner.p2,:root[data-ui="blocky"] .ar2 .bt-banner.p2{font-size:20px}:root[data-ui="blocky"] .ar2 .bt-banner{font-size:36px}
+:root[data-ui="arcade"] .ar2 .bt-banner{font-size:26px}:root[data-ui="arcade"] .ar2 .bt-banner.p2{font-size:20px}
 /* new things (app-new.js): one small "!" badge per element. --nwr is the ring that lifts it off whatever it sits on */
 .nwb{--nwr:var(--panel);display:inline-grid;place-items:center;flex:none;box-sizing:border-box;width:16px;height:16px;border-radius:50%;background:var(--accent);color:var(--accent-ink);box-shadow:0 0 0 2px var(--nwr);font:800 11px/16px system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:0;text-shadow:none;text-transform:none;vertical-align:middle;pointer-events:none}
 .nwb::before{content:"!"}
 .nwb.nw-up{background:#58c98a;color:#06210f}:root[data-theme="light"] .nwb.nw-up{background:#147a48;color:#fff}
-:root[data-ui="blocky"] .nwb:not(.nw-up){background:#ffd13b;color:#1c1c1c}
+
 :root[data-ui="console"][data-theme="dark"] .nwb:not(.nw-up){background:#1f6fe6}
 .nw-pop{animation:nwpop .34s cubic-bezier(.3,1.5,.6,1) both}@keyframes nwpop{from{transform:scale(0)}to{transform:scale(1)}}
 .nw-nav,.nw-cor,.nw-cell,.nw-card,.nw-low,.nw-out{position:absolute;z-index:4}
@@ -879,16 +879,16 @@ button.fl{cursor:pointer;touch-action:manipulation}.fl:focus-visible{outline:3px
    --hr tile corner, --ht gear tile size, --hx distance from the side of the stage, --nk and --uk scale for number and text sizes (the pixel fonts run wide or small), --nf the number font */
 :root{--nf:var(--disp);--hr:16px;--ht:62px;--hx:12px;--nk:1;--uk:1}
 :root[data-ui="bloom"]{--hr:20px}
-:root[data-ui="arcade"],:root[data-ui="blocky"]{--hr:0px;--ht:56px;--hx:8px}
-:root:is([data-ui="arcade"],[data-ui="blocky"]){--nf:var(--ui);--nk:.88}
+:root[data-ui="arcade"]{--hr:0px;--ht:56px;--hx:8px}
+:root:is([data-ui="arcade"]){--nf:var(--ui);--nk:.88}
 :root[data-ui="pixelrpg"]{--nf:var(--ui);--nk:.88;--hr:4px;--ht:56px;--hx:8px}
-@media (max-width:379px){:root{--ht:54px;--hx:8px}:root:is([data-ui="arcade"],[data-ui="blocky"],[data-ui="pixelrpg"]){--ht:50px;--hx:6px}}
+@media (max-width:379px){:root{--ht:54px;--hx:8px}:root:is([data-ui="arcade"],[data-ui="pixelrpg"]){--ht:50px;--hx:6px}}
 :root[data-ui] .stage3d.hstage{height:424px;color:#f4f1ff}
 /* soft styles: from edge to edge, no frame around a frame */
-:root:is([data-ui="classic"],[data-ui="bloom"],[data-ui="console"]) .stage3d.hstage{margin:0 calc(-1*max(16px,var(--sa-right))) 0 calc(-1*max(16px,var(--sa-left)));border:0;border-radius:0 0 28px 28px;box-shadow:none}
-:root:is([data-ui="classic"],[data-ui="bloom"],[data-ui="console"]) #app>.hstage:first-child{margin-top:-16px}
+:root:is([data-ui="classic"],[data-ui="bloom"],[data-ui="console"],[data-ui="neon"]) .stage3d.hstage{margin:0 calc(-1*max(16px,var(--sa-right))) 0 calc(-1*max(16px,var(--sa-left)));border:0;border-radius:0 0 28px 28px;box-shadow:none}
+:root:is([data-ui="classic"],[data-ui="bloom"],[data-ui="console"],[data-ui="neon"]) #app>.hstage:first-child{margin-top:-16px}
 /* framed styles: a little wider than the text column, so the hero keeps his room between the tiles */
-:root:is([data-ui="arcade"],[data-ui="blocky"]) .stage3d.hstage{margin:0 -10px 6px}:root[data-ui="pixelrpg"] .stage3d.hstage{margin:0 -4px 14px}
+:root:is([data-ui="arcade"]) .stage3d.hstage{margin:0 -10px 6px}:root[data-ui="pixelrpg"] .stage3d.hstage{margin:0 -4px 14px}
 /* the hero stands between the top line and the power number */
 .hstage .v3host{padding:20px 0 68px}.hstage .fb{inset:20px 0 68px}.hstage .fbh{width:auto;height:100%}.hstage .fbh svg{width:auto;height:100%;max-width:100%}
 /* lies over world and hero alike, so they never differ in light */
@@ -957,17 +957,16 @@ button.fl{cursor:pointer;touch-action:manipulation}.fl:focus-visible{outline:3px
 .is-at{display:grid;gap:12px}.is-at>div{display:grid;grid-template-columns:62px 1fr 30px;align-items:center;gap:10px;font-size:calc(14px*var(--uk))}.is-at b{text-align:right;font-size:calc(16px*var(--uk))}
 .bsheet .hh2i{display:flex;align-items:center}.bsheet .card{margin-top:14px;padding:0;border:0;background:none;box-shadow:none}.bsheet .card>.row:first-child{display:none}
 @media (prefers-reduced-motion:reduce){.bsheet.pop,.bsheet.pop>div{animation:none}}
-:root[data-ui="arcade"] .gt-l{font-size:14px;bottom:4px}:root[data-ui="arcade"] .sst{font-size:12px}:root[data-ui="arcade"] .hs-lv b{font-size:17px}:root[data-ui="blocky"] .hs-lv b{font-size:17px}:root[data-ui="blocky"] .gt-l{font:700 13px/1.15 var(--ui);right:6px;bottom:4px}
+:root[data-ui="arcade"] .gt-l{font-size:14px;bottom:4px}:root[data-ui="arcade"] .sst{font-size:12px}:root[data-ui="arcade"] .hs-lv b{font-size:17px}
 :root[data-ui="arcade"] .hs-eq small{font:inherit}
-/* blocky: inventory slots on a panel, because the page behind is dirt */
-:root[data-ui="blocky"] .hd,:root[data-ui="blocky"] .fg-g,:root[data-ui="blocky"] .fg-l li{border:2px solid #000;border-radius:0;background:var(--tex),var(--panel);box-shadow:inset 3px 3px 0 var(--hi),inset -3px -3px 0 var(--lo)}
 
-:root[data-ui="blocky"] .gt{border-color:#000;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--rc) 30%,#6a6a6a),#4a4a4a);box-shadow:inset 0 0 0 2px var(--rc),inset 5px 5px 0 rgba(0,0,0,.35),inset -4px -4px 0 rgba(255,255,255,.18)}
-:root[data-ui="blocky"] .gt.none{border:2px solid #000;color:#b5b5b5;background:#4a4a4a;box-shadow:inset 3px 3px 0 #2b2b2b,inset -3px -3px 0 #8a8a8a}
-:root[data-ui="blocky"] .hs-chip{border:2px solid #000;background:#6d6d6d;box-shadow:inset 2px 2px 0 rgba(255,255,255,.4),inset -2px -2px 0 rgba(0,0,0,.4);text-shadow:1px 1px 0 #000}
+
+
+
+
 :root[data-ui="arcade"] .hs-chip{border:3px solid var(--hero-accent);background:#14144a}
 :root[data-ui="pixelrpg"] .hs-chip{background:rgba(24,32,70,.92);box-shadow:inset 2px 2px 0 rgba(255,255,255,.2),0 0 0 2px var(--hero-accent)}
-:root[data-ui="blocky"] :is(.hs-pow,.hs-lv,.is-st) b{font-weight:400}:root[data-ui="pixelrpg"] :is(.hs-pow,.hs-lv,.is-st) b,:root[data-ui="pixelrpg"] .gt-l{font-weight:800}:root[data-ui="pixelrpg"] .gt-l{font-size:13px}
+:root[data-ui="pixelrpg"] :is(.hs-pow,.hs-lv,.is-st) b,:root[data-ui="pixelrpg"] .gt-l{font-weight:800}:root[data-ui="pixelrpg"] .gt-l{font-size:13px}
 .srows .srh{position:relative}.srows .srh>.nw-cell{top:-5px;left:-5px;right:auto}.hs-pow>.nw-cell{top:0;right:0}.hstage .pd-c>.nw-cell{top:-6px;right:-6px;--nwr:#14141f}
 .srh:has(.gt-u)>.nw-cell{display:none}
 
@@ -988,7 +987,7 @@ button.fl{cursor:pointer;touch-action:manipulation}.fl:focus-visible{outline:3px
 .weak{display:flex;align-items:center;gap:9px;width:100%;margin-top:10px;padding:9px 11px;border:0;border-radius:12px;background:rgba(255,255,255,.08);color:#e6e2f3;font:500 13px/1.35 var(--ui);text-align:left}button.weak{cursor:pointer}
 .weak .dot{flex:none;width:11px;height:11px}.weak span{flex:1;min-width:0}.weak em{flex:none;display:flex;align-items:center;gap:2px;font-style:normal;font-weight:700;color:#ffd27a}.weak svg{width:15px;height:15px;flex:none}.weak.ok>svg{color:#58d68d;width:20px;height:20px}
 .ar-i .weak{background:color-mix(in srgb,var(--fg) 7%,transparent);color:var(--fg)}.ar-i .weak em{color:var(--accent-text)}.ar-i .weak.ok>svg{color:var(--good)}
-:root:is([data-ui="arcade"],[data-ui="blocky"]) .weak{border-radius:0}:root[data-ui="arcade"] :is(.weak,.dcl){font-size:13.5px;line-height:1.3}
+:root:is([data-ui="arcade"]) .weak{border-radius:0}:root[data-ui="arcade"] :is(.weak,.dcl){font-size:13.5px;line-height:1.3}
 /* streak milestone */
 #lvup.mile{background:radial-gradient(circle at 50% 42%,rgba(110,45,10,.94),rgba(12,6,16,.97) 70%)}#lvup.mile.on{background:radial-gradient(circle at 50% 42%,rgba(110,45,10,.94),rgba(12,6,16,.97) 70%)}
 #lvup.mile::before{content:"";position:absolute;left:50%;top:42%;width:180vmax;height:180vmax;margin:-90vmax;background:repeating-conic-gradient(rgba(255,170,60,.16) 0 9deg,transparent 9deg 20deg);-webkit-mask:radial-gradient(circle,#000,transparent 60%);mask:radial-gradient(circle,#000,transparent 60%);animation:mlr 60s linear infinite}@keyframes mlr{to{transform:rotate(360deg)}}
@@ -1017,9 +1016,9 @@ button.fl{cursor:pointer;touch-action:manipulation}.fl:focus-visible{outline:3px
 .today .alld{margin-top:10px;padding:8px 14px;border:1px solid var(--bxl);border-radius:var(--r-m);background:var(--bx)}
 .hbox .notepad>form.row{margin-top:10px}
 /* square corners where the style is square */
-:root:is([data-ui="arcade"],[data-ui="blocky"]) :is(.sg2,.hbar,.bty,.today .todo,.hbox .todo,.alld),:root:is([data-ui="arcade"],[data-ui="blocky"]) #app .hbox .q{border-radius:0}
+:root:is([data-ui="arcade"]) :is(.sg2,.hbar,.bty,.today .todo,.hbox .todo,.alld),:root:is([data-ui="arcade"]) #app .hbox .q{border-radius:0}
 :root[data-ui="pixelrpg"] :is(.sg2,.hbar,.today .bty,.today .todo,.hbox .todo,.alld),:root[data-ui="pixelrpg"] #app .hbox .q{border-radius:4px}
-:root[data-ui] .sg2[aria-pressed="true"]{color:var(--accent-ink)!important}:root[data-ui="arcade"] .sg2{font-size:14.5px!important}:root[data-ui="pixelrpg"] .sg2{font-size:15px!important}:root:is([data-ui="arcade"],[data-ui="pixelrpg"],[data-ui="blocky"]) .seg2{gap:6px}
+:root[data-ui] .sg2[aria-pressed="true"]{color:var(--accent-ink)!important}:root[data-ui="arcade"] .sg2{font-size:14.5px!important}:root[data-ui="pixelrpg"] .sg2{font-size:15px!important}:root:is([data-ui="arcade"],[data-ui="pixelrpg"]) .seg2{gap:6px}
 :root[data-ui] :is(.today,.hbox) .todo+.todo{border-top:1px solid var(--bxl)}
 
 /* ---------- your look (app-look.js): the hero stays in sight above the sheet ---------- */
@@ -1030,7 +1029,7 @@ button.fl{cursor:pointer;touch-action:manipulation}.fl:focus-visible{outline:3px
 .lkb b{font-size:16px}.lkb span{font-size:12px;color:var(--muted)}.lkb[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--panel))}
 .lks{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px;justify-items:center}
 .lkc{position:relative;width:48px;height:48px;padding:0;border:2px solid rgba(0,0,0,.35);border-radius:50%;background:var(--c);cursor:pointer}.lkc[aria-pressed="true"]{border-color:var(--panel);box-shadow:0 0 0 3px var(--accent)}
-:root:is([data-ui="arcade"],[data-ui="blocky"]) :is(.lkb,.lkc){border-radius:0}:root[data-ui="pixelrpg"] :is(.lkb,.lkc){border-radius:4px}
+:root:is([data-ui="arcade"]) :is(.lkb,.lkc){border-radius:0}:root[data-ui="pixelrpg"] :is(.lkb,.lkc){border-radius:4px}
 
 /* new version pop-up (app-native.js) */
 #updp{z-index:95}#updp>div{width:100%;max-width:340px;padding:22px 20px 12px;text-align:center}.updi{display:grid;place-items:center;margin-bottom:8px}#updp h2{font:700 20px/1.25 var(--ui)}#updp p{margin:6px 0 16px;font-size:15px;line-height:1.4}#updp .linkb{width:100%;min-height:48px;margin-top:4px}
@@ -1120,7 +1119,7 @@ body.s3-on .jc{background:radial-gradient(90% 60% at 50% 45%,rgba(24,16,58,.62),
 .aqp{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.aqp .phead{margin:0}.aqp>*{min-width:0}
 .aq-lead{margin:-8px 0 0;color:var(--muted);font-size:calc(15px*var(--uk,1));line-height:1.45}.aq-lead b{color:var(--fg)}
 /* posters: the world of the quest is the card */
-.aq-pos{display:grid;gap:12px}:root:is([data-ui=pixelrpg],[data-ui=blocky],[data-ui=arcade]) .aq-pt{font-size:20px}:root:is([data-ui=pixelrpg],[data-ui=blocky],[data-ui=arcade]) .big .aq-pt{font-size:23px}
+.aq-pos{display:grid;gap:12px}:root:is([data-ui=pixelrpg],[data-ui=arcade]) .aq-pt{font-size:20px}:root:is([data-ui=pixelrpg],[data-ui=arcade]) .big .aq-pt{font-size:23px}
 .aq-po{position:relative;overflow:hidden;display:flex;align-items:flex-end;min-height:148px;border-radius:var(--r-l);background:#14122a 50% 58%/cover no-repeat;border:1px solid rgba(255,255,255,.14);box-shadow:var(--card-shadow,var(--shadow));color:#fff}
 .aq-po.big{min-height:212px}
 .aq-po::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(9,7,20,.92),rgba(9,7,20,.62) 42%,rgba(9,7,20,.05) 82%)}
@@ -1177,7 +1176,7 @@ body.s3-on .jc{background:radial-gradient(90% 60% at 50% 45%,rgba(24,16,58,.62),
 .aq-road{list-style:none;margin:0;padding:0;display:grid;gap:0}.aq-road li{position:relative;display:flex;gap:12px;padding-bottom:12px}.aq-road li:not(:last-child)::before{content:"";position:absolute;left:12px;top:26px;bottom:0;width:4px;background:color-mix(in srgb,var(--accent) 35%,var(--panel))}
 .aq-road i{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);font:700 14px var(--ui);z-index:1}.aq-road li>div{flex:1;min-width:0;display:grid;gap:3px;padding-top:3px}.aq-road em{font-style:normal;color:var(--muted);white-space:nowrap}.aq-road input{margin-top:4px}
 .aq-sheet>.btn.pri{position:sticky;bottom:0;margin-top:6px;z-index:2}.aq-sheet .aq-prize{padding:12px;border-radius:var(--r-m);background:var(--panel2)}
-:root:is([data-ui=arcade],[data-ui=blocky]) :is(.aq-po,.aq-st,.aq-row,.aq-seg button,.aq-tp,.aq-why,.aq-d,.aq-d i){border-radius:0}
+:root:is([data-ui=arcade]) :is(.aq-po,.aq-st,.aq-row,.aq-seg button,.aq-tp,.aq-why,.aq-d,.aq-d i){border-radius:0}
 @media (prefers-reduced-motion:reduce){.aq-n.box,.aq-me{animation:none}}
 
 /* the hero always fits between the gear tiles, with the widest weapon and the highest horns; the companion stands below the tiles */
@@ -1281,10 +1280,10 @@ body.s3-on .jc{background:radial-gradient(90% 60% at 50% 45%,rgba(24,16,58,.62),
 .wo-ch{margin-top:12px}.wo-ch .wo-ln{width:100%;height:auto}.wo-ac{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.wo-ac .btn{padding:8px 6px;min-height:50px}.wo-ac .btn:last-child:nth-child(odd){grid-column:1/-1}
 .wo-sm{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-top:16px;text-align:center}.wo-sm b{display:block;font:700 calc(22px*var(--uk))/1.2 var(--ui)}.wo-sm span{font-size:calc(13px*var(--uk));color:var(--muted)}
 .wo-pl{display:grid;gap:10px}.wo-pl li{display:flex;align-items:center;gap:12px;font-size:calc(14px*var(--uk));line-height:1.35}.wo-pl svg{width:26px;height:26px;flex:none;color:var(--accent-text)}.wo-xp{margin-top:16px;color:var(--accent-text)}
-:root:is([data-ui=arcade],[data-ui=blocky]) :is(.wo-bar,.wo-d i,.wo-d.td>span,.wo-sp button,.wo-stp,.wo-wd button,.wo-un button,.wo-pk i,.wo-ck i){border-radius:0}
+:root:is([data-ui=arcade]) :is(.wo-bar,.wo-d i,.wo-d.td>span,.wo-sp button,.wo-stp,.wo-wd button,.wo-un button,.wo-pk i,.wo-ck i){border-radius:0}
 :is(.wo-d,.wo-pk,.wo-ck) i svg{transform:translate(8%,7%)}
 .wo-two>*{min-width:0}.wo-two input{min-width:0;padding:10px 8px}
-:root[data-ui=arcade] #app .wo-in{font-size:19px}:root[data-ui=arcade] :is(.wo-r>.muted,.wo-stp b,.wo-stp span){font-size:17px}:root[data-ui=arcade] .wo-stp button{width:40px}:root:is([data-ui=arcade],[data-ui=blocky]) #app .wo-r .check::before{border-radius:0}
+:root[data-ui=arcade] #app .wo-in{font-size:19px}:root[data-ui=arcade] :is(.wo-r>.muted,.wo-stp b,.wo-stp span){font-size:17px}:root[data-ui=arcade] .wo-stp button{width:40px}:root:is([data-ui=arcade]) #app .wo-r .check::before{border-radius:0}
 /* the row of tabs reaches exactly to the screen edges, whatever the page margin of the style is */
 :root[data-ui] #app .seg{margin-left:calc(-1*var(--pad));margin-right:calc(-1*var(--pad));padding-left:var(--pad);padding-right:var(--pad)}:root[data-ui] #app :is(.sg,.wo-hd>.btn){min-height:44px}
 /* ---------- daily chest you can open the same day, and the page intros (app-day.js, app-guide.js) ---------- */
