@@ -1,8 +1,8 @@
-/* Life Questlog: first-visit intros for every page, the Guide (everything in one place), and reminders switched on
+/* Life Questlog: first-visit intros on every page, the Guide (everything in one place), and reminders switched on
    by default in the Android app. Loaded after app-native.js. */
 'use strict';
 
-/* One short intro per page, shown the first time you open it. Also listed in More > Guide. */
+/* What every page is for, as listed in More > Guide. The intros on the pages themselves are in TIPS, below. */
 var INTRO={
   plan:{t:'Quests: the long game',b:[
     'Pick one big goal. The app cuts it into chapters and puts small steps on your Home page, on days that suit you.',
@@ -76,7 +76,7 @@ var GUIDE_RULES=[
     'Change the time or turn it off in Settings › Daily reminder.']]
 ];
 
-/* the bottom sheet used for intros and notices */
+/* the bottom sheet used for notices and lore cards */
 var SHEET={open:false,el:null};
 function sheetShow(title,lines,btn){var e=SHEET.el;if(!e){e=document.createElement('div');e.id='sheet';e.className='sheet';e.hidden=true;
     e.addEventListener('click',function(ev){if(ev.target===e||ev.target.closest('[data-sheet="ok"]'))sheetHide();});document.body.appendChild(e);SHEET.el=e;}
@@ -86,15 +86,113 @@ function sheetShow(title,lines,btn){var e=SHEET.el;if(!e){e=document.createEleme
 function sheetHide(){var e=SHEET.el;if(!e||!SHEET.open)return;SHEET.open=false;e.classList.remove('in');setTimeout(function(){if(!SHEET.open)e.hidden=true;if(state)introCheck();},260);}
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&SHEET.open)sheetHide();});
 
+/* ---------- page intros: the first time you open a page, one to three steps point at the real thing on it ----------
+   One plain table. page: [[what to point at, title, one short sentence], ...]. The first match that is on screen counts, a step
+   without one is skipped, and at most TIP_MAX steps are shown. A page of which nothing matches stays quiet and unseen.
+   Seen pages are in state.tips, set when an intro is really on screen (the old state.intro was set before, so a level-up could eat
+   one). r counts the replays from Settings. Looking is not progress: clHash leaves tips out and clAdopt joins them (app-cloud.js). */
+var TIP_MAX=3,TIPS={
+  dungeon:[
+    ['.fl.now','The tower','This one is next. Tap it to see your odds, then fight.'],
+    ['.tw-map,[data-act="tw-map"],[data-act="map"]','The map','See the whole tower and jump to any part of it.'],
+    ['.tw-guard,.tw-gd,[data-act="guardian"]','The guardian','It looks after this part of the tower. Tap it to say hello.'],
+    ['.tw-k','The key','Each big boss drops a piece. Nine pieces open the door on the roof.']],
+  plan:[
+    ['.aq-fin','You made it','Every step is done. Claim your big reward!'],
+    ['.aq-po.big','One big goal','Pick a quest. The app turns it into small steps in your week.'],
+    ['[data-act="aq-own"]','Your own idea','Not in the list? Make your own quest.'],
+    ['.aq-st','Your next step','Do this one and you are done here. It shows up on Home too.'],
+    ['.aq-more','Too much?','Change the days, or pause the quest. Nothing gets lost.'],
+    ['.aq-old','The rest','Projects and older quests live down here.']],
+  projects:[['[data-act="pj-new"]','Projects','For big jobs, like moving house. Split it into tasks and tick them off.']],
+  hero:[
+    ['.hstage .hs-l','Your gear','Tap a slot to swap what you wear.'],
+    ['.hs-pow','Gear power','Higher is stronger. Tap it for all your stats and skills.'],
+    ['.hd-store','Storage','Everything you win lands here.']],
+  store:[
+    ['.st-up','Good stuff first','These beat what you wear. Equip them with one tap.'],
+    ['.stfl','Your loot','Tap a symbol to see only that kind of gear.'],
+    ['.st-sell','Spring cleaning','Turn weak gear into gold.']],
+  forge:[
+    ['.fg-l li','Make it stronger','Upgrade what you wear. The button shows the price in shards.'],
+    ['.fg-g','Your shards','You get them from tasks and events. Tap an arrow to melt them into a better kind.']],
+  shop:[
+    ['.stack .card','Potions','Used by themselves in a boss fight. Handy for the big ones.'],
+    ['[data-act="buy-gear"]','Gear for sale','New gear every day. Gold comes from habits, bosses and chests.']],
+  more:[
+    ['.mrow[data-id="tools"]','Your tools','Handy things for real life live in here.'],
+    ['.mrow[data-id="pets"]','Make it yours','Pick a companion and a world for your hero.'],
+    ['.mrow[data-id="guide"]','Lost?','The Guide explains everything in plain words.']],
+  tools:[
+    ['.mrow[data-id="workouts"]','Workouts','Plan your training and log every set.'],
+    ['.mrow[data-id="journal"]','Journal','Two sentences about your day is plenty.']],
+  workouts:[
+    ['.wo-days','Your week','Tap a day to plan a workout on it.'],
+    ['[data-act="wo-new"]','Make your own','Build a workout once, start it with one tap.'],
+    ['.wo-gear','Your goal','Set how many workouts a week you want.']],
+  journal:[
+    ['#j-text','Today\'s entry','Write a few words, or let your voice do the typing.'],
+    ['.mood','Your mood','Pick the face that fits today.']],
+  weeklog:[['.fmore','Your adventure so far','Everything you finished, month by month. Tap one to open it.']],
+  quotes:[['.save','Quotes','A little push for slow days. Save the ones you like.']],
+  suggest:[['.sugc','Quest ideas','Picked for you, new every day. One tap adds one.']],
+  pets:[
+    ['.petc','Your companions','Tap one to bring it along. It gives a bonus and helps in fights.'],
+    ['.sg[data-id="bgs"]','Backgrounds','Give your hero a new place to stand.']],
+  bgs:[['.bgc','Backgrounds','Tap one to move there. Achievements unlock more.']],
+  ach:[
+    ['.ach','Almost there','The closest achievement is on top. Each one gives XP.'],
+    ['.sg[data-id="troph"]','Trophies','Your boss trophies and lore cards are here.']],
+  troph:[['.tshelf','Trophy shelf','Every big boss you beat leaves one here.']],
+  stats:[['.seg+.card','This week','How many of your habits you did each day.']]
+};
+var TP={on:false,k:'',l:[],i:0,el:null,vis:'',t:0,till:0,y:0,sy:null};
+function tipsSeen(){var x=state.tips;return x&&typeof x==='object'&&!Array.isArray(x)?x:(state.tips={r:0});}
+function tipsReset(){state.tips={r:((+tipsSeen().r)||0)+1};TP.vis='';}
+/* two phones: seen on one is seen on both, unless the intros were replayed since */
+function tipsJoin(a,b){a=a||{};b=b||{};var ra=+a.r||0,rb=+b.r||0;return ra!==rb?(ra>rb?a:b):Object.assign({},a,b);}
+document.addEventListener('click',function(e){if(state&&e.target.closest&&e.target.closest('[data-act="tour-again"]')){tipsReset();save();}},true);
+
 /* which page is on screen */
-function introKey(){if(ui.tab==='more'&&ui.sub)return ui.sub;if(ui.tab==='plan')return ui.qtab==='projects'?'projects':'plan';if(ui.tab==='dungeon')return unlocked('dungeon')?'dungeon':'';return ui.tab==='hero'?'hero':'';}
-function introBlocked(){return SKIP_INTRO||!state||!state.onb||!!gateView()||TR.on||SHEET.open||!!document.getElementById('lvup')||ui.modal||ui.form||ui.evForm||ui.fighting;}
+function introKey(){if(ui.tab==='more')return ui.sub||'more';if(ui.tab==='plan')return ui.qtab==='projects'?(ui.projId?'':'projects'):ui.qtab==='quest'?'plan':'';
+  if(ui.tab==='dungeon')return unlocked('dungeon')&&ui.arena==null?'dungeon':'';if(ui.tab==='hero')return ui.sub==='forge'&&!unlocked('forge')?'':ui.sub||'hero';return '';}
+/* an intro never lands on top of a chest, a level-up, a card or any window */
+function introBlocked(){return SKIP_INTRO||!state||!state.onb||!!gateView()||TR.on||SHEET.open||!!document.getElementById('lvup')||!!LVHOLD||!!ui.modal||!!ui.form||!!ui.evForm||!!ui.fighting||!!ui.streakNew&&!STK_SKIP||
+  (typeof CEL!=='undefined'&&(CEL.on||CEL.q.length>0&&!state.tickHint))||(typeof JC!=='undefined'&&!!JC.el)||(typeof JT!=='undefined'&&JT.q.length>0)||(typeof TW!=='undefined'&&TW.on&&(TW.busy||state.climb<towerPos()))||!!document.querySelector('.modal,#updp,#toast.show,#jfx .j-crit');}
+function tipEl(sel){var l=document.querySelectorAll(sel),i,r;for(i=0;i<l.length;i++){r=l[i].getBoundingClientRect();if(!l[i].closest('[hidden]')&&r.width>8&&r.height>8)return l[i];}return null;}
+function tipSteps(k){var l=TIPS[k]||[];return l.filter(function(s){return !!tipEl(s[0]);}).slice(0,TIP_MAX);}
 /* runs after every screen update */
-function introCheck(){if(introBlocked())return;
-  if(remAutoDue()){remAuto();return;}
-  var k=introKey(),seen=state.intro||(state.intro={});if(!k||!INTRO[k]||seen[k])return;
-  seen[k]=1;save();var it=INTRO[k];setTimeout(function(){if(!SHEET.open&&!introBlocked2())sheetShow(it.t,it.b);},250);}
-function introBlocked2(){return !state||TR.on||!!document.getElementById('lvup')||ui.modal||ui.fighting;}
+function introCheck(){if(!state)return;var k=introKey(),old=TP.vis;
+  if(TP.on){if(k!==TP.k||ui.modal||ui.fighting||gateView())tipsEnd();else setTimeout(tipPlace,30);}
+  if(!SKIP_INTRO&&remAutoDue()){if(!introBlocked()){remAuto();return;}clearTimeout(TP.rt);TP.rt=setTimeout(introCheck,1000);} /* the card or window that is up goes first */
+  if(k===old)return;TP.vis=k;clearTimeout(TP.t); /* a page counts as opened once; one intro each time at most */
+  if(!k||!TIPS[k]||SKIP_INTRO||tipsSeen()[k])return;TP.till=Date.now()+6000;TP.t=setTimeout(introTry,450);}
+/* something else is on screen: wait for it a moment, and otherwise leave it for the next visit */
+function introTry(){var k=TP.vis;if(!state||TP.on||introKey()!==k||tipsSeen()[k])return;
+  if(document.hidden||introBlocked()){if(Date.now()<TP.till)TP.t=setTimeout(introTry,500);return;}
+  var l=tipSteps(k);if(l.length)tipsStart(k,l);}
+function tipsStart(k,l){var e=TP.el;
+  if(!e){e=TP.el=document.createElement('div');e.id='tips';e.className='tour tips';document.body.appendChild(e);
+    e.addEventListener('click',function(ev){var b=ev.target.closest('[data-tip]'),h=e.firstChild.getBoundingClientRect(),x=ev.clientX,y=ev.clientY;if(!TP.on)return;
+      if(b?b.dataset.tip==='next':!ev.target.closest('.tour-tip')&&x>=h.left&&x<=h.right&&y>=h.top&&y<=h.bottom)tipShow(TP.i+1);
+      else if(b||!ev.target.closest('.tour-tip'))tipsEnd();});
+    window.addEventListener('resize',tipPlace);window.addEventListener('scroll',tipPlace,{passive:true});}
+  e.innerHTML='<div class="tour-hole"></div><div class="tour-tip" role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="tip-h" aria-describedby="tip-p"></div>';
+  TP.on=SHEET.open=true;TP.k=k;TP.l=l;TP.sy=null;TP.y=window.scrollY;tipsSeen()[k]=1;save();e.hidden=false;e.classList.remove('in');tipShow(0);
+  requestAnimationFrame(function(){requestAnimationFrame(function(){e.classList.add('in');});});} /* SHEET.open keeps every other card, message and climb waiting */
+function tipShow(i){while(i<TP.l.length&&!tipEl(TP.l[i][0]))i++;if(i>=TP.l.length)return tipsEnd();TP.i=i;
+  var s=TP.l[i],n=TP.l.length,last=i===n-1,tip=TP.el.querySelector('.tour-tip'),t=tipEl(s[0]),r=t.getBoundingClientRect(),nav=document.querySelector('.nav'),low=nav?nav.getBoundingClientRect().top:innerHeight;
+  if(!t.closest('.nav')&&(r.top<56||r.bottom>low-12)){TP.sy=1;window.scrollBy(0,r.height>low*.55?r.top-70:r.top+r.height/2-low*.4);}
+  tip.innerHTML=(n>1?'<div class="tour-n small">'+(i+1)+' of '+n+'</div>':'')+'<h2 id="tip-h">'+esc(s[1])+'</h2><p id="tip-p">'+esc(s[2])+'</p><div class="row">'+(last?'':'<button class="linkb" data-tip="skip">Skip</button>')+'<span style="flex:1"></span><button class="btn sm pri" data-tip="next">'+(last?'Got it':'Next')+'</button></div>';
+  tipPlace();try{tip.focus({preventScroll:true});}catch(x){}}
+function tipPlace(){if(!TP.on)return;var t=tipEl(TP.l[TP.i][0]);if(!t)return;
+  var r=t.getBoundingClientRect(),hole=TP.el.firstChild,tip=TP.el.lastChild,pad=6,vw=innerWidth,vh=innerHeight,nav=document.querySelector('.nav'),low=(nav?nav.getBoundingClientRect().top:vh)-8,
+    x1=Math.max(6,r.left-pad),x2=Math.min(vw-6,r.right+pad),y1=Math.max(6,r.top-pad),y2=Math.min(vh-6,r.bottom+pad),tw=Math.min(320,vw-24),th,rad=parseFloat(getComputedStyle(t).borderTopLeftRadius)||0;
+  hole.style.left=x1+'px';hole.style.top=y1+'px';hole.style.width=(x2-x1)+'px';hole.style.height=(y2-y1)+'px';hole.style.borderRadius=Math.min(rad?rad+pad:10,(y2-y1)/2)+'px';
+  tip.style.width=tw+'px';th=tip.offsetHeight;tip.style.left=Math.max(12,Math.min(vw-tw-12,(x1+x2)/2-tw/2))+'px';
+  tip.style.top=(y2+14+th<=low?y2+14:y1-14-th>=10?y1-14-th:Math.max(10,low-th))+'px';}
+function tipsEnd(){if(!TP.on)return;TP.on=SHEET.open=false;TP.el.hidden=true;if(TP.sy&&introKey()===TP.k)window.scrollTo(0,TP.y);} /* back to where the page was */
+document.addEventListener('keydown',function(e){if(TP.on&&e.key==='Escape'){e.stopImmediatePropagation();tipsEnd();}},true);
 
 /* reminders: on by default in the Android app, once, with a heads-up */
 function remAutoDue(){return isNative()&&!state.remAuto&&state.tourDone&&!state.tickHint&&ui.tab==='home'&&!!nPlug('LocalNotifications');} /* not before the first tick */
