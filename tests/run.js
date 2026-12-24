@@ -118,7 +118,7 @@ const EXPECT = {
              /guide: Home screen \| Where things are \| XP and difficulty \| Streaks \| Reminders \| Quests: the long game/, /styles: classic,arcade/, /seen after reload: dungeon,hero,pets,plan,r,shop,store/, /after reload, quests: none/,
              /no upload true \| both \{"r":0,"hero":1,"plan":1\} \| replayed wins \{"r":1\}/, /adopt keeps seen: true/, /replay resets: \{"r":1\} home tour true/, /after replay, hero: Your gear/,
              /android notice: Reminders are on \| asked: true \| reminder on: true \| scheduled: true/, /android second start: none \| asked again: 0/, /errors \[\]/],
-  'collection': [/start: chick Lv 1 bonus \+3% XP/, /after one habit: pet xp 10 from the habit/, /unlock card: ACHIEVEMENT UNLOCKED/i, /level up: Lv 5 \| Level 5! My bonus is now \+3\.6% XP\./,
+  'collection': [/trophy pictures fill the medal: true/, /start: chick Lv 1 bonus \+3% XP/, /after one habit: pet xp 10 from the habit/, /unlock card: ACHIEVEMENT UNLOCKED/i, /level up: Lv 5 \| Level 5! My bonus is now \+3\.6% XP\./,
              /bonus at 1\/10\/20\/30: \+3% XP \| \+4\.4% XP \| \+5\.9% XP \| \+7\.5% XP/, /fight share at 1\/30: 6% \/ 25%/, /fight: Ember Chick joins \| strikes logged: \d+ \| frames with pet damage: (\d+)\/\1/,
              /win chance with\/without pet: true/, /backgrounds: Night Sky\*, Moonlit Forest\*, /, /stage background: forest \| painted: true/,
              /achievement reward line: Unlocks the Moonlit Forest background/, /errors \[\]/],
