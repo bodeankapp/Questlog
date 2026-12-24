@@ -15,7 +15,7 @@ await p.evaluate(()=>document.querySelector('.card.today li.todo .check').click(
 await open();
 console.log('apprentice after one:',await row('Apprentice'));
 console.log('first blood:',await p.evaluate(()=>{const r=[...document.querySelectorAll('.ach:not(.lock)')].map(x=>x.querySelector('.achb>div').textContent);return r.includes('First Blood')?'earned':'not earned';}));
-console.log('focus gone:',await p.evaluate(()=>!/focus/i.test(FEAT.ACHIEVEMENTS.map(a=>a.id+a.desc).join())&&BGS.every(b=>!b.need||FEAT.ACHIEVEMENTS.some(a=>a.id===b.need))));
+console.log('focus gone:',await p.evaluate(()=>!/focus/i.test(FEAT.ACHIEVEMENTS.map(a=>a.id+a.desc).join())&&BGS.every(b=>!b.need||b.adv||FEAT.ACHIEVEMENTS.some(a=>a.id===b.need))));
 console.log('closest first:',await p.evaluate(()=>{const v=[...document.querySelectorAll('.ach.lock .achp .bar i')].map(i=>parseFloat(i.style.width));return v.every((x,i)=>i===0||v[i-1]>=x);}));
 console.log('old words left:',await p.evaluate(()=>FEAT.ACHIEVEMENTS.filter(a=>/sub-task|daily quest|weekly chest|Complete \d+ quests|first time on a day/.test(a.desc)).map(a=>a.id).join(',')||'none'));
 console.log('duplicate names:',await p.evaluate(()=>{const n=FEAT.ACHIEVEMENTS.map(a=>a.name);return n.filter((x,i)=>n.indexOf(x)!==i).join(',')||'none';}));

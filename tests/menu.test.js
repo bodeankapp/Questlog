@@ -27,7 +27,7 @@ await ck('[data-act="go"][data-id=""]');console.log('back from tab:',await where
 // pages that left the menu: reached from their own tab, Back returns there
 await ck('.nb[data-id="hero"]');await ck('.hshop');console.log('shop from hero:',await where());await ck('[data-act="go"][data-id=""]');console.log('shop back:',await where());
 await ck('.nb[data-id="more"]');await ck('.mrow[data-id="shop"]');console.log('shop from more:',await where());await ck('[data-act="go"][data-id=""]');console.log('shop back to more:',await where());
-await ck('.nb[data-id="plan"]');await ck('.idea[data-id="suggest"]');console.log('ideas from quests:',await where());await ck('[data-act="go"][data-id=""]');console.log('ideas back:',await where());
+await ck('.nb[data-id="plan"]');await ck('.aq-old');await ck('.idea[data-id="suggest"]');console.log('ideas from quests:',await where());await ck('[data-act="go"][data-id=""]');console.log('ideas back:',await where());
 
 // the nav button always gives the plain More menu, even after a page opened from another tab
 await ck('.nb[data-id="hero"]');await ck('.hshop');await ck('.nb[data-id="more"]');await ck('.mrow[data-id="journal"]');await ck('[data-act="go"][data-id=""]');console.log('nav then back:',await where());
