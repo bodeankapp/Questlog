@@ -24,23 +24,10 @@ export function head(s,lo,hi,eye,{frill=1,horn=0}={}){const sec=(z,x,t,b)=>({z:z
     if(frill)[[.25,.17],[.75,.15],[1.25,.12]].forEach(([a,l],i)=>q.push(lit(pipe([[d*.06*s,.01*s,-.04*s,.024*s],[d*(.06+Math.cos(a)*l*.6)*s,(.01+Math.sin(a)*l*.6)*s,-.09*s,.018*s],[d*(.06+Math.cos(a)*l*1.1)*s,(.01+Math.sin(a)*l*1.1)*s,-.17*s,0]],{n:4,flat:.5,seed:i}),lo,hi)));
     if(horn)q.push(lit(pipe([[d*.05*s,.05*s,-.01*s,.020*s],[d*.09*s,.12*s,-.08*s,.014*s],[d*.08*s,.21*s,-.13*s,0]],{n:4}),lo,'#ffffff'));});
   const h=live(q);h.o.userData.aura=true;return h.o;}
-/* the eye itself: lids = colours of the coil. Returns {o, tick} */
-export function eye({jade,jade2,gold,iris,slit='#04181c',white='#e9fff2',R=.165,coil=1}){const M=mesh,q=[],lid=[[.21,0],[.13,.085],[0,.120],[-.13,.085],[-.21,0],[-.13,-.085],[0,-.120],[.13,-.085]];
-  /* the coil: a serpent that lies round the eye, its head on top */
-  const P=[],n=16;for(let i=0;i<=n;i++){const u=i/n,a=PI*.5+.42+u*PI*2*.955,r=R*1.30+.012*Math.sin(u*PI);P.push([Math.cos(a)*r*1.12,Math.sin(a)*r*.98,.012+.030*u,.014+.036*Math.sin(Math.min(1,u*1.25)*PI*.62)]);}
-  q.push(paintBy(pipe(P,{n:5,jag:.03}),(x,y,z)=>new THREE.Color(z>.052?jade2:jade),{jit:.20,grad:.15,kind:'metal'}));
-  const h=hull([{z:-.06,h:[[.003,.028],[.030,.018],[.040,-.004],[.030,-.024]]},{z:.0,h:[[.003,.038],[.040,.028],[.062,0],[.042,-.028]]},{z:.075,h:[[.003,.020],[.020,.014],[.028,-.004],[.018,-.020]]}]);q.push(M(h,jade,{...G,at:[.02,R*1.33,.060],rot:[-.1,-PI/2-.1,0],jit:.14}),...[1].map(d=>M(gem(.011,1),'#fff2a0',{kind:'glow',at:[.0,R*1.33+.022,.098]})),M(gem(.011,1),'#fff2a0',{kind:'glow',at:[-.0,R*1.33+.026,.030]}));
-  /* setting and lids */
-  q.push(M(cut(lid.map(a=>[a[0]*1.14,a[1]*1.30]),.02,.03),gold,G),M(cut(lid.map(a=>[a[0]*1.0,a[1]*1.08]),.045,0),'#0a2c30',{jit:.05,grad:0,at:[0,0,.012]}),lit(cut(lid.map(a=>[a[0]*.90,a[1]*.92]),.035,0),blend(white,iris,.35),white,{at:[0,0,.040]}));
-  [1,-1].forEach(d=>q.push(M(geo(grid([0,1].map(k=>[-1,-.62,0,.62,1].map(u=>{const y=d*(.122*(1-u*u*.86)+.012*k)-(k?0:d*.022);return [u*.205,y,k?.030:.088-.02*u*u];})))),jade2,{...G,jit:.12})));
-  const ir=live([lit(cut(star(5,.082,.082,.3),.018,0),blend(iris,'#04303a',.55),iris,{at:[0,0,0]}),...Array.from({length:8},(_,i)=>M(plate([[-.006,.040],[.006,.040],[0,.080]],.004),blend(iris,'#ffffff',.55),{kind:'glow',at:[0,0,.016],rot:[0,0,i/8*PI*2+.2]})),M(cut([[.017,0],[0,.074],[-.017,0],[0,-.074]],.012),slit,{kind:'glow',jit:0,at:[0,0,.020]}),M(gem(.011,1),'#ffffff',{kind:'glow',at:[-.026,.030,.030]})],[0,0,.072]);
-  q.push(halo(.42,iris,.26,[0,0,-.03]));
-  const g=group(live(q).o,ir.o);g.userData.live=true;
-  return {o:g,tick:t=>{const s=Math.sin(t*.55),l=Math.max(-1,Math.min(1,s*2.4));ir.i.position.set(l*.050,.010*Math.sin(t*.9),-.014*Math.abs(l));const c=(t+1.1)%6.4,b=Math.min(1,Math.abs(c-.35)/.24);ir.i.scale.set(1,Math.max(.05,b*b*(3-2*b)),1);}};}
 /* a fang of raw emerald in a claw of gold */
-export function fang({jade,jade2,gold,glow}){const M=mesh,q=[],T=loft([{y:.10,rx:.050,rz:.040},{y:.06,rx:.082,rz:.060,x:-.004},{y:-.06,rx:.070,rz:.052,x:.006},{y:-.17,rx:.040,rz:.032,x:.030},{y:-.27,rx:.003,rz:.003,x:.070}],{n:6});
-  q.push(paintBy(T,(x,y)=>new THREE.Color(y>0?'#14836f':y>-.12?'#2fd8b4':'#c8fff0'),{kind:'glow',jit:.25,grad:.2}));[[-.115,.02,.16,.4],[.118,.0,.18,-.25]].forEach(([x,y,l,r],i)=>q.push(place(paintBy(loft([{y:.07,rx:.022,rz:.020},{y:0,rx:.032,rz:.026},{y:-l,rx:.002,rz:.002}],{n:5}),(x,y)=>new THREE.Color(y>-.05?jade:jade2),{kind:'metal',jit:.2}),[x,y+.03,0],[0,0,-r*.4])));
-  q.push(M(loft([{y:.145,rx:.060,rz:.045},{y:.12,rx:.125,rz:.060},{y:.080,rx:.135,rz:.066},{y:.062,rx:.10,rz:.055}],{n:8}),gold,{...G,jit:.12}));[-.07,0,.07].forEach(x=>q.push(M(geo([[x-.022,.085,.066],[x,-.01,.072],[x+.022,.085,.066]].flat()),'#ffd98a',G)));q.push(M(ring(.028,.010,{n:8,m:4}),gold,{...G,at:[0,.170,0]}),halo(.36,glow,.26,[0,-.04,-.04]));
+export function fang({jade,jade2,gold,glow,claw='#ffd98a',stone=['#14836f','#2fd8b4','#c8fff0']}){const M=mesh,q=[],T=loft([{y:.10,rx:.050,rz:.040},{y:.06,rx:.082,rz:.060,x:-.004},{y:-.06,rx:.070,rz:.052,x:.006},{y:-.17,rx:.040,rz:.032,x:.030},{y:-.27,rx:.003,rz:.003,x:.070}],{n:6});
+  q.push(paintBy(T,(x,y)=>new THREE.Color(y>0?stone[0]:y>-.12?stone[1]:stone[2]),{kind:'glow',jit:.25,grad:.2}));[[-.115,.02,.16,.4],[.118,.0,.18,-.25]].forEach(([x,y,l,r],i)=>q.push(place(paintBy(loft([{y:.07,rx:.022,rz:.020},{y:0,rx:.032,rz:.026},{y:-l,rx:.002,rz:.002}],{n:5}),(x,y)=>new THREE.Color(y>-.05?jade:jade2),{kind:'metal',jit:.2}),[x,y+.03,0],[0,0,-r*.4])));
+  q.push(M(loft([{y:.145,rx:.060,rz:.045},{y:.12,rx:.125,rz:.060},{y:.080,rx:.135,rz:.066},{y:.062,rx:.10,rz:.055}],{n:8}),gold,{...G,jit:.12}));[-.07,0,.07].forEach(x=>q.push(M(geo([[x-.022,.085,.066],[x,-.01,.072],[x+.022,.085,.066]].flat()),claw,G)));q.push(M(ring(.028,.010,{n:8,m:4}),gold,{...G,at:[0,.170,0]}),halo(.36,glow,.26,[0,-.04,-.04]));
   const g=group(live(q).o);return {o:g,tick:t=>{g.rotation.z=.05*Math.sin(t*.8);}};}
 export function build(o){const X=kit(o),p=spot(o,1.0),e=fang({jade:'#2f9a74',jade2:'#7fd6a0',gold:'#e0b04a',glow:'#3fe6cf'});
   X.put('torso',cord(p,'#2f8f70','#8ff0d2'));place(e.o,p.at,null,p.k);X.put('torso',e.o);X.ticks.push(e.tick);
