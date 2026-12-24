@@ -1,5 +1,5 @@
 /* The Perfection Wraith's set: a shinobi of the small hours. Indigo cloth and black lacquer, and wherever something once broke, porcelain mended with gold: the half-mask, the shoulders, the guards.
-   Crown piece: Good Enough, the Blade (mythic/m_wraith.js). Wearing all six he drops into a stance (crouch), katana low behind him. */
+   Crown piece: Good Enough, the Blade (mythic/m_wraith.js). Wearing all six he drops into a stance (crouch), katana drawn high over the shoulder (HIGH in mythic/m_wraith.js). */
 import {THREE,geo,loft,mesh,group,place,PI,kit,arc,on,outward,strip,cut,star,lit,light,halo,live,swing,paintBy,ramp,gem,plate,lerp,sat,pipe,rng,box,grid,C,blend,
   G,ringOf,skirts,TOES,footOf,soleOf,shaft,under,hover,hoodAndEyes,mosaic,legAt,TH,SH,onLeg,pelvis,arms,grow,fx} from './_kit.js';
 import {herZ} from '../herface.js';import {tsuka,sheath} from '../mythic/m_wraith.js';

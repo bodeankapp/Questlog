@@ -3,7 +3,7 @@
 import {THREE} from '../kit.js';
 import {fx,still} from '../fx.js';
 const VS=`attribute vec2 q;attribute float part;uniform float T;varying vec2 v;varying float k,f;
-void main(){v=q;k=part;f=1.;vec4 p;if(part<1.5){p=modelViewMatrix*vec4(position,1.);if(part>.5){vec3 n=normalize(normalMatrix*vec3(position.x,0.,position.z));f=n.z>0.?.22:1.;f*=.35+.65*(1.-abs(n.z))+.3*step(n.z,0.);}}
+void main(){v=q;k=part;f=1.;vec4 p;if(part<1.5||part>2.5){p=modelViewMatrix*vec4(position,1.);if(part>.5){vec3 n=normalize(normalMatrix*vec3(position.x,0.,position.z));f=n.z>0.?.22:1.;f*=.35+.65*(1.-abs(n.z))+.3*step(n.z,0.);if(part>2.5)f=smoothstep(.0,.62,abs(n.z))*(n.z>0.?.62:.9);}}
   else{p=viewMatrix*(modelMatrix*vec4(0.,1.75,0.,1.));p.z-=1.25;p.xy+=q*vec2(1.75,2.15);}gl_Position=projectionMatrix*p;}`;
 const LIB=`uniform float T;varying vec2 v;varying float k,f;const float P=6.28318;
 float h(float n){return fract(sin(n*41.3)*4731.7);}float n1(float x){float i=floor(x),u=fract(x);u=u*u*(3.-2.*u);return mix(h(i),h(i+1.),u);}
@@ -62,16 +62,22 @@ oldself:[`vec3 K[5];K[0]=vec3(.87,.90,.92);K[1]=vec3(.56,1.,.42);K[2]=vec3(.31,.
  `float w=.45+.55*n1(a*P*2.+T*.3)*n1(a*P*5.-T*.45+7.),t=.35+.55*w;vec3 c=mix(vec3(.30,.55,1.),vec3(.66,.40,1.),.5+.5*sin(a*P+T*.2));return smoothstep(t,0.,y)*(.3+.7*smoothstep(0.,.3,y/t))*.48*(.5+.6*n1(a*P*9.+T*.7))*mix(c,vec3(.6,1.,.95),y);`,
  `p.y-=.25;float r=length(p*vec2(.88,1.)),a=atan(p.x,p.y);float n=n2(vec2(p.x*2.2+T*.06,p.y*.9))*.6+n2(vec2(p.x*5.-T*.09,p.y*1.6+4.))*.4;float m=smoothstep(.45,.85,n)*pow(max(0.,1.-r),.9)*.52;vec3 c=mix(mix(vec3(.26,.52,1.),vec3(.62,.36,1.),smoothstep(-.6,.2,p.x)),vec3(1.,.78,.40),smoothstep(.25,.9,p.x)*.7);vec3 o=m*c;o+=(ln(r-.74,.004)*.40+ln(r-.70,.002)*.25)*vec3(.70,.90,1.);float k=abs(fract(a/P*5.+.5+T*.006)-.5)*P/5.*.74;o+=(exp(-(k*k+(r-.74)*(r-.74))*700.)+.010/(k*abs(r-.74)*16.+.010)*smoothstep(.16,.0,k+abs(r-.74))*.8)*vec3(.9,.97,1.);return o;`]};
 const HUE={snooze:['ember','#ffe6a0','#ff7f8a',[0,.30,0]],drake:['ember','#ffd070','#e02c08',[0,.45,0]],wraith:['petal','#3a4066','#12142a',[.10,.05,0]],hydra:['mote','#d8fff4','#22b8b0',[0,0,0]],golem:['ember','#fff2b8','#ff9430',[0,.05,0]],critic:['petal','#ffd6d0','#e27488',[0,.10,0]],behemoth:['mote','#ecffb0','#9ccc3a',[0,0,0]],sunk:['bubble','#e2fdff','#4fc6de',[0,.05,0]],oldself:['stardust','#ffffff','#8f9bff',[0,.20,0]]};
+/* the colour of the surge */
+const SURGE={snooze:'#ffc24a',drake:'#ff5a1c',wraith:'#58e6dc',hydra:'#3fe0a8',golem:'#58e0e6',critic:'#ff86ac',behemoth:'#b4ee4a',sunk:'#4cc8f4',oldself:'#a48cff'};
 export const HAS=b=>!!LOOK[b];
 export function setAura(b){const L=LOOK[b],[ty,c1,c2,dir]=HUE[b],pos=[],q=[],pt=[],put=(p,u,k)=>{pos.push(...p);q.push(...u);pt.push(k);},quad=(a,b,c,d)=>[a,b,c,a,c,d].forEach(x=>put(...x));
   const S=1.35,Q=(x,z)=>[[x*S,.02,z*S],[x*S,z*S],0];quad(Q(-1,-1),Q(-1,1),Q(1,1),Q(1,-1));
   const N=18,H=.95,R=1.0,C=(i,y)=>{const a=i/N*Math.PI*2;return [[Math.cos(a)*R*(1+y*.05),.02+y*H,Math.sin(a)*R*(1+y*.05)],[i/N,y],1];};for(let i=0;i<N;i++)quad(C(i,0),C(i+1,0),C(i+1,1),C(i,1));
+  /* part 3: the surge. Every 8 seconds a ring of light climbs from his feet to over his head and the light behind him flares: only a whole set does this */
+  const U=(i,y)=>{const a=i/N*Math.PI*2;return [[Math.cos(a)*(1.02+y*.06),.03+y*3.7,Math.sin(a)*(1.02+y*.06)],[i/N,y],3];};for(let i=0;i<N;i++)quad(U(i,0),U(i+1,0),U(i+1,1),U(i,1));
   const B=(x,y)=>[[0,1.7,0],[x,y],2];quad(B(-1,-1),B(1,-1),B(1,1),B(-1,1));
   const g=new THREE.BufferGeometry(),A=(k,v,s)=>g.setAttribute(k,new THREE.Float32BufferAttribute(v,s));A('position',pos,3);A('q',q,2);A('part',pt,1);
   const FS=LIB+`vec3 G(vec2 p,float r,float a){${L[0]}}vec3 W(float a,float y){${L[1]}}vec3 B(vec2 p){${L[2]}}
-void main(){vec3 c;if(k<.5){float r=length(v);c=G(v,r,atan(v.y,v.x))*smoothstep(1.35,1.24,r)*.80;}else if(k<1.5)c=W(v.x,clamp(v.y,0.,1.))*smoothstep(0.,.02,v.y+.02)*smoothstep(1.,.9,v.y);else c=B(v)*smoothstep(1.,.86,max(abs(v.x),abs(v.y)));
-  c=min(max(c,0.)*f,vec3(1.));float m=max(c.r,max(c.g,c.b)),D=ink*f*(k<.5?.8*smoothstep(1.35,1.24,length(v)):1.);if(k>1.5)D*=smoothstep(1.,.86,max(abs(v.x),abs(v.y)));if(m<.004&&D<.004)discard;gl_FragColor=vec4(c,max(m*.90,D));}`;
-  const u={T:{value:3}},m=new THREE.ShaderMaterial({uniforms:u,vertexShader:VS,fragmentShader:FS,transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.OneFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor});
+uniform vec3 hu;void main(){vec3 c;float st=max(0.,mod(T-3.6,8.)),su=st/1.35,fl=T<3.6?0.:smoothstep(0.,.25,su)*exp(-max(0.,su-.6)*2.2);
+  if(k>2.5){if(su>1.25||T<3.6)discard;float y=v.y,e=su*1.08-.02,d=e-y,sk=.45+.75*n1(v.x*46.)*n1(v.x*17.+3.);float m=(exp(-d*d*1100.)*1.0+step(0.,d)*exp(-d*7.)*.36*sk)*smoothstep(1.25,.85,su);c=mix(hu,vec3(1.),exp(-d*d*1500.)*.7)*m;}
+  else if(k<.5){float r=length(v);c=G(v,r,atan(v.y,v.x))*smoothstep(1.35,1.24,r)*.80;}else if(k<1.5)c=W(v.x,clamp(v.y,0.,1.))*smoothstep(0.,.02,v.y+.02)*smoothstep(1.,.9,v.y);else c=B(v)*smoothstep(1.,.86,max(abs(v.x),abs(v.y)));
+  if(k<2.5)c*=1.+1.15*fl;c=min(max(c,0.)*f,vec3(1.));float m=max(c.r,max(c.g,c.b)),D=ink*f*(k<.5?.8*smoothstep(1.35,1.24,length(v)):1.);if(k>1.5)D*=smoothstep(1.,.86,max(abs(v.x),abs(v.y)));if(m<.004&&D<.004)discard;gl_FragColor=vec4(c,max(m*.90,D));}`;
+  const u={T:{value:3},hu:{value:new THREE.Color(SURGE[b])}},m=new THREE.ShaderMaterial({uniforms:u,vertexShader:VS,fragmentShader:FS,transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.OneFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor});
   g.addEventListener('dispose',()=>m.dispose());const o=new THREE.Mesh(g,m);o.frustumCulled=false;o.renderOrder=-1;o.userData={live:true,k:'fx',fx:'aura',set:b};
   const calm=still(),d=fx(ty,{at:[0,.7,0],size:[2.3,1.2,2.0],n:9,color:c1,color2:c2,dir,scale:.8,seed:5});
   return {add:{root:[o,d.o]},tick(t){u.T.value=calm?3:t+3;d.tick(t);}};}

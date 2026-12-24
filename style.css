@@ -1321,3 +1321,8 @@ body.s3-on .jc{background:radial-gradient(90% 60% at 50% 45%,rgba(24,16,58,.62),
 #lvup.stk.on .stkf svg{animation:stkfl .9s cubic-bezier(.2,1.4,.4,1) 1.5s}@keyframes stkfl{35%{transform:scale(1.5);filter:brightness(1.7)}}
 .stkr{display:inline-flex}.stkr .lvd{position:relative;display:inline-block;min-width:.62em;height:1.15em;overflow:hidden}.hstk.bump .lvo{animation:lvout .5s ease .15s forwards}.hstk.bump .lvn{animation:lvin .6s cubic-bezier(.2,1.25,.4,1) .25s forwards}.hstk.bump svg{animation:stkfl .9s cubic-bezier(.2,1.4,.4,1) .2s}
 @media (prefers-reduced-motion:reduce){#lvup.stk .stkf svg,.hstk.bump svg{animation:none!important}.hstk.bump .lvo{animation:none;opacity:0}.hstk.bump .lvn{animation:none;opacity:1;transform:none}}
+/* a set in its own world: the weapon in the picture glows (bgTrace, app-collect.js) */
+.bgtr{position:absolute;z-index:0;pointer-events:none;width:calc(var(--wu,0px)*var(--tr)*2);height:calc(var(--wu,0px)*var(--tr)*2.6);left:calc(var(--wx,0px) + var(--wu,0px)*var(--tx));top:calc(var(--wy,0px) - var(--wu,0px)*var(--ty));transform:translate(-50%,-50%);background:radial-gradient(closest-side,color-mix(in srgb,var(--sc) 70%,#fff) 0,var(--sc) 24%,transparent 100%);mix-blend-mode:screen;opacity:.42;animation:bgtr 4.8s ease-in-out infinite}.bgtr.full{opacity:.5;animation-name:bgtrf}
+@keyframes bgtr{0%,100%{opacity:.26}50%{opacity:.46}}@keyframes bgtrf{0%,100%{opacity:.30}50%{opacity:.60}}
+.st-wd{display:flex;align-items:center;gap:10px;margin:12px 0 0}.st-wd .bgsw{flex:none;width:64px;height:40px;margin:0;border-radius:10px}.st-wd .btn{flex:1}
+.toast.show .tgo{pointer-events:auto;margin-left:8px;min-height:44px;padding:0 12px;border:0;border-radius:10px;background:rgba(0,0,0,.24);color:inherit;font:inherit}

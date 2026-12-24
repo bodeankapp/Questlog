@@ -25,5 +25,7 @@ export function build(){...}        // the whole scenery and sky, only for the p
 
 **Preview** (one at a time, 2 cores): `node dev/world.mjs <id> --quick` writes ../bg/w-<id>.webp and dev/out/w-<id>.png (Home and Hero with the real viewer). Without --quick for the final picture (aim 60 to 120 KB). `--look id id id` = only the preview; `--az .8`, `--gear mythic`, `--pet none`. Do not run build.mjs and do not touch viewer3d.js: the engine owner does that. Commit only your own files: worlds/<id>.js and bg/w-<id>.webp.
 
+**Set worlds** (`set-<boss>.js`, helpers `_S.js`): one big shape behind the hero that suits his set and its aura (the ninja brings his own moon, so no moon there), the set's own weapon somewhere left or right (`_trace.js`; place = `tr` in BGS, app-collect.js, where it glows when the set is worn at home). No writing in the picture. Preview wears the set; `--as none` for plain gear.
+
 **Judge**: where does the picture end and the live part begin? If you can tell, fix look (fill, sky, ground colours) or the ground colours. Hero brightest and clearest thing, no bright busy stuff right behind head and torso, one light direction, haze between the layers.
 Engine owner's worlds: dusk, moonlake, terrace, ember.

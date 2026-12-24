@@ -121,7 +121,7 @@ function gearSlot(g,sl){var it=g[sl];return '<button class="pd-c gt'+(it?'':' no
 function heroView(){if(ui.sub==='store')return storeView();if(ui.sub==='sets')return setsView();if(ui.sub==='forge')return forgeView();var L=lvl(),g=gearMap(),st=heroStats(),pr=BOSS.progress(state.xp,lvlCap()),pet=typeof petObj==='function'?petObj():null,ups=bestUps(),pw=gearPower(),gain=0;
   if(ups.length){var was=state.equipped;state.equipped=Object.assign({},was);ups.forEach(function(r){state.equipped[slotOf(r)]=r;});gain=gearPower()-pw;state.equipped=was;}
   function side(l){return l.map(function(sl){return gearSlot(g,sl);}).join('');}
-  return '<div class="stage3d hero3d hstage'+(ups.length?' ups':'')+(pet?'':' solo')+'" data-bg="'+bgNow()+'" id="viewer3d" style="'+heroVarsStyle()+'"><div class="fb"><div class="fbh">'+heroSvg()+'</div></div><i class="hs-sh" aria-hidden="true"></i>'+
+  return '<div class="stage3d hero3d hstage'+(ups.length?' ups':'')+(pet?'':' solo')+'" data-bg="'+bgNow()+'" id="viewer3d" style="'+heroVarsStyle()+'">'+bgTrace()+'<div class="fb"><div class="fbh">'+heroSvg()+'</div></div><i class="hs-sh" aria-hidden="true"></i>'+
    '<div class="hs-top"><span class="hs-lv" style="--p:'+pr.pct+'%" role="img" aria-label="Level '+L+'"><b class="num">'+L+'</b></span><span class="hs-who"><b>'+esc(state.name)+'</b>'+(advTitle()?'<em class="hs-ttl">'+esc(advTitle())+'</em>':'')+'<span class="num">'+(pr.need?fxs(Math.max(0,pr.need-pr.into))+' XP to level '+(L+1):'Highest level')+'</span></span>'+
     '<span class="hs-gold num" aria-label="'+state.gold+' gold"><i class="coin"></i>'+fmtN(state.gold)+'</span></div>'+
    '<div class="hs-g hs-l">'+side(['weapon','chest','trinket'])+'</div><div class="hs-g hs-r">'+side(['helm','legs','boots'])+'</div>'+

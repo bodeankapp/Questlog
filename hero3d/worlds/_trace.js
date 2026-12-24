@@ -1,0 +1,7 @@
+/* the trace of a set in its world: its own weapon, the very model the hero holds (blade up, grip at 0). Only used by build(), so only in the picture */
+import {THREE,rng} from '../kit.js';import {W,glow,k} from './_kit.js';import {norm} from '../index.js';import {MYTH} from '../mythic/index.js';import {SETS} from '../sets/index.js';
+export function trace(boss,kind,{at=[0,0,0],rot=[0,0,0],scale=1,down=false,sink=.2}={}){const crown=!!(MYTH['m_'+boss]&&!SETS['s_'+boss+'_weapon']),id=crown?'m_'+boss:'s_'+boss+'_weapon',e=norm('weapon',{kind,rarity:crown?5:4,name:kind,seed:id,id}),eq={helm:null,chest:null,legs:null,boots:null,weapon:e,trinket:null},p=(crown?MYTH[id]:SETS[id]).build({...e,colors:{},eq,tier:3});
+  let best=[],n=-1;Object.keys(p.add).filter(a=>/^hand/.test(a)).forEach(a=>{const l=[].concat(p.add[a]).filter(Boolean);let c=0;l.forEach(o=>o.traverse(m=>{if(m.isMesh)c+=m.geometry.attributes.position.count;}));if(c>n){n=c;best=l;}});
+  const G=new THREE.Group(),O=new THREE.Group();best.forEach(o=>G.add(o));G.traverse(m=>{if(m.isMesh&&(m.userData.fx||m.userData.k==='haze'))m.visible=false;if(m.isMesh)m.userData.k=m.userData.k||'metal';});const rm=[];G.traverse(m=>{if(m.isMesh&&!m.visible)rm.push(m);});rm.forEach(m=>m.parent.remove(m));
+  const b=new THREE.Box3().setFromObject(G);if(down){G.rotation.z=Math.PI;G.position.y=b.max.y-sink;}else G.position.y=-b.min.y-sink;
+  O.add(G);O.position.set(...at);O.rotation.set(...rot);O.scale.setScalar(scale);return O;}
