@@ -1,0 +1,11 @@
+/* draws the tower for dev/tower.mjs: flat camera, moon from the left, warm bounce, glow round the windows */
+import {THREE,free} from '../kit.js';import {build,VIEW} from './tower.js';
+let R=null;const canv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
+export function draw(lit,W,H){if(!R){R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.toneMapping=THREE.ACESFilmicToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;}R.setPixelRatio(1);R.setSize(W,H,false);R.toneMappingExposure=lit?1.25:.74;
+  const S=new THREE.Scene(),{root}=build({lit}),D=(c,i,x,y,z,sh)=>{const l=new THREE.DirectionalLight(c,i);l.position.set(x,y+25,z);l.target.position.set(0,25,0);S.add(l,l.target);if(sh){l.castShadow=true;l.shadow.mapSize.set(2048,4096);Object.assign(l.shadow.camera,{left:-20,right:20,top:36,bottom:-36,near:.1,far:90});l.shadow.bias=-.002;l.shadow.normalBias=.05;}};
+  D(lit?'#ffe0b4':'#a9b8f0',lit?3.0:2.1,-16,13,20,true);D(lit?'#a98cff':'#6a78d8',lit?2.4:2.2,20,8,-6);D('#8c9cff',lit?1.8:1.7,-20,6,-9);S.add(new THREE.HemisphereLight(lit?'#a8b0e0':'#7078b8',lit?'#6a4838':'#241c34',lit?1.0:.75),root);
+  const cam=new THREE.OrthographicCamera(-VIEW.w/2,VIEW.w/2,VIEW.h/2,-VIEW.h/2,.1,200),cy=VIEW.y0+VIEW.h/2;cam.position.set(0,cy+Math.sin(VIEW.el)*60,Math.cos(VIEW.el)*60);cam.lookAt(0,cy,0);cam.updateMatrixWorld();
+  let tris=0;const seen=new Set(),hz=[];root.traverse(m=>{if(!m.isMesh)return;tris+=m.geometry.attributes.position.count/3;const k=m.userData.k;if(k==='haze')hz.push(m);else if(k!=='glow'){m.castShadow=m.receiveShadow=true;seen.add(m.material);}});
+  R.setClearColor('#130f3a',1);R.render(S,cam);const c=canv(W,H),x=c.getContext('2d');x.drawImage(R.domElement,0,0);
+  R.setClearColor('#000',1);hz.forEach(m=>{m.visible=false;});seen.forEach(m=>{m.colorWrite=false;});R.render(S,cam);seen.forEach(m=>{m.colorWrite=true;});const gl=canv(W,H);gl.getContext('2d').drawImage(R.domElement,0,0);
+  x.globalCompositeOperation='lighter';[[.004,.45],[.014,.5],[.045,lit?.42:.25]].forEach(([r,a])=>{x.globalAlpha=a;x.filter='blur('+W*r+'px)';x.drawImage(gl,0,0);});free(root);return {cv:c,tris:Math.round(tris)};}

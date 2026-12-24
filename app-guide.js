@@ -14,7 +14,7 @@ var INTRO={
     'A boss lives on every floor, and every boss is a bad habit. Tap one to see your win chance. Beat it and you climb one floor up. Losing costs nothing but a bit of pride.',
     'Your level, gear and skills set your attack, defence and health. Train a boss\'s weak skill for +10% attack. Potions are used automatically.',
     'Real life counts here: everything you finish today fires you up for +3% attack, up to +15%, until midnight.',
-    'A first win pays XP, gold and a chest with gear. Each of the nine bosses drops a key piece; all nine open the door beyond level 99.']},
+    'A first win pays XP, gold and a chest with gear. Each of the nine big bosses drops a key piece. The whole key wakes the Warden of the door on the roof, at level 99. Beat him and the next realm opens.']},
   hero:{t:'Your hero',b:[
     'Tap a gear slot to swap what you\'re wearing, or put on everything better with one button. Chests and boss wins drop loot into Storage.',
     'Skills grow from the habits you tag with them. Forge shards upgrade your gear: the Forge lives at the top of Storage, and you upgrade an item after tapping it. Your companion gives a bonus.']},

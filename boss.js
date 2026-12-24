@@ -224,21 +224,31 @@ var BOSS = (function () {
   addMinors(MINOR_BASE, BASE_RECS, false, 0);
   addMinors(MINOR_BEYOND, BEY_RECS, true, 40);
 
+  /* the guardian of the door on the roof: the last fight before Beyond. Always the last entry: saves keep the numbers of the others. guard = not a floor of its own, he stands before the door */
+  BOSSES.push({ id: 'whatif', name: 'The Great What-If', title: 'Warden of the Door', recLevel: 99, tier: 'guard', guard: true, beyond: false, art: 8, acc: '#c4ff3d',
+    lore: 'What if it goes wrong? What if you are not ready? It has seen every bad ending, and it has never once seen you try.',
+    spd: 0.1, crit: 5, enrageRound: 20, weakness: 'mind',
+    mechanics: [{ name: 'A Thousand Bad Endings', type: 'dodge', value: 0.1, desc: 'It saw your move coming: 10% of your attacks miss.' },
+                { name: 'Gnawing Worry', type: 'bleed', value: 0.15, desc: 'Its hits stay with you: lose 15% of its attack for 3 rounds.' },
+                { name: 'Nine Locks', type: 'shield', value: 0.15, desc: 'Starts with a shield worth 15% of its HP.' }],
+    phases: [{ at: 0.66, atk: 1.2, line: '"What if you fail?" The locks behind it start to shake!' }, { at: 0.33, atk: 1.25, def: 1.15, line: '"What if you make it?" Light bursts through the door!' }],
+    reward: { xp: 0, gold: 0, extraChest: true } });
+  var GUARD = BOSSES.length - 1;
   // order inside the dungeon: by recommended level (the ids above keep saves valid)
   var ORDER = BOSSES.map(function (_, i) { return i; }).sort(function (a, b) { return (BOSSES[a].recLevel - BOSSES[b].recLevel) || (a - b); });
   function costAt(L) { return 49 + L; } // base for boss XP rewards (not the level curve: rewards stayed the same when levels got steeper in v160)
 
   // rewards in base XP (the app multiplies for display): a minor is worth a fraction of a level, a big boss most of one
   BOSSES.forEach(function (bb, i) {
-    var f = bb.tier === 'major' ? 0.8 : (bb.tier === 'echo' ? 0.5 : (bb.beyond ? 0.25 : 0.3)); // a minor boss is worth 30% of a level, a big boss 80%
+    var f = bb.guard ? 1.2 : bb.tier === 'major' ? 0.8 : (bb.tier === 'echo' ? 0.5 : (bb.beyond ? 0.25 : 0.3)); // a minor boss is worth 30% of a level, a big boss 80%
     var minorIdx = BOSSES.indexOf(bb);
-    bb.reward = { xp: Math.max(3, Math.round(costAt(bb.recLevel) * f)), gold: Math.round(goldAt(bb.recLevel) * (bb.tier === 'minor' ? 0.4 : 1) / 10) * 10 || 10,
+    bb.reward = { xp: Math.max(3, Math.round(costAt(bb.recLevel) * f)), gold: Math.round(goldAt(bb.recLevel) * (bb.tier === 'minor' ? 0.4 : bb.guard ? 1.5 : 1) / 10) * 10 || 10,
                   extraChest: bb.tier === 'minor' ? (i % 3 === 0) : (bb.reward ? bb.reward.extraChest : false) };
-    if (bb.tier !== 'major' && bb.tier !== 'echo') { bb.rank = ''; }
+    if (bb.tier === 'minor') { bb.rank = ''; }
   });
 
   // ---- calibrated stats: [hp, atk, def] per boss index, so a hero on the expected gear wins about 88% at the recommended level ----
-  var STAT = [[4226,180,135.9],[7100,223.6,227],[8884,380.8,389.4],[14146,590.6,510.5],[28639,1043.1,755.4],[58230,1159.1,1259.4],[82921,1069.7,2329.6],[149600,2881.4,2276.9],[193287,3541.3,3318.3],[275590,6008.9,6111],[412271,5349.1,7490.5],[395677,7878.3,9844.8],[542975,6274.5,9264.1],[682101,12401.8,9696.6],[1058714,9959.1,10976.9],[1315307,363.6,16074.8],[1224142,15773.8,14185.6],[1481786,15090.6,13986.2],[1500,115,58],[5261,158.6,139.2],[6010,190,202.7],[7706,312.2,288.1],[8810,362.3,347.4],[11684,471,348.5],[10825,586.5,408.7],[16100,617.8,427.9],[17754,692.7,506.4],[21638,829.7,609.6],[20351,979.3,694.3],[39435,875.8,911.9],[40963,1031.8,925.3],[45340,1158.7,1057.4],[51739,1120.6,1132.1],[58205,1112.5,1695.7],[70337,1117,1735.6],[75393,1062.8,1912.3],[81698,1320.8,2085.1],[91323,2481.4,1777.9],[98242,2574.1,2007],[119752,2944.4,2102.2],[156301,3571.4,2445.4],[172802,3375.5,2751.8],[173675,4030.7,2951.7],[225891,4726.3,3449.9],[264922,4522.3,3713.7],[385198,4893.2,6988.8],[346859,7630.1,8107.3],[348562,7634.7,9116.5],[462095,5864.6,8205.6],[483686,6878.5,8720.9],[618762,9274.3,8622.8],[599242,12023.1,9588.2],[765861,11182.6,10796.4],[1242676,372.2,15693.8],[975967,17408.3,12941.9]];
+  var STAT = [[4226,180,135.9],[7100,223.6,227],[8884,380.8,389.4],[14146,590.6,510.5],[28639,1043.1,755.4],[58230,1159.1,1259.4],[82921,1069.7,2329.6],[149600,2881.4,2276.9],[193287,3541.3,3318.3],[275590,6008.9,6111],[412271,5349.1,7490.5],[395677,7878.3,9844.8],[542975,6274.5,9264.1],[682101,12401.8,9696.6],[1058714,9959.1,10976.9],[1315307,363.6,16074.8],[1224142,15773.8,14185.6],[1481786,15090.6,13986.2],[1500,115,58],[5261,158.6,139.2],[6010,190,202.7],[7706,312.2,288.1],[8810,362.3,347.4],[11684,471,348.5],[10825,586.5,408.7],[16100,617.8,427.9],[17754,692.7,506.4],[21638,829.7,609.6],[20351,979.3,694.3],[39435,875.8,911.9],[40963,1031.8,925.3],[45340,1158.7,1057.4],[51739,1120.6,1132.1],[58205,1112.5,1695.7],[70337,1117,1735.6],[75393,1062.8,1912.3],[81698,1320.8,2085.1],[91323,2481.4,1777.9],[98242,2574.1,2007],[119752,2944.4,2102.2],[156301,3571.4,2445.4],[172802,3375.5,2751.8],[173675,4030.7,2951.7],[225891,4726.3,3449.9],[264922,4522.3,3713.7],[385198,4893.2,6988.8],[346859,7630.1,8107.3],[348562,7634.7,9116.5],[462095,5864.6,8205.6],[483686,6878.5,8720.9],[618762,9274.3,8622.8],[599242,12023.1,9588.2],[765861,11182.6,10796.4],[1242676,372.2,15693.8],[975967,17408.3,12941.9],[285000,4200,3750]];
   if (STAT.length === BOSSES.length) BOSSES.forEach(function (bb, i) { bb.hp = STAT[i][0]; bb.atk = STAT[i][1]; bb.def = STAT[i][2]; });
 
   // ---- helpers ----
@@ -404,7 +414,7 @@ var BOSS = (function () {
   }
 
   function xm(L) { return 10 * Math.exp(0.0265 * (Math.max(1, L || 1) - 1)); } // display multiplier: XP numbers grow with level, pacing stays the same
-  return { pressure: pressure, ORDER: ORDER, STAT: STAT, HEAL_PCT: HEAL_PCT, costAt: costAt, xm: xm, MAX_LEVEL: MAX_LEVEL, BASE_MAX: BASE_MAX, MAX_ROUNDS: MAX_ROUNDS, cumXp: cumXp, carryXp: carryXp, backXp: backXp, levelFor: levelFor, progress: progress,
+  return { pressure: pressure, ORDER: ORDER, GUARD: GUARD, STAT: STAT, HEAL_PCT: HEAL_PCT, costAt: costAt, xm: xm, MAX_LEVEL: MAX_LEVEL, BASE_MAX: BASE_MAX, MAX_ROUNDS: MAX_ROUNDS, cumXp: cumXp, carryXp: carryXp, backXp: backXp, levelFor: levelFor, progress: progress,
            skillLevelFor: skillLevelFor, baseStats: baseStats, BOSSES: BOSSES, fight: fight, power: power,
            winChance: winChance, nextBoss: nextBoss, canFightHint: canFightHint, makeRng: makeRng };
 })();

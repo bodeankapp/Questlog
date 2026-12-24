@@ -5,9 +5,9 @@
    state.climb = the slot where you last saw your hero. After a win it is one behind, and he climbs. */
 var TW={el:null,sig:'',on:false,focus:null,sc:{},fit:{},noL:{},top:null,w:0,busy:false,ct:0,cam:0};
 function twDoor(){return realmOrder(false).length;}
-function towerPos(){var n=nextBoss(),o=realmOrder(false),e=realmOrder(true);return n<0?(state.doorOpen?o.length+e.length:o.length):BOSS.BOSSES[n].beyond?o.length+1+e.indexOf(n):o.indexOf(n);}
-function twSlot(i){var d=BOSS.BOSSES[i].beyond;return (d?twDoor()+1:0)+realmOrder(!!d).indexOf(i);}
-function twAcc(i){return DUNGEON.tone(bacc(i),bZone(i));}
+function towerPos(){var n=nextBoss(),o=realmOrder(false),e=realmOrder(true);return n<0?(state.doorOpen?o.length+e.length:o.length):n===GUARD?o.length:BOSS.BOSSES[n].beyond?o.length+1+e.indexOf(n):o.indexOf(n);}
+function twSlot(i){if(i===GUARD)return twDoor();var d=BOSS.BOSSES[i].beyond;return (d?twDoor()+1:0)+realmOrder(!!d).indexOf(i);}
+function twAcc(i){return i===GUARD?bacc(i):DUNGEON.tone(bacc(i),bZone(i));}
 function twSt(i){return bDead(i)?'done':bUnlocked(i)?'now':'locked';}
 function bBig(b){return b.tier!=='minor';}
 /* the tower has nine parts; each ends with a big boss */
@@ -19,8 +19,9 @@ function dungeonView(){if(!unlocked('dungeon'))return lockedCard('dungeon');if(u
   var o=realmOrder(false),e=realmOrder(true),p=towerPos(),n=baseDone(),c=state.bossChests,by=p>o.length;
   return '<section class="climb" aria-label="The tower"><div class="tw-h"><span class="dgn-f">'+(by?'Beyond <b class="num">'+(p-o.length)+'</b> of '+e.length:p===o.length?'<b>The summit</b>':'Floor <b class="num">'+(p+1)+'</b> of '+o.length)+'</span>'+
      (c.length?'<button class="tw-c" data-act="open-bchest" data-id="'+c[0].id+'" aria-label="Open '+bcName(c[0].kind).toLowerCase()+', '+c.length+' waiting">'+iaArt(typeof ITEMART!=='undefined'?ITEMART.chestKind('',c[0].kind):'',{size:30,cls:'ia-bob'},ic('trophy'))+'<b class="num">'+c.length+'</b></button>':'')+
-     '<button class="tw-k" data-act="dkey" aria-label="The key: '+n+' of 9 pieces. Trophies">'+KEYIC+'<b class="num">'+n+'/9</b></button><button class="tw-i" data-act="dinfo" aria-label="How the tower works">i</button></div>'+
+     '<button class="tw-o" data-act="tmap" aria-label="Map of the whole tower">'+MAPIC+'<span>Map</span></button><button class="tw-k" data-act="dkey" aria-label="The key: '+n+' of 9 pieces. Trophies">'+KEYIC+'<b class="num">'+n+'/9</b></button><button class="tw-i" data-act="dinfo" aria-label="How the tower works">i</button></div>'+
    '<div id="tw"></div><button class="tw-me" data-act="tw-me" hidden>'+ic('chev')+'<span>My floor</span></button></section>';}
+var MAPIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M7 21V9M17 21V9M4 21h16M5 9h14M5 9V4h3v2.500h2.500V4h3v2.500H16V4h3v5M10.500 21v-3.500a1.500 1.500 0 013 0V21"/></svg>';
 var KEYIC='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M7 1.500l5.500 5.500-4 4V13h3v2.500h-3v2h4V20h-4v2.500h-3V11l-4-4zm0 3.300L4.800 7 7 9.200 9.200 7z"/></svg>';
 /* one floor = one button; its picture is drawn when it comes near the screen */
 function twBuild(){var o=realmOrder(false),e=state.doorOpen?realmOrder(true):[],H=DUNGEON.H,n=baseDone(),h='<div class="fl base" style="aspect-ratio:400/'+H.base+'" data-p="base"></div>',
@@ -28,22 +29,29 @@ function twBuild(){var o=realmOrder(false),e=state.doorOpen?realmOrder(true):[],
       return '<button class="fl '+st+(big?' big':'')+(by?' isle':'')+'" data-act="enter" data-id="'+i+'" data-s="'+s+'" style="aspect-ratio:400/'+(by?(big?H.bigIsle:H.isle):(big?H.big:H.floor))+';--acc:'+twAcc(i)+'" aria-label="'+(by?'Beyond ':'Floor ')+k+', '+
         (st==='locked'?'level '+b.recLevel+', not reached yet':esc(b.name)+', level '+b.recLevel+(st==='done'?', beaten':', your next fight'))+'"></button>';};
   o.forEach(function(i,x){h+=row(i,x+1,false);});
-  h+='<button class="fl door" data-act="'+(n>=9?'door':'dkey')+'" data-s="'+o.length+'" data-p="door" style="aspect-ratio:400/'+H.door+'" aria-label="'+(state.doorOpen?'The open door':n>=9?'Open the door':'The door at the top, '+n+' of 9 key pieces')+'"></button>';
+  /* the roof: the great door, and the Warden before it. Beaten but not opened yet: a tap opens the door */
+  var gs=twSt(GUARD),gb=BOSS.BOSSES[GUARD],op=gs==='done'&&!state.doorOpen;
+  h+='<button class="fl big door '+gs+(state.doorOpen?' open':'')+'" data-act="'+(op?'door':'enter')+'" data-id="'+GUARD+'" data-s="'+o.length+'" style="aspect-ratio:400/'+H.door+';--acc:'+twAcc(GUARD)+'" aria-label="The roof, '+(op?'open the door':(gs==='locked'?'level '+gb.recLevel+', '+n+' of 9 key pieces':esc(gb.name)+', level '+gb.recLevel+(gs==='done'?', beaten':state.doorOpen?', a fight you can still take':', your next fight'))+(state.doorOpen?'. The door is open':'. He guards the door'))+'"></button>';
   e.forEach(function(i,x){h+=row(i,x+1,true);});
   h+='<div class="fl cap" style="aspect-ratio:400/'+H.cap+'" data-p="cap"></div>';
   var el=document.createElement('div');el.className='tw';el.innerHTML=h;return el;}
 /* what is on a floor. look: how it is drawn, which is still dark for the floor the hero is climbing to */
 function twInner(f,look){var p=f.getAttribute('data-p'),k,u,i=+f.getAttribute('data-id'),b,big,s=+f.getAttribute('data-s'),o,z;
-  if(p){k=p+(p==='door'?baseDone()+!!state.doorOpen:'');u=TW.sc[k]||(TW.sc[k]=p==='base'?DUNGEON.base():p==='cap'?DUNGEON.cap():DUNGEON.door(baseDone(),state.doorOpen));
-    return '<div class="fl-in"><img class="fl-bg" src="'+u+'" alt="" draggable="false">'+(p==='door'&&baseDone()>=9&&!state.doorOpen?'<i class="fl-glow"></i><span class="fl-p now"><span>Open the door</span></span>':'')+'</div>';}
-  b=BOSS.BOSSES[i];big=bBig(b);z=bZone(i);k=i+look;
+  if(p){k=p;u=TW.sc[k]||(TW.sc[k]=p==='base'?DUNGEON.base():DUNGEON.cap());
+    return '<div class="fl-in"><img class="fl-bg" src="'+u+'" alt="" draggable="false"></div>';}
+  b=BOSS.BOSSES[i];big=bBig(b);if(i===GUARD)return twRoof(b,look);z=bZone(i);k=i+look;
   o={k:bnum(i),of:realmOrder(!!b.beyond).length,big:big,zone:z,by:z<0,st:look};
   u=TW.sc[k]||(TW.sc[k]=DUNGEON.frame(o));
   return '<div class="fl-in '+look+'"><div class="fl-r">'+lairImg(i)+(look==='now'?'<i class="fl-glow"></i><i class="fl-m"></i><i class="fl-m m2"></i>':look==='done'?'<i class="fl-w"></i>':'')+'</div><span class="fl-l"><img src="'+(TW.lad||(TW.lad=DUNGEON.ladder()))+'" alt="" draggable="false"></span><img class="fl-bg" src="'+u+'" alt="" draggable="false">'+
     '<span class="fl-b" data-fit>'+bart(i,look!=='now')+'</span>'+(look==='now'?'<i class="fl-em"><i></i><i></i><i></i><i></i><i></i></i>':'')+
     '<span class="fl-p '+look+'"><b class="num">'+o.k+'</b><span>'+(look==='locked'?'???':esc(b.name))+'</span>'+(look==='done'?'<em class="fl-ok">'+ic('check')+'</em>':'<em class="num">Lv '+b.recLevel+'</em>')+'</span></div>';}
+/* the roof. The nine locks over the door light up with the key pieces; the numbers are the places of the locks in the lair picture */
+function twRoof(b,look){var n=baseDone(),op=look==='done'&&!state.doorOpen,l='',j,a;for(j=0;j<9;j++){a=Math.PI*(1-(j+.5)/9);l+='<i class="fl-k'+(j<n?' on':'')+'" style="--x:'+(200+Math.cos(a)*125.4).toFixed(1)+';--y:'+(185.6+Math.sin(a)*140.2).toFixed(1)+'"></i>';}
+  return '<div class="fl-in '+look+'"><div class="fl-r">'+lairImg(GUARD)+(state.doorOpen?'':l)+(look==='now'?'<i class="fl-glow"></i><i class="fl-m"></i>':'')+'</div><img class="fl-bg" src="'+(TW.sc.roof||(TW.sc.roof=DUNGEON.frame({k:36,of:36,big:true,zone:8,st:'now',roof:true})))+'" alt="" draggable="false">'+
+    (op?'':'<span class="fl-b" data-fit>'+bart(GUARD,look!=='now')+'</span>')+(look==='now'?'<i class="fl-em"><i></i><i></i><i></i><i></i><i></i></i>':'')+
+    (op?'<span class="fl-p now open"><span>Open the door</span></span>':'<span class="fl-p '+look+'"><b>'+KEYIC+'</b><span>'+(look==='locked'?'???':esc(b.name))+'</span>'+(look==='done'?'<em class="fl-ok">'+ic('check')+'</em>':'<em class="num">Lv '+b.recLevel+'</em>')+'</span>')+'</div>';}
 /* the lair of a boss: one picture for his floor, his window and the fight (made with hero3d/dev/lair.mjs). A missing one becomes a drawn cave */
-function lairSrc(i){return TW.noL[i]||bfile(i).replace('bosses3d','lairs')+'.webp';}
+function lairSrc(i){return TW.noL[i]||bfile(i).replace('bosses3d','lairs')+(i===GUARD&&state.doorOpen?'-echo':'')+'.webp';}
 function lairImg(i,id){return '<img class="lair"'+(id?' id="'+id+'"':'')+' data-lair="'+i+'" src="'+lairSrc(i)+'" alt="" width="800" height="720" decoding="async" draggable="false">';}
 document.addEventListener('error',function(e){var t=e.target,i=t&&t.tagName==='IMG'?t.getAttribute('data-lair'):null;if(i==null||TW.noL[i])return;t.src=TW.noL[i]=DUNGEON.cave(bZone(+i),+i,twAcc(+i));},true);
 function twLook(f){var s=+f.getAttribute('data-s'),st=f.classList.contains('done')?'done':f.classList.contains('now')?'now':'locked';return st==='now'&&s===towerPos()&&state.climb<s?'locked':st;}
@@ -77,7 +85,7 @@ function towerSync(y){var h=document.getElementById('tw');if(!h){TW.on=false;ret
 
 /* ---------- the hero on the tower ---------- */
 function twSpot(s){var x=twAt(s),c=x&&x.f.classList,g=DUNGEON.GEO,o;if(!x)return null;
-  o=c.contains('door')?{x:64,b:44}:{x:g.hero,b:g.foot[c.contains('isle')?(c.contains('big')?'bigIsle':'isle'):c.contains('big')?'big':'floor']};
+  o={x:c.contains('door')?92:g.hero,b:g.foot[c.contains('isle')?(c.contains('big')?'bigIsle':'isle'):c.contains('big')?'big':'floor']};
   return {x:o.x,b:o.b,el:x};}
 function twHero(s){var p=twSpot(s),h=TW.el.querySelector('.tw-hero');if(!p)return null;
   if(!h){h=document.createElement('span');h.className='tw-hero';h.innerHTML='<i class="twh-s"></i><span class="twh-w"><span class="twh-i" data-fit data-hero style="'+heroVarsStyle()+'"></span></span>';}
@@ -116,17 +124,17 @@ function bfit(img){var box=img.parentNode;if(!box||!box.hasAttribute||!box.hasAt
 document.addEventListener('load',function(e){if(e.target&&e.target.tagName==='IMG')bfit(e.target);},true);
 
 /* ---------- a boss's window ---------- */
-function bossSheet(i){var b=BOSS.BOSSES[i],st=twSt(i),lock=st==='locked',by=!!b.beyond,o=realmOrder(by),k=o.indexOf(i),rw=b.reward||{},m=MYTHIC.forBoss(i),P=BOSS.pressure(lvl(),b),open=!!(ui.open&&ui.open.boss),
-    all=realmOrder(false).concat(state.doorOpen?realmOrder(true):[]),at=all.indexOf(i),nav=function(j,c,l){return j==null?'':'<button class="bw-n '+c+'" data-act="enter" data-id="'+j+'" aria-label="'+l+'">'+ic('chev')+'</button>';},prev=k>0?o[k-1]:null,
+function bossSheet(i){var b=BOSS.BOSSES[i],st=twSt(i),lock=st==='locked',by=!!b.beyond,gd=i===GUARD,o=gd?[]:realmOrder(by),k=o.indexOf(i),rw=b.reward||{},m=MYTHIC.forBoss(i),P=BOSS.pressure(lvl(),b),open=!!(ui.open&&ui.open.boss),
+    all=realmOrder(false).concat(GUARD,state.doorOpen?realmOrder(true):[]),at=all.indexOf(i),nav=function(j,c,l){return j==null?'':'<button class="bw-n '+c+'" data-act="enter" data-id="'+j+'" aria-label="'+l+'">'+ic('chev')+'</button>';},prev=k>0?o[k-1]:null,
     paid=state.bossPaid.indexOf(i)>=0;
   return '<div class="bw-a '+st+'" style="--acc:'+bacc(i)+'"><i class="bw-bg">'+lairImg(i)+'</i><span class="bw-b" data-fit>'+bart(i,true)+(lock?'':bart(i))+'</span>'+
      nav(all[at-1],'pv','One floor down')+nav(all[at+1],'nx','One floor up')+'<button class="is-x" data-act="close" aria-label="Close">'+pdIcon('M6 6l12 12M18 6L6 18',2.6)+'</button>'+
      (st==='done'?'<span class="bw-ok">'+ic('check')+'Beaten</span>':'')+'</div>'+
-   '<div class="bw-in'+(lock?' lk':'')+'"><p class="bw-k">'+(by?'Beyond ':'Floor ')+(k+1)+' \u00b7 level '+b.recLevel+'</p><h2>'+(lock?'???':esc(b.name))+'</h2>'+
-   (lock?'<p class="bw-t">'+(prev!=null&&bUnlocked(prev)?'Beat '+esc(b1(BOSS.BOSSES[prev].name))+' first.':'Beat '+(by?'rock ':'floor ')+k+' first.')+'</p>':
+   '<div class="bw-in'+(lock?' lk':'')+'"><p class="bw-k">'+bplace(i)+' \u00b7 level '+b.recLevel+'</p><h2>'+(lock?'???':esc(b.name))+'</h2>'+
+   (lock&&gd?'<p class="bw-t">He guards the door to the next realm. The whole key and every floor below bring you to him.</p><p class="bw-kp" aria-label="'+baseDone()+' of 9 key pieces">'+KEYIC+'<b class="num">'+baseDone()+' / 9</b></p>':lock?'<p class="bw-t">'+(prev!=null&&bUnlocked(prev)?'Beat '+esc(b1(BOSS.BOSSES[prev].name))+' first.':'Beat '+(by?'rock ':'floor ')+k+' first.')+'</p>':
      '<p class="bw-t">'+esc(b.title)+'</p><div class="bw-w">'+winHtml(i)+'</div>'+weakHtml(b)+
      '<p class="bw-m"><b>Attacks</b> '+b.mechanics.map(function(x){return '<span>'+esc(x.name)+'</span>';}).join('')+(b.duo?'<span>'+esc(b.duo.name)+'</span>':'')+'</p>'+potChips()+
-     (st==='done'?'':'<p class="bw-r"><b>First win</b> '+(paid?'<span>Already paid out</span>':'<span class="num">+'+fxs(rw.xp||0)+' XP</span><span class="num">+'+(rw.gold||0)+' gold</span><span>'+bcName(bossChestKind(b))+'</span>'+(i<9?'<span>'+KEYIC+'Key piece</span>':'')+(m?'<span style="color:'+MYTHIC_COLOR+'">Mythic item</span>':''))+'</p>')+
+     (st==='done'?'':'<p class="bw-r"><b>First win</b> '+(paid?'<span>Already paid out</span>':'<span class="num">+'+fxs(rw.xp||0)+' XP</span><span class="num">+'+(rw.gold||0)+' gold</span><span>'+bcName(bossChestKind(b))+'</span>'+(i<9?'<span>'+KEYIC+'Key piece</span>':gd&&!state.doorOpen?'<span>'+KEYIC+'Opens the door</span>':'')+(m?'<span style="color:'+MYTHIC_COLOR+'">Mythic item</span>':''))+'</p>')+
      '<button class="btn pri full dgn-go" data-act="fight-go" data-id="'+i+'">'+(st==='done'?'Fight again':fightLbl(b))+'</button>'+
      '<button class="linkb bw-f" data-act="fold" data-id="boss" aria-expanded="'+open+'">'+(open?'Show less':'More about this boss')+'</button>'+
      (open?'<div class="bw-x">'+firedHtml()+'<p>'+esc(b.lore)+'</p><ul class="ar-m">'+b.mechanics.map(function(x){return bLine(x.name,x.desc);}).join('')+(b.duo?bLine(b.duo.name,'Fights at its side and hits you every round. Strike it first.'):'')+(b.phases&&b.phases.length?bLine((b.phases.length+1)+' phases','It changes form as its health drops, and gets more dangerous.'):'')+'</ul>'+
@@ -137,12 +145,41 @@ function bossOpen(i){if(!BOSS.BOSSES[i]||(BOSS.BOSSES[i].beyond&&!state.doorOpen
   ui.arena=null;ui.modal={type:'boss',id:i,seen:was};render();if(was&&TW.on)twGoto(twSlot(i),true);}
 function sheetHead(t){return '<div class="is-h"><div><h2>'+t+'</h2></div><button class="is-x" data-act="close" aria-label="Close">'+pdIcon('M6 6l12 12M18 6L6 18',2.4)+'</button></div>';}
 /* the key, and one trophy per big boss */
-function trophyCells(){return BOSS.BOSSES.slice(0,9).map(function(b,i){var got=state.trophies.some(function(t){return t.boss===i;});
+function trophyCells(){return BOSS.BOSSES.map(function(b,i){return i;}).filter(function(i){return !!TROPHY[i];}).map(function(i){var b=BOSS.BOSSES[i],got=state.trophies.some(function(t){return t.boss===i;});
   return '<button class="tcell" data-act="trophy" data-id="'+i+'"'+(got?'':' disabled')+' aria-label="'+(got?esc(b.name)+' trophy':'Locked trophy')+'">'+trophyMedal(i,got)+'<span class="small'+(got?'':' muted')+'">'+(got?esc(b.name.replace(/^The /,'').split(/[ ,]/).slice(0,2).join(' ')):'Locked')+'</span></button>';}).join('');}
-function keySheet(){var n=baseDone(),cells=trophyCells();
-  return sheetHead(n>=9?'The key is whole':'Key: '+n+' of 9 pieces')+'<div class="dgn-k9">'+keySvg()+'<p class="small muted">'+(state.doorOpen?'The door on the roof is open. Rocks float beyond it, and each one has a boss.':n>=9?'Turn it in the lock on the roof.':'Every big boss leaves one piece. All nine open the door on the roof. Until then, XP stops at level 99.')+'</p>'+
-   (n>=9&&!state.doorOpen?'<button class="btn pri full" data-act="door">Open the door</button>':'')+'<h3>Trophies</h3><div class="tshelf">'+cells+'</div></div>';}
-function towerSheet(){return sheetHead('How the tower works')+'<div class="dgn-i"><p>Beat the boss on your floor and you climb one floor up. Tap any floor to see who lives there.</p><p>Your power is <b class="num">'+Math.round(BOSS.power(heroObj().stats))+'</b> at level '+lvl()+'. A loss costs nothing.</p><p>The first win over a boss gives a chest. The nine big bosses each leave a piece of the key.</p><p class="small muted">'+esc(bchestInfo())+'</p>'+bossChestRow()+'</div>';}
+function keySheet(){var n=baseDone(),cells=trophyCells(),up=bUnlocked(GUARD)&&!bDead(GUARD);
+  return sheetHead(n>=9?'The key is whole':'Key: '+n+' of 9 pieces')+'<div class="dgn-k9">'+keySvg()+'<p class="small muted">'+(state.doorOpen?'The door on the roof is open. Rocks float beyond it, and each one has a boss.':doorReady()?'The Warden is beaten. Turn the key in the lock on the roof.':up?'The Warden of the door is awake. Beat him and the door opens.':n>=9?'Climb on to the roof. The Warden of the door waits there at level 99.':'Every big boss leaves one piece. The whole key wakes the Warden of the door on the roof. Until the door opens, XP stops at level 99.')+'</p>'+
+   (state.doorOpen?'':doorReady()?'<button class="btn pri full" data-act="door">Open the door</button>':up?'<button class="btn pri full" data-act="enter" data-id="'+GUARD+'">Face the Warden</button>':'')+'<h3>Trophies</h3><div class="tshelf">'+cells+'</div></div>';}
+/* short and clear; the odds are a small table per chest behind "See the odds" */
+function towerSheet(){var op=!!(ui.open&&ui.open.odds),sm=realmOrder(false).filter(function(i){return !bBig(BOSS.BOSSES[i]);}),nx=sm.filter(function(i){return !bDead(i);})[0],T=[['Small chest','minor',nx==null?sm[sm.length-1]:nx],['Boss chest','major',0],['Warden\'s chest','guard',GUARD]];
+  return sheetHead('How the tower works')+'<div class="dgn-i"><ul class="tw-how">'+
+     [['M12 20V5M6 11l6-6 6 6','<b>Climb.</b> Beat the boss on your floor to go one floor up.'],['M6 12.500l4 4 8-9','<b>No risk.</b> A loss costs nothing. Try again when you are stronger.'],['M4 10h16v9H4zM4 10l2-5h12l2 5M12 10v4','<b>Loot.</b> The first win over a boss gives a chest.'],['K','<b>The key.</b> Nine big bosses each hold a piece. The whole key wakes the Warden of the door.']].map(function(x){return '<li>'+(x[0]==='K'?KEYIC:pdIcon(x[0],2.4))+'<span>'+x[1]+'</span></li>';}).join('')+'</ul>'+
+   '<p class="tw-pw"><span>Your power</span><b class="num">'+fmtN(Math.round(BOSS.power(heroObj().stats)))+'</b></p>'+
+   '<button class="linkb bw-f" data-act="fold" data-id="odds" aria-expanded="'+op+'">'+(op?'Hide the odds':'See the odds')+'</button>'+
+   (op?T.map(function(t){var c=chestTier({kind:t[1],boss:t[2]}),rows=oddsRows(c.mods);return '<table class="tw-od"><caption>'+t[0]+' <span>'+c.n+(c.n===1?' item':' items')+(t[1]==='major'?' + the boss\'s mythic':t[1]==='guard'?', one always Legendary':'')+'</span></caption><tbody><tr>'+rows.map(function(r){return '<th scope="col"><i style="background:'+rc(r[0])+'"></i>'+rlabel(r[0])+'</th>';}).join('')+'</tr><tr>'+rows.map(function(r){return '<td class="num">'+(r[1]<10?r[1].toFixed(1):Math.round(r[1]))+'%</td>';}).join('')+'</tr></tbody></table>';}).join('')+'<p class="small muted">Chance per item, at your level and luck.</p>':'')+bossChestRow()+'</div>';}
+/* ---------- the map: the whole tower on one screen. Two pictures made with hero3d/dev/tower.mjs: the dark tower, and the lit one that shows up to your floor.
+   Places are worked out the same way as in hero3d/tower/tower.js: 1 unit = one floor, view 34.8 wide and 58 high from y -4, camera tilted .09 */
+var TM={h:58,w:34.8,el:.09,cy:25};
+function tmY(y,z){return 50+((y-TM.cy)*Math.cos(TM.el)-(z||0)*Math.sin(TM.el))/TM.h*100;}
+function twRock(i){return [5.2*Math.sin(i*.8-.9),43.2+i*.535];}
+/* place of a slot in % of the picture: from the left, from below */
+function tmAt(s){var d=twDoor(),q;if(s<d)return [50,tmY(s+.5,5.5-1.9*s/36)];if(s===d)return [50,tmY(38.6,1.2)];q=twRock(s-d-1);return [50+q[0]/TM.w*100,tmY(q[1]+.3,0)];}
+function mapSheet(){var o=realmOrder(false),e=realmOrder(true),d=o.length,p=towerPos(),n=baseDone(),lit=state.doorOpen?tmY(p>d+e.length-1&&nextBoss()<0?56:twRock(Math.max(0,p-d-1))[1]-.35):bDead(GUARD)?tmY(36.1,4.5):tmY(p,5.5-1.9*p/36),side=0,h='',f=function(v){return v.toFixed(2);},
+    lab=function(s,i){var st=twSt(i);return (s<d?'Floor '+(s+1):s===d?'The roof':'Beyond '+(s-d))+', '+(s===p?'you are here':st==='done'?'beaten':'not beaten yet');};
+  o.forEach(function(i,s){var y0=tmY(s,5.5-1.9*s/36),y1=tmY(s+1,5.5-1.9*(s+1)/36);h+='<button class="tm-f" data-act="map-go" data-id="'+s+'" aria-label="'+lab(s,i)+'" style="bottom:'+f(y0)+'%;height:'+f(y1-y0)+'%"></button>';});
+  h+='<button class="tm-f" data-act="map-go" data-id="'+d+'" aria-label="'+lab(d,GUARD)+'" style="bottom:'+f(tmY(36,4.5))+'%;height:'+f(tmY(41.8)-tmY(36,4.5))+'%"></button>';
+  e.forEach(function(i,k){var a=tmAt(d+1+k);h+='<button class="tm-r" data-act="map-go" data-id="'+(state.doorOpen?d+1+k:d)+'" aria-label="'+(state.doorOpen?lab(d+1+k,i):'Beyond the door')+'" style="left:'+f(a[0])+'%;bottom:'+f(a[1])+'%"></button>';});
+  /* the nine big bosses, left and right in turn, each with his piece of the key */
+  o.forEach(function(i,s){var b=BOSS.BOSSES[i],st,a;if(!bBig(b))return;st=twSt(i);a=tmAt(s);h+='<button class="tm-b '+st+(side%2?' rt':' lf')+'" data-act="map-go" data-id="'+s+'" aria-label="'+(st==='locked'?'Big boss':esc(b.name))+', '+lab(s,i).toLowerCase()+', level '+b.recLevel+'" style="bottom:'+f(a[1])+'%;--acc:'+bacc(i)+'"><span class="tm-p" data-fit="head">'+bart(i,true)+'</span><b class="num">'+b.recLevel+'</b>'+(st==='done'?'<em>'+KEYIC+'</em>':'')+'</button>';side++;});
+  var gs=twSt(GUARD);h+='<button class="tm-b tm-g '+gs+'" data-act="map-go" data-id="'+d+'" aria-label="'+(gs==='locked'?'The Warden of the door':esc(BOSS.BOSSES[GUARD].name))+', '+lab(d,GUARD).toLowerCase()+', level 99" style="bottom:'+f(tmY(38.6))+'%;--acc:'+bacc(GUARD)+'"><span class="tm-p" data-fit="head">'+bart(GUARD,true)+'</span><b class="num">99</b></button>';
+  for(var j=0;j<9;j++){var t=Math.PI*(1-(j+.5)/9);h+='<i class="tm-k'+(j<n?' on':'')+'" style="left:'+f(50+Math.cos(t)*1.85/TM.w*100)+'%;bottom:'+f(tmY(38.2+Math.sin(t)*2.0,1.7))+'%"></i>';}
+  var m=tmAt(p>d+e.length?d+e.length:p);
+  h+='<span class="tm-me" style="left:'+f(p===d?m[0]-10:m[0])+'%;bottom:'+f(m[1])+'%"><span class="tm-hd" data-fit="head" data-hero style="'+heroVarsStyle()+'"></span><b class="num">'+(p<d?p+1:p===d?'Roof':p-d>e.length?e.length:p-d)+'</b></span>';
+  return '<div class="tm-h"><h2>The tower</h2><span class="num">'+(state.doorOpen?'Beyond '+e.filter(bDead).length+' of '+e.length:o.filter(bDead).length+' of '+d+' beaten')+'</span><button class="is-x" data-act="close" aria-label="Close the map">'+pdIcon('M6 6l12 12M18 6L6 18',2.6)+'</button></div>'+
+   '<div class="tm-v"><div class="tm" style="--oy:'+f(100-m[1])+'%"><img src="lairs/tower.webp" alt="" draggable="false"><img class="tm-lit" src="lairs/tower-lit.webp" alt="" draggable="false" style="--l:'+f(Math.max(0,100-lit))+'%">'+h+'</div></div>';}
+/* tap a place: dive into it, close the map, stand at that floor */
+function mapGo(s){var t=document.querySelector('.tm'),m=tmAt(s),go=function(){ui.modal=null;TW.focus=s;render();if(TW.on)twGoto(s);TW.focus=null;};if(!t||!t.animate||twStill())return go();if(TM.busy)return;TM.busy=true;
+  t.style.transformOrigin='50% '+(100-m[1])+'%';t.animate([{transform:'none',opacity:1},{transform:'scale(3.600)',opacity:.2}],{duration:300,easing:'cubic-bezier(.5,0,.9,.5)',fill:'forwards'});setTimeout(function(){TM.busy=false;if(ui.modal&&ui.modal.type==='tmap')go();},290);}
 /* unopened boss chests share one row: the first opens, the rest wait behind it */
 function bossChestRow(){var l=state.bossChests,c=l[0];if(!c)return '';
   return '<div class="card dgn-c">'+iaArt(typeof ITEMART!=='undefined'?ITEMART.chestKind('',c.kind):'',{size:48,cls:'ia-bob'})+'<div class="dgn-ct"><b>'+(l.length>1?l.length+' boss chests':bcName(c.kind))+infoBtn('ch-b'+c.id)+'</b><span class="small muted">'+bcDesc(c)+'</span></div><button class="btn pri sm" data-act="open-bchest" data-id="'+c.id+'">Open</button></div>'+

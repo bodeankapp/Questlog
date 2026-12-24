@@ -95,7 +95,7 @@ document.addEventListener('click',function(e){
   else if(a==='unequip')unequip(id);
   else if(a==='salvage')salvage(id);
   else if(a==='fav')favToggle(id);
-  else if(a==='door'){if(baseDone()>=9){var firstOpen=!state.doorOpen;state.doorOpen=true;ui.modal={type:'door',first:firstOpen};commit();}}
+  else if(a==='door'){if(doorReady()){var firstOpen=!state.doorOpen;state.doorOpen=true;ui.modal={type:'door',first:firstOpen};commit();}}
   else if(a==='trophy'){ui.modal={type:'trophy',i:+id};render();}
   else if(a==='pj-open'){ui.projId=id;window.scrollTo(0,0);render();}
   else if(a==='pj-back'){ui.projId=null;ui.pjDel=null;window.scrollTo(0,0);render();}
@@ -118,7 +118,7 @@ document.addEventListener('click',function(e){
   else if(a==='st-clear'){var T=stTarget({qid:id,sid:b.dataset.sid||'',pid:b.dataset.pid||'',tid:b.dataset.tid||''});if(T){T.o.st='';T.o.ups=(T.o.ups||[]).concat([{ts:Date.now(),st:'',txt:'Status cleared'}]).slice(-40);ui.modal={type:'status',qid:id,sid:b.dataset.sid||'',pid:b.dataset.pid||'',tid:b.dataset.tid||''};commit();}}
   else if(a==='close'){ui.modal=null;render();}
   else if(a==='enter')bossOpen(+id);
-  else if(a==='dkey'||a==='dinfo'){ui.modal={type:a};render();}
+  else if(a==='map-go')mapGo(+id);else if(a==='dkey'||a==='dinfo'||a==='tmap'){ui.modal={type:a};render();}
   else if(a==='tw-me')twGoto(towerPos(),true);
   else if(a==='fight-go')fightGo(+id);
   else if(a==='arena-back'){if(ui.arena!=null)TW.focus=twSlot(ui.arena);ui.arena=null;window.scrollTo(0,0);render();}
