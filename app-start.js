@@ -130,9 +130,9 @@ function s3Worn(){var m=ui.modal,id=m.ids[0],i=findBag(id);if(i<0){ui.modal=null
   S3.gain=Math.round(gearPower()-S3.was);S3.t2=Date.now();s3Step('worn');s3Hero();s3Spin();
   s3Later(s3Home,jReduced()?5000:4200);} /* goes on by itself: no fourth tap needed */
 function s3Spin(){if(jReduced()||!V.inst||!V.inst.setAzimuth)return;var t0=0;requestAnimationFrame(function f(t){if(S3.step!=='worn'||!V.inst)return;t0=t0||t;var k=Math.min(1,(t-t0)/1300);V.inst.setAzimuth(-Math.PI*2*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f);});}
-function s3Home(){if(!S3.on)return;S3.homeAt=Date.now();ui.modal=null;ui.streakNew=null;/* day one has had its party */ui.tab='home';ui.sub=null;ui.hGoal='daily';s3Off();render();window.scrollTo(0,0);}
+function s3Home(){if(!S3.on)return;S3.homeAt=Date.now();ui.modal=null;streakSeen();/* day one has had its party */ui.tab='home';ui.sub=null;ui.hGoal='daily';s3Off();render();window.scrollTo(0,0);}
 /* Skip: straight to Home with a small plan and the pointer at the first checkbox, which gives the same level and chest */
-function s3Skip(){s3Plan(S3.area&&S3.step==='quest'?[S3.area]:['body','mind'],null);state.tickHint=1;ui.streakNew=null;s3Off();ui.tab='home';ui.hGoal='daily';commit();window.scrollTo(0,0);}
+function s3Skip(){s3Plan(S3.area&&S3.step==='quest'?[S3.area]:['body','mind'],null);state.tickHint=1;streakSeen();s3Off();ui.tab='home';ui.hGoal='daily';commit();window.scrollTo(0,0);}
 
 /* ---------- later, on Home: one card at a time ---------- */
 function s3Card(){if(!state.s3||SKIP_INTRO||state.tickHint)return '';var ds=agenda(today()).all.filter(function(i){return i.t==='h';}),dn=ds.filter(function(i){return i.done;}).length,old=state.s3<today(),

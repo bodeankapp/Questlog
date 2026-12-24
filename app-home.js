@@ -172,7 +172,7 @@ function homeView(){var L=lvl(),p=BOSS.progress(state.xp,lvlCap()),t=today(),ag=
   /* one slim line over the scene: level ring, name, streak (tap for the streak card), gold. Nothing else is written over the hero */
   var head='<section class="card hh"><div class="stage3d home3d'+moodClass()+'" data-bg="'+bgNow()+'" id="viewer3d" style="'+heroVarsStyle()+'"><div class="fb"><div class="fbh">'+heroSvg()+'</div><div class="fbp">'+COMP.render(state.companion)+'</div></div>'+
     '<div class="hud">'+lvRing(L,p.pct,dayFull())+'<div class="who"><div class="hname">'+esc(state.name)+'</div><div class="small">'+left+'</div></div>'+
-    '<button class="hstk num" data-act="streak" aria-label="'+day+' day'+(day===1?'':'s')+' in a row. Show your streak">'+ic('flame')+day+'</button><span class="gold num" aria-label="'+state.gold+' gold"><i class="coin"></i>'+fmtN(state.gold)+'</span></div></div></section>';
+    '<button class="hstk num'+(ui.stkBump?' bump':'')+'" data-act="streak" aria-label="'+day+' day'+(day===1?'':'s')+' in a row. Show your streak">'+ic('flame')+streakDay(day)+'</button><span class="gold num" aria-label="'+state.gold+' gold"><i class="coin"></i>'+fmtN(state.gold)+'</span></div></div></section>';
   var banner=comebackBanner()+chestSlider();
   var todayCard=goalsCard(ag,t);
   return updBanner()+(ui.form?formHtml():'')+(ui.evForm?eventForm():'')+head+banner+s3Card()+todayCard+
