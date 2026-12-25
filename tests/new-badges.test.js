@@ -31,7 +31,7 @@ await p.evaluate(()=>{render();render();});console.log('after re-render:',await 
 await go(p,'home');await go(p,'hero','.hd-store');console.log('page only is not enough:',await marks(p));
 await ck(p,'.srh[data-id="t-a"]');await ck(p,'[data-act="close"]');console.log('item opened:',await marks(p));await go(p,'home');console.log('back home:',await marks(p));
 /* better than what is worn: its own colour, seen through Better gear too */
-await item(p,'t-b','weapon','legendary',40);await go(p,'hero','.hd-store');console.log('better item:',await p.evaluate(()=>{const e=document.querySelector('.srh[data-id="t-b"]');return !!e.querySelector('.gt-u')+' '+(getComputedStyle(e.querySelector('.nwb')).display==='none');}));
+await item(p,'t-b','weapon','legendary',40);await go(p,'hero','.hd-store');console.log('better item:',await p.evaluate(()=>{const e=document.querySelector('.srh[data-id="t-b"]');return !!e.querySelector('.gt-b')+' '+(getComputedStyle(e.querySelector('.nwb')).display==='none');}));
 await go(p,'hero');await p.evaluate(()=>{document.querySelector('.pd-c[data-id="weapon"]').click();document.querySelector('.bsheet .srh[data-id="t-b"]').click();document.querySelector('[data-act="close"]').click();});console.log('seen in better gear:',await marks(p));
 
 /* ignored for 7 days: gone, also after a reload */

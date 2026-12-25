@@ -17,7 +17,7 @@ var INTRO={
     'Real life counts here: everything you finish today fires you up for +3% attack, up to +15%, until midnight.',
     'A first win pays XP, gold and a chest with gear. Each of the nine big bosses drops a key piece. The whole key wakes the Warden of the door on the roof, at level 99. Beat him and the next realm opens.']},
   hero:{t:'Your hero',b:[
-    'Tap a gear slot to swap what you\'re wearing, or put on everything better with one button. Chests and boss wins drop loot into Storage.',
+    'Tap a gear slot to swap what you\'re wearing. A green level number means there is something better in Storage. Chests and boss wins drop loot into Storage.',
     'Skills grow from the habits you tag with them. Forge shards upgrade your gear: break gear you do not need, and use the shards to level up what you wear. Your companion gives a bonus.']},
   shop:{t:'The Shop',b:[
     'Spend gold on gear, potions and forge shards. You earn gold from quests, chests and bosses.',
@@ -111,9 +111,8 @@ var TIP_MAX=3,TIPS={
     ['.hs-pow','Gear power','Higher is stronger. Tap it for all your stats and skills.'],
     ['.hd-store','Storage','Everything you win lands here.']],
   store:[
-    ['.st-up','Good stuff first','These beat what you wear. Equip them with one tap.'],
-    ['.stfl','Your loot','Tap a symbol to see only that kind of gear.'],
-    ['.st-sell','Spring cleaning','Turn weak gear into gold.']],
+    ['.stfl','Your loot','A green number is the best you have for that spot.'],
+    ['.sel-h','Spring cleaning','Hold an item, tap the others, then sell or break them together.']],
   sets:[
     ['.st-c','Full sets','Six pieces that belong together. Tap one to see how to win each piece.']],
   forge:[

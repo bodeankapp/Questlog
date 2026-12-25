@@ -89,19 +89,17 @@ function findBag(id){for(var i=0;i<state.inventory.length;i++)if(itemId(state.in
 function equip(id){var i=findBag(id);if(i<0)return;var ref=state.inventory[i],sl=slotOf(ref),cur=state.equipped[sl],was=heroStats();
   state.inventory.splice(i,1);if(cur)state.inventory.push(cur);state.equipped[sl]=ref;var m=ui.modal;if(m&&m.type==='loot'){(m.eq=m.eq||{})[id]=1;if(m.ids.every(function(x){return m.eq[x]||findBag(x)<0;}))ui.modal=null;}else ui.modal=null; /* the last piece out of a chest is on: the window goes and he is back where he opened it */
   commit();statPop(was);}
-function equipUps(){var l=bestUps(),b=gearPower(),d,was=heroStats();if(!l.length)return;
-  l.forEach(function(r){var sl=slotOf(r),cur=state.equipped[sl];state.inventory.splice(state.inventory.indexOf(r),1);if(cur)state.inventory.push(cur);state.equipped[sl]=r;});
-  d=gearPower()-b;commit();statPop(was);toast((l.length===1?'Upgrade':l.length+' upgrades')+' equipped'+(d>0?': +'+d+' power':''));}
 function sheetShut(){if(ui.modal&&ui.modal.type==='item')ui.modal=null;} /* the item on the open sheet left its place */
 function unequip(sl){var cur=state.equipped[sl],was=heroStats();if(!cur)return;delete state.equipped[sl];state.inventory.push(cur);sheetShut();commit();statPop(was);}
-function betterFor(sl){var L=lvl(),cur=state.equipped[sl],cs=cur?LOOT.itemScore(resolveItem(cur,L))*setKeep(cur):-1;
+/* stored gear with more power than what is worn */
+function strongerFor(sl){var L=lvl(),cur=state.equipped[sl],cs=cur?LOOT.itemScore(resolveItem(cur,L))*setKeep(cur):-1;
   return state.inventory.filter(function(r){return slotOf(r)===sl&&LOOT.itemScore(resolveItem(r,L))>cs;}).sort(function(a,b){return LOOT.itemScore(resolveItem(b,L))-LOOT.itemScore(resolveItem(a,L));});}
+/* better, with a green arrow: more power, and more stats go up than down. One high number that costs four others is no upgrade */
+function betterFor(sl){var L=lvl(),c=resolveItem(state.equipped[sl],L);return strongerFor(sl).filter(function(r){if(!c)return true;var it=resolveItem(r,L),n=0;
+  SK.forEach(function(k){var a=c.stats[k]||0,b=it.stats[k]||0;if(statV(k,a)!==statV(k,b))n+=b>a?1:-1;});return n>0;});}
 function favToggle(id){var r=upRef(id);if(!r)return;r.fav=!r.fav;toast(r.fav?'Favourite: it will not be sold':'Removed from favourites');commit();}
 function favBtn(r,id){return '<button class="favb'+(r.fav?' on':'')+'" data-act="fav" data-id="'+id+'" aria-pressed="'+!!r.fav+'" aria-label="'+(r.fav?'Remove from favourites':'Favourite this gear')+'">'+(r.fav?'★':'☆')+'</button>';}
 function salvage(id){var i=findBag(id);if(i<0)return;var r=state.inventory[i];if(r.mythic||r.fav||r.set){if(r.fav)toast('Favourite gear is not sold');return;}state.gold+=salvageValue(r);state.inventory.splice(i,1);sheetShut();toast('Sold for '+salvageValue(r)+' gold');commit();}
-/* common and uncommon gear, but never a piece that would be an upgrade */
-function junkList(){var ups=bestUps();return state.inventory.filter(function(r){return !r.mythic&&!r.fav&&lowR(r)&&ups.indexOf(r)<0;});}
-function sellJunk(){var l=junkList(),sum=0;if(!l.length)return;l.forEach(function(r){sum+=salvageValue(r);});state.inventory=state.inventory.filter(function(r){return l.indexOf(r)<0;});state.gold+=sum;ui.junk=false;toast('Sold '+l.length+' items for '+sum+' gold');commit();}
 function lowR(it){return it.rarity==='common'||it.rarity==='uncommon';}
 /* Pity counts whole chests: after PITY_WEEK chests with no Rare or better, the next weekly chest is guaranteed one. */
 function rollSet(n,weekly,mods,force){var items=[],i,L=lvl(),lk=heroStats().luck,wm=mods||(weekly?LOOT.WEEKLY_MODS:null);
@@ -235,18 +233,18 @@ function openWeekChest(wk){var st=FEAT.chestStatus(state,wk,today());if(!st.elig
 /* ---------- item html ---------- */
 function sideHtml(it,cur){function v(k,x){x=x||0;return k==='spd'?spdP(x):(k==='crit'||k==='luck')?(Math.round(x*10)/10)+'%':fmtN(Math.round(x));}
   var rows=SK.filter(function(k){return (it.stats[k]||0)||(cur&&(cur.stats[k]||0));}).map(function(k){var a=cur?(cur.stats[k]||0):0,n=it.stats[k]||0,d=n-a,cl=d>0?'up':(d<0?'dn':'');
-    return '<tr><td>'+SKL[k]+'</td><td class="num">'+(cur?v(k,a):'-')+'</td><td class="num"><b>'+v(k,n)+'</b></td><td class="num '+cl+'">'+(d===0?'=':(d>0?'▲ ':'▼ ')+v(k,Math.abs(d)))+'</td></tr>';}).join('');
+    return '<tr><td>'+SKL[k]+'</td><td class="num">'+(cur?v(k,a):'-')+'</td><td class="num"><b>'+v(k,n)+'</b></td><td class="num '+cl+'">'+(d===0?'=':(d>0?'▲ ':'−')+v(k,Math.abs(d)))+'</td></tr>';}).join('');
   var pc=function(x){return x?'<span style="color:'+rc(x.rarity)+'">'+esc(x.name)+'</span>':'<span class="muted">Empty slot</span>';};
   return '<table class="cmpt"><thead><tr><th></th><th>Equipped</th><th>New</th><th>Change</th></tr><tr class="nm"><td></td><td>'+pc(cur)+'</td><td>'+pc(it)+'</td><td></td></tr></thead><tbody>'+rows+'</tbody></table>';}
 function itemHtml(ref,opt){opt=opt||{};var L=lvl(),it=resolveItem(ref,L);if(!it)return '';
   var st=SK.filter(function(k){return it.stats[k];}).map(function(k){return '<span>'+SKL[k]+' <b>'+fmtS(k,it.stats[k]).replace('+','')+'</b></span>';}).join('');
   var cur=opt.vs?resolveItem(state.equipped[slotOf(ref)],L):null,cmp='';
   if(opt.side)cmp=sideHtml(it,cur);else
-  if(opt.vs){var base=cur?cur.stats:{};cmp='<div class="stt">'+SK.filter(function(k){return (it.stats[k]||0)!==(base[k]||0);}).map(function(k){var d=(it.stats[k]||0)-(base[k]||0);return '<span class="'+(d>0?'up':'dn')+'">'+SKL[k]+' '+(d>0?'▲':'▼')+' '+(k==='spd'?spdP(Math.abs(d)):Math.abs(Math.round(d*10)/10))+'</span>';}).join('')+(cur?'':'<span class="muted">Empty slot</span>')+'</div>';}
+  if(opt.vs){var base=cur?cur.stats:{};cmp='<div class="stt">'+SK.filter(function(k){return (it.stats[k]||0)!==(base[k]||0);}).map(function(k){var d=(it.stats[k]||0)-(base[k]||0);return '<span class="'+(d>0?'up':'dn')+'">'+SKL[k]+' '+(d>0?'▲':'−')+' '+(k==='spd'?spdP(Math.abs(d)):Math.abs(Math.round(d*10)/10))+'</span>';}).join('')+(cur?'':'<span class="muted">Empty slot</span>')+'</div>';}
   var perks=it.perks.map(function(p){return '<div class="perk"><b>'+esc(p.name)+'</b> '+fmtP(p.stat,p.value)+' · '+esc(p.desc)+'</div>';}).join('');
   var leg=(it.rarity==='legendary'||it.rarity==='mythic')?' leg':'';
   return '<div class="item'+leg+'" style="--rc:'+rc(it.rarity)+'"><div class="row sp"><span class="rar">'+rlabel(it.rarity)+' · '+SLOTNAME[it.slot]+'</span><span class="small muted num">'+'ilvl '+it.ilvl+'</span></div>'+
-    '<div class="iname">'+(typeof SPRITE!=='undefined'&&SPRITE.forItem(it)?SPRITE.img(it,'spr-n'):GEARICON.svg(it,'gi-n'))+'<span>'+esc(it.name)+'</span></div><div class="stt">'+st+'</div>'+cmp+perks+(it.flavour?'<div class="perk"><i>“'+esc(it.flavour)+'”</i></div>':'')+(opt.actions||'')+'</div>';}
+    '<div class="iname">'+(typeof SPRITE!=='undefined'&&SPRITE.forItem(it)?SPRITE.img(it,'spr-n'):GEARICON.svg(it,'gi-n'))+'<span>'+esc(it.name)+'</span></div>'+(opt.side?'':'<div class="stt">'+st+'</div>')+cmp+(opt.side?opt.actions||'':'')+perks+(it.flavour?'<div class="perk"><i>“'+esc(it.flavour)+'”</i></div>':'')+(opt.side?'':opt.actions||'')+'</div>';}
 
 /* ---------- boss ---------- */
 function winFor(i){var h=fightHero(),rz=!!setRisen(i),k=JSON.stringify([h.level,h.stats,h.skillLevels,h.healPct,i,rz]);if(!winCache[k]){winCache={};}return winCache[k]||(winCache[k]=BOSS.winChance(h,i,0,{risen:rz}));}

@@ -48,7 +48,6 @@ document.addEventListener('click',function(e){
   else if(a==='buy-gear')buyGear(id);
   else if(a==='buy-shard')buyShard(+id);
   else if(a==='buy-pot')buyPot(id);
-  else if(a==='sell-junk'){if(ui.junk===true)sellJunk();else{ui.junk=true;render();setTimeout(function(){if(ui.junk){ui.junk=false;softRender();}},4000);}}
   else if(a==='lo-heal'){ui.noHeal=!ui.noHeal;render();}
   else if(a==='lo-power'){ui.noPower=!ui.noPower;render();}
   else if(a==='sopen'){ui.modal={type:'item',id:id};render();}
@@ -64,10 +63,9 @@ document.addEventListener('click',function(e){
   else if(a==='set-wear')setWear(id);
   else if(a==='set-look')setLook(id);
   else if(a==='set-world')setGoWorld(id);
-  else if(a==='hsub'){ui.sel=null;ui.selAsk='';ui.tab='hero';ui.sub=id||null;ui.modal=null;ui.junk=false;if(!id)ui.stSlot='';window.scrollTo(0,0);render();}
+  else if(a==='hsub'){ui.sel=null;ui.selAsk='';ui.tab='hero';ui.sub=id||null;ui.modal=null;if(!id)ui.stSlot='';window.scrollTo(0,0);render();}
   else if(a==='st-slot'){ui.stSlot=id;render();}
   else if(a==='hstats'){ui.modal={type:'hstats'};render();}
-  else if(a==='equip-ups')equipUps();
   else if(a==='boss-jump'){var bj=document.querySelector('.bcard.next');if(bj)bj.scrollIntoView({behavior:'smooth',block:'center'});}
   else if(a==='fold'){ui.open=ui.open||{};ui.open[id]=!ui.open[id];render();}
   else if(a==='ics-export'){saveFile('herobit-events.ics',icsExport(),'text/calendar');ui.icsMsg='Calendar file saved to your downloads.';render();}
