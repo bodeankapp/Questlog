@@ -38,7 +38,7 @@ var INTRO={
     'Suggestions based on the quests you keep and the skills you\'ve been ignoring.',
     'They refresh every day. Add one with a single tap.']},
   ach:{t:'Progress',b:[
-    'Every achievement gives XP, and the bar shows how close you are.',
+    'Every achievement gives a small reward, and the bar shows how close you are.',
     'Many unlock something: a background or a companion. You find those under Customize.']},
   troph:{t:'Trophies',b:[
     'Every big boss you beat leaves a trophy here. The lore cards you find are below them.']},
@@ -144,7 +144,7 @@ var TIP_MAX=3,TIPS={
     ['.sg[data-id="bgs"]','Backgrounds','Give your hero a new place to stand.']],
   bgs:[['.bgc','Backgrounds','Tap one to move there. Achievements unlock more.']],
   ach:[
-    ['.ach','Almost there','The closest achievement is on top. Each one gives XP.'],
+    ['.ach','Almost there','The closest achievement is on top. Harder ones give more.'],
     ['.sg[data-id="troph"]','Trophies','Your boss trophies and lore cards are here.']],
   troph:[['.tshelf','Trophy shelf','Every big boss you beat leaves one here.']],
   stats:[['.seg+.card','This week','How many of your habits you did each day.']]

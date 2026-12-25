@@ -366,8 +366,9 @@ function streaks(){var t=today(),hk=Object.keys(state.history||{}).concat(Object
     for(yr=+first.slice(0,4),n=0;yr<=+t.slice(0,4)&&n<20;yr++,n++)y.push(perfMonths(String(yr))>=9);}
   out.pday=runStats(d);out.pweek=runStats(w);out.pmonth=runStats(m);out.pyear=runStats(y);
   for(c in out)out[c].best=Math.max(out[c].best,sb[c]||0);return out;}
-function makeCtx(){var best=state.bestStreak||0;state.quests.forEach(function(q){best=Math.max(best,q.streak||0);});
-  return {level:lvl(),skillLevels:skillLevels(),chestsOpened:state.chestsOpened,bossesDefeated:state.bossesDefeated.length,legendaryFound:!!state.legendaryFound,totalCompleted:state.totalCompleted,bestStreak:best,streaks:streaks(),sets:setCounts()};}
+function makeCtx(){var best=state.bestStreak||0,L=lvl();state.quests.forEach(function(q){if(q.kind==='daily')best=Math.max(best,q.streak||0);});
+  return {level:lvl(),skillLevels:skillLevels(),chestsOpened:state.chestsOpened,bossesDefeated:state.bossesDefeated.length,legendaryFound:!!state.legendaryFound,totalCompleted:state.totalCompleted,bestStreak:best,streaks:streaks(),sets:setCounts(),won:hWon(),need:BOSS.cumXp(L+1)-BOSS.cumXp(L),lf:goldLf(),
+    book:!!(state.adv&&Array.isArray(state.adv.done)&&state.adv.done.some(function(d){var b=qbById(d.bp);return b&&b.pg;}))};}
 
 /* ---------- theme ---------- */
 var skinKeys=[];

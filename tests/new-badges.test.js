@@ -68,7 +68,7 @@ await go(p,'dungeon');console.log('boss:',(await marks(p)).replace(/enter:\d+/,'
 p=await open({name:'Mia',onb:1,tourDone:1,xp:0,quests:[{id:'h1',kind:'daily',title:'Read',stat:'mind',effort:1}]});
 await go(p,'more');console.log('new player:',await marks(p),'| shop row:',await p.evaluate(()=>{const r=document.querySelector('.mrow[data-id="shop"]');return r.classList.contains('lk')+' '+r.innerText.replace(/\s+/g,' ').trim();}));
 await ck(p,'.mrow[data-id="shop"]');console.log('locked tap:',await p.evaluate(()=>(ui.sub||'stays')+' '+document.querySelector('#toast').textContent));
-await p.evaluate(()=>{state.xp=BOSS.cumXp(5);commit();});await p.waitForTimeout(3300);console.log('level 5:',await marks(p));await go(p,'hero');console.log('shop, on hero:',await marks(p));
+await p.evaluate(()=>{state.xp=BOSS.cumXp(5);state.stats.spirit=BOSS.cumXp(3);/* a skill level as well */commit();});await p.waitForTimeout(3300);console.log('level 5:',await marks(p));await go(p,'hero');console.log('shop, on hero:',await marks(p));
 await go(p,'more','.mrow[data-id="shop"]');console.log('from More:',await p.evaluate(()=>ui.sub+' '+!!document.querySelector('[data-act="buy-pot"]')));await ck(p,'[data-act="go"][data-id=""]');console.log('back:',await p.evaluate(()=>ui.tab+' '+(ui.sub||'-')),'|',await marks(p));
 await go(p,'hero','.hshop');await ck(p,'[data-act="go"][data-id=""]');console.log('back to hero:',await p.evaluate(()=>ui.tab+' '+(ui.sub||'-')));
 await p.evaluate(()=>{state.shards=20;state.xp=BOSS.cumXp(8);commit();});await go(p,'hero');console.log('forge:',await marks(p));await ck(p,'.hd-forge');await p.evaluate(()=>commit());await go(p,'hero');console.log('then first upgrade:',await marks(p));
