@@ -1,7 +1,7 @@
 /* All six pieces of one set: the ground and the air behind the hero join in. setAura(boss) -> {add,tick}. One draw call for the light, one for the particles; light only, faint in front of the hero.
    Per set three little shaders: G(p,r,a) light on the ground (r 1 = just outside the boots), W(a 0..1,y 0..1) the wall of light that rises from the ring, B(p) the air behind him (p.y .45 = his head). */
 import {THREE} from '../kit.js';
-import {fx,still} from '../fx.js';
+import {fx,still} from '../fx.js';import {spirit} from './spirit.js';
 const VS=`attribute vec2 q;attribute float part;uniform float T;varying vec2 v;varying float k,f;
 void main(){v=q;k=part;f=1.;vec4 p;if(part<1.5||part>2.5){p=modelViewMatrix*vec4(position,1.);if(part>.5){vec3 n=normalize(normalMatrix*vec3(position.x,0.,position.z));f=n.z>0.?.22:1.;f*=.35+.65*(1.-abs(n.z))+.3*step(n.z,0.);if(part>2.5)f=smoothstep(.0,.62,abs(n.z))*(n.z>0.?.62:.9);}}
   else{p=viewMatrix*(modelMatrix*vec4(0.,1.75,0.,1.));p.z-=1.25;p.xy+=q*vec2(1.75,2.15);}gl_Position=projectionMatrix*p;}`;
@@ -15,9 +15,8 @@ float cell(vec2 p){vec2 i=floor(p),c=fract(p),m=vec2(0.),o;float d=9.;for(int y=
 float ink=0.;/* dark cover: smoke and wings, no light */
 float fade(float r){return smoothstep(1.30,1.0,r);}`;
 const LOOK={
-/* a clock face of light, its hand going round, and the sun that comes up behind him */
-snooze:[`float m=ln(r-1.02,.012)+.6*ln(r-.90,.005),s=abs(fract(a/P*12.)-.5)*2.;m+=step(.90,s)*step(.80,r)*step(r,.90)*.9;float s4=abs(fract(a/P*4.)-.5)*2.;m+=step(.95,s4)*step(.68,r)*step(r,.90);
-  float w=mod(a-1.57+T*.35,P);m+=exp(-w*1.6)*smoothstep(1.02,.2,r)*.30+smoothstep(.030,.0,min(w,P-w)*r)*step(r,.98)*.8;float x=(r-1.04)/.24;m+=step(0.,x)*smoothstep(0.,.12,(1.-x)-(1.-abs(fract(a/P*24.)-.5)*2.)*2.2)*(1.-x)*.8;return m*mix(vec3(1.,.42,.36),vec3(1.,.80,.36),smoothstep(.6,1.1,r));`,
+/* a sun of light on the ground, its rays breathe; the sun that comes up behind him */
+snooze:[`float m=ln(r-1.02,.012)+.6*ln(r-.86,.005);float x=(r-1.04)/.24;m+=step(0.,x)*smoothstep(0.,.12,(1.-x)-(1.-abs(fract(a/P*24.+T*.02)-.5)*2.)*2.2)*(1.-x)*.8;float s=abs(fract(a/P*12.-T*.015)-.5)*2.,y=(.86-r)/(.36+.08*sin(T*1.2));m+=step(0.,y)*step(y,1.)*smoothstep(0.,.10,(1.-y)-(1.-s)*1.6)*(1.-y)*.55;m+=smoothstep(1.,.1,r)*.16;return m*mix(vec3(1.,.42,.36),vec3(1.,.80,.36),smoothstep(.6,1.1,r));`,
  `float s=.6+.4*n1(a*22.+T*.3);return pow(1.-y,2.4)*.40*s*vec3(1.,.55,.30);`,
  `p.y-=.40;float r=length(p*vec2(.86,1.)),a=atan(p.y,p.x);float d=smoothstep(.50,.485,r)*.20+ln(r-.50,.008)*.55;float s=abs(fract(a/P*18.+T*.012)-.5)*2.,L=.80+.12*sin(floor(a/P*18.)*2.4);d+=smoothstep(.0,.16,s-(r-.52)/(L-.5)*1.0-.12)*step(.52,r)*smoothstep(L+.08,.5,r)*.42;d+=pow(max(0.,1.-r),2.)*.26;return d*mix(vec3(1.,.78,.38),vec3(.95,.32,.42),smoothstep(.35,.85,r));`],
 /* a ring of dragon fire */
@@ -25,20 +24,23 @@ drake:[`float n=n2(vec2(a*2.6+3.,r*5.-T*1.1))*.7+n2(vec2(a*7.,r*9.-T*2.))*.3;flo
  `float n=n1(a*P*3.2+T*.5)*.55+n1(a*P*8.-T*1.1)*.45,t=.18+.95*n*n+.10*sin(a*40.+T*3.);float m=smoothstep(t,t*.25,y);return m*.62*mix(vec3(1.,.62,.18),vec3(.95,.16,.04),clamp(y/t,0.,1.));`,
  `float r=length(p*vec2(.95,.85)),g=pow(max(0.,1.-r),1.6);float s=n2(vec2(p.x*4.,p.y*1.8-T*.55))*.6+n2(vec2(p.x*9.,p.y*3.6-T*1.1))*.4;float m=g*(.14+.62*smoothstep(.42,.85,s));return m*mix(vec3(.95,.14,.05),vec3(1.,.58,.18),s);`],
 /* the ground cracked and mended with gold; behind him one brush circle that never closes */
-wraith:[`float n=n2(p*2.2+vec2(T*.10,-T*.06))*.6+n2(p*5.-vec2(T*.12,T*.05))*.4;ink=smoothstep(1.34,.5,r)*smoothstep(.30,.75,n+.18*(1.-r))*.80;vec3 o=ink*vec3(.050,.058,.125);
+wraith:[`float n=n2(p*2.2+vec2(T*.10,-T*.06))*.6+n2(p*5.-vec2(T*.12,T*.05))*.4;ink=smoothstep(1.34,.5,r)*smoothstep(.30,.75,n+.18*(1.-r))*.80;vec3 o=ink*vec3(.075,.030,.045);
   for(int i=0;i<3;i++){float q=float(i)*2.0944+.5,u=fract(T*.11+float(i)*.37),b=mod(a-q-T*.10+P*4.,P)/1.5,w=.022*sin(clamp(b,0.,1.)*3.1416)*step(b,1.);float d=abs(r-1.08-.05*float(i)+b*.10);o+=(smoothstep(w,w*.3,d)*step(.002,w)+.18*exp(-d*d*500.)*step(b,1.))*(.35+.65*sin(u*3.1416))*vec3(1.,.74,.28);}
-  o+=exp(-pow((r-1.)*3.6,2.))*(.25+.9*n)*.22*vec3(.18,.80,.80);return o;`,
- `float n=n2(vec2(a*P*3.+T*.14,y*2.2-T*.28))*.65+n2(vec2(a*P*7.-T*.1,y*4.-T*.5))*.35;ink=smoothstep(.92,.05,y+.45*(1.-n))*smoothstep(.30,.70,n)*.58;return ink*vec3(.060,.075,.15)+smoothstep(.8,.0,y+.5*(1.-n))*.13*vec3(.22,.80,.80);`,
+  o+=exp(-pow((r-1.)*3.6,2.))*(.25+.9*n)*.22*vec3(.95,.20,.08);return o;`,
+ `float n=n2(vec2(a*P*3.+T*.14,y*2.2-T*.28))*.65+n2(vec2(a*P*7.-T*.1,y*4.-T*.5))*.35;ink=smoothstep(.92,.05,y+.45*(1.-n))*smoothstep(.30,.70,n)*.58;return ink*vec3(.085,.035,.05)+smoothstep(.8,.0,y+.5*(1.-n))*.13*vec3(.90,.18,.08);`,
  `/* a moon that broke and was mended, ink drifting over it, three ravens */vec2 m=p*vec2(.82,1.)-vec2(-.02,.36);float r=length(m),D=smoothstep(.605,.590,r),s=n2(m*3.2+4.)*.6+n2(m*8.)*.4;float cl=n2(vec2(p.x*1.7+T*.05,p.y*4.2))*.65+n2(vec2(p.x*4.-T*.07,p.y*9.))*.35;float ve=smoothstep(.50,.72,cl+.22*smoothstep(.35,-.45,p.y-.36));
-  vec3 o=D*(.34+.20*s+.10*smoothstep(.2,.6,r))*(1.-.72*ve)*vec3(.62,.90,.94);o+=exp(-max(r-.60,0.)*7.)*(1.-D)*.20*(1.-.6*ve)*vec3(.25,.72,.80);
+  vec3 o=D*(.34+.20*s+.10*smoothstep(.2,.6,r))*(1.-.72*ve)*vec3(1.05,.20,.13);o+=exp(-max(r-.60,0.)*7.)*(1.-D)*.20*(1.-.6*ve)*vec3(.95,.16,.08);
   float c1=9.,c2=9.;{float g=m.y*4.6+.3,z=abs(fract(g)-.5)*2.-.5,g2=m.y*2.1,z2=abs(fract(g2)-.5)*2.-.5;c1=abs(m.x-.20-.10*z-.10*z2);}float k1=smoothstep(.009,.003,c1)*(.35+.65*smoothstep(.6,.1,r))+.22*exp(-c1*c1*2600.);o+=D*k1*(1.-.5*ve)*vec3(1.,.76,.36)*.50;
   ink=ve*smoothstep(.66,.52,r)*.40;o+=ink*vec3(.055,.065,.14);
   for(int i=0;i<4;i++){float f=float(i),u=fract(T*(.030+.006*f)+f*.27);vec2 b=p-vec2(mix(-1.05,1.05,u)*(mod(f,2.)*2.-1.),.52+.13*f+.06*sin(u*9.+f));b*=12.-1.4*f;b.x*=mod(f,2.)*2.-1.;float fl=.42+.40*sin(T*(4.2+f)+f*2.),w=abs(b.x),h=(.40-abs(w-.40))*(1.5*fl-.15)-max(w-.40,0.)*.35;float bd=smoothstep(.05,-.02,b.y-h)*smoothstep(-.05,.02,b.y-h+.34*(1.-w)*(.45+.9*w)-.05*abs(fract(w*4.)-.5))*step(w,1.)+smoothstep(.20,.12,length(b*vec2(.50,1.45)-vec2(.10,-.10)));bd=clamp(bd,0.,1.)*smoothstep(0.,.12,u)*smoothstep(1.,.88,u);o=mix(o,vec3(.022,.025,.060),bd*.94);ink=max(ink,bd*.90);}
   return o;`],
-/* three serpents of light swim after each other in one ring; the air opens like an iris */
-hydra:[`float m=0.;vec3 o=vec3(0.);for(int i=0;i<3;i++){float q=float(i)*2.0944,w=mod(a-T*.42-q,P)/P,R=1.0+.055*sin(a*9.+T*1.4+q)*(1.-w*.4),th=.060*pow(1.-w,.75)*step(w,.80)+.0;float d=abs(r-R),k=smoothstep(th,th*.55,d)*step(.002,th)*smoothstep(.80,.60,w);k*=.62+.38*step(.5,fract(a*26.));o+=k*mix(vec3(.62,1.,.88),vec3(.05,.62,.58),w*1.2);}o+=ln(r-.84,.004)*.45*vec3(.88,.70,.30)+exp(-pow((r-1.)*4.,2.))*.14*vec3(.12,.80,.70);return o;`,
- `float s=n1(a*P*3.+T*.15);return pow(1.-y,2.6)*.34*(.4+s)*vec3(.14,.86,.76);`,
- `p.y-=.34;float r=length(p*vec2(.86,1.)),a=atan(p.y,p.x);float f1=n1(a*16.+3.)*.6+n1(a*37.)*.4,m=smoothstep(.34,.46,r)*smoothstep(.78,.56,r)*(.25+.75*f1)*.34;m+=ln(r-.78+.02*f1,.006)*.42;vec3 o=m*mix(vec3(.75,1.,.90),vec3(.08,.66,.62),smoothstep(.4,.9,r));o+=ln(r-.40,.004)*.4*vec3(.95,.78,.36)+pow(max(0.,1.-r),2.)*.18*vec3(.1,.8,.7);return o*(.88+.12*sin(T*.8));`],
+/* a ring of leaves turns slowly on the ground; behind him a pale moon between tall black trees, mist at their feet */
+hydra:[`vec3 o=vec3(0.);for(int i=0;i<2;i++){float f=float(i),n=17.+6.*f,g=a+(f*2.-1.)*T*.12,w=fract(g/P*n)-.5,id=floor(g/P*n),R=.92+.20*f+.05*sin(id*2.4);vec2 q=vec2(w*P*R/n*13.,(r-R)*13.);float c=1.6*sin(id*1.7);q=vec2(q.x*cos(c)-q.y*sin(c),q.x*sin(c)+q.y*cos(c));float l=smoothstep(.10,.0,abs(q.y)-.20*(1.-q.x*q.x*5.))*step(abs(q.x),.45);o+=l*(.45+.45*sin(T*.9+id))*mix(vec3(.20,.85,.50),vec3(.80,1.,.75),c*.3+.5);}
+  o+=exp(-pow((r-1.)*2.6,2.))*(.10+.12*n2(p*3.+T*.1))*vec3(.18,.90,.52);return o;`,
+ `float s=n1(a*P*3.+T*.15);return pow(1.-y,2.4)*.30*(.3+s)*vec3(.20,.90,.55);`,
+ `vec2 m=p*vec2(.82,1.)-vec2(0.,.40);float r=length(m),D=smoothstep(.625,.612,r),s=n2(m*3.4+2.)*.6+n2(m*8.)*.4;vec3 o=D*(.42+.22*s+.08*smoothstep(.2,.6,r))*vec3(.62,.98,.76);o+=exp(-max(r-.62,0.)*6.)*(1.-D)*.24*vec3(.25,.90,.55);
+  float tr=0.;for(int i=0;i<7;i++){float f=float(i),x=(f-3.)*.235+.07*sin(f*5.3),w=(.020+.012*sin(f*3.7+1.))*(1.25-.45*p.y);x+=.03*sin(p.y*3.+f*2.);tr=max(tr,smoothstep(w+.008,w,abs(m.x-x)));for(int k=0;k<4;k++){float g=float(k),y0=.02+.20*g+.07*sin(f*3.+g*2.),X=(m.x-x)*(mod(f+g,2.)*2.-1.),yy=y0+X*.75-X*X*1.2;tr=max(tr,step(0.,X)*step(X,.20)*smoothstep(.013*(1.-X*4.6)+.005,.0,abs(p.y-yy)));}}
+  tr*=smoothstep(.72,.55,r);o=mix(o,vec3(.020,.060,.045),tr*.90);float fg=n2(vec2(p.x*2.2+T*.06,p.y*3.))*smoothstep(.35,-.45,p.y)*smoothstep(.95,.4,r);o=mix(o,vec3(.16,.41,.29),fg*.75);ink=max(ink,tr*.35*D);return o;`],
 /* paving stones with crystal light in the joints; behind him a tall door stands open */
 golem:[`vec2 q=vec2(r*4.2,a/P*max(4.,floor(r*4.2)*5.+4.));vec2 g=abs(fract(vec2(q.x,q.y+floor(q.x)*.37))-.5);float e=min((.5-g.x)/4.2,(.5-g.y)*P*r/max(4.,floor(q.x)*5.+4.));float R=smoothstep(1.24,1.0,r)*smoothstep(.25,.6,r),t=h2(vec2(floor(q.x),floor(q.y+floor(q.x)*.37)));float m=smoothstep(.020,.006,e)*R+.25*exp(-e*e*900.)*R;m*=.55+.45*sin(T*.9+t*P);return m*vec3(.30,.90,.80)+R*step(.80,t)*.16*(.6+.4*sin(T*1.1+t*40.))*vec3(.4,1.,.9)+exp(-r*r*2.4)*.34*vec3(1.,.68,.28);`,
  `float i=floor(a*22.),x=abs(fract(a*22.)-.5)*2.,H=.16+.42*h(i+3.);float m=step(x,1.-y/H)*step(y,H);m*=(.35+.65*step(0.,fract(a*22.)-.5))*(1.-y/H*.4);return m*.34*mix(vec3(.10,.55,.55),vec3(.70,1.,.92),y/H);`,
@@ -61,9 +63,9 @@ oldself:[`vec3 K[5];K[0]=vec3(.87,.90,.92);K[1]=vec3(.56,1.,.42);K[2]=vec3(.31,.
   float w=a/P*5.-s/P*5.;int i=int(mod(floor(w+.5),5.));o+=smoothstep(.10,.0,abs(r-1.14))*.30*K[i]*smoothstep(.5,.2,abs(fract(w+.5)-.5));return o;`,
  `float w=.45+.55*n1(a*P*2.+T*.3)*n1(a*P*5.-T*.45+7.),t=.35+.55*w;vec3 c=mix(vec3(.30,.55,1.),vec3(.66,.40,1.),.5+.5*sin(a*P+T*.2));return smoothstep(t,0.,y)*(.3+.7*smoothstep(0.,.3,y/t))*.48*(.5+.6*n1(a*P*9.+T*.7))*mix(c,vec3(.6,1.,.95),y);`,
  `p.y-=.25;float r=length(p*vec2(.88,1.)),a=atan(p.x,p.y);float n=n2(vec2(p.x*2.2+T*.06,p.y*.9))*.6+n2(vec2(p.x*5.-T*.09,p.y*1.6+4.))*.4;float m=smoothstep(.45,.85,n)*pow(max(0.,1.-r),.9)*.52;vec3 c=mix(mix(vec3(.26,.52,1.),vec3(.62,.36,1.),smoothstep(-.6,.2,p.x)),vec3(1.,.78,.40),smoothstep(.25,.9,p.x)*.7);vec3 o=m*c;o+=(ln(r-.74,.004)*.40+ln(r-.70,.002)*.25)*vec3(.70,.90,1.);float k=abs(fract(a/P*5.+.5+T*.006)-.5)*P/5.*.74;o+=(exp(-(k*k+(r-.74)*(r-.74))*700.)+.010/(k*abs(r-.74)*16.+.010)*smoothstep(.16,.0,k+abs(r-.74))*.8)*vec3(.9,.97,1.);return o;`]};
-const HUE={snooze:['ember','#ffe6a0','#ff7f8a',[0,.30,0]],drake:['ember','#ffd070','#e02c08',[0,.45,0]],wraith:['petal','#3a4066','#12142a',[.10,.05,0]],hydra:['mote','#d8fff4','#22b8b0',[0,0,0]],golem:['ember','#fff2b8','#ff9430',[0,.05,0]],critic:['petal','#ffd6d0','#e27488',[0,.10,0]],behemoth:['mote','#ecffb0','#9ccc3a',[0,0,0]],sunk:['bubble','#e2fdff','#4fc6de',[0,.05,0]],oldself:['stardust','#ffffff','#8f9bff',[0,.20,0]]};
+const HUE={snooze:['ember','#ffe6a0','#ff7f8a',[0,.30,0]],drake:['ember','#ffd070','#e02c08',[0,.45,0]],wraith:['petal','#ff9a6a','#a81c28',[.10,.05,0]],hydra:['mote','#eafff2','#3fe68c',[0,0,0]],golem:['ember','#fff2b8','#ff9430',[0,.05,0]],critic:['petal','#ffd6d0','#e27488',[0,.10,0]],behemoth:['mote','#ecffb0','#9ccc3a',[0,0,0]],sunk:['bubble','#e2fdff','#4fc6de',[0,.05,0]],oldself:['stardust','#ffffff','#8f9bff',[0,.20,0]]};
 /* the colour of the surge */
-const SURGE={snooze:'#ffc24a',drake:'#ff5a1c',wraith:'#58e6dc',hydra:'#3fe0a8',golem:'#58e0e6',critic:'#ff86ac',behemoth:'#b4ee4a',sunk:'#4cc8f4',oldself:'#a48cff'};
+const SURGE={snooze:'#ffc24a',drake:'#ff5a1c',wraith:'#ff5a34',hydra:'#58f0a0',golem:'#58e0e6',critic:'#ff86ac',behemoth:'#b4ee4a',sunk:'#4cc8f4',oldself:'#a48cff'};
 export const HAS=b=>!!LOOK[b];
 export function setAura(b){const L=LOOK[b],[ty,c1,c2,dir]=HUE[b],pos=[],q=[],pt=[],put=(p,u,k)=>{pos.push(...p);q.push(...u);pt.push(k);},quad=(a,b,c,d)=>[a,b,c,a,c,d].forEach(x=>put(...x));
   const S=1.35,Q=(x,z)=>[[x*S,.02,z*S],[x*S,z*S],0];quad(Q(-1,-1),Q(-1,1),Q(1,1),Q(1,-1));
@@ -80,4 +82,4 @@ uniform vec3 hu;void main(){vec3 c;float st=max(0.,mod(T-3.6,8.)),su=st/1.35,fl=
   const u={T:{value:3},hu:{value:new THREE.Color(SURGE[b])}},m=new THREE.ShaderMaterial({uniforms:u,vertexShader:VS,fragmentShader:FS,transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendSrcAlpha:THREE.OneFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor});
   g.addEventListener('dispose',()=>m.dispose());const o=new THREE.Mesh(g,m);o.frustumCulled=false;o.renderOrder=-1;o.userData={live:true,k:'fx',fx:'aura',set:b};
   const calm=still(),d=fx(ty,{at:[0,.7,0],size:[2.3,1.2,2.0],n:9,color:c1,color2:c2,dir,scale:.8,seed:5});
-  return {add:{root:[o,d.o]},tick(t){u.T.value=calm?3:t+3;d.tick(t);}};}
+  const sp=spirit(b);return {add:{root:[o,d.o,...(sp?sp.add:[])]},tick(t){u.T.value=calm?3:t+3;d.tick(t);if(sp)sp.tick(t);}};}

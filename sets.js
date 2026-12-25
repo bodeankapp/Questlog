@@ -30,24 +30,24 @@ var SETS = (function () {
       legs: ['Greaves of Get It Done', ['say_no', 'routine_armor', 'momentum', 'rest_day'], 'They do not know the word later.'],
       boots: ['Boots With Claws', ['timeboxing', 'momentum', 'cold_shower', 'say_no'], 'Good grip on a slippery week.'],
       trinket: ['The Early Egg', ['one_percent', 'serendipity', 'eureka', 'clean_desk'], 'It hatches when you hand it in on time.'] } },
-    { id: 'hydra', name: 'Quiet Feed', crown: 'trinket', color: '#2fb58a', line: 'Many heads. One thing at a time.', bonus: [['crit', 1], ['atk', 3], ['crit', 1.5]], p: {
-      weapon: ['Three Heads, One Staff', ['deep_work', 'flow_state', 'clutch_focus', 'risk_taker'], 'They finally agree on something.'],
-      helm: ['Hood of Deep Focus', ['digital_detox', 'pattern_spotter', 'clutch_focus', 'boundaries'], 'Nobody pings a cobra.'],
+    { id: 'hydra', name: 'Quiet Feed', crown: 'trinket', color: '#2fb58a', line: 'Deep in the woods. Not one bar of signal.', bonus: [['crit', 1], ['atk', 3], ['crit', 1.5]], p: {
+      weapon: ['Scythe of Silence', ['deep_work', 'flow_state', 'clutch_focus', 'risk_taker'], 'One swing and every notification stops.'],
+      helm: ['Hood of Deep Focus', ['digital_detox', 'pattern_spotter', 'clutch_focus', 'boundaries'], 'Nobody pings a forest.'],
       chest: ['Breastplate of One Tab', ['digital_detox', 'clean_desk', 'boundaries', 'checklist_zen'], 'All the other tabs are closed. It is lovely.'],
-      legs: ['No Scroll Greaves', ['digital_detox', 'say_no', 'stretching', 'momentum'], 'The only thing going down is the serpent.'],
-      boots: ['Offline Boots', ['digital_detox', 'daily_walk', 'fortune_favors', 'momentum'], 'No signal here. Good.'] } },
+      legs: ['No Scroll Greaves', ['digital_detox', 'say_no', 'stretching', 'momentum'], 'The only thing going down is the sun.'],
+      boots: ['Offline Boots', ['digital_detox', 'daily_walk', 'fortune_favors', 'momentum'], 'They walk so softly that nobody gets a ping.'] } },
     { id: 'golem', name: 'Open Door', crown: 'chest', color: '#4fc9b8', line: 'Solid as a rock. Goes out anyway.', bonus: [['hp', 3], ['def', 3], ['hp', 4]], p: {
       weapon: ['The Big Knock Hammer', ['iron_will', 'cold_shower', 'hard_first', 'risk_taker'], 'Knock first. It is polite, and very loud.'],
       helm: ['Helm of the First Step', ['open_door', 'boundaries', 'gratitude', 'beginners_luck'], 'You look out of an open door all day.'],
       legs: ['Greaves of New Ground', ['routine_armor', 'daily_walk', 'open_door', 'stretching'], 'Heavy, until you start walking.'],
       boots: ['Doorstep Boots', ['open_door', 'daily_walk', 'beginners_luck', 'momentum'], 'You always stand on the good side of the door.'],
       trinket: ['Key to Somewhere New', ['open_door', 'eureka', 'network', 'beginners_luck'], 'It fits every door you have been avoiding.'] } },
-    { id: 'wraith', name: 'Good Enough', crown: 'weapon', color: '#3fa3ae', line: 'Broken, mended, already behind you.', bonus: [['atk', 2], ['crit', 1], ['atk', 3]], p: {
-      helm: ['Helm of Nobody Is Perfect', ['pattern_spotter', 'journaling', 'clutch_focus', 'gratitude'], 'The mask cracked. Nobody saw it, nobody sees anything.'],
+    { id: 'wraith', name: 'Good Enough', crown: 'weapon', color: '#d04a4a', line: 'Broken, mended, already behind you.', bonus: [['atk', 2], ['crit', 1], ['atk', 3]], p: {
+      helm: ['Helm of Nobody Is Perfect', ['pattern_spotter', 'journaling', 'clutch_focus', 'gratitude'], 'A piece of the brim is missing. It still keeps the rain out.'],
       chest: ['Breastplate of Beautiful Cracks', ['gratitude', 'rest_day', 'clean_desk', 'no_zero_day'], 'Every crack is where some gold got in.'],
       legs: ['Greaves of the Rough Draft', ['one_percent', 'momentum', 'stretching', 'say_no'], 'One piece is missing. Nobody noticed.'],
       boots: ['Boots of Out the Door', ['momentum', 'showing_up', 'pomodoro', 'one_percent'], 'They left before they were finished. Nobody heard them go.'],
-      trinket: ['The Mended Star', ['ship_it', 'gratitude', 'eureka', 'compound'], 'You throw it away. It comes back.'] } },
+      trinket: ['The Mended Mask', ['ship_it', 'gratitude', 'eureka', 'compound'], 'It broke once. Now it is scarier.'] } },
     { id: 'critic', name: 'Kind Words', crown: 'legs', color: '#ee7f8c', line: 'Talks to you like a friend.', bonus: [['hp', 3], ['luck', 1], ['hp', 4]], p: {
       weapon: ['Kind Regards, the Bow', ['deep_work', 'ship_it', 'flow_state', 'gratitude'], 'The arrow is a letter. It always lands gently.'],
       helm: ['Crown of Second Chances', ['gratitude', 'journaling', 'open_door', 'clutch_focus'], 'It opens a little more every time you try again.'],

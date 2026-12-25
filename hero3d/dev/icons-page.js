@@ -26,8 +26,8 @@ function build(slot,kind,r,id){C.hair=MARK;C.skin=kind==='shorts'?KEEP.skin:MARK
 function build2(slot,kind,r,id){const e=norm(slot,{kind,rarity:r,name:kind,seed:id||kind,id}),eq={helm:null,chest:null,legs:null,boots:null,weapon:null,trinket:null};eq[slot]=e;const p=(MYTH[id]||PARTS[slot]).build({...e,colors:{},eq,tier:Math.min(3,r)});if(!p||!p.add)return null;
   const fig=figure(),J=rig(fig),by={};Object.keys(p.add).forEach(a=>{if(!J[a])return;by[a]=[].concat(p.add[a]).filter(Boolean);by[a].forEach(m=>J[a].add(m));});if(p.pose)p.pose(J,fig);J.root.updateMatrixWorld(true);
   if(p.tick)p.tick(.6);strip(J.root);/* an icon shows the item only: loose particles stay out */J.root.traverse(m=>{if(m.userData.fx)m.visible=false;});
-  /* a charm with something wide around the hero (a tide, a tail): only the charm, or it would be tiny. e_hydra keeps its serpents, together they draw the eye */
-  if(MYTH[id]&&slot==='trinket'&&id!=='e_hydra'){J.root.updateMatrixWorld(true);const b=new THREE.Box3(),s=new THREE.Vector3();J.root.traverse(m=>{if(m.isMesh&&!m.userData.fx&&(b.setFromObject(m,true).getSize(s),Math.max(s.x,s.z)>.9||(/_sunk/.test(id)&&(b.max.y<1.75||Math.abs(b.min.x+b.max.x)>.6))))m.visible=false;});}
+  /* a charm with something wide around the hero (a tide, a tail): only the charm, or it would be tiny. */
+  if(MYTH[id]&&slot==='trinket'){J.root.updateMatrixWorld(true);const b=new THREE.Box3(),s=new THREE.Vector3();J.root.traverse(m=>{if(m.isMesh&&!m.userData.fx&&(b.setFromObject(m,true).getSize(s),Math.max(s.x,s.z)>.9||(/_(sunk|hydra)/.test(id)&&(b.max.y<1.75||Math.abs(b.min.x+b.max.x)>.6))))m.visible=false;});}
   return {J,by};}
 /* separate blobs in the picture. Keeps those of at least 1.5% of the biggest one (or only the biggest) */
 function islands(one){const c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(R.domElement,0,0);const D=x.getImageData(0,0,S,S).data,L=new Int32Array(S*S),st=[],B=[null];

@@ -104,7 +104,7 @@ jobs:
           grep -n "storeFile" android/app/build.gradle
           cd android
           # compile errors also go out as annotations, so they can be read on the run page
-          ./gradlew assembleDebug --no-daemon -q > ../build.log 2>&1 || { cat ../build.log; grep -E "error:|\.java:[0-9]+|AAPT|What went wrong" ../build.log | head -15 | while IFS= read -r l; do echo "::error::$l"; done; exit 1; }
+          g(){ ./gradlew assembleDebug --no-daemon -q > ../build.log 2>&1; }; g || { sleep 60; g; } || { sleep 120; g; } || { cat ../build.log; grep -E "error:|\.java:[0-9]+|AAPT|What went wrong" ../build.log | head -15 | while IFS= read -r l; do echo "::error::$l"; done; exit 1; }
           cp app/build/outputs/apk/debug/app-debug.apk ../LifeQuestlog.apk
           cd .. && unzip -l LifeQuestlog.apk | grep -E "assets/public/(index.html|app-boot.js|app-native.js|capacitor.js)|res/layout/quest_widget.xml"
           # the same file under the new name; the old name stays for phones that still ask for it

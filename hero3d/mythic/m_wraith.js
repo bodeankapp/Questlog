@@ -1,5 +1,4 @@
-/* Good Enough, the Blade: a katana of porcelain that broke, was mended with gold and never finished. The point is only drawn: a golden line where it could have gone on.
-   Its sheath hangs at his left hip. katana() and sheath() are shared with the Beyond version (e_wraith.js). */
+/* Good Enough, the Blade: a straight sword of black steel with a dragon engraved along the flat. Its sheath hangs at his left hip. sheath(), tsuka(), curve() and shards() are shared with e_wraith.js. */
 import {THREE,geo,loft,gem,mesh,group,float,tile,bar,shine,line,grip,pipe,wield,fx} from './_forge.js';
 import {reach} from '../parts/weapon.js';import {HOLD} from '../body.js';
 /* a throwing knife, point down; also in the straps of the set (sets/wraith.js) */
@@ -27,21 +26,43 @@ export function tsuka(y0,y1,c,trim,{r=.050}={}){const o=grip(y0,y1,r,{wrap:c,tri
 export function sheath({main=INK,ring='#f3f1ea',trim=GOLD,cord='#1d7f86',P=[[.40,.10,.36],[.475,-.02,.10],[.53,-.16,-.20],[.55,-.32,-.52],[.52,-.44,-.80]],w=.060}={}){const V=new THREE.CatmullRomCurve3(P.map(p=>new THREE.Vector3(...p))),seg=(a,b,n,r,c)=>M(pipe(Array.from({length:n+1},(_,i)=>[...V.getPoint(a+(b-a)*i/n).toArray(),r]),{n:6,flat:.62}),c);
   return [seg(0,1,7,w,main),seg(0,.045,1,w*1.22,trim),seg(.95,1,1,w*1.14,trim),seg(.12,.19,1,w*1.12,ring),seg(.21,.225,1,w*1.16,trim),seg(.55,.62,1,w*1.12,ring),seg(.64,.655,1,w*1.16,trim),
     /* the cord */M(pipe([[...V.getPoint(.23).toArray(),.020],[.55,-.16,.04,.018],[.56,-.30,-.02,.016],[.54,-.42,.0,.022],[.54,-.50,.0,0]],{n:4}),cord,{jit:.2})];}
-/* low guard: blade down and behind him, thumb to the pommel */
-/* in the whole set: drawn over the shoulder, the blade across the moon, clear of the armour */
-export const HIGH={at:[-.74,2.62,.0],el:[-1.6,2.1,-.1],dir:[.82,.56,-.10],face:[0,.2,1]};
-export const inSet=o=>{const E=o.eq||{};return ['helm','chest','legs','boots','trinket'].every(k=>/^s_wraith_/.test((E[k]||{}).id||''));};
 export const LOW={at:[-.62,1.60,.32],el:[-1.25,1.66,-.45],dir:[-.45,-.82,-.32],face:[-.35,.35,-1],rev:true};
 export const guard=(W,o)=>{const p=W.pose;/* the free hand rests on the sheath at his hip, thumb by the mouth */W.grips=[...W.grips,'L'];W.pose=(J,f)=>{p(J,f);const G=[[.47,1.58,.30],[1.15,1.50,-.50],[.22,-.42,-.88]],y=J.hips.position.y-1.44,k=(f.hp+1)/2;reach(J,'L',[G[0][0]*k,G[0][1]+y,G[0][2]*(f.dp+1)/2],[G[1][0],G[1][1]+y,G[1][2]],new THREE.Vector3(...G[2]).normalize(),f);};return W;};
-export function build(o){const S=[],L=[],K=curve(),END=.86;
-  const CUT=[[0,0],[.13,.20],[.33,.26],[.44,.52],[.66,.60],[.76,.83],[.86,.90]];S.push(...shards(K,CUT,{colour:i=>[[WHITE,'#fffdf6'],[CEL,'#dcece5'],[WHITE,'#fffdf6'],[INK,'#e9f1ea'],[WHITE,'#fffdf6'],[CEL,'#f3f7f0']][i]}),seam(K,END,.040,.010),...veins(K,CUT));
-  /* what is missing is one golden line, and two splinters that found their place */
-  const g=(P,w=.012,d=.014)=>M(bar(P,P.map((_,i)=>w*(i===P.length-1?.5:1)),d),GOLD);S.push(g([K.at(END-.02,-.93),K.at(.92,-.86),K.at(.97,-.50),K.at(1.03,.78)]),g([K.at(END-.03,.93),K.at(.94,.92),K.at(1.03,.80)]),g([K.at(.93,.90),K.at(.955,-.55)],.007,.009));
-  L.push(float([0,0,0],{bob:[.2,.012,0]},...[[.905,.12,.034],[.965,.28,.024]].flatMap(([u,s,r],i)=>{const [x,y]=K.at(u,s),p=[[-r,-r],[r*.9,-r*.8],[r*.7,r],[-r*.5,r*.9]].map(q=>[x+q[0],y+q[1]*1.2]),[e,f]=tile({pts:p,c:[x,y]},.026);return [M(e,GOLD),M(f,i?CEL:WHITE)];})));
-  /* gold collar, small guard with a bite out of it, mended too */
-  S.push(M(loft([{y:.10,rx:.066,rz:.036},{y:.20,rx:.092,rz:.040},{y:.225,rx:.088,rz:.038}],{n:4,rot:Math.PI/4}),GOLD),...tsuba(.150,.095,WHITE,GOLD,{bite:i=>[1,.98,1.03,.86,.97,1.02,1,.99,1.03,1,.9,1.01][i]}));
-  [[.3,1],[1.9,.9],[3.4,1],[5.0,.8]].forEach(([a,k])=>S.push(M(pipe([[Math.cos(a)*.150,.122,Math.sin(a)*.150,.008],[Math.cos(a+.2)*.10*k,.124,Math.sin(a+.2)*.10*k,.007],[Math.cos(a)*.06,.124,Math.sin(a)*.06,.003]],{n:3}),LIT,{kind:'glow'})));
-  S.push(...tsuka(-.50,.075,INK,GOLD));
-  const t=group(group(M(gem(.028,1.2),GOLD,{at:[0,-.03,0]}),mesh(loft([{y:-.30,rx:.046,rz:.046},{y:-.20,rx:.036,rz:.036},{y:-.06,rx:.018,rz:.018}],{n:5,jag:.08}),'#1d7f86',{jit:.22})));t.position.set(0,-.565,0);t.userData.live=true;
-  const f=fx('petal',{color:'#4a5488',color2:'#171b36',n:5,at:[.05,1.2,0],size:[.3,.9,.2],scale:.50,speed:.8,seed:2}),q=fx('stardust',{color:'#fff0b0',color2:'#f0a828',n:12,pts:[.2,.4,.6,.8,.95].map(u=>[...K.mid(u),0]),size:[.10,.22,.10],scale:.80,speed:.7,seed:4});L.push(f.o,q.o);
-  const W=wield({o:S,fl:L,hang:t,hold:inSet(o)?HIGH:LOW,ticks:[f.tick,q.tick]});W.add.belt=[group(sheath())];return guard(W,o);}
+/* a straight blade: black steel, a bright cutting edge with a wavy temper line, slanted point. Returns [meshes]; at(u,s) as in curve() */
+export const STRAIGHT={y:.19,len:1.72,w:.080};
+export function steel(K,{flat='#1b1c26',edge='#e9edf4',temper='#8f97ab',d=.034,tip=.875}={}){const n=14,R=.02,end=s=>tip+(1-tip)*Math.pow((s+1)/2,.9),E=[],T=[],F=[];
+  const wav=i=>-.50+(i%2?.16:-.08)+.05*Math.sin(i*2.3),P=(i,s,z)=>{const u=i/n*end(s);return [...K.at(u,s),z];};
+  for(const z of [1,-1])for(let i=0;i<n;i++){const q=(L,a,b,c,e)=>z>0?L.push(...a,...b,...c,...a,...c,...e):L.push(...a,...c,...b,...a,...e,...c);
+    q(E,P(i,-1,0),P(i,wav(i),d*.55*z),P(i+1,wav(i+1),d*.55*z),P(i+1,-1,0));q(T,P(i,wav(i),d*.55*z),P(i,-.12,d*z),P(i+1,-.12,d*z),P(i+1,wav(i+1),d*.55*z));q(F,P(i,-.12,d*z),P(i,1,d*.8*z),P(i+1,1,d*.8*z),P(i+1,-.12,d*z));}
+  for(let i=0;i<n;i++)F.push(...P(i,1,d*.8),...P(i,1,-d*.8),...P(i+1,1,-d*.8),...P(i,1,d*.8),...P(i+1,1,-d*.8),...P(i+1,1,d*.8));
+  for(const z of [1,-1]){const A=P(n,-1,0),B=P(n,wav(n),d*.55*z),D=P(n,-.12,d*z),H=P(n,1,d*.8*z),c=[...K.at(1.0,1),0];E.push(...A,...B,...c,...B,...D,...c,...D,...H,...c);}
+  return [mesh(geo(E),edge,{kind:'metal',jit:.04,grad:0}),mesh(geo(T),temper,{kind:'metal',jit:.10,grad:0}),mesh(geo(F),flat,{kind:'metal',jit:.10,grad:.1})];}
+/* the engraving: a dragon climbs the flat of the blade, head to the point, with flames between the bends */
+export function dragon(K,{c='#ff4a24',c2='#ffc65a',z=.041,u0=.075,u1=.77,bends=4}={}){const mid=.44,A=.40,at=(u,s)=>K.at(u,s),B=t=>{const u=u0+(u1-u0)*t;return at(u,mid+A*(1-.25*t)*Math.sin(t*Math.PI*2*bends/2));},N=44,o=[],L=(P,w,k=c)=>o.push(mesh(line(P,w,z),k,{kind:'glow',jit:.05}));
+  L(Array.from({length:N+1},(_,i)=>{const t=i/N;return [...B(t),.2+1.0*Math.sin(Math.min(1,t*1.15)*Math.PI*.60)];}),.0150);
+  /* a row of spines along the whole back */
+  for(let i=0;i<20;i++){const t=.10+i*.0405,p=B(t),q=B(t-.02),dx=p[0]-q[0],dy=p[1]-q[1],l=Math.hypot(dx,dy),w=.016+.016*t;L([[p[0]+dy/l*.008,p[1]-dx/l*.008,1.2],[p[0]+dy/l*w*1.5-dx/l*.018,p[1]-dx/l*w*1.5-dy/l*.018,.1]],.0085,c2);}
+  /* four legs with open claws */
+  [[.27,1],[.45,-1],[.63,1],[.80,-1]].forEach(([t,k])=>{const p=B(t),u=(p[1]-K.at(0,mid)[1])/(K.at(1,mid)[1]-K.at(0,mid)[1]),s0=mid+A*Math.sin(t*Math.PI*bends)*(1-.25*t),e=mid+k*.10-Math.sign(s0-mid)*.30,J=[u+.030,(s0+e)/2],F=[u+.012,e];L([[...p,1.5],[...at(...J),1.2],[...at(...F),.9]],.010);[-.022,-.004,.016].forEach((q,i)=>L([[...at(...F),1],[...at(F[0]+q-.010,F[1]-Math.sign(s0-mid)*(.20-.05*(i!==1))),.1]],.0075,c2));});
+  /* head: long open jaw, brow, two antler horns, a burning mane and whiskers */
+  const H=u1,E=(P,w,k)=>L(P.map(([u,v,q])=>[...at(H+u,mid+v),q]),w,k);
+  E([[-.030,0,1.5],[.010,.10,2.3],[.040,.20,1.9],[.066,.26,1.1],[.088,.16,.5]],.0135);E([[.004,-.10,1.8],[.036,-.30,1.2],[.062,-.42,.6],[.072,-.34,.1]],.0125);
+  E([[.046,.12,1],[.054,.02,.1]],.009,'#fff3c8');E([[.066,.18,1],[.070,.04,.1]],.009,'#fff3c8');
+  E([[.016,.24,1.2],[-.014,.44,1],[-.050,.50,.6],[-.078,.40,.1]],.011,c2);E([[-.022,.46,.9],[-.030,.62,.1]],.009,c2);
+  [[-.10,-.34],[-.02,-.46],[.06,-.40]].forEach(([v,w],i)=>E([[-.004-.006*i,v,1.3],[-.040,(v+w)/2,1],[-.080+.012*i,w,.1]],.010,c2));E([[.072,.26,.7],[.060,.46,.6],[.034,.52,.1]],.007,c2);
+  [1,-1].forEach(q=>o.push(mesh(gem(.012,1.2),'#fff8dc',{kind:'glow',at:[...at(H+.026,mid+.19),q*(z+.006)]})));
+  /* old signs by the hilt */
+  [[.022,.8],[.040,.55],[.058,.8]].forEach(([u,w])=>L([[...at(u,mid-w*.6),.5],[...at(u,mid+w*.6),1]],.007,c2));return o;}
+/* six-petal guard of black iron in a gold rim, with cut-outs that glow */
+export const guardOf=(R,c,rim,hot)=>{const n=24,r=i=>R*(1+.10*Math.cos(i/n*6*6.2832)),P=k=>Array.from({length:n},(_,i)=>[Math.cos(i/n*6.2832)*r(i)*k,Math.sin(i/n*6.2832)*r(i)*k*.82]).reverse();
+  return [M(loft([{y:.092,pts:P(.95)},{y:.118,pts:P(1)},{y:.146,pts:P(.95)}]),c),M(pipe(Array.from({length:n+1},(_,i)=>[Math.cos(i/n*6.2832)*r(i%n),.119,Math.sin(i/n*6.2832)*r(i%n)*.82,.017]),{n:4}),rim),...Array.from({length:6},(_,i)=>{const a=(i+.5)/6*6.2832;return mesh(gem(.022,1),hot,{kind:'glow',at:[Math.cos(a)*R*.66,.142,Math.sin(a)*R*.55],scale:[1,.5,1]});})];};
+export const INKED='#15151d',RED='#a81c28',HOT='#ff5a2c';
+export const RSHEATH={main:'#17171f',ring:RED,trim:'#e2a53c',cord:RED,P:[[.40,.10,.36],[.47,.0,.10],[.54,-.11,-.20],[.61,-.22,-.52],[.67,-.32,-.84]],w:.062};
+/* P: colours of the blade, so the Forever version can be the same sword in white */
+export function katana(o,{len=STRAIGHT.len,w=STRAIGHT.w,metal={},ink={},wrap=RED,guard:gd=INKED,hot=HOT,au='#e8ab3e',fxs=[],sheathOf=RSHEATH}={}){const S=[],L=[],K=curve({...STRAIGHT,len,w,bend:0});S.push(...steel(K,metal),...dragon(K,ink));
+  /* collar with a stepped edge, guard, crimson wrap over gold */
+  S.push(M(loft([{y:.13,rx:.080,rz:.038},{y:.235,rx:.112,rz:.046},{y:.262,rx:.104,rz:.040}],{n:4,rot:Math.PI/4}),au),...guardOf(.158,gd,au,hot),...tsuka(-.54,.075,wrap,au,{r:.050}));
+  const cord=(x,l)=>mesh(loft([{y:-l,rx:.040,rz:.040},{y:-l*.62,rx:.034,rz:.034},{y:-l*.45,rx:.014,rz:.014},{y:-.02,rx:.012,rz:.012}],{n:5,jag:.08}),wrap,{jit:.2,at:[x,0,0]}),t=group(group(M(gem(.030,1.2),au,{at:[0,-.02,0]}),cord(-.03,.34),cord(.035,.26)));t.position.set(0,-.60,0);t.userData.live=true;
+  const f=fx('ember',{color:'#ffb060',color2:'#c81e12',n:12,pts:[.15,.35,.55,.75,.92].map(u=>[...K.mid(u),0]),size:[.12,.24,.12],scale:.70,speed:.7,seed:4});L.push(f.o);const E=fxs.map(q=>fx(...q(K)));E.forEach(e=>L.push(e.o));
+  const W=wield({o:S,fl:L,hang:t,hold:LOW,ticks:[f.tick,...E.map(e=>e.tick)]});W.add.belt=[group(sheath(sheathOf))];return guard(W,o);}
+export const build=o=>katana(o);

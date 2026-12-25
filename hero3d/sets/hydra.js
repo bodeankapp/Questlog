@@ -1,77 +1,102 @@
-/* The Hydra's set: jade serpents that finally look the same way. Scales of jade, gold seams, calm teal light in every eye. Crown piece: Fang of the Quiet Feed (mythic/m_hydra.js). */
-import {THREE,geo,loft,mesh,group,place,PI,kit,arc,on,outward,strip,cut,star,lit,light,halo,live,swing,paintBy,ramp,gem,plate,lerp,sat,pipe,hull,rng,blend,feather,grid,
-  G,trunk,collar,skirts,loin,cloak,yoke,buckle,hose,thigh,greave,onKnee,TOES,footOf,soleOf,shaft,under,legAt,TH,SH,hoodAndEyes,grip,wield,box,fx} from './_kit.js';
-const S={jade:'#2f9a74',jade2:'#1d6f5c',mint:'#8fe0b0',belly:'#d9d3a0',gold:'#e0b04a',deep:'#0b3440',cloth:'#0f4f55',teal:'#23d3c4',lo:'#0b7f86',hi:'#9ffbe4',eye:'#fff3a8'},M=mesh;
-const SC=cut([[0,-.090],[.058,-.020],[.036,.055],[-.036,.055],[-.058,-.020]],.024,0,[0,-.030]);
-const tone=(i,j=0)=>(i*5+j*3)%11===0?S.jade:j%2?'#124c4c':'#186458';
-/* neck of a serpent along points [x,y,z,r]: jade back, pale belly on the side it looks to */
-const neck=(P,{n=6,seed=1,look=[0,0,1],m=3}={})=>{const V=new THREE.CatmullRomCurve3(P.map(p=>new THREE.Vector3(p[0],p[1],p[2]))),k=(P.length-1)*m,L=[];for(let i=0;i<=k;i++){const u=i/k,p=V.getPoint(u),f=u*(P.length-1),j=Math.min(P.length-2,Math.floor(f));L.push([p.x,p.y,p.z,lerp(P[j][3],P[j+1][3],f-j)*(i%2?1.06:.97)]);}
-  const pts=L.map(p=>new THREE.Vector3(p[0],p[1],p[2])),D=new THREE.Vector3(...look);return paintBy(pipe(L,{n,seed}),(x,y,z)=>{let b=0,d=9;pts.forEach((p,i)=>{const e=Math.hypot(p.x-x,p.y-y,p.z-z);if(e<d){d=e;b=i;}});const s=(x-pts[b].x)*D.x+(y-pts[b].y)*D.y+(z-pts[b].z)*D.z;return new THREE.Color(s>L[b][3]*.45?S.belly:(b%5===0)?S.mint:b%5<3?S.jade:S.jade2);},{...G,jit:.12,grad:0});};
-/* a head: long wedge, gold brow, lit eyes, small fangs, a little frill. Looks along +z */
-export const viper=(s,{frill=1,open=.10}={})=>{const sec=(z,x,t,b)=>({z:z*s,h:[[.004*s,t*s],[x*.62*s,t*.88*s],[x*s,(t+b)/2*s],[x*.8*s,b*s]]}),q=[M(hull([sec(-.12,.060,.055,-.030),sec(0,.120,.082,-.022),sec(.10,.108,.066,-.016),sec(.21,.066,.040,-.012),sec(.27,.040,.018,-.012)],{seed:2}),S.jade,{...G,jit:.13,grad:.2}),
-    place(group(M(hull([sec(-.08,.050,.0,-.040),sec(.06,.092,.0,-.044),sec(.20,.050,.0,-.030),sec(.25,.030,.0,-.018)],{seed:3}),S.belly,{...G,jit:.1})),[0,-.026*s,0],[open*2.2,0,0])];
-  [1,-1].forEach(d=>{q.push(M(cut([[.034,.0],[.004,.022],[-.036,.006],[.002,-.018]].map(p=>[p[0]*s,p[1]*s]),.014*s,0),S.eye,{kind:'glow',at:[d*.092*s,.046*s,.095*s],rot:[-.55,d*.72,-d*.30],scale:1.35}),M(pipe([[d*.030*s,.080*s,.175*s,.010*s],[d*.082*s,.084*s,.085*s,.020*s],[d*.110*s,.085*s,-.03*s,.014*s],[d*.130*s,.120*s,-.13*s,0]],{n:4}),S.gold,G),M(pipe([[d*.030*s,-.012*s,.215*s,.010*s],[d*.030*s,-.070*s,.225*s,0]],{n:3}),'#f3f0dc',{jit:.02}));
-    if(frill)[[.35,.20],[.85,.17],[1.4,.13]].forEach(([a,l],i)=>q.push(paintBy(pipe([[d*.07*s,.01*s,-.04*s,.026*s],[d*(.07+Math.cos(a)*l*.6)*s,(.01+Math.sin(a)*l*.6)*s,-.10*s,.020*s],[d*(.07+Math.cos(a)*l*1.1)*s,(.01+Math.sin(a)*l*1.1)*s,-.19*s,0]],{n:4,flat:.5,seed:i}),(x,y,z)=>new THREE.Color(blend(S.jade2,S.teal,sat(-z/s/.19))),{...G,jit:.1,grad:0})));});
-  return group(q);};
-/* put a head at the end of a neck, looking along dir */
-const crown=(o,at,dir,up=[0,1,0])=>{const m=new THREE.Matrix4(),z=new THREE.Vector3(...dir).normalize(),x=new THREE.Vector3(...up).cross(z).normalize(),y=z.clone().cross(x);o.quaternion.setFromRotationMatrix(m.makeBasis(x,y,z));o.position.set(...at);return o;};
-export function helm(o){const X=kit(o),H='head',E=hoodAndEyes(o,2,'#0f3d46');X.put(H,E.head);X.ticks.push(E.tick);const Q=[];
-  /* the hood of a cobra spreads behind the head: ribs of gold, lit marks */
-  const W=[[.06,.15,-.13],[.20,.36,-.18],[.38,.54,-.21],[.58,.62,-.22],[.78,.52,-.20],[.96,.30,-.15],[1.08,.03,-.09]],rows=W.map(([y,w,z])=>[-1,-.72,-.40,0,.40,.72,1].map(u=>[u*w,y-.09*u*u+(y>.9?.03*Math.cos(u*3):0),z-.035*(1-u*u)+(Math.abs(u)>.9?.06:0)])),hc=ramp([[0,S.jade2],[.45,S.jade],[.8,S.mint],[1,S.gold]]);
-  Q.push(paintBy(geo(grid(rows)),(x,y)=>hc(Math.pow(Math.min(1,Math.abs(x)/.50),1.4)),{...G,jit:.14,grad:0}),paintBy(geo(grid(rows.map(r=>r.map(p=>[p[0]*.985,p[1],p[2]-.030])))),(x,y)=>hc(Math.pow(Math.min(1,Math.abs(x)/.56),1.2)),{...G,jit:.12,grad:0}),...[0].map(u=>M(pipe(W.slice(0,6).map(([y,w,z],i)=>[u*w,y-.09*u*u,z-.035*(1-u*u)-.045,i===0||i===5?.003:.016]),{n:3}),S.gold,G)),...[[-.26,.58,.17],[.26,.58,.17]].map(([x,y,R])=>place(group(M(cut([[-R,0],[0,R*.62],[R,0],[0,-R*.62]],.03),S.gold,G),lit(cut([[-R*.66,0],[0,R*.40],[R*.66,0],[0,-R*.40]],.045),S.lo,S.hi),M(cut([[-R*.12,0],[0,R*.40],[R*.12,0],[0,-R*.40]],.05),S.deep,{grad:0})),[x,y,-.262],[0,PI+Math.sign(x)*-.10,0])));
-  [1,-1].forEach(d=>{Q.push(M(pipe(W.map(([y,w,z],i)=>[d*w,y-.05,z+.05,i===6?0:.020]),{n:4}),S.gold,G));[[.40,.40,.070],[.60,.45,.090],[.80,.34,.065]].forEach(([y,x,r])=>Q.push(place(group(M(cut([[-r,0],[-r*.4,r*.62],[r*.4,r*.62],[r,0],[r*.4,-r*.62],[-r*.4,-r*.62]],.018),S.gold,G),lit(cut([[-r*.62,0],[0,r*.42],[r*.62,0],[0,-r*.42]],.030),S.lo,S.hi),M(cut([[-r*.12,0],[0,r*.40],[r*.12,0],[0,-r*.40]],.036),S.deep,{grad:0})),[d*x,y,-.175-.02*(y>.6)],[0,-d*.10,d*.12])));});
-  /* scaled cap, gold brow */
-  Q.push(M(arc([{y:.66,rx:.03,rz:.03,z:-.02},{y:.625,rx:.17,rz:.185,z:-.02},{y:.52,rx:.265,rz:.285,z:-.02},{y:.40,rx:.292,rz:.312,z:-.012}],{n:10}),S.jade2,{...G,grad:.3}));[[.555,.245,.272,8,0],[.455,.285,.305,9,.5]].forEach(([y,rx,rz,n,h],j)=>{for(let i=0;i<n;i++){const a=(i+h)/n*2*PI,m=M(SC,tone(i,j),{...G,seed:i+j*9,jit:.14,scale:1.25});m.position.set(Math.sin(a)*rx,y,Math.cos(a)*rz-.014);m.rotation.order='YXZ';m.rotation.set(j?-.12:-.62,a,0);Q.push(m);}});
-  Q.push(M(arc([{y:.405,rx:.305,rz:.325,z:-.012,dip:.03},{y:.35,rx:.314,rz:.334,z:-.012,dip:.035},{y:.345,rx:.28,rz:.30,z:-.012,dip:.035}],{a0:-1.9,a1:1.9,n:8}),S.gold,G),...[1,-1].map(d=>M(arc([{y:.35,rx:.305,rz:.32,z:-.01},{y:.20,rx:.300,rz:.315,z:-.01},{y:.09,rx:.262,rz:.275,z:-.01}],{a0:d*1.02,a1:d*1.9,n:3,teeth:.03}),S.jade,{...G,grad:.3})));
-  /* one serpent lies over the crown and looks where he looks */
-  Q.push(neck([[0,.36,-.33,.045],[0,.58,-.27,.066],[0,.70,-.08,.070],[0,.655,.10,.062]],{look:[0,-1,0]}),place(viper(1.05,{frill:0}),[0,.600,.215],[.20,0,0]));
-  X.put(H,group(Q));X.fx(H,fx('mote',{color:'#c8fff2',color2:'#22b8b0',n:5,at:[0,.62,-.05],r:.50,size:[1,.5,1],speed:.5,scale:.65,seed:3}));
-  return X.out(['hair']);}
-export function chest(o){const X=kit(o),{put,both}=X,T='torso';
-  trunk(X,{under:S.deep,sleeve:S.cloth,plate:S.jade2,plate2:S.deep,trim:null,belt:'#123c40',arm:S.cloth},{lames:0});
-  const scale=(y,a,i,j,f,k=1.15)=>outward(M(SC,tone(i,j),{...G,seed:i+j*11,jit:.14,scale:k}),y,a,f,.18);
-  [[.70,.75,3,.055],[.59,.62,4,.075],[.48,.66,4,.075],[.37,.60,4,.060],[.26,.62,4,.045],[.15,.60,4,.045]].forEach(([y,a0,n,f],j)=>{for(const d of [1,-1])for(let i=0;i<n;i++)put(T,scale(y,d*(a0+(i+(j%2)*.35)*.25),i,j,f));});
-  [[.68,5],[.54,5],[.40,5],[.26,5]].forEach(([y,n],j)=>{for(let i=0;i<n;i++)put(T,scale(y,PI+(i-(n-1)/2)*.40+(j%2)*.16,i,j,.055,1.35));});
-  /* pale belly rings in the middle, framed in gold */
-  [[.70,.30,.055],[.60,.36,.095],[.50,.36,.105],[.40,.33,.090],[.30,.31,.060],[.20,.30,.050],[.10,.30,.050]].forEach(([y,w,f],i)=>{const r=Y=>{const p=on(Y,PI/2,f),q=on(Y,0,f);return {rx:p[0],rz:q[2]};};put(T,M(arc([{y:y+.045,...r(y+.045)},{y:y-.050,...r(y-.05),dip:.02,k:.012},{y:y-.052,rx:r(y-.05).rx-.02,rz:r(y-.05).rz-.02,dip:.02}],{a0:-w,a1:w,n:4}),i%2?'#c4bd88':S.belly,{...G,grad:.25}));});
-  put(T,...[1,-1].map(d=>M(strip((u,v,e)=>on(v,u,e),[[d*.50,.80],[d*.40,.62],[d*.40,.46],[d*.35,.28],[d*.34,.04]],.040,.125-.0),S.gold,G)));
-  collar(X,S.jade2,S.gold,{h:.99});
-  /* shoulders: scaled domes, and out of each a neck that rises and watches. They sway, never at the same time */
-  both((s,d,i)=>{const j='arm'+s,A={a0:d*PI/2-2,a1:d*PI/2+2,n:6},f=P=>d>0?P:P.map(p=>[-p[0],...p.slice(1)]);
-    put(j,M(arc([{y:-.13,rx:.25},{y:-.25,rx:.275,dip:.04},{y:-.245,rx:.23}],{...A,teeth:.03}),S.jade2,{...G,grad:.3}),M(arc([{y:.21,rx:.05,x:-d*.10},{y:.165,rx:.18,x:-d*.05},{y:.05,rx:.275},{y:-.09,rx:.312,dip:.04},{y:-.085,rx:.26,dip:.04}],{...A,teeth:.03}),S.jade,{...G,jit:.15,grad:.35}),M(arc([{y:-.045,rx:.312,dip:.04},{y:-.095,rx:.325,dip:.045},{y:-.10,rx:.29,dip:.045}],A),S.gold,G));
-    {const P=[[.04,.12,-.04,.105],[.28,.26,-.16,.098],[.54,.34,-.14,.082],[.62,.44,.0,.066],[.60,.48,.08,.060]],w=live([neck(f(P),{seed:i+1,look:[-d*.3,0,1]}),crown(viper(1.45,{open:.16,frill:0}),[d*.60,.490,.15],[d*.55,-.16,1])]);put(j,w.o);X.ticks.push(t=>{w.i.rotation.z=.055*Math.sin(t*.9+i*2.2);w.i.rotation.x=.05*Math.sin(t*1.15+i);});}
-    /* forearm: a serpent coils round it */
-    const F='fore'+s,B={a0:d*PI/2-1.7,a1:d*PI/2+1.7,n:5};put(F,M(arc([{y:.04,rx:.160},{y:-.10,rx:.182},{y:-.30,rx:.165},{y:-.44,rx:.135}],{n:7}),S.deep),neck(Array.from({length:9},(_,k)=>{const u=k/8,a=u*2*PI*1.9;return [d*Math.sin(a)*(.205-.045*u),.05-.42*u,Math.cos(a)*(.205-.045*u),.020+.020*Math.sin(u*PI)];}),{n:4,look:[0,0,0]}),M(arc([{y:-.40,rx:.155},{y:-.42,rx:.180},{y:-.46,rx:.170},{y:-.465,rx:.13}],{n:7}),S.gold,G));});
-  /* a cape like shed skin: scales that fade into teal light */
-  const cc=ramp([[0,'#0c3a42'],[.45,'#13705f'],[.8,'#2fa98a'],[1,'#8ff0d2']]);yoke(X,'#0c3a42');cloak(X,{len:1.48,w0:.36,w1:.70,torn:.12,seed:31,split:.32,ny:7,paint:v=>cc(v)},K=>{const q=[];[.16,.30,.44,.58,.72,.86].forEach((v,j)=>[-.75,-.45,-.15,.15,.45,.75].forEach((u,i)=>{const U=u+(j%2)*.15,s=.085-.004*j,p=[[U,v-s*.8],[U+s,v],[U,v+s*.9],[U-s,v]].map(([a,b])=>K.at(a,Math.min(.97,b),.020));if(Math.abs(U)<.92)q.push(...p[0],...p[1],...p[2],...p[0],...p[2],...p[3]);}));return [paintBy(geo(q),(x,y)=>cc(sat((.25-y)/1.42)+.22),{...G,jit:.18,grad:0}),M(K.edge(.05,.014),S.gold,{jit:.12})];});
-  const wet=(x,y)=>cc(sat(.10+(-y)/.95));skirts(X,[[1.18,1.05,.64],[-1.18,1.05,.70],[2.45,1.1,.84],[-2.45,1.1,.78]],0,{paint:wet,torn:.14});
-  loin(X,{len:.74,w:.52,c:S.belly,torn:.02,dip:.10},at=>[...[.12,.26,.40,.54,.68,.82].map(v=>M(strip(at,[[-.95,v],[0,v+.045],[.95,v]],.018,.010),'#a99f68',{grad:0})),...[1,-1].map(d=>M(strip(at,[[d*.98,.02],[d*.98,.5],[d*.98,.96]],.030,.014),S.gold,G))]);
-  [.78,-.78,1.7,-1.7].forEach((a,q)=>[[-.08,3],[-.19,2],[-.30,1]].forEach(([y,n],j)=>{for(let i=0;i<n;i++){const A=a+(i-(n-1)/2)*.30,t=-(y-.03)/.8,s=1-Math.pow(Math.max(0,1-t),1.7),m=M(SC,tone(i,j+q),{...G,seed:i+j*7,scale:1.42,jit:.14});m.position.set(Math.sin(A)*(.40+.2*s),y,Math.cos(A)*(.317+.17*s));m.rotation.order='YXZ';m.rotation.set(-.14,A,0);put('belt',m);}}));
-  buckle(X,place(viper(.62),[0,.0,-.01],[.5,0,0]));
-  X.fx('back',fx('mote',{color:'#c8fff2',color2:'#22b8b0',n:9,at:[0,-.4,.2],r:.95,size:[2,1.3,1.6],speed:.5,scale:.7,seed:6}));
-  return X.out(['torso','upper','fore','skirt','scarf','beltbase']);}
-const coil=(at,y0,y1,turns,r0,off,d,{a=0,n=5,k=14}={})=>neck(Array.from({length:k},(_,i)=>{const u=i/(k-1),p=at(a+u*turns*2*PI,lerp(y0,y1,u),off);return [...p,r0*(.35+.65*Math.sin(Math.min(1,u*1.35)*PI*.5))];}),{n,look:[0,0,0],m:2});
-export function legs(o){const X=kit(o);hose(X,S.cloth,S.deep);X.both((s,d,i)=>{const L='leg'+s,N='shin'+s,a=legAt(TH,d),b=legAt(SH,d);
-    for(let j=0;j<4;j++)for(let k=0;k<4;k++){const m=M(SC,tone(k,j),{...G,seed:k+j*5,scale:1.22,jit:.14});m.position.set(...a(-.55+k*.60+(j%2)*.3,-.10-j*.125,.028));m.rotation.order='YXZ';m.rotation.set(.14,d*(-.55+k*.60+(j%2)*.3),0);X.put(L,m);}
-    /* a serpent winds up the shin and lays its head on the knee */
-    X.put(N,coil(b,-.46,-.02,1.62,.050,.050,d,{a:.9,k:16}),onKnee(d,group(place(viper(.92),[0,0,.0],[.75,0,0])),{y:.045,off:.055}),greave(d,[[-.10,.026,1.2,0],[-.28,.034,1.2,0],[-.46,.028,.9,0]],S.jade2));});
-  X.fx('hips',fx('mote',{color:'#c8fff2',color2:'#22b8b0',n:4,at:[0,-.75,0],r:.50,size:[1,.5,1],speed:.5,scale:.6,seed:7}));
+/* Quiet Feed: the king of the silent forest. Nothing under the hood but dark and two quiet eyes, antlers that carry small lights, a mantle of leaves, bark for armour and in the chest a seed that glows.
+   Crown piece: the Heartseed (mythic/m_hydra.js). The id stays 'hydra': the set is still the reward of that boss. */
+import {THREE,geo,loft,mesh,group,place,PI,kit,arc,on,strip,cut,lit,light,halo,live,swing,paintBy,ramp,gem,lerp,sat,pipe,hull,rng,blend,feather,grid,cape,
+  G,arms,grow,skirts,hose,onKnee,footOf,soleOf,shaft,under,legAt,TH,SH,pelvis,ringOf,hoodAndEyes,grip,wield,fx,hornOf,flip} from './_kit.js';
+const S={bark:'#4a382a',bark2:'#33261d',bark3:'#6b523a',moss:'#3f6630',moss2:'#6d9440',leaf:'#1f6b47',leaf2:'#124534',tip:'#58d88c',bone:'#e9e0c4',bone2:'#b8a988',dark:'#0c1713',cloth:'#142a22',glow:'#5dffa8',glow2:'#eafff0',lo:'#1f9a62'},M=mesh;
+const leafC=ramp([[0,S.leaf2],[.45,S.leaf],[.85,'#2f9a60'],[1,S.tip]]);
+/* one long leaf with a rib, hanging down from y=0 */
+export const leaf=(l,w,{seed=1,bend=.25,c=leafC}={})=>{const n=4,R=[];for(let i=0;i<=n;i++){const u=i/n,e=w*Math.pow(Math.sin(Math.PI*Math.min(1,.12+u*.88)),.8)*(i===n?0:1),z=bend*l*u*u;R.push([[-e,-l*u,z],[0,-l*u-.02*l,z+w*.34*(1-u)],[e,-l*u,z]]);}return paintBy(geo(grid(R)),(x,y)=>c(sat(-y/l)),{jit:.16,grad:0,seed});};
+/* a root or branch along points [x,y,z,r] */
+const root=(P,c=S.bark,o={})=>{const V=new THREE.CatmullRomCurve3(P.map(p=>new THREE.Vector3(p[0],p[1],p[2]))),k=(P.length-1)*3,L=[];for(let i=0;i<=k;i++){const u=i/k,p=V.getPoint(u),f=u*(P.length-1),j=Math.min(P.length-2,Math.floor(f));L.push([p.x,p.y,p.z,lerp(P[j][3],P[j+1][3],f-j)*(i%2?1.14:.90)]);}return M(pipe(L,{n:5,seed:o.seed||2}),c,{jit:.18,grad:.1,...o});};
+/* antlers: beam and tines from bark-dark to bone to light. k = palette [base, bone, tip] */
+export function antlers(k=['#3a2c1e','#cdbd94','#8dffc0'],{s=1}={}){const st=[[0,k[0]],[.22,k[1]],[.70,k[1]],[1,k[2]]],Q=[],tips=[],B=[[.13,.44,.04,.062],[.34,.66,-.04,.058],[.60,.82,-.04,.052],[.80,1.06,.04,.042],[.84,1.32,.14,.030],[.74,1.56,.20,0]],
+    T=[[[.24,.56,-.01,.044],[.24,.78,.16,.034],[.20,.96,.28,0]],[[.47,.75,-.05,.046],[.45,1.02,.0,.036],[.38,1.26,.04,.020],[.34,1.40,.06,0]],[[.70,.92,-.01,.042],[.95,1.02,.08,.032],[1.12,1.20,.14,0]],[[.81,1.15,.07,.036],[1.02,1.32,.10,.024],[1.10,1.52,.12,0]],[[.38,.69,-.04,.040],[.58,.64,-.14,.028],[.76,.72,-.22,0]]];
+  [1,-1].forEach((d,q)=>[B,...T].forEach((P,i)=>{const R=P.map(p=>[d*p[0]*s,(.44+(p[1]-.44)*s),p[2],p[3]]);Q.push(hornOf(R,st,{n:4,ridge:.10,seed:i+q*7}));tips.push(R[R.length-1].slice(0,3));}));return {Q,tips};}
+export function helm(o){const X=kit(o),H='head',Q=[];
+  const hc=ramp([[0,'#0f2c20'],[.6,'#1a5a3c'],[1,'#3fae6c']]);
+  /* a dark hood with leaves laid over it like feathers */
+  const hoodA={a0:PI-2.28,a1:PI+2.28,n:12};
+  Q.push(M(arc([{y:.80,rx:.02,rz:.02,z:-.16},{y:.70,rx:.17,rz:.19,z:-.08},{y:.50,rx:.31,rz:.34,z:-.03},{y:.20,rx:.345,rz:.36,z:-.02},{y:-.10,rx:.32,rz:.33,z:-.02}],hoodA),S.dark,{jit:.14}),
+    M(arc([{y:.82,rx:.02,rz:.02,z:-.16},{y:.715,rx:.185,rz:.215,z:-.06},{y:.60,rx:.275,rz:.32,z:-.01},{y:.50,rx:.325,rz:.375,z:.0}],{n:12,jag:.05,torn:.08,seed:4}),S.leaf2,{jit:.30}));
+  [[.68,.08,8,.36,.95],[.66,.14,9,.36,.60],[.52,.27,10,.40,.34],[.36,.33,11,.44,.18],[.16,.35,11,.40,.10]].forEach(([y,r,n,l,t],j)=>{for(let i=0;i<n;i++){const a=(i+(j%2)*.5)/n*2*PI;if(Math.cos(a)>.62)continue;const m=leaf(Math.cos(a)>.4?l*.62:l,.085,{seed:i+j*9,bend:-.05,c:hc});m.position.set(Math.sin(a)*r,y,Math.cos(a)*r-.04);m.rotation.order='YXZ';m.rotation.set(-t,a,0);Q.push(m);}});
+  const gr=(f,U,W)=>geo(grid(W.map(v=>U.map(u=>f(u,v,0))))),U=[-1.2,-.85,-.5,-.18,0,.18,.5,.85,1.2];
+  const fm=(u,v,e=0)=>{const w=Math.sin(Math.min(1,.40+v*.80)*PI*.5),n=Math.exp(-u*u*26);return [Math.sin(u)*(.250*w+e),-.10+.60*v,Math.cos(u)*(.235+.035*w+e)+.040*n*(v<.60&&v>.2?1:.35)+.014];},
+    onF=(x,y,e)=>fm(Math.asin(Math.max(-1,Math.min(1,x/.25))),(y+.10)/.60,e),
+    slit=(at,c,k,e,h=1)=>[1,-1].forEach(d=>{const P=[[.036,-.010],[.074,.008*h],[.130,.026],[.086,-.010*h]].map(([x,y])=>at(d*x*k,.232+y*k,e));Q.push(M(geo((d>0?[0,2,1,0,3,2]:[0,1,2,0,2,3]).flatMap(i=>P[i])),c,{kind:'glow',jit:0,grad:0}));});
+  /* nothing under the hood but dark and two quiet eyes */Q.push(M(gr((u,v)=>{const p=fm(u,v);return [p[0]*.98,p[1],p[2]-.030];},U,[0,.3,.6,1]),'#060c0a',{jit:.03,grad:0}));slit((x,y,e)=>{const p=onF(x,y,e);return [p[0],p[1],p[2]-.012];},S.glow2,.92,.0);
+  [[.80,.46,.50],[1.02,.44,.62],[1.28,.42,.60]].forEach(([a,y,l],k)=>[1,-1].forEach(d=>{const m=leaf(l,.080,{seed:k+d,bend:-.04,c:hc});m.rotation.order='YXZ';m.position.set(d*Math.sin(a)*.355,y,Math.cos(a)*.375);m.rotation.set(-.04,d*a,0);Q.push(m);}));
+  /* a crown of root round the brow, the antlers grow out of it */
+  Q.push(...[0,1].map(q=>root(Array.from({length:9},(_,k)=>{const a=PI+k/8*2*PI;return [Math.sin(a)*.322,.475+.028*Math.sin(k*2.1+q*3)-.02*q,Math.cos(a)*.345-.012,.030];}),q?S.bark:S.bark3,{seed:q+4})),place(lit(gem(.036,1.5),S.lo,S.glow2),[0,.475,.352]));
+  const A=antlers(undefined,{s:.86});Q.push(...A.Q);
+  /* moss where they grow, vines hanging between the tines, a small light in every tip */
+  [1,-1].forEach(d=>{Q.push(M(gem(.095,.8),S.moss,{at:[d*.17,.47,.03],jit:.25}),M(gem(.060,.8),S.moss2,{at:[d*.27,.54,.02],jit:.25}));
+    [[.40,.67,.18],[.58,.79,.26]].forEach(([x,y,l],i)=>X.put(H,swing([d*x,y,-.03],{x:.10,z:.16,s:1.1,p:i+d},M(pipe([[d*x,y,-.03,.008],[d*x+.012,y-l*.6,-.03,.006],[d*x,y-l,-.03,.003]],{n:3}),S.moss,{jit:.2}),...[.35,.65,.95].map((v,k)=>place(leaf(.075,.026,{seed:k,c:()=>new THREE.Color(k===2?S.tip:S.moss2)}),[d*x,y-l*v+.03,-.03],[0,0,(k%2?-1:1)*.5])))));});
+  const L=A.tips.map((p,i)=>group(M(gem(.026,1.25),S.glow2,{kind:'glow',jit:0,at:p}),halo(.115,S.glow,.62,[p[0],p[1],p[2]+.02],{n:5}))),lv=live(L,[0,0,0]);X.put(H,lv.o);
+  X.fx(H,fx('mote',{color:'#e6fff0',color2:'#3fe68c',n:14,at:[0,1.0,0],r:1.0,size:[2.2,1.2,1],speed:.45,scale:.8,seed:3}));
+  X.put(H,group(Q));return X.out(['hair','face']);}
+/* bark: a plate with splits; the rows go through arc() */
+const bark=(rows,A,c=S.bark)=>M(arc(rows,{...A,jag:.030}),c,{jit:.22,grad:.35});
+export function chest(o){const X=kit(o),{put,both}=X,T='torso',at=(u,v,e)=>on(v,u,e);
+  put(T,M(arc(grow(.006),{n:10,jag:.02,seed:4}),S.dark,{jit:.12}));arms(X,{sleeve:S.cloth,under:S.cloth});
+  /* light deep in the chest, and roots that close round it like ribs */
+  put(T,place(group(lit(new THREE.IcosahedronGeometry(.105,0),S.lo,S.glow2),halo(.42,S.glow,.75,[0,0,.06],{n:9})),[0,.575,.300]));
+  [1,-1].forEach(d=>{[[.80,.71,.62],[.68,.59,.52],[.56,.47,.44],[.44,.36,.38]].forEach(([y,y2,w],i)=>put(T,root([[...at(d*1.75,y+.05,.03),.030],[...at(d*1.1,y+.03,.075),.044],[...at(d*.62,y,.110),.040],[...at(d*.30,y2,.120),.026],[...at(d*.14,y2-.05,.105),0]],i%2?S.bark:S.bark3,{seed:i+2+d})));
+    put(T,root([[...at(d*.18,.92,.05),.034],[...at(d*.46,.80,.10),.046],[...at(d*.62,.60,.125),.048],[...at(d*.50,.38,.10),.040],[...at(d*.20,.20,.085),.034],[...at(-d*.05,.04,.08),.024]],S.bark,{seed:9+d}));
+    put(T,M(strip(at,[[d*.90,.80,.3],[d*.78,.62],[d*.86,.46],[d*.70,.28,.2]],.020,.095),S.glow,{kind:'glow',jit:.05}));});
+  put(T,bark([{y:.36,rx:.41,rz:.345},{y:.20,rx:.385,rz:.315},{y:.08,rx:.385,rz:.310}],{n:11},S.bark2),bark([{y:.82,rx:.40,rz:.33},{y:.56,rx:.50,rz:.39},{y:.30,rx:.43,rz:.355}],{a0:PI-1.35,a1:PI+1.35,n:6}));
+  /* a mantle of long leaves in three rows, high at the neck */
+  [[1.02,.23,.27,11,.34,.55,.080],[.95,.36,.32,12,.44,.75,.098],[.87,.47,.37,13,.52,.50,.108]].slice().reverse().forEach(([y,rx,rz,n,l,t,w],j)=>{for(let i=0;i<n;i++){const a=(i+.5*(j%2))/n*2*PI,cs=Math.cos(a);if(cs>.72)continue;const m=leaf(l*(1-.18*Math.max(0,cs)),w,{seed:i+j*20,bend:-.10});m.position.set(Math.sin(a)*rx,y-.04*Math.abs(Math.sin(a)),cs*rz);m.rotation.order='YXZ';m.rotation.set(-t*(.6+.5*Math.abs(Math.sin(a))),a,(i%2-.5)*.12);put(T,m);}});
+  /* standing collar: leaves that point up behind the head */
+  for(let i=1;i<8;i++){const a=PI+(i-4)*.36,m=leaf(.52-.05*Math.abs(i-4),.085,{seed:i,bend:.08});m.rotation.order='YXZ';m.position.set(Math.sin(a)*.27,.92,Math.cos(a)*.27);m.rotation.set(PI-.42,a+PI,0);put(T,m);}
+  both((s,d,i)=>{const j='arm'+s,O=d*PI/2,B=[];
+    /* shoulder: a stump of bark, moss on top, branches that break out, leaves under it */
+    B.push(bark([{y:.25,rx:.06,x:-d*.08},{y:.20,rx:.20,x:-d*.04},{y:.06,rx:.31},{y:-.10,rx:.335,dip:.05},{y:-.105,rx:.27,dip:.05}],{a0:O-2.1,a1:O+2.1,n:8},S.bark),M(arc([{y:.285,rx:.04,x:-d*.06},{y:.245,rx:.19,x:-d*.03},{y:.13,rx:.285},{y:.095,rx:.29}],{a0:O-1.9,a1:O+1.9,n:9,jag:.05,torn:.10,seed:i+4}),S.moss,{jit:.28}));
+    [[-.9,.42],[-.45,.50],[0,.54],[.45,.50],[.9,.42]].forEach(([u,l],k)=>{const m=leaf(l,.105,{seed:k+i*7,bend:-.12}),a=O+u;m.rotation.order='YXZ';m.position.set(Math.sin(a)*.29,-.04,Math.cos(a)*.29);m.rotation.set(-.30,a,0);B.push(m);});
+    [[[.10,.16,.05,.050],[.30,.36,.06,.036],[.36,.56,.0,.020],[.30,.72,-.02,0]],[[.24,.28,.06,.034],[.44,.34,.10,.022],[.56,.48,.10,0]],[[.12,.14,-.10,.044],[.30,.24,-.20,.030],[.42,.42,-.22,0]]].forEach((P,k)=>B.push(hornOf(P.map(p=>[d*p[0],...p.slice(1)]),[[0,S.bark],[.5,S.bark3],[.8,S.bone],[1,'#8dffc0']],{n:5,seed:k})));
+    B.push(M(strip((u,v,e)=>{const r=.31+.035*v+e;return [Math.sin(O+u)*r,.05-.14*v,Math.cos(O+u)*r];},[[-.7,.2,.3],[-.35,.7],[0,.25],[.35,.8],[.7,.3,.3]],.022,.020),S.glow,{kind:'glow'}),M(gem(.034,1),S.glow,{kind:'glow',at:[d*.20,.27,.10]}),M(gem(.024,1),S.glow,{kind:'glow',at:[d*.12,.285,-.02]}));
+    put(j,place(group(B),[d*.02,.02,0],[0,0,-d*.06],1.22));
+    /* forearm: bark split over light, roots round it, thorns to the back */
+    const f='fore'+s;put(f,M(arc([{y:.04,rx:.165},{y:-.44,rx:.132}],{n:8}),S.dark),bark([{y:.08,rx:.185},{y:-.06,rx:.225},{y:-.26,rx:.195},{y:-.42,rx:.160}],{a0:O-1.25,a1:O+1.25,n:6},S.bark),M(strip((u,v,e)=>{const r=lerp(.232,.170,v)+e;return [Math.sin(O+u)*r,-.03-.38*v,Math.cos(O+u)*r];},[[-.3,.0,.4],[.2,.25],[-.15,.5],[.18,.72],[0,1,.2]],.026,.016),S.glow,{kind:'glow'}),root(Array.from({length:7},(_,k)=>{const u=k/6,a=u*2*PI*1.4+i;return [Math.sin(a)*(.215-.05*u),.05-.46*u,Math.cos(a)*(.215-.05*u),.022*(1-.4*u)];}),S.bark3),...[-.02,-.17,-.30].map((y,k)=>M(pipe([[d*.20,y,-.06,.026],[d*.30,y+.06,-.13,.016],[d*.35,y+.16,-.17,0]],{n:4}),k%2?S.bark3:S.bone2)));});
+  /* a cloak of leaves that dissolves into light */
+  const K=cape({len:1.70,w0:.44,w1:.92,torn:.30,seed:31,ny:8,nx:10,sweep:.10}),cc=ramp([[0,'#0c2219'],[.5,'#124030'],[.82,'#1f7a50'],[1,'#58d88c']]),lv=[];
+  [.10,.22,.34,.46,.58,.70,.82].forEach((v,j)=>{for(let i=0;i<7;i++){const U=-.90+i*.30+(j%2)*.15,w=.115,h=.135,p=[[U,v-.02],[U+w,v+h*.45],[U,v+h*1.25],[U-w,v+h*.45]].map(([a,b])=>K.at(Math.max(-1,Math.min(1,a)),Math.min(.99,b),.030));lv.push([p,v+.05*(i%2)]);}});
+  put('back',swing([0,.20,-.08],{x:.085,z:.03,y:.04,s:1.0,p:0},paintBy(K.g,(x,y)=>cc(sat((.25-y)/1.7)),{jit:.14,grad:0}),...lv.map(([p,v],i)=>M(geo([...p[0],...p[1],...p[2],...p[0],...p[2],...p[3]]),'#'+cc(sat(v+.12)).getHexString(),{jit:.20,grad:0,seed:i}))));
+  /* belt of root, leaves and moss for a skirt, a skull-white clasp */
+  put('belt',root(Array.from({length:9},(_,k)=>{const a=PI+k/8*2*PI;return [Math.sin(a)*.415,.0+.02*Math.sin(k*2),Math.cos(a)*.335,.044];}),S.bark3),root(Array.from({length:9},(_,k)=>{const a=k/8*2*PI;return [Math.sin(a)*.42,-.045+.03*Math.cos(k*2.2),Math.cos(a)*.34,.030];}),S.bark));
+  const dk=ramp([[0,'#0b1d16'],[.55,'#123a2a'],[.85,'#1f7a50'],[1,'#58d88c']]);skirts(X,[[1.35,.95,.86],[-1.35,.95,.92],[2.3,1.0,1.02],[-2.3,1.0,.98],[PI,.9,1.05]],0,{paint:(x,y)=>dk(sat(.02-y/1.08)),torn:.32});
+  [[1.0,.70],[-1.0,.72],[1.75,.78],[-1.75,.82],[2.2,.86],[-2.2,.84],[2.7,.9],[-2.7,.88]].forEach(([a,l],k)=>{const m=leaf(l,.120,{seed:k+3,bend:-.05,c:dk});m.rotation.order='YXZ';m.position.set(Math.sin(a)*.42,-.03,Math.cos(a)*.345);m.rotation.set(-.20,a,0);put('belt',m);});
+  /* two slabs of bark on the hips, a narrow cloth with three signs of light */
+  [.62,-.62].forEach(a=>[[-.03,.24,0],[-.23,.24,.05]].forEach(([y,h,e],q)=>put('belt',bark([{y,rx:.40+e,rz:.33+e},{y:y-h*.6,rx:.455+e,rz:.375+e},{y:y-h,rx:.46+e,rz:.38+e,dip:.05}],{a0:a-.36+.05*q,a1:a+.36-.05*q,n:3},q?S.bark2:S.bark))));
+  {const f=(u,v)=>[u*(.115+.03*v),-.02-.86*v,.385+.10*v-.03*u*u],g=[0,.25,.5,.75].map(v=>[-1,-.4,.4,1].map(u=>f(u,v)));g.push([[-1,.97],[-.4,.86],[.4,1.0],[1,.84]].map(([u,v])=>f(u,v)));put('belt',swing([0,0,.34],{x:.05,z:.03,s:1,p:1},paintBy(geo(grid(g)),(x,y)=>dk(sat(-y/1.05)),{jit:.12,grad:0}),...[.24,.42,.60].map((v,i)=>M(cut([[0,.045],[.030,0],[0,-.045],[-.030,0]].reverse().map(p=>p.map(q=>q*(1.2-i*.15))),.010),S.glow,{kind:'glow',at:[0,-.02-.86*v,.395+.10*v],rot:[.1,0,0]}))));}
+  put('belt',place(group(M(cut([[0,.085],[.075,.04],[.06,-.045],[0,-.10],[-.06,-.045],[-.075,.04]].reverse(),.055),S.bone,{jit:.1}),lit(gem(.038,1.3),S.lo,S.glow2,{at:[0,0,.050]})),[0,.0,.385]));
+  X.fx('back',fx('mote',{color:'#e6fff0',color2:'#3fe68c',n:12,at:[0,-.4,.2],r:1.0,size:[2.1,1.5,1.6],speed:.45,scale:.8,seed:6}));
+  return X.out(['torso','upper','fore','skirt','scarf','beltbase'],{glove:'#2a2019'});}
+export function legs(o){const X=kit(o);hose(X,S.cloth,S.dark);X.both((s,d,i)=>{const L='leg'+s,N='shin'+s,a=legAt(TH,d),b=legAt(SH,d);
+    /* roots wind down the thigh over plates of bark */
+    [[-.04,.20],[-.21,.19],[-.37,.17]].forEach(([y,h],k)=>X.put(L,bark([{y,rx:.245,rz:.250},{y:y-h*.5,rx:.268-.012*k,rz:.272-.012*k},{y:y-h,rx:.245-.012*k,rz:.250-.012*k,dip:.03}],{a0:d*.75-1.15,a1:d*.75+1.15,n:6},k%2?S.bark2:S.bark)));
+    X.put(L,root(Array.from({length:8},(_,k)=>{const u=k/7;return [...a(-.6+u*5.4,.02-.56*u,.075),.028];}),S.bark3,{seed:i+4}),M(strip((u,v,e)=>a(u,v,e),[[.35,-.10,.3],[.62,-.22],[.40,-.34],[.60,-.46,.2]],.022,.098),S.glow,{kind:'glow'}));
+    /* knee: a knot of wood with a tine of bone */
+    X.put(N,onKnee(d,group(M(cut([[0,.15],[.12,.06],[.13,-.05],[.05,-.15],[-.05,-.15],[-.13,-.05],[-.12,.06]].reverse(),.10),S.bark3,{jit:.18}),hornOf([[0,.02,.07,.042],[0,.10,.16,.030],[0,.24,.20,0]],[[0,S.bone2],[1,S.bone]],{n:5}),M(gem(.026,1),S.glow,{kind:'glow',at:[0,-.06,.095]})),{off:.065}),bark([{y:-.10,rx:.215,rz:.225},{y:-.24,rx:.205,rz:.215}],{a0:-1.5,a1:1.5,n:6},S.bark2));});
   return X.out(['thigh','shin','pelvis']);}
-/* two serpents that carry him: the head is the toe, the tail goes round the ankle */
-export function boots(o){const X=kit(o),Z=TOES.round;X.both((s,d,i)=>{const N='shin'+s,F='foot'+s,b=(u,v,e)=>{const r=lerp(.145,.205,sat((v+.58)/.38))+e;return [d*Math.sin(u)*r,v,Math.cos(u)*r];};
-    X.put(F,footOf(Z.slice(0,4),S.jade2,G),soleOf(Z.slice(0,4),S.deep),place(group(place(viper(1.35,{frill:0,open:.05}),[0,0,0])),[0,-.070,.235],[.06,0,0]),under('#23d3c4',.40,.40));
-    for(let r=0;r<3;r++)for(let k=0;k<3-r%2;k++)X.put(F,M(SC,tone(k,r),{...G,seed:r*3+k,scale:1.0,at:[(k-(2-r%2)/2)*.088,.098-r*.032,-.01+r*.075],rot:[-1.05,0,0]}));
-    X.put(N,shaft([[-.60,.125,.135],[-.42,.150,.158],[-.22,.196,.200]],S.deep),coil(b,-.52,-.22,2.15,.052,.030,d,{a:PI,k:20}),M(arc([{y:-.215,rx:.215,rz:.222},{y:-.170,rx:.240,rz:.246},{y:-.165,rx:.19,rz:.20}],{n:8}),S.gold,G),
-      ...[[.25,.26],[.75,.22],[1.25,.17]].map(([q,l],k)=>place(group(paintBy(feather(l,.045,{bend:.4,seed:k}),(x,y)=>new THREE.Color(blend(S.jade2,S.teal,y/l)),{...G,jit:.1,grad:0})),[d*.205,-.24-.02*k,-.05-.03*k],[-.35,0,-d*q])));});
-  X.fx('root',fx('mote',{color:'#c8fff2',color2:'#22b8b0',n:6,at:[0,.12,.05],r:.70,size:[1.4,.14,1.2],speed:.6,scale:.65,seed:8}));
+/* cloven hooves, black as wet stone, light in the cracks; roots and moss above */
+export function boots(o){const X=kit(o);X.both((s,d,i)=>{const N='shin'+s,F='foot'+s,hoof=q=>M(loft([[-.172,[[.012,-.15],[.165,-.13],[.190,.06],[.130,.27],[.040,.33],[.014,.20]]],[-.120,[[.012,-.15],[.160,-.13],[.182,.05],[.122,.245],[.038,.300],[.014,.19]]],[.03,[[.010,-.13],[.130,-.115],[.145,.02],[.090,.135],[.030,.160],[.012,.12]]],[.09,[[.008,-.11],[.105,-.095],[.115,.0],[.070,.085],[.022,.10],[.010,.08]]]].map(([y,p])=>({y,pts:(q>0?p.slice().reverse():p).map(([x,z])=>[q*x,z])})),{}),'#1b1a1e',{...G,jit:.16,grad:.3});
+    X.put(F,hoof(1),hoof(-1),M(arc([{y:.16,rx:.135,rz:.140,z:-.02},{y:.08,rx:.165,rz:.165,z:-.01},{y:-.01,rx:.178,rz:.180,z:.0}],{n:10,jag:.05,torn:.35,seed:i+3}),S.bark2,{jit:.25}),
+      ...[1,-1].map(q=>M(pipe([[q*.10,-.16,.262,.004],[q*.085,-.09,.225,.010],[q*.100,-.03,.175,.007],[q*.085,.02,.135,.002]],{n:3}),S.glow,{kind:'glow',jit:0})),...[1,-1].map(q=>M(gem(.030,1.4),'#1b1a1e',{...G,at:[q*.07,.0,-.175],rot:[.5,0,0]})),under(S.glow,.42,.46));
+    X.put(N,shaft([[-.62,.125,.135],[-.44,.150,.158],[-.22,.196,.200]],S.dark),bark([{y:-.20,rx:.225,rz:.232,dip:-.07},{y:-.34,rx:.222,rz:.230},{y:-.58,rx:.172,rz:.182}],{n:9},S.bark),...[0,2.1,4.2].map((q,k)=>root(Array.from({length:6},(_,m)=>{const u=m/5,A=q+u*2.6,r=lerp(.150,.245,u);return [Math.sin(A)*r,-.60+.44*u,Math.cos(A)*r,.030*(1-.6*u)];}),k%2?S.bark3:S.bark,{seed:k})),M(arc([{y:-.165,rx:.235,rz:.24},{y:-.205,rx:.262,rz:.268},{y:-.265,rx:.24,rz:.246}],{n:10,jag:.05,torn:.12,seed:i+2}),S.moss,{jit:.28}),...[.5,1.2,1.9].map((q,k)=>{const m=leaf(.26-.03*k,.060,{seed:k});m.rotation.order='YXZ';m.position.set(d*Math.sin(q)*.235,-.20,Math.cos(q)*.235);m.rotation.set(PI-.55,d*q+PI,0);return m;}));});
+  X.fx('root',fx('mote',{color:'#e6fff0',color2:'#3fe68c',n:9,at:[0,.14,.05],r:.80,size:[1.6,.16,1.3],speed:.5,scale:.75,seed:8}));
   return X.out(['foot']);}
-/* Three Heads, One Plan: a jade staff with three serpents that agreed on one direction; light between them */
-export function weapon(o){const Q=[],L=[],y0=-1.30;
-  Q.push(neck(Array.from({length:12},(_,i)=>{const u=i/11;return [Math.sin(u*PI*5)*.012,lerp(y0,.92,u),0,i===0?.012:.042];}),{n:6,look:[0,0,0]}),M(loft([{y:y0-.10,rx:.004,rz:.004},{y:y0+.02,rx:.050,rz:.050},{y:y0+.10,rx:.042,rz:.042}],{n:6}),S.gold,G),...[-.62,.34,.80].map(y=>M(loft([{y:y-.030,rx:.056,rz:.056},{y,rx:.070,rz:.070},{y:y+.030,rx:.056,rz:.056}],{n:7}),S.gold,G)),...grip(-.16,.16,.056,{wrap:S.cloth,trim:S.gold},{turns:4}));
-  /* a thin serpent of gold runs up the shaft */
-  Q.push(M(pipe(Array.from({length:22},(_,i)=>{const u=i/21,a=u*2*PI*3;return [Math.sin(a)*.056,lerp(-1.1,-.30,u),Math.cos(a)*.056,.012];}),{n:3}),S.gold,G));
-  const side=[[0,.80,0,.060],[.17,.98,0,.066],[.32,1.16,.02,.060],[.31,1.34,.05,.052],[.24,1.46,.05,.050]];[1,-1].forEach(d=>Q.push(neck(side.map(p=>[d*p[0],...p.slice(1)]),{look:[-d,0,.2]}),crown(viper(1.15,{frill:0}),[d*.27,1.51,.12],[d*.9,-.12,.75],[0,1,0])));
-  Q.push(neck([[0,.86,0,.062],[.03,1.12,-.03,.070],[-.03,1.42,-.03,.060],[0,1.70,.02,.052]],{look:[0,0,1]}),crown(viper(1.40),[0,1.80,.10],[0,-.30,1]));
-  const orb=live([lit(new THREE.IcosahedronGeometry(.115,0),S.lo,S.hi),M(gem(.055,1.2),'#ffffff',{kind:'glow'}),halo(.30,S.teal,.45,[0,0,-.05],{n:14})],[0,1.20,.15]);L.push(orb.o);
-  const f=fx('mote',{color:'#d8fff6',color2:'#22b8b0',n:8,at:[0,1.35,0],r:.42,size:[.9,.8,.6],speed:.8,scale:.8,seed:4});L.push(f.o);
-  return wield({o:Q,fl:L,lock:true,hold:{at:[-.92,1.42,.42],el:[-1.1,1.2,-.6],dir:[-.05,1,.03],face:[.12,0,1]},ticks:[f.tick,t=>{orb.i.scale.setScalar(1+.07*Math.sin(t*2));orb.i.rotation.y=t*.5;}]});}
+/* The scythe of silence: a living branch that holds a crescent of light */
+export function weapon(o){const Q=[],L=[],y0=-1.36;
+  Q.push(root([[.02,y0,0,.006],[-.03,-1.0,.0,.044],[.03,-.55,.0,.050],[-.01,0,0,.050],[.02,.50,0,.052],[-.05,.98,0,.058],[.02,1.30,0,.066]],S.bark3,{seed:5}),...grip(-.16,.16,.058,{wrap:S.cloth,trim:S.bone2},{turns:5}),
+    root(Array.from({length:8},(_,k)=>{const u=k/7,a=u*2*PI*2.6;return [Math.sin(a)*.066-.02,lerp(.30,1.18,u),Math.cos(a)*.066,.018];}),S.bark));
+  /* the head: branches that curl round, moss, tines */
+  const T=(P,st=[[0,S.bark],[.4,S.bark3],[.75,S.bone],[1,'#8dffc0']])=>hornOf(P,st,{n:5});
+  Q.push(T([[.0,1.22,0,.066],[-.16,1.44,0,.050],[-.20,1.68,0,.030],[-.10,1.86,0,0]]),T([[-.13,1.40,0,.040],[-.34,1.50,0,.026],[-.44,1.68,0,0]]),T([[.02,1.24,0,.060],[.16,1.46,.0,.050],[.30,1.60,.0,.034],[.44,1.62,0,.016],[.54,1.56,0,0]]),T([[.0,1.12,0,.044],[-.16,1.10,0,.030],[-.26,1.20,0,0]]),M(gem(.100,.8),S.moss,{at:[.0,1.27,.01],jit:.25}),M(gem(.066,.8),S.moss2,{at:[.09,1.35,.02],jit:.25}));
+  /* the blade: a crescent, bright along the inner edge */
+  const N=12,arcP=(u,k)=>{const a=lerp(2.05,-.55,u),R=lerp(.92,.735+.0*u,k)*(1-.02*u),w=Math.sin(Math.PI*Math.min(1,.16+u*.84)),cx=.34,cy=.76;const r=lerp(.90,.90-.25*w,k);return [cx-.10+Math.cos(a)*r*.60,cy+Math.sin(a)*r];},out=[],mid=[],inn=[];
+  for(const z of [1,-1])for(let i=0;i<N;i++){const p=(k,q,h)=>[...arcP(q/N,k),h*z],f=(D,k0,h0,k1,h1)=>{const a=p(k0,i,h0),b=p(k1,i,h1),c=p(k1,i+1,h1),e=p(k0,i+1,h0);z>0?D.push(...a,...b,...c,...a,...c,...e):D.push(...a,...c,...b,...a,...e,...c);};f(out,0,.010,.34,.034);f(mid,.34,.034,.70,.030);f(inn,.70,.030,1,.0);}
+  Q.push(paintBy(geo(out),x=>new THREE.Color(S.bark2),{jit:.2,grad:0}),M(geo(mid),'#1f9a62',{kind:'glow',jit:.14,grad:0}),M(geo(inn),'#c8ffdf',{kind:'glow',jit:.05,grad:0}));
+  /* a little lantern of light hangs from it */
+  L.push(live([M(pipe([[0,0,0,.006],[0,-.16,0,.006]],{n:3}),S.moss),lit(gem(.055,1.5),S.lo,S.glow2,{at:[0,-.24,0]}),halo(.20,S.glow,.5,[0,-.24,.02],{n:10})],[.40,1.50,0]).o);
+  const f=fx('mote',{color:'#eafff2',color2:'#3fe68c',n:14,at:[-.60,1.30,0],r:.60,size:[1.2,.9,.4],speed:.7,scale:.85,seed:4});L.push(f.o);
+  const W=[place(group(Q),null,[0,PI,0]),halo(.50,S.glow,.34,[-.60,1.42,-.05],{n:8})];return wield({o:W,fl:L,lock:true,hold:{at:[-.80,1.42,.46],el:[-1.1,1.2,-.6],dir:[.05,1,.0],face:[.42,0,1]},ticks:[f.tick]});}

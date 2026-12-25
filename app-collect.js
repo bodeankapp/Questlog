@@ -13,7 +13,7 @@ var BGS=[
   /* the nine worlds of the sets (set = its set). Opened by an achievement like the others; the armour's own weapon waits somewhere in the picture: tr = [x,y,size] of that place, in units from the hero's feet */
   {id:'set-snooze',name:'First Sunrise',need:'perfect_day',set:'snooze',tr:[-2.8,1.3,1.0]},
   {id:'set-drake',name:'Dragon\'s Doorstep',need:'taskmaster',set:'drake',tr:[-2.45,1.35,.95]},
-  {id:'set-hydra',name:'Serpent Temple',need:'quote_saver',set:'hydra',tr:[-2.1,2.1,.95]},
+  {id:'set-hydra',name:'Silent Grove',need:'quote_saver',set:'hydra',tr:[-2.1,2.1,.95]},
   {id:'set-golem',name:'The Big Door',need:'well_rounded',set:'golem',tr:[-2.3,1.7,.95]},
   {id:'set-wraith',name:'Midnight Gate',need:'sk_pday_7',set:'wraith',tr:[-2.2,1.25,1.0]},
   {id:'set-critic',name:'Winged Heart',need:'journal_25',set:'critic',tr:[-1.8,1.3,1.0]},

@@ -1,7 +1,7 @@
-/* Fang of the Quiet Feed: a raw emerald fang in a claw of gold, on a cord of jade beads.
-   Effect: a serpent of teal light winds round the hero, slowly, its head resting beside his shoulder. */
+/* The Heartseed: a seed of light in a cage of root with two small antlers, on a cord of wooden beads.
+   Effect: a stag of green light walks round the hero without a sound. */
 import {THREE,C,rng,geo,plate,gem,mesh,group,place,PI,kit,hull,pipe,lit,light,halo,live,cut,star,paintBy,ramp,grid,blend,lerp,sat,ring,loft} from './g2.js';
-import {fx} from '../fx.js';
+import {fx} from '../fx.js';import {hornOf} from './m_drake.js';
 const G={kind:'metal'};
 /* where a pendant hangs: low on most chest pieces, small and high above the door of the Heartstone */
 export function spot(o,s=1){const c=o.eq&&o.eq.chest,door=c&&/golem/.test(c.id||'');return door?{at:[0,.775,.545],k:.54*s,z:.50}:{at:[0,.575,.51],k:s,z:.49};}
@@ -24,15 +24,22 @@ export function head(s,lo,hi,eye,{frill=1,horn=0}={}){const sec=(z,x,t,b)=>({z:z
     if(frill)[[.25,.17],[.75,.15],[1.25,.12]].forEach(([a,l],i)=>q.push(lit(pipe([[d*.06*s,.01*s,-.04*s,.024*s],[d*(.06+Math.cos(a)*l*.6)*s,(.01+Math.sin(a)*l*.6)*s,-.09*s,.018*s],[d*(.06+Math.cos(a)*l*1.1)*s,(.01+Math.sin(a)*l*1.1)*s,-.17*s,0]],{n:4,flat:.5,seed:i}),lo,hi)));
     if(horn)q.push(lit(pipe([[d*.05*s,.05*s,-.01*s,.020*s],[d*.09*s,.12*s,-.08*s,.014*s],[d*.08*s,.21*s,-.13*s,0]],{n:4}),lo,'#ffffff'));});
   const h=live(q);h.o.userData.aura=true;return h.o;}
-/* a fang of raw emerald in a claw of gold */
-export function fang({jade,jade2,gold,glow,claw='#ffd98a',stone=['#14836f','#2fd8b4','#c8fff0']}){const M=mesh,q=[],T=loft([{y:.10,rx:.050,rz:.040},{y:.06,rx:.082,rz:.060,x:-.004},{y:-.06,rx:.070,rz:.052,x:.006},{y:-.17,rx:.040,rz:.032,x:.030},{y:-.27,rx:.003,rz:.003,x:.070}],{n:6});
-  q.push(paintBy(T,(x,y)=>new THREE.Color(y>0?stone[0]:y>-.12?stone[1]:stone[2]),{kind:'glow',jit:.25,grad:.2}));[[-.115,.02,.16,.4],[.118,.0,.18,-.25]].forEach(([x,y,l,r],i)=>q.push(place(paintBy(loft([{y:.07,rx:.022,rz:.020},{y:0,rx:.032,rz:.026},{y:-l,rx:.002,rz:.002}],{n:5}),(x,y)=>new THREE.Color(y>-.05?jade:jade2),{kind:'metal',jit:.2}),[x,y+.03,0],[0,0,-r*.4])));
-  q.push(M(loft([{y:.145,rx:.060,rz:.045},{y:.12,rx:.125,rz:.060},{y:.080,rx:.135,rz:.066},{y:.062,rx:.10,rz:.055}],{n:8}),gold,{...G,jit:.12}));[-.07,0,.07].forEach(x=>q.push(M(geo([[x-.022,.085,.066],[x,-.01,.072],[x+.022,.085,.066]].flat()),claw,G)));q.push(M(ring(.028,.010,{n:8,m:4}),gold,{...G,at:[0,.170,0]}),halo(.36,glow,.26,[0,-.04,-.04]));
-  const g=group(live(q).o);return {o:g,tick:t=>{g.rotation.z=.05*Math.sin(t*.8);}};}
-export function build(o){const X=kit(o),p=spot(o,1.0),e=fang({jade:'#2f9a74',jade2:'#7fd6a0',gold:'#e0b04a',glow:'#3fe6cf'});
-  X.put('torso',cord(p,'#2f8f70','#8ff0d2'));place(e.o,p.at,null,p.k);X.put('torso',e.o);X.ticks.push(e.tick);
-  const h=head(1.0,'#0b7f86','#9ffbe4','#fff3a8'),col=ramp([[0,'#0a5563'],[.35,'#0f9aa0'],[.75,'#2fd8c4'],[1,'#7ff2dc']]);
-  const S=serpents([{seg:44,head:h,look:[-.35,-.12,1],turn:.75,col,R:u=>.064*Math.min(1,u*2.6)*(1-.38*sat((u-.86)/.14)),path:(u,t)=>{const v=1-u,sw=.16*Math.sin(t*.45),a=.62+sw*(.4+.6*u)+v*PI*2*1.32,w=Math.sin(v*21+t*1.5),r=.94+.05*w*Math.min(1,v*4);return [Math.sin(a)*r,2.34-1.80*Math.pow(v,.86)+.045*Math.sin(v*15+t*1.1)+(u>.9?.09*sat((u-.9)*10):0),Math.cos(a)*r*.92];}}]);
-  X.put('root',S.o,h);X.ticks.push(S.tick);
-  X.fx('root',fx('mote',{color:'#c8fff2',color2:'#22b8b0',n:12,at:[0,1.35,0],r:.96,size:[2,1.7,1.8],speed:.55,scale:.8,seed:3}));
+/* a seed of light held by small roots and two little antlers. c = {bark, bone, lo, hi, glow, leaf} */
+export function seed(c){const M=mesh,q=[],h=(P,s)=>hornOf(P,[[0,c.bark],[.45,c.bone],[1,c.hi]],{n:4,seed:s});
+  q.push(lit(loft([{y:.10,rx:.012,rz:.012},{y:.055,rx:.070,rz:.060},{y:-.02,rx:.095,rz:.078},{y:-.10,rx:.062,rz:.052},{y:-.19,rx:.003,rz:.003}],{n:7}),c.lo,c.hi,{spark:.4}));
+  for(let i=0;i<6;i++){const a=i/6*2*PI,P=[[.02,.135,.022],[.092,.075,.021],[.118,-.02,.018],[.085,-.12,.013],[.02,-.22,0]].map(([r,y,w])=>[Math.sin(a+y*2.2)*r,y,Math.cos(a+y*2.2)*r,w]);q.push(M(pipe(P,{n:4,seed:i}),i%2?c.bark:c.bark2,{jit:.2}));}
+  [1,-1].forEach(d=>q.push(place(M(cut([[0,-.02],[.030,.045],[0,.13],[-.030,.045]].reverse(),.014,0,[0,.05]),c.leaf,{jit:.2}),[d*.07,.10,.05],[0,0,-d*1.2])));
+  q.push(halo(.40,c.glow,.55,[0,-.03,-.02]));const l=live(q),g=group(l.o);return {o:g,tick:t=>{g.rotation.z=.05*Math.sin(t*.8);l.i.scale.setScalar(1+.035*Math.sin(t*1.7));}};}
+/* a stag of light that walks round the hero without a sound: flat facets, long legs, antlers. Looks along +x */
+export function stag(c,s=1){const q=[],T=(P,w=1)=>q.push(lit(pipe(P.map(p=>[p[0],p[1],p[2],p[3]*w]),{n:4}),c.lo,c.hi,{spark:.3}));
+  T([[-.30,.60,0,.05],[-.24,.62,0,.115],[0,.60,0,.105],[.22,.63,0,.125],[.32,.70,0,.075]]);T([[.26,.68,0,.085],[.38,.86,0,.058],[.44,1.0,0,.048]]);T([[.40,1.02,0,.050],[.52,.99,0,.040],[.62,.94,0,.018]]);T([[-.32,.66,0,.03],[-.40,.70,0,.02],[-.42,.62,0,0]]);
+  [[.22,.06,.06],[.20,-.06,-.10],[-.24,.06,-.08],[-.26,-.06,.10]].forEach(([x,z,k],i)=>T(i<2?[[x,.56,z,.050],[x+k*.6,.32,z,.026],[x+k*.2,.16,z,.020],[x+k,.0,z,.016]]:[[x,.56,z,.062],[x+.05+k*.3,.36,z,.030],[x-.05+k*.7,.19,z,.020],[x+k,.0,z,.016]]));
+  [1,-1].forEach(d=>{T([[.40,1.04,d*.02,.018],[.32,1.18,d*.10,.015],[.36,1.34,d*.17,.011],[.46,1.44,d*.17,0]]);T([[.33,1.16,d*.09,.012],[.22,1.24,d*.14,.008],[.18,1.34,d*.16,0]]);T([[.35,1.30,d*.16,.011],[.26,1.40,d*.20,0]]);T([[.38,1.06,d*.03,.014],[.46,1.16,d*.05,0]]);});
+  const g=group(q);g.scale.setScalar(s);const h=live(g);h.o.userData.aura=true;return h;}
+const PAL={bark:'#4a382a',bark2:'#6b523a',bone:'#d9cda6',lo:'#1f9a62',hi:'#eafff0',glow:'#5dffa8',leaf:'#3fae6c'};
+/* the stag walks a ring round him; tan = which way it looks */
+export function walk(X,c,{r=1.12,y=.02,s=.62,w=.16,p0=.9,d=1}={}){const h=stag(c,s);X.put('root',h.o);X.ticks.push(t=>{const a=p0+d*t*w;h.o.position.set(Math.sin(a)*r,y+.02*Math.abs(Math.sin(t*2.2)),Math.cos(a)*r*.85);h.o.rotation.y=a+(d>0?0:PI);});}
+export function build(o){const X=kit(o),p=spot(o,1.0),e=seed(PAL);
+  X.put('torso',cord(p,'#6b523a','#8dffc0'));place(e.o,p.at,null,p.k);X.put('torso',e.o);X.ticks.push(e.tick);walk(X,{lo:'#1f9a62',hi:'#c8ffdf'});
+  X.fx('root',fx('mote',{color:'#eafff2',color2:'#3fe68c',n:16,at:[0,1.35,0],r:1.0,size:[2.1,1.8,1.8],speed:.45,scale:.85,seed:3}));
   return X.out([]);}
