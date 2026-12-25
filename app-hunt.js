@@ -4,9 +4,9 @@
      grow    the piece sleeps; every perfect day wakes it a little (GROW days)
      duel    a guardian to fight (app-foe.js). Only for the Ronin, and for fights from before v213: his own best week of the last two is his Shadow: beat it twice, a week at a time
      riddle  a hint without an explanation; the right thing on RIDDLE days. The longer he looks, the more it tells
-     path    three steps: a daily habit for some days, then one real deed. The deed opens after the days, the next step after the deed
+     path    three steps with a habit he already has: some days, and one perfect day opens the next step. Nothing asks for a new habit, there is only a tip
    At most HMAX at a time. state.sets.a = running [{s set, w way, st first day that counts, b counted before it was put aside, ...}], pk = put aside, same shape.
-   duel: base, days (best week, day by day). path: i step, dn = day of the last deed. rd 1 = told that it is ready.
+   duel: base, days (best week, day by day). path: i step, h the habit he walks with, pf where the search for the perfect day starts. rd 1 = told that it is ready.
    Everything is counted from the history, the activity log and the journal, so undoing a tick counts back too. */
 'use strict';
 var HMAX=2,HWAYS=['grow','duel','riddle','path'],HGROW=10,HWIN=2,HRID=7;
@@ -14,30 +14,32 @@ var HNAME={hunt:'Hunt it',find:'Find it',grow:'Bring it to life',duel:'Beat your
 function hActs(d){return (state.activity||[]).filter(function(e){return e.d===d;});}
 function hHour(e){var x=new Date(+e.t);return ymd(x)===e.d?x.getHours()+x.getMinutes()/60:24;}
 function hSkills(l){var o={};l.forEach(function(e){(e.st||'').split(',').forEach(function(s){if(s)o[s]=1;});});return o;}
+/* how many different skills his own daily habits train: a riddle never asks for more */
+function hSkillN(){var o={};state.quests.forEach(function(q){if(q.kind==='daily'&&!q.done)qStats(q).forEach(function(x){o[x]=1;});});return Math.max(1,Object.keys(o).length);}
 function hJour(d){return (state.journal||[]).filter(function(e){return e.date===d;});}
 function hPerf(d){var h=(state.history||{})[d];return !!(h&&h.dailiesTotal>0&&h.dailiesDone>=h.dailiesTotal);}
 /* q the riddle, h what it whispers later, a the answer, f(day) is the day right */
 var HRIDDLE={
-  snooze:{q:'The bird sings for those who were there before the day was.',h:'It has to do with the clock. Early.',a:'Tick off 2 things before 9 in the morning.',f:function(d){return hActs(d).filter(function(e){return hHour(e)<9;}).length>=2;}},
-  drake:{q:'The dragon guards the evening. He never saw anyone come at noon.',h:'What if there was nothing left to do tonight?',a:'Have half of your daily habits done before 1 in the afternoon.',f:function(d){var n=((state.history||{})[d]||{}).dailiesTotal||0;return n>0&&hActs(d).filter(function(e){return e.k==='habit'&&hHour(e)<13;}).length>=Math.max(2,Math.ceil(n/2));}},
-  hydra:{q:'The forest does not scroll. In the evening, it listens.',h:'Tell it something. On paper, or something like it.',a:'Write in your journal after 7 in the evening.',f:function(d){return hJour(d).some(function(e){return hHour({t:e.t,d:d})>=19;});}},
-  golem:{q:'No key opens this door. It opens for people who said they would come.',h:'Look at your calendar.',a:'Plan an event and tick it off that day.',f:function(d){return hActs(d).some(function(e){return e.k==='event';});}},
-  wraith:{q:'Three blades, one day. Body, mind, spirit.',h:'One of each, before the day is over.',a:'Do something for Body, Mind and Spirit on the same day.',f:function(d){var o=hSkills(hActs(d));return !!(o.body&&o.mind&&o.spirit);}},
-  critic:{q:'He goes quiet when you talk longer than he does.',h:'Write to yourself. More than one line.',a:'Write at least 40 words in your journal.',f:function(d){return hJour(d).reduce(function(n,e){return n+(String(e.text||'').match(/\S+/g)||[]).length;},0)>=40;}},
+  snooze:{q:'The bird sings for those who were there before the day was.',h:'It has to do with the clock. Early.',a:'Tick off 2 things before 9 in the morning.',f:function(d){return hActs(d).filter(function(e){return hHour(e)<9;}).length>=Math.min(2,hPathL().length||1);}},
+  drake:{q:'The dragon guards the evening. He never saw anyone come at noon.',h:'What if there was nothing left to do tonight?',a:'Have half of your daily habits done before 1 in the afternoon.',f:function(d){var n=((state.history||{})[d]||{}).dailiesTotal||0;return n>0&&hActs(d).filter(function(e){return e.k==='habit'&&hHour(e)<13;}).length>=Math.ceil(n/2);}},
+  hydra:{q:'The forest does not scroll. In the evening, it listens.',h:'Save something for when the day gets quiet.',a:'Tick off a habit after 7 in the evening.',f:function(d){return hActs(d).some(function(e){return e.k==='habit'&&hHour(e)>=19;})||hJour(d).some(function(e){return hHour({t:e.t,d:d})>=19;});}},
+  golem:{q:'No key opens this door. Knock on the heaviest side first.',h:'What is the hardest thing on your list?',a:'Start your day with your hardest habit.',f:function(d){var l=hActs(d).filter(function(e){return e.k==='habit';}),q=l.length?byId(String(l.reduce(function(a,b){return b.t<a.t?b:a;}).key).slice(1)):null,m=state.quests.reduce(function(n,x){return x.kind==='daily'&&!x.done&&(dueOn(x,d))?Math.max(n,+x.effort||1):n;},0);return !!q&&(+q.effort||1)>=m||hActs(d).some(function(e){return e.k==='event';});}},
+  wraith:{q:'Three blades, one day. No two are the same.',h:'You have more than one skill. Use them.',a:'Grow three different skills on the same day.',f:function(d){var o=hSkills(hActs(d));return Object.keys(o).length>=Math.min(3,hSkillN());}},
+  critic:{q:'He goes quiet when today talks louder than yesterday.',h:'Look at how much you did the day before.',a:'Do at least as much as the day before.',f:function(d){var a=(state.history||{})[d],b=(state.history||{})[FEAT.addDays(d,-1)];return !!a&&a.dailiesDone>0&&a.dailiesDone>=(b?b.dailiesDone|0:0)||hJour(d).reduce(function(n,e){return n+(String(e.text||'').match(/\S+/g)||[]).length;},0)>=40;}},
   behemoth:{q:'The mountain is asleep before the moon is up. Are you done yet?',h:'Everything finished, and early enough to rest.',a:'Finish all your daily habits before 8 in the evening.',f:function(d){return hPerf(d)&&!hActs(d).some(function(e){return e.k==='habit'&&hHour(e)>=20;});}},
-  sunk:{q:'The ship is not heavy. It is what you never put down.',h:'You wrote it on a list once.',a:'Finish a task or a quest from your list.',f:function(d){return hActs(d).some(function(e){return e.k==='task'||e.k==='quest';});}},
-  oldself:{q:'Five stars in one sky, and the night begins to bend.',h:'You have five skills.',a:'Grow four of your five skills on the same day.',f:function(d){return Object.keys(hSkills(hActs(d))).length>=4;}}};
-/* [name, skill, [daily habit, days, minutes], deed, ... three times] */
+  sunk:{q:'The ship is not heavy. It is what you left lying there.',h:'Did you skip something yesterday?',a:'Do a habit you skipped the day before. Skipped nothing? Then a perfect day.',f:function(d){var y=FEAT.addDays(d,-1),o={};hActs(y).forEach(function(e){o[e.key]=1;});return hActs(d).some(function(e){var q=e.k==='habit'&&byId(String(e.key).slice(1));return e.k==='task'||e.k==='quest'||!!q&&dueOn(q,y)&&!o[e.key];})||hPerf(y)&&hPerf(d);}},
+  oldself:{q:'Every star in one sky, and the night begins to bend.',h:'You have more skills than you use on a normal day.',a:'Grow four different skills on the same day, or all that your habits have.',f:function(d){return Object.keys(hSkills(hActs(d))).length>=Math.min(4,hSkillN());}}};
+/* [name, skill, [idea for a habit, days, minutes] three times]. A path is walked with a habit the player already has; the ideas are only a tip */
 var HPATH={
-  snooze:['The Dawn Road','body',[['Get up at my set time',4,0,'Watch one sunrise, from start to end'],['No phone in the first 30 minutes',4,0,'Write down your perfect morning'],['Live my perfect morning',3,0,'Before 8 in the morning, do something you always wanted to do']]],
-  drake:['The Dragon\u2019s Debt','craft',[['Do the hardest thing first',4,0,'Finish what you have avoided the longest'],['Work 45 minutes without a break',4,45,'Clear your whole inbox, or that one pile'],['Finish one thing before noon',3,0,'Finish a project, from start to end']]],
-  hydra:['The Silent Library','mind',[['Read for 25 minutes',5,25,'Finish a book'],['Read tonight instead of scrolling',4,25,'Finish a second book'],['Live by one idea from my book',3,0,'Tell someone what you learned']]],
-  golem:['Past the Doorstep','spirit',[['Really talk to someone',4,0,'Go somewhere you have never been'],['Say yes to something small',4,0,'Do one thing you are a little afraid of'],['Do something kind for someone',3,0,'Bring people together for an evening']]],
-  wraith:['The Way of the Ronin','body',[['Train or walk for 20 minutes',4,20,'Do a fitness test and write down the result'],['Train or stretch for 20 minutes',4,20,'Beat your own best on one exercise'],['Move before anything else',3,10,'Do the fitness test again, and beat it']]],
-  critic:['Letters Home','spirit',[['Write five lines about today',4,0,'Write a letter to who you were five years ago'],['Write down three good things',4,0,'Tell someone what they mean to you'],['Answer one harsh thought kindly',3,0,'Write a letter to who you will be next year']]],
-  behemoth:['The Quiet Mountain','body',[['In bed on time',4,0,'Make your bedroom dark, quiet and phone-free'],['No screens in the last hour',4,0,'Take one whole day off'],['Sit quietly for 10 minutes',3,10,'Spend half a day outside without a plan']]],
-  sunk:['Cut the Anchor','craft',[['Let go of 5 things I do not use',4,0,'Clear out a whole closet or room'],['Write down what I spend',4,0,'Stop one thing that costs money for nothing'],['10 minutes on one loose end',3,10,'Let go of something you kept far too long']]],
-  oldself:['The Last Orbit','spirit',[['Move for 20 minutes',4,20,'Beat your own best on one exercise'],['Read for 25 minutes',4,25,'Finish a book'],['Write five lines about today',3,0,'Write down how far you have come']]]};
+  snooze:['The Dawn Road','body',[['Get up at my set time',4,0],['No phone in the first 30 minutes',4,0],['Live my perfect morning',3,0]]],
+  drake:['The Dragon\u2019s Debt','craft',[['Do the hardest thing first',4,0],['Work 45 minutes without a break',4,45],['Finish one thing before noon',3,0]]],
+  hydra:['The Silent Library','mind',[['Read for 25 minutes',5,25],['Read tonight instead of scrolling',4,25],['Live by one idea from my book',3,0]]],
+  golem:['Past the Doorstep','spirit',[['Really talk to someone',4,0],['Say yes to something small',4,0],['Do something kind for someone',3,0]]],
+  wraith:['The Way of the Ronin','body',[['Train or walk for 20 minutes',4,20],['Train or stretch for 20 minutes',4,20],['Move before anything else',3,10]]],
+  critic:['Letters Home','spirit',[['Write five lines about today',4,0],['Write down three good things',4,0],['Answer one harsh thought kindly',3,0]]],
+  behemoth:['The Quiet Mountain','body',[['In bed on time',4,0],['No screens in the last hour',4,0],['Sit quietly for 10 minutes',3,10]]],
+  sunk:['Cut the Anchor','craft',[['Let go of 5 things I do not use',4,0],['Write down what I spend',4,0],['10 minutes on one loose end',3,10]]],
+  oldself:['The Last Orbit','spirit',[['Move for 20 minutes',4,20],['Read for 25 minutes',4,25],['Write five lines about today',3,0]]]};
 
 /* ---------- where he stands ---------- */
 function hOk(c){return !!(c&&SETS.get(c.s)&&HWAYS.indexOf(c.w)>=0&&/^\d{4}-\d\d-\d\d$/.test(c.st||''));}
@@ -61,9 +63,15 @@ function hNow(c){var t=today(),b=c.b|0,n,k,r,st;
   if(c.w==='riddle'){n=b+hDays(c.st,t,HRIDDLE[c.s].f);return {n:Math.min(HRID,n),of:HRID,ok:n>=HRID};}
   if(foeRun(c))return foeNow(c);
   if(c.w==='duel'){n=b;for(k=0;k<60;k++){r=hRound(c,k);if(!r.over)break;if(r.won)n++;if(n>=HWIN)break;}return {n:Math.min(HWIN,n),of:HWIN,ok:n>=HWIN,r:r};}
-  st=HPATH[c.s][2];if(c.i>=3)return {n:3,of:3,ok:true,i:3};n=b+hPathDays(c);return {n:c.i,of:3,ok:false,i:c.i,d:Math.min(st[c.i][1],n),dof:st[c.i][1],deed:n>=st[c.i][1]};}
-function hPathId(id){return 'sq_'+id;}
-function hPathDays(c){var o={},k='q'+hPathId(c.s);(state.activity||[]).forEach(function(e){if(e.key===k&&e.d>=c.st)o[e.d]=1;});return Object.keys(o).length;}
+  st=HPATH[c.s][2];if(c.i>=3)return {n:3,of:3,ok:true,i:3};n=b+hPathDays(c);k=hDays(c.pf||c.st,t,hPerf)>0;return {n:c.i,of:3,ok:false,i:c.i,d:Math.min(st[c.i][1],n),dof:st[c.i][1],perf:k,next:n>=st[c.i][1]&&k};}
+/* the habit that walks the path: his own choice, and until he chooses the one with the longest streak, of the skill of this path if he has one */
+function hPathL(){return state.quests.filter(function(q){return q.kind==='daily'&&!q.done&&!q.aq&&!q.sq&&!(typeof frozenNow==='function'&&frozenNow(q));});}
+function hPathH(c){var l=hPathL(),q=l.filter(function(x){return x.id===c.h;})[0],k=HPATH[c.s][1];if(q)return q;
+  q=l.slice().sort(function(a,b){return (qStats(b).indexOf(k)>=0)-(qStats(a).indexOf(k)>=0)||(b.streak|0)-(a.streak|0);})[0];if(!q)return null;hPathSet(c,q.id);return q;}
+/* another habit: the days he has stay */
+function hPathSet(c,id){var t=today(),n,had;if(c.h===id)return;if(c.h){n=hPathDays(c);had=(state.activity||[]).some(function(e){return e.key==='q'+c.h&&e.d===t;});c.b=(c.b|0)+n;c.pf=c.pf||c.st;if(c.st<=t)c.st=had?FEAT.addDays(t,1):t;}c.h=id;}
+function hPathAdd(id){var c=hRun(id,'path'),x=c&&HPATH[id][2][Math.min(2,c.i)],q;if(!x)return;q=mk('daily',x[0],HPATH[id][1],x[2]>10?2:1);if(x[2])q.tmin=x[2];state.quests.push(q);hPathSet(c,q.id);commit();toast('Added to your habits. It is yours now.');}
+function hPathDays(c){var o={},k='q'+(c.h||'');(state.activity||[]).forEach(function(e){if(e.key===k&&e.d>=c.st)o[e.d]=1;});return Object.keys(o).length;}
 /* one number for the bar */
 function hPct(c){var x=hNow(c);if(x.ok)return 100;if(x.foe)return Math.floor(x.n/x.of*100);if(c.w==='path')return Math.round((x.i+(x.d/x.dof)*.8)/3*100);if(c.w==='duel')return Math.round((x.n+(x.r.won?1:Math.min(.95,x.r.me/(c.base+1))))/HWIN*100);return Math.round(x.n/x.of*100);}
 
@@ -73,21 +81,21 @@ function hStart(id,w){if(!setsOpen()||!setOpened(id)||HWAYS.indexOf(w)<0||hOwn(i
   c=s.pk.filter(function(x){return x.s===id&&x.w===w;})[0];
   if(c){s.pk=s.pk.filter(function(x){return x!==c;});c.st=c.off===t?FEAT.addDays(t,1):t;delete c.off;}else{c={s:id,w:w,st:t,b:0};if(w==='duel'&&FOE[id])c.v=2;}
   if(w==='duel'&&!foeRun(c)){sh=hShadow();if(!(c.base>0)){c.base=sh.s;c.days=sh.l;}}
-  if(w==='path')c.i=c.i|0;
-  s.a.push(c);hSync();commit();toast(w==='path'?'Your first step is on Home.':foeRun(c)?foeWho(id)+' is waiting. Every habit hurts him.':w==='duel'?'Your Shadow is awake. Seven days, starting now.':w==='riddle'?'Listen closely.':'It is with you now.');}
-function hStop(id,w){var s=hSt(),c=hRun(id,w),x;if(!c)return;x=hNow(c);if(w==='path')c.b=x.i>2?0:x.d;else if(!x.foe)c.b=x.n;c.off=today();s.a=s.a.filter(function(y){return y!==c;});s.pk=(s.pk||[]).concat([c]);ui.hAsk='';hSync();commit();toast('Put aside. It remembers how far you were.');}
-function hDeed(id){var c=hRun(id,'path'),x;if(!c)return;x=hNow(c);if(!x.deed)return;c.i++;c.b=0;c.st=FEAT.addDays(today(),1);ui.hAsk='';hSync();if(typeof jBuzz==='function')jBuzz([18,50,34]);commit();toast(c.i>=3?'The end of the path. Your piece is waiting.':'Well done. The next step opens tomorrow.',true);}
+  if(w==='path'){c.i=c.i|0;c.v=2;}
+  s.a.push(c);hSync();commit();toast(w==='path'?'You walk it with your own habit.':foeRun(c)?foeWho(id)+' is waiting. Every habit hurts him.':w==='duel'?'Your Shadow is awake. Seven days, starting now.':w==='riddle'?'Listen closely.':'It is with you now.');}
+function hStop(id,w){var s=hSt(),c=hRun(id,w),x;if(!c)return;x=hNow(c);if(w==='path'){c.b=x.i>2?0:x.d;c.pf=c.pf||c.st;}else if(!x.foe)c.b=x.n;c.off=today();s.a=s.a.filter(function(y){return y!==c;});s.pk=(s.pk||[]).concat([c]);ui.hAsk='';hSync();commit();toast('Put aside. It remembers how far you were.');}
 function hClaim(id,w){var s=hSt(),c=hRun(id,w),r;if(!c||!hNow(c).ok)return;r=setGive(id,hSlot(id,w));s.a=s.a.filter(function(x){return x!==c;});hSync();if(r)ui.modal={type:'loot',kind:'quest',ids:[itemId(r)],title:hName(id,w,c),note:SETS.get(id).name+' set '+setN(id)+' of 6',juiced:true};if(typeof jBuzz==='function')jBuzz([30,60,90]);commit();}
 /* runs inside commit(): the habit of a path is on Home while it runs, and a finished adventure says so once */
 function hSync(){if(!state||!state.sets||!Array.isArray(state.sets.a))return;var s=hSt(),t=today();s.a=s.a.filter(function(c){return !hOwn(c.s,c.w);});
-  s.a.forEach(function(c){if(foeRun(c))foeSync(c);if(c.w!=='path')return;var q=byId(hPathId(c.s)),x=HPATH[c.s][2][c.i],fresh=c.st<=t;
-    if(!x||hNow(c).deed||!fresh){if(q&&!isDone(q))state.quests=state.quests.filter(function(y){return y!==q;});return;}
-    if(q&&q.sqi!==c.i&&!isDone(q)){state.quests=state.quests.filter(function(y){return y!==q;});q=null;}
-    if(!q){q=mk('daily',x[0],HPATH[c.s][1],x[2]>10?2:1);q.id=hPathId(c.s);q.sq=c.s;q.sqi=c.i;q.fz=[];q.req=[];q.anchor='';if(x[2])q.tmin=x[2];state.quests.push(q);}});
-  state.quests=state.quests.filter(function(q){return !q.sq||isDone(q)||s.a.some(function(c){return c.w==='path'&&c.s===q.sq;});});
-  s.a.forEach(function(c){var x=hNow(c),k=x.ok?'ok':x.deed?'d'+x.i:'';if(k&&c.rd!==k){c.rd=k;setTimeout(function(){if(!ui.modal)toast(x.ok?hItem(c).name+' is ready for you.':'Now the real test: '+HPATH[c.s][2][c.i][3]+'.',true);},1100);}else if(!k)delete c.rd;});}
+  s.a.forEach(function(c){if(foeRun(c))foeSync(c);if(c.w!=='path')return;
+    /* before v215 a path put its own habit on Home: that one is now simply his, with its streak and the days it counted */
+    if(c.v!==2){var o=byId('sq_'+c.s);c.v=2;if(o){delete o.sq;delete o.sqi;c.h=o.id;}}
+    if(c.i<3)hPathH(c);var x=hNow(c);if(!x.next)return;c.i++;c.b=0;delete c.pf;c.st=FEAT.addDays(t,1);if(typeof jBuzz==='function')jBuzz([18,50,34]);
+    setTimeout(function(){if(!ui.modal)toast(c.i>=3?'The end of the path. Your piece is waiting.':'Step '+c.i+' done! The next one opens tomorrow.',true);},1100);});
+  state.quests.forEach(function(q){if(q.sq){delete q.sq;delete q.sqi;}});
+  s.a.forEach(function(c){var x=hNow(c),k=x.ok?'ok':'';if(k&&c.rd!==k){c.rd=k;setTimeout(function(){if(!ui.modal)toast(hItem(c).name+' is ready for you.',true);},1100);}else if(!k)delete c.rd;});}
 function hItem(c){return setItem(c.s,hSlot(c.s,c.w));}
-function hReady(){return hRuns().some(function(c){var x=hNow(c);return x.ok||x.deed;});}
+function hReady(){return hRuns().some(function(c){var x=hNow(c);return x.ok;});}
 
 /* ---------- on the screen ---------- */
 function hRidText(c){var R=HRIDDLE[c.s],n=hNow(c).n,d=daysApart(c.st,today());return '<q>'+esc(R.q)+'</q>'+(n>0?'<small class="ok">You found it. '+esc(R.a)+'</small>':d>=6?'<small>'+esc(R.a)+'</small>':d>=3?'<small>'+esc(R.h)+'</small>':'');}
@@ -99,10 +107,13 @@ function hBody(c){var x=hNow(c),P,h,r;
   if(x.foe)return foeBody(c);
   if(c.w==='duel'){r=x.r;if(r.day<1)return '<p>He starts tomorrow.</p>';var m=Math.max(c.base+1,r.me,1);
     return '<div class="hu-v"><span>You</span><b class="bar"><i style="width:'+Math.round(r.me/m*100)+'%"></i></b><em class="num">'+r.me+'</em><span>Shadow</span><b class="bar sh"><i style="width:'+Math.round(r.sh/m*100)+'%"></i><u style="left:'+Math.round(c.base/m*100)+'%"></u></b><em class="num">'+r.sh+'</em></div><p>'+(r.won?'This week is yours.':'Your best week was '+c.base+' habits. Do one more than that.')+' '+(r.left?r.left+(r.left===1?' day':' days')+' left.':'Last day.')+'</p>'+hDots(x.n,x.of);}
-  P=HPATH[c.s][2][x.i];return '<p class="hu-s"><b>Step '+(x.i+1)+' of 3</b> '+(c.st>today()?'Opens tomorrow: '+esc(P[0])+'.':x.deed?'':esc(P[0])+', '+P[1]+' days.')+'</p>'+(x.deed?'':hDots(x.d,x.dof))+'<p class="hu-t'+(x.deed?' on':'')+'">'+ic(x.deed?'flag':'lock')+'<span>'+esc(P[3])+'</span></p>'+
-     (x.deed?(ui.hAsk==='d'+c.s?'<div class="hu-b"><button class="btn pri" data-act="h-deed" data-id="'+c.s+'">Yes, really done</button><button class="btn" data-act="h-ask" data-id="">Not yet</button></div>':'<button class="btn pri full" data-act="h-ask" data-id="d'+c.s+'">I did it</button>'):'');}
+  P=HPATH[c.s][2][x.i];r=hPathH(c);if(!r)return '<p>Add a habit on Home first. Then you can walk this path with it.</p>';
+  return '<p class="hu-s"><b>Step '+(x.i+1)+' of 3</b> '+(c.st>today()&&!x.d?'Opens tomorrow.':'Do it on '+P[1]+' days, and have one perfect day.')+'</p>'+
+    '<label class="hu-pk"><span>Your habit</span><select data-path="'+c.s+'">'+hPathL().map(function(q){return '<option value="'+esc(q.id)+'"'+(q.id===r.id?' selected':'')+'>'+esc(q.title)+'</option>';}).join('')+'</select></label>'+hDots(x.d,x.dof)+
+    '<p class="hu-t'+(x.perf?' on':'')+'">'+ic(x.perf?'check':'lock')+'<span>One perfect day</span></p>'+
+    (hPathL().some(function(q){return q.title===P[0];})?'':'<p class="hu-tip">Looking for something new? <button class="linkb" data-act="h-tip" data-id="'+c.s+'">'+esc(P[0])+'</button></p>');}
 /* what a way is, before it starts */
-function hPitch(id,w){return w==='grow'?'It is grey and cold. Carry it with you: every perfect day brings some of it back.':w==='duel'&&FOE[id]?FOE[id][1]+' He has '+FOE_HP+' health, and you can do '+FOE_DAY+' damage a day.':w==='duel'?'Your own best week comes to life as a rival. Beat him twice and he hands it over.':w==='riddle'?'One hint. No explanation. It glows when you get it right.':HPATH[id][0]+'. Three steps, and each one ends with something real.';}
+function hPitch(id,w){return w==='grow'?'It is grey and cold. Carry it with you: every perfect day brings some of it back.':w==='duel'&&FOE[id]?FOE[id][1]+' He has '+FOE_HP+' health, and you can do '+FOE_DAY+' damage a day.':w==='duel'?'Your own best week comes to life as a rival. Beat him twice and he hands it over.':w==='riddle'?'One hint. No explanation. It glows when you get it right.':HPATH[id][0]+'. Three steps with a habit you already have. A perfect day opens the next one.';}
 /* the piece itself: grey, and lit from below as far as he is */
 function hPic(id,w,p){var g=gearPic(setItem(id,hSlot(id,w)));return '<span class="hu-p'+(p>=100?' ok':'')+'" style="--p:'+p+'%"><span class="g">'+g+'</span><span class="l">'+g+'</span></span>';}
 function hCard(id,w,name){var d=SETS.get(id),c=hRun(id,w),k=id+':'+w,p=c?hPct(c):0,ok=c&&hNow(c).ok,it=setItem(id,hSlot(id,w)),wait=(hSt().pk||[]).some(function(x){return x.s===id&&x.w===w;}),full=!c&&hRuns().length>=HMAX;
@@ -215,7 +226,7 @@ function forgeView(){if(!unlocked('forge'))return heroBar('Forge')+'<div class="
    ''+'</div>';}
 
 document.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b||!state)return;var a=b.dataset.act,k=String(b.dataset.id||'').split(':');
-  if(a==='h-go')hStart(k[0],k[1]);else if(a==='h-stop')hStop(k[0],k[1]);else if(a==='h-claim')hClaim(k[0],k[1]);else if(a==='h-deed')hDeed(k[0]);
+  if(a==='h-go')hStart(k[0],k[1]);else if(a==='h-stop')hStop(k[0],k[1]);else if(a==='h-claim')hClaim(k[0],k[1]);else if(a==='h-tip')hPathAdd(k[0]);
   else if(a==='h-ask'){ui.hAsk=b.dataset.id;render();}else if(a==='gx'){if(!GH.n)gPut(b.closest('.gx').dataset.g,+b.dataset.k,1);}else if(a==='gx-fill')gFill(b.closest('.gx').dataset.g);else if(a==='brk')brkOne(b.dataset.id);else if(a==='h-buy')hBuy(k[0]);
   else if(a==='sel-on'){if(ui.sel)selEnd();else{ui.sel={};ui.selAsk='';}render();}
   else if(a==='sel-t'&&ui.sel){var sid=b.dataset.id,sr=upRef(sid);if(!selOk(sr)){toast(sr&&sr.fav?'That is a favourite. It stays.':'Mythics and set pieces always stay.');return;}if(ui.sel[sid])delete ui.sel[sid];else ui.sel[sid]=1;ui.selAsk='';if(typeof jBuzz==='function')jBuzz(8);render();}
@@ -223,3 +234,4 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-act]
   else if(a==='sel-sell'||a==='sel-brk'){var sk=a==='sel-sell'?'s':'b',sl=selList();if(!sl.length)return;if(ui.selAsk!==sk){ui.selAsk=sk;render();return;}selEnd();
     if(sk==='b')brkDo(sl);else{var sg=sl.reduce(function(t,r){return t+salvageValue(r);},0);state.inventory=state.inventory.filter(function(r){return sl.indexOf(r)<0;});state.gold+=sg;toast('Sold '+sl.length+(sl.length===1?' item':' items')+' for '+fmtN(sg)+' gold');commit();}}
   else if(a==='fg-sel'){ui.fgSel=b.dataset.id;ui.hAsk='';render();}});
+document.addEventListener('change',function(e){var t=e.target,c=t&&t.dataset&&t.dataset.path&&state&&hRun(t.dataset.path,'path');if(!c)return;hPathSet(c,t.value);commit();});

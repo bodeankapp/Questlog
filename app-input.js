@@ -86,7 +86,6 @@ document.addEventListener('click',function(e){
   else if(a==='edit'){ui.menuId=null;ui.form=true;ui.editId=id;ui.evForm=null;var eq=byId(id),oq=eq&&!CAD[eq.kind];ui.tab=oq?'more':'home';ui.sub=oq?'oldq':null;window.scrollTo(0,0);render();}
   else if(a==='ask-del'){ui.confirmId=id;render();}
   else if(a==='keep'){ui.confirmId=null;ui.menuId=null;render();}
-  else if(a==='del'&&byId(id)&&byId(id).sq){ui.menuId=null;ui.confirmId=null;hStop(byId(id).sq,'path');}
   else if(a==='del'){state.quests=state.quests.filter(function(x){return x.id!==id;});ui.menuId=null;ui.confirmId=null;commit();}
   else if(a==='del-sub'){q=byId(id);if(q){q.subs=q.subs.filter(function(s){return s.id!==b.dataset.sid;});commit();}}
   else if(a==='add-sug'){var s=SUGGEST.suggest(state,Date.now(),12).filter(function(x){return x.id===id;})[0];if(s){state.quests.push(mk(s.kind,s.title,s.stat,s.effort));state=SUGGEST.accept(state,id);toast('Quest added');commit();}}
