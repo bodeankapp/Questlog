@@ -1,4 +1,4 @@
-/* Herobit: the first minute. A brand-new player picks a hero (one tap, the middle one is ready) and then taps three times: pick what to work on, do one tiny real quest, open the chest.
+/* Herobit: the first minute. A brand-new player picks a hero (one tap, the middle one is ready), taps what he wants to work on (as many as he likes), does one tiny real quest and opens the chest.
    After that the hero wears his first piece of gear and Home opens with a short plan. Loaded after app-juice.js.
    It runs on its own layer (#s3) above an empty page: while S3.on is true gateView() is true as well, so toasts, cards, the tour,
    the companion and update windows wait. Rewards follow the normal rules: toggleRec() pays the quest, commit() levels up and gives the
@@ -27,7 +27,7 @@ var S3_HEROES=[
   {id:'greta',n:'Greta',l:'Lifts the mood. And the sofa.',look:{b:'bruiser',f:1,s:0},g:{weapon:'Woodland Axe',helm:'Strong Headband',chest:'Smith Breastplate',legs:'Smith Greaves',boots:'Heavy Boots'}}
 ];
 var S3_HABITS=3,S3_MIN=30; /* the plan next to the tiny quest: this many habits, about this many minutes a day */
-var S3={hero:2,tc:-1e3,on:false,el:null,step:'',area:'',n:0,q:null,ts:[],t0:0,homeAt:0,live:false,force:false};
+var S3={hero:2,tc:-1e3,on:false,el:null,step:'',area:'',areas:[],n:0,q:null,ts:[],t0:0,homeAt:0,live:false,force:false};
 
 /* ---------- who sees it ---------- */
 /* this phone has been signed in before, or somebody already played on it */
@@ -62,7 +62,8 @@ function s3Hero2(f){f.innerHTML=heroSvg();S3.el.classList.add('flat');bgFlat();}
 function s3Off(){S3.ts.forEach(clearTimeout);S3.ts=[];S3.on=false;var e=S3.el;S3.el=null;S3.step='';document.body.classList.remove('s3-on');if(!e)return;
   var st=e.querySelector('.s3stage');if(st)st.removeAttribute('id');e.classList.add('off');setTimeout(function(){e.remove();},480);}
 function s3Ring(){return '<div class="s3xp">'+lvRing(lvl(),BOSS.progress(state.xp,lvlCap()).pct)+'</div>';}
-function s3Tiny(){var l=S3_TINY[S3.area];return l[S3.n%l.length];}
+/* one tiny quest at a time; "another one" walks through everything he picked, the first pick first */
+function s3Tiny(){var A=S3.areas,l;S3.area=A[S3.n%A.length];l=S3_TINY[S3.area];S3.ti=Math.floor(S3.n/A.length)%l.length;return l[S3.ti];}
 function s3Links(l){return '<div class="s3links">'+l.map(function(x){return '<button type="button" data-s3="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>';}
 function s3Step(st){var e=s3Box(),u=e.querySelector('.s3ui'),h='';S3.step=st;e.setAttribute('data-step',st);
   if(st==='wait'){var bad=CL.status==='offline'||CL.status==='error';h='<div class="s3low s3center"><h1 class="s3t">'+(bad?'No connection':'Finding your hero')+'</h1><p class="s3p">'+(bad?'We could not reach your account yet. Your progress is safe there.':'One moment, he is putting his boots on.')+'</p>'+(bad?'<button type="button" class="s3go" data-s3="retry">Try again</button>'+s3Links([['force','Start a new hero']]):'')+'</div>';
@@ -72,10 +73,10 @@ function s3Step(st){var e=s3Box(),u=e.querySelector('.s3ui'),h='';S3.step=st;e.s
     '<div class="s3who" aria-live="polite"></div><button type="button" class="s3go" data-s3="choose"></button>'+s3Links([['details','Change details']].concat(cloudOn()&&!CL.session?[['have','I already have an account']]:[]));
   else if(st==='look')h='';
   else if(st==='pick')h='<div class="s3top"><h1 class="s3t">Level up<br>your real life</h1><p class="s3p">One tiny quest. Your first loot is a minute away.</p></div>'+
-    '<div class="s3low"><h2 class="s3q" id="s3q">What do you want to work on?</h2><div class="s3grid" role="group" aria-labelledby="s3q">'+S3_AREAS.map(function(a){return '<button type="button" class="s3c" data-s3="area" data-id="'+a[0]+'" style="--c:var(--'+a[0]+')"><img src="icons3d/'+a[3]+'.webp" alt="" width="64" height="64"><b>'+a[1]+'</b><span>'+a[2]+'</span></button>';}).join('')+'</div>'+
+    '<div class="s3low"><h2 class="s3q" id="s3q">What do you want to work on?</h2><p class="s3sub">Pick as many as you like.</p><div class="s3grid" role="group" aria-labelledby="s3q">'+S3_AREAS.map(function(a){return '<button type="button" class="s3c" data-s3="area" aria-pressed="'+(S3.areas.indexOf(a[0])>=0)+'" data-id="'+a[0]+'" style="--c:var(--'+a[0]+')"><img src="icons3d/'+a[3]+'.webp" alt="" width="64" height="64"><b>'+a[1]+'</b><span>'+a[2]+'</span><i class="s3ok" aria-hidden="true">'+ic('check')+'</i></button>';}).join('')+'</div><button type="button" class="s3go s3next" data-s3="areas"'+(S3.areas.length?'':' disabled')+'>Let\'s go</button>'+
     s3Links([['heroes','Change hero'],['skip','Skip']])+'</div>';
   else if(st==='quest'){var q=s3Tiny();h=s3Ring()+'<div class="s3low"><section class="s3card" style="--c:var(--'+S3.area+')"><div class="s3cap">Your first quest</div><div class="s3row"><div><h1 class="s3n">'+esc(q[0])+'</h1><p class="s3p">'+esc(q[1])+'</p></div>'+
-      '<div class="s3clock'+(S3.area==='spirit'&&S3.n%3===0?' breathe':'')+'" aria-hidden="true" style="--s:'+q[2]+'s"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28"/><circle class="p" cx="32" cy="32" r="28" pathLength="100"/></svg><b>'+q[2]+'</b><span>sec</span></div></div>'+
+      '<div class="s3clock'+(S3.area==='spirit'&&S3.ti===0?' breathe':'')+'" aria-hidden="true" style="--s:'+q[2]+'s"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28"/><circle class="p" cx="32" cy="32" r="28" pathLength="100"/></svg><b>'+q[2]+'</b><span>sec</span></div></div>'+
       '<button type="button" class="s3go" data-s3="done">Done</button><p class="s3rw"><span>Reward</span><b>+'+fxs(UNIT.daily)+' XP</b><b>level 2</b><b>a chest</b></p></section>'+
       s3Links([['back','Back'],['other','Give me another one'],['skip','Skip']])+'</div>';
     var left=q[2],me=++S3.ck;(function tick(){if(S3.ck!==me||S3.step!=='quest')return;var b=S3.el&&S3.el.querySelector('.s3clock');if(!b)return;b.querySelector('b').textContent=left;if(left<=0){b.classList.add('up');b.querySelector('b').innerHTML=ic('check');b.querySelector('span').textContent='';return;}left--;S3.cktm=setTimeout(tick,1000);})();}
@@ -93,7 +94,8 @@ function s3Tap(e){var b=e.target.closest('[data-s3]');if(!b)return;var a=b.datas
   else if(a==='choose')s3Choose();
   else if(a==='details'){s3Wear(S3.hero);ui.modal={type:'look'};s3Step('look');s3Sheet();s3Hero();}
   else if(a==='heroes')s3Step('hero');
-  else if(a==='area'){if(performance.now()-S3.tc<350)return;S3.area=b.dataset.id;S3.n=0;jBuzz(12);s3Step('quest');S3.t0=performance.now();}
+  else if(a==='area'){if(performance.now()-S3.tc<350)return;var id=b.dataset.id,k=S3.areas.indexOf(id);if(k<0)S3.areas.push(id);else S3.areas.splice(k,1);b.setAttribute('aria-pressed',String(k<0));S3.el.querySelector('.s3next').disabled=!S3.areas.length;jBuzz(12);}
+  else if(a==='areas'){if(!S3.areas.length)return;S3.n=0;jBuzz(12);s3Step('quest');S3.t0=performance.now();}
   else if(a==='other'){S3.n++;s3Step('quest');}
   else if(a==='back')s3Step('pick');
   else if(a==='done'){if(performance.now()-S3.t0>350)s3Done(b);} /* a double tap on a choice never counts as done */
@@ -103,10 +105,10 @@ function s3Tap(e){var b=e.target.closest('[data-s3]');if(!b)return;var a=b.datas
   else if(a==='retry'){CL.status='';clSync(false).then(function(){render();});s3Step('wait');}
   else if(a==='force'){S3.force=true;render();}}
 /* the plan: a few habits for this area that do not double the tiny quest. sp = still the title we gave it, see onbFinish */
-function s3Plan(areas,tiny){var sk=tiny&&tiny[3],l=onbSuggest({area:areas},{n:S3_HABITS,min:S3_MIN,skip:function(t){return !!sk&&sk.test(t);}}).map(function(h){var q=mk(h.kind,h.title,h.stat,h.effort);q.anchor=h.anchor;q.sp=q.title;return q;});
+function s3Plan(areas,tiny){var sk=tiny&&tiny[3],l=onbSuggest({area:areas},{n:Math.max(S3_HABITS,areas.length),min:S3_MIN,skip:function(t){return !!sk&&sk.test(t);}}).map(function(h){var q=mk(h.kind,h.title,h.stat,h.effort);q.anchor=h.anchor;q.sp=q.title;return q;});
   state.quests=l;state.onb=1;state.s3=today();state.s3p=1;state.tourDone=1;state.onbAnswers={goal:[],area:areas,time:[]};}
 function s3Done(btn){if(S3.step!=='quest')return;var tiny=s3Tiny(),q=mk('daily',tiny[0],S3.area,1),pct=BOSS.progress(state.xp,lvlCap()).pct||0,r=btn.getBoundingClientRect();
-  s3Plan([S3.area],tiny);state.quests.unshift(q);S3.q=q;S3.t1=Date.now();
+  s3Plan(S3.areas.slice(),tiny);state.quests.unshift(q);S3.q=q;S3.t1=Date.now();
   ui.modal={type:'s3'};toggleRec(q.id);if(typeof JT!=='undefined')JT.pend=null; /* saved now; the level-up waits for the XP to land */
   s3Step('won');jBuzz([14,40,24]);s3Fly(r,pct,byId(q.id).lastXp);
   s3Later(function(){var l=S3.el&&S3.el.querySelector('.s3low');if(l)l.classList.add('gone');ui.modal=null;lvHeld();},jReduced()?250:900);
@@ -132,7 +134,7 @@ function s3Worn(){var m=ui.modal,id=m.ids[0],i=findBag(id);if(i<0){ui.modal=null
 function s3Spin(){if(jReduced()||!V.inst||!V.inst.setAzimuth)return;var t0=0;requestAnimationFrame(function f(t){if(S3.step!=='worn'||!V.inst)return;t0=t0||t;var k=Math.min(1,(t-t0)/1300);V.inst.setAzimuth(-Math.PI*2*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f);});}
 function s3Home(){if(!S3.on)return;S3.homeAt=Date.now();ui.modal=null;streakSeen();/* day one has had its party */ui.tab='home';ui.sub=null;ui.hGoal='daily';s3Off();render();window.scrollTo(0,0);}
 /* Skip: straight to Home with a small plan and the pointer at the first checkbox, which gives the same level and chest */
-function s3Skip(){s3Plan(S3.area&&S3.step==='quest'?[S3.area]:['body','mind'],null);state.tickHint=1;streakSeen();s3Off();ui.tab='home';ui.hGoal='daily';commit();window.scrollTo(0,0);}
+function s3Skip(){s3Plan(S3.areas.length?S3.areas.slice():['body','mind'],null);state.tickHint=1;streakSeen();s3Off();ui.tab='home';ui.hGoal='daily';commit();window.scrollTo(0,0);}
 
 /* ---------- later, on Home: one card at a time ---------- */
 function s3Card(){if(!state.s3||SKIP_INTRO||state.tickHint)return '';var ds=agenda(today()).all.filter(function(i){return i.t==='h';}),dn=ds.filter(function(i){return i.done;}).length,old=state.s3<today(),

@@ -34,17 +34,18 @@ function award(stat,amount,text){var sts=Array.isArray(stat)?stat:[stat],bL=lvl(
   if(amount>0){if(aL>bL)ui.flash=true;toast('+'+fxs(amount,bL)+' XP \u00b7 '+sts.map(statName).join(' + ')+(ups.length?' \u00b7 '+ups.join(', '):''));}
   else if(amount<0)toast('-'+fxs(-amount,bL)+' XP');}
 function afterApply(oldXp,oldLv,text,amount,stat){if(amount>0)logPush(text,amount,stat);if(lvl()>oldLv){ui.flash=true;toast('Level up! You are Lv '+lvl(),true);}else if(amount>0)toast('+'+fxs(amount,oldLv)+' XP · '+text);}
+function achPay(x,g){return [x||!g?'+'+fxs(x||0)+' XP':'',g?'+'+g+' gold':''].filter(Boolean).join(', ');}
 function checkAch(){if(checking||!state)return;checking=true;
   try{touchLogin();sfzProcess();var bL=lvl(),bc=compOpen(achCount()).length;
     var cx=makeCtx();state.sbest=state.sbest||{};Object.keys(cx.streaks).forEach(function(k){state.sbest[k]=cx.streaks[k].best;});
     var r=FEAT.applyAchievements(state,cx,Date.now());state=r.state;
-    if(r.newlyEarned.length){var sum=0;r.newlyEarned.forEach(function(a){sum+=a.xp;logPush('Achievement: '+a.name,a.xp,a.stat||'spirit');});
+    if(r.newlyEarned.length){var sum=0,gs=0;r.newlyEarned.forEach(function(a){sum+=a.xp;gs+=a.gold;logPush('Achievement: '+a.name,a.xp,a.stat||'spirit');});
       var gets=[],n=achCount(),nc=compOpen(n);
       r.newlyEarned.forEach(function(a){var bg=bgFor(a.id);if(bg)gets.push({bg:bg.id,text:'New background: '+bg.name});});
       if(nc.length>bc){var c=COMP.LIST.filter(function(x){return x.id===nc[nc.length-1];})[0];if(c)gets.push({pet:c.id,text:'New companion: '+c.name});}
       if(lvl()>bL)ui.flash=true;
       var names=r.newlyEarned.map(function(a){return a.name;});
-      celebrate({cap:names.length>1?names.length+' achievements unlocked':'Achievement unlocked',title:names.join(', '),sub:'+'+fxs(sum)+' XP'+(gets.length?' · tap to close':''),gets:gets});}
+      celebrate({cap:names.length>1?names.length+' achievements unlocked':'Achievement unlocked',title:names.join(', '),sub:achPay(sum,gs)+(gets.length?' · tap to close':''),gets:gets});}
   }finally{checking=false;}}
 
 /* ---------- quest actions ---------- */

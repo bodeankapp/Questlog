@@ -497,6 +497,10 @@ var FEAT = (function () {
     });
     return out;
   };
+  /* The achievements everybody gets on the first day pay gold, not levels: the first habit brings level 2 and finishing the first day level 3. */
+  F.DAY_ONE = { first_quest: [2, 10], chests_1: [0, 25], sk_login_1: [0, 10], perfect_day: [0, 20], sk_pday_1: [0, 15], boss_1: [5, 40], well_rounded: [10, 40] };
+  F.ACHIEVEMENTS.forEach(function (a) { var d = F.DAY_ONE[a.id]; if (d) { a.xp = d[0]; a.gold = d[1]; } });
+
   F.applyAchievements = function (state, ctx, now) {
     var ids = F.checkAchievements(state, ctx), st = clone(state), t = now == null ? Date.now() : now, ne = [];
     st.achievements = st.achievements || {};
@@ -504,7 +508,8 @@ var FEAT = (function () {
       var a = F.ACHIEVEMENTS.filter(function (x) { return x.id === id; })[0];
       st.achievements[id] = t;
       addXp(st, a.xp, a.stat, 'Achievement: ' + a.name, t);
-      ne.push({ id: a.id, name: a.name, xp: a.xp, stat: a.stat });
+      if (a.gold) st.gold = (+st.gold || 0) + a.gold;
+      ne.push({ id: a.id, name: a.name, xp: a.xp, gold: a.gold || 0, stat: a.stat });
     });
     return { state: st, newlyEarned: ne };
   };
