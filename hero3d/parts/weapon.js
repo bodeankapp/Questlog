@@ -268,21 +268,23 @@ function pen({r,P,seed,name}){const sd=seed%47,o=[],fl=[],quill=/quill/.test(nam
    (world units, hero facing +z). rev: held the other way up, blade on the little finger's side. grab: how far up the shaft the first hand sits. off: a second hand on the shaft, {at: distance below the first hand, el} ---- */
 const GRIP={
  /* pic = how the pictures (dev/icons-page.js) hold it: upright, so that flames rise along the blade */
- /* one-handed blade: a relaxed ready stance. Forearm forward, straight wrist, the blade low beside the leg, point down and out */
- sword:{at:[-.70,1.83,.50],el:[-1.3,1.4,-.8],dir:[-.35,-.92,.0],face:[-.35,0,1],pic:{at:[-.70,1.66,.56],el:[-1.0,1.3,-.7],dir:[-.36,.92,.12],face:[-.25,0,1]}},
+ /* one-handed blade: low ready, a forehand grip. The arm hangs a little away from the body, elbow just bent, thumb and index finger behind the guard; the blade carries on
+    from the forearm: down, out and forward. tilt = the handle lies that much aslant across the palm, so the wrist does not have to bend for it.
+    hang = the way the arm hangs from the shoulder: nearly stretched on every body, instead of a fixed place for the fist (at) */
+ sword:{at:[-.70,1.4,.16],hang:[-.27,-.96,.06],el:[-2.2,1.7,-.7],dir:[-.40,-.75,.52],face:[.3,0,.6],tilt:.26,pic:{at:[-.70,1.66,.56],el:[-1.0,1.3,-.7],dir:[-.36,.92,.12],face:[-.25,0,1]}},
  /* dagger: rogue's reverse grip, fist raised in guard, blade out and down along the forearm side */
  dagger:{at:[-.74,1.88,.60],el:[-1.2,1.5,-.4],dir:[-.74,-.58,.34],face:[0,.3,1],rev:true},
  /* big two-handers: both hands on the shaft, across the body, head up by the shoulder */
  hammer:{at:[-.24,2.00,.54],el:[-1.3,1.3,-.2],dir:[-.80,.60,.0],face:[0,0,1],grab:.34,off:{at:.50,el:[1.3,1.3,-.2]}},
  axe:{at:[-.24,2.05,.54],el:[-1.3,1.3,-.2],dir:[-.74,.67,.0],face:[0,0,1],grab:.34,off:{at:.50,el:[1.3,1.3,-.2]}},
- mace:{at:[-.72,1.76,.50],el:[-1.3,1.4,-.8],dir:[-.42,-.90,.02],face:[-.35,0,1],pic:{at:[-.74,1.74,.56],el:[-1.1,1.3,-.6],dir:[-.46,.88,.06],face:[0,0,1]}},
+ mace:{at:[-.70,1.4,.16],hang:[-.27,-.96,.06],el:[-2.2,1.7,-.7],dir:[-.40,-.75,.52],face:[.3,0,.6],tilt:.26,pic:{at:[-.74,1.74,.56],el:[-1.1,1.3,-.6],dir:[-.46,.88,.06],face:[0,0,1]}},
  flail:{at:[-.70,1.86,.54],el:[-1.0,1.2,-.3],dir:[-.50,.86,.05],face:[0,0,1]},
  /* long weapons stand on the ground beside him */
  spear:{at:[-.90,1.66,.42],el:[-1.1,1.3,-.6],dir:[-.062,1,.03],face:[0,0,1]},
  staff:{at:[-.90,1.66,.42],el:[-1.1,1.3,-.6],dir:[-.062,1,.03],face:[0,0,1]},
  wand:{at:[-.66,1.86,.62],el:[-1.1,1.3,-.5],dir:[-.42,.86,.28],face:[0,0,1]},
  bow:{at:[.86,1.56,.50],el:[1.1,1.4,-.6],dir:[.10,1,0],face:[0,0,1]},
- pen:{at:[-.70,1.80,.50],el:[-1.3,1.4,-.8],dir:[-.37,-.92,.0],face:[-.35,0,1],pic:{at:[-.74,1.66,.54],el:[-1.1,1.3,-.6],dir:[-.30,.95,.06],face:[0,0,1]}},
+ pen:{at:[-.70,1.4,.16],hang:[-.27,-.96,.06],el:[-2.2,1.7,-.7],dir:[-.40,-.75,.52],face:[.3,0,.6],tilt:.26,pic:{at:[-.74,1.66,.54],el:[-1.1,1.3,-.6],dir:[-.30,.95,.06],face:[0,0,1]}},
  quill:{at:[-.74,1.62,.54],el:[-1.1,1.3,-.6],dir:[-.22,.97,.06],face:[0,0,1]}};
 const Q=()=>new THREE.Quaternion(),DOWN=V(0,-1,0),UP=V(0,1,0);
 /* two-bone arm that brings the closed hand to `at` with the handle along y. The hand's own z axis (through the curled fingers, thumb first) lies on the handle; the wrist does the rest */
@@ -296,7 +298,7 @@ function reach(J,s,at,el,y,f){J.root.updateMatrixWorld(true);const tq=J.torso.ge
   hand.quaternion.copy(fq.clone().invert().multiply(hq));return hq;}
 /* h.out: never closer to the middle than this, so a wide head stays beside the face of a slim hero */
 /* f = the hero's proportions: narrower shoulders bring the hands closer. What stands on the ground keeps its length, the rest follows the size of the hand */
-function carry(J,s,h,W,f,plant){const ws=plant?1:(f.hn+1)/2,P=(a,y)=>[a[0]*(f.sh+.12)/1.12,a[1]+y,a[2]*(f.dp+1)/2],Y=f.dy+.86*(f.ty-1),at=P(h.at,plant?Y*.7:Y),wide=h.out&&Math.abs(at[0])<h.out&&(at[0]=Math.sign(at[0])*h.out),y=V(...h.dir).normalize(),hq=reach(J,s,at,P(h.el,Y),h.rev?y.clone().negate():y,f),z=V(...h.face);z.addScaledVector(y,-z.dot(y)).normalize();
+function carry(J,s,h,W,f,plant){const ws=plant?1:(f.hn+1)/2,P=(a,y)=>[a[0]*(f.sh+.12)/1.12,a[1]+y,a[2]*(f.dp+1)/2],Y=f.dy+.86*(f.ty-1),at=P(h.at,plant?Y*.7:Y),wide=h.out&&Math.abs(at[0])<h.out&&(at[0]=Math.sign(at[0])*h.out),y=V(...h.dir).normalize(),arm=h.hang&&(J.root.updateMatrixWorld(true),J['arm'+s].getWorldPosition(V()).addScaledVector(V(...h.hang).normalize(),.835*f.al+.13*f.hn).toArray().forEach((v,i)=>{at[i]=v;})),yh=h.tilt?y.clone().applyAxisAngle(DOWN.clone().cross(y).normalize(),h.tilt):h.rev?y.clone().negate():y,hq=reach(J,s,at,P(h.el,Y),yh,f),z=V(...h.face);z.addScaledVector(y,-z.dot(y)).normalize();
   const w=Q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(y.clone().cross(z),y,z));W.quaternion.copy(hq.clone().invert().multiply(w));W.scale.setScalar(ws/f.hn);const up=plant?Y*.7:h.grab||0;W.position.set(HOLD[0],HOLD[1],HOLD[2]-up*ws/f.hn);
   if(h.off)reach(J,s==='R'?'L':'R',V(...at).addScaledVector(y,-h.off.at*ws).toArray(),P(h.off.el,Y),h.rev?y.clone().negate():y,f);return {hq,w};}
 const MAKE={sword,dagger,hammer,mace,kettlebell,axe,spear,staff,wand,bow,pen};
