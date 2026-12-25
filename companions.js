@@ -16,9 +16,16 @@ var COMP = (function () {
     { id: 'serpent', boost: { xp: 6 }, name: 'Storm Serpent', kind: 'monster', title: 'Coil of Thunder', desc: 'A serpent of lightning that coils tighter with each streak.', unlockAt: 43, oldAt: 27 },
     { id: 'phoenix', boost: { heal: 20 }, name: 'Dawn Phoenix', kind: 'animal', title: 'Reborn in Flame', desc: 'Rises from every missed day brighter than before.', unlockAt: 51, oldAt: 32 },
     { id: 'dragon', boost: { gold: 10 }, name: 'Aurum Dragon', kind: 'monster', title: 'Hoard of Habits', desc: 'An ancient dragon guarding a hoard built one day at a time.', unlockAt: 60, oldAt: 38 },
-    { id: 'kraken', boost: { xp: 6, gold: 8, atk: 5, def: 5, hp: 5 }, name: 'Void Kraken', kind: 'monster', title: 'Devourer of Limits', desc: 'A haloed leviathan from beyond the map, bound only to you.', unlockAt: 70, oldAt: 44 }
+    { id: 'kraken', boost: { xp: 6, gold: 8, atk: 5, def: 5, hp: 5 }, name: 'Void Kraken', kind: 'monster', title: 'Devourer of Limits', desc: 'A haloed leviathan from beyond the map, bound only to you.', unlockAt: 70, oldAt: 44 },
+    /* the bosses of the month, once beaten (app-season.js). They never unlock by achievements */
+    { id: 's-jan', sea: 'January', boost: { def: 5, hp: 3 }, name: 'Little Cold Feet', kind: 'animal', title: 'Slow and Sure', desc: 'A small mammoth with very big, very cold feet.', unlockAt: 1e9, oldAt: 1e9 },
+    { id: 's-feb', sea: 'February', boost: { gold: 8 }, name: 'Small Reel', kind: 'animal', title: 'Eyes on Your Own Road', desc: 'A small peacock who stopped looking at the others.', unlockAt: 1e9, oldAt: 1e9 },
+    { id: 's-mar', sea: 'March', boost: { spd: 8 }, name: 'Little Thunder', kind: 'animal', title: 'Friend in All Weather', desc: 'A lamb with a thundercloud for a coat.', unlockAt: 1e9, oldAt: 1e9 },
+    { id: 's-apr', sea: 'April', boost: { crit: 3, shop: 3 }, name: 'Honest Trick', kind: 'animal', title: 'The Long Way Round', desc: 'A two-tailed fox who gave up cheating.', unlockAt: 1e9, oldAt: 1e9 },
+    { id: 's-may', sea: 'May', boost: { xp: 5 }, name: 'Little Garden', kind: 'animal', title: 'Keeper of Small Things', desc: 'A tortoise with a tidy garden on its back.', unlockAt: 1e9, oldAt: 1e9 },
+    { id: 's-jun', sea: 'June', boost: { atk: 4, heal: 10 }, name: 'Sun Cub', kind: 'animal', title: 'Up Before the Sun', desc: 'A small stone lion that is always warm.', unlockAt: 1e9, oldAt: 1e9 }
   ];
-  for (var i = 0; i < LIST.length; i++) LIST[i].hint = LIST[i].unlockAt ? 'Earn ' + LIST[i].unlockAt + ' achievements' : 'Starter companion';
+  for (var i = 0; i < LIST.length; i++) LIST[i].hint = LIST[i].sea ? 'Beat the boss of ' + LIST[i].sea : LIST[i].unlockAt ? 'Earn ' + LIST[i].unlockAt + ' achievements' : 'Starter companion';
 
   var CSS = '§.o{stroke:' + MT + ';stroke-opacity:.6;stroke-width:1;stroke-linejoin:round}' +
     '§.k{fill:' + SK + '}§.c{fill:' + CL + '}§.d{fill:' + C2 + '}§.m{fill:' + MT + '}§.a{fill:' + A + '}' +

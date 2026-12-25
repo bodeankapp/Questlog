@@ -50,6 +50,13 @@ var BGS=[
   {id:'goldcave',name:'Golden Grotto',need:'legendary'},
   {id:'amethyst',name:'Amethyst Cavern',need:'skill_25'},
   /* only from finishing a big quest in that area (app-quests.js); look: the world whose light and air they borrow */
+  /* the worlds of the bosses of the month (app-season.js) */
+  {id:'s-jan',name:'Frozen New Year',need:'sea',sea:1},
+  {id:'s-feb',name:'Hall of Mirrors',need:'sea',sea:1},
+  {id:'s-mar',name:'Windmill Hill',need:'sea',sea:1},
+  {id:'s-apr',name:'Fool\'s Fair',need:'sea',sea:1},
+  {id:'s-may',name:'The Lost Greenhouse',need:'sea',sea:1},
+  {id:'s-jun',name:'Last Light Bay',need:'sea',sea:1},
   {id:'q-body',name:'Summit of Gold',need:'adv',adv:'body',look:'dawn'},
   {id:'q-mind',name:'Emerald Starfall',need:'adv',adv:'mind',look:'stars'},
   {id:'q-craft',name:'Blue Flame Forge',need:'adv',adv:'craft',look:'forge'},
@@ -71,7 +78,7 @@ function bgFlat(){var st=document.getElementById('viewer3d'),sv=st&&!st.classLis
   bgPut(st,{u:r.height*.9/3.2,x:r.left+r.width/2-a.left-st.clientLeft,y:r.bottom-r.height*.055-a.top-st.clientTop});}
 window.addEventListener('resize',function(){bgFlat();});
 function bgById(id){return BGS.filter(function(b){return b.id===id;})[0]||null;}
-function bgOpen(b){if(b.adv)return !!(state&&state.adv&&Array.isArray(state.adv.done)&&state.adv.done.some(function(d){return d.a===b.adv;}));return !b.need||!!(state&&state.achievements&&(state.achievements[b.need]||b.old&&state.achievements[b.old]));}
+function bgOpen(b){if(b.sea)return !!(state&&state.sea&&state.sea.won&&state.sea.won[b.id]);if(b.adv)return !!(state&&state.adv&&Array.isArray(state.adv.done)&&state.adv.done.some(function(d){return d.a===b.adv;}));return !b.need||!!(state&&state.achievements&&(state.achievements[b.need]||b.old&&state.achievements[b.old]));}
 function bgNow(){var b=bgById(state&&state.bg);return b&&bgOpen(b)?b.id:'dusk';}
 function bgFor(achId){return BGS.filter(function(b){return b.need===achId;})[0]||null;}
 function achNameOf(id){var a=FEAT.ACHIEVEMENTS.filter(function(x){return x.id===id;})[0];return a?a.name:id;}
@@ -98,6 +105,8 @@ var PET_T=10,PET_G=20,PET_GIFT={
   hound:['legs','Shadehunter Leggings','Excuses run when they see these.'],lion:['helm','Sunmane Helm','Heavy is the head. Great is the hair.'],
   golem:['chest','Crystal Core Plate','It gave you a piece of itself.'],griffin:['boots','Skyreach Boots','One step closer to flying.'],
   serpent:['weapon','Stormcoil Staff','Hums before the thunder does.'],phoenix:['chest','Dawnfeather Robe','For everyone who started over.'],
+  's-jan':['boots','Everfrost Boots','They know the way, even through snow.'],'s-feb':['trinket','Honest Mirror','It only shows how far you have come.'],'s-mar':['chest','Stormwool Cloak','Warm, waterproof and slightly electric.'],
+  's-apr':['helm','Bells of the Long Way','You can hear him coming. He is fine with that.'],'s-may':['legs','Gardener Leggings','Good knees. Lots of pockets.'],'s-jun':['weapon','First Light Blade','Always up before you are.'],
   dragon:['trinket','Hoardkeeper Amulet','The first thing it ever gave away.'],kraken:['weapon','Voidtide Spear','From very deep down, with love.']};
 function petBonds(un){return COMP.LIST.filter(function(c){return un.indexOf(c.id)>=0&&petLv(c.id)>=PET_MAX;}).map(function(c){return c.id;});}
 function petBond(id){var b=COMP.boostOf(id)||{},o={};Object.keys(b).forEach(function(k){o[k]=Math.round(b[k]*petMult(PET_MAX)*5)/10;});return o;}
@@ -133,6 +142,12 @@ var PET_BIO={
   griffin:'Half eagle, half lion, fully convinced it is the main character. Refuses to walk anywhere it could fly dramatically.',
   serpent:'A noodle made of lightning. Gets a bit zappier with every streak, and a lot smugger.',
   phoenix:'Has died more times than your worst speedrun and came back every time with better hair. Your potions taste faintly of campfire now.',
+  's-jan':'Used to freeze every plan he met. Now he just stamps along behind you and leaves puddles in the hall.',
+  's-feb':'Has a mirror in every feather and finally uses them to check his own beak. A bit vain, very loyal.',
+  's-mar':'Rains when he is happy, rains when he is sad. Shows up either way, and that is the point.',
+  's-apr':'Knows every shortcut in the kingdom and has stopped taking them. Still cheats at cards.',
+  's-may':'Waters one flower a day. Has never once been in a hurry, and somehow it all gets done.',
+  's-jun':'Gets up before the sun, mostly to tell the sun it is late. Naps like a professional.',
   dragon:'Sleeps on a pile of gold and calls it cardio. Counts every coin twice, just to be sure.',
   kraken:'An ancient horror from past the edge of the map, here mostly for the vibes. Has eight arms and still asks you to carry the loot.'
 };

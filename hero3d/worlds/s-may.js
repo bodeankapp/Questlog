@@ -1,0 +1,58 @@
+/* The Lost Greenhouse: a huge iron and glass house, broken open and full of flowers, early golden light through the ribs. */
+import {THREE,rng,rock,box,gem,loft,mesh,geo,group,place,plate,poly,tube,W,metal,glow,flat,sky,disc,halo,mist,beam,ridge,cloud,noise,mix,smooth,k,at,top,terrain,paving,litter,slab,meadow,tuft,flower,fern,bush,vine,branches,leaves,boulder,spot,lamp,motes,live,pebbles,free0} from './_kit.js';
+const IR='#4f6a60',IR2='#6d5140',T=['#b98e66','#a87a58','#c9a47a','#94705a'],G=['#52702f','#6c8638','#3f5c2b'],CO=['#ff8468','#ffb08e','#ffd9b8','#f2607a'],Q=[.6,.6,.35],HW=6.3,HH=3.3,ZE=-23;
+export const look={key:['#ffdc98',4.2,[3.6,4.4,-5.0]],fill:['#ffeccc',2.45,[-3.6,3.6,5]],rim:['#ffcf6a',3.4,[3.0,3.0,-4.2]],rim2:['#d8f08a',1.5,[-4,2.4,-4]],sky:'#e6dcb0',ground:'#80693c',hemi:.9,exp:1.0,amb:'#46502f',edge:'#a89a52',
+  shade:['#22240c',.52],pool:.6,haze:['#fbcf92',11,52],top:.42,low:.40};
+export function near(){return live([litter(26,r=>{const a=r()*6.283,d=.5+1.1*r();return [Math.cos(a)*d,Math.sin(a)*d];},CO,{s:.034,seed:3,kind:'matte'}),...pebbles(5,['#8f7a56','#6f7a3a'],{seed:4,s:.018})],motes(9,{color:CO,kind:'matte',size:.022,shape:.4,box:[2.6,3.6,1.5],dir:[-.12,-.16,0],wob:.3,seed:8,flick:0}),motes(9,{color:['#fff0b0','#ffe08a'],size:.013,dir:[.03,.05,0],wob:.3,seed:9,flick:1.2}));}
+/* thin sheets of old glass that only add a little light */
+function glass(quads,color,a){const v=[],c=[],q=new THREE.Color(color);quads.forEach(([A,B,C,D,f])=>[A,B,C,A,C,D].forEach((p,i)=>{v.push(...p);c.push(q.r,q.g,q.b,a*f*(i===2||i===4?1:.45));}));const g=geo(v);g.setAttribute('color',new THREE.Float32BufferAttribute(c,4));const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,toneMapped:false,fog:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));m.userData.k='haze';m.renderOrder=-12;return m;}
+/* point on the vault: u 0 (left foot) .. 1 (right foot); feet, wall, half circle */
+const wl=HH,arcL=Math.PI*HW*.82,tot=2*wl+arcL,vault=u=>{const d=u*tot;if(d<wl)return [-HW,d];if(d>wl+arcL)return [HW,tot-d];const a=(d-wl)/arcL*Math.PI;return [-Math.cos(a)*HW,HH+Math.sin(a)*HW*.74];};
+export function build(){const r=rng(5),g=group(),add=(...a)=>a.forEach(x=>g.add(x)),N=noise(3);
+  add(sky([[.8,'#ffd49a'],[1.7,'#ffd898'],[2.4,'#ffc987'],[3.1,'#f0bd8c'],[3.9,'#a9b0a0'],[4.7,'#5d8796']],{side:[['#fff6cc',.85,1.2,3.0,1.5,1.2],['#ffd27a',.4,1.2,2.8,3.4,1.7]]}));
+  add(disc(1.2,3.0,.27,'#fff6d0',{shine:true}),halo(1.2,3.0,-116,1.9,1.7,'#ffd070',.5),halo(1.2,3.0,-115.5,.75,.75,'#fff0b8',.55));
+  [[-3.3,3.5,2.4,.22],[-.8,3.85,1.8,.16],[3.6,3.6,2.0,.2]].forEach(([x,y,w,h],i)=>add(cloud(x,y,-108,w,h,'#fff0c4','#c4b98a',{n:9,seed:i+2,L:[.4,-.1,.6]})));
+  /* misty wood outside */
+  add(ridge(-80,x=>2.35+.16*N(x*2.6,1)+.1*N(x*7,3),'#eec488','#c9ab78',{base:'#ffd49a',L:Q,foot:1.4,n:90,seed:2}),mist(-70,1.7,2.4,'#ffdca4',.55,{seed:2}),ridge(-48,x=>2.3+.35*smooth(.7,2.6,Math.abs(x))+.22*N(x*2.2,7)+.12*N(x*8,4),'#c2b064','#839058',{base:'#fbcf90',L:Q,foot:1.2,n:100,seed:6}),mist(-40,1.5,2.2,'#ffd89c',.6,{seed:5}));
+  /* ---- the house: ribs, long bars, end wall ---- */
+  const Z=[.6,-3.2,-7.2,-11.4,-15.8,-20,ZE],bar=(a,b,t,c=IR,n=4)=>add(metal(tube([[...a,t],[...b,t]],{n}),c,{jit:.16,seed:Math.floor(r()*999)}));
+  Z.forEach((z,zi)=>{if(zi===0)return;const n=22,cut=zi===2?[.60,.70]:zi===4?[.33,.40]:null;let P=[];const flush=()=>{if(P.length>1)add(metal(tube(P,{n:5}),zi%2?IR:'#587063',{seed:zi,jit:.14}));P=[];};for(let i=0;i<=n;i++){const u=i/n;if(cut&&u>cut[0]&&u<cut[1]){flush();continue;}const [x,y]=vault(u);P.push([x,y,z,.105]);}flush();
+    for(const s of [-1,1]){add(slab(.5,.5,.5,'#a89070',[s*HW,.22,z],{seed:zi+s}),metal(gem(.2,1),IR2,{at:[s*HW,HH,z]}));/* curled bracket */bar([s*HW,HH*.72,z],[s*(HW-.8),HH+1.2,z],.05);}});
+  for(let i=1;i<20;i++){const u=i/20,[x,y]=vault(u);for(let j=0;j<Z.length-1;j++){if(j===0||r()<.13)continue;bar([x,y,Z[j]],[x,y,Z[j+1]],i===10?.10:.042,i%4?IR:IR2,4);}}
+  const qs=[];for(let j=1;j<Z.length-1;j++)for(let i=0;i<20;i++){if(r()<.42)continue;const [x,y]=vault(i/20),[X,Y]=vault((i+1)/20),A=[x,y,Z[j]],B=[X,Y,Z[j]],C=[X,Y,Z[j+1]],D=[x,y,Z[j+1]];if(r()<.3){const m=[(A[0]+C[0])/2,(A[1]+C[1])/2,(A[2]+C[2])/2+.8];qs.push([A,B,m,m,.8]);}else qs.push([A,B,C,D,.5+.7*r()]);}add(glass(qs,'#ffd9b0',.12));
+  /* panes that still hang in their frames, with broken edges */
+  for(const [z,u,n] of [[-7.2,6,1],[-7.2,14,1],[-3.2,3,1],[-11.4,7,1],[-11.4,13,1],[-3.2,16,1]]){const [x,y]=vault(u/20),[X,Y]=vault((u+1)/20),P=(a,b)=>[x+(X-x)*a,y+(Y-y)*a,z-b*3.4],q=[[0,0],[1,0],[1,.55],[.72,.34],[.55,.62],[.3,.38],[0,.7]],v=[];for(let i=1;i<q.length-1;i++)v.push(...P(...q[0]),...P(...q[i]),...P(...q[i+1]));add(W(geo(v),'#d6e6c0',{jit:.05,grad:-.3,seed:u}));}
+  for(const [x,z,s,a] of [[-1.75,-1.7,.34,.4],[-2.05,-1.5,.2,1.4],[1.85,-1.5,.28,2.2],[1.7,.95,.17,.6],[-2.0,1.1,.2,2.8]])add(metal(plate([[-.5,0],[.35,-.1],[.55,.5],[.05,.9],[-.2,.45]].map(q=>[q[0]*s,q[1]*s]),.015),'#c8dcc0',{at:[x,.02,z],rot:[-1.25,0,a]}));
+  /* end wall: fan window on tall lights, a door standing open */
+  const E=[];for(let i=-6;i<=6;i++){const x=i/6*HW*.98,y=HH+Math.sqrt(Math.max(0,1-(x/HW)**2))*HW*.74;bar([x,0,ZE],[x,Math.abs(i)<5?HH:y,ZE],.055);}for(const y of [1.6,HH])bar([-HW,y,ZE],[HW,y,ZE],.085);for(let i=1;i<10;i++){const a=i/10*Math.PI;bar([-Math.cos(a)*1.4,HH+Math.sin(a)*1.1,ZE],[-Math.cos(a)*HW,HH+Math.sin(a)*HW*.74,ZE],.05);}
+  for(const q of [.22,.6])add(metal(tube(Array.from({length:15},(_,i)=>{const a=i/14*Math.PI;return [-Math.cos(a)*HW*q,HH+Math.sin(a)*HW*.74*q,ZE,.06];}),{n:4}),IR));
+  for(let i=-6;i<6;i++){for(let j=0;j<2;j++)if(r()<.75){const x=i/6*HW,X=(i+1)/6*HW,y=j*1.65,Y=(j+1)*1.65;E.push([[x,y,ZE],[X,y,ZE],[X,Y,ZE],[x,Y,ZE],.5+.6*r()]);}}add(glass(E,'#ffdca0',.16));
+  add(mist(-19,.9,2.0,'#ffd99c',.5,{seed:7,lower:.6}));
+  /* ---- floor: worn tiles in the middle, soil and flowers left and right ---- */
+  const edge=(z)=>1.95+.12*Math.sin(z*1.3)+.10*Math.sin(z*3.1+1);
+  add(terrain({h:(x,z)=>(Math.abs(x)<2?-.06:0)+.30*smooth(1.9,3.0,Math.abs(x))+.10*N(x*.9,z*.9)*smooth(2.0,3,Math.abs(x)),color:(x,z,y,s,q)=>Math.abs(x)<2.1?mix('#55592c','#6d6a36',q):mix(mix('#465c28','#5c7230',q),'#94863e',.40*smooth(-.2,.6,N(x*.6,z*.6))),z1:-40,seed:3,jit:.09}));
+  add(paving({x0:-2.5,x1:2.5,z0:5,z1:-22.5,s:[.72,.60],gap:.026,color:(q,x,z)=>mix(T[Math.floor(q*3.99)],'#7f8a48',.55*smooth(.05,.55,N(x*1.1+4,z*1.1))*smooth(.9,1.6,Math.hypot(x,z))),inside:(x,z)=>Math.abs(x)<edge(z)&&!(Math.hypot(x,z)>1.9&&N(x*1.9,z*1.7+9)>.52),seed:6,grow:.035,off:.5}));
+  for(const s of [-1,1])for(let i=0;i<22;i++){const z=4-i*1.1;if(r()<.16)continue;add(W(loft([{y:-.1,pts:[[-.14,-.5],[.14,-.5],[.14,.5],[-.14,.5]].reverse()},{y:.20,pts:[[-.12,-.48],[.12,-.48],[.12,.48],[-.12,.48]].reverse()}]),mix('#b59c78','#8f8a5a',r()*.8),{seed:i,at:[s*(2.32+.05*r()),0,z],rot:[(r()-.5)*.08,(r()-.5)*.08,(r()-.5)*.06]}));}
+  add(meadow(150,q=>{const s=q()<.5?-1:1,z=4-22*Math.pow(q(),1.2),x=s*(2.5+3.6*q());return [x,z,(.22+.35*q())*(1+Math.max(0,-z)*.03),.22];},(q)=>G[Math.floor(q*2.99)],{seed:3,n:6,r:.16,w:.032,tip:'#c8cf62'}),meadow(50,q=>{const s=q()<.5?-1:1,z=4-16*q();return [s*(edge(z)+.12*(q()-.3)),z,.12+.16*q()];},(q)=>G[Math.floor(q*2.99)],{seed:9,n:6,r:.09,tip:'#b8c258'}));
+  for(let i=0;i<120;i++){const s=r()<.5?-1:1,z=3.2-15*Math.pow(r(),1.2),x=s*(2.55+3.0*r()),K=1+Math.max(0,-z)*.05;add(flower(x,z,(.34+.38*r())*K,CO[Math.floor(r()*4)],{seed:i,s:(.075+.05*r())*K,y:.22}));}
+  /* bushes and big leaves, taller toward the walls */
+  [[-3.7,-1.3,.62,0],[-4.7,-.4,.8,1],[-3.5,-4.4,.8,2],[-5.0,-3.4,1.1,0],[-3.7,-8.4,1.0,1],[-5.0,-10.5,1.3,2],[3.6,-1.6,.6,1],[4.8,-.7,.85,2],[3.5,-5.0,.85,0],[5.1,-4.0,1.15,1],[3.6,-9.0,1.0,2],[5.0,-11.5,1.4,0],[-3.4,-14,1.1,0],[3.4,-14.5,1.1,1]].forEach(([x,z,s,c],i)=>add(bush(x,z,s,['#6f8a34','#d9604f','#55782f'][c],{seed:i+2,light:['#c8cc5a','#ffb08e','#a8bf50'][c],y:.2,n:6})));
+  [[-2.95,-.6,.75],[2.95,-.9,.75],[-3.0,-3.3,.95],[3.0,-3.6,.95],[-2.9,1.6,.6],[3.0,1.5,.6],[-2.9,-7,1.1],[2.9,-7.4,1.1],[4.2,1.2,.9],[-4.2,1.4,.9]].forEach(([x,z,s],i)=>add(fern(x,z,s,i%2?'#5f8a36':'#4c7a34',{seed:i+3,y:.2,n:11,w:.10,up:1.0})));
+  /* a tree that grew through the roof */
+  const Tn=branches([-4.55,.1,-4.6],{seed:12,l:2.5,w:.34,depth:4,color:'#6b4a33',spread:.72,up:.5,bend:[.10,0,.02]});add(Tn.g,leaves(Tn.tips,'#7f9a3a',{size:.62,seed:4,light:'#e6da6a',loose:34,leaf:.14}));
+  /* roses climbing the ribs, hanging strings */
+  const cl=(z,u0,u1,n,c,l)=>{const t=[];for(let i=0;i<n;i++){const [x,y]=vault(u0+(u1-u0)*(i+r()*.6)/n);t.push([x*(.985),y-.1,z+.15*(r()-.5)]);}add(leaves(t,c,{size:.40,seed:n+Math.floor(-z),light:l,loose:13,leaf:.12}));t.forEach((p,i)=>{if(i%3===0)add(vine(p[0],p[1]-.1,p[2],.5+1.1*r(),'#6f8f38',{dens:.7,seed:i,light:i%4?'#b8c456':'#ff9a7a',s:.12}));});};
+  cl(-3.2,.02,.30,13,'#5f8234','#c0c85a');cl(-3.2,.74,.98,12,'#cf5a50','#ffb698');cl(-7.2,.04,.44,18,'#cf5a50','#ffb698');cl(-7.2,.78,.99,10,'#5f8234','#c0c85a');cl(-11.4,.5,.97,20,'#6a8a36','#c8cc5a');cl(-15.8,.03,.32,12,'#6a8a36','#c8cc5a');cl(-20,.6,.97,12,'#cf6a5a','#ffc0a0');
+  /* hanging lanterns of old brass with ferns */
+  [[-1.75,-7.2,3.6],[2.05,-7.2,4.1],[1.9,-15.8,3.8]].forEach(([x,z,y],i)=>{const Y=HH+Math.sqrt(1-(x/HW)**2)*HW*.74;bar([x,y+.3,z],[x,Y,z],.022,IR2);add(metal(loft([{y:-.3,rx:.08,rz:.08},{y:-.12,rx:.32,rz:.32},{y:.05,rx:.38,rz:.38}],{n:9}),'#b98a48',{at:[x,y,z]}),leaves([[x,y+.12,z],[x+.2,y+.05,z+.1],[x-.2,y+.05,z+.1]],'#6f9038',{size:.34,seed:i,light:'#d0d060',loose:26}));for(let q=0;q<4;q++)add(vine(x-.3+q*.2,y,z+.25,.5+.5*r(),'#7f9c40',{seed:q+i*4,light:'#ff9a7a',s:.075}));for(const s of [-1,1])bar([x+s*.34,y+.03,z],[x,y+.45,z],.015,IR2);});
+  /* two stone urns by the path, a potting bench, forgotten pots, the big can */
+  const urn=(x,z,s,c,q)=>add(W(loft([{y:0,rx:.30,rz:.30},{y:.1,rx:.28,rz:.28},{y:.14,rx:.16,rz:.16},{y:.55,rx:.13,rz:.13},{y:.62,rx:.24,rz:.24},{y:.85,rx:.40,rz:.40},{y:1.05,rx:.46,rz:.46},{y:1.08,rx:.4,rz:.4}],{n:10}),'#c2ab86',{at:[x,.0,z],scale:s,seed:q}),bush(x,z,.52*s,c,{seed:q,light:mix(c,'#ffe0b8',.6),y:.92*s,n:6}),...[-1,0,1].map(j=>vine(x+j*.25*s,1.0*s,z+.36*s,.5+.2*j*j,'#7f9c40',{seed:q+j,light:'#c8cc5a',s:.06})));
+  urn(-2.3,-2.6,1.05,'#e0604c',3);urn(2.3,-2.9,1.05,'#e8789a',6);urn(-2.2,-11,1.2,'#e8b04c',8);urn(2.2,-11,1.2,'#e0604c',9);
+  add(slab(1.7,.08,.62,'#9a7450',[3.75,.98,.35],{seed:3}),...[-1,1].flatMap(s=>[-1,1].map(q=>slab(.08,.95,.08,'#7a573a',[3.75+s*.75,.48,.35+q*.24]))),slab(1.5,.06,.5,'#8a6444',[3.75,.38,.35]));
+  [[3.2,.16,.22,0],[3.6,.2,.26,1],[4.05,.17,.2,2],[4.4,.18,.24,0]].forEach(([x,s,h,c],i)=>add(W(loft([{y:0,rx:s*.7,rz:s*.7},{y:h,rx:s,rz:s},{y:h+.04,rx:s*1.1,rz:s*1.1}],{n:8}),'#b8643e',{at:[x,1.02,.4],seed:i}),bush(x,.4,s*1.2,['#e0604c','#6f9038','#f0a8a0'][c],{seed:i,light:['#ffb090','#c8cc5a','#fff0dc'][c],y:1.02+h,n:4})));
+  const can=group(metal(loft([{y:0,rx:.26,rz:.26},{y:.42,rx:.22,rz:.22}],{n:9}),'#7f8f7c'),metal(tube([[.2,.08,0,.06],[.52,.44,0,.035],[.58,.50,0,.09]],{n:6}),'#7f8f7c'),metal(new THREE.TorusGeometry(.2,.025,4,9,3.3),IR2,{at:[-.02,.40,0]}));add(place(can,[-2.62,.18,.75],[0,.5,.06],1.05));
+  /* light */
+  [[[2.6,4.7],[.4,.1],.35,1.2,-5,.26],[[1.7,4.6],[-1.4,.2],.25,1.0,-8,.22],[[3.6,4.7],[1.9,.0],.3,.9,-3.5,.18],[[.9,4.4],[-2.6,.3],.2,.9,-11,.17]].forEach(([a,b,wa,wb,z,al])=>add(beam(a,b,wa,wb,z,'#ffe9a8',al)));
+  add(spot(.6,-3.2,1.5,1.1,'#ffdf90',.34,.05),spot(-1.2,-7,1.6,1.4,'#ffdf90',.32,.05));
+  add(litter(110,q=>{const x=(q()+q()-1)*2.4,z=3.8-13*q();return Math.hypot(x,z)<.5?null:[x,z];},CO,{s:.040,seed:6,y:.014}));
+  return {root:g};}

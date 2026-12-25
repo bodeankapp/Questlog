@@ -86,7 +86,7 @@ function hStart(id,w){if(!setsOpen()||!setOpened(id)||HWAYS.indexOf(w)<0||hOwn(i
 function hStop(id,w){var s=hSt(),c=hRun(id,w),x;if(!c)return;x=hNow(c);if(w==='path'){c.b=x.i>2?0:x.d;c.pf=c.pf||c.st;}else if(!x.foe)c.b=x.n;c.off=today();s.a=s.a.filter(function(y){return y!==c;});s.pk=(s.pk||[]).concat([c]);ui.hAsk='';hSync();commit();toast('Put aside. It remembers how far you were.');}
 function hClaim(id,w){var s=hSt(),c=hRun(id,w),r;if(!c||!hNow(c).ok)return;r=setGive(id,hSlot(id,w));s.a=s.a.filter(function(x){return x!==c;});hSync();if(r)ui.modal={type:'loot',kind:'quest',ids:[itemId(r)],title:hName(id,w,c),note:SETS.get(id).name+' set '+setN(id)+' of 6',juiced:true};if(typeof jBuzz==='function')jBuzz([30,60,90]);commit();}
 /* runs inside commit(): the habit of a path is on Home while it runs, and a finished adventure says so once */
-function hSync(){if(!state||!state.sets||!Array.isArray(state.sets.a))return;var s=hSt(),t=today();s.a=s.a.filter(function(c){return !hOwn(c.s,c.w);});
+function hSync(){if(typeof seaSync==='function')seaSync();if(!state||!state.sets||!Array.isArray(state.sets.a))return;var s=hSt(),t=today();s.a=s.a.filter(function(c){return !hOwn(c.s,c.w);});
   s.a.forEach(function(c){if(foeRun(c))foeSync(c);if(c.w!=='path')return;
     /* before v215 a path put its own habit on Home: that one is now simply his, with its streak and the days it counted */
     if(c.v!==2){var o=byId('sq_'+c.s);c.v=2;if(o){delete o.sq;delete o.sqi;c.h=o.id;}}

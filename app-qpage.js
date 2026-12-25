@@ -70,7 +70,7 @@ function advView(){var a=adv(),last=a.done[a.done.length-1],soon=last&&daysApart
   l=advRuns().sort(function(x,y){return x.st<y.st?-1:x.st>y.st?1:x.id<y.id?-1:1;});o=l.filter(function(c){return c.id===ui.qOpen;})[0];if(o&&o!==a.cur)advFront(o.id);
   add=l.length&&ui.advAdd;
   return '<div class="aqp"><div class="row sp phead"><h2 class="disp">Quests</h2><button class="btn pri qp-new" data-act="'+(l.length?'aq-add':'aq-own')+'"'+(l.length?' aria-expanded="'+!!add+'"':'')+'>'+(add?'Not now':ic('plus')+'New quest')+'</button></div>'+
-   (add?l.length<ADV_MAX?advPick3():'<p class="aq-lead">You have '+ADV_MAX+' quests running. Finish or pause one first.</p>':'')+qpBan()+
+   (add?l.length<ADV_MAX?advPick3():'<p class="aq-lead">You have '+ADV_MAX+' quests running. Finish or pause one first.</p>':'')+(typeof seaCard==='function'?seaCard():'')+qpBan()+
    (l.length?'<section class="qp-l"><h3>Your quests today</h3>'+l.map(function(c){return qpRow(a,c);}).join('')+'</section>'+advTipHtml(a)+(soon?advKeep(a):'')
     :'<h3 class="aq-h">Take on something bigger</h3>'+(soon?'<p class="aq-lead">You finished <b>'+esc(last.t)+'</b>. What will the next story be?</p>'+advKeep(a):'<p class="aq-lead">One big goal. The app plans the small steps into your week.</p>')+advPick3())+advFoot(a)+'</div>';}
 function planView(){return advView();}
@@ -80,7 +80,7 @@ function qpTap(id){var sel='.qp-f[data-id="'+id+'"],.qp-ban[data-id="'+id+'"]',e
   ui.advNew=0;ui.advMenu=ui.advAsk=false;ui.hAsk='';ui.qOpen=shut?'':id;
   var draw=function(){var had=document.activeElement&&document.activeElement.matches('[data-act="qp-fold"]'),n;if(ui.tab!=='plan')return;ui.qAnim=shut||calm?'':id;
     render();ui.qAnim='';n=document.querySelector(sel);if(!n)return;window.scrollBy({top:n.getBoundingClientRect().top-y,behavior:'instant'});if(had)n.focus({preventScroll:true});};
-  if(!shut){ui.advAdd=0;if(id!=='set'){advFront(id);save();}}
+  if(!shut){ui.advAdd=0;if(id!=='set'&&id!=='sea'){advFront(id);save();}}
   if(shut&&box&&!calm&&box.animate){e.setAttribute('aria-expanded','false');y=e.getBoundingClientRect().top;box.style.overflow='hidden';box.animate([{height:box.offsetHeight+'px'},{height:'0px'}],{duration:160,easing:'ease-in',fill:'forwards'});setTimeout(function(){y=e.isConnected?e.getBoundingClientRect().top:y;draw();},160);}
   else draw();}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-act="qp-fold"]');if(b&&state)qpTap(b.dataset.id);});

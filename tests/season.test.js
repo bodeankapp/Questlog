@@ -1,0 +1,34 @@
+const APP='file://'+require('path').resolve(__dirname,'..','index.html');
+require('./_setup');
+// The boss of the month: only started by hand, hurt by the habits a player already has, gone when the month ends, a companion and a world when beaten.
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:400,height:860},deviceScaleFactor:1.5});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.route('**/fonts.*/**',r=>r.abort());await p.route('https://api.github.com/**',r=>r.abort());
+await p.clock.setFixedTime(new Date('2026-12-28T10:00:00'));await p.goto(APP);await p.waitForTimeout(1200);
+const E=(f,a)=>p.evaluate(f,a),day=async(d,h)=>{await p.clock.setFixedTime(new Date(d+'T10:00:00'));await E(()=>{sfzProcess();ui.modal=null;commit();});};
+await E(()=>{state.onb=1;state.tourDone=1;state.xp=BOSS.cumXp(12);state.quests=[1,2,3,4].map(i=>({id:'h'+i,kind:'daily',title:'Habit '+i,stat:'mind',effort:i<3?1:2,created:Date.now()-864e6}));ui.tab='plan';commit();});
+const card=()=>E(()=>{const e=document.querySelector('.sea');return e?e.querySelector('.sea-t').innerText.replace(/\s+/g,' ')+(e.querySelector('[data-act=sea-go]')?' [go]':''):'none';});
+console.log('december:',await card());
+await day('2027-01-01');console.log('level 12:',await card());
+await E(()=>{state.xp=BOSS.cumXp(20);commit();});console.log('level 20:',await card(),'| mark',await E(()=>!!document.querySelector('.nb[data-id=plan] .nwb,.sea .nwb')),'| not started',await E(()=>!state.sea.k));
+const tick=n=>E(n=>{for(let i=1;i<=n;i++)if(!isDone(byId('h'+i)))toggleRec('h'+i);ui.modal=null;commit();},n);
+await tick(4);console.log('before the start nothing counts:',await E(()=>!state.sea.k));
+await p.click('.sea-b');await p.waitForTimeout(400);if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'-1.png'});await p.click('[data-act=sea-go]');await p.waitForTimeout(300);console.log('started:',await card(),'| habits of his own only',await E(()=>state.quests.length));
+await day('2027-01-02');await tick(2);console.log('two easy of four:',await E(()=>seaDmg(state.sea)+' today '+seaDay()));
+await E(()=>{toggleRec('h2');ui.modal=null;commit();});console.log('undone:',await E(()=>seaDmg(state.sea)));if(process.env.SHOT){await tick(3);await p.waitForTimeout(300);await p.screenshot({path:process.env.SHOT+'-2.png'});}
+await day('2027-01-04');console.log('a day off costs nothing:',await E(()=>state.sea.hp-seaDmg(state.sea)<=900));
+for(let d=5;d<=19;d++){await day('2027-01-'+String(d).padStart(2,'0'));await tick(4);}
+console.log('beaten:',await card(),'| button',await E(()=>!!document.querySelector('[data-act=sea-win]')),'| not a pet yet',await E(()=>compOpen(achCount()).indexOf('s-jan')<0&&!bgOpen(bgById('s-jan'))));
+await day('2027-02-01');console.log('still waits next month:',await E(()=>!!document.querySelector('[data-act=sea-win]')));
+await p.click('[data-act=sea-win]');await p.waitForTimeout(500);if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'-3.png'});console.log('joined:',await E(()=>document.querySelector('.sea-w h2').textContent+' | '+(compOpen(achCount()).indexOf('s-jan')>=0)+' '+bgOpen(bgById('s-jan'))));
+await p.click('.sea-w [data-act=pet]');await p.waitForTimeout(200);await E(()=>{if(!ui.modal){ui.modal={type:'sea',id:'s-jan'};render();}});await p.click('.sea-w [data-act=bg]');await p.waitForTimeout(200);console.log('with him:',await E(()=>state.companion+' '+state.bg+' '+(petObj()||{}).name+' '+bgNow()));
+await E(()=>{ui.modal=null;commit();});console.log('february:',await card());
+await day('2027-02-16');await E(()=>seaStart());console.log('late start, less health:',await E(()=>state.sea.hp));
+await day('2027-03-01');console.log('not beaten, gone, nothing lost:',await E(()=>!state.sea.k&&seaWon('s-jan')&&!seaWon('s-feb')),'|',await card());
+await day('2027-03-28');console.log('too late to start:',await card());
+for(const [d,n] of [['2027-04-02','April'],['2027-05-02','May'],['2027-06-02','June'],['2027-07-02','July'],['2028-01-02','January again'],['2028-02-02','February again']]){await day(d);console.log(n+':',await card());}
+console.log('locked ones stay hidden:',await E(()=>{ui.tab='more';ui.sub='pets';render();const a=document.querySelectorAll('.petc[data-id^=s-]').length;ui.sub='bgs';render();return a+' '+document.querySelectorAll('.bgc[data-id^=s-]').length;}));
+console.log('window of the pet:',await E(()=>{const t=petModal({id:'s-jan'});return /Slow and Sure/.test(t)&&/puddles/.test(t)&&!/undefined|NaN/.test(t);}),'| gifts',await E(()=>COMP.LIST.every(c=>PET_GIFT[c.id]&&PET_BIO[c.id]&&COMP.boostParts(petBoost(c.id)).length>0)));
+console.log('broken save:',await E(()=>{const r=[];for(const x of [null,5,[],{k:'2027-01',id:'x'},{k:'2027-01',id:'s-jan',hp:9,dm:null},{won:3}]){state.sea=x;try{seaSync();r.push(!state.sea.k);}catch(e){r.push(e.message);}}return r.join();}));
+console.log('sideways:',await E(()=>document.documentElement.scrollWidth<=400));
+console.log('errors',JSON.stringify(errs));await b.close();})();

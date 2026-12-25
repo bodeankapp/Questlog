@@ -5,7 +5,7 @@
    state.news = {k:{key:time marked}, b:{u:[every unlock already known], s:{skill:highest level handled}, o:1 once bosses are known}}
    b is the starting point: a save without it (from before this system) only gets b filled in, so nothing starts out marked.
    Keys: i:<item id>  s:<skill>  u:up (an upgrade is affordable)  c:<companion>  b:<background>  l:<lore card>
-         o:<boss>  f:shop  f:forge  f:door */
+         o:<boss>  f:shop  f:forge  f:door  m:<month> its boss */
 'use strict';
 var NEW_DAYS=7,NEW_MAX=40,NEW_WIN=0.6;
 var NW={pop:{},sk:[],win:{},bt:0,io:null};
@@ -24,10 +24,11 @@ function newUpSlot(){var r=null;if(!unlocked('forge'))return r;SLOTS.some(functi
 function newUnlocks(){var n=achCount(),o=compOpen(n).map(function(id){return 'c:'+id;});
   BGS.forEach(function(b){if(bgOpen(b))o.push('b:'+b.id);});
   Object.keys(loreSt().seen).forEach(function(id){o.push('l:'+id);});
+  if(typeof seaNow==='function'){var sn=seaNow();if(sn&&!sn.on)o.push('m:'+today().slice(0,7));}
   if(unlocked('shop'))o.push('f:shop');if(unlocked('forge'))o.push('f:forge');if(doorReady())o.push('f:door');
   var b=newSt().b;if((!b||b.u.indexOf('f:forge')>=0)&&!isNew('f:forge')&&(newUpSlot()||state.inventory.concat(SLOTS.map(function(s){return state.equipped[s];})).some(function(r){return r&&r.up;})))o.push('u:up'); /* the Forge first, then its first upgrade */
   return o;}
-function newGone(key){var p=key.charAt(0),id=key.slice(2);return !isNew(key)||p==='k'||(p==='i'&&findBag(id)<0)||(p==='o'&&bDead(+id))||(key==='f:door'&&!!state.doorOpen);}
+function newGone(key){var p=key.charAt(0),id=key.slice(2);return !isNew(key)||p==='k'||(p==='m'&&id!==today().slice(0,7))||(p==='i'&&findBag(id)<0)||(p==='o'&&bDead(+id))||(key==='f:door'&&!!state.doorOpen);}
 /* runs on every commit: marks what opened since the last one */
 function newCheck(){if(!state)return;var n=newSt(),lv=skillLevels(),cur=newUnlocks(),b=n.b;
   Object.keys(n.k).forEach(function(k){if(newGone(k))delete n.k[k];});
@@ -54,6 +55,7 @@ function newPath(key){var p=key.charAt(0),id=key.slice(2),at=[],app=$('#app'),he
   if(key==='f:shop'){q('.hshop',null,'cor');if(hero)return {tab:'more',at:at,also:true};q('.mrow','shop','row');return {tab:'more',at:at};}
   if(p==='o'){q('.fl',id,'cell');return {tab:'dungeon',at:at};}
   if(key==='f:door'){q('[data-act="door"]',null,'in');return {tab:'dungeon',at:at};}
+  if(p==='m'){q('.sea-b',null,'cor');return {tab:'plan',at:at};}
   var pg={c:'pets',b:'bgs',l:'troph'}[p];if(ui.sub===pg)q({c:'.petc',b:'.bgc',l:'.lore-c'}[p],id,p==='l'?'end':'card');
   else if(!q('.mrow',p==='l'?'ach':'pets','row'))q('.sg',pg,'in');
   return {tab:'more',at:at};}
@@ -97,6 +99,7 @@ document.addEventListener('click',function(e){if(!state||!e.target.closest)retur
   else if(a==='hstats'){NW.sk=newKeys('s:').map(function(k){return k.slice(2);});STATS.forEach(function(s){seenNew('s:'+s[0]);});}
   else if(a==='eqsel'&&id===newUpSlot())seenNew('u:up');
   else if(a==='upgrade')seenNew('u:up');
+  else if(a==='qp-fold'&&id==='sea')seenNew('m:'+today().slice(0,7));
   else if(a==='pet-info')seenNew('c:'+id);else if(a==='bg')seenNew('b:'+id);
   else if(a==='enter'||a==='fight-go')seenNew('o:'+id);else if(a==='door')seenNew('f:door');
   else if(a==='go'&&id==='shop'&&unlocked('shop'))seenNew('f:shop');

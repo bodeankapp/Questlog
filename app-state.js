@@ -40,7 +40,7 @@ function monday(){return FEAT.mondayOf(today());}
 function evById(id){return state.events.filter(function(e){return e.id===id;})[0];}
 function byId(id){return state.quests.filter(function(q){return q.id===id;})[0];}
 function statName(k){if(!k)return 'Overall';return (STATS.filter(function(s){return s[0]===k;})[0]||[0,k])[1];}
-function compOpen(n){var r=COMP.unlocked(n),o=(state&&state.compOwned)||[];o.forEach(function(id){if(r.indexOf(id)<0)r.push(id);});return r;} /* unlocked now, plus any you already had before the unlock counts went up */
+function compOpen(n){var r=COMP.unlocked(n),o=(state&&state.compOwned)||[];o.forEach(function(id){if(r.indexOf(id)<0)r.push(id);});if(state&&state.sea&&state.sea.won)COMP.LIST.forEach(function(c){if(c.sea&&state.sea.won[c.id])r.push(c.id);});return r;} /* unlocked now, plus any you already had before the unlock counts went up */
 function cB(){try{var un=compOpen(achCount()),me=un.indexOf(state.companion)>=0?state.companion:'',b=me?petBoost(me):{};petBonds(un).forEach(function(id){if(id===me)return;var h=petBond(id);Object.keys(h).forEach(function(k){b[k]=Math.round(((b[k]||0)+h[k])*10)/10;});});return b;}catch(e){return {};}} /* the companion with you, plus half of every companion at the highest level */
 function cbm(k){return 1+(cB()[k]||0)/100;} /* active companion boost as a multiplier */
 function unit(q){return UNIT[q.kind]*q.effort*cbm('xp');}
