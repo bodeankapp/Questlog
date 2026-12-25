@@ -58,7 +58,7 @@ function qpRun(a,c){var x=typeof trBtn==='function'?trBtn(c)||'':'',cut=function
   h=cut(h,'<h3 class="disp">'+esc(c.t)+'</h3>','');h=cut(h,advNow(c),qpNow(c)+(x&&h.indexOf(x)<0?x:''));return h;}
 function qpRow(a,c){var o=ui.qOpen===c.id,s=qpStep(c),q=s.q,line=typeof trLine==='function'?trLine(c)||'':'',d=s.k==='done',
     t=q?esc(q.title):s.k==='fin'?esc(c.t):s.k==='next'?'Next step '+qpWhen(s.n.d):'Done for this week';
-  return '<article class="qp-q'+(o?' on':'')+(d?' done':'')+'"><div class="qp-r"><span class="qp-pic" style="background-image:url('+advPic(c.bg+'-s')+')"></span><button class="qp-f"'+qpFold(c.id)+'><b>'+t+'</b><small>'+(s.k==='fin'?'You made it!':esc(c.t)+(line?' \u00b7 '+line:''))+'</small><span class="bar" aria-hidden="true"><i style="width:'+qpPct(c).toFixed(1)+'%"></i></span></button>'+
+  return '<article class="qp-q'+(o?' on':'')+(d?' done':'')+'"><div class="qp-r"><span class="qp-pic" style="background-image:url('+advPic(c.bg+'-s')+')"></span><button class="qp-f"'+qpFold(c.id)+'><b>'+t+'</b><small>'+(s.k==='fin'?'You made it!':line?esc(line):esc(c.t))+'</small><span class="bar" aria-hidden="true"><i style="width:'+qpPct(c).toFixed(1)+'%"></i></span></button>'+
     (q?'<button class="check" data-act="toggle" data-id="'+q.id+'" aria-pressed="'+d+'" aria-label="Mark done: '+esc(q.title)+'">'+ic('check')+'</button>':'')+QPV+'</div>'+
     (c.box.length&&!c.fin?'<button class="btn pri full qp-b" data-act="aq-chest" data-id="'+c.id+':'+c.box[0]+'">'+ic('chest')+'Open your chest</button>':'')+
     (c.fin&&!o?'<button class="btn pri full qp-b aq-fin" data-act="aq-finish" data-id="'+c.id+'">Claim your reward</button>':'')+(o?qpIn(c.id,qpRun(a,c)):'')+'</article>';}

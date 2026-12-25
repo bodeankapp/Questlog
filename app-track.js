@@ -50,7 +50,7 @@ function trBad(m){var o=trOf(m),ok=function(x){return x===x&&x!=null&&x>=0;};
 function trNew(m){if(!String(m.t||'').trim()||trBad(m))return null;var o=trOf(m),t=today();if(o.k==='do')return o.parts.length?{k:'do',u:'',log:[],parts:o.parts.map(function(x){return [x,''];})}:null;
   return o.k==='reach'?{k:'reach',u:o.u,from:o.from,to:o.to,at:o.from,bw:o.bw,log:[[t,o.from]],parts:[]}:o.k==='add'?{k:'add',u:o.u,from:0,to:o.to,at:0,log:[],parts:[]}:{k:'keep',u:o.u,lo:o.lo,hi:o.hi,to:o.to,at:0,log:[],parts:[]};}
 /* the steps of an own quest with a number: they only ask him to show up, never how much */
-function trStages(m,t){var x=trOf(m),n=trName(t);if(x.k==='do'&&!x.parts.length)return advOwnStages(m.a,n);var s=x.k==='keep'?['Look after yourself today',0]:x.bw?['One good thing for your body',0]:[(n+': time for it today').slice(0,80),20];return QB_OWN[m.a].map(function(st){return [st[0],s];});}
+function trStages(m,t){var x=trOf(m),n=trName(t);if(x.k==='do'&&!x.parts.length)return advOwnStages(m.a,n);var s=x.k==='keep'?['Look after yourself today',0]:x.bw?['One good thing for your body',0]:[n.slice(0,80),20];return QB_OWN[m.a].map(function(st){return [st[0],s];});}
 function trNorm(c){var x=c.tr,num=function(k){return typeof x[k]==='number'&&isFinite(x[k]);},ok;if(c.hb!==undefined&&(typeof c.hb!=='string'||!c.hb))delete c.hb;if(x===undefined)return;
   ok=x&&typeof x==='object'&&TRK.hasOwnProperty(x.k);if(ok){x.u=String(x.u==null?'':x.u).slice(0,14);x.log=(Array.isArray(x.log)?x.log:[]).filter(function(l){return Array.isArray(l)&&/^\d{4}-\d\d-\d\d$/.test(l[0])&&typeof l[1]==='number'&&isFinite(l[1]);}).slice(-800);
     x.parts=(Array.isArray(x.parts)?x.parts:[]).filter(function(p){return Array.isArray(p)&&p[0];}).map(function(p){return [String(p[0]).slice(0,40),p[1]?String(p[1]):''];}).slice(0,12);if(!num('at'))x.at=x.log.length?x.log[x.log.length-1][1]:num('from')?x.from:0;
@@ -77,15 +77,22 @@ function trSay(c){var x=c.tr,n;if(!x||c.fin)return '';if(trOk(c)){n=trHalf(c)-c.
 function trBtn(c){var x=c&&c.tr,l,v;if(!x)return '';v=x.k==='keep'?trToday(x):0;l=x.k==='reach'?trF(x.at)+' '+x.u:x.k==='add'?trF(x.at)+' of '+trF(x.to)+' '+x.u:x.k==='keep'?v==null?'Fill in '+(x.u||'today'):trF(v)+' '+x.u:trN(x)+' of '+x.parts.length+' parts';
   return '<button class="bkb tkb" data-act="tk-open" data-id="'+c.id+'" aria-label="Keep track, now '+esc(trLine(c))+'">'+ic('trk')+'<span class="num">'+esc(l.trim())+'</span></button>';}
 /* on the quest itself: the number, a calm line, and the question about a double habit */
-function trBox(c){var s=trSay(c),d=!c.fin&&trDouble(c);return (c.tr?'<div class="aq-bk tk-row">'+trBtn(c)+'<small>'+(c.tr.k==='add'?'Did some? Add it here.':c.tr.k==='do'?'Tick a part when it is done.':esc(trLine(c)))+'</small></div>':'')+(s?'<p class="tk-say">'+esc(s)+(c.log.length>=advTotal(c)&&!trOk(c)?' <button class="linkb" data-act="tk-any" data-id="'+c.id+'">Finish it anyway</button>':'')+'</p>':'')+
+function trBox(c){var s=trSay(c),d=!c.fin&&trDouble(c);return (c.tr?'<div class="aq-bk tk-row">'+trBtn(c)+'<small>'+(c.tr.k==='add'?'Did some? Add it here.':c.tr.k==='do'?'Tick a part when it is done.':c.tr.k==='keep'?'Tap to fill in today.':'Changed? Tap it.')+'</small></div>':'')+(s?'<p class="tk-say">'+esc(s)+(c.log.length>=advTotal(c)&&!trOk(c)?' <button class="linkb" data-act="tk-any" data-id="'+c.id+'">Finish it anyway</button>':'')+'</p>':'')+
   (d?'<div class="tk-dbl"><span>Same as your habit <b>'+esc(d.title)+'</b>?</span><button class="btn sm pri" data-act="tk-join" data-id="'+c.id+'">Make it one</button><button class="btn sm" data-act="tk-nojoin" data-id="'+c.id+'">No</button></div>':'');}
 
 /* ---------- one habit, not two ---------- */
 function trFree(){return state.quests.filter(function(q){return q.kind==='daily'&&!q.aq&&!q.sq&&!q.done&&!advRuns().some(function(c){return c.hb===q.id;});});}
 var TR_STOP=/^(play|make|want|more|every|each|day|days|daily|hour|hours|minute|minutes|week|times|with|from|less|lose|gain|time|the|and|for|get|out|per|new|kcal|page|pages|practi[cs]e|learn|start|finish|reach|keep|good|better|today)$/;
 function trWords(t){return String(t).toLowerCase().split(/[^a-z\u00e0-\u00ff]+/).filter(function(w){return w.length>2&&!TR_STOP.test(w);}).map(function(w){return w.length>5?w.replace(/([a-z])\1ing$/,'$1').replace(/ing$/,''):w;});}
+/* different words for the same thing: a bench press goal belongs to the habit "Gym" */
+var TR_KIN=[/\b(gym|work ?outs?|weights?( ?lift\w*)?|weight ?train\w*|strength|lift\w*|fitness|bench\w*|squats?|dead ?lifts?|overhead press|barbell|dumb ?bells?|pull ?-?ups?|push ?-?ups?|muscles?|sportschool|krachttraining|train(ing)?|trainen|sporten)\b/i,
+  /\b(run|runs|running|jog\w*|marathon|[0-9]+ ?k|5 ?km|10 ?km|hardlopen|rennen)\b/i,/\b(read\w*|books?|pages|lezen|boek\w*)\b/i,
+  /\b(guitar|piano|drums?|violin|bass|ukulele|sing\w*|songs?|music|instrument|gitaar|muziek)\b/i,/\b(draw\w*|sketch\w*|paint\w*|art|illustrat\w*|tekenen|schilderen)\b/i,
+  /\b(kcal|calories?|diet|eat\w*|meals?|protein|nutrition|food|eten|dieet)\b/i,/\b(sleep\w*|bed|bedtime|slapen)\b/i,/\b(film\w*|cinematograph\w*|video\w*|camera|edit(ing)?)\b/i,/\b(chess|schaken|elo)\b/i,
+  /\b(walk\w*|steps|wandelen|stappen)\b/i,/\b(cycl\w*|bike|biking|fietsen)\b/i,/\b(swim\w*|zwemmen)\b/i,/\b(meditat\w*|mindful\w*|breath\w*)\b/i,/\b(writ(e|ing)|novel|blog|schrijven)\b/i,/\b(cod(e|ing)|program\w*)\b/i];
+function trKin(t){return TR_KIN.filter(function(r){return r.test(t);});}
 function trFit(bp,t){var b=qbById(bp),l=trFree(),r,A;if(b){try{r=new RegExp(b.k,'i');}catch(e){return null;}return l.filter(function(q){return r.test(q.title);})[0]||null;}
-  A=trWords(t);return l.filter(function(q){return trWords(q.title).some(function(w){return A.some(function(a){return a===w||a.length>3&&w.length>3&&(a.indexOf(w)===0||w.indexOf(a)===0);});});})[0]||null;}
+  A=trWords(t);r=trKin(t);return l.filter(function(q){return trWords(q.title).some(function(w){return A.some(function(a){return a===w||a.length>3&&w.length>3&&(a.indexOf(w)===0||w.indexOf(a)===0);});});})[0]||l.filter(function(q){return r.some(function(x){return x.test(q.title);});})[0]||null;}
 function trDouble(c){return c.hb||c.nj?null:trFit(c.bp,c.t);}
 function trDays(h){return restricted(h)?h.days.length:7;}
 /* the habit of a linked quest. Is it gone? Then the quest quietly goes back to its own steps */
