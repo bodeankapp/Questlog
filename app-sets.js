@@ -3,6 +3,12 @@
 'use strict';
 function setSt(){var s=state.sets;if(!s||typeof s!=='object'||Array.isArray(s))s=state.sets={};delete s.h;if(s.p==null&&s.m)s.p=s.m;delete s.m;delete s.d;s.p=Math.max(0,Math.min(SETS.ODDS.days-1,s.p|0)); /* tries from the old daily rematch count as days */
   s.r=(Array.isArray(s.r)?s.r:[]).filter(function(x,k,a){return x>=0&&x<9&&a.indexOf(x)===k;});return s;}
+/* sets do not exist until the first mythic is yours: no door, no quests, no pieces from chests. sets.on: 1 = just opened, 2 = introduced */
+function setsOpen(){var s=setSt();if(!s.on&&(setRefs().some(function(r){return !!r.mythic;})||(!(state.bossChests||[]).some(function(c){return c.m;})&&SETS.LIST.some(function(d,i){return bDead(i);}))))s.on=1;return !!s.on;}
+function setIntro(){var s=setSt(),m=setRefs().filter(function(r){return r.mythic&&SETS.of(r);}).pop();s.on=2;save();ui.modal={type:'setin',id:m?SETS.of(m):SETS.LIST[0].id};render();}
+function setInSheet(id){var d=SETS.get(id);return '<div class="st-h" style="--sc:'+d.color+'">'+setImg(id)+'<div class="st-ht"><small>New</small><h2>Sets</h2><p>Your mythic belongs to a set of six.</p></div></div>'+
+  '<ul class="st-in"><li>'+ic('chest')+'<span><b>Find the other five</b>Bosses, big quests and chests hold them.</span></li><li>'+ic('check')+'<span><b>It all adds up</b>A bonus at 2 pieces, one more at 4, and a power of its own at 6.</span></li><li>'+ic('hero')+'<span><b>One look</b>All six together come alive.</span></li></ul>'+
+  '<div class="is-a st-a"><button class="btn pri" data-act="set-open" data-id="'+id+'">See the '+esc(d.name)+' set</button><button class="btn" data-act="close">Later</button></div>';}
 function setRefs(){return state.inventory.concat(SLOTS.map(function(k){return state.equipped[k];})).filter(Boolean);}
 function setN(id){return Object.keys(SETS.have(id,setRefs())).length;}
 /* the set that belongs to a boss: the nine parts of the tower, and the nine big rocks Beyond with the rocks before them */
@@ -13,7 +19,7 @@ function setOpened(id){return realmOrder(false).some(function(i){return setAt(i)
 function setLow(id){var L=SETS.level(lvl());return setRefs().filter(function(r){return r.set===id&&r.ilvl<L;}).sort(function(a,b){return a.ilvl-b.ilvl;})[0]||null;}
 function setCan(id){return SETS.missing(id,setRefs()).length>0||!!setLow(id);}
 /* the sets chests can give now, the one closest to full first. Nobody has to choose: a chest finds out by itself */
-function setPool(){var l=SETS.LIST.map(function(d){return d.id;}).filter(setOpened).reverse(),r=setRefs(),m=l.filter(function(id){return SETS.missing(id,r).length;});
+function setPool(){if(!setsOpen())return [];var l=SETS.LIST.map(function(d){return d.id;}).filter(setOpened).reverse(),r=setRefs(),m=l.filter(function(id){return SETS.missing(id,r).length;});
   return (m.length?m:l.filter(setCan)).map(function(id,i){return {id:id,n:setN(id),i:i};}).sort(function(a,b){return b.n-a.n||a.i-b.i;});}
 function setTarget(){var l=setPool();return l.length?l[0].id:'';}
 /* luck: any of them, but a set you have more of comes up more often, so they do get finished */
@@ -40,7 +46,7 @@ function setRiseWin(i){var id=setAt(i),g=BOSS.BOSSES[i].reward.gold,r;setSt().r.
   return {s:'got',id:id,gold:g,item:r?itemId(r):'',name:r?r.name:'',slot:r?r.slot:'',grow:!!r&&SETGOT.grow,il:r?r.ilvl:0};}
 function setResult(m){var d=m.sd;if(!d||d.s!=='got')return m.risen&&!m.res.win?'<p class="small muted">Your set piece waits here until you win.</p>':'<p class="small muted">You already have its rewards. This one was for fun.</p>';
   return (d.item?'<button class="st-got" data-act="set-open" data-id="'+d.id+'" style="--sc:'+SETS.get(d.id).color+'"><span class="gt" style="--rc:'+rc('legendary')+'">'+setPic(d.id,d.slot)+'</span><span><b>'+esc(d.name)+'</b><small>'+(d.grow?'It grew to level '+d.il:SETS.get(d.id).name+' set, '+setN(d.id)+' of 6')+'</small></span></button>':'')+'<p class="small num">+'+d.gold+' gold</p>';}
-function setChestNote(c){var id=setAt(c.boss);return id&&setCan(id)?(c.kind!=='minor'?'One item is always':'A Legendary in here is')+' a piece of the '+SETS.get(id).name+' set.':'';}
+function setChestNote(c){var id=setsOpen()&&setAt(c.boss);return id&&setCan(id)?(c.kind!=='minor'?'One item is always':'A Legendary in here is')+' a piece of the '+SETS.get(id).name+' set.':'';}
 
 /* ---------- pictures ---------- */
 function setItem(id,sl){var d=SETS.get(id),m;if(sl===d.crown){m=MYTHIC.byId((setRefs().some(function(r){return r.mythic==='e_'+id;})?'e_':'m_')+id);return {slot:sl,name:m.name,rarity:'mythic',mythic:m.id};}return {slot:sl,name:d.p[sl][0],rarity:'legendary',set:id};}
@@ -50,7 +56,7 @@ function setPips(n){var h='',i;for(i=0;i<6;i++)h+='<i'+(i<n?' class="on"':'')+'>
 var SETIC=pdIcon('M8 4L4 7l2 4 2-1v10h8V10l2 1 2-4-4-3c-1 2-2 3-4 3S9 6 8 4z',2);
 
 /* ---------- the door on the Hero page, and the page ---------- */
-function setsDoor(){var id=setTarget(),d=SETS.get(id),n=d?setN(id):0,ds=d||SETS.LIST[0];
+function setsDoor(){if(!setsOpen())return '';var id=setTarget(),d=SETS.get(id),n=d?setN(id):0,ds=d||SETS.LIST[0];
   return '<button class="hd hd-sets" data-act="hsub" data-id="sets" style="--sc:'+ds.color+'" aria-label="Sets'+(d?', '+d.name+' '+n+' of 6':'')+'"><span class="hd-a">'+setImg(ds.id,!d)+'</span><b>Sets</b><span class="num">'+(d?n+' of 6':'Matching gear')+'</span></button>';}
 function setsView(){var op=SETS.LIST.filter(function(d){return setOpened(d.id);}),done=SETS.LIST.filter(function(d){return setN(d.id)===6;}).length;
   return '<div class="setspg">'+heroBar('Sets','<span class="sb-n num">'+done+' of 9 full</span>')+
@@ -82,7 +88,7 @@ function setSheet(id){var d=SETS.get(id);if(!d)return '';var refs=setRefs(),have
      '<li>'+ic('chest')+'<span><b>Your chests</b><small>Any chest can hold one. Bigger chests more often</small></span></li></ul>'+
      (miss.length?'':'<p class="is-n">Every new drop makes your weakest piece stronger.</p>'):'<p class="is-n">Full, and as strong as it gets at your level.</p>');}
 /* the line in the window of an item */
-function setLine(r){var id=SETS.of(r),d=SETS.get(id);return d?'<button class="is-set" data-act="set-open" data-id="'+id+'" style="--sc:'+d.color+'">'+SETIC+'<span><b>'+esc(d.name)+' set</b> <span class="num">'+setN(id)+' of 6</span></span>'+ic('chev')+'</button>':'';}
+function setLine(r){if(!setsOpen())return '';var id=SETS.of(r),d=SETS.get(id);return d?'<button class="is-set" data-act="set-open" data-id="'+id+'" style="--sc:'+d.color+'">'+SETIC+'<span><b>'+esc(d.name)+' set</b> <span class="num">'+setN(id)+' of 6</span></span>'+ic('chev')+'</button>':'';}
 /* "Equip upgrades" leaves a piece of a set you wear alone, unless the other one is clearly better */
 function setKeep(r){var id=SETS.of(r);return id&&(SETS.worn(state.equipped)[id]||0)>=2?1.1:1;}
 
@@ -108,11 +114,11 @@ function setNext(id){var z=SETS.index(id),b=BOSS.BOSSES[z],nm=esc(b1(b.name)),f=
   return ['Any chest can hold the next piece',setRiseLeft(z)?esc(BOSS.risen(z).name.replace(/,.*$/,''))+' has one too, at your level '+setRiseAt(z):'Keep opening them',-1];}
 function setQuests(){var t=setTarget();return SETS.LIST.map(function(d){return d.id;}).filter(function(id){var n=setN(id);return n>0&&n<6;}).sort(function(a,b){return (b===t)-(a===t)||setN(b)-setN(a)||SETS.index(b)-SETS.index(a);});}
 /* on the Quests page */
-function setHunts(){var l=setQuests(),o=!!(ui.open&&ui.open.shq),t=setTarget();if(!l.length)return '';
+function setHunts(){if(!setsOpen())return '';var l=setQuests(),o=!!(ui.open&&ui.open.shq),t=setTarget();if(!l.length)return '';
   return '<section class="shq"><div class="cap">Set quests</div>'+(o?l:l.slice(0,2)).map(function(id){var d=SETS.get(id),n=setN(id),x=setNext(id);
     return '<div class="card shq-c" style="--sc:'+d.color+'"><button class="shq-o" data-act="set-open" data-id="'+id+'" aria-label="Complete the '+esc(d.name)+' set, '+n+' of 6. See where the pieces are">'+setImg(id)+'<span><b>Complete the '+esc(d.name)+' set</b><span class="shq-n">'+x[0]+'</span><small>'+x[1]+'</small><span class="shq-p">'+setPips(n)+'<em class="num">'+n+' of 6</em></span></span></button>'+
       (x[2]>=0?'<button class="btn sm" data-act="enter" data-id="'+x[2]+'">Go</button>':'')+'</div>';}).join('')+
     (l.length>2?'<button class="linkb" data-act="fold" data-id="shq" aria-expanded="'+o+'">'+(o?'Show less':'Show '+(l.length-2)+' more')+'</button>':'')+'</section>';}
 /* under the loot: what a new piece means for its quest */
-function setLoot(refs){var seen={};return refs.map(function(r){var id=r&&SETS.of(r),d=id&&SETS.get(id),n;if(!d||seen[id])return '';seen[id]=1;n=setN(id);
+function setLoot(refs){if(!setsOpen())return '';var seen={};return refs.map(function(r){var id=r&&SETS.of(r),d=id&&SETS.get(id),n;if(!d||seen[id])return '';seen[id]=1;n=setN(id);
   return '<button class="is-set shq-l" data-act="set-open" data-id="'+id+'" style="--sc:'+d.color+'">'+SETIC+'<span><b>'+(n>=6?'Set complete: '+esc(d.name):n===1?'New quest: the '+esc(d.name)+' set':esc(d.name)+' set')+'</b> <span class="num">'+n+' of 6</span>'+(n<6?'<small>See where the other pieces are</small>':'<small>All six are yours</small>')+'</span>'+ic('chev')+'</button>';}).join('');}

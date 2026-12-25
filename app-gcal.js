@@ -67,12 +67,12 @@ function gcalRedirect(){return isNative()?GCAL_DEEP:location.origin+location.pat
 function gcalConnect(){if(!cloudOn()){toast('Online accounts are not set up for this app yet.');return;}
   if(!gcalNativeOk()){GCAL.msg='Install the newest version of the app first (Settings › App updates), then connect Google Calendar.';toast(GCAL.msg);render();return;}
   if(GCAL.busy)return;GCAL.busy=true;GCAL.msg='';if(!CL.session)CL.err='';render();
-  var signed=!!CL.session;
+  var add=!!(ui.addAcc&&CL.session),signed=!!CL.session&&!add; /* add: a second account next to this one, so Google lets you pick */
   (signed?clFresh().then(function(){return clFetch('/auth/v1/user');}):Promise.resolve(null)).then(function(u){
     var linked=!!(u&&(u.identities||[]).some(function(i){return i.provider==='google';})),mode=signed&&!linked?'link':'signin';
     return gcalPkce().then(function(p){
-      var q='provider=google&redirect_to='+encodeURIComponent(gcalRedirect())+'&scopes='+encodeURIComponent(GCAL_SCOPE)+'&access_type=offline&prompt=consent'+(p?'&code_challenge='+p.c+'&code_challenge_method=s256':'');
-      clSet('ql-gc-pending',{mode:mode,v:p?p.v:'',t:Date.now()});
+      var q='provider=google&redirect_to='+encodeURIComponent(gcalRedirect())+'&scopes='+encodeURIComponent(GCAL_SCOPE)+'&access_type=offline&prompt='+(add?'select_account%20consent':'consent')+(p?'&code_challenge='+p.c+'&code_challenge_method=s256':'');
+      clSet('ql-gc-pending',{mode:mode,v:p?p.v:'',t:Date.now(),add:add?1:0});
       if(mode==='link')return clFetch('/auth/v1/user/identities/authorize?'+q+'&skip_http_redirect=true').then(function(j){if(!j||!j.url)throw new Error('Could not start linking Google.');return j.url;});
       return CL.cfg.url.replace(/\/$/,'')+'/auth/v1/authorize?'+q;});})
   .then(gcalOpen,function(e){clSet('ql-gc-pending',null);GCAL.busy=false;GCAL.msg=/manual linking|linking.*disabled/i.test(e.message)?'Linking Google is not switched on for this app yet.':e.message;if(!CL.session)CL.err=GCAL.msg;toast(GCAL.msg);render();});}
@@ -95,7 +95,8 @@ function gcalReturn(href){var u,pend=clGet('ql-gc-pending');if(!pend)return fals
   var get=code?clFetch('/auth/v1/token?grant_type=pkce',{method:'POST',auth:false,body:{auth_code:code,code_verifier:pend.v||''}})
     :clFetch('/auth/v1/user',{headers:{Authorization:'Bearer '+at}}).then(function(usr){return {access_token:at,refresh_token:h.get('refresh_token'),expires_in:+h.get('expires_in')||3600,expires_at:+h.get('expires_at')||0,provider_refresh_token:h.get('provider_refresh_token')||'',user:usr};});
   get.then(function(j){var usr=j.user||{},was=CL.session&&CL.session.user&&CL.session.user.id,grt=j.provider_refresh_token||'';
-      clKeep(j);CL.busy=false;   /* the Google refresh token is not kept: clKeep stores only the Supabase session */
+      if(was&&was!==usr.id)return gcalOther(j,grt);
+      clKeep(j);CL.busy=false;if(ui.addAcc||pend.add){ui.addAcc=0;toast('You already play with this account.');}   /* the Google refresh token is not kept: clKeep stores only the Supabase session */
       var gi=(usr.identities||[]).filter(function(i){return i.provider==='google';})[0],email=(gi&&gi.identity_data&&gi.identity_data.email)||usr.email||'',
         md=usr.user_metadata||{},first=String(md.full_name||md.name||'').trim().split(/\s+/)[0];
       if(was!==usr.id)clAfterLogin(first);   /* signed in on this phone: the usual merge keeps its progress (uploads it, adopts the account's, or asks) */
@@ -108,6 +109,12 @@ function gcalReturn(href){var u,pend=clGet('ql-gc-pending');if(!pend)return fals
    .catch(function(e){CL.busy=false;GCAL.msg='Could not connect Google Calendar: '+e.message;if(!CL.session)CL.err=GCAL.msg;toast(GCAL.msg);})
    .then(function(){GCAL.busy=false;render();});
   return true;}
+
+/* a different account than the one that plays: connect its calendar with its own session, then open it next to this one */
+function gcalOther(j,grt){var usr=j.user||{},gi=(usr.identities||[]).filter(function(i){return i.provider==='google';})[0],email=(gi&&gi.identity_data&&gi.identity_data.email)||usr.email||'',md=usr.user_metadata||{},
+    d=function(st,why){return {uid:usr.id,on:true,email:email,status:st,reason:why||'',events:[]};},
+    ready=!grt?Promise.resolve(d('reconnect','norefresh')):clFetch('/functions/v1/gcal/connect',{method:'POST',auth:false,headers:{Authorization:'Bearer '+j.access_token},body:{refresh_token:grt}}).then(function(r){return r&&r.status==='ok'?d('ok'):r&&r.reason==='scope'?null:d('reconnect',r&&r.reason);},function(){return d('reconnect','');});
+  CL.busy=false;return accIn(j,String(md.full_name||md.name||'').trim().split(/\s+/)[0],ready);}
 
 function gcalDisconnect(){if(!gcalMine()||GCAL.busy)return;GCAL.busy=true;render();
   clFresh().then(function(){return clFetch('/functions/v1/gcal/disconnect',{method:'POST',body:{}});})

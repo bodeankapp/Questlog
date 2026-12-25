@@ -48,7 +48,8 @@ function snapTake(){var t=today();if(NV.snapDay===t||clFreshState(state))return;
   clPack(state).then(function(p){var c=snapList().filter(function(s){return s.d!==t;});c.unshift({d:t,lv:lvl(),done:+state.totalCompleted||0,p:p});c=c.slice(0,7);
     try{localStorage.setItem('ql-snaps',JSON.stringify(c));}catch(e){try{localStorage.setItem('ql-snaps',JSON.stringify(c.slice(0,3)));}catch(e2){}}});
   if(docsOk()){var FS=nPlug('Filesystem'),wd=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][new Date().getDay()],data=JSON.stringify(state),
-      put=function(name){return FS.writeFile({path:'Herobit/'+name+'.json',data:data,directory:'DOCUMENTS',encoding:'utf8',recursive:true});};
+      tag=typeof accOthers==='function'&&accOthers().length?'-'+String(CL.session&&CL.session.user.email||'').split('@')[0].replace(/[^\w-]/g,'').slice(0,20):'', /* two accounts: each its own copies */
+      put=function(name){return FS.writeFile({path:'Herobit/'+name+tag+'.json',data:data,directory:'DOCUMENTS',encoding:'utf8',recursive:true});};
     /* after a reinstall Android no longer lets the app overwrite its old files, so it writes new names instead */
     put('backup-'+wd).catch(function(){var id=localStorage.getItem('ql-bkid');if(!id){id=Math.random().toString(36).slice(2,6);try{localStorage.setItem('ql-bkid',id);}catch(e){}}return put('backup-'+wd+'-'+id);}).catch(function(){});}}
 /* Documents copies only on Android 11 and newer: older versions would ask for storage permission */

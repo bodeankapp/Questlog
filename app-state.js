@@ -241,7 +241,7 @@ function load(){var m=readSave(KEY);if(m.s){if(!saveBlank(m.s)&&!lsPut(BAK,m.raw
   var b=readSave(BAK);if(b.s){SAVE.restored=true;setTimeout(function(){if(typeof toast==='function')toast('Your progress was restored from the backup copy.');},1500);return b.s;}
   return null;}
 function wipeSave(){try{localStorage.removeItem(KEY);localStorage.removeItem(BAK);localStorage.removeItem('ql-draft');}catch(e){}} /* signing out or deleting the account: no backup to come back from */
-function save(force){var t;try{t=JSON.stringify(state);}catch(e){return;}
+function save(force){if(typeof CL!=='undefined'&&CL.hold)return;var t;try{t=JSON.stringify(state);}catch(e){return;}
   if(!force&&saveBlank(state)){var cur=null;try{cur=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}if(cur&&!saveBlank(cur))t=null;} /* never a blank hero over saved progress */
   if(t){if(!lsPut(KEY,t)){try{localStorage.removeItem(BAK);}catch(e){}if(!lsPut(KEY,t)){try{localStorage.setItem('ql-snaps',JSON.stringify(JSON.parse(localStorage.getItem('ql-snaps')||'[]').slice(0,1)));}catch(e){}if(!lsPut(KEY,t)&&typeof toast==='function')toast('The phone storage is full: your latest change could not be saved.');}}
     else if(!saveBlank(state)&&Date.now()-SAVE.bakAt>60000){SAVE.bakAt=Date.now();if(!lsPut(BAK,t))try{localStorage.removeItem(BAK);}catch(e){}}}

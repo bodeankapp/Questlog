@@ -170,6 +170,7 @@ function tipSteps(k){var l=TIPS[k]||[];return l.filter(function(s){return !!tipE
 function introCheck(){if(!state)return;var k=introKey(),old=TP.vis;
   if(TP.on){if(k!==TP.k||ui.modal||ui.fighting||gateView())tipsEnd();else setTimeout(tipPlace,30);}
   if(!SKIP_INTRO&&remAutoDue()){if(!introBlocked()){remAuto();return;}clearTimeout(TP.rt);TP.rt=setTimeout(introCheck,1000);} /* the card or window that is up goes first */
+  if(!SKIP_INTRO&&setsOpen()&&state.sets.on===1){if(!introBlocked()){setIntro();return;}clearTimeout(TP.st);TP.st=setTimeout(introCheck,1000);} /* the first mythic opens the sets */
   if(k===old)return;TP.vis=k;clearTimeout(TP.t); /* a page counts as opened once; one intro each time at most */
   if(!k||!TIPS[k]||SKIP_INTRO||tipsSeen()[k])return;TP.till=Date.now()+6000;TP.t=setTimeout(introTry,450);}
 /* something else is on screen: wait for it a moment, and otherwise leave it for the next visit */

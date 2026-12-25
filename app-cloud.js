@@ -7,7 +7,7 @@ var CL={cfg:window.QL_CLOUD||{},session:null,mode:'signup',msg:'',err:'',busy:fa
 var SKIP_INTRO=(function(){try{return localStorage.getItem('ql-skip-intro')==='1';}catch(e){return false;}})();
 function cloudOn(){return !!(CL.cfg&&CL.cfg.url&&CL.cfg.key);}
 function clGet(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):null;}catch(e){return null;}}
-function clSet(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function clSet(k,v){if(CL.hold)return;/* the account is being swapped (app-accounts.js) */try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 CL.session=clGet('ql-session');
 
 /* ---------- talking to the server ---------- */
@@ -25,7 +25,7 @@ function clErrText(j,st){var c=j&&(j.error_code||j.code||j.error||''),m=j&&(j.ms
   if(/over_email_send_rate_limit|over_request_rate_limit/.test(c)||st===429)return 'Too many tries. Wait a few minutes and try again.';
   if(/validation_failed|email_address_invalid/.test(c)||/invalid email|unable to validate email/i.test(m))return 'That email address does not look right.';
   return m||('Something went wrong (error '+st+'). Try again.');}
-function clKeep(s){if(!s||!s.access_token)return null;var o={access_token:s.access_token,refresh_token:s.refresh_token,expires_at:s.expires_at||Math.floor(Date.now()/1000)+(s.expires_in||3600),user:{id:s.user&&s.user.id,email:s.user&&s.user.email}};CL.session=o;clSet('ql-session',o);clSet('ql-known',1);return o;}
+function clKeep(s){if(!s||!s.access_token||CL.hold)return null;var o={access_token:s.access_token,refresh_token:s.refresh_token,expires_at:s.expires_at||Math.floor(Date.now()/1000)+(s.expires_in||3600),user:{id:s.user&&s.user.id,email:s.user&&s.user.email}};CL.session=o;clSet('ql-session',o);clSet('ql-known',1);return o;}
 function clFresh(){if(!CL.session)return Promise.reject(new Error('Signed out'));if(CL.session.expires_at-60>Date.now()/1000)return Promise.resolve(CL.session);
   return clFetch('/auth/v1/token?grant_type=refresh_token',{method:'POST',auth:false,body:{refresh_token:CL.session.refresh_token}}).then(clKeep,function(e){if(e.status===400||e.status===401){clSignedOut('Your session ended. Sign in again.');}throw e;});}
 
@@ -67,42 +67,43 @@ function clSync(first){if(!cloudOn()||!CL.session||CL.pulling)return Promise.res
       if(changed)return clPush();});})
    .catch(function(e){CL.status=e.offline?'offline':'error';CL.err=e.message;clBadge();})
    .then(function(){CL.pulling=false;});}
-function clAdopt(cloud,cu){var keepName=state&&state.name,tips=state&&state.tips;state=normalize(cloud);if(tips)state.tips=tipsJoin(state.tips,tips);save();clSet('ql-sync',{uid:CL.session.user.id,hash:clHash(),cu:cu});CL.status='saved';CL.lastOk=Date.now();ui.seenLv=lvl();if(!state.name&&keepName)state.name=keepName;render();}
+function clAdopt(cloud,cu){var keepName=state&&state.name,tips=state&&state.tips;state=normalize(cloud);if(tips)state.tips=tipsJoin(state.tips,tips);save();clSet('ql-sync',{uid:CL.session.user.id,hash:clHash(),cu:cu});CL.status='saved';CL.lastOk=Date.now();ui.seenLv=lvl();if(!state.name&&keepName)state.name=keepName;applyTheme();render();}
 function clBadge(){var el=document.getElementById('cl-status');if(el)el.textContent=clStatusText();}
 function clStatusText(){if(!CL.session)return 'Not signed in';if(CL.status==='saving')return 'Saving online…';if(CL.status==='offline')return 'Offline. Your progress is saved on this phone and goes online when you reconnect.';if(CL.status==='error')return 'Could not save online: '+CL.err;
   return CL.lastOk?'Saved online '+new Date(CL.lastOk).toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}):'Saved online';}
 
 /* ---------- signing in and out ---------- */
-function clSignedOut(msg){CL.session=null;clSet('ql-session',null);CL.mode='signin';CL.msg=msg||'';CL.err='';CL.choice=null;render();}
+function clSignedOut(msg){if(CL.hold)return;CL.session=null;clSet('ql-session',null);CL.mode='signin';CL.msg=msg||'';CL.err='';CL.choice=null;render();}
 function clAfterLogin(name){CL.err='';CL.msg='';ui.auth=0;if(name&&(clFreshState(state)||state.name==='Hero'))state.name=name.slice(0,16);
   save();render();clSync(true).then(function(){render();});}
 function clSubmit(f){var mode=CL.mode,email=(f.elements.email?f.elements.email.value:'').trim(),pw=f.elements.password?f.elements.password.value:'',name=f.elements.name?f.elements.name.value.trim():'';
   CL.err='';CL.msg='';CL.busy=true;render();var done=function(){CL.busy=false;render();};
   if(mode==='signup'){if(!name){CL.err='Enter a name for your hero.';return done();}
     clFetch('/auth/v1/signup',{method:'POST',auth:false,body:{email:email,password:pw,data:{name:name}}}).then(function(j){CL.busy=false;
-      if(j&&j.access_token){clKeep(j);clAfterLogin(name);}else{CL.mode='check';CL.msg='We sent a confirmation link to '+email+'. Open it, then sign in here.';state.name=name.slice(0,16);save();render();}},function(e){CL.err=e.message;done();});}
-  else if(mode==='signin'){clFetch('/auth/v1/token?grant_type=password',{method:'POST',auth:false,body:{email:email,password:pw}}).then(function(j){CL.busy=false;clKeep(j);clAfterLogin(j.user&&j.user.user_metadata&&j.user.user_metadata.name);},function(e){CL.err=e.message;done();});}
+      if(j&&j.access_token){accIn(j,name);}else{CL.mode='check';CL.msg='We sent a confirmation link to '+email+'. Open it, then sign in here.';if(!ui.addAcc){state.name=name.slice(0,16);save();}render();}},function(e){CL.err=e.message;done();});}
+  else if(mode==='signin'){clFetch('/auth/v1/token?grant_type=password',{method:'POST',auth:false,body:{email:email,password:pw}}).then(function(j){CL.busy=false;accIn(j,j.user&&j.user.user_metadata&&j.user.user_metadata.name);},function(e){CL.err=e.message;done();});}
   else if(mode==='forgot'){clFetch('/auth/v1/recover?redirect_to='+encodeURIComponent(location.origin+location.pathname),{method:'POST',auth:false,body:{email:email}}).then(function(){CL.busy=false;CL.mode='signin';CL.msg='If there is an account for '+email+', we sent a link to set a new password.';render();},function(e){CL.err=e.message;done();});}
   else if(mode==='reset'){clFetch('/auth/v1/user',{method:'PUT',headers:{Authorization:'Bearer '+CL.reset},body:{password:pw}}).then(function(){CL.busy=false;CL.reset=null;CL.mode='signin';CL.msg='Your password is changed. Sign in with the new password.';render();},function(e){CL.err=e.message;done();});}}
 function clSignOut(){var go=function(){if(CL.session&&CL.session.access_token)clFetch('/auth/v1/logout',{method:'POST'}).catch(function(){});
-    ui.soForce=false;clSet('ql-sync',null);if(typeof gcalReset==='function')gcalReset();wipeSave();state=normalize(seed());ui.tab='home';ui.sub=null;clSignedOut('You are signed out. Your progress is saved in your account.');};
+    ui.soForce=false;var o=accOthers()[0];if(o)return accGo(o.id,true); /* another account waits here: go on with that one */
+    clSet('ql-accts',null);clSet('ql-sync',null);if(typeof gcalReset==='function')gcalReset();wipeSave();state=normalize(seed());ui.tab='home';ui.sub=null;clSignedOut('You are signed out. Your progress is saved in your account.');};
   if(ui.soForce)return go();
   clPush().then(function(){var sy=clGet('ql-sync')||{};if(sy.hash!==clHash()){CL.err='Some changes are not online yet. Connect to the internet, or tap Sign out again to sign out anyway (those changes are then lost).';ui.soForce=true;render();return;}go();});}
-function clDelete(){clFresh().then(function(){return typeof gcalBeforeDelete==='function'?gcalBeforeDelete():null;}).then(function(){return clFetch('/rest/v1/rpc/delete_my_account',{method:'POST',body:{}});}).then(function(){clSet('ql-sync',null);wipeSave();state=normalize(seed());ui.tab='home';ui.sub=null;clSignedOut('Your account and its progress are deleted.');CL.mode='signup';render();},function(e){toast('Could not delete the account: '+e.message);});}
+function clDelete(){clFresh().then(function(){return typeof gcalBeforeDelete==='function'?gcalBeforeDelete():null;}).then(function(){return clFetch('/rest/v1/rpc/delete_my_account',{method:'POST',body:{}});}).then(function(){var o=accOthers()[0];if(o)return accGo(o.id,true);clSet('ql-accts',null);clSet('ql-sync',null);wipeSave();state=normalize(seed());ui.tab='home';ui.sub=null;clSignedOut('Your account and its progress are deleted.');CL.mode='signup';render();},function(e){toast('Could not delete the account: '+e.message);});}
 
 /* a password-reset link opens the app with the reset token in the address */
 (function(){var h=location.hash||'';if(/type=recovery/.test(h)){var m=/access_token=([^&]+)/.exec(h);if(m){CL.reset=decodeURIComponent(m[1]);CL.mode='reset';try{history.replaceState(null,'',location.pathname);}catch(e){}}}})();
 
 /* ---------- screens ---------- */
-function authView(){var m=CL.mode,b=CL.busy,ttl={signup:'Create your account',signin:'Welcome back',forgot:'Reset your password',reset:'Choose a new password',check:'Check your email'}[m];
+function authView(){var m=CL.mode,b=CL.busy,add=!!(ui.addAcc&&CL.session),oth=CL.session?[]:accOthers(),ttl=add&&m==='signin'?'Add another account':{signup:'Create your account',signin:'Welcome back',forgot:'Reset your password',reset:'Choose a new password',check:'Check your email'}[m];
   var f='<form class="authf" data-form="auth" novalidate>'+
-   (m==='signup'?'<label class="f"><span class="cap">Hero name</span><input type="text" name="name" maxlength="16" autocomplete="nickname" placeholder="Your name" value="'+esc(state&&state.name&&state.name!=='Hero'?state.name:'')+'"></label>':'')+
+   (m==='signup'?'<label class="f"><span class="cap">Hero name</span><input type="text" name="name" maxlength="16" autocomplete="nickname" placeholder="Your name" value="'+esc(!add&&state&&state.name&&state.name!=='Hero'?state.name:'')+'"></label>':'')+
    (m!=='reset'?'<label class="f"><span class="cap">Email</span><input type="email" name="email" autocomplete="email" inputmode="email" required placeholder="you@example.com"></label>':'')+
    (m!=='forgot'?'<label class="f"><span class="cap">'+(m==='reset'?'New password':'Password')+'</span><span class="pwrow"><input type="password" name="password" id="au-pw" minlength="6" autocomplete="'+(m==='signin'?'current-password':'new-password')+'" required placeholder="At least 6 characters"><button type="button" class="btn sm" data-act="au-show">Show</button></span></label>':'')+
    '<button class="btn pri full" type="submit"'+(b?' disabled':'')+'>'+(b?'One moment…':{signup:'Create account',signin:'Sign in',forgot:'Send reset link',reset:'Save new password'}[m])+'</button></form>';
-  return '<div class="authw"><section class="card authc"><div class="authl">'+ic('hero')+'<span>Herobit</span></div><h1 class="disp">'+ttl+'</h1>'+
+  return '<div class="authw"><section class="card authc">'+(add?'<button class="btn sm acc-b" data-act="acc-no">\u2039 Back</button>':'')+'<div class="authl">'+ic('hero')+'<span>Herobit</span></div><h1 class="disp">'+ttl+'</h1>'+
    (CL.msg?'<p class="small authm" role="status">'+esc(CL.msg)+'</p>':'')+(CL.err?'<p class="small autherr" role="alert">'+esc(CL.err)+'</p>':'')+
-   (m==='check'?'<button class="btn pri full" data-act="au-mode" data-id="signin">I confirmed it, sign in</button>':f)+((m==='signup'||m==='signin')&&typeof gcalAuthBtn==='function'?gcalAuthBtn():'')+
+   (oth.length&&m==='signin'?'<div class="accs">'+accRows(oth)+'</div>':'')+(m==='check'?'<button class="btn pri full" data-act="au-mode" data-id="signin">I confirmed it, sign in</button>':f)+((m==='signup'||m==='signin')&&typeof gcalAuthBtn==='function'?gcalAuthBtn():'')+
    '<div class="authlinks">'+(m==='signup'?'<button class="linkb" data-act="au-mode" data-id="signin">I already have an account</button>':'')+(m==='signin'?'<button class="linkb" data-act="au-mode" data-id="signup">Create a new account</button><button class="linkb" data-act="au-mode" data-id="forgot">Forgot your password?</button>':'')+((m==='forgot'||m==='reset')?'<button class="linkb" data-act="au-mode" data-id="signin">Back to sign in</button>':'')+(ui.auth&&!CL.session&&!clGet('ql-known')?'<button class="linkb" data-act="s3-noauth">Not now</button>':'')+'</div>'+
    '<p class="small muted authp">Your progress is saved in your account, so you keep it on a new phone. Only you can see it.</p></section></div>';}
 function choiceView(){var c=CL.choice.cloud,lp=BOSS.levelFor(state.xp,99),lc=BOSS.levelFor(c.curve===2?+c.xp||0:BOSS.carryXp(c.xp),99),n=function(s){return (s.quests||[]).length;};

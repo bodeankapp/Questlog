@@ -1,7 +1,7 @@
 /* Herobit: pop-ups, dictation, 3D viewer, render. Part 5 of 7, loaded in order by index.html; all parts share one global scope. */
 'use strict';
 /* ---------- modal ---------- */
-var SHEETS={item:function(m){return itemSheet(m);},hstats:function(){return statSheet();},look:function(){return lookSheet();},boss:function(m){return bossSheet(m.id);},dkey:function(){return keySheet();},dinfo:function(){return towerSheet();},tmap:function(){return mapSheet();},set:function(m){return setSheet(m.id);}}; /* windows that slide up from the bottom */
+var SHEETS={setin:function(m){return setInSheet(m.id);},item:function(m){return itemSheet(m);},hstats:function(){return statSheet();},look:function(){return lookSheet();},boss:function(m){return bossSheet(m.id);},dkey:function(){return keySheet();},dinfo:function(){return towerSheet();},tmap:function(){return mapSheet();},set:function(m){return setSheet(m.id);}}; /* windows that slide up from the bottom */
 function modalView(){var m=ui.modal;if(typeof fwinSync==='function')fwinSync(m);if(typeof juiceModal==='function'&&juiceModal(m))return ''; /* a chest that is still closed, see app-juice.js */if(!m)return '';var body='';
   if(m.type==='status'){body=statusModal(m);}
   else if(m.type==='freeze'){body=freezeModal(m);}

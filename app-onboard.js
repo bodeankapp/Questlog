@@ -90,7 +90,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-act]
   else if(a==='tour-again'){hintOff();state.tourDone=0;ui.tab='home';ui.sub=null;ui.hGoal='daily';save();render();window.scrollTo(0,0);}
   else if(a==='onb-again'){state.onb=0;ui.onbTune=0;ui.onbStep=1;ui.onbA={};ui.onbList=null;save();render();window.scrollTo(0,0);}
   else if(a==='toggle'&&state.tickHint&&b.closest('li.todo,article.q')){hintOff();}});
-function gateView(){if(S3.on||s3Want())return '<i></i>';if(cloudOn()&&!CL.session&&!SKIP_INTRO&&(ui.auth||!s3Guest()))return authView();if(CL.choice)return choiceView();
+function gateView(){if(S3.on||s3Want())return '<i></i>';if(cloudOn()&&!CL.session&&!SKIP_INTRO&&(ui.auth||!s3Guest()))return authView();if(ui.addAcc&&CL.session)return authView();if(CL.choice)return choiceView();
   if(!state.onb&&!SKIP_INTRO){if(!ui.onbStep)ui.onbStep=1;return onbView();}return '';}
 
 /* ---------- first-tick pointer: a ring around the first habit's checkbox and one line of text ---------- */
