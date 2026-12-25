@@ -14,7 +14,7 @@ console.log('pace: a piece at the latest every',O.days,'daily chests | fair:',O.
 /* ---- the bonus: win chance of a full set against six pieces of the same rarity without a set ---- */
 {let worst=0;SETS.LIST.forEach((d,k)=>{const big=BOSS.BOSSES[k],L=big.recLevel,hero=bonus=>{const m={};SETS.SLOTS.forEach(s=>{m[s]=s===d.crown?MYTHIC.resolve({mythic:'m_'+d.id,il:MYTHIC.dropLevel(k)},L):SETS.make(d.id,s,Math.max(1,L-12),()=>.5);});const eq={};SETS.SLOTS.forEach(s=>{eq[s]=s===d.crown?{mythic:'m_'+d.id}:{set:d.id,slot:s};});
     const b=BOSS.baseStats(L),g=LOOT.totalStats(m),t={},x=SETS.bonus(eq);['atk','spd','def','hp','crit','luck'].forEach(q=>{t[q]=(b[q]||0)+(g[q]||0);});if(bonus){t.atk*=1+x.atk/100;t.def*=1+x.def/100;t.hp*=1+x.hp/100;t.crit+=x.crit;t.luck+=x.luck;}return BOSS.power(t);};const q=hero(true)/hero(false)-1;worst=Math.max(worst,q);});
-  console.log('bonus of a full set is small:',worst<.08,(worst*100).toFixed(1)+'% power');}
+  const mix=SETS.LIST.map(d=>JSON.stringify(d.full.give));console.log('every full set its own power:',new Set(mix).size===9&&new Set(SETS.LIST.map(d=>d.full.name)).size===9,'| mythics with five perks:',MYTHIC.LIST.every(m=>m.perks.length===5));console.log('bonus of a full set stays fair:',worst<.12,(worst*100).toFixed(1)+'% power');}
 /* ---- 100 days with and without sets ---- */
 {const N=8,a=[0,0,0,0];for(const on of [0,1])for(let s=1;s<=N;s++){const q=S.run({days:75,sets:!!on,seed:s*17,xp:120});a[on]+=q.floors/N;a[2+on]+=q.lv/N;}console.log('75 days: floors',a[0].toFixed(1),'->',a[1].toFixed(1),'level',a[2].toFixed(1),'->',a[3].toFixed(1),'| in line:',a[1]-a[0]<2&&Math.abs(a[3]-a[2])<1);}
 

@@ -1371,3 +1371,6 @@ form[data-form=event] :is(.grid2>*,label.f>input){min-width:0}:root[data-ui="arc
 .stkp.won .stkp-c img{filter:drop-shadow(0 0 12px rgba(255,180,70,.95));animation:stkw 1.1s ease-in-out 1.4s infinite alternate}@keyframes stkw{to{transform:scale(1.12) rotate(-3deg)}}
 #lvup.stk.on .stkp-t i{animation:stkg .8s ease-out .9s backwards}@keyframes stkg{from{transform:translateX(-30%);opacity:.4}}
 @media (prefers-reduced-motion:reduce){.stkp *{animation:none!important}}
+
+/* the power of a full set */
+.st-b{grid-template-columns:repeat(2,minmax(0,1fr))}.st-b li.fl{grid-column:1/-1;display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;border:1.5px solid var(--sc)}.st-b li.fl>b{white-space:nowrap}.st-b li.fl span{display:grid;gap:2px;flex:1}.st-b li.fl strong{font-weight:700;font-size:15.5px;color:var(--ink)}.st-b li.fl small{font-size:13.5px;line-height:1.35;color:var(--muted)}.st-b li.fl.on{background:color-mix(in srgb,var(--sc) 20%,transparent)}
