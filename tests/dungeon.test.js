@@ -3,7 +3,7 @@ require('./_setup');
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:400,height:900}});const e=[];p.on('pageerror',x=>e.push(x.message));p.on('console',m=>{if(m.type()==='error'&&!/glb|Failed to load|fetch/.test(m.text()))e.push(m.text())});
 await p.route('**/fonts.*/**',r=>r.abort());await p.goto(APP);await p.waitForTimeout(500);
-await p.evaluate(()=>{const q=window.__ql;q.state.xp=2500;q.state.bossesDefeated=[0,1,18,19,20];q.commit();});
+await p.evaluate(()=>{const q=window.__ql;q.state.xp=2500;q.state.bossesDefeated=[18,19,20,21,22,0,23,24,1];q.commit();});
 await p.click('.nb[data-id=dungeon]');await p.waitForTimeout(400);
 const on=s=>p.evaluate(s=>{const r=document.querySelector(s).getBoundingClientRect();return r.top>40&&r.bottom<document.querySelector('.nav').getBoundingClientRect().top+4;},s);
 const close=()=>p.evaluate(()=>{const c=document.querySelector('.modal [data-act=close]');if(c)c.click();});
@@ -26,12 +26,12 @@ console.log('beaten:',await p.evaluate(()=>{const x=document.querySelector('.bos
 await close();await p.click('.tw-k');await p.waitForTimeout(200);console.log('key:',await p.evaluate(()=>document.querySelector('.bsheet h2').textContent+' | trophies '+document.querySelectorAll('.tcell').length));await close();
 await p.addStyleTag({content:'.toast,.celeb,#lvup{display:none!important}'});
 
-await p.evaluate(()=>{state.xp=BOSS.cumXp(60);commit();});await p.waitForTimeout(200);await p.evaluate(()=>{const l=document.getElementById('lvup');if(l)l.remove();});
+await p.evaluate(()=>{state.xp=BOSS.cumXp(85);commit();});await p.waitForTimeout(200);await p.evaluate(()=>{const l=document.getElementById('lvup');if(l)l.remove();});
 // one tap on the big button starts the fight; a win leads back to the tower, and the hero climbs one floor once the window is closed
 await p.click('.fl.now');await p.click('.dgn-go');await p.waitForTimeout(1500);console.log('one tap:',await p.evaluate(()=>'arena '+!!document.querySelector('#arena')+' fight '+!!document.querySelector('.bt-layer')));
 await p.click('.bt-layer');await p.waitForTimeout(600);console.log('result:',await p.evaluate(()=>document.querySelector('.fres h2').textContent+' | loud buttons '+document.querySelectorAll('.modal .btn.pri').length+' | hero waits on floor '+(+document.querySelector('.tw-hero').parentNode.dataset.s+1)));
 await close();await p.waitForTimeout(300);console.log('back at the tower:',await p.evaluate(()=>!!document.querySelector('.climb')&&!document.querySelector('.modal')));
-await p.waitForFunction(()=>state.climb===6&&!TW.busy,null,{timeout:20000}).catch(()=>{});await p.waitForTimeout(1100);
+await p.waitForFunction(()=>state.climb===10&&!TW.busy,null,{timeout:20000}).catch(()=>{});await p.waitForTimeout(1100);
 console.log('climbed: floor',await p.evaluate(()=>(+document.querySelector('.tw-hero').parentNode.dataset.s+1)+' | '+document.querySelector('.fl.me .fl-p').textContent+' | saved '+JSON.parse(localStorage.getItem(KEY)).climb),'| on screen',await on('.fl.me'));
 console.log('old and broken saves:',await p.evaluate(()=>{const f=c=>{const s=JSON.parse(JSON.stringify(state));if(c===undefined)delete s.climb;else s.climb=c;return normalize(s).climb;};return [f(undefined),f('x'),f(-3),f(999),f(4)].map(String).join(' ');}));
 // a rematch leads back to the floor of that boss, without a climb

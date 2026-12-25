@@ -2,7 +2,7 @@
    CURRENT level every time (never stored), so they scale for the whole game. Needs loot.js first. */
 var MYTHIC=(function(){
   var ASCM={'m_snooze':1.063,'m_hydra':1.032,'m_wraith':1.027,'e_snooze':1.032}, MULT=7.0, PERKF=0.2, SLOPE=0.4;   /* SLOPE: a mythic keeps up with only 40% of your leveling, so later legendaries overtake it */
-  var REC=[5,12,20,30,42,55,68,80,92,102,108,115,122,129,135,141,146,149];   /* base equals a legendary; perks add a modest edge. Its real value is that it never goes out of date */
+  var REC=[13,20,27,35,45,55,68,80,92,102,108,115,122,129,135,141,146,149];   /* base equals a legendary; perks add a modest edge. Its real value is that it never goes out of date */
   var UNIT={atk:24,spd:0.012,def:16,hp:64,crit:0.56,luck:0.48};
   var LIST=[
     {id:'m_snooze',boss:0,slot:'weapon',name:'Dawnbreaker, Blade of First Light',flavour:'You stood up. It never saw the blade coming.',

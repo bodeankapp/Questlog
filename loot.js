@@ -326,8 +326,9 @@ var LOOT = (function () {
   var MYTHIC_L1 = 0.1, MYTHIC_L99 = 1.0, MYTHIC_DAILY_L1 = 0.05, MYTHIC_DAILY_L99 = 0.4;
   var MONTHLY_MODS = [0, 0, 0, 1, 1]; MONTHLY_MODS.monthly = true; // monthly chest: no uncommon or rare, only ultra (82%), legendary (15%) and mythic (3%)
   MONTHLY_MODS.odds = { mythic: 3, legendary: 15 };
+  var MYTHIC_FROM = 13; // the first mythic is the one of the first big boss (level 13, about a week in); before that no chest can give one away
   function mythicOdds(level, luck, mods) {
-    level = normLevel(level); luck = clamp(Number(luck) || 0, 0, 30);
+    level = normLevel(level); if (level < MYTHIC_FROM) return 0; luck = clamp(Number(luck) || 0, 0, 30);
     var t = Math.min(9, Math.floor((level - 1) / 10)) / 9, d = mods === 'daily', a = d ? MYTHIC_DAILY_L1 : MYTHIC_L1, b = d ? MYTHIC_DAILY_L99 : MYTHIC_L99;
     return (a + (b - a) * t) * (1 + luck * 0.1);
   }
@@ -337,7 +338,7 @@ var LOOT = (function () {
     var ri;
     if (mods && mods.monthly) {
       var r = rng() * 100;
-      if (r < mods.odds.mythic) { return makeItem(pick(SLOTS, rng), 'mythic', level, rng); }
+      if (r < mods.odds.mythic && level >= MYTHIC_FROM) { return makeItem(pick(SLOTS, rng), 'mythic', level, rng); }
       ri = r < mods.odds.mythic + mods.odds.legendary ? 4 : 3;
     } else {
       if (!(pity && pity.need === 1) && rng() * 100 < mythicOdds(level, luckPercent, mods)) { return makeItem(pick(SLOTS, rng), 'mythic', level, rng); }

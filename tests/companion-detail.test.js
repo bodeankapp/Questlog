@@ -8,7 +8,7 @@ const SHOTS='/home/claude/style-shots';
 await p.route('**/fonts.*/**',r=>r.abort());await p.goto(APP);await p.waitForTimeout(1500);
 // chick at level 5 plus 40 XP, one boss fight so the counters move
 await p.evaluate(()=>{const S=window.__ql.state;(S.compXp||(S.compXp={})).chick=petCum(5)+40;S.xp=BOSS.cumXp(4);window.__ql.commit();});
-const fight=await p.evaluate(()=>{fightBoss(0);const r=window.__ql.state.compStats.chick,m=ui.modal,sum=Math.round(m.res.frames.reduce((a,f)=>a+(+f.pDealt||0),0));ui.modal=null;window.__ql.render();return r.fights+' fights, dmg matches frames: '+(r.dmg===sum&&sum>0)+', wins '+r.wins+' (won: '+m.res.win+')';});
+const fight=await p.evaluate(()=>{fightBoss(18);const r=window.__ql.state.compStats.chick,m=ui.modal,sum=Math.round(m.res.frames.reduce((a,f)=>a+(+f.pDealt||0),0));ui.modal=null;window.__ql.render();return r.fights+' fights, dmg matches frames: '+(r.dmg===sum&&sum>0)+', wins '+r.wins+' (won: '+m.res.win+')';});
 console.log('counters after one fight:',fight);
 await p.evaluate(()=>{window.__ql.state.compOwned.push('fox');window.__ql.commit();});
 await p.evaluate(()=>document.querySelector('.nb[data-id="more"]').click());await p.waitForTimeout(200);

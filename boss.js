@@ -55,29 +55,29 @@ var BOSS = (function () {
 
   // ---- bosses (stats tuned by simulation, see boss-notes.md) ----
   var BOSSES = [
-    { id: 'snooze', name: 'The Snooze Button', title: 'Warden of the Warm Blanket', recLevel: 5,
+    { id: 'snooze', name: 'The Snooze Button', title: 'Warden of the Warm Blanket', recLevel: 13,
       lore: 'A squat plastic tyrant that whispers "five more minutes" until the day is gone.',
       hp: 280, atk: 18.4, def: 15.1, spd: 0, crit: 5, enrageRound: 14, weakness: 'body',
       mechanics: [{ name: 'Five More Minutes', type: 'dodge', value: 0.12, desc: 'Vanishes under the covers: 12% of your attacks miss.' }],
       reward: { xp: 30, gold: 100, extraChest: false } },
-    { id: 'drake', name: 'Procrastination Drake', title: 'Wyrm of Tomorrow', recLevel: 12,
+    { id: 'drake', name: 'Procrastination Drake', title: 'Wyrm of Tomorrow', recLevel: 20,
       lore: 'It breathes smoke that smells like "later". Every hoard it guards is unfinished work.',
       hp: 370, atk: 26.8, def: 22.7, spd: 0, crit: 5, enrageRound: 14, weakness: 'craft',
       mechanics: [{ name: 'Deadline Flames', type: 'bleed', value: 0.25, desc: 'Its hits set you ablaze: burn for 25% of its attack for 3 rounds.' },
                   { name: 'Panic Rage', type: 'enrage', value: 0.4, desc: 'Late in the fight its attack surges by 40%.' }],
       reward: { xp: 50, gold: 250, extraChest: false } },
-    { id: 'hydra', name: 'The Doomscroll Hydra', title: 'Many Heads, One Feed', recLevel: 20,
+    { id: 'hydra', name: 'The Doomscroll Hydra', title: 'Many Heads, One Feed', recLevel: 27,
       lore: 'Cut one head and two new ones scroll into view. Nobody remembers fighting it for hours.',
       hp: 447, atk: 36.5, def: 31.4, spd: 0, crit: 5, enrageRound: 16, weakness: 'mind',
       mechanics: [{ name: 'Endless Feed', type: 'regen', value: 0.012, desc: 'Heads regrow: heals 1.2% max HP every round.' }],
       reward: { xp: 80, gold: 500, extraChest: true } },
-    { id: 'golem', name: 'Comfort Zone Golem', title: 'Cushion of Stone', recLevel: 30,
+    { id: 'golem', name: 'Comfort Zone Golem', title: 'Cushion of Stone', recLevel: 35,
       lore: 'Warm, padded, and immovable. It never attacks hard; it just makes leaving seem pointless.',
       hp: 661, atk: 48.9, def: 42.9, spd: 0, crit: 5, enrageRound: 18, weakness: 'career',
       mechanics: [{ name: 'Cosy Padding', type: 'shield', value: 0.25, desc: 'Starts with a shield worth 25% of its HP.' },
                   { name: 'Heavy Slumber', type: 'thorns', value: 0.1, desc: 'Reflects 10% of damage you deal back at you.' }],
       reward: { xp: 110, gold: 900, extraChest: false } },
-    { id: 'wraith', name: 'Perfectionism Wraith', title: 'Never Quite Ready', recLevel: 42,
+    { id: 'wraith', name: 'Perfectionism Wraith', title: 'Never Quite Ready', recLevel: 45,
       lore: 'It shrieks that nothing is good enough, and slips away from any blow not flawlessly aimed.',
       hp: 890, atk: 64, def: 56.8, spd: 0.1, crit: 5, enrageRound: 18, weakness: 'craft',
       mechanics: [{ name: 'Flawless or Nothing', type: 'dodge', value: 0.15, desc: '15% of your attacks miss.' },
@@ -193,8 +193,10 @@ var BOSS = (function () {
     }
     return out;
   }
-  var REC9 = [5, 12, 20, 30, 42, 55, 68, 80, 92];
-  var BASE_RECS = gapInserts([0].concat(REC9, [99])), BEY_RECS = gapInserts([99, 102, 108, 115, 122, 129, 135, 141, 146, 149]);
+  /* v216: levels a casual player reaches (measured over 340 simulated players): 13 after a week, 20 after two, 27 after a month.
+     So the first big boss, his mythic and with it the sets come after a week, with five small bosses to get there */
+  var REC9 = [13, 20, 27, 35, 45, 55, 68, 80, 92];
+  var BASE_RECS = [1, 3, 5, 8, 10, 15, 17, 22, 24, 30, 33, 38, 41, 49, 52, 58, 60, 63, 65, 71, 74, 77, 83, 86, 89, 94, 97], BEY_RECS = gapInserts([99, 102, 108, 115, 122, 129, 135, 141, 146, 149]);
   var GOLD_ANCHORS = [[0, 40], [5, 100], [12, 250], [20, 500], [30, 900], [42, 1500], [55, 2500], [68, 4000], [80, 6000], [92, 12000], [102, 18000], [108, 25000], [115, 35000], [122, 50000], [129, 70000], [135, 100000], [141, 140000], [146, 200000], [149, 300000]];
   function goldAt(rec) {
     var i, a, b, t;
@@ -248,7 +250,7 @@ var BOSS = (function () {
   });
 
   // ---- calibrated stats: [hp, atk, def] per boss index, so a hero on the expected gear wins about 88% at the recommended level ----
-  var STAT = [[4226,180,135.9],[7100,223.6,227],[8884,380.8,389.4],[14146,590.6,510.5],[28639,1043.1,755.4],[58230,1159.1,1259.4],[82921,1069.7,2329.6],[149600,2881.4,2276.9],[193287,3541.3,3318.3],[275590,6008.9,6111],[412271,5349.1,7490.5],[395677,7878.3,9844.8],[542975,6274.5,9264.1],[682101,12401.8,9696.6],[1058714,9959.1,10976.9],[1315307,363.6,16074.8],[1224142,15773.8,14185.6],[1481786,15090.6,13986.2],[1500,115,58],[5261,158.6,139.2],[6010,190,202.7],[7706,312.2,288.1],[8810,362.3,347.4],[11684,471,348.5],[10825,586.5,408.7],[16100,617.8,427.9],[17754,692.7,506.4],[21638,829.7,609.6],[20351,979.3,694.3],[39435,875.8,911.9],[40963,1031.8,925.3],[45340,1158.7,1057.4],[51739,1120.6,1132.1],[58205,1112.5,1695.7],[70337,1117,1735.6],[75393,1062.8,1912.3],[81698,1320.8,2085.1],[91323,2481.4,1777.9],[98242,2574.1,2007],[119752,2944.4,2102.2],[156301,3571.4,2445.4],[172802,3375.5,2751.8],[173675,4030.7,2951.7],[225891,4726.3,3449.9],[264922,4522.3,3713.7],[385198,4893.2,6988.8],[346859,7630.1,8107.3],[348562,7634.7,9116.5],[462095,5864.6,8205.6],[483686,6878.5,8720.9],[618762,9274.3,8622.8],[599242,12023.1,9588.2],[765861,11182.6,10796.4],[1242676,372.2,15693.8],[975967,17408.3,12941.9],[285000,4200,3750]];
+  var STAT = [[7949,255.7,193.1],[12551,314.9,319.7],[13575,491.9,503],[18610,697.6,602.9],[33489,1142.7,827.5],[58230,1159.1,1259.4],[82921,1069.7,2329.6],[149600,2881.4,2276.9],[193287,3541.3,3318.3],[275590,6008.9,6111],[412271,5349.1,7490.5],[395677,7878.3,9844.8],[542975,6274.5,9264.1],[682101,12401.8,9696.6],[1058714,9959.1,10976.9],[1315307,363.6,16074.8],[1224142,15773.8,14185.6],[1481786,15090.6,13986.2],[1500,115,58],[3200,119.5,104.9],[3945,149.9,159.9],[4421,223.5,206.2],[4955,252.8,242.4],[6569,325.5,240.8],[6521,430,299.6],[10930,482.5,334.2],[10967,523.9,383],[14621,637.8,468.6],[14370,782.7,554.9],[25861,670.2,697.8],[29721,850.6,762.8],[43690,1137.5,1038.1],[51739,1120.6,1132.1],[58205,1112.5,1695.7],[70337,1117,1735.6],[75393,1062.8,1912.3],[81698,1320.8,2085.1],[91323,2481.4,1777.9],[98242,2574.1,2007],[119752,2944.4,2102.2],[156301,3571.4,2445.4],[172802,3375.5,2751.8],[173675,4030.7,2951.7],[225891,4726.3,3449.9],[264922,4522.3,3713.7],[385198,4893.2,6988.8],[346859,7630.1,8107.3],[348562,7634.7,9116.5],[462095,5864.6,8205.6],[483686,6878.5,8720.9],[618762,9274.3,8622.8],[599242,12023.1,9588.2],[765861,11182.6,10796.4],[1242676,372.2,15693.8],[975967,17408.3,12941.9],[285000,4200,3750]];
   if (STAT.length === BOSSES.length) BOSSES.forEach(function (bb, i) { bb.hp = STAT[i][0]; bb.atk = STAT[i][1]; bb.def = STAT[i][2]; });
 
   // ---- helpers ----

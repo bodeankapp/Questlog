@@ -76,7 +76,8 @@ function jcEnd(){var e=JC.el,m=JC.m,P=JC.plan;if(!e||!m)return;m.juiced=true;JC.
   if(ui.modal===m)render();
   /* the fading layer keeps catching taps for a moment, so a skip tap never lands on "Equip" or closes the loot window */
   jA(e,[{opacity:1},{opacity:0}],{duration:JC_FADE,easing:'ease-out'});setTimeout(function(){if(e.parentNode)e.remove();},JC_FADE+80);}
-function jcItems(m){return (m.ids||[]).map(function(id){var i=findBag(id),it=i>=0?resolveItem(state.inventory[i],lvl()):null;return {it:it,r:it?JORD.indexOf(it.rarity):-1};}).sort(function(a,b){return a.r-b.r;});} /* the best one comes last */
+/* a lucky chest shows what was in it first; jcLucky() then turns it */
+function jcItems(m){return (m.ids||[]).map(function(id){var i=findBag(id),it=i>=0?resolveItem(m.lk&&m.lk.id===id&&!m.lk.seen?m.lk.from:state.inventory[i],lvl()):null;return {id:id,it:it,r:it?JORD.indexOf(it.rarity):-1};}).sort(function(a,b){return a.r-b.r;});} /* the best one comes last */
 function jcBest(L){return Math.max(0,L.length?L[L.length-1].r:0);}
 /* the rattle of the chest, the light that climbs, the freeze and the lid. Also used by the quest finale. host = .jc-ch, rays = .jc-rays, sc = what shakes with it */
 function jcBurst(o){var P=o.plan,r=P.r,B=P.B,n=P.hits.length,T=B+520,kf=[{transform:'none',offset:0}],sk=[{transform:'none',offset:0}],i,ch=o.host,amp=1+r*0.28;
@@ -108,7 +109,7 @@ function jcOpen(){var e=JC.el,m=JC.m,L=jcItems(m),best=jcBest(L),col=JCOL[JORD[b
   q('.jc-line').innerHTML=(gold?'<span class="jc-gold num"><i class="coin"></i><span class="jc-n"><i>+'+gold+'</i><b>+0</b></span></span>':'')+(rest.length?'<span class="jc-rest">'+esc(rest.join(' · '))+'</span>':'');
   var wrap=jEl('jc-items'+(L.length===1?' one':'')),pic=function(it){return typeof SPRITE!=='undefined'&&SPRITE.forItem(it)?SPRITE.img(it):GEARICON.svg(it,'gi-n');};
   wrap.innerHTML=L.map(function(x){var it=x.it,r=x.r;if(!it)return '<div class="jc-it" style="--jc:#c3cbd6"><div class="jc-tx"><b>Storage was full</b><span>Sold for gold</span></div></div>';
-    return '<div class="jc-it jr'+r+'" style="--jc:'+JCOL[it.rarity]+'"><span class="jc-ic">'+pic(it)+'</span><div class="jc-tx"><span>'+rlabel(it.rarity)+' · '+SLOTNAME[it.slot]+'</span><b>'+esc(it.name)+'</b></div>'+(r>=3?'<i class="jc-shine"></i>':'')+'<i class="jc-fl"></i></div>';}).join('');
+    return '<div class="jc-it jr'+r+(m.lk&&m.lk.id===x.id?' jc-lk':'')+'" style="--jc:'+JCOL[it.rarity]+'"><span class="jc-ic">'+pic(it)+'</span><div class="jc-tx"><span>'+rlabel(it.rarity)+' · '+SLOTNAME[it.slot]+'</span><b>'+esc(it.name)+'</b></div>'+(r>=3?'<i class="jc-shine"></i>':'')+'<i class="jc-fl"></i></div>';}).join('');
   q('.jc-in').appendChild(wrap);
   jcLayers(q('.jc-ch'),q('.jc-rays'),tier,JORD.slice(0,best+1).map(function(x){return JCOL[x];}));if(tier===JTIER[k])q('.jc-b0').remove();
   /* one layout read, then only writes */
@@ -146,7 +147,23 @@ function jcOpen(){var e=JC.el,m=JC.m,L=jcItems(m),best=jcBest(L),col=JCOL[JORD[b
     if(r>=3){var sh=row.querySelector('.jc-shine');jA(sh,[{transform:'translate3d(-130%,0,0) skewX(-18deg)'},{transform:'translate3d(430%,0,0) skewX(-18deg)'}],{duration:420,delay:at+230,easing:'ease-in-out'});}
     if(r>=4)for(var k=0;k<(r===5?2:1);k++){var rg=jEl('jc-ring','',c);rg.style.cssText+=';left:'+(b.left-er.left)+'px;top:'+(b.top-er.top)+'px;width:'+b.width+'px;height:'+b.height+'px;opacity:0';fx.appendChild(rg);
       jA(rg,[{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale('+(1.1+k*0.06)+','+(1.5+k*0.3)+')'}],{duration:380,delay:at+140+k*110,easing:'ease-out',fill:'none'});}});
-  JC.ts.push(setTimeout(jcEnd,P.end));}
+  JC.ts.push(setTimeout(m.lk?function(){jcLucky(e,m,fx);}:jcEnd,m.lk?P.land+650:P.end));}
+/* the lucky turn: the item starts to shake as if the chest is not done with it, one breath of silence, and a better one bursts out of it */
+function jcLucky(e,m,fx){var row=e.querySelector('.jc-lk'),i=findBag(m.lk.id),it=i>=0?resolveItem(state.inventory[i],lvl()):null;if(!row||!it||JC.m!==m){jcEnd();return;}
+  var r=JORD.indexOf(it.rarity),c=JCOL[it.rarity],er=e.getBoundingClientRect(),b=row.getBoundingClientRect(),x=b.left+b.width/2-er.left,y=b.top+b.height/2-er.top,T=900,kf=[{transform:'none'}],k,sc=e.querySelector('.jc-sc');
+  JC.plan={r:r,B:0,land:0,end:0};JC.at=performance.now()-200;
+  for(k=1;k<18;k++)kf.push({transform:'translate3d('+((k%2?1:-1)*(0.6+k*0.42)).toFixed(1)+'px,0,0) rotate('+((k%2?1:-1)*(0.1+k*0.07)).toFixed(2)+'deg) scale('+(1+k*0.004)+')'});kf.push({transform:'scale(.94)'});
+  jA(row,kf,{duration:T});var glow=jEl('jc-lkg','',c);row.appendChild(glow);jA(glow,[{opacity:0},{opacity:.35,offset:.6},{opacity:1}],{duration:T});
+  jBuzz(jPat([[0,8],[150,8],[290,10],[420,10],[540,12],[650,14],[750,16],[840,18]]));for(k=0;k<3;k++)jSparks(fx,x,y,4+k*2,c,60+k*20,320,240+k*220);
+  JC.ts.push(setTimeout(function(){if(JC.m!==m)return;m.lk.seen=1;var pic=typeof SPRITE!=='undefined'&&SPRITE.forItem(it)?SPRITE.img(it):GEARICON.svg(it,'gi-n');
+    row.className='jc-it jr'+r;row.style.setProperty('--jc',c);row.innerHTML='<span class="jc-ic">'+pic+'</span><div class="jc-tx"><span>'+rlabel(it.rarity)+' \u00b7 '+SLOTNAME[it.slot]+'</span><b>'+esc(it.name)+'</b></div><i class="jc-shine"></i><i class="jc-fl"></i>';
+    var tag=jEl('jc-lkt','Lucky!',c);tag.style.setProperty('--jc',c);tag.style.left=x+'px';tag.style.top=(b.top-er.top)+'px';fx.appendChild(tag);jA(tag,[{opacity:0,transform:'translate(-50%,-10%) scale(.3) rotate(-8deg)'},{opacity:1,transform:'translate(-50%,-60%) scale(1.25) rotate(3deg)',offset:.18},{opacity:1,transform:'translate(-50%,-52%) scale(1) rotate(-2deg)',offset:.3},{opacity:1,transform:'translate(-50%,-54%) rotate(-2deg)'}],{duration:1500});
+    jA(row,[{transform:'scale(.94)'},{transform:'scale(1.13)',offset:.25},{transform:'scale(.99)',offset:.6},{transform:'none'}],{duration:420,easing:'ease-out'});jA(row.querySelector('.jc-fl'),[{opacity:1},{opacity:0}],{duration:420});
+    jA(row.querySelector('.jc-shine'),[{transform:'translate3d(-130%,0,0) skewX(-18deg)'},{transform:'translate3d(430%,0,0) skewX(-18deg)'}],{duration:520,delay:200,easing:'ease-in-out'});
+    jA(sc,[{transform:'none'},{transform:'translate3d(6px,-5px,0)'},{transform:'translate3d(-5px,4px,0)'},{transform:'translate3d(3px,-2px,0)'},{transform:'none'}],{duration:300});
+    jSparks(fx,x,y,22,c,b.width*.75,760,0);jSparks(fx,x,y,12,'#fff6d8',b.width*.5,560,60);
+    for(var g=0;g<2;g++){var rg=jEl('jc-ring','',c);rg.style.cssText+=';left:'+(b.left-er.left)+'px;top:'+(b.top-er.top)+'px;width:'+b.width+'px;height:'+b.height+'px;opacity:0';fx.appendChild(rg);jA(rg,[{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale('+(1.12+g*.08)+','+(1.7+g*.5)+')'}],{duration:460,delay:g*120,easing:'ease-out',fill:'none'});}
+    JC.snd=jSnd('motif',{r:r});jBuzz([40,40,90]);JC.ts.push(setTimeout(jcEnd,1650));},T+130));}
 var JC_ZOOM=1.55;
 
 /* ---------- ticking something off ---------- */

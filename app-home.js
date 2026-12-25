@@ -191,7 +191,7 @@ ICONS.shop='M6 8h12l1 12H5zM9 8V6a3 3 0 0 1 6 0v2';
 if(!ICONS.chat)ICONS.chat='M4 5h16v11H10l-4 4v-4H4z';
 var MENU=[[['tools','tools','Tools','Workouts · Journal · Projects'],['shop','shop','Shop','Potions · Forge shards · Gear'],['pets','paw','Customize','Companions · Backgrounds'],['ach','trophy','Progress','Achievements · Stats · Compass']],
   [['guide','quests','Guide','How everything works'],['settings','gear','Settings','Account, reminders, look, backup'],['feedback','chat','Send feedback','Tell us what to fix or add']]];
-function menuList(){return MENU.map(function(g){return '<div class="card" style="margin-top:12px"><ul class="menu">'+g.map(function(r){var lk=r[0]==='shop'&&!unlocked('shop');return '<li><button class="mrow'+(lk?' lk':'')+'" data-act="go" data-id="'+r[0]+'">'+ic(r[1])+'<span style="display:grid;gap:2px;min-width:0"><span>'+r[2]+'</span><span class="small muted">'+(lk?'Opens at level '+UNLOCK.shop[0]:r[3])+'</span></span><span class="chev">'+ic('chev')+'</span></button></li>';}).join('')+'</ul></div>';}).join('');}
+function menuList(){return MENU.map(function(g){return '<div class="card" style="margin-top:12px"><ul class="menu">'+g.filter(function(r){return r[0]!=='shop'||unlocked('shop');}).map(function(r){return '<li><button class="mrow" data-act="go" data-id="'+r[0]+'">'+ic(r[1])+'<span style="display:grid;gap:2px;min-width:0"><span>'+r[2]+'</span><span class="small muted">'+r[3]+'</span></span><span class="chev">'+ic('chev')+'</span></button></li>';}).join('')+'</ul></div>';}).join('');}
 
 /* ---------- notepad (one-off tasks for the day) ---------- */
 var FOLD=6; /* 6 = the most starter habits a new player gets, so none are folded away */

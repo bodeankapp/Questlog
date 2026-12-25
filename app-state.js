@@ -211,6 +211,10 @@ function normalize(r){var s=JSON.parse(JSON.stringify(r));
   s.companion=s.companion||'chick';s.skin=COMP.SKINS[0].id;
   if(!Array.isArray(s.bossPaid))s.bossPaid=[];
   if(!s.bossReset1){s.bossReset1=true;s.bossesDefeated=s.bossesDefeated.filter(function(bi){var bb=BOSS.BOSSES[bi];if(bi>=9&&bb&&bb.recLevel>=23){if(s.bossPaid.indexOf(bi)<0)s.bossPaid.push(bi);return false;}return true;});if(typeof s.lightShown==='number')s.lightShown=Math.min(s.lightShown,s.bossesDefeated.length);}
+  /* v216, once: the first big bosses moved up. Nobody loses a system, and nobody drops a floor: the small bosses that now stand below his highest one count as beaten, and their chests are his */
+  if(!s.opn||typeof s.opn!=='object'){var ol=BOSS.levelFor(+s.xp||0,99);s.opn=ol>=8?{shop:1,forge:1}:ol>=5?{shop:1}:{};
+    var od=BOSS.ORDER.filter(function(b){return !BOSS.BOSSES[b].beyond;}),hi=-1;od.forEach(function(b,k){if(s.bossesDefeated.indexOf(b)>=0)hi=k;});
+    od.slice(0,Math.max(0,hi)).forEach(function(b){if(s.bossesDefeated.indexOf(b)>=0||s.bossPaid.indexOf(b)>=0||BOSS.BOSSES[b].tier!=='minor')return;s.bossesDefeated.push(b);if(!Array.isArray(s.bossChests))s.bossChests=[];s.bossChests.push({id:'bcm'+b,boss:b,kind:'minor',m:null});delete s.climb;});}
   if(typeof s.lightShown!=='number')s.lightShown=Array.isArray(s.bossesDefeated)?s.bossesDefeated.length:0;
   if(!(Number.isInteger(s.climb)&&s.climb>=0&&s.climb<=BOSS.BOSSES.length))delete s.climb; /* the floor where the hero was last seen, see app-tower.js. Older saves start on their own floor */
   if(!Array.isArray(s.events))s.events=[];s.events=s.events.filter(function(e){return e&&e.title&&/^\d{4}-\d{2}-\d{2}$/.test(e.date||'');}).map(function(e){return {id:e.id||rid(),title:String(e.title),date:e.date,time:/^\d{2}:\d{2}$/.test(e.time||'')?e.time:'',done:!!e.done,note:e.note||'',uid:e.uid||'',src:e.src==='google'?'google':'',sh:Math.max(0,+e.sh||0),shDay:e.shDay||'',gold:Math.max(0,+e.gold||0),gxp:Math.max(0,+e.gxp||0),gxpDay:e.gxpDay||'',mins:Math.min(1440,Math.max(0,Math.round(+e.mins||0))),tmin:Math.min(600,Math.max(0,Math.round(+e.tmin||0)))};});
@@ -262,12 +266,13 @@ function showLevelUp(from,to,gift){if(typeof streakCheck==='function')streakChec
   var end=function(){clearTimeout(LVUP);el.classList.add('off');setTimeout(function(){if(el.parentNode)el.remove();},500);};
   requestAnimationFrame(function(){requestAnimationFrame(function(){el.classList.add('on');if(typeof juiceLevel==='function')juiceLevel(el,to<=10);});});
   el.addEventListener('click',end);LVUP=setTimeout(end,to<=10?1500:2600);}
-/* New players meet the deeper systems one at a time; anyone at or past the level has them open */
-var UNLOCK={dungeon:[1,'the Dungeon','Fight bosses that stand for bad habits, and earn chests and gear.'],shop:[5,'the Shop','Spend your gold on potions, forge shards and gear.'],forge:[8,'the Forge','Upgrade your gear with the shards you collect. It lives in Storage on the Hero tab.']};
-function unlocked(k){return lvl()>=UNLOCK[k][0];}
+/* New players meet the deeper systems one at a time, by level: a casual player is level 6 on day two, 10 on day five, and 13 (the first big boss, his mythic, the sets) after a week.
+   Until then a system is not on the screen at all. Whoever had it open before v216 keeps it: state.opn */
+var UNLOCK={dungeon:[1,'the Dungeon','Fight bosses that stand for bad habits, and earn chests and gear.'],shop:[6,'the Shop','Spend your gold on potions, forge shards and gear.'],forge:[10,'the Forge','Upgrade your gear with the shards you collect. It lives in Storage on the Hero tab.']};
+function unlocked(k){return lvl()>=UNLOCK[k][0]||!!(state.opn&&state.opn[k]);}
 function lockedCard(k){var u=UNLOCK[k],L=lvl(),p=BOSS.progress(state.xp,lvlCap()),pct=Math.min(100,Math.round(100*(L-1+(p.pct||0)/100)/Math.max(1,u[0]-1)));
   return '<section class="card lockc"><div class="lockic">'+ic('lock')+'</div><div class="disp" style="font-size:22px">'+capF(u[1])+' opens at level '+u[0]+'</div><p class="small muted" style="margin:6px 0 10px">'+esc(u[2])+' You are level '+L+'. Complete habits and goals to get there.</p><div class="bar"><i style="width:'+pct+'%"></i></div></section>';}
-function commit(){if(typeof firstSync==='function')firstSync();capXp();checkAch();capXp();var gift=levelGift();bountySync();if(typeof hSync==='function')hSync();if(typeof daySync==='function')daySync();if(typeof newCheck==='function')newCheck();state.updatedAt=Date.now();save();var L=lvl();if(ui.seenLv!=null&&L>ui.seenLv){showLevelUp(ui.seenLv,L,gift);var from=ui.seenLv,news=Object.keys(UNLOCK).filter(function(k){return from<UNLOCK[k][0]&&L>=UNLOCK[k][0];});if(news.length)setTimeout(function(){toast('New: '+news.map(function(k){return UNLOCK[k][1];}).join(' and ')+(news.length>1?' are':' is')+' open!');},3000);}ui.seenLv=L;render();}
+function commit(){if(typeof firstSync==='function')firstSync();luckRoll(ui.modal);capXp();checkAch();capXp();var gift=levelGift();bountySync();if(typeof hSync==='function')hSync();if(typeof daySync==='function')daySync();if(typeof newCheck==='function')newCheck();state.updatedAt=Date.now();save();var L=lvl();if(ui.seenLv!=null&&L>ui.seenLv){showLevelUp(ui.seenLv,L,gift);var from=ui.seenLv,news=Object.keys(UNLOCK).filter(function(k){return from<UNLOCK[k][0]&&L>=UNLOCK[k][0]&&!(state.opn&&state.opn[k]);});if(news.length)setTimeout(function(){toast('New: '+news.map(function(k){return UNLOCK[k][1];}).join(' and ')+(news.length>1?' are':' is')+' open!');},3000);}ui.seenLv=L;render();}
 
 /* ---------- derived hero ---------- */
 function lvlCap(){return state.doorOpen?BOSS.MAX_LEVEL:BOSS.BASE_MAX;}

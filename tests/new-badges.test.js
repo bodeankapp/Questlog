@@ -3,7 +3,7 @@ require('./_setup');
 // The small "!" badges (app-new.js): they lead from the bottom bar to the new thing and clear once it was opened.
 const {chromium}=require('playwright');
 const DAY=864e5;
-const old={name:'Dean',onb:1,tourDone:1,xp:30000,totalCompleted:80,gold:900,shards:60,stats:{body:900,mind:400,craft:0,career:50,spirit:0},quests:[{id:'h1',kind:'daily',title:'Read',stat:'mind',effort:1}],
+const old={name:'Dean',onb:1,opn:{shop:1,forge:1},tourDone:1,xp:30000,totalCompleted:80,gold:900,shards:60,stats:{body:900,mind:400,craft:0,career:50,spirit:0},quests:[{id:'h1',kind:'daily',title:'Read',stat:'mind',effort:1}],
   achievements:{streak_7:1,boss_1:1},lore:{seen:{tick:'2026-01-02'}},bossesDefeated:[0],inventory:[]};
 (async()=>{const b=await chromium.launch();const errs=[];
 const open=async seed=>{const c=await b.newContext({viewport:{width:390,height:844}});
@@ -64,13 +64,12 @@ await ck(p,'.sg[data-id="bgs"]');console.log('backgrounds:',await marks(p));awai
 await p.evaluate(()=>{const i=realmOrder(false).find(x=>!bDead(x)&&bUnlocked(x));state.news.b.u=state.news.b.u.filter(k=>k!=='o:'+i);window.__i=i;state.xp=BOSS.cumXp(60);SLOTS.forEach(s=>state.equipped[s]=LOOT.makeItem(s,'legendary',60));commit();});await p.waitForTimeout(1500);
 await go(p,'dungeon');console.log('boss:',(await marks(p)).replace(/enter:\d+/,'enter'));await ck(p,'.fl.now');await go(p,'dungeon');console.log('boss entered:',await marks(p));
 
-/* a new player: level 5 opens the Shop, level 8 the Forge, then the first upgrade */
+/* a new player: level 6 opens the Shop, level 10 the Forge, then the first upgrade */
 p=await open({name:'Mia',onb:1,tourDone:1,xp:0,quests:[{id:'h1',kind:'daily',title:'Read',stat:'mind',effort:1}]});
-await go(p,'more');console.log('new player:',await marks(p),'| shop row:',await p.evaluate(()=>{const r=document.querySelector('.mrow[data-id="shop"]');return r.classList.contains('lk')+' '+r.innerText.replace(/\s+/g,' ').trim();}));
-await ck(p,'.mrow[data-id="shop"]');console.log('locked tap:',await p.evaluate(()=>(ui.sub||'stays')+' '+document.querySelector('#toast').textContent));
-await p.evaluate(()=>{state.xp=BOSS.cumXp(5);state.stats.spirit=BOSS.cumXp(3);/* a skill level as well */commit();});await p.waitForTimeout(3300);console.log('level 5:',await marks(p));await go(p,'hero');console.log('shop, on hero:',await marks(p));
+await go(p,'more');console.log('new player:',await marks(p),'| shop row:',await p.evaluate(()=>!!document.querySelector('.mrow[data-id="shop"]')));
+await p.evaluate(()=>{state.xp=BOSS.cumXp(6);state.stats.spirit=BOSS.cumXp(3);/* a skill level as well */commit();});await p.waitForTimeout(3300);console.log('level 6:',await marks(p));await go(p,'hero');console.log('shop, on hero:',await marks(p));
 await go(p,'more','.mrow[data-id="shop"]');console.log('from More:',await p.evaluate(()=>ui.sub+' '+!!document.querySelector('[data-act="buy-pot"]')));await ck(p,'[data-act="go"][data-id=""]');console.log('back:',await p.evaluate(()=>ui.tab+' '+(ui.sub||'-')),'|',await marks(p));
 await go(p,'hero','.hshop');await ck(p,'[data-act="go"][data-id=""]');console.log('back to hero:',await p.evaluate(()=>ui.tab+' '+(ui.sub||'-')));
-await p.evaluate(()=>{state.shards=20;state.xp=BOSS.cumXp(8);commit();});await go(p,'hero');console.log('forge:',await marks(p));await ck(p,'.hd-forge');await p.evaluate(()=>commit());await go(p,'hero');console.log('then first upgrade:',await marks(p));
+await p.evaluate(()=>{state.shards=20;state.xp=BOSS.cumXp(10);commit();});await go(p,'hero');console.log('forge:',await marks(p));await ck(p,'.hd-forge');await p.evaluate(()=>commit());await go(p,'hero');console.log('then first upgrade:',await marks(p));
 await ck(p,'.pd-c[data-id="weapon"]');await ck(p,'[data-act="close"]');console.log('slot open:',await marks(p));
 console.log('errors',JSON.stringify(errs));await b.close();})();
