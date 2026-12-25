@@ -86,7 +86,8 @@ function bagN(){return state.inventory.filter(function(r){return !r.mythic&&!r.s
 function itemId(r){return r.mythic||r.id;}
 function findBag(id){for(var i=0;i<state.inventory.length;i++)if(itemId(state.inventory[i])===id)return i;return -1;}
 function equip(id){var i=findBag(id);if(i<0)return;var ref=state.inventory[i],sl=slotOf(ref),cur=state.equipped[sl],was=heroStats();
-  state.inventory.splice(i,1);if(cur)state.inventory.push(cur);state.equipped[sl]=ref;if(!ui.modal||ui.modal.type!=='loot')ui.modal=null;commit();statPop(was);}
+  state.inventory.splice(i,1);if(cur)state.inventory.push(cur);state.equipped[sl]=ref;var m=ui.modal;if(m&&m.type==='loot'){(m.eq=m.eq||{})[id]=1;if(m.ids.every(function(x){return m.eq[x]||findBag(x)<0;}))ui.modal=null;}else ui.modal=null; /* the last piece out of a chest is on: the window goes and he is back where he opened it */
+  commit();statPop(was);}
 function equipUps(){var l=bestUps(),b=gearPower(),d,was=heroStats();if(!l.length)return;
   l.forEach(function(r){var sl=slotOf(r),cur=state.equipped[sl];state.inventory.splice(state.inventory.indexOf(r),1);if(cur)state.inventory.push(cur);state.equipped[sl]=r;});
   d=gearPower()-b;commit();statPop(was);toast((l.length===1?'Upgrade':l.length+' upgrades')+' equipped'+(d>0?': +'+d+' power':''));}

@@ -1,7 +1,7 @@
 /* What only a whole set has: one living thing of light that keeps the hero company. spirit(boss) -> {add:[Object3D],tick(t)} or null.
    Quiet Feed has its stag on the amulet (mythic/m_hydra.js), so it is not in here. Every animal looks along +x and goes round him; round() steers it. */
 import {THREE,geo,group,PI,lit,halo,live,pipe,cut,gem,lerp,sat} from './_kit.js';
-import {still} from '../fx.js';
+import {still} from '../fx.js';import {planet} from './cosmos.js';
 const T=(c,P,o={})=>lit(pipe(P,{n:5,...o}),c[0],c[1],{spark:c[0]==='#0b080d'?0:.3});
 const node=(...k)=>{const l=live(k);l.o.userData.aura=true;return l.o;};
 const round=(o,t,{r=1.15,y=1,w=.3,p=0,sq=.85,bank=0,bob=0})=>{const a=p+t*w,d=w<0?-1:1;o.position.set(Math.sin(a)*r,y+bob*Math.sin(t*1.7+p),Math.cos(a)*r*sq);o.rotation.order='YXZ';o.rotation.set(bank*d,a+(d>0?0:PI),0);};
@@ -43,8 +43,11 @@ behemoth(){const L=Array.from({length:6},(_,i)=>{const c=[['#ff9a2e','#fff3c0'],
 sunk(){const c=['#0f5cb8','#5ad0f8'],g=new THREE.Group(),b=node(T(c,[[.46,.0,0,.03],[.40,.0,0,.12],[.26,.02,0,.175],[.06,.03,0,.180],[-.14,.03,0,.130],[-.32,.04,0,.070],[-.44,.05,0,.036]],{n:7}),T(['#6ac8ec','#e6fbff'],[[.43,-.06,0,.04],[.28,-.10,0,.125],[.08,-.09,0,.120],[-.08,-.05,0,0]],{n:6}),...[1,-1].flatMap(d=>[sheet(c,[[.18,d*.12],[.10,d*.36,-.10],[-.03,d*.44,-.14],[.02,d*.12]],-.05),lit(gem(.016,1.1),'#ffffff','#ffffff',{at:[.36,.0,d*.128]})]),halo(.55,'#38b4ff',.30)),
     tail=node(T(c,[[.02,0,0,.036],[-.12,.0,0,.022]]),...[1,-1].map(d=>sheet(c,[[-.08,0],[-.20,d*.12,.01],[-.28,d*.27,.03],[-.24,d*.10,.01],[-.18,0]])));tail.position.set(-.44,.05,0);g.add(b,tail);
   return {add:[g],tick(t){round(g,t,{r:1.26,y:1.75,w:-.26,p:2.2,bob:.22,bank:.12});g.rotation.z=.14*Math.cos(t*1.7+2.2);tail.rotation.z=.42*Math.sin(t*2.1);b.rotation.z=.05*Math.sin(t*2.1-.8);}};},
-/* the blades of everyone he was, in a slow circle, points down */
-oldself(){const C=[['#2f56e8','#9cc0ff'],['#6a34e8','#c8a0ff'],['#d08a1c','#ffe08a']],L=Array.from({length:7},(_,i)=>{const c=C[i%3];return node(lit(cut([[0,-.52],[.045,-.38],[.040,.10],[-.040,.10],[-.045,-.38]],.034,0),c[0],c[1],{spark:.5}),lit(cut([[-.13,.13],[-.10,.08],[.10,.08],[.13,.13],[0,.115]],.05,0),'#e2a53c','#fff2c0'),T(['#2c3560','#9fb0ff'],[[0,.11,0,.020],[0,.27,0,.018]]),lit(gem(.030,1.2),c[0],'#ffffff',{at:[0,.30,0]}),halo(.30,c[0],.34,[0,-.12,0],{sy:1.9}));});
-  return {add:L,tick(t){L.forEach((o,i)=>{const a=t*.24+i/7*2*PI;o.position.set(Math.sin(a)*1.30,1.55+.16*Math.sin(t*1.1+i*1.8),Math.cos(a)*1.10);o.rotation.order='YXZ';o.rotation.set(-.10,a,0);});}};}
+/* a small solar system: five worlds on their own tilted paths, and a comet that cuts across */
+oldself(){const D=[['lava',.055,.98,.55,1.35,.18],['ice',.075,1.12,.40,1.0,-.14],['earth',.085,1.26,.30,1.62,.10],['violet',.100,1.38,.22,.70,-.20],['moon',.045,.90,.80,2.02,.24]],L=[];
+  D.forEach(([k,R,r,w,y,z],i)=>{const n=30,path=new THREE.Group(),v=[];for(let q=0;q<n;q++){const a=q/n*2*PI,b=(q+.72)/n*2*PI,p=(t,e)=>[Math.sin(t)*(r+e),0,Math.cos(t)*(r+e)];v.push(...p(a,-.004),...p(b,-.004),...p(b,.004),...p(a,-.004),...p(b,.004),...p(a,.004),...p(a,-.004),...p(b,.004),...p(b,-.004),...p(a,-.004),...p(a,.004),...p(b,.004));}
+    const pl=node(planet(R,k,{d:1,seed:i+2,ring:k==='violet'?['#c9a8ff','#8a5cff']:null,air:{lava:'#ff6a24',ice:'#8fd8ff',earth:'#7ab4ff',violet:'#a07aff'}[k]}));path.add(node(lit(geo(v),'#5a48a8','#8a78e0')),pl);path.position.y=y;path.rotation.set(z,0,z*.8);L.push({path,pl,r,w,i});});
+  const c=node(T(['#ffb04a','#fffaf0'],[[.05,0,0,0],[0,0,0,.034],[-.16,.0,0,.020],[-.44,.0,0,.010],[-.85,0,0,0]]),halo(.18,'#ffd08a',.8));
+  return {add:[...L.map(l=>l.path),c],tick(t){L.forEach(({pl,r,w,i})=>{const a=t*w+i*1.9+.5;pl.position.set(Math.sin(a)*r,0,Math.cos(a)*r);pl.rotation.y=t*.5;});round(c,t,{r:1.30,y:1.5+.5*Math.sin(t*.5),w:-.9,p:2.0,bank:.2});}};}
 };
 export function spirit(b){if(!S[b])return null;const s=S[b](),calm=still(),go=s.tick;s.tick=t=>go(calm?1.2:t);s.add.forEach(o=>{o.userData.aura=true;o.userData.live=true;});s.tick(0);return s;}

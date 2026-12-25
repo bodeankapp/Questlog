@@ -1,7 +1,7 @@
 /* All six pieces of one set: the ground and the air behind the hero join in. setAura(boss) -> {add,tick}. One draw call for the light, one for the particles; light only, faint in front of the hero.
    Per set three little shaders: G(p,r,a) light on the ground (r 1 = just outside the boots), W(a 0..1,y 0..1) the wall of light that rises from the ring, B(p) the air behind him (p.y .45 = his head). */
 import {THREE} from '../kit.js';
-import {fx,still} from '../fx.js';import {spirit} from './spirit.js';
+import {fx,still} from '../fx.js';import {spirit} from './spirit.js';import {BHLIB} from './cosmos.js';
 const VS=`attribute vec2 q;attribute float part;uniform float T;varying vec2 v;varying float k,f;
 void main(){v=q;k=part;f=1.;vec4 p;if(part<1.5||part>2.5){p=modelViewMatrix*vec4(position,1.);if(part>.5){vec3 n=normalize(normalMatrix*vec3(position.x,0.,position.z));f=n.z>0.?.22:1.;f*=.35+.65*(1.-abs(n.z))+.3*step(n.z,0.);if(part>2.5)f=smoothstep(.0,.62,abs(n.z))*(n.z>0.?.62:.9);}}
   else{p=viewMatrix*(modelMatrix*vec4(0.,1.75,0.,1.));p.z-=1.25;p.xy+=q*vec2(1.75,2.15);}gl_Position=projectionMatrix*p;}`;
@@ -12,6 +12,7 @@ float ln(float d,float w){d=abs(d);float e=fwidth(d);return smoothstep(w+e,max(0
 /* distance to the nearest crack between cells */
 float cell(vec2 p){vec2 i=floor(p),c=fract(p),m=vec2(0.),o;float d=9.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 g=vec2(x,y),q=g+vec2(h2(i+g),h2(i+g+7.3))-c;float l=dot(q,q);if(l<d){d=l;m=q;}}
   d=9.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 g=vec2(x,y),q=g+vec2(h2(i+g),h2(i+g+7.3))-c;if(dot(m-q,m-q)>1e-4)d=min(d,dot(.5*(m+q),normalize(q-m)));}return d;}
+${BHLIB}
 float ink=0.;/* dark cover: smoke and wings, no light */
 float fade(float r){return smoothstep(1.30,1.0,r);}`;
 const LOOK={
@@ -57,15 +58,15 @@ behemoth:[`float c=cell(p*3.0+5.),R=smoothstep(1.0,.45,r),n=n2(p*2.4+vec2(T*.10,
 sunk:[`vec2 q=p*2.7;float c1=cell(q+vec2(T*.13,T*.07)),c2=cell(q*1.35+vec2(-T*.10,T*.12)+9.);float m=(exp(-c1*13.)*.62+exp(-c2*15.)*.42)*smoothstep(1.30,.75,r);float w=fract(r*1.4-T*.16);m+=smoothstep(.10,.0,abs(w-.5))*smoothstep(1.3,1.0,r)*smoothstep(.2,.7,r)*.26;return m*mix(vec3(.72,1.,1.),vec3(.12,.66,.88),smoothstep(.2,1.1,r))+ln(r-1.05+.018*sin(a*11.+T*1.2),.012)*.75*vec3(.55,.95,1.);`,
  `float t=.30+.10*sin(a*P*4.+T*.8)+.05*sin(a*P*9.-T*1.3);float m=smoothstep(t,t-.30,y)*.12+smoothstep(.030,.0,abs(y-t))*.55;return m*mix(vec3(.20,.70,.92),vec3(.88,1.,1.),smoothstep(t-.08,t,y));`,
  `float x=p.x/(1.35-p.y*.55),s=n1(x*7.+T*.10)*.6+n1(x*17.-T*.14)*.4;float m=smoothstep(.40,.90,s)*smoothstep(-1.,.9,p.y)*.50*smoothstep(1.,.35,abs(p.x));m+=pow(max(0.,1.-length(p-vec2(0.,.25))),2.)*.20;return m*mix(vec3(.10,.55,.80),vec3(.74,1.,1.),smoothstep(-.3,1.,p.y));`],
-/* five stars, one from every age, joined into one sign; the sky behind him moves */
-oldself:[`vec3 K[5];K[0]=vec3(.87,.90,.92);K[1]=vec3(.56,1.,.42);K[2]=vec3(.31,.77,1.);K[3]=vec3(.75,.42,1.);K[4]=vec3(1.,.84,.35);float s=T*.10;vec3 o=(ln(r-1.04,.009)*.8+ln(r-.95,.004)*.5)*vec3(.62,.86,1.);vec2 v0[5];for(int i=0;i<5;i++){float b=float(i)*1.2566+s;v0[i]=vec2(cos(b),sin(b))*.995;}
-  for(int i=0;i<5;i++){int j=i+2>4?i-3:i+2;vec2 A=v0[i],d=v0[j]-A,q=p-A;float u=clamp(dot(q,d)/dot(d,d),0.,1.),l=length(q-d*u);o+=(smoothstep(.013,.004,l)*.75+.16*exp(-l*l*500.))*mix(K[i],K[j],u);vec2 e=abs(q);float st=.012/(e.x*e.y*14.+.012)*smoothstep(.20,.02,e.x+e.y);o+=st*K[i]+exp(-dot(q,q)*300.)*vec3(1.);}
-  float w=a/P*5.-s/P*5.;int i=int(mod(floor(w+.5),5.));o+=smoothstep(.10,.0,abs(r-1.14))*.30*K[i]*smoothstep(.5,.2,abs(fract(w+.5)-.5));return o;`,
- `float w=.45+.55*n1(a*P*2.+T*.3)*n1(a*P*5.-T*.45+7.),t=.35+.55*w;vec3 c=mix(vec3(.30,.55,1.),vec3(.66,.40,1.),.5+.5*sin(a*P+T*.2));return smoothstep(t,0.,y)*(.3+.7*smoothstep(0.,.3,y/t))*.48*(.5+.6*n1(a*P*9.+T*.7))*mix(c,vec3(.6,1.,.95),y);`,
- `p.y-=.25;float r=length(p*vec2(.88,1.)),a=atan(p.x,p.y);float n=n2(vec2(p.x*2.2+T*.06,p.y*.9))*.6+n2(vec2(p.x*5.-T*.09,p.y*1.6+4.))*.4;float m=smoothstep(.45,.85,n)*pow(max(0.,1.-r),.9)*.52;vec3 c=mix(mix(vec3(.26,.52,1.),vec3(.62,.36,1.),smoothstep(-.6,.2,p.x)),vec3(1.,.78,.40),smoothstep(.25,.9,p.x)*.7);vec3 o=m*c;o+=(ln(r-.74,.004)*.40+ln(r-.70,.002)*.25)*vec3(.70,.90,1.);float k=abs(fract(a/P*5.+.5+T*.006)-.5)*P/5.*.74;o+=(exp(-(k*k+(r-.74)*(r-.74))*700.)+.010/(k*abs(r-.74)*16.+.010)*smoothstep(.16,.0,k+abs(r-.74))*.8)*vec3(.9,.97,1.);return o;`]};
-const HUE={snooze:['ember','#ffe6a0','#ff7f8a',[0,.30,0]],drake:['ember','#ffd070','#e02c08',[0,.45,0]],wraith:['petal','#ff9a6a','#a81c28',[.10,.05,0]],hydra:['mote','#eafff2','#3fe68c',[0,0,0]],golem:['ember','#fff2b8','#ff9430',[0,.05,0]],critic:['petal','#ffd6d0','#e27488',[0,.10,0]],behemoth:['mote','#ecffb0','#9ccc3a',[0,0,0]],sunk:['bubble','#e2fdff','#4fc6de',[0,.05,0]],oldself:['stardust','#ffffff','#8f9bff',[0,.20,0]]};
+/* gravity: a grid of light that falls into a well under his feet; behind him the black hole itself, filling the sky */
+oldself:[`float s=log(max(r,.06)),q=a+T*.16-1.1/(r+.25);vec3 o=vec3(0.);float u=abs(fract(s*3.2+T*.22)-.5),g=abs(fract(q/P*20.)-.5);float e1=fwidth(s*3.2)*1.2+.030,e2=fwidth(q/P*20.)*1.1+.030;float L1=smoothstep(e1,0.,.5-u),L2=smoothstep(e2,0.,.5-g);
+  float b=smoothstep(1.32,.7,r)*smoothstep(.10,.45,r);o+=(L1*.55+L2*.42)*b*mix(vec3(1.,.66,.26),vec3(.46,.34,1.),smoothstep(.45,1.1,r));float sp=.5+.5*sin(3.*(a+T*.5)+9.*s);o+=sp*sp*exp(-pow((r-.72)*3.2,2.))*.42*vec3(1.,.55,.20);ink=max(ink,smoothstep(1.15,.35,r)*.72);return o;`,
+ `float n=n1(a*P*4.+y*5.-T*.5);return pow(1.-y,2.6)*.30*(.3+n)*mix(vec3(1.,.60,.22),vec3(.50,.34,1.),y);`,
+ `p.y-=.34;vec4 h=hole(p*vec2(.82,1.)*1.02,.43,T*.6,vec3(1.,.93,.80),vec3(1.,.56,.20),vec3(.62,.16,.10),.10);ink=max(ink,h.a*smoothstep(.45,.40,length(p*vec2(.82,1.)*1.02)));vec3 o=h.rgb*.92;float n=n2(p*2.1+vec2(T*.03,0.))*.6+n2(p*4.7-vec2(T*.04,2.))*.4;o+=(1.-h.a)*smoothstep(.50,.95,n)*exp(-dot(p,p)*.9)*.40*mix(vec3(.42,.20,1.),vec3(1.,.36,.55),n2(p*1.4+5.));
+  vec2 g=floor(p*17.),f=fract(p*17.)-.5;float st=h2(g);vec2 e=abs(f-.6*(vec2(h2(g+3.),h2(g+9.))-.5));o+=(1.-h.a)*step(.86,st)*(.5+.5*sin(T*(1.+st*2.)+st*50.))*(exp(-dot(e,e)*160.)+.006/(e.x*e.y*60.+.010)*smoothstep(.30,.0,e.x+e.y));return o;`]};
+const HUE={snooze:['ember','#ffe6a0','#ff7f8a',[0,.30,0]],drake:['ember','#ffd070','#e02c08',[0,.45,0]],wraith:['petal','#ff9a6a','#a81c28',[.10,.05,0]],hydra:['mote','#eafff2','#3fe68c',[0,0,0]],golem:['ember','#fff2b8','#ff9430',[0,.05,0]],critic:['petal','#ffd6d0','#e27488',[0,.10,0]],behemoth:['mote','#ecffb0','#9ccc3a',[0,0,0]],sunk:['bubble','#e2fdff','#4fc6de',[0,.05,0]],oldself:['stardust','#fff4dc','#a07aff',[0,.12,0]]};
 /* the colour of the surge */
-const SURGE={snooze:'#ffc24a',drake:'#ff5a1c',wraith:'#ff5a34',hydra:'#58f0a0',golem:'#58e0e6',critic:'#ff86ac',behemoth:'#b4ee4a',sunk:'#4cc8f4',oldself:'#a48cff'};
+const SURGE={snooze:'#ffc24a',drake:'#ff5a1c',wraith:'#ff5a34',hydra:'#58f0a0',golem:'#58e0e6',critic:'#ff86ac',behemoth:'#b4ee4a',sunk:'#4cc8f4',oldself:'#ffb04a'};
 export const HAS=b=>!!LOOK[b];
 export function setAura(b){const L=LOOK[b],[ty,c1,c2,dir]=HUE[b],pos=[],q=[],pt=[],put=(p,u,k)=>{pos.push(...p);q.push(...u);pt.push(k);},quad=(a,b,c,d)=>[a,b,c,a,c,d].forEach(x=>put(...x));
   const S=1.35,Q=(x,z)=>[[x*S,.02,z*S],[x*S,z*S],0];quad(Q(-1,-1),Q(-1,1),Q(1,1),Q(1,-1));

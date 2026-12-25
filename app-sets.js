@@ -58,6 +58,11 @@ function setsView(){var op=SETS.LIST.filter(function(d){return setOpened(d.id);}
      if(!o)return '<div class="st-c lk" style="--sc:'+d.color+'" aria-label="A set you have not reached yet, floor '+f[0]+'">'+setImg(d.id,true)+'<span class="st-t"><b>???</b><span>Reach floor '+f[0]+'</span></span></div>';
      return '<button class="st-c'+(n===6?' full':'')+'" data-act="set-open" data-id="'+d.id+'" style="--sc:'+d.color+'" aria-label="'+esc(d.name)+' set, '+n+' of 6'+'">'+setImg(d.id)+(n===6?'<em class="ok">'+ic('check')+'Full</em>':'')+'<span class="st-t"><b>'+esc(d.name)+'</b><span class="num">'+n+' of 6</span>'+setPips(n)+'</span></button>';}).join('')+'</div></div>';}
 function setB(b){return '+'+b[1]+'% '+PSTAT[b[0]];}
+/* everything adds up: 2, then 4 on top of it, then 6 on top of both, and under it the sum */
+function setSum(d,w){var o={};d.bonus.concat(d.full.give.map(function(g){return g.concat(6);})).forEach(function(b,i){if(w>=(b[2]||(i+1)*2))o[b[0]]=(o[b[0]]||0)+b[1];});return Object.keys(PSTAT).filter(function(k){return o[k];}).map(function(k){return setB([k,o[k]]);}).join(', ');}
+function setBons(d,w){var li=function(n,t){var on=w>=n;return '<li class="'+(n===6?'fl':'')+(on?' on':'')+'"'+(n===6?' style="--sc:'+d.color+'"':'')+'><b>'+(n===2?'2 pieces':n+' adds')+'</b><span>'+t+'</span>'+(on?ic('check'):'')+'</li>';};
+  return '<ul class="st-b">'+li(2,setB(d.bonus[0]))+li(4,setB(d.bonus[1]))+li(6,'<strong>'+esc(d.full.name)+'</strong><small>'+d.full.give.map(setB).join(', ')+'</small>')+'</ul>'+
+   '<p class="st-sum">'+(w>=2&&w<6?'<span><b>You have now</b> '+setSum(d,w)+'</span>':'')+'<span><b>'+(w>=6?'You have it all':'All six together')+'</b> '+setSum(d,6)+'</span></p>';}
 /* its own world: a button when it is open, else the achievement that opens it. Nothing when it is already behind you */
 function setWorld(id){var b=bgOfSet(id);if(!b||bgNow()===b.id)return '';return '<div class="st-wd"><span class="bgsw" data-bg="'+b.id+'"'+(bgOpen(b)?'':' style="filter:grayscale(.8) brightness(.55)"')+' aria-hidden="true"></span>'+
   (bgOpen(b)?'<button class="btn sm" data-act="set-world" data-id="'+id+'">Go to its world</button>':'<span class="small muted">Its world opens with the achievement '+esc(achNameOf(b.need))+'</span>')+'</div>';}
@@ -69,7 +74,7 @@ function setSheet(id){var d=SETS.get(id);if(!d)return '';var refs=setRefs(),have
    '<div class="st-6">'+order.map(function(sl){var it=setItem(id,sl),own=have[sl],r=own?refs.filter(function(x){return SETS.of(x)===id&&slotOf(x)===sl;})[0]:null,on=r&&state.equipped[sl]===r;
      return own?'<button class="gt" data-act="'+(on?'eqsel':'sopen')+'" data-id="'+(on?sl:itemId(r))+'" style="--rc:'+rc(it.rarity)+'" aria-label="'+esc(it.name)+(on?', equipped':'')+'">'+gearPic(it)+(on?'<span class="st-on">'+ic('check')+'</span>':'')+'</button>'
       :'<span class="gt miss" role="img" aria-label="Missing: '+esc(it.name)+'">'+gearPic(it)+'</span>';}).join('')+'</div>'+
-   '<ul class="st-b">'+d.bonus.map(function(b,i){var on=w>=(i+1)*2;return '<li'+(on?' class="on"':'')+'><b class="num">'+(i+1)*2+'</b><span>'+setB(b)+'</span>'+(on?ic('check'):'')+'</li>';}).join('')+'<li class="fl'+(w>=6?' on':'')+'" style="--sc:'+d.color+'"><b class="num">6</b><span><strong>'+esc(d.full.name)+'</strong><small>'+d.full.give.map(setB).join(', ')+'</small></span>'+(w>=6?ic('check'):'')+'</li></ul>'+
+   setBons(d,w)+
    (n?'<div class="is-a st-a"><button class="btn'+(w<n?' pri':'')+'" data-act="set-wear" data-id="'+id+'"'+(w<n?'':' disabled')+'>'+(w<n?(n===6?'Wear the set':'Wear the '+(n===1?'piece':n+' pieces')):'You wear '+(n===6?'the set':'all you have'))+'</button>'+(w<n?'<button class="btn" data-act="set-look" data-id="'+id+'">Only the look</button>':'')+'</div>':'')+setWorld(id)+
    (can?'<h3>'+(miss.length?'Where the next piece drops':'The set is full. It can still grow')+'</h3><ul class="st-w">'+
      (have[d.crown]?'':'<li>'+ic('trophy')+'<span><b>'+esc(b1(BOSS.BOSSES[big].name))+'</b> on floor '+f[f.length-1]+'<small>First win: the mythic and one more piece, always</small></span></li>')+

@@ -66,12 +66,12 @@ var SETS = (function () {
       chest: ['Breastplate of Letting Go', ['boundaries', 'hydration', 'open_door', 'gratitude'], 'It is lighter than it looks, now.'],
       legs: ['Greaves of the Shallow End', ['say_no', 'hydration', 'momentum', 'stretching'], 'You can always stand up here.'],
       boots: ['Boots of a Clean Break', ['fortune_favors', 'momentum', 'cold_shower', 'hydration'], 'Made of lead. Strangely easy to leave with.'] } },
-    { id: 'oldself', name: 'Becoming', crown: 'weapon', color: '#7f9cff', line: 'Everyone you were, on your side.', bonus: [['atk', 2], ['def', 3]], full: { name: 'Event Horizon', give: [['atk', 8], ['def', 8], ['hp', 8], ['crit', 3], ['luck', 3]] }, p: {
-      helm: ['Crown of Every Age', ['showing_up', 'pattern_spotter', 'journaling', 'compound'], 'Five of you worked on it.'],
-      chest: ['Breastplate of the Better You', ['no_zero_day', 'routine_armor', 'gratitude', 'one_percent'], 'It opened down the middle, and there was light in it.'],
-      legs: ['Greaves of Still Going', ['showing_up', 'momentum', 'routine_armor', 'daily_walk'], 'You could have stopped so many times.'],
-      boots: ['Boots of the Next Step', ['momentum', 'timeboxing', 'showing_up', 'one_percent'], 'The next one is always the one that counts.'],
-      trinket: ['Orb of Every One of You', ['compound', 'eureka', 'flow_peak', 'showing_up'], 'They turn around each other. Nobody is left behind.'] } }
+    { id: 'oldself', name: 'Event Horizon', crown: 'weapon', color: '#ff9f45', line: 'Everything you were, pulled into one.', bonus: [['atk', 2], ['def', 3]], full: { name: 'Gravity', give: [['atk', 8], ['def', 8], ['hp', 8], ['crit', 3], ['luck', 3]] }, p: {
+      helm: ['Mask of the Broken Star', ['showing_up', 'pattern_spotter', 'journaling', 'compound'], 'Half of it held. The other half let the universe in.'],
+      chest: ['Heart of a Dying Star', ['no_zero_day', 'routine_armor', 'gratitude', 'one_percent'], 'It opened down the middle, and there was a star in it.'],
+      legs: ['Greaves of the Long Orbit', ['showing_up', 'momentum', 'routine_armor', 'daily_walk'], 'Round and round, a little further every day.'],
+      boots: ['Boots That Bend the Ground', ['momentum', 'timeboxing', 'showing_up', 'one_percent'], 'The floor does its best.'],
+      trinket: ['The Tesseract', ['compound', 'eureka', 'flow_peak', 'showing_up'], 'Every day you kept going, folded into one box.'] } }
   ];
   function get(id) { for (var i = 0; i < LIST.length; i++) { if (LIST[i].id === id) { return LIST[i]; } } return null; }
   function index(id) { for (var i = 0; i < LIST.length; i++) { if (LIST[i].id === id) { return i; } } return -1; }
