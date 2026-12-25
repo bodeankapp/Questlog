@@ -2,8 +2,8 @@ const APP='file://'+require('path').resolve(__dirname,'..','index.html');
 require('./_http'); // served over http, not file:// (see _http.js)
 // The full starter questions (Settings > Answer the starter questions again; new players start with tests/start3.test.js): 3 multi-pick questions (Next stays off until something is picked), a pre-ticked
 // starter loadout of 5 to 6 habits worth about 60 minutes a day, then home with one pointer at the first checkbox.
-// The 12-step tour is skipped for new players but can be replayed. A player who already has progress skips the
-// questions but still gets the tour once. Both can be replayed from Settings.
+// The guided start on Home belongs to the first minute (tests/start3.test.js): players who come this way, or who played before,
+// never get it by themselves. Both can be replayed from Settings.
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const errs=[];
  const page=async(seed)=>{const c=await b.newContext({viewport:{width:390,height:844}});await c.addInitScript(()=>{window.QL_CLOUD={url:'',key:''};});const p=await c.newPage();p.on('pageerror',e=>errs.push('PAGEERR '+e.message));
@@ -73,10 +73,10 @@ const {chromium}=require('playwright');
  console.log('replay keeps progress: done',await p.evaluate(()=>window.__ql.state.totalCompleted),'| habits',await p.evaluate(()=>window.__ql.state.quests.length),'| hint',await p.evaluate(()=>window.__ql.state.tickHint||0));
  // the full tour still works on request
  await click(p,'.nb[data-id="more"]');await p.waitForTimeout(200);await click(p,'[data-act="go"][data-id="settings"]');await p.waitForTimeout(200);
- await click(p,'[data-act="tour-again"]');await p.waitForTimeout(1300);
+ await click(p,'[data-act="tour-again"]');await p.waitForSelector('#tour.in',{timeout:20000});await p.waitForTimeout(300);
  console.log('replay starts:',(await tip(p)).slice(0,40));
  const seen=[];for(let i=0;i<14;i++){const t=await tip(p);if(t==='(no tour)')break;seen.push(t.split(' ').slice(0,6).join(' '));
-   if(i===0)console.log('tour hole around hero card:',await p.evaluate(()=>{const h=document.querySelector('.tour-hole').getBoundingClientRect(),c=document.querySelector('.card.hh').getBoundingClientRect();return Math.abs(h.left-c.left)<12&&Math.abs(h.width-c.width)<16;}),'tip inside screen:',await p.evaluate(()=>{const r=document.querySelector('.tour-tip').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight;}));
+   if(i===0)console.log('tour hole around the first step:',await p.evaluate(()=>{const h=document.querySelector('.tour-hole').getBoundingClientRect(),c=tourEl(TR.i).getBoundingClientRect();return Math.abs(h.left-c.left)<12&&Math.abs(h.width-c.width)<16;}),'tip inside screen:',await p.evaluate(()=>{const r=document.querySelector('.tour-tip').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight;}));
    await click(p,'[data-tour="next"]');await p.waitForTimeout(350);}
  console.log('tour steps:',seen.length,'|',seen.join(' / '));
  console.log('tour done:',await p.evaluate(()=>window.__ql.state.tourDone),'overlay gone:',await tip(p));
@@ -84,9 +84,8 @@ const {chromium}=require('playwright');
  p=await page();await ask(p);await p.waitForTimeout(200);for(const q of [['habits','goal','feel'],['body','craft','career'],['am','pm','bed']]){for(const id of q)await pick(p,id);await next(p);}
  const six=await p.evaluate(()=>ui.onbList.map(h=>h.title));await click(p,'[data-act="onb-done"]');await p.waitForTimeout(1400);
  console.log('home shows all 6 starter habits:',await p.evaluate(six=>{const on=[...document.querySelectorAll('#app li.todo .qt')].map(x=>x.textContent);return six.filter(t=>on.includes(t)).length+' of '+six.length+' | fold button: '+!!document.querySelector('[data-act="fold"][data-id="habits"]');},six));
- // a player with progress: no questions, tour once
+ // a player with progress: no questions, no tour
  p=await page({xp:3000,totalCompleted:40,quests:[{id:'a',kind:'daily',title:'Gym',stat:'body',stats:['body'],effort:1,created:1,lastDone:null,streak:0,subs:[],days:[],req:[]}]});
  console.log('existing player: questions shown:',/Question 1/i.test(await txt(p)),'| home:',/Today Week Month Year/i.test(await txt(p)),'| hint:',await p.evaluate(()=>{const h=document.getElementById('tickhint');return h&&!h.hidden?'shown':'none';}));
  await p.waitForTimeout(4500);console.log('existing player tour:',(await tip(p)).slice(0,40));
- await click(p,'[data-tour="skip"]');await p.waitForTimeout(200);console.log('skipped:',await tip(p),await p.evaluate(()=>window.__ql.state.tourDone));
  console.log('errors',JSON.stringify(errs));await b.close();})();

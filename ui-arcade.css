@@ -115,8 +115,6 @@
 :root[data-ui="arcade"] .halo{border-radius:0;border:var(--px) solid var(--accent);box-shadow:3px 3px 0 var(--edge);clip-path:none}
 :root[data-ui="arcade"] .gold{font:600 16px var(--ui)}
 :root[data-ui="arcade"] .coin{border-radius:0;width:12px;height:12px;box-shadow:inset 0 0 0 3px #f6d77c;background:#e7b33f}
-:root[data-ui="arcade"] .idea{border-radius:0;border:var(--px) solid var(--edge);background:var(--accent);color:var(--accent-ink);font:600 14px var(--ui);box-shadow:3px 3px 0 var(--edge)}
-:root[data-ui="arcade"] .idea b{font-weight:400}
 
 /* home layout: banner (mission) first, goals before hero card tweaks */
 :root[data-ui="arcade"] .tchip{border-radius:0;font:500 13px var(--ui);padding:1px 8px;border:2px solid var(--accent)}

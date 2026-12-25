@@ -77,8 +77,8 @@ function onbFinish(){var list=(ui.onbList||[]).filter(function(h){return h.on;})
   var have={};state.quests.forEach(function(q){have[String(q.title).toLowerCase()]=1;});
   list.forEach(function(h){if(have[h.title.toLowerCase()])return;var q=mk(h.kind,h.title,h.stat,h.effort);q.anchor=h.anchor;state.quests.push(q);});
   state.onb=1;state.onbAnswers={goal:obArr(A.goal,'goal'),area:obArr(A.area,'area'),time:obArr(A.time,'time')};
-  /* a new player skips the 12-step tour (it is in Settings and the Guide) and gets one pointer at the first checkbox instead */
-  if(!state.tourDone){state.tourDone=1;}if(list.length&&!(+state.totalCompleted))state.tickHint=1;
+  /* one pointer at the first checkbox; the tour comes with the first minute, or from Settings and the Guide */
+  state.tourDone=1;if(list.length&&!(+state.totalCompleted))state.tickHint=1;
   state.s3p=0;ui.onbTune=0;ui.onbStep=0;ui.onbList=null;ui.tab='home';ui.sub=null;ui.hGoal='daily';commit();window.scrollTo(0,0);}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b||!state)return;var a=b.dataset.act;
   if(a==='onb-pick'){var A=ui.onbA=ui.onbA||{},k=b.dataset.k,v=obArr(A[k],k),id=b.dataset.id,j=v.indexOf(id);if(j>=0)v.splice(j,1);else v.push(id);A[k]=obArr(v,k);ui.onbList=null;
@@ -87,7 +87,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-act]
   else if(a==='onb-back'){ui.onbStep=Math.max(1,(ui.onbStep||1)-1);render();}
   else if(a==='onb-tog'){var h=ui.onbList[+b.dataset.id];h.on=!h.on;b.setAttribute('aria-pressed',String(h.on));var t=document.getElementById('onbtot');if(t)t.textContent=obTotTxt(ui.onbList);}
   else if(a==='onb-done'){onbFinish();}
-  else if(a==='tour-again'){hintOff();state.tourDone=0;ui.tab='home';ui.sub=null;ui.hGoal='daily';save();render();window.scrollTo(0,0);}
+  else if(a==='tour-again'){hintOff();state.tour=1;tourEnd(true);ui.tab='home';ui.sub=null;ui.hGoal='daily';save();render();window.scrollTo(0,0);}
   else if(a==='onb-again'){state.onb=0;ui.onbTune=0;ui.onbStep=1;ui.onbA={};ui.onbList=null;save();render();window.scrollTo(0,0);}
   else if(a==='toggle'&&state.tickHint&&b.closest('li.todo,article.q')){hintOff();}});
 function gateView(){if(S3.on||s3Want())return '<i></i>';if(cloudOn()&&!CL.session&&!SKIP_INTRO&&(ui.auth||!s3Guest()))return authView();if(ui.addAcc&&CL.session)return authView();if(CL.choice)return choiceView();
@@ -97,7 +97,7 @@ function gateView(){if(S3.on||s3Want())return '<i></i>';if(cloudOn()&&!CL.sessio
 var HINT={el:null,shown:false};
 function hintOff(){if(state&&state.tickHint){state.tickHint=0;save();}if(HINT.el)HINT.el.hidden=true;HINT.shown=false;}
 function hintTarget(){return document.querySelector('#app li.todo .check[data-act="toggle"][aria-pressed="false"]:not([aria-disabled="true"])');}
-function hintMaybe(){var ok=state&&state.tickHint&&!SKIP_INTRO&&ui.tab==='home'&&ui.hGoal==='daily'&&!ui.sub&&!ui.form&&!ui.evForm&&!ui.modal&&!TR.on&&!gateView()&&!(typeof SHEET!=='undefined'&&SHEET.open)&&!document.getElementById('lvup');
+function hintMaybe(){var ok=state&&state.tickHint&&!state.tour&&!SKIP_INTRO&&ui.tab==='home'&&ui.hGoal==='daily'&&!ui.sub&&!ui.form&&!ui.evForm&&!ui.modal&&!TR.on&&!gateView()&&!(typeof SHEET!=='undefined'&&SHEET.open)&&!document.getElementById('lvup');
   if(ok&&+state.totalCompleted){hintOff();return;}
   var t=ok&&hintTarget();if(!t){if(HINT.el)HINT.el.hidden=true;return;}
   if(!HINT.el){HINT.el=document.createElement('div');HINT.el.id='tickhint';HINT.el.className='thint';HINT.el.innerHTML='<div class="thint-ring"></div><div class="thint-tip" role="note"><b>Your first quest</b><span>Did it? Tap the box. XP, gold and a streak, instantly. That\'s the whole game.</span><button class="linkb" data-hint="ok">Got it</button></div>';
@@ -112,40 +112,58 @@ function hintPlace(){if(!HINT.el||HINT.el.hidden)return;var t=hintTarget();if(!t
   tip.style.setProperty('--ax',Math.max(14,r.left+r.width/2-parseFloat(tip.style.left))+'px');}
 window.addEventListener('scroll',hintPlace,{passive:true});window.addEventListener('resize',hintPlace);
 
-/* ---------- guided tour: a box around each button with a short explanation ---------- */
+/* ---------- the guided start on Home: six short steps, each with a box around the real thing ----------
+   state.tour = the step (from 1) a player is at; missing = no tour. Only the first minute (s3Plan) and "Replay the tour" set it, so
+   players from before never get it. It waits until nothing else is on screen, and while it is up the cards and messages wait for it.
+   [what to point at, title, text, 1 = goes on by itself when the player ticks a habit] */
 var TOUR=[
-  ['.card.hh','This is you','Well, the hero version. Every habit, goal and quest you finish gives XP, and you two level up together. Gear, bosses and loot unlock as you climb.'],
-  ['.seg2','Pick your timeframe','Today shows today\'s habits. Week, Month and Year hold your bigger goals, each with its own calendar. Plan on Sunday, grind on Monday.'],
-  ['li.todo .check','Tap it, claim it','Did the thing? Tick the box. XP, gold and +1 on your streak, right away. You can tick it without doing it, but then you\'re only speedrunning past yourself.'],
-  ['li.todo .more','The three dots','Edit a habit, freeze it while you\'re on holiday (the streak stays safe), or retire it once it runs on autopilot. Retiring pays out.'],
-  ['[data-act="new"][data-kind="daily"]','Add a habit','Start embarrassingly small. Pick a difficulty (harder pays more XP) and an anchor like "After morning coffee", so it rides along with something you already do.'],
-  ['.hstk','Extra lives','Your days in a row. Miss one and your streak survives anyway. A streak freeze covers a second miss, and you earn one for every 7 perfect days. Tap the flame to see them.'],
-  ['.hbox [data-act="ev-new"]','Today\'s events','Appointments and plans for today. Dentist at 3? Put it here. Ticking events off gives XP too, the only good thing about the dentist.'],
-  ['.notepad','Notepad','For random to-dos that don\'t deserve to be a habit. Finishing them drops forge shards, which upgrade your gear.'],
-  ['.nb[data-id="plan"]','Quests','One big goal at a time. The app plans the small steps into your week and gives you a chest for every chapter.'],
-  ['.nb[data-id="hero"]','Hero','Gear, stats, skills and your companion. Chest loot lands here. Equip whatever makes the numbers go up.'],
-  ['.nb[data-id="dungeon"]','Dungeon','Bosses named after bad habits, starting with The Snooze Button. You beat them with the strength you build here. The first one is ready for you right away.'],
-  ['.nb[data-id="more"]','More','Journal, companions, backgrounds, achievements, settings, and a Guide with everything from this tour, in case you tapped through it a little fast.']
+  ['#app li.todo .check[data-act="toggle"][aria-pressed="false"]:not([aria-disabled="true"])','Did one? Tick it!','Tap the box and grab your XP. Not done yet? Tap Next, it will wait for you.',1],
+  ['.hbar .segs','Fill the bar','Every tick fills a piece. Get to the chest and it is yours. There is a new one every day.'],
+  ['.hbar [data-act="new"]','Add your own','Something you want to do more often? Add it here. Start so small that it feels silly.'],
+  ['.seg2','Think bigger','Week, Month and Year hold your bigger goals, each with a calendar.'],
+  ['.hbox','Plans and loose ends','Dentist at three? Put it in Events. The Notepad below is for small one-off jobs.'],
+  ['.nav>div','Off you go!','Dungeon: beat bosses. Quests: chase one big goal. Hero: wear your loot. More: tools, settings and the Guide, where you can replay this.']
 ];
-var TR={on:false,i:0,el:null};
-function tourMaybe(){hintMaybe();if(TR.on){setTimeout(tourPlace,30);return;}
-  if(SKIP_INTRO||!state||!state.onb||state.tourDone||ui.tab!=='home'||ui.sub||ui.form||ui.evForm||ui.modal||gateView())return;
-  clearTimeout(TR.wait);TR.wait=setTimeout(function(){if(TR.on||state.tourDone||ui.tab!=='home'||ui.form||ui.modal)return;if(document.getElementById('lvup')){TR.wait=setTimeout(tourMaybe,1500);return;}tourStart();},700);}
-function tourStart(){TR.on=true;TR.i=0;if(!TR.el){TR.el=document.createElement('div');TR.el.id='tour';TR.el.className='tour';TR.el.innerHTML='<div class="tour-hole"></div><div class="tour-tip" role="dialog" aria-modal="true" aria-labelledby="tour-h"></div>';document.body.appendChild(TR.el);
-    TR.el.addEventListener('click',function(e){var t=e.target.closest('[data-tour]');if(!t)return;var a=t.dataset.tour;if(a==='next')tourGo(1);else if(a==='back')tourGo(-1);else tourEnd();});
-    window.addEventListener('resize',function(){if(TR.on)tourPlace();});}
-  TR.el.hidden=false;tourShow(0,1);}
+var TR={on:false,i:0,el:null,hold:0,wait:0,calm:0,l:[]};
+function tourDue(){return !!state&&+state.tour>0&&!SKIP_INTRO&&!!state.onb&&!gateView();}
+function tourHere(){return ui.tab==='home'&&!ui.sub&&(ui.hGoal||'daily')==='daily';}
+/* nothing else is on screen. Cards that still wait in line (achievements, the streak) come after the tour */
+function tourClear(){return !(document.hidden||ui.modal||ui.form||ui.evForm||ui.fighting||ui.streakNew&&!STK_SKIP&&!TR.on||LVHOLD||CEL.on||JC.el||SHEET.open||BUB.el&&!BUB.el.hidden||document.querySelector('#lvup,.modal,#updp,#toast.show,#jfx .j-crit'));}
+function tourAsk(ms){clearTimeout(TR.wait);TR.wait=setTimeout(tourTry,ms);}
+/* runs after every screen update */
+function tourMaybe(){hintMaybe();
+  if(TR.on&&!tourHere())tourEnd(true);
+  if(TR.on){if(!TR.hold){if(tourClear())setTimeout(tourPlace,30);else tourHold(400);}return;}
+  if(tourDue()&&tourHere())tourAsk(700);}
+function tourTry(){if(!tourDue()||!tourHere())return TR.on?tourEnd(true):undefined;if(TR.on&&!TR.hold)return;
+  if(!tourClear()){TR.calm=0;return tourAsk(300);}
+  if(!TR.calm){TR.calm=1;return tourAsk(300);} /* clear twice in a row: the next window may be right behind the first */
+  TR.calm=0;tourOpen();}
+/* out of sight while something else has the screen; it goes on with state.tour */
+function tourHold(ms){TR.hold=1;TR.calm=0;TR.el.hidden=true;tourAsk(ms);}
+function tourEl(i){return TOUR[i]?tipEl(TOUR[i][0]):null;}
+function tourOpen(){var fresh=!TR.on,i=Math.min(TOUR.length,+state.tour)-1;TR.on=true;TR.hold=0;
+  if(!TR.el){var e=TR.el=document.createElement('div');e.id='tour';e.className='tour tips';e.innerHTML='<div class="tour-hole"></div><div class="tour-tip" role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="tour-h" aria-describedby="tour-p"></div>';document.body.appendChild(e);
+    e.addEventListener('click',function(ev){var b=ev.target.closest('[data-tour]'),h=e.firstChild.getBoundingClientRect(),x=ev.clientX,y=ev.clientY,a=b&&b.dataset.tour,t;if(!TR.on||TR.hold)return;
+      if(a==='next')tourGo(1);else if(a==='back')tourGo(-1);else if(a)tourEnd();
+      else if(!ev.target.closest('.tour-tip')&&x>=h.left&&x<=h.right&&y>=h.top&&y<=h.bottom){t=tourEl(TR.i);if(TOUR[TR.i][3]&&t)t.click();else tourGo(1);}});
+    window.addEventListener('resize',tourPlace);window.addEventListener('scroll',tourPlace,{passive:true});}
+  if(fresh)TR.l=TOUR.map(function(s,k){return k;}).filter(function(k){return k<i||tourEl(k);}); /* what is on this Home: that many steps */
+  TR.el.classList.remove('in');TR.el.hidden=false;tourShow(i,1);if(TR.on)requestAnimationFrame(function(){requestAnimationFrame(function(){TR.el.classList.add('in');});});}
 function tourGo(d){tourShow(TR.i+d,d);}
-function tourShow(i,dir){while(i>=0&&i<TOUR.length&&!document.querySelector(TOUR[i][0]))i+=dir||1;if(i<0)i=0;if(i>=TOUR.length)return tourEnd();
-  TR.i=i;var s=TOUR[i],t=document.querySelector(s[0]);if(t&&!t.closest('.nav'))t.scrollIntoView({block:'center'});
-  var tip=TR.el.querySelector('.tour-tip'),last=!TOUR.slice(i+1).some(function(x){return document.querySelector(x[0]);});
-  tip.innerHTML='<div class="tour-n small">'+(i+1)+' of '+TOUR.length+'</div><h2 id="tour-h">'+esc(s[1])+'</h2><p>'+esc(s[2])+'</p><div class="row"><button class="linkb" data-tour="skip">Skip tour</button><span style="flex:1"></span>'+(i>0?'<button class="btn sm" data-tour="back">Back</button>':'')+'<button class="btn sm pri" data-tour="next">'+(last?'Done':'Next')+'</button></div>';
-  setTimeout(tourPlace,60);}
-function tourPlace(){if(!TR.on||!TR.el)return;var s=TOUR[TR.i],t=document.querySelector(s[0]),hole=TR.el.querySelector('.tour-hole'),tip=TR.el.querySelector('.tour-tip');if(!t)return;
-  var r=t.getBoundingClientRect(),pad=6,vw=window.innerWidth,vh=window.innerHeight;
-  hole.style.left=(r.left-pad)+'px';hole.style.top=(r.top-pad)+'px';hole.style.width=(r.width+pad*2)+'px';hole.style.height=(r.height+pad*2)+'px';
-  var tw=Math.min(320,vw-24),th=tip.offsetHeight||140,below=r.bottom+pad+12,above=r.top-pad-12-th;
-  tip.style.width=tw+'px';tip.style.left=Math.max(12,Math.min(vw-tw-12,r.left+r.width/2-tw/2))+'px';
-  tip.style.top=((below+th<vh-8||above<8)?Math.min(below,vh-th-8):above)+'px';}
-function tourEnd(silent){if(!TR.on)return;TR.on=false;if(TR.el)TR.el.hidden=true;if(!silent&&state){state.tourDone=1;save();}}
-window.addEventListener('scroll',function(){if(TR.on)tourPlace();},{passive:true});
+function tourShow(i,dir){while(TOUR[i]&&!tourEl(i))i+=dir;if(i<0)return;if(i>=TOUR.length)return tourEnd();
+  TR.i=i;if(+state.tour!==i+1){state.tour=i+1;save();}
+  var s=TOUR[i],n=TR.l.indexOf(i)+1,last=i===TOUR.length-1,tip=TR.el.lastChild;
+  tip.innerHTML='<div class="tour-n small">'+(n||i+1)+' of '+(n?TR.l.length:TOUR.length)+'</div><h2 id="tour-h">'+esc(s[1])+'</h2><p id="tour-p">'+esc(s[2])+'</p><div class="row">'+(last?'':'<button class="linkb" data-tour="skip">Skip</button>')+'<span style="flex:1"></span>'+(TR.l.some(function(k){return k<i&&tourEl(k);})?'<button class="btn sm" data-tour="back">Back</button>':'')+'<button class="btn sm pri" data-tour="next">'+(last?'Let\'s go':'Next')+'</button></div>';
+  /* scroll until the card fits below or above the thing itself */
+  var t=tourEl(i),r=t.getBoundingClientRect(),low=document.querySelector('.nav').getBoundingClientRect().top-8,th=(tip.style.width=Math.min(320,innerWidth-24)+'px',tip.offsetHeight)+22;
+  if(!t.closest('.nav')&&(r.top<56||r.bottom+th>low))window.scrollBy(0,r.top-Math.max(64,Math.min(low*.35,low-th-r.height)));
+  tourPlace();try{tip.focus({preventScroll:true});}catch(x){}}
+function tourPlace(){if(TR.on&&!TR.hold)spotPlace(TR.el,tourEl(TR.i));}
+/* silent = the screen went away, not the player: the tour comes back at the same step */
+function tourEnd(silent){clearTimeout(TR.wait);if(TR.on){TR.on=false;TR.hold=0;TR.el.hidden=true;}else if(silent)return;
+  if(silent||!state)return;delete state.tour;state.tourDone=1;state.tickHint=0;save();window.scrollTo(0,0);render();}
+/* a tick, by finger or by keyboard: show the XP and whatever it wins first, then go on */
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('li.todo .check[data-act="toggle"]');if(!b||!TR.on||!TOUR[TR.i][3])return;var id=b.dataset.id;
+  setTimeout(function(){var q=byId(id);if(!TR.on||!q||!isDone(q))return;state.tour=TR.i+2;save();tourHold(1100);},0);});
+document.addEventListener('keydown',function(e){if(TR.on&&!TR.hold&&e.key==='Escape'){e.stopImmediatePropagation();tourEnd();}},true);

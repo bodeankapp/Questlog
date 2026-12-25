@@ -186,9 +186,6 @@ label.f{display:grid;gap:4px}
 .hid{flex:1;min-width:0}
 .gold{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px}
 .coin{width:12px;height:12px;border-radius:50%;background:#e7b33f;box-shadow:inset 0 0 0 2px #f6d77c;display:inline-block}
-.idea{position:relative;display:inline-flex;align-items:center;gap:5px;padding:5px 11px;min-height:32px;border-radius:999px;border:1px solid var(--line2);background:var(--panel2);color:var(--accent-text);font:600 12px var(--ui);cursor:pointer}
-.idea::before{content:"";position:absolute;inset:-6px -4px}
-.idea svg{width:15px;height:15px}.idea b{font-weight:700}
 .todo.done .qt{text-decoration:line-through;color:var(--muted)}
 .tsep{padding:10px 0 2px;border-top:1px solid var(--line)}
 .tchip{background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent-text);border-radius:999px;padding:1px 9px;font-weight:600}
@@ -804,8 +801,6 @@ button.fl{cursor:pointer;touch-action:manipulation}.fl:focus-visible{outline:3px
 .fres .btip{width:100%;margin-top:8px;text-align:left;box-shadow:none;background:var(--panel2)}.fres>.small.muted{font-size:14px}.fres>.btn.full{margin-top:6px}
 
 /* quests: title, how far, next step */
-.qhd>.row{gap:8px;flex:none}.qhd .idea{min-height:44px;padding:5px 14px;font-size:14px}.qhd .idea::before{inset:0}.qhd .idea svg{width:18px;height:18px}
-.qadd{padding:6px 16px 6px 12px;font-size:15px}
 .qcs{display:grid;gap:12px}.qcs+.foldr{margin-top:18px}
 :root[data-ui] .q.big.qc{display:block;padding:6px 14px 8px}.q.big.qc{border-color:var(--card-line,var(--line));background:var(--card-bg,var(--panel));box-shadow:var(--card-shadow,var(--shadow))}
 .qc-h{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:4px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
@@ -839,7 +834,6 @@ button.fl{cursor:pointer;touch-action:manipulation}.fl:focus-visible{outline:3px
 .um-arcade,.um-arcade i,.um-comic,.um-comic i{border-radius:0!important}.um-neon,.um-neon i{border-radius:3px!important}.um-arcade i{box-shadow:2px 2px 0 #000}.um-bloom i,.um-astral i{border-radius:10px}
 :root[data-theme="light"] .qc .stp.s-wait{color:#855500}:root[data-theme="light"] .qc .stp.s-doing{color:#235bb8}:root[data-theme="light"] .qc .stp.s-block{color:#b02c2c}
 /* the same screens in the other interface styles: their own corners and frames, and letters that stay readable */
-:root[data-ui] .qhd .idea{background:var(--panel2);color:var(--fg)}
 :root[data-ui="arcade"] .foldr,:root[data-ui="arcade"] .potc,:root[data-ui="arcade"] .ar-i .winc b{border-radius:0}
 
 :root[data-ui="arcade"] .foldr{width:calc(100% - 2*var(--px));margin-left:var(--px);border:var(--px) solid var(--line);box-shadow:3px 3px 0 var(--edge)}
@@ -1165,8 +1159,6 @@ body.s3-on .jc{background:radial-gradient(90% 60% at 50% 45%,rgba(24,16,58,.62),
 :root[data-ui] #app .aq-tip{display:flex;align-items:center;gap:10px;padding:12px 6px 12px 12px}.aq-tip>div{flex:1;min-width:0}.aq-tip .cap,.aq-prize .cap{margin:0}.aq-tip b,.aq-prize b{display:block;font-size:16px;line-height:1.3;overflow-wrap:anywhere}.aq-tip .btn{flex:none;padding:8px 12px}.aq-tip .x{width:36px;flex:none}
 :root[data-ui] #app .aq-pz{padding:12px}.aq-prize{display:flex;align-items:center;gap:12px}.aq-prize>div{min-width:0}
 .aq-sh{display:grid;gap:8px;min-width:0}.aq-row{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px 10px 10px;border-radius:var(--r-m);border:1px solid var(--card-line,var(--line));background:var(--card-bg,var(--panel));color:var(--fg);text-align:left;cursor:pointer;font:inherit}.aq-row>span:nth-child(2){flex:1;min-width:0;display:grid;gap:2px;overflow-wrap:anywhere}.aq-row em{flex:none;font:600 14px var(--ui);color:var(--accent-text)}
-.aq-old{justify-self:center}
-.aq-bk{margin-left:-6px}:root[data-ui] #app .qhd h2{font-size:21px;white-space:nowrap}.qhd{gap:8px}.qhd>.disp{flex:1}
 .aq-mk{display:inline-flex;align-items:center;gap:3px;margin-left:8px;color:var(--accent-text);font-weight:600;white-space:nowrap}.aq-mk svg{width:14px;height:14px;stroke-width:2.2}
 .hs-ttl{font-style:normal;font-weight:700;color:#ffd66b}
 /* the plan window */
@@ -1289,9 +1281,8 @@ body.s3-on .jc{background:radial-gradient(90% 60% at 50% 45%,rgba(24,16,58,.62),
 .dcl{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;margin:2px 0 -6px;padding:0;border:0;background:none;color:var(--accent-text);font:inherit;font-size:14px;font-weight:600;text-align:left;cursor:pointer}
 .dcl b{padding:7px 14px;border-radius:var(--r-s);background:var(--accent);color:var(--accent-ink);font-weight:700}
 .dch.got .ia,.dch.got>svg{opacity:.55}.dch-ok{position:absolute!important;right:3px;bottom:5px;display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#2f9e5b;color:#fff}.dch .dch-ok svg{width:11px;height:11px;filter:none;opacity:1}
-.tips{opacity:0;transition:opacity .2s;touch-action:none}.tips.in{opacity:1}.tips:not(.in) :is(.tour-hole,.tour-tip){transition:none}.tips .tour-hole{outline-offset:0}.tips .tour-tip{outline:0;padding:14px 16px 12px}.tips .tour-tip p{font-size:15px}.tips .linkb{min-height:44px}
+.tips{opacity:0;transition:opacity .2s;touch-action:none}.tips.in{opacity:1}.tips:not(.in) :is(.tour-hole,.tour-tip){transition:none}.tips .tour-hole{outline-offset:0}.tips .tour-tip{outline:0!important;padding:14px 16px 12px}.tips .tour-tip p{font-size:15px}.tips .linkb{min-height:44px}
 @media (prefers-reduced-motion:reduce){.tips{transition:none}}
-@media (max-width:380px){:root[data-ui] #app .phead.qhd h2{font-size:18px;min-width:0}.qhd,.qhd .row{gap:6px}.qhd .btn,.qhd .idea{padding-left:10px;padding-right:10px}}
 
 /* what a companion gives you on the way up */
 .ptr{list-style:none;margin:12px 0;padding:0;display:grid;gap:8px;text-align:left}.ptr li{display:flex;align-items:center;gap:12px;min-height:48px;color:var(--muted)}.ptr i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--panel2);border:1px solid var(--line2);font:600 14px/1 var(--ui);font-style:normal}.ptr i svg{width:17px;height:17px}

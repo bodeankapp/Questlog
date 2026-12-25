@@ -8,7 +8,7 @@ await p.addInitScript(()=>{if(localStorage.getItem('x'))return;localStorage.setI
  localStorage.setItem('life-questlog-v1',JSON.stringify({xp:3000,gold:100,quests:[mk('p','Sign the contract','main',{subs:[{id:'s1',title:'Email to renegotiate terms',done:false},{id:'s2',title:'Sign contract',done:false}]})]}));});
 await p.goto(APP);await p.waitForTimeout(900);
 await p.evaluate(()=>{window.__ql.state.quests;});
-await p.evaluate(()=>{document.querySelector('.nb[data-id=plan]').click();document.querySelector('.aq-old').click();});await p.waitForTimeout(400);
+await p.evaluate(()=>{ui.tab='more';ui.sub='tools';render();document.querySelector('.mrow[data-id=oldq]').click();});await p.waitForTimeout(400);
 await p.evaluate(()=>{var s=[].slice.call(document.querySelectorAll('[data-act]')).filter(x=>/seg|pseg/.test(x.dataset.act)&&/quest/i.test(x.dataset.id+x.textContent))[0];if(s)s.click();});await p.waitForTimeout(400);
 console.log('card?',await p.evaluate(()=>!!document.querySelector('.q.big')));
 // step status (a closed card shows only the next step)

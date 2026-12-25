@@ -64,7 +64,7 @@ const tick=(p,id)=>p.evaluate(id=>document.querySelector('li.todo [data-act="tog
  await p.evaluate(()=>document.querySelector('[data-form=quest]').dispatchEvent(new Event('submit',{cancelable:true,bubbles:true})));await p.waitForTimeout(400);
  console.log('form anchor:',await p.evaluate(()=>{const q=window.__ql.state.quests.find(x=>x.title==='Floss');return q&&q.anchor;}));
  await p.evaluate(()=>document.querySelector('[data-act="new"][data-kind="main"]')?0:0);
- await p.evaluate(()=>document.querySelector('[data-act="new"][data-kind="daily"]').click());await p.waitForTimeout(200);await p.selectOption('#f-kind','main');await p.waitForTimeout(200);
+ await p.evaluate(()=>{ui.formKind='main';ui.form=true;ui.editId=null;render();});await p.waitForTimeout(200);
  console.log('anchor hidden for quests:',await p.evaluate(()=>document.querySelector('#anc-wrap').hidden));
  all.push(...errs);await p.close();
  console.log('errors',JSON.stringify(all));await b.close();})();
