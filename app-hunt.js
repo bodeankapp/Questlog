@@ -52,7 +52,7 @@ function hDays(from,to,f){var n=0,d=from,i=0;for(;d<=to&&i<400;d=FEAT.addDays(d,
 function hShadow(){var t=today(),best=null,i,k,l,s;for(i=1;i<=8;i++){l=[];s=0;for(k=6;k>=0;k--){var h=(state.history||{})[FEAT.addDays(t,-i-k)],n=h?h.dailiesDone|0:0;l.push(n);s+=n;}if(!best||s>best.s)best={s:s,l:l};}
   if(best.s<7)best={s:7,l:[1,1,1,1,1,1,1]};return best;}
 /* round r of a duel: his ticks, the Shadow's up to the same day, won */
-function hRound(c,r){var a=FEAT.addDays(c.st,r*7),t=today(),i,me=0,sh=0,pf=0,d,h,over=FEAT.addDays(a,6)<t;for(i=0;i<7;i++){d=FEAT.addDays(a,i);if(d>t)break;h=(state.history||{})[d];me+=h?h.dailiesDone|0:0;sh+=c.days[i]|0;if(hPerf(d))pf++;}
+function hRound(c,r){var a=FEAT.addDays(c.st,r*7),t=today(),i,me=0,sh=0,pf=0,d,h,over=FEAT.addDays(a,6)<t;for(i=0;i<7;i++){d=FEAT.addDays(a,i);if(d>t)break;h=(state.history||{})[d];me+=h?Math.min(h.dailiesDone|0,Math.ceil(c.base/7*1.5)+1):0;/* one mad day does not win a week */sh+=c.days[i]|0;if(hPerf(d))pf++;}
   return {me:me,sh:sh,left:over?0:7-i,day:i,over:over,won:me>c.base||pf>=6};} /* six perfect days beat any Shadow: more than everything is not possible */
 function hNow(c){var t=today(),b=c.b|0,n,k,r,st;
   if(c.w==='grow'){n=b+hDays(c.st,t,hPerf);return {n:Math.min(HGROW,n),of:HGROW,ok:n>=HGROW};}

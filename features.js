@@ -334,15 +334,58 @@ var FEAT = (function () {
         ['When you want something, all the universe conspires in helping you to achieve it.', 'Paulo Coelho', 'The Alchemist']
       ]
     };
+    /* Our own one-liners about the ideas in Atomic Habits, not lines from the book. They come every other day and point to the book itself. */
+    src.habits = [
+        ['Start so small that skipping it feels sillier than doing it.', 'An idea from James Clear', 'Atomic Habits'],
+        ['You do not need more willpower. You need the book on your pillow.', 'An idea from James Clear', 'Atomic Habits'],
+        ['Put the good thing in your way and the bad thing in a drawer.', 'An idea from James Clear', 'Atomic Habits'],
+        ['Every tick says: this is who I am now.', 'An idea from James Clear', 'Atomic Habits'],
+        ['Do not ask what you want to have. Ask who you want to be, then act like him once today.', 'An idea from James Clear', 'Atomic Habits'],
+        ['Two minutes still counts. Two minutes is how it starts.', 'An idea from James Clear', 'Atomic Habits'],
+        ['The first weeks look like nothing. So does a seed.', 'An idea from James Clear', 'Atomic Habits'],
+        ['Hang the new habit on an old one. After the coffee, one page.', 'An idea from James Clear', 'Atomic Habits'],
+        ['A bad day is allowed. Two in a row is the start of a different habit.', 'An idea from James Clear', 'Atomic Habits'],
+        ['Your room decides more than your mood does. Set it up tonight.', 'An idea from James Clear', 'Atomic Habits'],
+        ['Small and daily beats big and someday.', 'An idea from James Clear', 'Atomic Habits'],
+        ['Make it easy to begin. Continuing takes care of itself.', 'An idea from James Clear', 'Atomic Habits'],
+        ['Goals point the way. What you do on a boring Tuesday gets you there.', 'An idea from James Clear', 'Atomic Habits'],
+        ['You repeat what felt good. So let the end feel good.', 'An idea from James Clear', 'Atomic Habits'],
+        ['Count the days you showed up, not the days you were perfect.', 'An idea from James Clear', 'Atomic Habits'],
+        ['If it takes twenty steps to start, take away nineteen.', 'An idea from James Clear', 'Atomic Habits'],
+        ['Want to run? Sleep next to your shoes.', 'An idea from James Clear', 'Atomic Habits'],
+        ['Friends are contagious. Sit with the ones who already do it.', 'An idea from James Clear', 'Atomic Habits'],
+        ['Decide when and where, and half the work is done.', 'An idea from James Clear', 'Atomic Habits'],
+        ['Nobody sees the hundred small days behind one big one.', 'An idea from James Clear', 'Atomic Habits'],
+        ['Pair the thing you should do with the thing you love to do.', 'An idea from James Clear', 'Atomic Habits'],
+        ['Boredom is the real boss. Beat him by showing up anyway.', 'An idea from James Clear', 'Atomic Habits'],
+        ['The habit you can do on your worst day is the right size.', 'An idea from James Clear', 'Atomic Habits'],
+        ['A little better, again and again, is a different life in a year.', 'An idea from James Clear', 'Atomic Habits'],
+        ['Break the chain of a bad habit at the first link: do not let it begin.', 'An idea from James Clear', 'Atomic Habits'],
+        ['If you cannot see it, you will not crave it. Hide the phone.', 'An idea from James Clear', 'Atomic Habits'],
+        ['Do it badly, but do it. You cannot improve what does not exist.', 'An idea from James Clear', 'Atomic Habits'],
+        ['You are not lazy. Your start is too far away.', 'An idea from James Clear', 'Atomic Habits'],
+        ['First make it normal. Then make it more.', 'An idea from James Clear', 'Atomic Habits'],
+        ['What you do most often, you become without noticing.', 'An idea from James Clear', 'Atomic Habits'],
+        ['Results arrive late. Keep the lights on for them.', 'An idea from James Clear', 'Atomic Habits'],
+        ['Do not break the promise. Shrink it.', 'An idea from James Clear', 'Atomic Habits'],
+        ['Tonight you can already make tomorrow morning easier.', 'An idea from James Clear', 'Atomic Habits'],
+        ['Say it out loud: I am someone who does not skip.', 'An idea from James Clear', 'Atomic Habits'],
+        ['Change the path, not the person, and the person follows.', 'An idea from James Clear', 'Atomic Habits'],
+        ['One good choice makes the next one cheaper.', 'An idea from James Clear', 'Atomic Habits'],
+        ['Track it. What you can see growing, you will water.', 'An idea from James Clear', 'Atomic Habits'],
+        ['A missed day is a stone on the road, not the end of it.', 'An idea from James Clear', 'Atomic Habits'],
+        ['Make the good choice the lazy choice.', 'An idea from James Clear', 'Atomic Habits'],
+        ['You are always one small thing away from being back on track.', 'An idea from James Clear', 'Atomic Habits']
+    ];
     var out = [], n = 0;
-    ['people', 'anime', 'movies', 'books'].forEach(function (c) {
+    ['people', 'anime', 'movies', 'books', 'habits'].forEach(function (c) {
       src[c].forEach(function (t) { n++; out.push({ id: 'k' + (n < 10 ? '0' + n : n), text: t[0], by: t[1], from: t[2] || '', cat: c }); });
     });
     F.QUOTES = out;
   })();
   F.quoteOfDay = function (dk) {
-    var n = F.QUOTES.length;
-    return F.QUOTES[((dayNum(dk) % n) + n) % n];
+    var d = dayNum(dk), hb = ((d % 2) + 2) % 2 === 0, l = F.QUOTES.filter(function (q) { return (q.cat === 'habits') === hb; }), n = l.length, i = Math.floor(d / 2);
+    return l[((i % n) + n) % n];
   };
   F.toggleSaveQuote = function (state, id) {
     var st = clone(state), i;
