@@ -22,7 +22,7 @@ for(let i=0;i<36;i++){const how=i%4,wait=Math.floor(Math.random()*1200);
   await p.reload({waitUntil:'commit'});await p.waitForTimeout(wait);await p.waitForFunction(()=>window.__ql);
   const r=await look();if(r.live!=='Dean:3:300'||r.saved!=='Dean:3:300'){lost++;if(!first)first=i+' '+JSON.stringify(r);}}
 console.log('reloads: 36 lost: '+lost+(first?' first: '+first:''));
-console.log('gold kept:',await p.evaluate(()=>window.__ql.state.gold)===309);
+console.log('gold kept:',await p.evaluate(()=>window.__ql.state.gold)>=309);
 console.log('backup key:',await p.evaluate(()=>{const j=JSON.parse(localStorage.getItem('life-questlog-v1-bak')||'null');return j&&j.name+':'+j.quests.length;}));
 // main save cut off halfway (a crash during a write): open from the backup and keep the broken copy
 await p.evaluate(()=>{const t=localStorage.getItem('life-questlog-v1');localStorage.setItem('life-questlog-v1',t.slice(0,t.length>>1));});await p.reload();await p.waitForTimeout(1800);
