@@ -106,7 +106,7 @@ function s3Tap(e){var b=e.target.closest('[data-s3]');if(!b)return;var a=b.datas
   else if(a==='force'){S3.force=true;render();}}
 /* the plan: a few habits for this area that do not double the tiny quest. sp = still the title we gave it, see onbFinish */
 function s3Plan(areas,tiny){var sk=tiny&&tiny[3],l=onbSuggest({area:areas},{n:Math.max(S3_HABITS,areas.length),min:S3_MIN,skip:function(t){return !!sk&&sk.test(t);}}).map(function(h){var q=mk(h.kind,h.title,h.stat,h.effort);q.anchor=h.anchor;q.sp=q.title;return q;});
-  state.quests=l;state.onb=1;state.s3=today();state.s3p=1;state.tourDone=1;state.tour=1;/* the guided start on Home, app-onboard.js */state.onbAnswers={goal:[],area:areas,time:[]};}
+  state.quests=l;firstJobs();state.onb=1;state.s3=today();state.s3p=1;state.tourDone=1;state.tour=1;/* the guided start on Home, app-onboard.js */state.onbAnswers={goal:[],area:areas,time:[]};}
 function s3Done(btn){if(S3.step!=='quest')return;var tiny=s3Tiny(),q=mk('daily',tiny[0],S3.area,1),pct=BOSS.progress(state.xp,lvlCap()).pct||0,r=btn.getBoundingClientRect();
   s3Plan(S3.areas.slice(),tiny);state.quests.unshift(q);S3.q=q;S3.t1=Date.now();
   ui.modal={type:'s3'};toggleRec(q.id);if(typeof JT!=='undefined')JT.pend=null; /* saved now; the level-up waits for the XP to land */
