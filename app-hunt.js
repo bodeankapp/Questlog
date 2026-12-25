@@ -137,14 +137,24 @@ function brkVal(r){var o=[0,0,0],b=BRK[r.rarity],v=r.iv||[r.inv|0,0,0];o[b[1]]+=
 function brkSum(l){return l.reduce(function(o,r){if(brkOk(r))brkVal(r).forEach(function(n,k){o[k]+=n;});return o;},[0,0,0]);}
 function brkDo(l){l=l.filter(brkOk);var o=brkSum(l);if(!l.length)return;state.inventory=state.inventory.filter(function(x){return l.indexOf(x)<0;});o.forEach(function(n,k){state[TIERK[k]]=shHave(k)+n;});ui.junk=false;ui.hAsk='';sheetShut();toast(shTxt(o));commit();}
 function brkOne(id){var i=findBag(id);if(i>=0)brkDo([state.inventory[i]]);}
-/* several at once in Storage: tap to choose, then sell or break them together */
+/* several at once in Storage: hold one item to start choosing, tap the others, then sell or break them together */
 function selOk(r){return !!r&&!r.mythic&&!r.set&&!r.fav;}
 function selList(){var o=ui.sel||{};return state.inventory.filter(function(r){return o[itemId(r)]&&selOk(r);});}
 function selBar(){var l=selList(),n=l.length,gold=l.reduce(function(a,r){return a+salvageValue(r);},0),ask=ui.selAsk;
-  return '<div class="selbar"><div class="selb-t"><b class="num">'+n+' chosen</b><button class="linkb" data-act="sel-weak">All weak ones</button><button class="linkb" data-act="sel-all">'+(n?'None':'All')+'</button></div><div class="hu-b">'+
+  return '<div class="selbar"><div class="selb-t"><button class="sel-x" data-act="sel-on" aria-label="Stop choosing">'+pdIcon('M6 6l12 12M18 6L6 18',2.4)+'</button><b class="num">'+n+' chosen</b><button class="linkb" data-act="sel-weak">All weak ones</button><button class="linkb" data-act="sel-all">'+(n?'None':'All')+'</button></div><div class="hu-b">'+
     '<button class="btn'+(ask==='s'?' dng':'')+'" data-act="sel-sell"'+(n?'':' disabled')+'><span>'+(ask==='s'?'Tap again':'Sell')+'</span><span class="num">+'+fmtN(gold)+'<i class="coin"></i></span></button>'+
     (unlocked('forge')?'<button class="btn'+(ask==='b'?' dng':' pri')+'" data-act="sel-brk"'+(n?'':' disabled')+'><span>'+(ask==='b'?'Tap again':'Break')+'</span><span>'+(n?shHtml(brkSum(l)):'')+'</span></button>':'')+'</div></div>';}
 function selEnd(){ui.sel=null;ui.selAsk='';}
+var SH={t:0,x:0,y:0,eat:false};
+function selHold(id){var r=upRef(id),e,b,d;clearTimeout(SH.t);SH.t=0;if(ui.sel||!r)return;ui.sel={};ui.selAsk='';ui.junk=false;if(selOk(r))ui.sel[id]=1;else toast(r.fav?'That is a favourite. It stays.':'Mythics and set pieces always stay.');
+  if(typeof jBuzz==='function')jBuzz(25);render();e=[].filter.call(document.querySelectorAll('.store .srh'),function(q){return q.dataset.id===id;})[0];b=document.querySelector('.selbar');
+  if(e&&b){d=e.getBoundingClientRect().bottom+14-b.getBoundingClientRect().top;if(d>0)window.scrollBy(0,d);}}
+document.addEventListener('pointerdown',function(e){SH.eat=false;clearTimeout(SH.t);SH.t=0;var b=e.target.closest&&e.target.closest('.store .srh[data-act="sopen"]');if(!b||!e.isPrimary||e.button>0||!state)return;
+  SH.x=e.clientX;SH.y=e.clientY;SH.t=setTimeout(function(){SH.eat=true;selHold(b.dataset.id);},420);},true);
+document.addEventListener('pointermove',function(e){if(SH.t&&Math.abs(e.clientX-SH.x)+Math.abs(e.clientY-SH.y)>12){clearTimeout(SH.t);SH.t=0;}},true);
+['pointerup','pointercancel','blur'].forEach(function(n){window.addEventListener(n,function(){clearTimeout(SH.t);SH.t=0;},true);});
+document.addEventListener('click',function(e){if(SH.eat){SH.eat=false;if(e.detail){e.stopPropagation();e.preventDefault();}}},true); /* letting go after a hold is not a tap */
+document.addEventListener('contextmenu',function(e){var b=e.target.closest&&e.target.closest('.store .srh');if(!b)return;e.preventDefault();if(!ui.sel){SH.eat=true;selHold(b.dataset.id);}}); /* right click and the menu key do the same */
 function brkBtn(r,id){if(!brkOk(r)||!unlocked('forge'))return '';var ask=BRK[r.rarity][1]>0,on=ui.hAsk==='b'+id;return '<button class="btn'+(on?' dng':'')+'" data-act="'+(on||!ask?'brk':'h-ask')+'" data-id="'+(on||!ask?'':'b')+esc(id)+'">'+(on?'Really?':'Break '+shHtml(brkVal(r)))+'</button>';}
 function meltLv(r){var it=resolveItem(r,lvl());return it?it.ilvl|0:0;}
 /* a mythic below the last boss's power stays below it: the last step is Prestige */
