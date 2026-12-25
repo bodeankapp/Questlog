@@ -16,6 +16,7 @@ function qpNext(id){var c=hRuns().filter(function(x){return x.s===id;}).sort(fun
   if(!c)return HWAYS.some(function(w){return !hOwn(id,w);})?'An adventure is waiting.':hOwn(id,'find')?'One boss still guards a piece.':'One piece lies in a chest somewhere.';
   x=hNow(c);if(x.ok)return 'A piece is ready for you.';if(x.deed)return 'Time for the real test.';
   if(c.w==='grow'){n=x.of-x.n;return 'The next one wakes up in '+n+' perfect'+(n===1?' day.':' days.');}
+  if(x.foe)return x.wait?'The fight starts tomorrow.':x.day>=FOE_DAY?foeWho(id)+' is safe until tomorrow.':foeWho(id)+' has '+x.hp+' health left.';
   if(c.w==='duel'){n=c.base+1-x.r.me;return x.r.day<1?'Your Shadow starts tomorrow.':x.r.won||n<=0?'You are ahead of your Shadow.':n+(n===1?' more habit':' more habits')+' and you beat your Shadow.';}
   if(c.w==='riddle')return x.n?'You solved it. '+qpDays(x.of-x.n)+' to go.':'There is a riddle to solve.';
   return c.st>today()?'The next step opens tomorrow.':'Step '+(x.i+1)+' of the path, '+qpDays(x.dof-x.d)+' to go.';}
@@ -23,19 +24,19 @@ function qpShort(id,w){return setItem(id,hSlot(id,w)).name.replace(/ of .*/,'');
 function qpSix(id){return '<span class="qp-six" aria-hidden="true">'+['hunt'].concat(HWAYS,'find').map(function(w){var c=hRun(id,w);return hPic(id,w,hOwn(id,w)?100:c?hPct(c):0);}).join('')+'</span>';}
 /* one adventure in the fold. The ones with a text of their own get the whole width */
 function qpCell(id,w,wide,full){var c=hRun(id,w),k=id+':'+w,x=c&&hNow(c),d=SETS.get(id),wait;
-  if(c&&(w==='riddle'||w==='path'||ui.hAsk==='x'+k)&&!x.ok)return '<div class="qp-w">'+hCard(id,w)+'</div>';
+  if(c&&(w==='riddle'||w==='path'||foeRun(c)||ui.hAsk==='x'+k)&&!x.ok)return '<div class="qp-w">'+hCard(id,w)+'</div>';
   wait=!c&&(hSt().pk||[]).some(function(p){return p.s===id&&p.w===w;});
-  return '<div class="qp-a hu'+(c?' run':'')+(c&&x.ok?' ok':'')+(wide?' qp-w':'')+'" style="--sc:'+d.color+'">'+(c&&!x.ok?'<button class="hu-x" data-act="h-ask" data-id="x'+k+'" aria-label="Put aside: '+HNAME[w]+'">'+ic('dots')+'</button>':'')+
-    hPic(id,w,c?hPct(c):0)+'<small>'+HNAME[w]+'</small><b>'+esc(qpShort(id,w))+'</b>'+
+  return '<div class="qp-a hu'+(c?' run':'')+(c&&x.ok?' ok':'')+(wide?' qp-w':'')+'" style="--sc:'+d.color+'">'+(c&&!x.ok?'<button class="hu-x" data-act="h-ask" data-id="x'+k+'" aria-label="Put aside: '+hName(id,w,c)+'">'+ic('dots')+'</button>':'')+
+    hPic(id,w,c?hPct(c):0)+'<small>'+hName(id,w,c)+'</small><b>'+esc(qpShort(id,w))+'</b>'+
     (c?x.ok?'<button class="btn pri full" data-act="h-claim" data-id="'+k+'">Take it</button>':'<small class="num">'+(w==='grow'?'Perfect days '+x.n+' of '+x.of:x.r.day<1?'He starts tomorrow':'You '+x.r.me+', Shadow '+x.r.sh)+'</small>'+hDots(x.n,x.of)
-      :'<small>'+(w==='grow'?'Perfect days wake it up.':w==='duel'?'Beat your own best week, twice.':w==='riddle'?'One hint. No explanation.':'Three steps, three real deeds.')+'</small>'+(full?'':'<button class="btn full" data-act="h-go" data-id="'+k+'" aria-label="'+(wait?'Pick up again: ':'Start: ')+HNAME[w]+'">'+(wait?'Pick up':'Start')+'</button>'))+'</div>';}
-function qpSetIn(id){var full=hRuns().length>=HMAX,ways=HWAYS.filter(function(w){return !hOwn(id,w);}),big=function(w){var c=hRun(id,w);return c&&!hNow(c).ok&&(w==='riddle'||w==='path'||ui.hAsk==='x'+id+':'+w);},half,odd;
+      :'<small>'+(w==='grow'?'Perfect days wake it up.':w==='duel'?FOE[id]?FOE[id][1]:'Beat your own best week, twice.':w==='riddle'?'One hint. No explanation.':'Three steps, three real deeds.')+'</small>'+(full?'':'<button class="btn full" data-act="h-go" data-id="'+k+'" aria-label="'+(wait?'Pick up again: ':'Start: ')+hName(id,w,c)+'">'+(wait?'Pick up':'Start')+'</button>'))+'</div>';}
+function qpSetIn(id){var full=hRuns().length>=HMAX,ways=HWAYS.filter(function(w){return !hOwn(id,w);}),big=function(w){var c=hRun(id,w);return c&&!hNow(c).ok&&(w==='riddle'||w==='path'||foeRun(c)||ui.hAsk==='x'+id+':'+w);},half,odd;
   ways.sort(function(a,b){return !!hRun(id,b)-!!hRun(id,a);});half=ways.filter(function(w){return !big(w);});odd=half.length%2?half[half.length-1]:'';
   return '<div class="qp-g">'+ways.map(function(w){return qpCell(id,w,w===odd,full);}).join('')+hRuns().filter(function(c){return c.s!==id;}).map(function(c){return '<div class="qp-w">'+hCard(c.s,c.w,true)+'</div>';}).join('')+
     (full&&ways.some(function(w){return !hRun(id,w);})?'<small class="qp-w qp-m">Two at a time. Finish one or put one aside first.</small>':'')+'<button class="linkb qp-w qp-all" data-act="hsub" data-id="sets">See all sets</button></div>';}
 /* closed: a small tile for each running adventure */
-function qpTile(c){var x=hNow(c),d=SETS.get(c.s),k=c.s+':'+c.w,t=x.ok?'Ready. Take it!':x.deed?'Time for the real test':c.w==='grow'?x.n+' of '+x.of+' days':c.w==='duel'?x.r.day<1?'Starts tomorrow':'You '+x.r.me+', he '+x.r.sh:c.w==='riddle'?x.n+' of '+x.of+' days':'Step '+(x.i+1)+' of 3';
-  return '<button class="qp-t hu run'+(x.ok?' ok':'')+'" style="--sc:'+d.color+'" '+(x.ok?'data-act="h-claim" data-id="'+k+'"':'data-act="qp-fold" data-id="set"')+'>'+hPic(c.s,c.w,hPct(c))+'<span><b>'+HNAME[c.w]+'</b><small class="num">'+t+'</small>'+(x.ok?'':'<span class="bar" aria-hidden="true"><i style="width:'+hPct(c)+'%"></i></span>')+'</span></button>';}
+function qpTile(c){var x=hNow(c),d=SETS.get(c.s),k=c.s+':'+c.w,t=x.ok?'Ready. Take it!':x.deed?'Time for the real test':x.foe?x.wait?'Starts tomorrow':x.hp+' health left':c.w==='grow'?x.n+' of '+x.of+' days':c.w==='duel'?x.r.day<1?'Starts tomorrow':'You '+x.r.me+', he '+x.r.sh:c.w==='riddle'?x.n+' of '+x.of+' days':'Step '+(x.i+1)+' of 3';
+  return '<button class="qp-t hu run'+(x.ok?' ok':'')+'" style="--sc:'+d.color+'" '+(x.ok?'data-act="h-claim" data-id="'+k+'"':'data-act="qp-fold" data-id="set"')+'>'+hPic(c.s,c.w,hPct(c))+'<span><b>'+hName(c.s,c.w,c)+'</b><small class="num">'+t+'</small>'+(x.ok?'':'<span class="bar" aria-hidden="true"><i style="width:'+hPct(c)+'%"></i></span>')+'</span></button>';}
 function qpBan(){var id=qpSet(),d=id&&SETS.get(id),o,l;if(!d)return '';o=ui.qOpen==='set';l=hRuns();
   return '<section class="qp-s'+(o?' on':'')+'" style="--sc:'+d.color+'"><button class="qp-ban"'+qpFold('set')+'>'+setImg(id)+'<span class="qp-bt"><small>You are chasing</small><b>'+esc(d.name)+'</b><span>'+setN(id)+' of 6 pieces. '+qpNext(id)+'</span></span>'+qpSix(id)+QPV+'</button>'+(o?qpIn('set',qpSetIn(id)):'')+'</section>'+
     (!o&&l.length?'<div class="qp-ts">'+l.map(qpTile).join('')+'</div>':'');}

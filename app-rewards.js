@@ -94,9 +94,9 @@ function unequip(sl){var cur=state.equipped[sl],was=heroStats();if(!cur)return;d
 /* stored gear with more power than what is worn */
 function strongerFor(sl){var L=lvl(),cur=state.equipped[sl],cs=cur?LOOT.itemScore(resolveItem(cur,L))*setKeep(cur):-1;
   return state.inventory.filter(function(r){return slotOf(r)===sl&&LOOT.itemScore(resolveItem(r,L))>cs;}).sort(function(a,b){return LOOT.itemScore(resolveItem(b,L))-LOOT.itemScore(resolveItem(a,L));});}
-/* better, with a green arrow: more power, and more stats go up than down. One high number that costs four others is no upgrade */
+/* better, with a green arrow: more power, and not more stats down than up. One high number that costs four others is no upgrade */
 function betterFor(sl){var L=lvl(),c=resolveItem(state.equipped[sl],L);return strongerFor(sl).filter(function(r){if(!c)return true;var it=resolveItem(r,L),n=0;
-  SK.forEach(function(k){var a=c.stats[k]||0,b=it.stats[k]||0;if(statV(k,a)!==statV(k,b))n+=b>a?1:-1;});return n>0;});}
+  SK.forEach(function(k){var a=c.stats[k]||0,b=it.stats[k]||0;if(statV(k,a)!==statV(k,b))n+=b>a?1:-1;});return n>=0;});}
 function favToggle(id){var r=upRef(id);if(!r)return;r.fav=!r.fav;toast(r.fav?'Favourite: it will not be sold':'Removed from favourites');commit();}
 function favBtn(r,id){return '<button class="favb'+(r.fav?' on':'')+'" data-act="fav" data-id="'+id+'" aria-pressed="'+!!r.fav+'" aria-label="'+(r.fav?'Remove from favourites':'Favourite this gear')+'">'+(r.fav?'★':'☆')+'</button>';}
 function salvage(id){var i=findBag(id);if(i<0)return;var r=state.inventory[i];if(r.mythic||r.fav||r.set){if(r.fav)toast('Favourite gear is not sold');return;}state.gold+=salvageValue(r);state.inventory.splice(i,1);sheetShut();toast('Sold for '+salvageValue(r)+' gold');commit();}
