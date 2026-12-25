@@ -1,6 +1,7 @@
 /* Herobit: the fight for a set piece. Every set but one has its own guardian; the Ronin keeps the Shadow (app-hunt.js). Loaded after app-hunt.js.
    A guardian has FOE_HP health and takes at most FOE_DAY damage a day, then nothing hurts him until tomorrow: a good week beats him, no single day does.
-   Only ticking daily habits hurts him. All of today's habits together are always enough for a full day; the one rule of a guardian gets you there with fewer.
+   Only ticking the daily habits a player already has hurts him: a fight never adds habits. How hard one hits follows its difficulty, just like its XP (easy 1, medium 2, hard 3, epic 5).
+   All of today's habits together are always a full day; the one rule of a guardian gets you there with fewer.
    A missed day costs a day, never progress. c (in state.sets.a, way 'duel', v 2): dm damage per day, wk the marked habit or skill of today {d, id | s}, full = day he was told about the limit.
    Today is counted again from the activity log on every change, so undoing a tick gives him his health back. */
 'use strict';
@@ -28,10 +29,12 @@ function foeMark(c,l){var t=today(),k=c.wk,s,n;if(c.s!=='drake'&&c.s!=='oldself'
   if(k&&k.d===t&&l.some(function(x){return k.id?x.q.id===k.id:qStats(x.q).indexOf(k.s)>=0;}))return k;if(!l.length)return null;
   if(c.s==='drake'){n=l.map(function(x){return [foeSkips(x.q),-(x.q.streak|0),x.q.id];}).sort(function(a,b){return b[0]-a[0]||b[1]-a[1]||(a[2]<b[2]?-1:1);})[0];return (c.wk={d:t,id:n[2]});}
   s=STATS.map(function(x){return x[0];}).filter(function(x){return l.some(function(y){return qStats(y.q).indexOf(x)>=0;});});return s.length?(c.wk={d:t,s:s[Math.abs(daysApart('2026-01-01',t))%s.length]}):null;}
+function foeW(q){return Math.max(1,Math.min(5,+q.effort||1));}
+function foeLv(q){var w=foeW(q);return EFFORT.filter(function(e){return e[0]<=w;}).pop()[1];}
 function foePart(ms){var h=new Date(ms).getHours();return h<12?0:h<18?1:2;}
 function foeTide(c,off){return FOE_TIDE.indexOf(((daysApart(c.t0||c.st,today())+(off|0))%7+7)%7)>=0;}
 /* every habit of today with what it does to him: x times, why, dmg. An open one shows what it would do now */
-function foeHits(c){var l=foeHabits(),N=l.length,base=FOE_DAY/Math.max(2,N),mk=foeMark(c,l),now=Date.now(),chain=0,last=0,parts={},scr=Math.max(0,Math.min(2,N-2)),dn=l.filter(function(x){return x.done;}).length,
+function foeHits(c){var l=foeHabits(),N=l.length,W=l.reduce(function(s,x){return s+foeW(x.q);},0),base=FOE_DAY/(N<2?2*W||1:W),mk=foeMark(c,l),now=Date.now(),chain=0,last=0,parts={},scr=Math.max(0,Math.min(2,N-2)),dn=l.filter(function(x){return x.done;}).length,
     y=(state.history||{})[FEAT.addDays(today(),-1)],bad=!!y&&y.dailiesTotal>0&&y.dailiesDone/y.dailiesTotal<.6,tide=foeTide(c);
   l.forEach(function(x,i){var m=1,why='',s,t=x.done?x.t||now:now,j=x.done?i:dn;
     if(c.s==='snooze'){s=x.q.streak|0;if(!x.done)s++;if(s>=3){m=s>=7?2:1.5;why='Streak of '+s;}}
@@ -42,8 +45,8 @@ function foeHits(c){var l=foeHabits(),N=l.length,base=FOE_DAY/Math.max(2,N),mk=f
     else if(c.s==='behemoth'){s=foePart(t);if(!parts[s]){m=2;why='First of the '+['morning','afternoon','evening'][s];}if(x.done)parts[s]=1;}
     else if(c.s==='sunk'){if(tide){m=2;why='High tide';}}
     else if(mk&&qStats(x.q).indexOf(mk.s)>=0){m=2;why=STATS.filter(function(z){return z[0]===mk.s;})[0][1]+' day';}
-    x.m=m;x.why=why;x.dmg=base*m;});return l;}
-function foeToday(l){return Math.min(FOE_DAY,Math.round(l.reduce(function(s,x){return s+(x.done?x.dmg:0);},0)));}
+    x.m=m;x.why=why;x.dmg=base*foeW(x.q)*m;});return l;}
+function foeToday(l){if(l.length>1&&l.every(function(x){return x.done;}))return FOE_DAY;return Math.min(FOE_DAY,Math.round(l.reduce(function(s,x){return s+(x.done?x.dmg:0);},0)));}
 /* what hNow() gives for a guardian */
 function foeNow(c){var t=today(),on=c.st<=t,l=on?foeHits(c):[],d=on?foeToday(l):0,n=d,k;for(k in c.dm||{})if(k!==t||!on)n+=+c.dm[k]||0;n=Math.min(FOE_HP,n);return {n:n,of:FOE_HP,ok:n>=FOE_HP,foe:1,hp:FOE_HP-n,day:d,l:l,wait:!on};}
 /* runs in hSync(), so inside every commit: today's damage is written down, for tomorrow */
@@ -61,4 +64,4 @@ function foeBody(c){var x=hNow(c),s=foeState(c,x),op=x.l.filter(function(y){retu
    '<div class="foe-h"><span>'+esc(foeWho(c.s))+'</span><b class="num">'+x.hp+' / '+FOE_HP+'</b></div><span class="bar foe-b" role="img" aria-label="His health: '+x.hp+' of '+FOE_HP+'"><i style="width:'+(x.hp/FOE_HP*100)+'%"></i></span>'+
    '<div class="foe-h sm"><span>Your damage today</span><b class="num">'+x.day+' / '+FOE_DAY+'</b></div><span class="bar" aria-hidden="true"><i style="width:'+x.day+'%"></i></span>'+
    '<p>'+FOE[c.s][1]+'</p>'+(s?'<p class="foe-t">'+esc(s)+'</p>':'')+
-   (show.length?'<ul class="foe-l">'+show.map(function(y){return '<li><button class="check" data-act="toggle" data-id="'+y.q.id+'" aria-pressed="false" aria-label="Mark done: '+esc(y.q.title)+'">'+ic('check')+'</button><span><b>'+esc(y.q.title)+'</b>'+(y.why?'<small>'+esc(y.why)+'</small>':'')+'</span><em class="num">'+Math.min(FOE_DAY-x.day,Math.round(y.dmg))+'</em></li>';}).join('')+'</ul>':'')+'</div>';}
+   (show.length?'<ul class="foe-l">'+show.map(function(y){return '<li><button class="check" data-act="toggle" data-id="'+y.q.id+'" aria-pressed="false" aria-label="Mark done: '+esc(y.q.title)+'">'+ic('check')+'</button><span><b>'+esc(y.q.title)+'</b>'+'<small>'+foeLv(y.q)+(y.why?' \u00b7 '+esc(y.why):'')+'</small>'+'</span><em class="num">'+Math.min(FOE_DAY-x.day,Math.round(y.dmg))+'</em></li>';}).join('')+'</ul>':'')+'</div>';}

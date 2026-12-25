@@ -113,14 +113,14 @@ function hintPlace(){if(!HINT.el||HINT.el.hidden)return;var t=hintTarget();if(!t
 window.addEventListener('scroll',hintPlace,{passive:true});window.addEventListener('resize',hintPlace);
 
 /* ---------- two first jobs on the Notepad of a new player ----------
-   They lead to the Quests page and the Dungeon and tick themselves once it really happened, with some gold. An ordinary task with go = quest | boss */
-var FIRST_GOLD=25,FIRST=[['quest','Start your first quest','plan'],['boss','Beat the first boss','dungeon']];
+   They lead to the Quests page and the Dungeon and tick themselves once it really happened, with some gold and shards (together enough for the first upgrade +1 when the Forge opens). An ordinary task with go = quest | boss */
+var FIRST_GOLD=25,FIRST_SH=10,FIRST=[['quest','Start your first quest','plan'],['boss','Beat the first boss','dungeon']];
 function firstDone(k){return k==='boss'?state.bossesDefeated.length>0:advRuns().length>0||adv().done.length>0;}
 function firstJobs(){FIRST.forEach(function(f){if(!firstDone(f[0])&&!state.tasks.some(function(x){return x.go===f[0];}))state.tasks.push({id:rid(),title:f[1],date:today(),done:false,size:'q',tmin:0,subs:[],go:f[0]});});}
 function firstOpen(){return state.tasks.some(function(x){return x.go&&!x.done;});}
 /* runs inside commit() */
-function firstSync(){state.tasks.forEach(function(x){if(!x.go||x.done||!firstDone(x.go))return;x.done=true;shardToggle(x,'Task');state.gold+=FIRST_GOLD;actAdd('task','t'+x.id,x.title,x.gxp||0,'');toast(x.title+': done! +'+FIRST_GOLD+' gold',true);});}
-function firstRow(x){var on=x.done,t='<div class="tt"><div class="qt">'+esc(x.title)+'</div><div class="qm"><span>+'+FIRST_GOLD+' gold</span></div></div>';
+function firstSync(){state.tasks.forEach(function(x){if(!x.go||x.done||!firstDone(x.go))return;x.done=true;state.gold+=FIRST_GOLD;state.shards+=FIRST_SH;actAdd('task','t'+x.id,x.title,x.gxp||0,'');toast(x.title+': done! +'+FIRST_GOLD+' gold, +'+FIRST_SH+' basic shards',true);});}
+function firstRow(x){var on=x.done,t='<div class="tt"><div class="qt">'+esc(x.title)+'</div><div class="qm"><span>+'+FIRST_GOLD+' gold</span><span class="fj-s">+'+FIRST_SH+gemSvg(0,15)+'<span class="sr">basic shards</span></span></div></div>';
   return '<li class="todo first'+(on?' done':'')+'">'+(on?'<span class="check" aria-pressed="true">'+ic('check')+'</span>'+t:'<button class="fj" data-act="first-go" data-id="'+x.go+'"><span class="check" aria-hidden="true"></span>'+t+ic('chev')+'</button>')+'<button class="x" data-act="task-del" data-id="'+x.id+'" aria-label="Delete task">\u00d7</button></li>';}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-act="first-go"]'),f;if(!b||!state)return;f=FIRST.filter(function(y){return y[0]===b.dataset.id;})[0];if(!f)return;ui.tab=f[2];ui.sub=null;ui.arena=null;ui.menuId=null;ui.form=false;ui.evForm=null;window.scrollTo(0,0);render();});
 
@@ -166,7 +166,7 @@ function tourGo(d){tourShow(TR.i+d,d);}
 function tourShow(i,dir){while(TOUR[i]&&!tourEl(i))i+=dir;if(i<0)return;if(i>=TOUR.length)return tourEnd();
   TR.i=i;if(+state.tour!==i+1){state.tour=i+1;save();}
   var s=TOUR[i],n=TR.l.indexOf(i)+1,last=i===TOUR.length-1,tip=TR.el.lastChild;
-  tip.innerHTML='<div class="tour-n small">'+(n||i+1)+' of '+(n?TR.l.length:TOUR.length)+'</div><h2 id="tour-h">'+esc(s[1])+'</h2><p id="tour-p">'+esc(s[1]==='Plans and loose ends'&&firstOpen()?'Dentist at three? Put it in Events. In the Notepad below, two first jobs are waiting, with gold for both.':s[2])+'</p><div class="row">'+(last?'':'<button class="linkb" data-tour="skip">Skip</button>')+'<span style="flex:1"></span>'+(TR.l.some(function(k){return k<i&&tourEl(k);})?'<button class="btn sm" data-tour="back">Back</button>':'')+'<button class="btn sm pri" data-tour="next">'+(last?'Let\'s go':'Next')+'</button></div>';
+  tip.innerHTML='<div class="tour-n small">'+(n||i+1)+' of '+(n?TR.l.length:TOUR.length)+'</div><h2 id="tour-h">'+esc(s[1])+'</h2><p id="tour-p">'+esc(s[1]==='Plans and loose ends'&&firstOpen()?'Dentist at three? Put it in Events. In the Notepad below, two first jobs are waiting, with gold and shards for both.':s[2])+'</p><div class="row">'+(last?'':'<button class="linkb" data-tour="skip">Skip</button>')+'<span style="flex:1"></span>'+(TR.l.some(function(k){return k<i&&tourEl(k);})?'<button class="btn sm" data-tour="back">Back</button>':'')+'<button class="btn sm pri" data-tour="next">'+(last?'Let\'s go':'Next')+'</button></div>';
   /* scroll until the card fits below or above the thing itself */
   var t=tourEl(i),r=t.getBoundingClientRect(),low=document.querySelector('.nav').getBoundingClientRect().top-8,th=(tip.style.width=Math.min(320,innerWidth-24)+'px',tip.offsetHeight)+22;
   if(!t.closest('.nav')&&(r.top<56||r.bottom+th>low))window.scrollBy(0,r.top-Math.max(64,Math.min(low*.35,low-th-r.height)));

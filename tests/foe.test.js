@@ -11,6 +11,8 @@ await E(()=>{showLevelUp=celebrate=function(){};window.toast=toast=function(){};
  window.tick=l=>l.forEach(i=>{const q=byId('h'+i);if(!isDone(q))toggleRec('h'+i);});window.N=()=>hNow(hRuns()[0]);window.all=n=>[...Array(n).keys()];});
 console.log('names:',await E(()=>{const l=SETS.LIST.map(d=>hName(d.id,'duel'));return new Set(l).size+' different, Ronin: '+hName('wraith','duel');}));
 console.log('a full day is always enough:',await E(()=>Object.keys(FOE).every(s=>[2,3,4,5].every(n=>{start(s,n);tick(all(n));return N().day===100;}))));
+console.log('by difficulty:',await E(()=>{start('drake',5);[1,2,3,5,1].forEach((e,i)=>byId('h'+i).effort=e);hRuns()[0].wk={d:today(),id:'h4'};const v=foeHits(hRuns()[0]).map(x=>[x.q.effort,Math.round(x.dmg)]).sort((a,b)=>a[0]-b[0]).map(x=>x.join(':')).join(' '),n=state.quests.length;tick(all(5));return v+' | all '+N().day+' | no new habits '+(state.quests.length===n);}));
+console.log('mixed, full day:',await E(()=>Object.keys(FOE).every(s=>{start(s,4);[5,3,1,1].forEach((e,i)=>byId('h'+i).effort=e);tick([0,1,2,3]);return N().day===100;})));
 console.log('a week:',await E(()=>{start('drake',5);let d=0;while(!N().ok&&d<30){tick(all(5));d++;if(!N().ok)wait(1);}return d+' days '+N().n;}));
 console.log('not faster:',await E(()=>{start('drake',5);tick(all(5));const a=N().n;commit();commit();return a+' '+N().n+' left '+N().hp;}));
 console.log('undo:',await E(()=>{start('hydra',5);tick([1]);const a=N().day;tick([2]);const b=N().day;toggleRec('h2');const c=N().day;toggleRec('h1');return [a,b,c,N().day].join();}));

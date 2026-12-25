@@ -6,7 +6,7 @@ await E(()=>{showLevelUp=celebrate=function(){};state=normalize({name:'T',quests
 console.log('new player:',await row(),'| gold',await E(()=>state.gold));
 if(process.env.SHOT){await E(()=>{document.querySelector('.todo.first').scrollIntoView({block:'center'});document.getElementById('toast').className='toast';});await p.waitForTimeout(400);await p.screenshot({path:process.env.SHOT});}
 await E(()=>document.querySelector('[data-act="first-go"][data-id="quest"]').click());console.log('goes to:',await E(()=>ui.tab),'| not ticked by a tap:',await E(()=>firstOpen()));
-const g=await E(()=>state.gold);await E(()=>{advAccept(advDefault(advSug(3)[0].b));ui.modal=null;ui.tab='home';render();});console.log('quest started:',await row(),'| gold up',await E(g=>state.gold-g>=25,g));
+const g=await E(()=>state.gold),h0=await E(()=>state.shards);await E(()=>{advAccept(advDefault(advSug(3)[0].b));ui.modal=null;ui.tab='home';render();});console.log('quest started:',await row(),'| gold up',await E(g=>state.gold-g>=25,g),'shards',await E(h=>state.shards-h,h0));
 await E(()=>document.querySelector('[data-act="first-go"][data-id="boss"]').click());console.log('goes to:',await E(()=>ui.tab+' '+!!document.querySelector('.dgn-go,.fl.now')));
 console.log('a day-one hero wins:',await E(()=>{const i=realmOrder(false)[0];return BOSS.winChance(fightHero(),i)>=.8;}));
 await E(()=>{const i=realmOrder(false)[0];state.bossesDefeated.push(i);state.bossPaid.push(i);commit();ui.modal=null;ui.tab='home';render();});console.log('boss beaten:',await row());
