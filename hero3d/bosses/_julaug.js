@@ -1,0 +1,15 @@
+/* Shared helpers of the seasons july and august. */
+import {THREE,C,rng,geo,gem,box,loft,mesh,group,place,plate,tube,poly,horn} from '../bosskit.js';
+import {V,spline,orient,frames} from './_big1.js';
+export {V,spline,orient,frames};
+/* gear in the x,y plane */
+export function gear(R,n,t,c,{dark='#2a2a3a',hub=null,seed=1,hole=.6}={}){const p=[];for(let i=0;i<n;i++)for(const [e,q] of [[0,.82],[.42,.82],[.52,1],[.9,1]])p.push([Math.cos((i+e)/n*6.283)*R*q,Math.sin((i+e)/n*6.283)*R*q]);
+  const g=group(mesh(plate(p,t),c,{kind:'metal',seed,jit:.14}),mesh(poly(Array.from({length:12},(_,i)=>[Math.cos(i/12*6.283)*R*hole,Math.sin(i/12*6.283)*R*hole])),dark,{at:[0,0,t*.52]}));for(let i=0;i<2;i++)g.add(mesh(box(R*.16,R*hole*2,t*.3),c,{kind:'metal',at:[0,0,t*.55],rot:[0,0,i*1.57+.4]}));g.add(mesh(gem(R*.2,1),hub||c,{kind:hub?'glow':'metal',at:[0,0,t*.7]}));return g;}
+/* open cell of a honeycomb: axis along y, six-sided, s = radius, d = depth. fill 0..1 = how high the honey stands (null = dark and empty) */
+export function cell(s,d,c,{fill=null,honey='#ffb52e',seed=1,dark='#2a1c12'}={}){const P=(q,y)=>Array.from({length:6},(_,i)=>[Math.cos(i*1.0472)*q,y,Math.sin(i*1.0472)*q]),A=P(s,0),B=P(s,d),D=P(s*.74,d),E=P(s*.66,d*.2),v=[],t=(a,b,q,e)=>v.push(...a,...b,...q,...a,...q,...e);for(let i=0;i<6;i++){const j=(i+1)%6;t(A[i],B[i],B[j],A[j]);t(B[i],D[i],D[j],B[j]);t(D[i],E[i],E[j],D[j]);}
+  const h=fill===null?d*.22:d*(.25+.7*fill),q=s*.72,f=[];for(let i=0;i<6;i++)f.push(0,h+(fill?s*.12:0),0,Math.cos(i*1.0472)*q,h,Math.sin(i*1.0472)*q,Math.cos((i+1)*1.0472)*q,h,Math.sin((i+1)*1.0472)*q);return group(mesh(geo(v),c,{kind:'metal',seed,jit:.16,grad:-.25}),mesh(geo(f),fill===null?dark:honey,{kind:fill===null?'matte':'glow',seed}));}
+/* ring of masonry between y0 and y1 (radius r0 -> r1); only stones that face the viewer. skip(angle,y) leaves a hole */
+/* a stone without its hidden back and foot */
+function brick(w,h,d,k){const X=w/2,Y=h/2,Z=d/2,x=X*k,z=Z*k,a=[-X,-Y,Z],b=[X,-Y,Z],c=[x,Y,z],e=[-x,Y,z],B=[X,-Y,-Z],C2=[x,Y,-z],E2=[-x,Y,-z],A2=[-X,-Y,-Z],v=[],q=(p,r,s,t)=>v.push(...p,...r,...s,...p,...s,...t);q(a,b,c,e);q(b,B,C2,c);q(A2,a,e,E2);q(e,c,C2,E2);return geo(v);}
+export function ringwall(r0,r1,y0,y1,rows,n,cols,{seed=1,skip=()=>false,d=.16,back=-.45,core='#2b2c38',kind}={}){const q=rng(seed),g=group(mesh(loft([{y:y0,rx:r0*.95,rz:r0*.95},{y:y1,rx:r1*.95,rz:r1*.95}],{n:12}),core)),H=(y1-y0)/rows;for(let j=0;j<rows;j++)for(let i=0;i<n;i++){const a=(i+(j%2)*.5)/n*6.283,y=y0+H*(j+.5),R=r0+(r1-r0)*(j+.5)/rows;const x=q(),c=q(),o=q();if(Math.cos(a)<back||skip(a>3.1416?a-6.2832:a,y))continue;const w=2*Math.sin(3.1416/n)*(R+d*.5);g.add(place(mesh(brick(w*.93,H*.9,d*(1+x*.9),.95),cols[Math.floor(c*cols.length)],{seed:i+j*31+seed,jit:.13,grad:.25}),[Math.sin(a)*R,y,Math.cos(a)*R],[0,a,(o-.5)*.05]));}return g;}
+export function merlons(R,y,n,h,c,{seed=1,back=-.5,skip=()=>false}={}){const g=group(),q=rng(seed);for(let i=0;i<n;i++){const a=i/n*6.283,k=q();if(Math.cos(a)<back||skip(i))continue;g.add(place(mesh(box(R*3.1/n,h*(.8+.35*k),R*.17,{top:.86}),c,{seed:i+seed,jit:.14}),[Math.sin(a)*R,y+h*.45,Math.cos(a)*R],[0,a,(k-.5)*.12]));}return g;}

@@ -57,6 +57,12 @@ var BGS=[
   {id:'s-apr',name:'Fool\'s Fair',need:'sea',sea:1},
   {id:'s-may',name:'The Lost Greenhouse',need:'sea',sea:1},
   {id:'s-jun',name:'Last Light Bay',need:'sea',sea:1},
+  {id:'s-jul',name:'Sunflower Kingdom',need:'sea',sea:1},
+  {id:'s-aug',name:'Castle Cove',need:'sea',sea:1},
+  {id:'s-sep',name:'The Paper Library',need:'sea',sea:1},
+  {id:'s-oct',name:'The Haunted Theatre',need:'sea',sea:1},
+  {id:'s-nov',name:'Cabin in the Mist',need:'sea',sea:1},
+  {id:'s-dec',name:'Candlelight Forest',need:'sea',sea:1},
   {id:'q-body',name:'Summit of Gold',need:'adv',adv:'body',look:'dawn'},
   {id:'q-mind',name:'Emerald Starfall',need:'adv',adv:'mind',look:'stars'},
   {id:'q-craft',name:'Blue Flame Forge',need:'adv',adv:'craft',look:'forge'},
@@ -107,6 +113,12 @@ var PET_T=10,PET_G=20,PET_GIFT={
   serpent:['weapon','Stormcoil Staff','Hums before the thunder does.'],phoenix:['chest','Dawnfeather Robe','For everyone who started over.'],
   's-jan':['boots','Everfrost Boots','They know the way, even through snow.'],'s-feb':['trinket','Honest Mirror','It only shows how far you have come.'],'s-mar':['chest','Stormwool Cloak','Warm, waterproof and slightly electric.'],
   's-apr':['helm','Bells of the Long Way','You can hear him coming. He is fine with that.'],'s-may':['legs','Gardener Leggings','Good knees. Lots of pockets.'],'s-jun':['weapon','First Light Blade','Always up before you are.'],
+  's-jul':['trinket','Honeycomb Charm','Sweet, simple and finally finished.'],
+  's-aug':['chest','Open Gate Plate','Strong on the outside. The door is not locked.'],
+  's-sep':['weapon','Rough Draft Spear','Not perfect. Very pointy.'],
+  's-oct':['helm','Spotlight Hood','Everyone may look now.'],
+  's-nov':['boots','Quilted Boots','All the warmth of bed, and you can walk in them.'],
+  's-dec':['legs','Snowtrail Leggings','They have already left.'],
   dragon:['trinket','Hoardkeeper Amulet','The first thing it ever gave away.'],kraken:['weapon','Voidtide Spear','From very deep down, with love.']};
 function petBonds(un){return COMP.LIST.filter(function(c){return un.indexOf(c.id)>=0&&petLv(c.id)>=PET_MAX;}).map(function(c){return c.id;});}
 function petBond(id){var b=COMP.boostOf(id)||{},o={};Object.keys(b).forEach(function(k){o[k]=Math.round(b[k]*petMult(PET_MAX)*5)/10;});return o;}
@@ -148,6 +160,12 @@ var PET_BIO={
   's-apr':'Knows every shortcut in the kingdom and has stopped taking them. Still cheats at cards.',
   's-may':'Waters one flower a day. Has never once been in a hurry, and somehow it all gets done.',
   's-jun':'Gets up before the sun, mostly to tell the sun it is late. Naps like a professional.',
+  's-jul':'Used to fly to four hundred flowers a day and visit none of them. Now does one, properly, and naps.',
+  's-aug':'Carries a castle on his back and keeps the door open these days. Offers you a claw. Mind the claw.',
+  's-sep':'Folded out of plan number four hundred and twelve. A little crooked, and he flies just fine.',
+  's-oct':'Hid behind the curtain for ninety years. Now bows after everything, including breakfast.',
+  's-nov':'Still loves a blanket, but wears it as a cape now. Hugs last four minutes at least.',
+  's-dec':'Had a hundred clocks and never knew what time it was. Kept one. It is always right.',
   dragon:'Sleeps on a pile of gold and calls it cardio. Counts every coin twice, just to be sure.',
   kraken:'An ancient horror from past the edge of the map, here mostly for the vibes. Has eight arms and still asks you to carry the loot.'
 };

@@ -23,7 +23,13 @@ var COMP = (function () {
     { id: 's-mar', sea: 'March', boost: { spd: 8 }, name: 'Little Thunder', kind: 'animal', title: 'Friend in All Weather', desc: 'A lamb with a thundercloud for a coat.', unlockAt: 1e9, oldAt: 1e9 },
     { id: 's-apr', sea: 'April', boost: { crit: 3, shop: 3 }, name: 'Honest Trick', kind: 'animal', title: 'The Long Way Round', desc: 'A two-tailed fox who gave up cheating.', unlockAt: 1e9, oldAt: 1e9 },
     { id: 's-may', sea: 'May', boost: { xp: 5 }, name: 'Little Garden', kind: 'animal', title: 'Keeper of Small Things', desc: 'A tortoise with a tidy garden on its back.', unlockAt: 1e9, oldAt: 1e9 },
-    { id: 's-jun', sea: 'June', boost: { atk: 4, heal: 10 }, name: 'Sun Cub', kind: 'animal', title: 'Up Before the Sun', desc: 'A small stone lion that is always warm.', unlockAt: 1e9, oldAt: 1e9 }
+    { id: 's-jun', sea: 'June', boost: { atk: 4, heal: 10 }, name: 'Sun Cub', kind: 'animal', title: 'Up Before the Sun', desc: 'A small stone lion that is always warm.', unlockAt: 1e9, oldAt: 1e9 },
+    { id: 's-jul', sea: 'July', boost: { xp: 4, spd: 4 }, name: 'Little Hum', kind: 'animal', title: 'One Thing at a Time', desc: 'A round little bee who finishes one flower before the next.', unlockAt: 1e9, oldAt: 1e9 },
+    { id: 's-aug', sea: 'August', boost: { def: 8 }, name: 'Little Shell', kind: 'animal', title: 'Never Alone', desc: 'A small crab who opened the door of his castle.', unlockAt: 1e9, oldAt: 1e9 },
+    { id: 's-sep', sea: 'September', boost: { crit: 4 }, name: 'Paper Plan', kind: 'animal', title: 'Started Anyway', desc: 'A folded paper crane who flies with a crooked wing.', unlockAt: 1e9, oldAt: 1e9 },
+    { id: 's-oct', sea: 'October', boost: { atk: 4, crit: 2 }, name: 'Little Encore', kind: 'animal', title: 'Loudest in the Room', desc: 'A small bat who learned to like the light.', unlockAt: 1e9, oldAt: 1e9 },
+    { id: 's-nov', sea: 'November', boost: { hp: 8 }, name: 'Patches', kind: 'animal', title: 'Out of Bed Anyway', desc: 'A bear cub wearing the last piece of the blanket.', unlockAt: 1e9, oldAt: 1e9 },
+    { id: 's-dec', sea: 'December', boost: { xp: 6, gold: 4 }, name: 'Right Now', kind: 'animal', title: 'No Better Day', desc: 'A young reindeer whose clock only says: now.', unlockAt: 1e9, oldAt: 1e9 }
   ];
   for (var i = 0; i < LIST.length; i++) LIST[i].hint = LIST[i].sea ? 'Beat the boss of ' + LIST[i].sea : LIST[i].unlockAt ? 'Earn ' + LIST[i].unlockAt + ' achievements' : 'Starter companion';
 
