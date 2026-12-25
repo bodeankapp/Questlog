@@ -19,7 +19,7 @@ console.log('on open:',await bub());
 console.log('stage bubble gone:',await p.evaluate(()=>!document.querySelector('.stage3d .hbub, .stage3d .cbub')));
 console.log('placement:',await p.evaluate(()=>{const e=document.getElementById('cbub').getBoundingClientRect(),n=document.querySelector('.nav>div').getBoundingClientRect();return (getComputedStyle(document.getElementById('cbub')).position)+', '+(e.bottom<=n.top?'above the menu':'over the menu')+', '+(Math.abs((e.left+e.right)/2-innerWidth/2)<2?'centered':'off-center')+', has companion: '+!!document.querySelector('#cbub .cbub-av img');}));
 await tab('weekly');await p.waitForTimeout(200);await tab('monthly');await p.waitForTimeout(200);console.log('switch while showing:',await bub(),'| new shows:',await shows());
-await p.evaluate(()=>toast('+5 Forge shards, +3 gold'));await p.waitForTimeout(300);
+await p.evaluate(()=>toast('+5 shards, +3 gold'));await p.waitForTimeout(300);
 console.log('toast and box:',await p.evaluate(()=>{const t=document.getElementById('toast').getBoundingClientRect(),e=document.getElementById('cbub').getBoundingClientRect();return t.bottom<=e.top?'toast sits above the box':'overlap';}));
 await p.evaluate(()=>{clearTimeout(BUB.t);BUB.t=setTimeout(bubHide,BUB_SHOW);});await tab('daily');await p.waitForTimeout(3500);console.log('after 3 seconds:',await bub());
 for(const k of ['monthly','weekly','daily']){await tab(k);await p.waitForTimeout(150);}console.log('switching tabs:',await bub(),'| new shows:',await shows());

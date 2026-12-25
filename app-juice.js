@@ -177,7 +177,7 @@ function critGold(){return Math.max(8,Math.round(8*goldLf()));}
 function juiceTick(key,done,xp,daily){if(!done){JT.pend=null;return;}
   var c=critDay(),p={xp:xp||0,crit:'',fin:0};
   if(c.ids.length<CRIT_MAX&&c.ids.indexOf(key)<0&&critHit(c.d,key)){c.ids.push(key);
-    if(unlocked('forge')&&hashStr(key+c.d)%2){state.shards+=CRIT_SH;p.crit='+'+CRIT_SH+' forge shards';}else{var g=critGold();state.gold+=g;p.crit='+'+g+' gold';}}
+    if(unlocked('forge')&&hashStr(key+c.d)%2){state.shards+=CRIT_SH;p.crit='+'+CRIT_SH+' shards';}else{var g=critGold();state.gold+=g;p.crit='+'+g+' gold';}}
   if(daily&&!c.fin){var hs=agenda(c.d).all.filter(function(i){return i.t==='h';});if(hs.length&&hs.every(function(i){return i.done;})){c.fin=1;p.fin=hs.length;}}
   JT.pend=p;}
 function jLayer(){var e=document.getElementById('jfx');if(!e){e=jEl('jfx');e.id='jfx';document.body.appendChild(e);}return e;}

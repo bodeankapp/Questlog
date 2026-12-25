@@ -113,7 +113,7 @@ function hintPlace(){if(!HINT.el||HINT.el.hidden)return;var t=hintTarget();if(!t
 window.addEventListener('scroll',hintPlace,{passive:true});window.addEventListener('resize',hintPlace);
 
 /* ---------- two first jobs on the Notepad of a new player ----------
-   They lead to the Quests page and the Dungeon and tick themselves once it really happened, with some gold and shards (together enough for the first upgrade +1 when the Forge opens). An ordinary task with go = quest | boss */
+   They lead to the Quests page and the Dungeon and tick themselves once it really happened, with some gold and shards (together enough for the first upgrade +1 when gear upgrades open). An ordinary task with go = quest | boss */
 var FIRST_GOLD=25,FIRST_SH=10,FIRST=[['quest','Start your first quest','plan'],['boss','Beat the first boss','dungeon']];
 function firstDone(k){return k==='boss'?state.bossesDefeated.length>0:advRuns().length>0||adv().done.length>0;}
 function firstJobs(){FIRST.forEach(function(f){if(!firstDone(f[0])&&!state.tasks.some(function(x){return x.go===f[0];}))state.tasks.push({id:rid(),title:f[1],date:today(),done:false,size:'q',tmin:0,subs:[],go:f[0]});});}

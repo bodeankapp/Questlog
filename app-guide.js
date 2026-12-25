@@ -18,9 +18,9 @@ var INTRO={
     'A first win pays XP, gold and a chest with gear. Each of the nine big bosses drops a key piece. The whole key wakes the Warden of the door on the roof, at level 99. Beat him and the next realm opens.']},
   hero:{t:'Your hero',b:[
     'Tap a gear slot to swap what you\'re wearing. When you compare, green is better and red is worse. A green level number means there is something better in Storage. Chests and boss wins drop loot into Storage.',
-    'Skills grow from the habits you tag with them. Forge shards upgrade your gear: break gear you do not need, and use the shards to level up what you wear. Your companion gives a bonus.']},
+    'Skills grow from the habits you tag with them. Shards make your gear stronger: tap a piece you wear and put them in. You get them from tasks and from breaking gear you do not need. The better kinds come from Ultras, Legendaries and the bigger chests. Your companion gives a bonus.']},
   shop:{t:'The Shop',b:[
-    'Spend gold on gear, potions and forge shards. You earn gold from quests, chests and bosses.',
+    'Spend gold on gear, potions and shards. You earn gold from quests, chests and bosses.',
     'Gear changes every day, shards restock every Monday.',
     'Short on gold? Sell gear you don\'t need from Storage on the Hero tab.']},
   journal:{t:'Journal',b:[
@@ -66,7 +66,7 @@ var GUIDE_RULES=[
     'Everything you finish pays, always. On a monster day the extra XP counts for a little less, so marking it all Epic is no shortcut. Showing up tomorrow is.',
     'Three or more habits today? Do four out of five (or all of a short list) and the daily chest on your progress bar opens right away. One a day.',
     'The daily bounty on Home is one small goal from what you already planned. Finish it for a small chest. Miss it and nothing happens.',
-    'Gold comes with every bit of XP. Tasks and events also drop forge shards, with a daily limit.']],
+    'Gold comes with every bit of XP. Tasks and events also drop shards, with a daily limit.']],
   ['Streaks',[
     'Your daily streak grows on the first open of each day. One missed day will not end it, once every '+GRACE_GAP+' days. Two becomes a habit.',
     'Every new day brings a small streak chest. After 7, 14 and 30 days in a row you get a special one, and they keep coming. The longer the streak, the better the chest.',
@@ -107,7 +107,7 @@ var TIP_MAX=3,TIPS={
     ['.qp-f','Too much?','Open a quest to change the days or pause it. Nothing gets lost.']],
   projects:[['[data-act="pj-new"]','Projects','For big jobs, like moving house. Split it into tasks and tick them off.']],
   hero:[
-    ['.hstage .hs-l','Your gear','Tap a slot to swap what you wear.'],
+    ['.hstage .hs-l','Your gear','Tap a slot to swap what you wear or make it stronger.'],
     ['.hs-pow','Gear power','Higher is stronger. Tap it for all your stats and skills.'],
     ['.hd-store','Storage','Everything you win lands here.']],
   store:[
@@ -115,9 +115,6 @@ var TIP_MAX=3,TIPS={
     ['.sel-h','Spring cleaning','Hold an item, tap the others, then sell or break them together.']],
   sets:[
     ['.st-c','Full sets','Six pieces that belong together. Tap one to see how to win each piece.']],
-  forge:[
-    ['.fg-a','On the anvil','Pick a piece above and feed it shards. Every shard is XP, and it can grow as high as you are.'],
-    ['.fg-g','Three kinds of shards','The rarer the shard, the more XP it gives. An arrow melts some into a better one.']],
   shop:[
     ['.stack .card','Potions','Used by themselves in a boss fight. Handy for the big ones.'],
     ['[data-act="buy-gear"]','Gear for sale','New gear every day. Gold comes from habits, bosses and chests.']],
@@ -158,7 +155,7 @@ document.addEventListener('click',function(e){if(state&&e.target.closest&&e.targ
 
 /* which page is on screen */
 function introKey(){if(ui.tab==='more')return ui.sub==='projects'&&ui.projId?'':ui.sub||'more';if(ui.tab==='plan')return 'plan';
-  if(ui.tab==='dungeon')return unlocked('dungeon')&&ui.arena==null?'dungeon':'';if(ui.tab==='hero')return ui.sub==='forge'&&!unlocked('forge')?'':ui.sub||'hero';return '';}
+  if(ui.tab==='dungeon')return unlocked('dungeon')&&ui.arena==null?'dungeon':'';if(ui.tab==='hero')return ui.sub||'hero';return '';}
 /* an intro never lands on top of a chest, a level-up, a card or any window */
 function introBlocked(){return SKIP_INTRO||!state||!state.onb||!!gateView()||TR.on||!!state.tour&&ui.tab==='home'||SHEET.open||!!document.getElementById('lvup')||!!LVHOLD||!!ui.modal||!!ui.form||!!ui.evForm||!!ui.fighting||!!ui.streakNew&&!STK_SKIP||
   (typeof CEL!=='undefined'&&(CEL.on||CEL.q.length>0&&!state.tickHint))||(typeof JC!=='undefined'&&!!JC.el)||(typeof JT!=='undefined'&&JT.q.length>0)||(typeof TW!=='undefined'&&TW.on&&(TW.busy||state.climb<towerPos()))||!!document.querySelector('.modal,#updp,#toast.show,#jfx .j-crit');}

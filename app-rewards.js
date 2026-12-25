@@ -49,7 +49,7 @@ function checkAch(){if(checking||!state)return;checking=true;
   }finally{checking=false;}}
 
 /* ---------- quest actions ---------- */
-function toggleRec(id){var q=byId(id);if(!q)return;sfzProcess();var mc=q.kind==='monthly'&&monthChest(today().slice(0,7)).tick;
+function toggleRec(id){var q=byId(id);if(!q)return;sfzProcess();var mc=q.kind==='monthly'&&q.lock&&monthChest(today().slice(0,7)).tick;
   if(lockOn(q)){toast('Locked: '+lockInfo(q).msg);return;}
   if(isDone(q)){award(potSk(q,qStats(q)),-potBack(q,q.lastXp),'Undid: '+q.title);state.gold=Math.max(0,state.gold-(q.lastGold||0));q.lastGold=0;
     if(q.undo&&q.undo.day===q.lastDone){q.streak=q.undo.streak;q.lastDone=q.undo.lastDone;q.graceAt=q.undo.graceAt;q.undo=null;}else{q.streak=Math.max(0,q.streak-1);q.lastDone=q.streak>0?prevOf(q):null;}q.lastXp=0;state.totalCompleted=Math.max(0,state.totalCompleted-1);actRemove('q'+q.id);}
@@ -197,10 +197,10 @@ var GXP_CAP=30;
 function xpFor(o,kind){var band=Math.min(9,Math.floor((lvl()-1)/10));return Math.max(1,Math.round(shFor(o,kind)*(1.5+band*0.28)*cbm('xp')*100)/100);}
 function hm(t,m){var h=+t.slice(0,2)*60+ +t.slice(3,5)+m;h=Math.min(h,1439);return pad(Math.floor(h/60))+':'+pad(h%60);}
 function durTxt(m){return m<60?m+' min':(m%60?Math.floor(m/60)+' h '+(m%60)+' min':(m/60)+' h');}
-function shardToggle(o,label){ // tasks and events give Forge shards plus a little overall XP (no skill XP)
+function shardToggle(o,label){ // tasks and events give shards plus a little overall XP (no skill XP)
   xpToggle(o,label);
   var t=today(),g=state.shDay&&state.shDay.day===t?state.shDay:{day:t,n:0};
-  if(o.done){var give=Math.min(shFor(o,label),Math.max(0,SH_CAP-g.n));if(give>0){var gg=taskGold(give);state.shards+=give;g.n+=give;state.shDay=g;o.sh=give;o.shDay=t;o.gold=gg;state.gold+=gg;toast('+'+give+' Forge shards, +'+gg+' gold'+(o.gxp?'':' · daily XP limit reached'));}else toast('Daily shard limit reached ('+SH_CAP+')');}
+  if(o.done){var give=Math.min(shFor(o,label),Math.max(0,SH_CAP-g.n));if(give>0){var gg=taskGold(give);state.shards+=give;g.n+=give;state.shDay=g;o.sh=give;o.shDay=t;o.gold=gg;state.gold+=gg;toast('+'+give+' shards, +'+gg+' gold'+(o.gxp?'':' · daily XP limit reached'));}else toast('Daily shard limit reached ('+SH_CAP+')');}
   else if(o.sh){var bk=Math.min(state.shards,o.sh);state.shards-=bk;state.gold=Math.max(0,state.gold-(o.gold||0));o.gold=0;if(o.shDay===g.day){g.n=Math.max(0,g.n-bk);state.shDay=g;}o.sh=0;o.shDay='';}
   if(typeof juiceTick==='function')juiceTick(o.uid?'g'+o.uid:(label==='Task'?'t':'e')+o.id,!!o.done,o.gxp||0);}
 function goldLf(){return LOOT.levelFactor(lvl());} /* gold grows with level like gear prices do */
@@ -226,7 +226,7 @@ function shardPrice(i){var u=shardUnit(),p=SHSTOCK[i].n*u*[1,6,32][i];return Mat
 function buyShard(i){shardSync();var d=SHSTOCK[i];if(!d)return;if(lvl()<d.lv){toast('Unlocks at level '+d.lv);return;}if(state.shardShop.b[i]>=d.max){toast('Sold out until Monday');return;}var p=shardPrice(i);if(state.gold<p){toast('Not enough gold');return;}
   state.gold-=p;state.shardShop.b[i]++;state[TIERK[i]]+=d.n;toast('+'+d.n+' '+TIERN[i].toLowerCase());commit();}
 function shardShopHtml(){shardSync();var mon=new Date(weekMon(today())+'T12:00:00');mon.setDate(mon.getDate()+7);var left=Math.max(1,Math.round((mon-new Date())/864e5));
-  return '<div class="sech"><span class="cap">Forge shards</span><span class="cap">restocks Monday, in '+left+(left===1?' day':' days')+'</span></div><div class="stack">'+SHSTOCK.map(function(d,i){var rest=d.max-state.shardShop.b[i],p=shardPrice(i),out=rest<=0,lock=lvl()<d.lv;
+  return '<div class="sech"><span class="cap">Shards</span><span class="cap">restocks Monday, in '+left+(left===1?' day':' days')+'</span></div><div class="stack">'+SHSTOCK.map(function(d,i){var rest=d.max-state.shardShop.b[i],p=shardPrice(i),out=rest<=0,lock=lvl()<d.lv;
     if(lock)return '<div class="card muted"><div class="row sp"><b>'+d.n+' '+TIERN[i].toLowerCase().replace(d.n===1?'shards':'-','shard')+'</b><span class="small num">Unlocks at level '+d.lv+'</span></div></div>';
     return '<div class="card"><div class="row sp"><b>'+gemSvg(i,18)+d.n+' '+TIERN[i].toLowerCase().replace(d.n===1?'shards':'-','shard')+'</b><span class="small muted num">'+(out?'sold out':rest+' left this week')+'</span></div><div class="row" style="margin-top:8px"><button class="btn sm'+(out||state.gold<p?' ghost':' pri')+'" data-act="buy-shard" data-id="'+i+'"'+(out||state.gold<p?' disabled':'')+'>Buy for '+p+' gold</button></div></div>';}).join('')+'</div>';}
 function buyGear(id){shopSync();var it=shopStock().filter(function(x){return x.id===id;})[0];if(!it||state.shop.sold.indexOf(id)>=0)return;var p=shopPrice(it);
@@ -234,10 +234,10 @@ function buyGear(id){shopSync();var it=shopStock().filter(function(x){return x.i
   state.gold-=p;state.shop.sold.push(id);bagAdd(it);toast('Bought '+it.name);commit();}
 function buyPot(k){var P=POTS[k];if(!P)return;if(state.potions[k]>=POTMAX){toast('You can carry '+POTMAX);return;}if(state.gold<potPrice(k)){toast('Not enough gold');return;}
   state.gold-=potPrice(k);state.potions[k]++;toast('Bought '+P.name);commit();}
-/* 3 perfect weeks, and then the tick on a monthly goal opens it. No monthly goal? Then the weeks are enough: nobody needs one for a chest.
+/* a surprise after 3 perfect weeks. Nobody is told to go for it: it is only a goal for who chose the monthly goal "3 perfect weeks" (q.lock), and then ticking that goal opens it.
    Once the month is over nothing can be ticked any more, so an earned chest then comes by itself and is never lost */
-function monthChest(ym){var w=perfWeeks(ym),opened=!!(state.mchests&&state.mchests[ym]),g=ym===today().slice(0,7)?state.quests.filter(function(q){return q.kind==='monthly';}):[],tick=w>=3&&!opened&&g.length>0&&!g.some(isDone);
-  return {ym:ym,weeks:Math.min(w,3),opened:opened,tick:tick,eligible:w>=3&&!opened&&!tick,reason:opened?'Opened':tick?'Tick off a monthly goal to unlock it.':w>=3?'Ready to open!':'Earn 3 perfect weeks ('+w+'/3). A perfect week has 5 perfect days.'};}
+function monthChest(ym){var w=perfWeeks(ym),opened=!!(state.mchests&&state.mchests[ym]),g=ym===today().slice(0,7)?state.quests.filter(function(q){return q.kind==='monthly'&&q.lock;}):[],tick=w>=3&&!opened&&g.length>0&&!g.some(isDone);
+  return {ym:ym,weeks:Math.min(w,3),opened:opened,tick:tick,eligible:w>=3&&!opened&&!tick,reason:opened?'Opened':tick?'Tick off your goal to unlock it.':w>=3?'Ready to open!':'Earn 3 perfect weeks ('+w+'/3). A perfect week has 5 perfect days.'};}
 function prevMonth(ym){var y=+ym.slice(0,4),m=+ym.slice(5,7)-1;if(m<1){m=12;y--;}return y+'-'+pad(m);}
 function monthName(ym){return ['January','February','March','April','May','June','July','August','September','October','November','December'][+ym.slice(5,7)-1]+' '+ym.slice(0,4);}
 function openMonthChest(ym){var st=monthChest(ym);if(!st.eligible)return;

@@ -70,7 +70,7 @@ function openBounty(d){var b=state.bounty,ix=b?b.open.indexOf(d):-1;if(ix<0)retu
   state.gold+=g;ex.push('+'+g+' gold');
   if(k&&P[k]<POTMAX){P[k]++;ex.push('+1 '+POTS[k].name.toLowerCase());}
   else if(r>=0.8){var it=LOOT.rollChest(lvl(),heroStats().luck,null,null,DAYMODS);if(it.rarity==='legendary')state.legendaryFound=true;bagAdd(it);ids.push(itemId(it));}
-  else{var s=2+Math.floor(Math.random()*4);state.shards+=s;ex.push('+'+s+' forge shards');}
+  else{var s=2+Math.floor(Math.random()*4);state.shards+=s;ex.push('+'+s+' shards');}
   ui.modal={type:'loot',ids:ids,title:'Bounty chest',note:ex.join(', ')};commit();}
 
 /* ---------- fired up: +3% attack per thing done today, until midnight. Only in boss fights: the Hero page shows the plain stats ---------- */

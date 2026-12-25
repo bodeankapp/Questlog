@@ -123,7 +123,7 @@ function hCard(id,w,name){var d=SETS.get(id),c=hRun(id,w),k=id+':'+w,p=c?hPct(c)
 /* the missing pieces in the window of a set, what runs first */
 function hList(id){var d=SETS.get(id),z=SETS.index(id),b=BOSS.BOSSES[z],f=setFloors(id),have=SETS.have(id,setRefs()),h='',plain=function(w,t,btn){var it=setItem(id,hSlot(id,w));return '<div class="hu" style="--sc:'+d.color+'"><div class="hu-h">'+hPic(id,w,0)+'<div><small>'+HNAME[w]+'</small><b>'+esc(it.name)+'</b><p>'+t+'</p></div>'+(btn||'')+'</div></div>';};
   HWAYS.filter(function(w){return !have[hSlot(id,w)];}).sort(function(a,b){return !!hRun(id,b)-!!hRun(id,a);}).forEach(function(w){h+=hCard(id,w);});
-  if(!have[hSlot(id,'find')])h+=plain('find','It lies in a daily, weekly or monthly chest somewhere.')+(unlocked('forge')?'<button class="btn'+(shHave(2)>=HBUY?' pri':'')+' full hu-buy"'+(shHave(2)>=HBUY?'':' disabled')+' data-act="'+(ui.hAsk==='f'+id?'h-buy':'h-ask')+'" data-id="'+(ui.hAsk==='f'+id?'':'f')+id+'">'+(ui.hAsk==='f'+id?'Yes, use them':'Or forge it')+' <span class="num">'+(shHave(2)>=HBUY?HBUY:shHave(2)+'/'+HBUY)+'</span>'+gemSvg(2,16)+'</button>':'');
+  if(!have[hSlot(id,'find')])h+=plain('find','It lies in a daily, weekly or monthly chest somewhere.')+(unlocked('forge')?'<button class="btn'+(shHave(2)>=HBUY?' pri':'')+' full hu-buy"'+(shHave(2)>=HBUY?'':' disabled')+' data-act="'+(ui.hAsk==='f'+id?'h-buy':'h-ask')+'" data-id="'+(ui.hAsk==='f'+id?'':'f')+id+'">'+(ui.hAsk==='f'+id?'Yes, use them':'Or make it')+' <span class="num">'+(shHave(2)>=HBUY?HBUY:shHave(2)+'/'+HBUY)+'</span>'+gemSvg(2,16)+'</button>'+swapBtn(2,HBUY):'');
   if(!have[d.crown])h=plain('hunt','Beat '+esc(b1(b.name))+' on floor '+f[f.length-1]+'.',bUnlocked(z)?'<button class="btn sm" data-act="enter" data-id="'+z+'">Go</button>':'')+h;
   return h?'<div class="hus">'+h+'</div>':'';}
 /* ---------- shards and gear XP ----------
@@ -204,26 +204,14 @@ function gEnd(){clearTimeout(GH.t);if(GH.n)commit();GH.t=0;GH.id='';setTimeout(f
 document.addEventListener('pointerdown',function(e){var b=e.target.closest&&e.target.closest('[data-act="gx"]');if(!b||b.disabled)return;GH.id=b.closest('.gx').dataset.g;GH.k=+b.dataset.k;GH.n=0;clearTimeout(GH.t);GH.t=setTimeout(gHold,380);});
 ['pointerup','pointercancel','blur'].forEach(function(n){window.addEventListener(n,function(){if(GH.t)gEnd();});});
 window.addEventListener('contextmenu',function(e){if(e.target.closest&&e.target.closest('.gx-s'))e.preventDefault();});
-function hBuy(id){var r;if(!setsOpen()||!setOpened(id)||hOwn(id,'find')||shHave(2)<HBUY)return;state.shards3-=HBUY;ui.hAsk='';r=setGive(id,hSlot(id,'find'));if(r)ui.modal={type:'loot',kind:'quest',ids:[itemId(r)],title:'Forged',note:SETS.get(id).name+' set '+setN(id)+' of 6',juiced:true};if(typeof jBuzz==='function')jBuzz([30,60,90]);commit();}
+function hBuy(id){var r;if(!setsOpen()||!setOpened(id)||hOwn(id,'find')||shHave(2)<HBUY)return;state.shards3-=HBUY;ui.hAsk='';r=setGive(id,hSlot(id,'find'));if(r)ui.modal={type:'loot',kind:'quest',ids:[itemId(r)],title:'Made by you',note:SETS.get(id).name+' set '+setN(id)+' of 6',juiced:true};if(typeof jBuzz==='function')jBuzz([30,60,90]);commit();}
 
-/* ---------- the Forge: the shards, one piece on the anvil with two things to do, and what can be broken ---------- */
-var FGSL=['weapon','helm','chest','legs','boots','trinket'],FGFROM=['Tasks, common gear','Ultras, weekly chests','Legendaries, monthly and boss chests'],FGFOR=['100 XP for your gear, and upgrade +1','1,000 XP, and upgrade +2','6,000 XP, and upgrade +3'];
+/* ---------- shards are used in the window of a piece of gear: there is no page for them ---------- */
 function fgCan(sl){var r=state.equipped[sl];return !!r&&(!!gPlan(r)||(r.up|0)<3&&shHave(upTier(r))>=upCost(r));}
-function fgSlot(){var w=FGSL.filter(function(s){return state.equipped[s];});return w.indexOf(ui.fgSel)>=0?ui.fgSel:w.filter(fgCan)[0]||w[0]||'';}
-function fgGains(r,c){var L=lvl(),a=resolveItem(r,L).stats,b=resolveItem(c,L).stats;return ['atk','def','hp','spd','crit','luck'].filter(function(k){return (b[k]||0)>(a[k]||0)&&statV(k,a[k])!==statV(k,b[k]);}).slice(0,3).map(function(k){return '<span>'+stI(k)+'<b class="num">+'+statV(k,b[k]-a[k])+'</b></span>';}).join('');}
-function fgAnvil(sl){var r=state.equipped[sl],L=lvl(),it=resolveItem(r,L),n=Math.min(3,r.up|0),k=upTier(r),c=n<3?upCost(r):0,ok=shHave(k)>=c,u,x,nm=['','Greater','Ultra','Supreme'];if(n<3){u={};for(x in r)u[x]=r[x];u.up=n+1;}
-  return '<section class="fg-a" style="--rc:'+rc(it.rarity)+'"><button class="fg-p" data-act="eqsel" data-id="'+sl+'" aria-label="'+esc(it.name)+'">'+gearPic(it)+'</button><h3>'+esc(it.name)+'</h3><p><span class="is-r">'+rlabel(it.rarity)+'</span><span class="fg-st">'+['atk','def','hp'].filter(function(q){return it.stats[q];}).map(function(q){return '<span>'+stI(q)+'<b class="num">'+statV(q,it.stats[q])+'</b></span>';}).join('')+'</span></p>'+
-   gHtml(r,'e:'+sl)+
-   '<div class="fa-u"><div><b>'+(n<3?(r.mythic?'Make it '+nm[n+1]:'Upgrade +'+(n+1)):r.mythic?'Supreme':'Upgraded +3')+'</b><span class="pips" aria-label="Upgrade '+n+' of 3">'+[0,1,2].map(function(i){return '<i class="pip'+(i<n?' on':'')+'"></i>';}).join('')+'</span>'+(n<3?'<span class="fa-g">'+fgGains(r,u)+'</span>':'<small>It does not get better than this</small>')+'</div>'+
-    (n<3?'<button class="btn'+(ok?' pri':'')+'" data-act="upgrade" data-id="e:'+sl+'" aria-label="'+c+' '+TIERN[k].toLowerCase()+(ok?'':', you have '+shHave(k))+'">'+gemSvg(k,19)+'<span class="num">'+(ok?c:shHave(k)+' / '+c)+'</span></button>':'')+'</div>'+(r.mythic&&L>=99?prestigeHtml(r,'e:'+sl):'')+'</section>';}
-function forgeView(){if(!unlocked('forge'))return heroBar('Forge')+'<div class="card fg-lk">'+ANVIL+'<b>Opens at level '+UNLOCK.forge[0]+'</b><p class="muted small">Shards you earn until then are kept.</p></div>';
-  var sel=fgSlot(),how=ui.info&&ui.info.forgehow,
-    melt=function(i){var ok=shHave(i)>=CONV[i];return '<button class="fg-m'+(ok?' ok':'')+'" data-act="convert" data-id="'+i+'" aria-label="Melt '+CONV[i]+' '+TIERN[i].toLowerCase()+' into 1 '+TIERN[i+1].toLowerCase()+(ok?'':', you have '+shHave(i))+'">'+pdIcon('M5 12h13M12.5 6l6 6-6 6',2.6)+'<span class="num">'+CONV[i]+' : 1</span></button>';};
-  return '<div class="fg">'+heroBar('Forge',infoBtn('forgehow'))+
-   '<div class="fg-g">'+[0,1,2].map(function(i){return '<div class="fg-s" aria-label="'+shHave(i)+' '+TIERN[i].toLowerCase()+'">'+gemSvg(i,40)+'<b class="num">'+shHave(i)+'</b><span>'+TIERN[i].split(' ')[0]+'</span></div>'+(i<2?melt(i):'');}).join('')+'</div>'+
-   (how?'<ul class="fg-how">'+[0,1,2].map(function(i){return '<li>'+gemSvg(i,20)+'<span><b>'+TIERN[i]+'</b><small>'+FGFOR[i]+'</small><small>From: '+FGFROM[i]+'</small></span></li>';}).join('')+'</ul>':'')+
-   (sel?'<div class="fg-t6" role="group" aria-label="What you wear">'+FGSL.map(function(sl){var r=state.equipped[sl],it=r&&resolveItem(r,lvl());return it?'<button class="gt" data-act="fg-sel" data-id="'+sl+'" aria-pressed="'+(sl===sel)+'" style="--rc:'+rc(it.rarity)+'" aria-label="'+esc(it.name)+'">'+gearPic(it)+'<span class="gt-l num">'+it.ilvl+'</span>'+'</button>':'<span class="gt none">'+pdIcon(SLOTIC[sl])+'</span>';}).join('')+'</div>'+fgAnvil(sel):'<p class="muted st-no">Wear something first, then it goes on the anvil.</p>')+
-   ''+'</div>';}
+/* short of a better kind, and enough of the one below it: one button swaps just what is missing. '' when there is nothing to swap */
+function swapBtn(k,need){var miss=need-shHave(k),n;if(k<1||miss<=0)return '';n=Math.min(miss,Math.floor(shHave(k-1)/CONV[k-1]));
+  if(n<1)return k>1?swapBtn(k-1,CONV[k-1]):'';
+  return '<button class="btn full swp" data-act="convert" data-id="'+(k-1)+':'+n+'" aria-label="Swap '+n*CONV[k-1]+' '+TIERN[k-1].toLowerCase()+' for '+n+' '+TIERN[k].toLowerCase()+'">Swap <span class="num">'+n*CONV[k-1]+'</span>'+gemSvg(k-1,16)+' for <span class="num">'+n+'</span>'+gemSvg(k,16)+'</button>';}
 
 document.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b||!state)return;var a=b.dataset.act,k=String(b.dataset.id||'').split(':');
   if(a==='h-go')hStart(k[0],k[1]);else if(a==='h-stop')hStop(k[0],k[1]);else if(a==='h-claim')hClaim(k[0],k[1]);else if(a==='h-tip')hPathAdd(k[0]);
@@ -232,6 +220,5 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-act]
   else if(a==='sel-t'&&ui.sel){var sid=b.dataset.id,sr=upRef(sid);if(!selOk(sr)){toast(sr&&sr.fav?'That is a favourite. It stays.':'Mythics and set pieces always stay.');return;}if(ui.sel[sid])delete ui.sel[sid];else ui.sel[sid]=1;ui.selAsk='';if(typeof jBuzz==='function')jBuzz(8);render();}
   else if(a==='sel-all'){var had=selList().length;ui.sel={};if(!had)state.inventory.filter(function(r){return selOk(r)&&(!ui.stSlot||slotOf(r)===ui.stSlot);}).forEach(function(r){ui.sel[itemId(r)]=1;});ui.selAsk='';render();}
   else if(a==='sel-sell'||a==='sel-brk'){var sk=a==='sel-sell'?'s':'b',sl=selList();if(!sl.length)return;if(ui.selAsk!==sk){ui.selAsk=sk;render();return;}selEnd();
-    if(sk==='b')brkDo(sl);else{var sg=sl.reduce(function(t,r){return t+salvageValue(r);},0);state.inventory=state.inventory.filter(function(r){return sl.indexOf(r)<0;});state.gold+=sg;toast('Sold '+sl.length+(sl.length===1?' item':' items')+' for '+fmtN(sg)+' gold');commit();}}
-  else if(a==='fg-sel'){ui.fgSel=b.dataset.id;ui.hAsk='';render();}});
+    if(sk==='b')brkDo(sl);else{var sg=sl.reduce(function(t,r){return t+salvageValue(r);},0);state.inventory=state.inventory.filter(function(r){return sl.indexOf(r)<0;});state.gold+=sg;toast('Sold '+sl.length+(sl.length===1?' item':' items')+' for '+fmtN(sg)+' gold');commit();}}});
 document.addEventListener('change',function(e){var t=e.target,c=t&&t.dataset&&t.dataset.path&&state&&hRun(t.dataset.path,'path');if(!c)return;hPathSet(c,t.value);commit();});
