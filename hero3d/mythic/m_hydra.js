@@ -38,7 +38,7 @@ export function stag(c,s=1){const q=[],T=(P,w=1)=>q.push(lit(pipe(P.map(p=>[p[0]
   const g=group(q);g.scale.setScalar(s);const h=live(g);h.o.userData.aura=true;return h;}
 const PAL={bark:'#4a382a',bark2:'#6b523a',bone:'#d9cda6',lo:'#1f9a62',hi:'#eafff0',glow:'#5dffa8',leaf:'#3fae6c'};
 /* the stag walks a ring round him; tan = which way it looks */
-export function walk(X,c,{r=1.12,y=.02,s=.62,w=.16,p0=.9,d=1}={}){const h=stag(c,s);X.put('root',h.o);X.ticks.push(t=>{const a=p0+d*t*w;h.o.position.set(Math.sin(a)*r,y+.02*Math.abs(Math.sin(t*2.2)),Math.cos(a)*r*.85);h.o.rotation.y=a+(d>0?0:PI);});}
+export function walk(X,c,{r=.98,y=.02,s=.54,w=.16,p0=.9,d=1}={}){const h=stag(c,s);X.put('root',h.o);X.ticks.push(t=>{const a=p0+d*t*w;h.o.position.set(Math.sin(a)*r,y+.02*Math.abs(Math.sin(t*2.2)),Math.cos(a)*r*.85);h.o.rotation.y=a+(d>0?0:PI);});}
 export function build(o){const X=kit(o),p=spot(o,1.0),e=seed(PAL);
   X.put('torso',cord(p,'#6b523a','#8dffc0'));place(e.o,p.at,null,p.k);X.put('torso',e.o);X.ticks.push(e.tick);walk(X,{lo:'#1f9a62',hi:'#c8ffdf'});
   X.fx('root',fx('mote',{color:'#eafff2',color2:'#3fe68c',n:16,at:[0,1.35,0],r:1.0,size:[2.1,1.8,1.8],speed:.45,scale:.85,seed:3}));
