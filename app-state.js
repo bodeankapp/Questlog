@@ -29,7 +29,7 @@ var ICONS={
 function loginDays(){var t=today(),l=state.login||{};return (l.last===t||l.last===FEAT.addDays(t,-1))?(l.streak||0):0;}
 function ic(n){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+ICONS[n]+'"/></svg>';}
 
-var state=null,ui={timerAlert:[],timerEdit:null,arena:null,fighting:false,vRot:true,tab:'home',sub:null,seg:'today',hGoal:'daily',qtab:'quest',pDate:null,pMonth:null,pYear:null,evForm:null,evMenu:null,evConfirm:null,form:false,formKind:null,editId:null,menuId:null,confirmId:null,modal:null,cq:'all',jDate:null,jEdit:null,jDraft:'',jMood:3,jTags:'',fPreset:'pomodoro',fStat:'mind',fLabel:'',importMsg:'',report:'',flash:false,openDone:false};
+var state=null,ui={timerAlert:[],timerEdit:null,arena:null,fighting:false,vRot:true,tab:'home',sub:null,seg:'today',hGoal:'daily',pDate:null,pMonth:null,pYear:null,evForm:null,evMenu:null,evConfirm:null,form:false,formKind:null,editId:null,menuId:null,confirmId:null,modal:null,cq:'all',jDate:null,jEdit:null,jDraft:'',jMood:3,jTags:'',fPreset:'pomodoro',fStat:'mind',fLabel:'',importMsg:'',report:'',flash:false,openDone:false};
 var checking=false,toastTimer=null,tick=null,winCache={};
 
 function $(s){return document.querySelector(s);}

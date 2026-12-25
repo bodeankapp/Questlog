@@ -79,9 +79,9 @@ function woLine(P,W,H){var v=P.l.map(function(p){return p[1];}),lo=Math.min.appl
   return '<svg class="wo-ln" viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" aria-hidden="true">'+(n>1?'<polyline points="'+pt.map(function(p){return p.join();}).join(' ')+'"/>':'')+'<circle cx="'+e[0]+'" cy="'+e[1]+'" r="4"/></svg>';}
 
 /* ---------- Tools, and the bar that leads back to a workout that is going on ---------- */
-function toolOf(id){return id==='workouts'||subHome(id)==='journal'?'tools':null;}
-function toolsView(){var c=state.wo&&state.wo.c,row=function(id,i,t,s){return '<li><button class="mrow" data-act="go" data-id="'+id+'">'+ic(i)+'<span style="display:grid;gap:2px;min-width:0"><span>'+t+'</span><span class="small muted">'+s+'</span></span><span class="chev">'+ic('chev')+'</span></button></li>';};
-  return backBar('Tools')+'<div class="card"><ul class="menu">'+row('workouts','dumb','Workouts',c?esc(c.n)+' is still open':'Plan your week · Log sets · Progress')+row('journal','journal','Journal','Write · Adventure log · Quotes')+'</ul></div>';}
+function toolOf(id){return id==='workouts'||id==='projects'||id==='suggest'||id==='oldq'||subHome(id)==='journal'?'tools':null;}
+function toolsView(){var c=state.wo&&state.wo.c,pj=state.projects.filter(function(p){return p.status!=='done';}).length,oq=oldQuests().length,row=function(id,i,t,s){return '<li><button class="mrow" data-act="go" data-id="'+id+'">'+ic(i)+'<span style="display:grid;gap:2px;min-width:0"><span>'+t+'</span><span class="small muted">'+s+'</span></span><span class="chev">'+ic('chev')+'</span></button></li>';};
+  return backBar('Tools')+'<div class="card"><ul class="menu">'+row('workouts','dumb','Workouts',c?esc(c.n)+' is still open':'Plan your week · Log sets · Progress')+row('journal','journal','Journal','Write · Adventure log · Quotes')+row('projects','folder','Projects',pj?pj+' to finish':'Big jobs in small tasks')+row('suggest','bulb','Quest ideas','Habits and goals picked for you')+(oq?row('oldq','quests','Old quests',oq+' still open'):'')+'</ul></div>';}
 function woBar(){var c=state.wo&&state.wo.c,t;if(!c||(ui.tab==='more'&&(ui.sub==='workouts'||ui.sub==='tools')))return '';t=woTicks(c);
   return '<button class="wo-bar" data-act="wo-open">'+ic('dumb')+'<span><b>'+esc(c.n)+'</b> '+t[0]+' of '+woPl(t[1],'set')+'</span><em>Continue</em></button>';}
 

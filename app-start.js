@@ -106,7 +106,7 @@ function s3Tap(e){var b=e.target.closest('[data-s3]');if(!b)return;var a=b.datas
   else if(a==='force'){S3.force=true;render();}}
 /* the plan: a few habits for this area that do not double the tiny quest. sp = still the title we gave it, see onbFinish */
 function s3Plan(areas,tiny){var sk=tiny&&tiny[3],l=onbSuggest({area:areas},{n:Math.max(S3_HABITS,areas.length),min:S3_MIN,skip:function(t){return !!sk&&sk.test(t);}}).map(function(h){var q=mk(h.kind,h.title,h.stat,h.effort);q.anchor=h.anchor;q.sp=q.title;return q;});
-  state.quests=l;state.onb=1;state.s3=today();state.s3p=1;state.tourDone=1;state.onbAnswers={goal:[],area:areas,time:[]};}
+  state.quests=l;state.onb=1;state.s3=today();state.s3p=1;state.tourDone=1;state.tour=1;/* the guided start on Home, app-onboard.js */state.onbAnswers={goal:[],area:areas,time:[]};}
 function s3Done(btn){if(S3.step!=='quest')return;var tiny=s3Tiny(),q=mk('daily',tiny[0],S3.area,1),pct=BOSS.progress(state.xp,lvlCap()).pct||0,r=btn.getBoundingClientRect();
   s3Plan(S3.areas.slice(),tiny);state.quests.unshift(q);S3.q=q;S3.t1=Date.now();
   ui.modal={type:'s3'};toggleRec(q.id);if(typeof JT!=='undefined')JT.pend=null; /* saved now; the level-up waits for the XP to land */
@@ -133,7 +133,7 @@ function s3Worn(){var m=ui.modal,id=m.ids[0],i=findBag(id);if(i<0){ui.modal=null
   s3Later(s3Home,jReduced()?5000:4200);} /* goes on by itself: no fourth tap needed */
 function s3Spin(){if(jReduced()||!V.inst||!V.inst.setAzimuth)return;var t0=0;requestAnimationFrame(function f(t){if(S3.step!=='worn'||!V.inst)return;t0=t0||t;var k=Math.min(1,(t-t0)/1300);V.inst.setAzimuth(-Math.PI*2*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f);});}
 function s3Home(){if(!S3.on)return;S3.homeAt=Date.now();ui.modal=null;streakSeen();/* day one has had its party */ui.tab='home';ui.sub=null;ui.hGoal='daily';s3Off();render();window.scrollTo(0,0);}
-/* Skip: straight to Home with a small plan and the pointer at the first checkbox, which gives the same level and chest */
+/* Skip: straight to Home with a small plan and the guided start, whose first tick gives the same level and chest */
 function s3Skip(){s3Plan(S3.areas.length?S3.areas.slice():['body','mind'],null);state.tickHint=1;streakSeen();s3Off();ui.tab='home';ui.hGoal='daily';commit();window.scrollTo(0,0);}
 
 /* ---------- later, on Home: one card at a time ---------- */

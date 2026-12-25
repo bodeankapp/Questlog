@@ -21,18 +21,15 @@ console.log('home has:',['Daily habits','Not due today (1)','Events today','Over
 await click('details.ndt>summary');await click('.todo .more');await full('home_menu');
 console.log('menu:',await p.evaluate(()=>[...document.querySelectorAll('.todo .row .btn')].map(b=>b.textContent).join('|')),'ndt open:',await p.evaluate(()=>document.querySelector('details.ndt').open));
 // event pointer goes to Plan agenda
-await click('.nb[data-id="plan"]');await click('.aq-old');await full('quests');
+await click('.nb[data-id="plan"]');await full('quests');
 const planTxt=await p.evaluate(()=>document.body.innerText);
 console.log('quests tab:',await p.evaluate(()=>document.querySelector('.phead h2').textContent),'daily habits here=',/DAILY HABITS/i.test(planTxt));
-// + Quest on Plan opens a quest form
-await click('[data-act="new"][data-kind="main"]');
-console.log('plan form: kind=',await p.evaluate(()=>document.querySelector('#f-kind').value),'label=',await p.evaluate(()=>document.querySelector('#f-ncap').textContent),'submit=',await p.evaluate(()=>document.querySelector('#f-sub').textContent));
-await click('[data-act="cancel-form"]');
 // Home + Habit form
 await click('[data-act="tab"][data-id="home"]');await click('[data-act="new"][data-kind="daily"]');
 await p.screenshot({path:require('os').tmpdir()+'/a_form.png'});
 console.log('habit form: label=',await p.evaluate(()=>document.querySelector('#f-ncap').textContent),'submit=',await p.evaluate(()=>document.querySelector('#f-sub').textContent),'more open=',await p.evaluate(()=>document.querySelector('#f-more').open));
 await p.selectOption('#f-kind','weekly');await p.waitForTimeout(300);
+console.log('types:',await p.evaluate(()=>[...document.querySelectorAll('#f-kind option')].map(o=>o.value).join()));
 console.log('after kind=weekly: label=',await p.evaluate(()=>document.querySelector('#f-ncap').textContent),'submit=',await p.evaluate(()=>document.querySelector('#f-sub').textContent));
 await p.selectOption('#f-kind','daily');
 await click('#f-more>summary');await p.evaluate(()=>document.querySelector('#f-more').scrollIntoView());await p.waitForTimeout(300);

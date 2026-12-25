@@ -7,11 +7,10 @@ document.addEventListener('click',function(e){
   var a=b.dataset.act,id=b.dataset.id,q;
   if(a==='close-bg'){if(e.target!==b)return;ui.modal=null;render();return;}
   if(a==='tab'){ui.tab=id;ui.arena=null;ui.sub=null;ui.backTab=null;ui.menuId=null;ui.confirmId=null;ui.form=false;ui.evForm=null;ui.evMenu=null;ui.evConfirm=null;window.scrollTo(0,0);render();}
-  else if(a==='go'){if(id==='shop'&&!unlocked('shop')){toast('The Shop opens at level '+UNLOCK.shop[0]+'. You are level '+lvl()+'.');return;}if(id==='projects'){ui.projId=null;ui.tab='plan';ui.sub=null;ui.qtab='projects';}else if(id===''){ui.sub=ui.backTab?null:toolOf(ui.sub);ui.tab=ui.backTab||'more';ui.backTab=null;}else{if(ui.tab!=='more')ui.backTab=ui.tab;else if(!ui.sub)ui.backTab=null;ui.tab='more';ui.sub=id;}window.scrollTo(0,0);render();} /* Back returns to the tab a page was opened from (Shop from Hero, Quest ideas from Quests), else to More */
-  else if(a==='qtab'){ui.qtab=id;ui.form=false;ui.menuId=null;if(id==='projects'){ui.projId=null;ui.pjNew=false;}render();}
+  else if(a==='go'){if(id==='shop'&&!unlocked('shop')){toast('The Shop opens at level '+UNLOCK.shop[0]+'. You are level '+lvl()+'.');return;}if(id==='projects'){ui.projId=null;ui.pjNew=false;}if(id==='oldq')ui.form=false;if(id===''){ui.sub=ui.backTab?null:toolOf(ui.sub);ui.tab=ui.backTab||'more';ui.backTab=null;}else{if(ui.tab!=='more')ui.backTab=ui.tab;else if(!ui.sub)ui.backTab=null;ui.tab='more';ui.sub=id;}window.scrollTo(0,0);render();} /* Back returns to the tab a page was opened from (Shop from Hero, Quest ideas from Quests), else to More */
   else if(a==='seg'){ui.seg=id;ui.form=false;ui.evForm=null;ui.menuId=null;ui.evMenu=null;ui.confirmId=null;ui.evConfirm=null;if(id==='month')ui.pMonth=(ui.pDate||today()).slice(0,7);if(id==='week'||id==='month')ui.pDate=ui.pDate||today();render();}
-  else if(a==='new'){var nk=b.dataset.kind;if(ui.tab!=='plan'&&ui.tab!=='home'){ui.tab=nk&&CAD[nk]?'home':'plan';ui.sub=null;}
-    ui.formKind=nk||(ui.tab==='home'?ui.hGoal:null)||(ui.qtab==='side'?'side':'main');
+  else if(a==='new'){var nk=b.dataset.kind;if(ui.tab!=='home'){ui.tab='home';ui.sub=null;}
+    ui.formKind=nk||ui.hGoal;
     ui.form=true;ui.editId=null;ui.evForm=null;window.scrollTo(0,0);render();}
   else if(a==='cancel-form'){ui.form=false;ui.editId=null;render();}
   else if(a==='ev-new'){if(ui.tab!=='home'){ui.tab='home';ui.sub=null;ui.hGoal='daily';}ui.evForm={id:null,date:b.dataset.date||today()};ui.form=false;window.scrollTo(0,0);render();}
@@ -86,7 +85,7 @@ document.addEventListener('click',function(e){
   else if(a==='unmaster'){var mm=(state.mastered||[])[+id];if(mm){var nq=mk('daily',mm.title,mm.stat,mm.effort||1);nq.stats=mm.stats&&mm.stats.length?mm.stats:[mm.stat];nq.anchor=mm.anchor||'';state.quests.push(nq);state.mastered.splice(+id,1);toast('Back on your daily habits: '+mm.title);commit();}}
   else if(a==='agenda'){ui.tab='home';ui.hGoal='daily';ui.sub=null;ui.form=false;ui.menuId=null;window.scrollTo(0,0);render();}
   else if(a==='menu'){ui.menuId=ui.menuId===id?null:id;ui.confirmId=null;render();}
-  else if(a==='edit'){ui.menuId=null;ui.form=true;ui.editId=id;ui.evForm=null;if(ui.tab!=='home'){ui.tab='plan';}ui.sub=null;window.scrollTo(0,0);render();}
+  else if(a==='edit'){ui.menuId=null;ui.form=true;ui.editId=id;ui.evForm=null;var eq=byId(id),oq=eq&&!CAD[eq.kind];ui.tab=oq?'more':'home';ui.sub=oq?'oldq':null;window.scrollTo(0,0);render();}
   else if(a==='ask-del'){ui.confirmId=id;render();}
   else if(a==='keep'){ui.confirmId=null;ui.menuId=null;render();}
   else if(a==='del'&&byId(id)&&byId(id).sq){ui.menuId=null;ui.confirmId=null;hStop(byId(id).sq,'path');}
@@ -163,7 +162,7 @@ document.addEventListener('submit',function(e){var f=e.target;e.preventDefault()
     var k=f.elements.kind.value,stat=picked[0],eff=+f.elements.effort.value,due=CAD[k]?'':f.elements.due.value,tm=k==='daily'&&f.elements.time?f.elements.time.value:'',dys=k==='daily'?[].slice.call(f.querySelectorAll('input[name=days]:checked')).map(function(i){return +i.value;}):[];if(dys.length>=7)dys=[];
     var anc=CAD[k]&&f.elements.anchor?f.elements.anchor.value.trim().slice(0,60):'';
     if(ui.editId){var q=byId(ui.editId);if(q){q.anchor=CAD[q.kind]?anc:'';q.title=title;q.stat=stat;q.stats=picked;q.effort=eff;q.due=due;q.time=tm;var rq=readReq(f,q.kind);q.lock=rq.lock;q.req=rq.req;if(q.kind==='daily')q.days=dys;var ntm=tmVal(f);if((q.tmin|0)!==ntm){q.tmin=ntm;delete state.timers['q'+q.id];}}}
-    else{var n=mk(k,title,stat,eff);n.anchor=anc;n.stats=picked;n.due=due;n.time=tm;n.days=dys;var rq=readReq(f,k);n.lock=rq.lock;n.req=rq.req;n.tmin=tmVal(f);state.quests.push(n);if(CAD[k]){ui.hGoal=k;if(ui.tab==='plan')ui.tab='home';}else{ui.qtab=k;if(k==='main'){ui.open=ui.open||{};ui.open['q:'+n.id]=true;}if(ui.tab==='home')ui.tab='plan';}}
+    else{var n=mk(k,title,stat,eff);n.anchor=anc;n.stats=picked;n.due=due;n.time=tm;n.days=dys;var rq=readReq(f,k);n.lock=rq.lock;n.req=rq.req;n.tmin=tmVal(f);state.quests.push(n);if(CAD[k])ui.hGoal=k;}
     ui.form=false;ui.editId=null;commit();}
   else if(kind==='event'){var et=f.elements.title.value.trim();if(!et){f.elements.title.focus();return;}var ed=f.elements.date.value;if(!ed){f.elements.date.focus();return;}
     var etm=f.elements.time.value||'',eend=f.elements.end?f.elements.end.value:'',emin=0;if(etm&&eend){var dm=(+eend.slice(0,2)*60+ +eend.slice(3,5))-(+etm.slice(0,2)*60+ +etm.slice(3,5));if(dm<=0)dm+=1440;emin=Math.min(1440,dm);}var ef=ui.evForm&&ui.evForm.id?evById(ui.evForm.id):null;

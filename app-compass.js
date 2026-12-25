@@ -89,5 +89,5 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
     else if(p.k==='small'){roadChange(p.q,p.to,-1);toast('Lighter now. See you there.');}
     else if(p.k==='remind')remSet(true,p.tm);
     c.log.push(l);c.log=c.log.slice(-20);ui.cpW=null;if(typeof jBuzz==='function')jBuzz([18,50,34]);
-    if(p.k==='anchor'){save();ui.menuId=null;ui.form=true;ui.editId=p.q.id;ui.evForm=null;ui.tab='plan';ui.sub=null;window.scrollTo(0,0);render();}else commit();}});
+    if(p.k==='anchor'){save();ui.menuId=null;ui.form=true;ui.editId=p.q.id;ui.evForm=null;ui.tab='home';ui.sub=null;window.scrollTo(0,0);render();}else commit();}});
 document.addEventListener('submit',function(e){var f=e.target,v;if(f.dataset.form!=='cpnote'||!state)return;e.preventDefault();v=f.elements.t.value.trim().slice(0,120);if(v)cpSt().note={t:v,d:today()};else delete cpSt().note;cpSt().lw=ui.tab==='home'?monday():cpSt().lw;NV.lastRem='';toast(v?'Saved for a bad day.':'Removed.');commit();});

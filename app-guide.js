@@ -7,10 +7,9 @@ var INTRO={
   plan:{t:'Quests: the long game',b:[
     'The card on top knows one good next step. Keep a habit up and it offers a slightly harder one. Struggling? It makes it smaller. Tap the line below it to see your whole road.',
     'Pick one big goal. The app cuts it into chapters and puts small steps on your Home page, on days that suit you.',
-    'Missed a step? It moves to another day. Every chapter ends with a chest, and the finish gives a title and a world you can only get here.',
-    'Your projects and older quests are behind the small button at the bottom.']},
+    'Missed a step? It moves to another day. Every chapter ends with a chest, and the finish gives a title and a world you can only get here.']},
   projects:{t:'Projects',b:[
-    'For anything bigger than a to-do list: moving house, a renovation, launching something.',
+    'For anything bigger than a to-do list: moving house, a renovation, launching something. You find them in More › Tools.',
     'Add tasks, then steps under each one. Waiting on someone? Drop a status update on the task.']},
   dungeon:{t:'Welcome to the Dungeon',b:[
     'A boss lives on every floor, and every boss is a bad habit. Tap one to see your win chance. Beat it and you climb one floor up. Losing costs nothing but a bit of pride.',
@@ -55,9 +54,9 @@ var INTRO={
 /* rules worth knowing, shown in the Guide */
 var GUIDE_RULES=[
   ['Where things are',[
-    'Tools: plan and log your workouts, and your Journal with the Adventure log and the Quotes.',
+    'Tools: your workouts, your Projects, quest ideas, and your Journal with the Adventure log and the Quotes.',
     'Customize: your companions and backgrounds. Progress: your achievements, trophies, lore cards and stats.',
-    'The Shop is in More, and behind the Shop button on the Hero tab. Quest ideas are behind the Ideas button on the Quests tab.',
+    'The Shop is in More, and behind the Shop button on the Hero tab. Quest ideas are in More › Tools.',
     'A small ! means something new: loot, a skill bonus, an unlock. Follow it and open the thing to clear it.',
     'Found a bug or have an idea? More › Send feedback. A real human reads every one.']],
   ['XP and difficulty',[
@@ -105,8 +104,7 @@ var TIP_MAX=3,TIPS={
     ['.aq-po.big','One big goal','Pick a quest. The app turns it into small steps in your week.'],
     ['[data-act="aq-own"]','Your own idea','Not in the list? Make your own quest.'],
     ['.aq-st','Your next step','Do this one and you are done here. It shows up on Home too.'],
-    ['.aq-more','Too much?','Change the days, or pause the quest. Nothing gets lost.'],
-    ['.aq-old','The rest','Projects and older quests live down here.']],
+    ['.aq-more','Too much?','Change the days, or pause the quest. Nothing gets lost.']],
   projects:[['[data-act="pj-new"]','Projects','For big jobs, like moving house. Split it into tasks and tick them off.']],
   hero:[
     ['.hstage .hs-l','Your gear','Tap a slot to swap what you wear.'],
@@ -130,7 +128,8 @@ var TIP_MAX=3,TIPS={
     ['.mrow[data-id="guide"]','Lost?','The Guide explains everything in plain words.']],
   tools:[
     ['.mrow[data-id="workouts"]','Workouts','Plan your training and log every set.'],
-    ['.mrow[data-id="journal"]','Journal','Two sentences about your day is plenty.']],
+    ['.mrow[data-id="journal"]','Journal','Two sentences about your day is plenty.'],
+    ['.mrow[data-id="projects"]','Projects','For big jobs, like moving house.']],
   workouts:[
     ['.wo-days','Your week','Tap a day to plan a workout on it.'],
     ['[data-act="wo-new"]','Make your own','Build a workout once, start it with one tap.'],
@@ -159,10 +158,10 @@ function tipsJoin(a,b){a=a||{};b=b||{};var ra=+a.r||0,rb=+b.r||0;return ra!==rb?
 document.addEventListener('click',function(e){if(state&&e.target.closest&&e.target.closest('[data-act="tour-again"]')){tipsReset();save();}},true);
 
 /* which page is on screen */
-function introKey(){if(ui.tab==='more')return ui.sub||'more';if(ui.tab==='plan')return ui.qtab==='projects'?(ui.projId?'':'projects'):ui.qtab==='quest'?'plan':'';
+function introKey(){if(ui.tab==='more')return ui.sub==='projects'&&ui.projId?'':ui.sub||'more';if(ui.tab==='plan')return 'plan';
   if(ui.tab==='dungeon')return unlocked('dungeon')&&ui.arena==null?'dungeon':'';if(ui.tab==='hero')return ui.sub==='forge'&&!unlocked('forge')?'':ui.sub||'hero';return '';}
 /* an intro never lands on top of a chest, a level-up, a card or any window */
-function introBlocked(){return SKIP_INTRO||!state||!state.onb||!!gateView()||TR.on||SHEET.open||!!document.getElementById('lvup')||!!LVHOLD||!!ui.modal||!!ui.form||!!ui.evForm||!!ui.fighting||!!ui.streakNew&&!STK_SKIP||
+function introBlocked(){return SKIP_INTRO||!state||!state.onb||!!gateView()||TR.on||!!state.tour&&ui.tab==='home'||SHEET.open||!!document.getElementById('lvup')||!!LVHOLD||!!ui.modal||!!ui.form||!!ui.evForm||!!ui.fighting||!!ui.streakNew&&!STK_SKIP||
   (typeof CEL!=='undefined'&&(CEL.on||CEL.q.length>0&&!state.tickHint))||(typeof JC!=='undefined'&&!!JC.el)||(typeof JT!=='undefined'&&JT.q.length>0)||(typeof TW!=='undefined'&&TW.on&&(TW.busy||state.climb<towerPos()))||!!document.querySelector('.modal,#updp,#toast.show,#jfx .j-crit');}
 function tipEl(sel){var l=document.querySelectorAll(sel),i,r;for(i=0;i<l.length;i++){r=l[i].getBoundingClientRect();if(!l[i].closest('[hidden]')&&r.width>8&&r.height>8)return l[i];}return null;}
 function tipSteps(k){var l=TIPS[k]||[];return l.filter(function(s){return !!tipEl(s[0]);}).slice(0,TIP_MAX);}
@@ -191,8 +190,10 @@ function tipShow(i){while(i<TP.l.length&&!tipEl(TP.l[i][0]))i++;if(i>=TP.l.lengt
   if(!t.closest('.nav')&&(r.top<56||r.bottom>low-12)){TP.sy=1;window.scrollBy(0,r.height>low*.55?r.top-70:r.top+r.height/2-low*.4);}
   tip.innerHTML=(n>1?'<div class="tour-n small">'+(i+1)+' of '+n+'</div>':'')+'<h2 id="tip-h">'+esc(s[1])+'</h2><p id="tip-p">'+esc(s[2])+'</p><div class="row">'+(last?'':'<button class="linkb" data-tip="skip">Skip</button>')+'<span style="flex:1"></span><button class="btn sm pri" data-tip="next">'+(last?'Got it':'Next')+'</button></div>';
   tipPlace();try{tip.focus({preventScroll:true});}catch(x){}}
-function tipPlace(){if(!TP.on)return;var t=tipEl(TP.l[TP.i][0]);if(!t)return;
-  var r=t.getBoundingClientRect(),hole=TP.el.firstChild,tip=TP.el.lastChild,pad=6,vw=innerWidth,vh=innerHeight,nav=document.querySelector('.nav'),low=(nav?nav.getBoundingClientRect().top:vh)-8,
+function tipPlace(){if(TP.on)spotPlace(TP.el,tipEl(TP.l[TP.i][0]));}
+/* the box around t and the card below it, or above it; the tour (app-onboard.js) uses it too */
+function spotPlace(el,t){if(!t)return;
+  var r=t.getBoundingClientRect(),hole=el.firstChild,tip=el.lastChild,pad=6,vw=innerWidth,vh=innerHeight,nav=document.querySelector('.nav'),low=(nav?nav.getBoundingClientRect().top:vh)-8,
     x1=Math.max(6,r.left-pad),x2=Math.min(vw-6,r.right+pad),y1=Math.max(6,r.top-pad),y2=Math.min(vh-6,r.bottom+pad),tw=Math.min(320,vw-24),th,rad=parseFloat(getComputedStyle(t).borderTopLeftRadius)||0;
   hole.style.left=x1+'px';hole.style.top=y1+'px';hole.style.width=(x2-x1)+'px';hole.style.height=(y2-y1)+'px';hole.style.borderRadius=Math.min(rad?rad+pad:10,(y2-y1)/2)+'px';
   tip.style.width=tw+'px';th=tip.offsetHeight;tip.style.left=Math.max(12,Math.min(vw-tw-12,(x1+x2)/2-tw/2))+'px';
@@ -201,7 +202,7 @@ function tipsEnd(){if(!TP.on)return;TP.on=SHEET.open=false;TP.el.hidden=true;if(
 document.addEventListener('keydown',function(e){if(TP.on&&e.key==='Escape'){e.stopImmediatePropagation();tipsEnd();}},true);
 
 /* reminders: on by default in the Android app, once, with a heads-up */
-function remAutoDue(){return isNative()&&!state.remAuto&&state.tourDone&&!state.tickHint&&!s3Quiet('rem')&&ui.tab==='home'&&!!nPlug('LocalNotifications');} /* not before the first tick */
+function remAutoDue(){return isNative()&&!state.remAuto&&!state.tour&&!state.tickHint&&!s3Quiet('rem')&&ui.tab==='home'&&!!nPlug('LocalNotifications');} /* not before the first tick */
 function remAuto(){var L=nPlug('LocalNotifications'),r=remCfg();state.remAuto=1;save();
   if(r.on)return;
   L.requestPermissions().then(function(p){var ok=p&&p.display==='granted';
@@ -213,6 +214,6 @@ function remAuto(){var L=nPlug('LocalNotifications'),r=remCfg();state.remAuto=1;
 
 /* More > Guide */
 function guideView(){var sec=function(t,lines){return '<div class="card"><span class="cap">'+esc(t)+'</span><ul class="gl">'+lines.map(function(l){return '<li>'+esc(l)+'</li>';}).join('')+'</ul></div>';};
-  return backBar('Guide')+'<div class="stack"><div class="card"><span class="cap">Home screen</span><p class="small muted" style="margin:6px 0 10px">The walk-through of the Home screen and the menu at the bottom.</p><button class="btn sm pri" data-act="tour-again">Replay the tour</button></div>'+
+  return backBar('Guide')+'<div class="stack"><div class="card"><span class="cap">Home screen</span><p class="small muted" style="margin:6px 0 10px">A quick walk around Home and the menu at the bottom.</p><button class="btn sm pri" data-act="tour-again">Replay the tour</button></div>'+
    GUIDE_RULES.map(function(r){return sec(r[0],r[1]);}).join('')+
    Object.keys(INTRO).map(function(k){return sec(INTRO[k].t,INTRO[k].b);}).join('')+'</div>';}

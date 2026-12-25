@@ -55,7 +55,7 @@ function advAccept(m){var a=adv(),b=qbById(m.bp),t=(b?b.t:String(m.t||'').trim()
   if(m.ed)Object.keys(m.ed).forEach(function(k){var p=k.split('.'),h=ch[+p[0]],v=String(m.ed[k]).trim().slice(0,80);if(h&&h.s[+p[1]]&&v)h.s[+p[1]][0]=v;});
   if(!c.win)c.win=advOwnWin(area);if(!b)c.sk=advSk(m);if(b&&b.pg)c.pg={n:advPages(b,m),p:advPps(advPages(b,m),m.w,m.d),from:0,at:0};
   if(a.cur)a.more.unshift(a.cur);a.cur=c;ui.advAdd=0;ui.advMenu=ui.advAsk=false;if(a.next===c.bp)delete a.next;delete a.tip;delete a.keep;delete a.gift;a.tipAt=today();advWeek(c,true);advObjs(c);
-  ui.modal=null;ui.qtab='quest';ui.advNew=1;window.scrollTo(0,0);commit();toast('Quest accepted! Your first step is on Home today.');}
+  ui.modal=null;ui.advNew=1;window.scrollTo(0,0);commit();toast('Quest accepted! Your first step is on Home today.');}
 function advOwnWin(a){return {body:'The Unstoppable',mind:'The Curious',craft:'The Self-Made',career:'The Climber',spirit:'The Kindled'}[a];}
 
 /* ---------- the week ---------- */
@@ -156,7 +156,7 @@ function advFinish(id){advFront(id);var a=adv(),c=a.cur;if(!c||!c.fin)return;whi
   var ids=items.map(itemId),fin=typeof questFinale==='function';
   if(!fin)ui.modal={type:'loot',kind:'quest',ids:ids,title:'Quest complete',note:'+'+gd+' gold',tip:'You are now "'+c.win+'"'+(newW?', and the world '+W.name+' is yours.':'.')};
   else showLevelUp=function(x,y,g){held=[x,y,g];};
-  ui.tab='plan';ui.sub=null;ui.qtab='quest';
+  ui.tab='plan';ui.sub=null;
   try{claim(mq.id);}finally{showLevelUp=sl;}
   window.scrollTo(0,0);
   if(fin)questFinale({title:c.t,area:c.a,days:days,done:tot,total:advTotal(c),chapters:c.ch.length,items:ids,unique:{name:c.win,kind:'title',world:newW?W.name:'',bg:W.id,img:W.img},onEnd:function(){render();if(held)showLevelUp.apply(null,held);}});}
@@ -223,18 +223,15 @@ function advMenuBox(c){var B=qbById(c.bp),pg=(c.pg||B&&B.pg)&&!c.fin&&!ui.advAsk
 function advRange(c){var b=qbById(c.bp),r=b?b.d:[1,c.a==='body'?4:7],o=[],i;for(i=r[0];i<=r[1];i++)o.push(i);if(o.indexOf(c.dpw)<0)o.push(c.dpw);return o;}
 function advPoster(x,first){var b=x.b,m=advDefault(b);return '<article class="aq-po'+(first?' big':'')+'" style="--c:var(--'+b.a+');background-image:url('+advPic(b.bg)+')"><button class="aq-pb" data-act="aq-open" data-id="'+b.id+'" aria-label="See the plan for '+esc(b.t)+'"><span class="aq-why">'+esc(x.why)+'</span><span class="aq-pt disp">'+esc(b.t)+'</span><span class="aq-pm">'+statName(b.a)+' \u00b7 '+(b.pg?'As long as your '+(b.pg>1?'books need':'book needs'):advLen(m.w)+' \u00b7 '+m.d+' days a week')+'</span></button><button class="btn pri" data-act="aq-go" data-id="'+b.id+'">Accept</button></article>';}
 function advKeep(a){var k=a.keep,g=a.gift&&bgById(a.gift);return (g&&state.bg!==g.id?'<section class="card aq-tip"><span class="aq-tp" style="background-image:url('+advPic(g.id+'-s')+')"></span><div><div class="cap">Your new world</div><b>'+esc(g.name)+'</b></div><button class="btn sm" data-act="bg" data-id="'+g.id+'">Go there</button></section>':'')+(k&&k.t?'<section class="card aq-tip"><span class="aq-tp">'+ic('flame')+'</span><div><div class="cap">Keep it going?</div><b>'+esc(k.t)+'</b></div><button class="btn sm" data-act="aq-keep">Keep as habit</button><button class="x" data-act="aq-keep-no" aria-label="No thanks">\u00d7</button></section>':'');}
-function advOldCount(){return state.quests.filter(function(q){return (q.kind==='main'||q.kind==='side')&&!q.done;}).length+state.projects.filter(function(p){return p.status!=='done';}).length;}
-function advFoot(a){var n=advOldCount(),o=!!(ui.open&&ui.open.aqd);
+function advFoot(a){var o=!!(ui.open&&ui.open.aqd);
   return (a.shelf.length?'<section class="aq-sh"><div class="cap">Paused</div>'+a.shelf.map(function(c){return '<button class="aq-row" data-act="aq-resume" data-id="'+c.id+'"><span class="aq-tp" style="background-image:url('+advPic(c.bg+'-s')+')"></span><span><b>'+esc(c.t)+'</b><span class="small muted">Chapter '+(c.ci+1)+' of '+c.ch.length+' \u00b7 '+c.log.length+' steps done</span></span><em>Pick up</em></button>';}).join('')+'</section>':'')+
-   (a.done.length?foldRow('aqd',ic('trophy'),a.done.length+(a.done.length===1?' quest finished':' quests finished'),advTitle()?'You wear: '+esc(advTitle()):'',o)+(o?'<section class="aq-sh">'+a.done.slice().reverse().map(function(d){var on=a.title===d.id&&!petTitle();return '<button class="aq-row" data-act="aq-title" data-id="'+d.id+'" aria-pressed="'+on+'"><span class="aq-tp q" style="--c:var(--'+d.a+')">'+ic('trophy')+'</span><span><b>'+esc(d.win)+'</b><span class="small muted">'+esc(d.t)+' \u00b7 '+dayLabel(d.end)+' \u00b7 '+d.n+' steps</span></span><em>'+(on?'Wearing':'Wear')+'</em></button>';}).join('')+'</section>':''):'')+
-   '<button class="linkb aq-old" data-act="qtab" data-id="'+(state.quests.some(function(q){return q.kind==='main'&&!q.done;})||!state.projects.length?'main':'projects')+'">Projects and old quests'+(n?' ('+n+')':'')+'</button>';}
+   (a.done.length?foldRow('aqd',ic('trophy'),a.done.length+(a.done.length===1?' quest finished':' quests finished'),advTitle()?'You wear: '+esc(advTitle()):'',o)+(o?'<section class="aq-sh">'+a.done.slice().reverse().map(function(d){var on=a.title===d.id&&!petTitle();return '<button class="aq-row" data-act="aq-title" data-id="'+d.id+'" aria-pressed="'+on+'"><span class="aq-tp q" style="--c:var(--'+d.a+')">'+ic('trophy')+'</span><span><b>'+esc(d.win)+'</b><span class="small muted">'+esc(d.t)+' \u00b7 '+dayLabel(d.end)+' \u00b7 '+d.n+' steps</span></span><em>'+(on?'Wearing':'Wear')+'</em></button>';}).join('')+'</section>':''):'');}
 function advPick3(){return '<button class="card aq-mine" data-act="aq-own"><span class="aq-tp">'+ic('plus')+'</span><span><b>Make your own quest</b><small class="muted">Your goal, your picture, same road and chests</small></span>'+ic('chev')+'</button><div class="aq-pos">'+advSug(3).map(function(x,i){return advPoster(x,!i);}).join('')+'</div><button class="btn full" data-act="aq-roll">Show me others</button>';}
 function advView(){var a=adv(),c=a.cur,last=a.done[a.done.length-1];
   return '<div class="aqp"><div class="row sp phead"><h2 class="disp">Quests</h2></div>'+(c?advTabs(a)+advRun(a)+(last&&daysApart(last.end,today())<3?advKeep(a):'')+(advRuns().length<ADV_MAX?'<button class="btn full aq-add" data-act="aq-add" aria-expanded="'+!!ui.advAdd+'">'+(ui.advAdd?'Not now':ic('plus')+'Add another quest')+'</button>':'')+(ui.advAdd&&advRuns().length<ADV_MAX?advPick3():''):'<h3 class="aq-h">Take on something bigger</h3>'+
    (last&&daysApart(last.end,today())<3?'<p class="aq-lead">You finished <b>'+esc(last.t)+'</b>. What will the next story be?</p>'+advKeep(a):'<p class="aq-lead">One big goal. The app plans the small steps into your week.</p>')+
    advPick3())+setHunts()+advFoot(a)+'</div>';}
-/* old main and side quests, projects and the log, one tap away */
-function planView(){return ui.qtab==='quest'&&!ui.form?advView():planOld();}
+function planView(){return advView();}
 
 /* ---------- on Home ---------- */
 function advMark(){return '<span class="aq-mk">'+ic('flag')+'Quest</span>';}
@@ -260,7 +257,7 @@ SHEETS.advq=function(m){var b=qbById(m.bp),ws=b?b.pg?advPWeeks(advPages(b,m),m.d
 function advOpen(id){var b=qbById(id);ui.modal=b?Object.assign({type:'advq'},advDefault(b)):{type:'advq',bp:'',id:'own',t:'',a:'craft',w:4,d:3};render();}
 
 /* ---------- taps ---------- */
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-act="tab"]');if(b&&b.dataset.id==='plan'){ui.qtab='quest';ui.advMenu=ui.advAsk=false;}},true); /* the Quests tab always opens on the quest itself */
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-act="tab"]');if(b&&b.dataset.id==='plan')ui.advMenu=ui.advAsk=false;},true); /* the Quests tab opens with its little menus closed */
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-act^="aq-"]');if(!b||!state||b.disabled)return;var k=b.dataset.act.slice(3),id=b.dataset.id,a=adv(),c=a.cur,m=ui.modal,p,t=today();
   if(k==='go'){if(qbById(id).pg)advOpen(id);else advAccept(advDefault(qbById(id)));} /* a book first needs its size */
   else if(k==='front'){advFront(id);save();render();}
@@ -283,7 +280,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   else if(k==='dpw'&&c){advDpw(c,+id);commit();}
   else if(k==='today'&&c){p=advOpenPlan(c)[0];if(p){p.o=p.o||p.d;p.d=t;commit();}}
   else if(k==='later'&&(c=advRuns().filter(function(x){return x.id===id;})[0])){p=advOpenPlan(c).filter(function(x){return x.d===t;})[0];if(p){var d=advMove(c,p,FEAT.addDays(t,1));ui.menuId=null;toast(d?'Moved to '+advDay(d).toLowerCase().replace(/^[a-su-z]/,function(x){return x.toUpperCase();}):'No room left this week, so it rests. No harm done.');commit();}}
-  else if(k==='see'){advFront(id);ui.tab='plan';ui.sub=null;ui.qtab='quest';ui.menuId=null;window.scrollTo(0,0);render();}
+  else if(k==='see'){advFront(id);ui.tab='plan';ui.sub=null;ui.menuId=null;window.scrollTo(0,0);render();}
   else if(k==='title'){a.title=a.title===id&&!state.petTtl?'':id;state.petTtl='';commit();}
   else if(k==='tip-ok'&&a.tip){if(a.tip.k==='n'){a.next=a.tip.x;toast('Saved for after this quest');}else{state.tasks.push({id:rid(),title:a.tip.x,date:t,done:false,size:'q',tmin:0,subs:[]});toast('On your notepad for today');}delete a.tip;a.tipAt=t;commit();}
   else if(k==='tip-no'){delete a.tip;a.tipAt=t;commit();}

@@ -41,7 +41,7 @@ await p.reload();await p.waitForTimeout(1500);console.log('seen after reload:',a
 /* sync */
 console.log('sync:',await p.evaluate(()=>{const j=x=>JSON.stringify(x),h=clHash(),t=state.tips;state.tips={r:0,zz:1};const same=clHash()===h;state.tips=t;return 'looking is no upload '+same+' | both '+j(tipsJoin({r:0,hero:1},{r:0,plan:1}))+' | replayed wins '+j(tipsJoin({r:0,hero:1},{r:1}));}));
 console.log('adopt keeps seen:',await p.evaluate(()=>{const o=clSet;window.clSet=()=>{};const S=CL.session;CL.session={user:{id:'x'}};const s=JSON.parse(JSON.stringify(state));s.tips={r:0,stats:1};clAdopt(s,1);window.clSet=o;CL.session=S;return !!state.tips.stats&&!!state.tips.plan;}));
-await p.evaluate(()=>{ui.tab='more';ui.sub='settings';render();document.querySelector('[data-act="tour-again"]').click();});console.log('replay resets:',await p.evaluate(()=>JSON.stringify(state.tips)+' home tour '+!state.tourDone));await p.waitForTimeout(1500);await p.evaluate(()=>{tourEnd();});
+await p.evaluate(()=>{ui.tab='more';ui.sub='settings';render();document.querySelector('[data-act="tour-again"]').click();});console.log('replay resets:',await p.evaluate(()=>JSON.stringify(state.tips)+' home tour '+(state.tour===1)));await p.waitForTimeout(1500);await p.evaluate(()=>{tourEnd();});
 await tab(p,'hero');console.log('after replay, hero:',await shown(p));
 await c.close();
 // Android app: reminders switch on by themselves once, with a heads-up

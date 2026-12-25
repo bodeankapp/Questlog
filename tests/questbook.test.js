@@ -54,8 +54,9 @@ await ck('[data-act="aq-edit"]');await p.fill('[data-aqed="0.0"]','Saw the plank
 await ev(()=>{questFinale=undefined;const c=state.adv.cur;while(advDoneIn(c,0)<c.ch[0].need)c.log.push(['2026-03-05',9,0]);commit();advFinish();});console.log('fallback:',await ev(()=>ui.modal.type+' '+ui.modal.kind+' '+ui.modal.ids.length));await ev(()=>{ui.modal=null;jcDrop();render();});
 await at('2026-04-01');console.log('next day no steps left behind:',await ev(()=>state.quests.filter(q=>q.aq).length));
 /* everything old is still there */
-await tab('plan');await ck('.aq-old');console.log('old quests:',await ev(()=>[...document.querySelectorAll('.qc-t')].map(x=>x.textContent).join()));await ck('[data-act="qtab"][data-id="side"]');const sd=await ev(()=>/Fix the bike/.test(document.querySelector('#app').innerText));await ck('[data-act="qtab"][data-id="projects"]');
-console.log('side:',sd,'| project:',await ev(()=>/New kitchen/.test(document.querySelector('#app').innerText)));await ck('.aq-bk');console.log('and back:',await ev(()=>!!document.querySelector('.aqp')));
+await tab('plan');console.log('not on this page:',await ev(()=>!document.querySelector('.aq-old')&&!/Get promoted|New kitchen/.test(document.querySelector('#app').innerText)));
+const go=id=>ev(id=>{ui.tab='more';ui.sub='tools';render();document.querySelector('.mrow[data-id='+id+']').click();},id);await go('oldq');console.log('old quests:',await ev(()=>[...document.querySelectorAll('.qc-t')].map(x=>x.textContent).join()));await go('projects');console.log('project:',await ev(()=>/New kitchen/.test(document.querySelector('#app').innerText)));
+await tab('plan');console.log('and back:',await ev(()=>!!document.querySelector('.aqp')));
 /* six months, narrow phone */
 await ev(()=>{advAccept({bp:'lang',w:26,d:6});});await p.setViewportSize({width:360,height:740});const f=[];for(const u of ['classic','arcade','bloom','comic','neon','astral']){await ev(u=>{state.ui=u;applyTheme();ui.advMenu=true;render();},u);if(!await wide())f.push(u);}console.log('six months:',await ev(()=>state.adv.cur.ch.length+' chapters'),'| too wide:',f.join()||'none');
 /* several at once, a book with a size, his own picture */
