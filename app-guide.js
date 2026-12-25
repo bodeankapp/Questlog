@@ -17,7 +17,7 @@ var INTRO={
     'Real life counts here: everything you finish today fires you up for +3% attack, up to +15%, until midnight.',
     'A first win pays XP, gold and a chest with gear. Each of the nine big bosses drops a key piece. The whole key wakes the Warden of the door on the roof, at level 99. Beat him and the next realm opens.']},
   hero:{t:'Your hero',b:[
-    'Tap a gear slot to swap what you\'re wearing. A green level number means there is something better in Storage. Chests and boss wins drop loot into Storage.',
+    'Tap a gear slot to swap what you\'re wearing. When you compare, green is better and red is worse. A green level number means there is something better in Storage. Chests and boss wins drop loot into Storage.',
     'Skills grow from the habits you tag with them. Forge shards upgrade your gear: break gear you do not need, and use the shards to level up what you wear. Your companion gives a bonus.']},
   shop:{t:'The Shop',b:[
     'Spend gold on gear, potions and forge shards. You earn gold from quests, chests and bosses.',
@@ -57,7 +57,7 @@ var GUIDE_RULES=[
     'Tools: your workouts, your Projects, quest ideas, and your Journal with the Adventure log and the Quotes.',
     'Customize: your companions and backgrounds. Progress: your achievements, trophies, lore cards and stats.',
     'The Shop is in More, and behind the Shop button on the Hero tab. Quest ideas are in More › Tools.',
-    'A small ! means something new: loot, a skill bonus, an unlock. Follow it and open the thing to clear it.',
+    'A small ! means something new: loot, a goal you can tick off, an unlock. Follow it and open the thing to clear it.',
     'Found a bug or have an idea? More › Send feedback. A real human reads every one.']],
   ['XP and difficulty',[
     'Every habit, goal and quest has a difficulty. Medium pays 2× an Easy one, Hard 3× and Epic 5×.',

@@ -150,7 +150,7 @@ function goalsCard(ag,t){var extra='',k=ui.hGoal||'daily',day=k==='daily',hs=ag.
     var cs=k==='weekly'?FEAT.chestStatus(state,monday(),t):null,mcs=k==='monthly'?monthChest(t.slice(0,7)):null;
     body+=(l.length?listRows(l,'g-'+k,'this '+PER[k]):'<p class="small muted" style="margin:12px 0">No '+k+' goals yet. They reset every '+PER[k]+'.</p>')+
     (cs?'<p class="small muted num" style="margin-top:10px">Chest: weekly goals '+cs.weekliesDone+'/'+cs.weekliesTotal+' · perfect days (3+ habits) '+cs.dailyDaysFull+'/5</p>':'')+
-    (mcs?'<p class="small muted num" style="margin-top:10px">Monthly chest: perfect weeks '+mcs.weeks+'/3'+(mcs.opened?' \u00b7 opened':'')+'</p>':'');}
+    (mcs?'<p class="small muted num" style="margin-top:10px">Monthly chest: perfect weeks '+mcs.weeks+'/3'+(mcs.opened?' \u00b7 opened':mcs.tick?'. Tick off a goal to unlock it.':mcs.eligible?' \u00b7 unlocked':'')+'</p>':'');}
   return '<section class="card today">'+tabs+body+'</section>'+extra+(k==='weekly'?calWeek():k==='monthly'?calMonth():k==='yearly'?calYear():'');}
 function calWeek(){var t=today(),mon=FEAT.mondayOf(ui.pDate),DN=['MON','TUE','WED','THU','FRI','SAT','SUN'],days=[];for(var i=0;i<7;i++)days.push(FEAT.addDays(mon,i));
   var strip=days.map(function(d,i){return '<button class="wd'+(hasEv(d)?' has':'')+(d===t?' tod':'')+'" data-act="pdate" data-id="'+d+'" aria-pressed="'+(d===ui.pDate)+'" aria-label="'+dayLabel(d,true)+(hasEv(d)?', has events':'')+'"><span>'+DN[i]+'</span><b>'+Number(d.slice(8))+'</b></button>';}).join('');

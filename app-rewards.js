@@ -49,7 +49,7 @@ function checkAch(){if(checking||!state)return;checking=true;
   }finally{checking=false;}}
 
 /* ---------- quest actions ---------- */
-function toggleRec(id){var q=byId(id);if(!q)return;sfzProcess();
+function toggleRec(id){var q=byId(id);if(!q)return;sfzProcess();var mc=q.kind==='monthly'&&monthChest(today().slice(0,7)).tick;
   if(lockOn(q)){toast('Locked: '+lockInfo(q).msg);return;}
   if(isDone(q)){award(potSk(q,qStats(q)),-potBack(q,q.lastXp),'Undid: '+q.title);state.gold=Math.max(0,state.gold-(q.lastGold||0));q.lastGold=0;
     if(q.undo&&q.undo.day===q.lastDone){q.streak=q.undo.streak;q.lastDone=q.undo.lastDone;q.graceAt=q.undo.graceAt;q.undo=null;}else{q.streak=Math.max(0,q.streak-1);q.lastDone=q.streak>0?prevOf(q):null;}q.lastXp=0;state.totalCompleted=Math.max(0,state.totalCompleted-1);actRemove('q'+q.id);}
@@ -57,7 +57,7 @@ function toggleRec(id){var q=byId(id);if(!q)return;sfzProcess();
     if(q.kind==='daily'){q.undo={day:keyFor('daily'),streak:q.streak,lastDone:q.lastDone,graceAt:q.graceAt||null};if(sst.grace)q.graceAt=sst.missed;}
     var xp=potTake(q,Math.round(unit(q)*(1+Math.min(ns-1,5)*0.1)*100)/100,BIG[q.kind],qStats(q));
     q.streak=ns;q.lastDone=keyFor(q.kind);q.lastXp=xp;q.lastGold=goldFor(xp);state.gold+=q.lastGold;state.totalCompleted++;if(q.kind==='daily')state.bestStreak=Math.max(state.bestStreak||0,ns);award(qStats(q),xp,q.title);actAdd(q.kind==='daily'?'habit':'goal','q'+q.id,q.title,xp,qStats(q).join(','),q.kind);}
-  if(typeof juiceTick==='function')juiceTick('q'+q.id,isDone(q),q.lastXp,q.kind==='daily');state=FEAT.recordDay(state,today());commit();}
+  if(typeof juiceTick==='function')juiceTick('q'+q.id,isDone(q),q.lastXp,q.kind==='daily');state=FEAT.recordDay(state,today());commit();if(mc&&monthChest(today().slice(0,7)).eligible)toast('Your monthly chest is unlocked!',true);}
 function masterXp(q,ag){return Math.round(unit(q)*Math.min(ag.days,HABIT_DAYS)/6.6);}
 function masterHabit(id){var q=byId(id);if(!q||q.kind!=='daily')return;var ag=habitAge(q),xp=potTake({},masterXp(q,ag),true);
   state.mastered=(state.mastered||[]).concat([{title:q.title,stat:q.stat,stats:qStats(q),effort:q.effort,anchor:q.anchor||'',days:ag.days,done:ag.done,at:today()}]);
@@ -234,7 +234,10 @@ function buyGear(id){shopSync();var it=shopStock().filter(function(x){return x.i
   state.gold-=p;state.shop.sold.push(id);bagAdd(it);toast('Bought '+it.name);commit();}
 function buyPot(k){var P=POTS[k];if(!P)return;if(state.potions[k]>=POTMAX){toast('You can carry '+POTMAX);return;}if(state.gold<potPrice(k)){toast('Not enough gold');return;}
   state.gold-=potPrice(k);state.potions[k]++;toast('Bought '+P.name);commit();}
-function monthChest(ym){var w=perfWeeks(ym),opened=!!(state.mchests&&state.mchests[ym]);return {ym:ym,weeks:Math.min(w,3),opened:opened,eligible:w>=3&&!opened,reason:opened?'Opened':w>=3?'Ready to open!':'Earn 3 perfect weeks ('+w+'/3). A perfect week has 5 perfect days.'};}
+/* 3 perfect weeks, and then the tick on a monthly goal opens it. No monthly goal? Then the weeks are enough: nobody needs one for a chest.
+   Once the month is over nothing can be ticked any more, so an earned chest then comes by itself and is never lost */
+function monthChest(ym){var w=perfWeeks(ym),opened=!!(state.mchests&&state.mchests[ym]),g=ym===today().slice(0,7)?state.quests.filter(function(q){return q.kind==='monthly';}):[],tick=w>=3&&!opened&&g.length>0&&!g.some(isDone);
+  return {ym:ym,weeks:Math.min(w,3),opened:opened,tick:tick,eligible:w>=3&&!opened&&!tick,reason:opened?'Opened':tick?'Tick off a monthly goal to unlock it.':w>=3?'Ready to open!':'Earn 3 perfect weeks ('+w+'/3). A perfect week has 5 perfect days.'};}
 function prevMonth(ym){var y=+ym.slice(0,4),m=+ym.slice(5,7)-1;if(m<1){m=12;y--;}return y+'-'+pad(m);}
 function monthName(ym){return ['January','February','March','April','May','June','July','August','September','October','November','December'][+ym.slice(5,7)-1]+' '+ym.slice(0,4);}
 function openMonthChest(ym){var st=monthChest(ym);if(!st.eligible)return;
@@ -247,14 +250,14 @@ function openWeekChest(wk){var st=FEAT.chestStatus(state,wk,today());if(!st.elig
 /* ---------- item html ---------- */
 function sideHtml(it,cur){function v(k,x){x=x||0;return k==='spd'?spdP(x):(k==='crit'||k==='luck')?(Math.round(x*10)/10)+'%':fmtN(Math.round(x));}
   var rows=SK.filter(function(k){return (it.stats[k]||0)||(cur&&(cur.stats[k]||0));}).map(function(k){var a=cur?(cur.stats[k]||0):0,n=it.stats[k]||0,d=n-a,cl=d>0?'up':(d<0?'dn':'');
-    return '<tr><td>'+SKL[k]+'</td><td class="num">'+(cur?v(k,a):'-')+'</td><td class="num"><b>'+v(k,n)+'</b></td><td class="num '+cl+'">'+(d===0?'=':(d>0?'▲ ':'−')+v(k,Math.abs(d)))+'</td></tr>';}).join('');
+    return '<tr><td>'+SKL[k]+'</td><td class="num">'+(cur?v(k,a):'-')+'</td><td class="num"><b>'+v(k,n)+'</b></td><td class="num '+cl+'">'+(d===0?'=':(d>0?'▲ ':'▼ ')+v(k,Math.abs(d)))+'</td></tr>';}).join('');
   var pc=function(x){return x?'<span style="color:'+rc(x.rarity)+'">'+esc(x.name)+'</span>':'<span class="muted">Empty slot</span>';};
   return '<table class="cmpt"><thead><tr><th></th><th>Equipped</th><th>New</th><th>Change</th></tr><tr class="nm"><td></td><td>'+pc(cur)+'</td><td>'+pc(it)+'</td><td></td></tr></thead><tbody>'+rows+'</tbody></table>';}
 function itemHtml(ref,opt){opt=opt||{};var L=lvl(),it=resolveItem(ref,L);if(!it)return '';
   var st=SK.filter(function(k){return it.stats[k];}).map(function(k){return '<span>'+SKL[k]+' <b>'+fmtS(k,it.stats[k]).replace('+','')+'</b></span>';}).join('');
   var cur=opt.vs?resolveItem(state.equipped[slotOf(ref)],L):null,cmp='';
   if(opt.side)cmp=sideHtml(it,cur);else
-  if(opt.vs){var base=cur?cur.stats:{};cmp='<div class="stt">'+SK.filter(function(k){return (it.stats[k]||0)!==(base[k]||0);}).map(function(k){var d=(it.stats[k]||0)-(base[k]||0);return '<span class="'+(d>0?'up':'dn')+'">'+SKL[k]+' '+(d>0?'▲':'−')+' '+(k==='spd'?spdP(Math.abs(d)):Math.abs(Math.round(d*10)/10))+'</span>';}).join('')+(cur?'':'<span class="muted">Empty slot</span>')+'</div>';}
+  if(opt.vs){var base=cur?cur.stats:{};cmp='<div class="stt">'+SK.filter(function(k){return (it.stats[k]||0)!==(base[k]||0);}).map(function(k){var d=(it.stats[k]||0)-(base[k]||0);return '<span class="'+(d>0?'up':'dn')+'">'+SKL[k]+' '+(d>0?'▲':'▼')+' '+(k==='spd'?spdP(Math.abs(d)):Math.abs(Math.round(d*10)/10))+'</span>';}).join('')+(cur?'':'<span class="muted">Empty slot</span>')+'</div>';}
   var perks=it.perks.map(function(p){return '<div class="perk"><b>'+esc(p.name)+'</b> '+fmtP(p.stat,p.value)+' · '+esc(p.desc)+'</div>';}).join('');
   var leg=(it.rarity==='legendary'||it.rarity==='mythic')?' leg':'';
   return '<div class="item'+leg+'" style="--rc:'+rc(it.rarity)+'"><div class="row sp"><span class="rar">'+rlabel(it.rarity)+' · '+SLOTNAME[it.slot]+'</span><span class="small muted num">'+'ilvl '+it.ilvl+'</span></div>'+

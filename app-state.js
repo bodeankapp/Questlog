@@ -83,7 +83,7 @@ function reqItems(q){var out=[],t=today(),per=PTXT[q.kind]?' '+PTXT[q.kind]:'',n
   });return out;}
 function lockInfo(q){if(!q)return null;var it=reqItems(q);if(!it.length)return null;var un=it.filter(function(x){return !x.ok;});
   return {items:it,locked:un.length>0,chip:un.length?un[0].chip:'',msg:un.length?un[0].label:'',more:Math.max(0,un.length-1)};}
-function lockChip(q,btn){var L=lockInfo(q);if(!L||doneNow(q))return '';return '<span class="lockc">'+(L.locked?'Locked \u00b7 '+esc(L.chip)+(L.more?' +'+L.more+' more':''):'Unlocked \u00b7 requirements met')+'</span>'+(btn?infoBtn('lk'+q.id):'');}
+function lockChip(q,btn){var L=lockInfo(q);if(!L||!L.locked||doneNow(q))return '';return '<span class="lockc">Locked \u00b7 '+esc(L.chip)+(L.more?' +'+L.more+' more':'')+'</span>'+(btn?infoBtn('lk'+q.id):'');}
 var WDN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 function dayChips(mon){var t=today(),h='',i,dk,st,p,txt,d;for(i=0;i<7;i++){dk=FEAT.addDays(mon,i);d=FEAT.parseKey(dk);st=dayStat(dk);p=dayPerfect(dk);
   txt=!st?'\u2013':(state.perfFix&&state.perfFix[dk])?'\u2713*':p?'\u2713':(st.none?'no data':st.done+'/'+st.total);
