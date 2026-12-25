@@ -325,13 +325,14 @@ function journalView(){var t=today();ui.jDate=ui.jDate||t;var mon=FEAT.mondayOf(
 function streakCard(got){var S=streaks();
   return '<div class="card" style="margin-bottom:12px"><span class="cap">Streaks</span>'+FEAT.STREAKCATS.map(function(c){var nx=null,i;for(i=0;i<c.steps.length;i++)if(!got['sk_'+c.id+'_'+c.steps[i]]){nx=c.steps[i];break;}var cur=S[c.id].cur;
     return '<div class="sk"><div class="row sp"><span class="small">'+c.label+'</span><span class="small num muted">'+(nx===null?'All earned':cur+' / '+nx+' '+c.unit+(nx===1?'':'s'))+'</span></div>'+(nx===null?'':'<div class="sbar" style="margin:6px 0 12px"><i style="width:'+Math.min(100,Math.round(cur/nx*100))+'%"></i></div>')+'</div>';}).join('')+'</div>';}
-function achView(){var got=state.achievements||{},n=achCount(),P=FEAT.achProgressAll(state,makeCtx()),
-    open=FEAT.ACHIEVEMENTS.filter(function(a){return !got[a.id]&&!(a.set&&(!setsOpen()||!setOpened(a.set)))&&!(a.id==='set_all'&&!setsOpen());}) /* a set you have not reached yet stays a secret */.sort(function(a,b){return ((P[b.id]||{}).pct||0)-((P[a.id]||{}).pct||0);}),
+function achView(){var got=state.achievements||{},n,all,cx=makeCtx(),P=FEAT.achProgressAll(state,cx),
+    open=FEAT.ACHIEVEMENTS.filter(function(a){return !got[a.id]&&!(a.set&&(!setsOpen()||!setOpened(a.set)))&&!(a.hid&&!setsOpen());}) /* a set you have not reached yet stays a secret */.sort(function(a,b){return ((P[b.id]||{}).pct||0)-((P[a.id]||{}).pct||0);}),
     done=FEAT.ACHIEVEMENTS.filter(function(a){return got[a.id];}).sort(function(a,b){return got[b.id]-got[a.id];}),
-    row=function(a){var g=got[a.id],p=P[a.id];return '<div class="ach'+(g?'':' lock')+'">'+ic('trophy')+'<div class="achb"><div style="font-weight:600">'+esc(a.name)+'</div><div class="small muted">'+esc(a.desc)+'</div>'+
+    row=function(a){var g=got[a.id],p=P[a.id],w=FEAT.achWorth(a,cx);return '<div class="ach'+(g?'':' lock')+'">'+ic('trophy')+'<div class="achb"><div style="font-weight:600">'+esc(a.name)+'</div><div class="small muted">'+esc(a.desc)+'</div>'+
       (!g&&p?'<div class="achp"><div class="bar"><i style="width:'+p.pct+'%"></i></div><span class="small num">'+esc(p.text)+'</span></div>':'')+
-      (bgFor(a.id)?'<div class="achrw"><i class="bgsw" data-bg="'+bgFor(a.id).id+'"></i><span class="small">Unlocks the '+esc(bgFor(a.id).name)+' background</span></div>':'')+'<div class="small num" style="color:var(--accent-text)">'+achPay(a.xp,a.gold)+(g?' · earned '+new Date(g).toLocaleDateString():'')+'</div></div></div>';};
-  return subBar('ach')+'<div class="card row sp"><span class="cap">Earned</span><b class="disp" style="font-size:30px">'+n+' / '+FEAT.ACHIEVEMENTS.length+'</b></div><div class="bar" style="margin:10px 0 14px"><i style="width:'+(n/FEAT.ACHIEVEMENTS.length*100)+'%"></i></div>'+
+      (bgFor(a.id)?'<div class="achrw"><i class="bgsw" data-bg="'+bgFor(a.id).id+'"></i><span class="small">Unlocks the '+esc(bgFor(a.id).name)+' background</span></div>':'')+'<div class="small num" style="color:var(--accent-text)">'+(g?'Earned '+new Date(g).toLocaleDateString():achPay(w.xp,w.gold,w.sh))+'</div></div></div>';};
+  n=done.length;all=n+open.length; /* only what he can see counts, so the number gives nothing away */
+  return subBar('ach')+'<div class="card row sp"><span class="cap">Earned</span><b class="disp" style="font-size:30px">'+n+' / '+all+'</b></div><div class="bar" style="margin:10px 0 14px"><i style="width:'+(n/all*100)+'%"></i></div>'+
    streakCard(got)+   (open.length?'<h2 class="cap" style="margin:4px 0 8px">In progress</h2><div class="stack">'+open.map(row).join('')+'</div>':'')+
    (done.length?'<h2 class="cap" style="margin:16px 0 8px">Earned</h2><div class="stack">'+done.map(row).join('')+'</div>':'');}
 /* Customize: companions and backgrounds each have their own page */

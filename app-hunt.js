@@ -46,6 +46,8 @@ function hRuns(){return hSt().a||[];}
 function hSlot(id,w){var d=SETS.get(id),k;if(w==='hunt')return d.crown;for(k in d.w)if(d.w[k]===w)return k;return '';}
 function hWay(id,sl){var d=SETS.get(id);return sl===d.crown?'hunt':d.w[sl];}
 function hOwn(id,w){return !!SETS.have(id,setRefs())[hSlot(id,w)];}
+/* for the achievements. Set pieces are never sold or broken, so having the piece is the proof */
+function hWon(){if(!setsOpen())return null;var any=function(w){return SETS.LIST.some(function(d){return hOwn(d.id,w);});};return {piece:any('find')||HWAYS.some(any),duel:any('duel'),riddle:any('riddle')};}
 function hRun(id,w){return hRuns().filter(function(c){return c.s===id&&c.w===w;})[0]||null;}
 function hDays(from,to,f){var n=0,d=from,i=0;for(;d<=to&&i<400;d=FEAT.addDays(d,1),i++)if(f(d))n++;return n;}
 /* the best seven days in a row of the last two weeks, and never nothing */
@@ -129,7 +131,7 @@ function chestSh(kind){var c=CHSH[kind];if(!c||!unlocked('forge'))return '';stat
 function brkOk(r){return !!(r&&!r.mythic&&!r.fav&&!r.set&&BRK[r.rarity]);}
 function brkVal(r){var o=[0,0,0],b=BRK[r.rarity],v=r.iv||[r.inv|0,0,0];o[b[1]]+=b[0];return o.map(function(n,k){return n+Math.floor(v[k]*REFUND);});}
 function brkSum(l){return l.reduce(function(o,r){if(brkOk(r))brkVal(r).forEach(function(n,k){o[k]+=n;});return o;},[0,0,0]);}
-function brkDo(l){l=l.filter(brkOk);var o=brkSum(l);if(!l.length)return;state.inventory=state.inventory.filter(function(x){return l.indexOf(x)<0;});o.forEach(function(n,k){state[TIERK[k]]=shHave(k)+n;});ui.junk=false;ui.hAsk='';sheetShut();toast(shTxt(o));commit();}
+function brkDo(l){l=l.filter(brkOk);var o=brkSum(l);if(!l.length)return;state.inventory=state.inventory.filter(function(x){return l.indexOf(x)<0;});o.forEach(function(n,k){state[TIERK[k]]=shHave(k)+n;});state.gearBrk=1;ui.junk=false;ui.hAsk='';sheetShut();toast(shTxt(o));commit();}
 function brkOne(id){var i=findBag(id);if(i>=0)brkDo([state.inventory[i]]);}
 /* several at once in Storage: hold one item to start choosing, tap the others, then sell or break them together */
 function selOk(r){return !!r&&!r.mythic&&!r.set&&!r.fav;}
@@ -179,9 +181,10 @@ function meltHtml(r,id){return gHtml(r,id);}
 /* after a shard: the bar slides, a new level flashes */
 function gShow(id,was,up){var e=document.querySelector('.gx[data-g="'+id+'"]'),i=e&&e.querySelector('.gx-b i');if(!i)return;if(!up){i.style.transition='none';i.style.width=was+'%';void i.offsetWidth;i.style.transition='';var r=upRef(id);i.style.width=Math.min(100,(r.gx|0)/gNeed(meltLv(r))*100)+'%';return;}
   e.classList.add('up');}
-function gPut(id,k,n,quiet){var r=upRef(id),was,g,lv;if(!r)return -1;lv=meltLv(r);was=gCan(r)?(r.gx|0)/gNeed(lv)*100:100;g=gFeed(r,k,n);if(g<0)return g;
+function gTop(r,g){if(g>0&&meltLv(r)>=lvl())state.gearTop=1;} /* for the achievement: he brought it there himself */
+function gPut(id,k,n,quiet){var r=upRef(id),was,g,lv;if(!r)return -1;lv=meltLv(r);was=gCan(r)?(r.gx|0)/gNeed(lv)*100:100;g=gFeed(r,k,n);if(g<0)return g;gTop(r,g);
   if(typeof jBuzz==='function')jBuzz(g?[20,40,60]:8);if(quiet){state.updatedAt=Date.now();render();}else commit();gShow(id,was,g>0);if(g>0)toast('Level '+meltLv(upRef(id))+'!',true);return g;}
-function gFill(id){var r=upRef(id),p=r&&gPlan(r),k,g=0,was;if(!p)return;was=meltLv(r);if(!(p[0]+p[1]+p[2]))g=gFeed(r,0,0);for(k=0;k<3;k++)if(p[k])g=Math.max(g,gFeed(r,k,p[k]));if(typeof jBuzz==='function')jBuzz([20,40,60]);commit();gShow(id,0,true);toast('Level '+meltLv(upRef(id))+'!',true);}
+function gFill(id){var r=upRef(id),p=r&&gPlan(r),k,g=0,was;if(!p)return;was=meltLv(r);if(!(p[0]+p[1]+p[2]))g=gFeed(r,0,0);for(k=0;k<3;k++)if(p[k])g=Math.max(g,gFeed(r,k,p[k]));gTop(r,g);if(typeof jBuzz==='function')jBuzz([20,40,60]);commit();gShow(id,0,true);toast('Level '+meltLv(upRef(id))+'!',true);}
 var GH={t:0,id:'',k:0,n:0};
 function gHold(){var v=GH.n<8?1:GH.n<20?2:GH.n<40?5:10,g;GH.n++;g=gPut(GH.id,GH.k,v,true);if(g<0||g>0||!GH.id){gEnd();return;}GH.t=setTimeout(gHold,GH.n<4?170:90);} /* stops at every new level, so nobody pours in too much */
 function gEnd(){clearTimeout(GH.t);if(GH.n)commit();GH.t=0;GH.id='';setTimeout(function(){GH.n=0;},30);}

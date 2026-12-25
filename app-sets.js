@@ -96,9 +96,12 @@ function setLook(id){var n=0;if(!SETS.get(id))return;state.wear=state.wear||{};s
 
 /* ---------- the set quests: the first piece of a set starts one, all six pieces finish it with an achievement ---------- */
 function setCounts(){var o={};try{SETS.LIST.forEach(function(d){o[d.id]=setN(d.id);});}catch(e){}return o;}
-SETS.LIST.forEach(function(d){FEAT.ACHIEVEMENTS.push({id:'set_'+d.id,set:d.id,name:'Full set: '+d.name,desc:'Collect all six pieces of the '+d.name+' set.',icon:'relic',xp:60,stat:'spirit',target:6,prog:function(c){return (c.sets||{})[d.id]||0;},test:function(s,c){return !!(c&&c.sets&&c.sets[d.id]>=6);}});});
+SETS.LIST.forEach(function(d){FEAT.ACHIEVEMENTS.push({id:'set_'+d.id,set:d.id,name:'Full set: '+d.name,desc:'Collect all six pieces of the '+d.name+' set.',icon:'relic',tier:4,sh:[0,0,1],stat:'spirit',target:6,prog:function(c){return (c.sets||{})[d.id]||0;},test:function(s,c){return !!(c&&c.sets&&c.sets[d.id]>=6);}});});
 (function(){var full=function(c){var o=(c&&c.sets)||{};return Object.keys(o).filter(function(k){return o[k]>=6;}).length;};
-  FEAT.ACHIEVEMENTS.push({id:'set_all',name:'Nine Wardrobes',desc:'Complete all nine sets.',icon:'relic',xp:400,stat:'spirit',target:9,prog:full,test:function(s,c){return full(c)>=9;}});})();
+  FEAT.ACHIEVEMENTS.push({id:'set_all',name:'Nine Wardrobes',desc:'Complete all nine sets.',hid:1,icon:'relic',tier:6,sh:[0,0,5],stat:'spirit',target:9,prog:full,test:function(s,c){return full(c)>=9;}});
+  /* hid: not on the page before sets exist for him (setsOpen) */
+  [['set_piece','One of Six','Win a set piece, next to a mythic.',2,'piece'],['set_shadow','Out of the Shadow','Beat your own Shadow.',3,'duel'],['set_riddle','Now I Get It','Solve a riddle.',3,'riddle']].forEach(function(x){
+    FEAT.ACHIEVEMENTS.push({id:x[0],name:x[1],desc:x[2],hid:1,icon:'relic',tier:x[3],stat:'spirit',test:function(s,c){return !!(c&&c.won&&c.won[x[4]]);}});});})();
 /* under the loot: what a new piece means for its quest */
 function setLoot(refs){if(!setsOpen())return '';var seen={};return refs.map(function(r){var id=r&&SETS.of(r),d=id&&SETS.get(id),n;if(!d||seen[id])return '';seen[id]=1;n=setN(id);
   return '<button class="is-set shq-l" data-act="set-open" data-id="'+id+'" style="--sc:'+d.color+'">'+SETIC+'<span><b>'+(n>=6?'Set complete: '+esc(d.name):n===1?'The '+esc(d.name)+' set':esc(d.name)+' set')+'</b> <span class="num">'+n+' of 6</span>'+(n<6?'<small>See how to win the other pieces</small>':'<small>All six are yours</small>')+'</span>'+ic('chev')+'</button>';}).join('');}

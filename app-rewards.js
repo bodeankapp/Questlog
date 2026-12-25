@@ -34,18 +34,18 @@ function award(stat,amount,text){var sts=Array.isArray(stat)?stat:[stat],bL=lvl(
   if(amount>0){if(aL>bL)ui.flash=true;toast('+'+fxs(amount,bL)+' XP \u00b7 '+sts.map(statName).join(' + ')+(ups.length?' \u00b7 '+ups.join(', '):''));}
   else if(amount<0)toast('-'+fxs(-amount,bL)+' XP');}
 function afterApply(oldXp,oldLv,text,amount,stat){if(amount>0)logPush(text,amount,stat);if(lvl()>oldLv){ui.flash=true;toast('Level up! You are Lv '+lvl(),true);}else if(amount>0)toast('+'+fxs(amount,oldLv)+' XP · '+text);}
-function achPay(x,g){return [x||!g?'+'+fxs(x||0)+' XP':'',g?'+'+g+' gold':''].filter(Boolean).join(', ');}
+function achPay(x,g,sh){return [x||!g?'+'+fxs(x||0)+' XP':'',g?'+'+fmtN(g)+' gold':'',sh&&sh.some(Boolean)?shTxt(sh):''].filter(Boolean).join(', ');}
 function checkAch(){if(checking||!state)return;checking=true;
   try{touchLogin();sfzProcess();var bL=lvl(),bc=compOpen(achCount()).length;
     var cx=makeCtx();state.sbest=state.sbest||{};Object.keys(cx.streaks).forEach(function(k){state.sbest[k]=cx.streaks[k].best;});
     var r=FEAT.applyAchievements(state,cx,Date.now());state=r.state;
-    if(r.newlyEarned.length){var sum=0,gs=0;r.newlyEarned.forEach(function(a){sum+=a.xp;gs+=a.gold;logPush('Achievement: '+a.name,a.xp,a.stat||'spirit');});
+    if(r.newlyEarned.length){var sum=0,gs=0,ss=[0,0,0];r.newlyEarned.forEach(function(a){sum+=a.xp;gs+=a.gold;a.sh.forEach(function(v,i){ss[i]+=v;});logPush('Achievement: '+a.name,a.xp,a.stat||'spirit');});
       var gets=[],n=achCount(),nc=compOpen(n);
       r.newlyEarned.forEach(function(a){var bg=bgFor(a.id);if(bg)gets.push({bg:bg.id,text:'New background: '+bg.name});});
       if(nc.length>bc){var c=COMP.LIST.filter(function(x){return x.id===nc[nc.length-1];})[0];if(c)gets.push({pet:c.id,text:'New companion: '+c.name});}
       if(lvl()>bL)ui.flash=true;
       var names=r.newlyEarned.map(function(a){return a.name;});
-      celebrate({cap:names.length>1?names.length+' achievements unlocked':'Achievement unlocked',title:names.join(', '),sub:achPay(sum,gs)+(gets.length?' · tap to close':''),gets:gets});}
+      celebrate({cap:names.length>1?names.length+' achievements unlocked':'Achievement unlocked',title:names.length>4?names.slice(0,2).join(', ')+' and '+(names.length-2)+' more':names.join(', '),sub:achPay(sum,gs,ss)+(gets.length?' · tap to close':''),gets:gets});}
   }finally{checking=false;}}
 
 /* ---------- quest actions ---------- */
@@ -56,7 +56,7 @@ function toggleRec(id){var q=byId(id);if(!q)return;sfzProcess();
   else{var sst=q.kind==='daily'?streakState(q):null,ns=(q.kind==='daily'?(sst.alive?q.streak:0):(q.lastDone===prevOf(q)?q.streak:0))+1;
     if(q.kind==='daily'){q.undo={day:keyFor('daily'),streak:q.streak,lastDone:q.lastDone,graceAt:q.graceAt||null};if(sst.grace)q.graceAt=sst.missed;}
     var xp=potTake(q,Math.round(unit(q)*(1+Math.min(ns-1,5)*0.1)*100)/100,BIG[q.kind],qStats(q));
-    q.streak=ns;q.lastDone=keyFor(q.kind);q.lastXp=xp;q.lastGold=goldFor(xp);state.gold+=q.lastGold;state.totalCompleted++;state.bestStreak=Math.max(state.bestStreak||0,ns);award(qStats(q),xp,q.title);actAdd(q.kind==='daily'?'habit':'goal','q'+q.id,q.title,xp,qStats(q).join(','),q.kind);}
+    q.streak=ns;q.lastDone=keyFor(q.kind);q.lastXp=xp;q.lastGold=goldFor(xp);state.gold+=q.lastGold;state.totalCompleted++;if(q.kind==='daily')state.bestStreak=Math.max(state.bestStreak||0,ns);award(qStats(q),xp,q.title);actAdd(q.kind==='daily'?'habit':'goal','q'+q.id,q.title,xp,qStats(q).join(','),q.kind);}
   if(typeof juiceTick==='function')juiceTick('q'+q.id,isDone(q),q.lastXp,q.kind==='daily');state=FEAT.recordDay(state,today());commit();}
 function masterXp(q,ag){return Math.round(unit(q)*Math.min(ag.days,HABIT_DAYS)/6.6);}
 function masterHabit(id){var q=byId(id);if(!q||q.kind!=='daily')return;var ag=habitAge(q),xp=potTake({},masterXp(q,ag),true);
