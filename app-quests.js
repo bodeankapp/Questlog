@@ -15,7 +15,7 @@ function qbById(id){return QUESTBOOK.filter(function(b){return b.id===id;})[0]||
 function adv(){if(!state.adv||typeof state.adv!=='object'||Array.isArray(state.adv))state.adv={};var a=state.adv;['done','shelf','more'].forEach(function(k){if(!Array.isArray(a[k]))a[k]=[];});return a;}
 /* everything that runs now, the one you look at first */
 function advRuns(){var a=state&&state.adv;return a&&typeof a==='object'?(a.cur?[a.cur]:[]).concat(Array.isArray(a.more)?a.more:[]):[];}
-function advFront(id){var a=adv(),c=a.more.filter(function(x){return x.id===id;})[0];if(!c)return;var i=a.more.indexOf(c);if(a.cur)a.more[i]=a.cur;else a.more.splice(i,1);a.cur=c;ui.advMenu=ui.advAsk=false;}
+function advFront(id){ui.qOpen=id;var a=adv(),c=a.more.filter(function(x){return x.id===id;})[0];if(!c)return;var i=a.more.indexOf(c);if(a.cur)a.more[i]=a.cur;else a.more.splice(i,1);a.cur=c;ui.advMenu=ui.advAsk=false;}
 function advDrop(a){a.cur=a.more.shift();if(!a.cur)delete a.cur;}
 function advCurOk(c){return !!(c&&typeof c==='object'&&c.id&&c.t&&Array.isArray(c.ch)&&c.ch.length&&c.ch.every(function(h){return h&&Array.isArray(h.s)&&h.s.length&&h.need>=1;})&&/^\d{4}-\d\d-\d\d$/.test(c.st||''));}
 /* called from normalize(): a damaged journey may never stop the app; the rest of the save stays as it is */
@@ -212,9 +212,6 @@ function advRepage(c,at,n){n=Math.max(20,Math.min(9999,n|0));at=Math.max(0,Math.
   if(steps<k){c.ch=c.ch.slice(0,c.ci+steps);rest=c.ch.slice(c.ci);k=steps;}
   for(i=0;i<k;i++){var s=Math.max(1,Math.round(steps/(k-i)));steps-=s;rest[i].need=s+(i?0:dn);rest[i].wk=Math.max(1,Math.round(s/c.dpw));}
   c.ch.forEach(function(h,j){if(j>=c.ci)h.s=h.s.slice(0,1).map(function(x){return [x[0].replace(/, \d+ pages$/,'')+', '+p+' pages',advPMin(p)];});});c.plan.forEach(function(x){if(!advIsDone(c,x))x.a=0;});}
-/* one round picture per quest: tap to look at it. The dot says there is a step today */
-function advTabs(a){var l=advRuns();if(l.length<2)return '';l=l.slice().sort(function(x,y){return x.st<y.st?-1:x.st>y.st?1:x.id<y.id?-1:1;});var t=today();
-  return '<div class="aq-tabs" role="tablist">'+l.map(function(c){var s=advOpenPlan(c).some(function(p){return p.d===t;}),d=c.log.some(function(x){return x[0]===t;}),box=c.fin||c.box.length;return '<button role="tab" aria-selected="'+(c===a.cur)+'" data-act="aq-front" data-id="'+c.id+'" aria-label="'+esc(c.t)+(box?', a chest is waiting':s?', a step today':d?', done today':'')+'"><span class="aq-tp" style="background-image:url('+advPic(c.bg+'-s')+')">'+(box?'<i class="bx">'+ic('chest')+'</i>':s?'<i></i>':d?'<i class="ok">'+ic('check')+'</i>':'')+'</span><b>'+esc(c.t)+'</b></button>';}).join('')+'</div>';}
 function advRun(a){var c=a.cur,h=c.ch[c.ci],n=c.ch.length,dn=Math.min(h.need,advDoneIn(c,c.ci)),late=advLen(c.w);
   return '<section class="card aq'+(ui.advNew?' new':'')+'"><div class="aq-top"><div><h3 class="disp">'+esc(c.t)+'</h3><span>'+(c.fin?'You made it. All '+c.log.length+' steps.':'Week '+advWeekN(c)+(advWeekN(c)<=c.w?' of '+c.w:'')+' \u00b7 '+(c.pg?bkName(c,bkReal(c)).replace(/^./,function(x){return x.toUpperCase();})+' of '+bkAt(c,bkReal(c)).n:n>1?'Chapter '+(c.ci+1)+' of '+n:late))+'</span></div><button class="aq-more" data-act="aq-menu" aria-expanded="'+!!ui.advMenu+'" aria-label="Quest options">'+ic('dots')+'</button></div>'+advMap(c)+
    '<div class="aq-b">'+(ui.advMenu?advMenuBox(c):'')+advNow(c)+(c.pg&&!c.fin?'<div class="aq-bk">'+bkBtn(c)+'<small>Read more or less? Move your bookmark.</small></div>':'')+(c.fin?'':'<div class="aq-ch"><b>'+esc(h.n)+'</b><span class="small muted num">'+(c.pg?Math.max(1,bkEnds(c)[c.ci]-advPage(c))+' pages to the ':dn+' of '+h.need+' steps to the ')+(c.ci===n-1?'finish':'chest')+'</span></div><div class="bar" aria-hidden="true"><i style="width:'+(c.pg?Math.max(0,(advPage(c)-(c.ci?bkEnds(c)[c.ci-1]:0))/Math.max(1,bkEnds(c)[c.ci]-(c.ci?bkEnds(c)[c.ci-1]:0))*100):dn/h.need*100)+'%"></i></div>'+advStrip(c)+(c.note?'<p class="small muted aq-note">'+esc(c.note)+'</p>':''))+'</div></section>'+
@@ -228,11 +225,7 @@ function advFoot(a){var o=!!(ui.open&&ui.open.aqd);
   return (a.shelf.length?'<section class="aq-sh"><div class="cap">Paused</div>'+a.shelf.map(function(c){return '<button class="aq-row" data-act="aq-resume" data-id="'+c.id+'"><span class="aq-tp" style="background-image:url('+advPic(c.bg+'-s')+')"></span><span><b>'+esc(c.t)+'</b><span class="small muted">Chapter '+(c.ci+1)+' of '+c.ch.length+' \u00b7 '+c.log.length+' steps done</span></span><em>Pick up</em></button>';}).join('')+'</section>':'')+
    (a.done.length?foldRow('aqd',ic('trophy'),a.done.length+(a.done.length===1?' quest finished':' quests finished'),advTitle()?'You wear: '+esc(advTitle()):'',o)+(o?'<section class="aq-sh">'+a.done.slice().reverse().map(function(d){var on=a.title===d.id&&!petTitle();return '<button class="aq-row" data-act="aq-title" data-id="'+d.id+'" aria-pressed="'+on+'"><span class="aq-tp q" style="--c:var(--'+d.a+')">'+ic('trophy')+'</span><span><b>'+esc(d.win)+'</b><span class="small muted">'+esc(d.t)+' \u00b7 '+dayLabel(d.end)+' \u00b7 '+d.n+' steps</span></span><em>'+(on?'Wearing':'Wear')+'</em></button>';}).join('')+'</section>':''):'');}
 function advPick3(){return '<button class="card aq-mine" data-act="aq-own"><span class="aq-tp">'+ic('plus')+'</span><span><b>Make your own quest</b><small class="muted">Your goal, your picture, same road and chests</small></span>'+ic('chev')+'</button><div class="aq-pos">'+advSug(3).map(function(x,i){return advPoster(x,!i);}).join('')+'</div><button class="btn full" data-act="aq-roll">Show me others</button>';}
-function advView(){var a=adv(),c=a.cur,last=a.done[a.done.length-1];
-  return '<div class="aqp"><div class="row sp phead"><h2 class="disp">Quests</h2></div>'+(c?advTabs(a)+advRun(a)+(last&&daysApart(last.end,today())<3?advKeep(a):'')+(advRuns().length<ADV_MAX?'<button class="btn full aq-add" data-act="aq-add" aria-expanded="'+!!ui.advAdd+'">'+(ui.advAdd?'Not now':ic('plus')+'Add another quest')+'</button>':'')+(ui.advAdd&&advRuns().length<ADV_MAX?advPick3():''):'<h3 class="aq-h">Take on something bigger</h3>'+
-   (last&&daysApart(last.end,today())<3?'<p class="aq-lead">You finished <b>'+esc(last.t)+'</b>. What will the next story be?</p>'+advKeep(a):'<p class="aq-lead">One big goal. The app plans the small steps into your week.</p>')+
-   advPick3())+setHunts()+advFoot(a)+'</div>';}
-function planView(){return advView();}
+/* the page itself: advView in app-qpage.js */
 
 /* ---------- on Home ---------- */
 function advMark(){return '<span class="aq-mk">'+ic('flag')+'Quest</span>';}
@@ -258,11 +251,10 @@ SHEETS.advq=function(m){var b=qbById(m.bp),ws=b?b.pg?advPWeeks(advPages(b,m),m.d
 function advOpen(id){var b=qbById(id);ui.modal=b?Object.assign({type:'advq'},advDefault(b)):{type:'advq',bp:'',id:'own',t:'',a:'craft',w:4,d:3};render();}
 
 /* ---------- taps ---------- */
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-act="tab"]');if(b&&b.dataset.id==='plan')ui.advMenu=ui.advAsk=false;},true); /* the Quests tab opens with its little menus closed */
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-act="tab"]');if(b&&b.dataset.id==='plan'){ui.advMenu=ui.advAsk=false;ui.advNew=ui.advAdd=0;ui.qOpen='';}},true); /* the Quests tab opens with everything folded */
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-act^="aq-"]');if(!b||!state||b.disabled)return;var k=b.dataset.act.slice(3),id=b.dataset.id,a=adv(),c=a.cur,m=ui.modal,p,t=today();
   if(k==='go'){if(qbById(id).pg)advOpen(id);else advAccept(advDefault(qbById(id)));} /* a book first needs its size */
-  else if(k==='front'){advFront(id);save();render();}
-  else if(k==='add'){ui.advAdd=!ui.advAdd;render();}
+  else if(k==='add'){ui.advAdd=!ui.advAdd;ui.qOpen='';render();}
   else if(k==='bg'){m.bg=id;render();}
   else if(k==='open')advOpen(id);
   else if(k==='own')advOpen('');
@@ -276,7 +268,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   else if(k==='menu'){ui.advMenu=!ui.advMenu;ui.advAsk=false;render();}
   else if(k==='ask'){ui.advAsk=true;render();}
   else if(k==='stop')advStop();
-  else if(k==='resume'){advResume(id);window.scrollTo(0,0);toast('Welcome back. The road is right where you left it.');}
+  else if(k==='resume'){ui.qOpen=id;advResume(id);window.scrollTo(0,0);toast('Welcome back. The road is right where you left it.');}
   else if(k==='dpw'&&c){advDpw(c,+id);commit();}
   else if(k==='today'&&c){p=advOpenPlan(c)[0];if(p){p.o=p.o||p.d;p.d=t;commit();}}
   else if(k==='later'&&(c=advRuns().filter(function(x){return x.id===id;})[0])){p=advOpenPlan(c).filter(function(x){return x.d===t;})[0];if(p){var d=advMove(c,p,FEAT.addDays(t,1));ui.menuId=null;toast(d?'Moved to '+advDay(d).toLowerCase().replace(/^[a-su-z]/,function(x){return x.toUpperCase();}):'No room left this week, so it rests. No harm done.');commit();}}
