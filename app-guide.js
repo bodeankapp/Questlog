@@ -119,8 +119,8 @@ var TIP_MAX=3,TIPS={
   sets:[
     ['.st-c','Full sets','Six pieces that belong together. Tap one to see how to win each piece.']],
   forge:[
-    ['.fg-l li','Make it stronger','Tap a picture to level it up. The button makes it stronger with shards.'],
-    ['.fg-1','Your shards','From tasks, events and gear you break. They raise the level of what you wear.']],
+    ['.fg-a','On the anvil','Pick a piece above. Level it up to keep up with you, or upgrade it for good.'],
+    ['.fg-g','Three kinds of shards','Each does its own job. Tap an arrow to melt five into a better one.']],
   shop:[
     ['.stack .card','Potions','Used by themselves in a boss fight. Handy for the big ones.'],
     ['[data-act="buy-gear"]','Gear for sale','New gear every day. Gold comes from habits, bosses and chests.']],

@@ -53,6 +53,7 @@ document.addEventListener('click',function(e){
   else if(a==='lo-heal'){ui.noHeal=!ui.noHeal;render();}
   else if(a==='lo-power'){ui.noPower=!ui.noPower;render();}
   else if(a==='sopen'){ui.modal={type:'item',id:id};render();}
+  else if(a==='convert')convertShards(+id);
   else if(a==='eqsel'){ui.modal={type:'item',id:'e:'+id};render();}
   else if(a==='look'){ui.sub='';ui.tab='hero';ui.modal={type:'look'};render();window.scrollTo(0,0);}
   else if(a==='lk-slot'){ui.lkSlot=id;render();}

@@ -108,7 +108,7 @@ function hCard(id,w,name){var d=SETS.get(id),c=hRun(id,w),k=id+':'+w,p=c?hPct(c)
 /* the missing pieces in the window of a set, what runs first */
 function hList(id){var d=SETS.get(id),z=SETS.index(id),b=BOSS.BOSSES[z],f=setFloors(id),have=SETS.have(id,setRefs()),h='',plain=function(w,t,btn){var it=setItem(id,hSlot(id,w));return '<div class="hu" style="--sc:'+d.color+'"><div class="hu-h">'+hPic(id,w,0)+'<div><small>'+HNAME[w]+'</small><b>'+esc(it.name)+'</b><p>'+t+'</p></div>'+(btn||'')+'</div></div>';};
   HWAYS.filter(function(w){return !have[hSlot(id,w)];}).sort(function(a,b){return !!hRun(id,b)-!!hRun(id,a);}).forEach(function(w){h+=hCard(id,w);});
-  if(!have[hSlot(id,'find')])h+=plain('find','It lies in a daily, weekly or monthly chest somewhere.')+(unlocked('forge')?'<button class="btn'+(state.shards>=HBUY?' pri':'')+' full hu-buy"'+(state.shards>=HBUY?'':' disabled')+' data-act="'+(ui.hAsk==='f'+id?'h-buy':'h-ask')+'" data-id="'+(ui.hAsk==='f'+id?'':'f')+id+'">'+(ui.hAsk==='f'+id?'Yes, use them':'Or forge it')+' <span class="num">'+(state.shards>=HBUY?HBUY:state.shards+'/'+HBUY)+'</span>'+gemSvg(0,16)+'</button>':'');
+  if(!have[hSlot(id,'find')])h+=plain('find','It lies in a daily, weekly or monthly chest somewhere.')+(unlocked('forge')?'<button class="btn'+(shHave(2)>=HBUY?' pri':'')+' full hu-buy"'+(shHave(2)>=HBUY?'':' disabled')+' data-act="'+(ui.hAsk==='f'+id?'h-buy':'h-ask')+'" data-id="'+(ui.hAsk==='f'+id?'':'f')+id+'">'+(ui.hAsk==='f'+id?'Yes, use them':'Or forge it')+' <span class="num">'+(shHave(2)>=HBUY?HBUY:shHave(2)+'/'+HBUY)+'</span>'+gemSvg(2,16)+'</button>':'');
   if(!have[d.crown])h=plain('hunt','Beat '+esc(b1(b.name))+' on floor '+f[f.length-1]+'.',bUnlocked(z)?'<button class="btn sm" data-act="enter" data-id="'+z+'">Go</button>':'')+h;
   return h?'<div class="hus">'+h+'</div>':'';}
 /* Quests page: what runs now, or a push to start */
@@ -118,31 +118,64 @@ function setHunts(){if(!setsOpen())return '';var l=hRuns(),t=setNextId(),d=t&&SE
 function setNextId(){return SETS.LIST.map(function(d){return d.id;}).filter(function(id){return setOpened(id)&&HWAYS.some(function(w){return !hOwn(id,w)&&!hRun(id,w);});}).sort(function(a,b){return setN(b)-setN(a)||SETS.index(b)-SETS.index(a);})[0]||'';}
 
 /* ---------- shards ----------
-   One kind of shard for everything. In: tasks, events, chests, the shop, and gear he breaks (a Legendary is worth five Ultras).
-   Out: levels, upgrades, Prestige, and the hidden piece of a set (HBUY).
-   The rules behind it: one price at every level, never a chance to fail, never above his own level, and what went into a piece mostly comes back
-   (REFUND) when he breaks it, so putting shards into gear he may replace is never a mistake. r.inv = shards in it. */
-var BRK={common:1,uncommon:2,rare:4,ultra:10,legendary:50},LUPN=5,LUPC=50,LUPC0=25,HBUY=250,REFUND=.8;
+   Three kinds, each with its own job and its own place to look for it:
+     0 basic      from tasks, events and common gear      levels normal gear, upgrade +1
+     1 ultra      from Ultra gear and weekly chests       levels Legendary and set gear, upgrade +2
+     2 legendary  from Legendary gear, monthly and boss chests   levels Mythic gear, upgrade +3, Prestige, the hidden piece of a set (HBUY)
+   CONV of one kind melt into 1 of the next: five Ultras are worth one Legendary.
+   One price at every level, never a chance to fail, never above his own level, and most of what went into a piece comes back when he breaks it. r.iv = shards in it. */
+var BRK={common:[1,0],uncommon:[2,0],rare:[4,0],ultra:[5,1],legendary:[5,2]},LUPN=5,LUPC=[25,10,5],HBUY=10,REFUND=.8,CHSH={week:[1,5],month:[2,5],major:[2,2],echo:[2,2],guard:[2,5]};
+function shHave(k){return state[TIERK[k]]|0;}
+function shPay(k,n){if(shHave(k)<n){toast('You need '+n+' '+TIERN[k].toLowerCase()+'.');return false;}state[TIERK[k]]-=n;return true;}
+function shPut(r,k,n){var v=r.iv||[r.inv|0,0,0];delete r.inv;v[k]+=n;r.iv=v;}
+function shTxt(o){return o.map(function(n,k){return n?'+'+n+' '+TIERN[k].split(' ')[0].toLowerCase():'';}).filter(Boolean).join(', ')+' shards';}
+function shHtml(o){return o.map(function(n,k){return n?'<span class="shn num">'+gemSvg(k,16)+'+'+n+'</span>':'';}).join('');}
+/* chests bring some too: ultra in the weekly one, legendary in the monthly one and from big bosses */
+function chestSh(kind){var c=CHSH[kind];if(!c||!unlocked('forge'))return '';state[TIERK[c[0]]]=shHave(c[0])+c[1];return ', +'+c[1]+' '+TIERN[c[0]].toLowerCase();}
 function brkOk(r){return !!(r&&!r.mythic&&!r.fav&&!r.set&&BRK[r.rarity]);}
-function brkVal(r){return BRK[r.rarity]+Math.floor((r.inv|0)*REFUND);}
-function brkSum(l){return l.reduce(function(n,r){return n+(brkOk(r)?brkVal(r):0);},0);}
-function brkDo(l){l=l.filter(brkOk);var n=brkSum(l);if(!l.length)return;state.inventory=state.inventory.filter(function(x){return l.indexOf(x)<0;});state.shards+=n;ui.junk=false;ui.hAsk='';sheetShut();toast('+'+n+(n===1?' shard':' shards'));commit();}
+function brkVal(r){var o=[0,0,0],b=BRK[r.rarity],v=r.iv||[r.inv|0,0,0];o[b[1]]+=b[0];return o.map(function(n,k){return n+Math.floor(v[k]*REFUND);});}
+function brkSum(l){return l.reduce(function(o,r){if(brkOk(r))brkVal(r).forEach(function(n,k){o[k]+=n;});return o;},[0,0,0]);}
+function brkDo(l){l=l.filter(brkOk);var o=brkSum(l);if(!l.length)return;state.inventory=state.inventory.filter(function(x){return l.indexOf(x)<0;});o.forEach(function(n,k){state[TIERK[k]]=shHave(k)+n;});ui.junk=false;ui.hAsk='';sheetShut();toast(shTxt(o));commit();}
 function brkOne(id){var i=findBag(id);if(i>=0)brkDo([state.inventory[i]]);}
-function brkBtn(r,id){if(!brkOk(r)||!unlocked('forge'))return '';var ask=BRK[r.rarity]>=10,on=ui.hAsk==='b'+id;return '<button class="btn'+(on?' dng':'')+'" data-act="'+(on||!ask?'brk':'h-ask')+'" data-id="'+(on||!ask?'':'b')+esc(id)+'">'+(on?'Really?':'Break <span class="num">+'+brkVal(r)+'</span>'+gemSvg(0,15))+'</button>';}
+function brkBtn(r,id){if(!brkOk(r)||!unlocked('forge'))return '';var ask=BRK[r.rarity][1]>0,on=ui.hAsk==='b'+id;return '<button class="btn'+(on?' dng':'')+'" data-act="'+(on||!ask?'brk':'h-ask')+'" data-id="'+(on||!ask?'':'b')+esc(id)+'">'+(on?'Really?':'Break '+shHtml(brkVal(r)))+'</button>';}
 function meltLv(r){var it=resolveItem(r,lvl());return it?it.ilvl|0:0;}
 /* a mythic below the last boss's power stays below it: the last step is Prestige */
 function upCap(r){return Math.min(lvl(),r.mythic&&MYTHIC.canPrestige(r)?MYTHIC.capIl()-1:149);}
-function lupC(r){return r.mythic||r.rarity==='legendary'?LUPC:LUPC0;}
+function lupK(r){return r.mythic?2:r.rarity==='legendary'?1:0;}
 function lupTo(r){var lv=meltLv(r);return Math.max(lv,Math.min(upCap(r),lv+LUPN));}
-function lup(id){var r=upRef(id),c,to,lv,f,k,s;if(!r||!unlocked('forge'))return;c=lupC(r);lv=meltLv(r);to=lupTo(r);if(to<=lv)return;if(state.shards<c){toast('You need '+c+' shards.');return;}
-  state.shards-=c;r.inv=(r.inv|0)+c;if(r.mythic)r.il=to;
-  else{f=LOOT.levelFactor(to)/LOOT.levelFactor(lv);s={};for(k in r.stats)s[k]=k==='atk'||k==='def'||k==='hp'?Math.round(r.stats[k]*f):k==='spd'?Math.min(.4,Math.round(r.stats[k]*f*100)/100):Math.round(r.stats[k]*f*10)/10;r.stats=s;r.perks=(r.perks||[]).map(function(p){var q={},z;for(z in p)q[z]=p[z];q.value=p.value*f;return q;});r.ilvl=to;}
+function lupOk(r){return lupTo(r)>meltLv(r)&&shHave(lupK(r))>=LUPC[lupK(r)];}
+function lupMade(r,to){var c={},k,f,lv=meltLv(r),s;for(k in r)c[k]=r[k];if(r.mythic){c.il=to;return c;}
+  f=LOOT.levelFactor(to)/LOOT.levelFactor(lv);s={};for(k in r.stats)s[k]=k==='atk'||k==='def'||k==='hp'?Math.round(r.stats[k]*f):k==='spd'?Math.min(.4,Math.round(r.stats[k]*f*100)/100):Math.round(r.stats[k]*f*10)/10;
+  c.stats=s;c.perks=(r.perks||[]).map(function(p){var q={},z;for(z in p)q[z]=p[z];q.value=p.value*f;return q;});c.ilvl=to;return c;}
+function lup(id){var r=upRef(id),k,to,c,x;if(!r||!unlocked('forge'))return;k=lupK(r);to=lupTo(r);if(to<=meltLv(r)||!shPay(k,LUPC[k]))return;c=lupMade(r,to);for(x in c)r[x]=c[x];shPut(r,k,LUPC[k]);
   if(typeof jBuzz==='function')jBuzz([20,40,60]);commit();toast('Level '+to+'!',true);}
-function meltHtml(r,id){if(!unlocked('forge'))return '';var c=lupC(r),lv=meltLv(r),to=lupTo(r),have=state.shards;
-  return '<div class="hu-m"><span><b>Level '+lv+(to>lv?' \u2192 '+to:'')+'</b><small>'+(to>lv?'You have '+fmtN(have)+(have===1?' shard':' shards'):lv>=lvl()?'As high as you are':'Prestige takes it further')+'</small></span>'+(to>lv?'<button class="btn'+(have>=c?' pri':'')+'" data-act="lup" data-id="'+esc(id)+'">Level up <span class="num">'+c+'</span>'+gemSvg(0,16)+'</button>':'')+'</div>';}
-function hBuy(id){var r;if(!setsOpen()||!setOpened(id)||hOwn(id,'find')||state.shards<HBUY)return;state.shards-=HBUY;ui.hAsk='';r=setGive(id,hSlot(id,'find'));if(r)ui.modal={type:'loot',kind:'quest',ids:[itemId(r)],title:'Forged',note:SETS.get(id).name+' set '+setN(id)+' of 6',juiced:true};if(typeof jBuzz==='function')jBuzz([30,60,90]);commit();}
+function meltHtml(r,id){if(!unlocked('forge'))return '';var k=lupK(r),lv=meltLv(r),to=lupTo(r);
+  return '<div class="hu-m"><span><b>Level '+lv+(to>lv?' \u2192 '+to:'')+'</b><small>'+(to>lv?'You have '+shHave(k)+' '+TIERN[k].toLowerCase():lv>=lvl()?'As high as you are':'Prestige takes it further')+'</small></span>'+(to>lv?'<button class="btn'+(lupOk(r)?' pri':'')+'" data-act="lup" data-id="'+esc(id)+'">Level up <span class="num">'+LUPC[k]+'</span>'+gemSvg(k,16)+'</button>':'')+'</div>';}
+function hBuy(id){var r;if(!setsOpen()||!setOpened(id)||hOwn(id,'find')||shHave(2)<HBUY)return;state.shards3-=HBUY;ui.hAsk='';r=setGive(id,hSlot(id,'find'));if(r)ui.modal={type:'loot',kind:'quest',ids:[itemId(r)],title:'Forged',note:SETS.get(id).name+' set '+setN(id)+' of 6',juiced:true};if(typeof jBuzz==='function')jBuzz([30,60,90]);commit();}
+
+/* ---------- the Forge: the shards, one piece on the anvil with two things to do, and what can be broken ---------- */
+var FGSL=['weapon','helm','chest','legs','boots','trinket'],FGFROM=['Tasks, common gear','Ultras, weekly chests','Legendaries, monthly and boss chests'],FGFOR=['Normal gear','Legendary and set gear','Mythic gear'];
+function fgCan(sl){var r=state.equipped[sl];return !!r&&(lupOk(r)||(r.up|0)<3&&shHave(upTier(r))>=upCost(r));}
+function fgSlot(){var w=FGSL.filter(function(s){return state.equipped[s];});return w.indexOf(ui.fgSel)>=0?ui.fgSel:w.filter(fgCan)[0]||w[0]||'';}
+function fgGains(r,c){var L=lvl(),a=resolveItem(r,L).stats,b=resolveItem(c,L).stats;return ['atk','def','hp','spd','crit','luck'].filter(function(k){return (b[k]||0)>(a[k]||0)&&statV(k,a[k])!==statV(k,b[k]);}).slice(0,3).map(function(k){return '<span>'+stI(k)+'<b class="num">+'+statV(k,b[k]-a[k])+'</b></span>';}).join('');}
+function fgAct(cls,t,sub,gain,act,id,k,n){var ok=shHave(k)>=n;return '<div class="fa '+cls+'"><b>'+t+'</b><small>'+sub+'</small><span class="fa-g">'+gain+'</span>'+(act?'<button class="btn'+(ok?' pri':'')+'" data-act="'+act+'" data-id="'+id+'" aria-label="'+n+' '+TIERN[k].toLowerCase()+(ok?'':', you have '+shHave(k))+'">'+gemSvg(k,20)+'<span class="num">'+(ok?n:shHave(k)+' / '+n)+'</span></button>':'')+'</div>';}
+function fgAnvil(sl){var r=state.equipped[sl],L=lvl(),it=resolveItem(r,L),k=lupK(r),to=lupTo(r),n=Math.min(3,r.up|0),u,x,nm;if(n<3){u={};for(x in r)u[x]=r[x];u.up=n+1;}
+  nm=['','Greater','Ultra','Supreme'];
+  return '<section class="fg-a" style="--rc:'+rc(it.rarity)+'"><button class="fg-p" data-act="eqsel" data-id="'+sl+'" aria-label="'+esc(it.name)+'">'+gearPic(it)+'</button><h3>'+esc(it.name)+'</h3><p><span class="is-r">'+rlabel(it.rarity)+'</span> \u00b7 level '+it.ilvl+' <span class="pips" aria-label="Upgrade '+n+' of 3">'+[0,1,2].map(function(i){return '<i class="pip'+(i<n?' on':'')+'"></i>';}).join('')+'</span></p>'+
+   '<div class="fa-2">'+(to>it.ilvl?fgAct('lv','Level up','Level '+it.ilvl+' \u2192 '+to,fgGains(r,lupMade(r,to)),'lup','e:'+sl,k,LUPC[k]):fgAct('lv off','Level up',it.ilvl>=L?'As high as you are':'Prestige takes it further','','','',0,0))+
+    (n<3?fgAct('up',r.mythic?'Make it '+nm[n+1]:'Upgrade +'+(n+1),'All its stats, for good',fgGains(r,u),'upgrade','e:'+sl,upTier(r),upCost(r)):fgAct('up off',r.mythic?'Supreme':'Upgraded','It does not get better than this','','','',0,0))+'</div>'+(r.mythic&&L>=99?prestigeHtml(r,'e:'+sl):'')+'</section>';}
+function forgeView(){if(!unlocked('forge'))return heroBar('Forge')+'<div class="card fg-lk">'+ANVIL+'<b>Opens at level '+UNLOCK.forge[0]+'</b><p class="muted small">Shards you earn until then are kept.</p></div>';
+  var sel=fgSlot(),weak=junkList(),how=ui.info&&ui.info.forgehow,big=state.inventory.filter(function(r){return brkOk(r)&&BRK[r.rarity][1]>0;}).sort(function(a,b){return BRK[b.rarity][1]-BRK[a.rarity][1]||a.ilvl-b.ilvl;}),
+    melt=function(i){var ok=shHave(i)>=CONV[i];return '<button class="fg-m'+(ok?' ok':'')+'" data-act="convert" data-id="'+i+'" aria-label="Melt '+CONV[i]+' '+TIERN[i].toLowerCase()+' into 1 '+TIERN[i+1].toLowerCase()+(ok?'':', you have '+shHave(i))+'">'+pdIcon('M5 12h13M12.5 6l6 6-6 6',2.6)+'<span class="num">'+CONV[i]+' : 1</span></button>';};
+  return '<div class="fg">'+heroBar('Forge',infoBtn('forgehow'))+
+   '<div class="fg-g">'+[0,1,2].map(function(i){return '<div class="fg-s" aria-label="'+shHave(i)+' '+TIERN[i].toLowerCase()+'">'+gemSvg(i,40)+'<b class="num">'+shHave(i)+'</b><span>'+TIERN[i].split(' ')[0]+'</span></div>'+(i<2?melt(i):'');}).join('')+'</div>'+
+   (how?'<ul class="fg-how">'+[0,1,2].map(function(i){return '<li>'+gemSvg(i,20)+'<span><b>'+TIERN[i]+'</b><small>For: '+FGFOR[i]+'</small><small>From: '+FGFROM[i]+'</small></span></li>';}).join('')+'</ul>':'')+
+   (sel?'<div class="fg-t6" role="group" aria-label="What you wear">'+FGSL.map(function(sl){var r=state.equipped[sl],it=r&&resolveItem(r,lvl());return it?'<button class="gt" data-act="fg-sel" data-id="'+sl+'" aria-pressed="'+(sl===sel)+'" style="--rc:'+rc(it.rarity)+'" aria-label="'+esc(it.name)+(fgCan(sl)?', you can improve it':'')+'">'+gearPic(it)+'<span class="gt-l num">'+it.ilvl+'</span>'+(fgCan(sl)?'<i class="fg-dot"></i>':'')+'</button>':'<span class="gt none">'+pdIcon(SLOTIC[sl])+'</span>';}).join('')+'</div>'+fgAnvil(sel):'<p class="muted st-no">Wear something first, then it goes on the anvil.</p>')+
+   (big.length||weak.length?'<h3 class="fg-bh">Break for shards</h3>'+(weak.length?'<button class="btn full st-brk'+(ui.junk===2?' on':'')+'" data-act="brk-junk">'+(ui.junk===2?'Tap again to break them':weak.length+' weak '+(weak.length===1?'item':'items'))+' '+shHtml(brkSum(weak))+'</button>':'')+
+     (big.length?'<div class="fg-b">'+big.slice(0,8).map(function(r){var id=itemId(r),on=ui.hAsk==='b'+id,it=resolveItem(r,lvl());return '<button class="'+(on?'on':'')+'" data-act="'+(on?'brk':'h-ask')+'" data-id="'+(on?'':'b')+esc(id)+'" aria-label="Break '+esc(it.name)+'"><span class="gt" style="--rc:'+rc(it.rarity)+'">'+gearPic(it)+'<span class="gt-l num">'+it.ilvl+'</span></span><span class="fg-bv">'+(on?'Break?':shHtml(brkVal(r)))+'</span></button>';}).join('')+'</div>':''):'')+'</div>';}
 
 document.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b||!state)return;var a=b.dataset.act,k=String(b.dataset.id||'').split(':');
   if(a==='h-go')hStart(k[0],k[1]);else if(a==='h-stop')hStop(k[0],k[1]);else if(a==='h-claim')hClaim(k[0],k[1]);else if(a==='h-deed')hDeed(k[0]);
   else if(a==='h-ask'){ui.hAsk=b.dataset.id;render();}else if(a==='lup')lup(b.dataset.id);else if(a==='brk')brkOne(b.dataset.id);else if(a==='h-buy')hBuy(k[0]);
+  else if(a==='fg-sel'){ui.fgSel=b.dataset.id;ui.hAsk='';render();}
   else if(a==='brk-junk'){if(ui.junk===2)brkDo(junkList());else{ui.junk=2;render();}}});
