@@ -185,7 +185,7 @@ function woStart(id){var w=wo(),p=id?woPreset(id):null;ui.wt='plan';if(w.c){ui.w
   w.c={id:'w'+rid(),d:today(),n:p?p.n:'Workout',p:p?p.id:'',t:Date.now(),e:0,x:p?p.x.map(function(x){return woMk(x[0],x[1],x[2]);}):[]};ui.wv='log';ui.woAt=null;woSave();}
 /* a habit or quest step for training on today's list: ticking that is the reward then, so nothing is paid twice */
 var WOH=/\b(gym|train(ing|en)?|work ?-?outs?|lift(ing)?|weights|strength|exercise|sports?|fitness|crossfit|sporten|sportschool|krachttraining|move for|get moving)\b/i;
-function woHabits(){var c=advRuns().filter(function(x){return /^(strong|train12|pullup)$/.test(x.bp);})[0],tr=!!c;return state.quests.filter(function(q){return q.kind==='daily'&&(dueToday(q)||isDone(q))&&qStats(q).indexOf('body')>=0&&(WOH.test(q.title)||(tr&&q.aq===c.id));});}
+function woHabits(){var c=advRuns().filter(function(x){return /^(strong|train12|pullup)$/.test(x.bp);})[0],tr=!!c;return state.quests.filter(function(q){return q.kind==='daily'&&(dueToday(q)||isDone(q))&&qStats(q).indexOf('body')>=0&&(WOH.test(q.title)||(tr&&advOf(q)===c));});}
 function woFinAsk(){var c=wo().c,t=woTicks(c),h=woHabits(),paid=wo().xd===today(),q=paid||h.some(isDone)?null:h.filter(function(x){return !isDone(x)&&!lockOn(x);})[0];
   if(!t[0]){toast('Tick a set first.');return;}
   if(q||t[1]>t[0]){ui.modal={type:'wo',k:'fin',id:'fin',q:q?q.id:null};render();}else woEnd('');}

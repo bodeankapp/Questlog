@@ -22,7 +22,7 @@ function bkName(c,P){var a=bkAt(c,P);return (bkK(c)>1?'book '+(a.b+1)+', ':'')+'
 function bkEnds(c){var g=c.pg,L=c.ch.length,at=advPage(c),sum=0,left=[],i,s=0;if(Array.isArray(g.b)&&g.b.length===L&&g.b[L-1]===g.n)return g.b;
   for(i=0;i<L;i++){left[i]=i<c.ci?0:Math.max(1,c.ch[i].need-(i===c.ci?advDoneIn(c,i):0));sum+=left[i];}
   g.b=left.map(function(x,j){if(j<c.ci)return Math.round(at*(j+1)/(c.ci+1));s+=x;return j===L-1?g.n:Math.min(g.n-1,Math.max(at+1,Math.round(at+(g.n-at)*s/sum)));});return g.b;}
-function bkToday(c){var t=today(),p=advOpenPlan(c).filter(function(x){return x.d===t;})[0];return p?advStepId(c,p.a):'';}
+function bkToday(c){if(c.hb){var h=stepHabit(c);return h?h.id:'';}var t=today(),p=advOpenPlan(c).filter(function(x){return x.d===t;})[0];return p?advStepId(c,p.a):'';}
 /* the bookmark goes to page P */
 function bkMove(c,P){var g=c.pg,B=bkEnds(c),t=today(),L=c.ch.length,i,h,done;P=Math.max(c.ci?B[c.ci-1]:0,Math.min(g.n,Math.round(P)));
   while(!c.fin&&P>=B[c.ci]){h=c.ch[c.ci];if(!advDoneIn(c,c.ci))c.log.push([t,9,c.ci]);h.need=advDoneIn(c,c.ci);g.from=B[c.ci];g.at=c.log.length;i=c.ci;advSync1(c);if(c.ci===i&&!c.fin)break;}
@@ -41,7 +41,7 @@ function bkResize(c,n){var k=bkK(c),at=Math.min(advPage(c),n*k);n=Math.max(20,Ma
 
 /* ---------- on the screen ---------- */
 function bkBtn(c){return '<button class="bkb" data-act="bk-open" data-id="'+c.id+'" aria-label="Move your bookmark, now on '+bkName(c,bkReal(c))+'">'+ic('mark')+'<span class="num">'+(bkK(c)>1?bkName(c,bkReal(c)).replace(/^b/,'B'):'Page '+bkReal(c))+'</span></button>';}
-function bkRowBtn(q){var c=q.aq&&bkRun(q.aq);return c&&!c.fin?bkBtn(c):'';}
+function bkRowBtn(q){var c=advOf(q);return !c||c.fin?'':c.pg?bkBtn(c):trBtn(c);}
 function bkEnd(c,P){var left=c.pg.n-P,d=Math.ceil(left/c.pg.p/advRate(c)*7);if(left<=0)return 'That is the last page!';return 'At your pace you finish '+(d<=1?'tomorrow':'around '+dayLabel(FEAT.addDays(today(),d)))+'.';}
 function bkNext(c,P){var B=bkEnds(c),i=c.ci;while(i<B.length&&P>=B[i])i++;return i>=B.length?'':(i>c.ci?(i-c.ci===1?'A chest is':(i-c.ci)+' chests are')+' yours. ':'')+(B[i]-P)+' pages to the '+(i===B.length-1?'finish':'next chest')+'.';}
 function bkText(c){var L=bkLimit(c),P=Math.min(BK.v,L);return BK.v>L?'What a day! '+(L-bkDay(c).at)+' pages count today, the other '+(BK.v-L)+' next time you read. '+bkNext(c,P):bkNext(c,P)+' '+bkEnd(c,P);}

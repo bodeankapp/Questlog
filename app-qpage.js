@@ -47,11 +47,11 @@ function qpStep(c){var t=today(),op=advOpenPlan(c),p=op.filter(function(x){retur
   if(p||l)q=(typeof stepHabit==='function'&&stepHabit(c))||byId(advStepId(c,p?p.a:l[1]));
   return q?{k:isDone(q)?'done':'today',q:q,n:n}:n?{k:'next',n:n}:{k:'rest'};}
 function qpWhen(d){var x=advDay(d);return x==='Tomorrow'?'tomorrow':'on '+x;}
-function qpPct(c){if(c.fin)return 100;return Math.max(0,Math.min(100,typeof trPct==='function'?trPct(c)||0:c.pg?advPage(c)/c.pg.n*100:c.log.length/Math.max(1,advTotal(c))*100));}
+function qpPct(c){if(c.fin)return 100;return Math.max(0,Math.min(100,c.tr?trPct(c):c.pg?advPage(c)/c.pg.n*100:c.log.length/Math.max(1,advTotal(c))*100));}
 /* in the fold, instead of the step that already stands in the row */
 function qpNow(c){var s=qpStep(c),q,h;if(s.k==='fin')return advNow(c);
-  if(s.k==='today'){h=timerHtml('q',s.q);return '<div class="qp-now">'+(h||'<span class="muted small">Tick it off when you are done.</span>')+'<span class="xp num">+'+fxs(tickXp(s.q))+' XP</span></div>';}
-  if(s.k==='next'){q=byId(advStepId(c,s.n.a));return '<div class="qp-now"><span>'+esc(q?q.title:c.ch[c.ci].s[s.n.a%c.ch[c.ci].s.length][0])+'</span><button class="linkb" data-act="aq-today">Do it today instead</button></div>';}
+  if(s.k==='today'){h=timerHtml('q',s.q);return '<div class="qp-now">'+(c.hb?'<span class="small">'+esc(trStep(c))+'</span>':'')+(h||c.hb&&' '||'<span class="muted small">Tick it off when you are done.</span>')+'<span class="xp num">+'+fxs(tickXp(s.q))+' XP</span></div>';}
+  if(s.k==='next'){q=byId(c.hb||advStepId(c,s.n.a));return '<div class="qp-now"><span>'+esc(q?q.title:c.ch[c.ci].s[s.n.a%c.ch[c.ci].s.length][0])+'</span>'+(c.hb?'':'<button class="linkb" data-act="aq-today">Do it today instead</button>')+'</div>';}
   return '<p class="qp-now muted small">'+(s.k==='done'&&s.n?'Next step '+qpWhen(s.n.d)+'. Enjoy the rest.':'That was the last one this week. New steps arrive on Monday.')+'</p>';}
 /* the full quest: advRun without the title and the step, they are in the row. The tip about something else stands under the list */
 function qpRun(a,c){var x=typeof trBtn==='function'?trBtn(c)||'':'',cut=function(h,s,by){return s?h.replace(s,function(){return by;}):h;},h=advRun(Object.assign({},a,{cur:c,tip:null}));
