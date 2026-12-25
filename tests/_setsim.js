@@ -11,11 +11,11 @@ function run({days,sets,seed,xp=150,tasks=8}){const rng=BOSS.makeRng(seed),P={xp
   const put=it=>{const s=slot(it),l=L(),c=P.eq[s];if(!c||LOOT.itemScore(res(it,l))>LOOT.itemScore(res(c,l))){if(c)P.bag.push(c);P.eq[s]=it;}else P.bag.push(it);};
   const find=z=>{const w=SETS.LIST[z].w;return Object.keys(w).filter(k=>w[k]==='find')[0];},mine=(z,s)=>all().some(r=>r.set===SETS.LIST[z].id&&r.slot===s);
   const piece=(z,s)=>{put(SETS.make(SETS.LIST[z].id,s,SETS.level(L()),rng));if(!SETS.missing(SETS.LIST[z].id,all()).length)P.done[SETS.LIST[z].id]=P.day;};
-  /* shards, app-hunt.js: gear he does not wear is broken, tasks add basic ones. 10 ultra lift a set piece by 5 levels, 5 legendary ones a mythic, 5 of a kind melt into the next */
-  const melt=()=>{const l=L(),S=P.S=P.S||[0,0,0];S[0]+=P.act?tasks:0;P.bag=P.bag.filter(r=>{const n=r.set||r.mythic?null:{common:[1,0],uncommon:[2,0],rare:[4,0],ultra:[5,1],legendary:[5,2]}[r.rarity];if(n)S[n[1]]+=n[0];return !n;});
-    if(P.day%7===0)S[1]+=5;if(P.day%30===0)S[2]+=5;while(S[0]>=60){S[0]-=10;S[1]++;} /* he keeps some basic ones for normal gear */
-    for(let g=0;g<40;g++){const w=Object.values(P.eq).filter(r=>r.set||r.mythic).sort((a,b)=>res(a,l).ilvl-res(b,l).ilvl)[0];if(!w)return;const lv=res(w,l).ilvl,to=Math.min(l,lv+5,w.mythic&&MYTHIC.canPrestige(w)?MYTHIC.capIl()-1:149);if(to<=lv)return;
-      if(w.mythic){while(S[2]<5&&S[1]>=5){S[1]-=5;S[2]++;}if(S[2]<5)return;S[2]-=5;w.il=to;}else{if(S[1]<10)return;S[1]-=10;const n=SETS.make(w.set,w.slot,to,rng);Object.assign(w,{ilvl:n.ilvl,stats:n.stats,perks:n.perks});}P.ups=(P.ups||0)+1;}};
+  /* shards, app-hunt.js: every shard is gear XP, a level of gear costs 20 times his own. Two thirds go into levels, the rest is for upgrades; the lowest piece first */
+  const need=L=>(BOSS.cumXp(L+1)-BOSS.cumXp(L))*20,melt=()=>{const l=L();P.gx=(P.gx||0)+(P.act?tasks:0)*100*.67;P.bag=P.bag.filter(r=>{const n=r.set||r.mythic?0:{common:100,uncommon:200,rare:400,ultra:5000,legendary:30000}[r.rarity]||0;P.gx+=n*.67;return !n;});
+    if(P.day%7===0)P.gx+=5000*.67;if(P.day%30===0)P.gx+=30000*.67;
+    for(let g=0;g<200;g++){const w=Object.values(P.eq).filter(r=>r.set||r.mythic).sort((a,b)=>res(a,l).ilvl-res(b,l).ilvl)[0];if(!w)return;const lv=res(w,l).ilvl,to=Math.min(l,lv+1,w.mythic&&MYTHIC.canPrestige(w)?MYTHIC.capIl()-1:149);if(to<=lv||P.gx<need(lv))return;P.gx-=need(lv);P.ups=(P.ups||0)+1;
+      if(w.mythic)w.il=to;else{const n=SETS.make(w.set,w.slot,to,rng);Object.assign(w,{ilvl:n.ilvl,stats:n.stats,perks:n.perks});}}};
   let got=0;const roll=(n,mods,sp)=>{got=0;for(let i=0;i<n;i++){const it=LOOT.rollChest(L(),0,rng,null,mods);if(sets&&!got&&!sp&&it.rarity==='legendary'&&pool().length){got=1;const z=pick();piece(z,find(z));}else put(it);}},open=()=>P.dead.length?Math.max(...P.dead.map(zone)):-1,O=SETS.ODDS;
   /* the same choice as setPool and setPick in app-sets.js */
   const pool=()=>{const l=[];for(let z=open();z>=0;z--){const k=SETS.missing(SETS.LIST[z].id,all()).length;if(!mine(z,find(z)))l.push([z,6-k]);}return l.sort((a,b)=>b[1]-a[1]);},target=()=>{const l=pool();return l.length?l[0][0]:-1;},
