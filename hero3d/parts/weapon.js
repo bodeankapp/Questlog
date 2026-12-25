@@ -92,7 +92,7 @@ function sword({r,P,seed,name}){const n=name.toLowerCase(),q=rng(seed),v=/katana
   if(v==='saber'||v==='rapier')o.push(mesh(bar([[.20,y0-.04],[.235,.05],[.20,-.18],[.05,-.30]],[.03,.036,.03,.022],.028),P.guard,{kind:'metal'}));
   if(v==='saber'&&r)o.push(mesh(tube([[-.02,.085],[.02,.085]],8),P.trim,{kind:'metal',at:[0,y0,.09],rot:[Math.PI/2,0,0]}));
   o.push(...grip(-.28,.17,.058,P,{turns:5}),...pommel(r,P,-.34));
-  return {o,fl,hold:bend>0?GRIP.curved:GRIP.sword};}
+  return {o,fl,hold:GRIP.sword};}
 function dagger({r,P,seed}){const q=rng(seed),sd=seed%89,y0=.20,len=[.56,.60,.64,.68,.80,.74][r],o=[],fl=[],t=.042,S=[
    [[0,-.095,.095],[.42,-.095,.10],[.50,-.095,.055],[.57,-.095,.10],[.75,-.085,.10],[1,.05,.05]],[[0,-.08,.08],[.2,-.12,.12],[.55,-.085,.085],[.72,-.095,.095],[1,0,0]],[[0,-.08,.08],[.12,-.19,.19],[.28,-.10,.10],[.66,-.13,.13],[1,0,0]],
    [[0,-.09,.09],[.16,-.12,.22],[.27,-.11,.11],[.5,-.13,.23],[.60,-.12,.13],[.82,-.09,.13],[1,.09,.09]],[[0,-.09,.09],[.14,-.18,.18],[.28,-.11,.11],[.62,-.165,.165],[1,0,0]],[[0,-.10,.10],[.12,-.23,.18],[.24,-.12,.12],[.42,-.13,.23],[.52,-.13,.13],[.68,-.21,.14],[.77,-.11,.11],[1,0,0]]][r],bend=r===3?-.10:r===0?.02:0;
@@ -267,23 +267,22 @@ function pen({r,P,seed,name}){const sd=seed%47,o=[],fl=[],quill=/quill/.test(nam
 /* ---- how each kind is carried. at = where the closed hand goes, el = where the elbow points, dir = where the business end points, face = what its broad side looks at
    (world units, hero facing +z). rev: held the other way up, blade on the little finger's side. grab: how far up the shaft the first hand sits. off: a second hand on the shaft, {at: distance below the first hand, el} ---- */
 const GRIP={
- /* one-handed blade: elbow low, forearm forward, blade up and a little out */
- sword:{at:[-.70,1.66,.56],el:[-1.0,1.3,-.7],dir:[-.36,.92,.12],face:[-.25,0,1]},
- /* curved blade: carried back beside the shoulder, edge up */
- curved:{at:[-.74,1.76,.54],el:[-1.1,1.4,-.6],dir:[-.30,.90,-.30],face:[-.3,0,1]},
+ /* pic = how the pictures (dev/icons-page.js) hold it: upright, so that flames rise along the blade */
+ /* one-handed blade: a relaxed ready stance. Forearm forward, straight wrist, the blade low beside the leg, point down and out */
+ sword:{at:[-.70,1.83,.50],el:[-1.3,1.4,-.8],dir:[-.35,-.92,.0],face:[-.35,0,1],pic:{at:[-.70,1.66,.56],el:[-1.0,1.3,-.7],dir:[-.36,.92,.12],face:[-.25,0,1]}},
  /* dagger: rogue's reverse grip, fist raised in guard, blade out and down along the forearm side */
  dagger:{at:[-.74,1.88,.60],el:[-1.2,1.5,-.4],dir:[-.74,-.58,.34],face:[0,.3,1],rev:true},
  /* big two-handers: both hands on the shaft, across the body, head up by the shoulder */
  hammer:{at:[-.24,2.00,.54],el:[-1.3,1.3,-.2],dir:[-.80,.60,.0],face:[0,0,1],grab:.34,off:{at:.50,el:[1.3,1.3,-.2]}},
  axe:{at:[-.24,2.05,.54],el:[-1.3,1.3,-.2],dir:[-.74,.67,.0],face:[0,0,1],grab:.34,off:{at:.50,el:[1.3,1.3,-.2]}},
- mace:{at:[-.74,1.74,.56],el:[-1.1,1.3,-.6],dir:[-.46,.88,.06],face:[0,0,1]},
+ mace:{at:[-.72,1.76,.50],el:[-1.3,1.4,-.8],dir:[-.42,-.90,.02],face:[-.35,0,1],pic:{at:[-.74,1.74,.56],el:[-1.1,1.3,-.6],dir:[-.46,.88,.06],face:[0,0,1]}},
  flail:{at:[-.70,1.86,.54],el:[-1.0,1.2,-.3],dir:[-.50,.86,.05],face:[0,0,1]},
  /* long weapons stand on the ground beside him */
  spear:{at:[-.90,1.66,.42],el:[-1.1,1.3,-.6],dir:[-.062,1,.03],face:[0,0,1]},
  staff:{at:[-.90,1.66,.42],el:[-1.1,1.3,-.6],dir:[-.062,1,.03],face:[0,0,1]},
  wand:{at:[-.66,1.86,.62],el:[-1.1,1.3,-.5],dir:[-.42,.86,.28],face:[0,0,1]},
  bow:{at:[.86,1.56,.50],el:[1.1,1.4,-.6],dir:[.10,1,0],face:[0,0,1]},
- pen:{at:[-.74,1.66,.54],el:[-1.1,1.3,-.6],dir:[-.30,.95,.06],face:[0,0,1]},
+ pen:{at:[-.70,1.80,.50],el:[-1.3,1.4,-.8],dir:[-.37,-.92,.0],face:[-.35,0,1],pic:{at:[-.74,1.66,.54],el:[-1.1,1.3,-.6],dir:[-.30,.95,.06],face:[0,0,1]}},
  quill:{at:[-.74,1.62,.54],el:[-1.1,1.3,-.6],dir:[-.22,.97,.06],face:[0,0,1]}};
 const Q=()=>new THREE.Quaternion(),DOWN=V(0,-1,0),UP=V(0,1,0);
 /* two-bone arm that brings the closed hand to `at` with the handle along y. The hand's own z axis (through the curled fingers, thumb first) lies on the handle; the wrist does the rest */
@@ -337,7 +336,7 @@ export function wield(w,{dx=0}={}){const s=w.left?'L':'R',W=group(...w.o,...w.fl
       if(w.hang){if(!w.hang.userData.q)w.hang.userData.q=w.hang.quaternion.clone();e.set(Math.sin(t*1.3)*.05,0,Math.sin(t*1.05+.6)*.07);w.hang.quaternion.copy(w.hang.userData.q).multiply(tmp.setFromEuler(e));}
       /* planted weapons stay upright while the arm breathes */
       if(HQ&&J0){tmp.copy(J0.hips.quaternion).multiply(J0.torso.quaternion).multiply(J0['arm'+s].quaternion).multiply(J0['fore'+s].quaternion).invert();J0['hand'+s].quaternion.copy(tmp.multiply(HQ));}}};}
-export function build(q){const r=Math.max(0,Math.min(5,q.r|0)),kind=MAKE[q.kind]?q.kind:'sword',P=PAL[r],w=MAKE[kind]({r,P,seed:q.seed||1,name:q.name||'',colors:q.colors||{}});if(r===4)regal(kind,w,P,q.seed||1,q.name||'');
+export function build(q){const r=Math.max(0,Math.min(5,q.r|0)),kind=MAKE[q.kind]?q.kind:'sword',P=PAL[r],w=MAKE[kind]({r,P,seed:q.seed||1,name:q.name||'',colors:q.colors||{}});if(q.pic&&w.hold.pic)w.hold=w.hold.pic;if(r===4)regal(kind,w,P,q.seed||1,q.name||'');
   /* the widest ones (fire, wings) are held a little closer, to stay in frame */return wield(w,{dx:(r===5?.09:r>=3?.04:0)*(w.left?0:kind==='hammer'||kind==='axe'?.5:1)});}
 /* for the unique swords in mythic/ */
 export {reach,GRIP,sheet,blade,bar,line,tube,shine,haze,live,grip};

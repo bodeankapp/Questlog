@@ -23,7 +23,7 @@ function axis(P,not){const c=P.reduce((s,p)=>s.add(p),new THREE.Vector3()).multi
 const MARK='#ff00ff',KEEP={hair:C.hair,skin:C.skin};
 function strip(o){o.traverse(m=>{if(!m.isMesh)return;const p=m.geometry.attributes.position,c=m.geometry.attributes.color;if(!c)return;for(let i=0;i<p.count;i+=3)if(c.getY(i)===0&&c.getX(i)>.05&&c.getZ(i)>.05)for(let j=1;j<3;j++)p.setXYZ(i+j,p.getX(i),p.getY(i),p.getZ(i));p.needsUpdate=true;});}
 function build(slot,kind,r,id){C.hair=MARK;C.skin=kind==='shorts'?KEEP.skin:MARK;try{return build2(slot,kind,r,id);}finally{Object.assign(C,KEEP);}}
-function build2(slot,kind,r,id){const e=norm(slot,{kind,rarity:r,name:kind,seed:id||kind,id}),eq={helm:null,chest:null,legs:null,boots:null,weapon:null,trinket:null};eq[slot]=e;const p=(MYTH[id]||PARTS[slot]).build({...e,colors:{},eq,tier:Math.min(3,r)});if(!p||!p.add)return null;
+function build2(slot,kind,r,id){const e=norm(slot,{kind,rarity:r,name:kind,seed:id||kind,id}),eq={helm:null,chest:null,legs:null,boots:null,weapon:null,trinket:null};eq[slot]=e;const p=(MYTH[id]||PARTS[slot]).build({...e,pic:true,colors:{},eq,tier:Math.min(3,r)});if(!p||!p.add)return null;
   const fig=figure(),J=rig(fig),by={};Object.keys(p.add).forEach(a=>{if(!J[a])return;by[a]=[].concat(p.add[a]).filter(Boolean);by[a].forEach(m=>J[a].add(m));});if(p.pose)p.pose(J,fig);J.root.updateMatrixWorld(true);
   if(p.tick)p.tick(.6);strip(J.root);/* an icon shows the item only: loose particles stay out */J.root.traverse(m=>{if(m.userData.fx)m.visible=false;});
   /* a charm with something wide around the hero (a tide, a tail): only the charm, or it would be tiny. */
