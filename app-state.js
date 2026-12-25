@@ -283,7 +283,9 @@ function resolveItem(r,L){if(!r)return r;var it=r.mythic?MYTHIC.resolve(r,L):r,n
 /* a mythic grows a name with every upgrade; other gear keeps its number */
 var UPNAME=['','Greater','Ultra','Supreme'];
 function upName(s,n){return n?UPNAME[n]+' '+s.replace(/^The /,''):s;}
-var UPB=[8,10,12,15,20,25],UPF=[1,0.4,0.25],TIERN=['Basic shards','Ultra shards','Legendary shards'],TIERK=['shards','shards2','shards3'],CONV=[5,5];
+/* prices are set against what somebody who plays every day finds in a month: about 400 basic, 75 ultra and 20 legendary shards (tests/_setsim.js).
+   +1 is a week of tasks for a mythic, +2 five Ultras, +3 more than two Legendaries. Melting helps out, it never replaces finding the real thing */
+var UPB=[16,20,24,30,40,50],UPF=[1,0.5,0.24],TIERN=['Basic shards','Ultra shards','Legendary shards'],TIERK=['shards','shards2','shards3'],CONV=[10,5];
 function upCost(r){var ri=r.mythic?5:Math.max(0,LOOT.RARITIES.map(function(x){return x.id;}).indexOf(r.rarity));return Math.max(1,Math.round(UPB[ri]*UPF[Math.min(2,r.up|0)]));}
 function upTier(r){return Math.min(2,r.up|0);}
 function convertShards(n){if(!shPay(n,CONV[n]))return;state[TIERK[n+1]]+=1;toast('+1 '+TIERN[n+1].replace('shards','shard').toLowerCase());commit();}
@@ -297,7 +299,7 @@ function upInfo(r,id){var n=Math.min(3,r.up|0),L=lvl(),cur=resolveItem(r,L),k,ro
     ch=SK.filter(function(x){return cur.stats[x];}).map(function(x){return SKL[x]+' '+fv(x,nx.stats[x]);}).join(' · '),cost=Math.max(1,Math.round(UPB[r.mythic?5:Math.max(0,LOOT.RARITIES.map(function(y){return y.id;}).indexOf(r.rarity))]*UPF[k-1]));
     rows+='<div class="upi"><b>+'+k+'</b> <span>'+ch+'</span><small>Costs '+cost+' '+TIERN[k-1].toLowerCase()+' · stats +'+Math.round(UPG[k]*100)+'% in total</small></div>';}
   return '<div class="infon upn" role="note">'+(n>=3?'This piece is fully upgraded. Stats are +'+Math.round(UPG[3]*100)+'% from the base.':'<div class="small muted">Stats after each upgrade (perks stay the same):</div><div class="upi"><b>Now</b> <span>'+SK.filter(function(x){return cur.stats[x];}).map(function(x){return SKL[x]+' '+fv(x,cur.stats[x]);}).join(' · ')+'</span></div>'+rows)+'<div class="small muted" style="margin-top:6px">Upgrades add to the base stats. Even a maxed piece stays weaker than the next rarity on average. Break gear you do not need to get shards.</div>'+prestigeInfo(r)+'</div>';}
-var PRESTIGE_COST=10;
+var PRESTIGE_COST=20;
 function prestigeItem(id){var r=upRef(id);if(!r||!r.mythic||!MYTHIC.canPrestige(r))return;if(lvl()<99){toast('Prestige unlocks at level 99');return;}
   if(!shPay(2,PRESTIGE_COST))return;
   r.il=MYTHIC.capIl();r.pr=1;toast('Prestiged: now at final-boss power');commit();}

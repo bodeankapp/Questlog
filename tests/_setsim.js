@@ -13,7 +13,7 @@ function run({days,sets,seed,xp=150,tasks=8}){const rng=BOSS.makeRng(seed),P={xp
   const piece=(z,s)=>{put(SETS.make(SETS.LIST[z].id,s,SETS.level(L()),rng));if(!SETS.missing(SETS.LIST[z].id,all()).length)P.done[SETS.LIST[z].id]=P.day;};
   /* shards, app-hunt.js: gear he does not wear is broken, tasks add basic ones. 10 ultra lift a set piece by 5 levels, 5 legendary ones a mythic, 5 of a kind melt into the next */
   const melt=()=>{const l=L(),S=P.S=P.S||[0,0,0];S[0]+=P.act?tasks:0;P.bag=P.bag.filter(r=>{const n=r.set||r.mythic?null:{common:[1,0],uncommon:[2,0],rare:[4,0],ultra:[5,1],legendary:[5,2]}[r.rarity];if(n)S[n[1]]+=n[0];return !n;});
-    if(P.day%7===0)S[1]+=5;if(P.day%30===0)S[2]+=5;while(S[0]>=30){S[0]-=5;S[1]++;} /* he keeps some basic ones for normal gear */
+    if(P.day%7===0)S[1]+=5;if(P.day%30===0)S[2]+=5;while(S[0]>=60){S[0]-=10;S[1]++;} /* he keeps some basic ones for normal gear */
     for(let g=0;g<40;g++){const w=Object.values(P.eq).filter(r=>r.set||r.mythic).sort((a,b)=>res(a,l).ilvl-res(b,l).ilvl)[0];if(!w)return;const lv=res(w,l).ilvl,to=Math.min(l,lv+5,w.mythic&&MYTHIC.canPrestige(w)?MYTHIC.capIl()-1:149);if(to<=lv)return;
       if(w.mythic){while(S[2]<5&&S[1]>=5){S[1]-=5;S[2]++;}if(S[2]<5)return;S[2]-=5;w.il=to;}else{if(S[1]<10)return;S[1]-=10;const n=SETS.make(w.set,w.slot,to,rng);Object.assign(w,{ilvl:n.ilvl,stats:n.stats,perks:n.perks});}P.ups=(P.ups||0)+1;}};
   let got=0;const roll=(n,mods,sp)=>{got=0;for(let i=0;i<n;i++){const it=LOOT.rollChest(L(),0,rng,null,mods);if(sets&&!got&&!sp&&it.rarity==='legendary'&&pool().length){got=1;const z=pick();piece(z,find(z));}else put(it);}},open=()=>P.dead.length?Math.max(...P.dead.map(zone)):-1,O=SETS.ODDS;

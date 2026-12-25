@@ -124,7 +124,7 @@ function setNextId(){return SETS.LIST.map(function(d){return d.id;}).filter(func
      2 legendary  from Legendary gear, monthly and boss chests   levels Mythic gear, upgrade +3, Prestige, the hidden piece of a set (HBUY)
    CONV of one kind melt into 1 of the next: five Ultras are worth one Legendary.
    One price at every level, never a chance to fail, never above his own level, and most of what went into a piece comes back when he breaks it. r.iv = shards in it. */
-var BRK={common:[1,0],uncommon:[2,0],rare:[4,0],ultra:[5,1],legendary:[5,2]},LUPN=5,LUPC=[25,10,5],HBUY=10,REFUND=.8,CHSH={week:[1,5],month:[2,5],major:[2,2],echo:[2,2],guard:[2,5]};
+var BRK={common:[1,0],uncommon:[2,0],rare:[4,0],ultra:[5,1],legendary:[5,2]},LUPN=5,LUPC=[25,10,5],HBUY=15,REFUND=.8,CHSH={week:[1,5],month:[2,5],major:[2,2],echo:[2,2],guard:[2,5]};
 function shHave(k){return state[TIERK[k]]|0;}
 function shPay(k,n){if(shHave(k)<n){toast('You need '+n+' '+TIERN[k].toLowerCase()+'.');return false;}state[TIERK[k]]-=n;return true;}
 function shPut(r,k,n){var v=r.iv||[r.inv|0,0,0];delete r.inv;v[k]+=n;r.iv=v;}
@@ -137,6 +137,14 @@ function brkVal(r){var o=[0,0,0],b=BRK[r.rarity],v=r.iv||[r.inv|0,0,0];o[b[1]]+=
 function brkSum(l){return l.reduce(function(o,r){if(brkOk(r))brkVal(r).forEach(function(n,k){o[k]+=n;});return o;},[0,0,0]);}
 function brkDo(l){l=l.filter(brkOk);var o=brkSum(l);if(!l.length)return;state.inventory=state.inventory.filter(function(x){return l.indexOf(x)<0;});o.forEach(function(n,k){state[TIERK[k]]=shHave(k)+n;});ui.junk=false;ui.hAsk='';sheetShut();toast(shTxt(o));commit();}
 function brkOne(id){var i=findBag(id);if(i>=0)brkDo([state.inventory[i]]);}
+/* several at once in Storage: tap to choose, then sell or break them together */
+function selOk(r){return !!r&&!r.mythic&&!r.set&&!r.fav;}
+function selList(){var o=ui.sel||{};return state.inventory.filter(function(r){return o[itemId(r)]&&selOk(r);});}
+function selBar(){var l=selList(),n=l.length,gold=l.reduce(function(a,r){return a+salvageValue(r);},0),ask=ui.selAsk;
+  return '<div class="selbar"><div class="selb-t"><b class="num">'+n+' chosen</b><button class="linkb" data-act="sel-weak">All weak ones</button><button class="linkb" data-act="sel-all">'+(n?'None':'All')+'</button></div><div class="hu-b">'+
+    '<button class="btn'+(ask==='s'?' dng':'')+'" data-act="sel-sell"'+(n?'':' disabled')+'><span>'+(ask==='s'?'Tap again':'Sell')+'</span><span class="num">+'+fmtN(gold)+'<i class="coin"></i></span></button>'+
+    (unlocked('forge')?'<button class="btn'+(ask==='b'?' dng':' pri')+'" data-act="sel-brk"'+(n?'':' disabled')+'><span>'+(ask==='b'?'Tap again':'Break')+'</span><span>'+(n?shHtml(brkSum(l)):'')+'</span></button>':'')+'</div></div>';}
+function selEnd(){ui.sel=null;ui.selAsk='';}
 function brkBtn(r,id){if(!brkOk(r)||!unlocked('forge'))return '';var ask=BRK[r.rarity][1]>0,on=ui.hAsk==='b'+id;return '<button class="btn'+(on?' dng':'')+'" data-act="'+(on||!ask?'brk':'h-ask')+'" data-id="'+(on||!ask?'':'b')+esc(id)+'">'+(on?'Really?':'Break '+shHtml(brkVal(r)))+'</button>';}
 function meltLv(r){var it=resolveItem(r,lvl());return it?it.ilvl|0:0;}
 /* a mythic below the last boss's power stays below it: the last step is Prestige */
@@ -177,5 +185,11 @@ function forgeView(){if(!unlocked('forge'))return heroBar('Forge')+'<div class="
 document.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b||!state)return;var a=b.dataset.act,k=String(b.dataset.id||'').split(':');
   if(a==='h-go')hStart(k[0],k[1]);else if(a==='h-stop')hStop(k[0],k[1]);else if(a==='h-claim')hClaim(k[0],k[1]);else if(a==='h-deed')hDeed(k[0]);
   else if(a==='h-ask'){ui.hAsk=b.dataset.id;render();}else if(a==='lup')lup(b.dataset.id);else if(a==='brk')brkOne(b.dataset.id);else if(a==='h-buy')hBuy(k[0]);
+  else if(a==='sel-on'){if(ui.sel)selEnd();else{ui.sel={};ui.selAsk='';ui.junk=false;}render();}
+  else if(a==='sel-t'&&ui.sel){var sid=b.dataset.id,sr=upRef(sid);if(!selOk(sr)){toast(sr&&sr.fav?'That is a favourite. It stays.':'Mythics and set pieces always stay.');return;}if(ui.sel[sid])delete ui.sel[sid];else ui.sel[sid]=1;ui.selAsk='';if(typeof jBuzz==='function')jBuzz(8);render();}
+  else if(a==='sel-weak'){ui.sel={};junkList().forEach(function(r){ui.sel[itemId(r)]=1;});ui.selAsk='';render();}
+  else if(a==='sel-all'){var had=selList().length;ui.sel={};if(!had)state.inventory.filter(function(r){return selOk(r)&&(!ui.stSlot||slotOf(r)===ui.stSlot);}).forEach(function(r){ui.sel[itemId(r)]=1;});ui.selAsk='';render();}
+  else if(a==='sel-sell'||a==='sel-brk'){var sk=a==='sel-sell'?'s':'b',sl=selList();if(!sl.length)return;if(ui.selAsk!==sk){ui.selAsk=sk;render();return;}selEnd();
+    if(sk==='b')brkDo(sl);else{var sg=sl.reduce(function(t,r){return t+salvageValue(r);},0);state.inventory=state.inventory.filter(function(r){return sl.indexOf(r)<0;});state.gold+=sg;toast('Sold '+sl.length+(sl.length===1?' item':' items')+' for '+fmtN(sg)+' gold');commit();}}
   else if(a==='fg-sel'){ui.fgSel=b.dataset.id;ui.hAsk='';render();}
   else if(a==='brk-junk'){if(ui.junk===2)brkDo(junkList());else{ui.junk=2;render();}}});

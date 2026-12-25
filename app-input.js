@@ -64,7 +64,7 @@ document.addEventListener('click',function(e){
   else if(a==='set-wear')setWear(id);
   else if(a==='set-look')setLook(id);
   else if(a==='set-world')setGoWorld(id);
-  else if(a==='hsub'){ui.tab='hero';ui.sub=id||null;ui.modal=null;ui.junk=false;if(!id)ui.stSlot='';window.scrollTo(0,0);render();}
+  else if(a==='hsub'){ui.sel=null;ui.selAsk='';ui.tab='hero';ui.sub=id||null;ui.modal=null;ui.junk=false;if(!id)ui.stSlot='';window.scrollTo(0,0);render();}
   else if(a==='st-slot'){ui.stSlot=id;render();}
   else if(a==='hstats'){ui.modal={type:'hstats'};render();}
   else if(a==='equip-ups')equipUps();
