@@ -111,12 +111,6 @@ function hList(id){var d=SETS.get(id),z=SETS.index(id),b=BOSS.BOSSES[z],f=setFlo
   if(!have[hSlot(id,'find')])h+=plain('find','It lies in a daily, weekly or monthly chest somewhere.')+(unlocked('forge')?'<button class="btn'+(shHave(2)>=HBUY?' pri':'')+' full hu-buy"'+(shHave(2)>=HBUY?'':' disabled')+' data-act="'+(ui.hAsk==='f'+id?'h-buy':'h-ask')+'" data-id="'+(ui.hAsk==='f'+id?'':'f')+id+'">'+(ui.hAsk==='f'+id?'Yes, use them':'Or forge it')+' <span class="num">'+(shHave(2)>=HBUY?HBUY:shHave(2)+'/'+HBUY)+'</span>'+gemSvg(2,16)+'</button>':'');
   if(!have[d.crown])h=plain('hunt','Beat '+esc(b1(b.name))+' on floor '+f[f.length-1]+'.',bUnlocked(z)?'<button class="btn sm" data-act="enter" data-id="'+z+'">Go</button>':'')+h;
   return h?'<div class="hus">'+h+'</div>':'';}
-/* Quests page: what runs now, or a push to start */
-function setHunts(){if(!setsOpen())return '';var l=hRuns(),t=setNextId(),d=t&&SETS.get(t),n;if(!l.length&&!d)return '';n=l.length<HMAX&&d;
-  return '<section class="shq"><div class="cap">Set adventures</div>'+l.map(function(c){return hCard(c.s,c.w,true);}).join('')+(n?'<button class="card shq-c shq-o" style="--sc:'+d.color+'" data-act="set-open" data-id="'+t+'">'+setImg(t)+'<span><b>'+(l.length?'You can run one more':'Pick your next adventure')+'</b><small>'+esc(d.name)+', '+setN(t)+' of 6</small>'+setPips(setN(t))+'</span>'+ic('chev')+'</button>':'')+'</section>';}
-/* the set closest to full that still has an adventure to start */
-function setNextId(){return SETS.LIST.map(function(d){return d.id;}).filter(function(id){return setOpened(id)&&HWAYS.some(function(w){return !hOwn(id,w)&&!hRun(id,w);});}).sort(function(a,b){return setN(b)-setN(a)||SETS.index(b)-SETS.index(a);})[0]||'';}
-
 /* ---------- shards and gear XP ----------
    Every shard is worth XP for gear: a basic one 100, an ultra one 1,000, a legendary one 6,000 (GXP). Any shard goes into any piece.
    From one level to the next a piece needs GXN times what the hero himself needs for that level (boss.js), so gear costs grow exactly like his own levels do.

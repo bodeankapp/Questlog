@@ -103,8 +103,8 @@ var TIP_MAX=3,TIPS={
     ['.aq-fin','You made it','Every step is done. Claim your big reward!'],
     ['.aq-po.big','One big goal','Pick a quest. The app turns it into small steps in your week.'],
     ['[data-act="aq-own"]','Your own idea','Not in the list? Make your own quest.'],
-    ['.aq-st','Your next step','Do this one and you are done here. It shows up on Home too.'],
-    ['.aq-more','Too much?','Change the days, or pause the quest. Nothing gets lost.']],
+    ['.qp-q','Your next step','Do this one and you are done here. It shows up on Home too.'],
+    ['.qp-f','Too much?','Open a quest to change the days or pause it. Nothing gets lost.']],
   projects:[['[data-act="pj-new"]','Projects','For big jobs, like moving house. Split it into tasks and tick them off.']],
   hero:[
     ['.hstage .hs-l','Your gear','Tap a slot to swap what you wear.'],
