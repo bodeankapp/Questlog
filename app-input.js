@@ -33,7 +33,7 @@ document.addEventListener('click',function(e){
   else if(a==='tsub-del'){var tk3=state.tasks.filter(function(x){return x.id===id;})[0];if(tk3){tk3.subs=(tk3.subs||[]).filter(function(u){return u.id!==b.dataset.sid;});commit();}}
   else if(a==='task-del'){state.tasks=state.tasks.filter(function(x){return x.id!==id;});commit();}
   else if(a==='task-clear'){state.tasks=state.tasks.filter(function(x){return !x.done||openSubs(x)>0;});commit();}
-  else if(a==='open-day')openDayChest(id);else if(a==='open-pet')openPetGift(id);else if(a==='pet-ttl'){state.petTtl=state.petTtl===id?'':id;commit();}else if(a==='open-start')openStart(id);else if(a==='open-bounty')openBounty(id);else if(a==='go-habit')goHabit(id);
+  else if(a==='open-day')openDayChest(id);else if(a==='open-stk')openStk(id);else if(a==='open-pet')openPetGift(id);else if(a==='pet-ttl'){state.petTtl=state.petTtl===id?'':id;commit();}else if(a==='open-start')openStart(id);else if(a==='open-bounty')openBounty(id);else if(a==='go-habit')goHabit(id);
   else if(a==='open-bchest')openBossChest(id);
   else if(a==='upgrade')upgradeItem(id);
   else if(a==='prestige')prestigeItem(id);

@@ -22,7 +22,7 @@
 :root[data-ui] .addb{font-size:14px!important;font-weight:700!important}:root[data-ui] .toast{font-size:14.5px!important;font-weight:600!important}
 :root[data-ui] .quote p{font-size:18px!important;font-weight:700!important}:root[data-ui] :is(.quote.long p,.quote.qsm p){font-size:16px!important}:root[data-ui] .quote em{font-size:inherit!important;font-weight:inherit!important}:root[data-ui] .tag{font-size:12px!important;font-weight:600!important}
 :root[data-ui] .nb span:not(.nbi){font-size:12px!important;font-weight:600!important}
-:root[data-ui] h3.disp{font-size:22px!important;font-weight:700!important;line-height:1.2!important}:root[data-ui] div.disp{font-size:20px!important;font-weight:700!important}:root[data-ui] b.disp{font-weight:700!important}
+:root[data-ui] h3.disp{font-size:22px!important;font-weight:700!important;line-height:1.2!important}:root[data-ui] div.disp:not(.lvnum){font-size:20px!important;font-weight:700!important}:root[data-ui] b.disp{font-weight:700!important}
 :root[data-ui] .wd b{font-size:18px!important;font-weight:600!important}:root[data-ui] :is(.stat3 b,.fg-s b,.hs-pow b,.is-st b,.mo b){font-weight:700!important}
 :root[data-ui] :is(.fr-t>b,.set-r>b,.set-t>b,.iname>span){font-size:15px!important;font-weight:700!important}:root[data-ui] :is(.perk,.qm>span,.rar){font-size:12.5px!important}
 :root[data-ui] :is(b,strong):not(.num,.disp,.lvnum b){font-weight:700}

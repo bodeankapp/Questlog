@@ -169,7 +169,7 @@ function normalize(r){var s=JSON.parse(JSON.stringify(r));
   s.sfz=Number.isFinite(+s.sfz)&&s.sfz!==undefined&&s.sfz!==null?Math.max(0,Math.min(SFZ_MAX,Math.floor(+s.sfz))):1;s.sfzProg=Math.max(0,Math.floor(+s.sfzProg||0));s.sfzDays=(s.sfzDays&&typeof s.sfzDays==='object')?s.sfzDays:{};if(!/^\d{4}-\d{2}-\d{2}$/.test(s.sfzSeen||''))s.sfzSeen=FEAT.addDays(today(),-1);
   if(s.onb===undefined)s.onb=(+s.totalCompleted||(s.activity||[]).length)?1:0;
   s.mastered=Array.isArray(s.mastered)?s.mastered.slice(0,200):[];s.quests.forEach(function(q){q.anchor=String(q.anchor||'').slice(0,60);});
-  s.login=(s.login&&typeof s.login==='object')?{last:String(s.login.last||''),streak:+s.login.streak||0,best:+s.login.best||0,graceAt:typeof s.login.graceAt==='string'?s.login.graceAt:undefined,show:s.login.show&&typeof s.login.show==='object'&&+s.login.show.to>0?{d:String(s.login.show.d||''),to:+s.login.show.to,kept:!!s.login.show.kept,lost:+s.login.show.lost||0}:undefined}:{last:'',streak:0,best:0};
+  s.login=(s.login&&typeof s.login==='object')?{last:String(s.login.last||''),streak:+s.login.streak||0,best:+s.login.best||0,graceAt:typeof s.login.graceAt==='string'?s.login.graceAt:undefined,bx:s.login.bx?String(s.login.bx):undefined,box:Array.isArray(s.login.box)?s.login.box.filter(function(x){return x&&typeof x.d==='string'&&+x.n>0;}).map(function(x){return {d:x.d,n:+x.n,s:x.s?1:0};}).slice(-20):[],show:s.login.show&&typeof s.login.show==='object'&&+s.login.show.to>0?{d:String(s.login.show.d||''),to:+s.login.show.to,kept:!!s.login.show.kept,lost:+s.login.show.lost||0}:undefined}:{last:'',streak:0,best:0};
   if(!Array.isArray(s.compOwned))s.compOwned=[];
   if(!s.compGrand){s.compGrand=true;COMP.oldUnlocked(Object.keys(s.achievements||{}).length).forEach(function(id){if(s.compOwned.indexOf(id)<0)s.compOwned.push(id);});}
   s.sbest=(s.sbest&&typeof s.sbest==='object'&&!Array.isArray(s.sbest))?s.sbest:{};
@@ -346,12 +346,12 @@ function skillInfo(){var sl=skillLevels(),sb=skillBonus(),rows=Object.keys(SKB).
 function heroObj(){return {level:lvl(),stats:heroStats(),skillLevels:skillLevels(),healPct:(cB().heal||0)/100,pet:typeof petObj==='function'?petObj():null};}
 function achCount(){return Object.keys(state.achievements||{}).length;}
 /* ---------- streaks: log-in days, perfect days / weeks / months / years ---------- */
-function touchLogin(){var t=today(),l=state.login||(state.login={last:'',streak:0,best:0});if(l.last===t)return false;
+function touchLogin(){var t=today(),l=state.login||(state.login={last:'',streak:0,best:0});if(l.last===t)return stkBox();
   /* one missed day keeps the streak alive, once every GRACE_GAP days (the missed day itself does not count) */
   var was=l.last?(l.streak||0):0,next=l.last===FEAT.addDays(t,-1),mis=FEAT.addDays(t,-1),kept=!next&&was>1&&l.last===FEAT.addDays(t,-2)&&(!l.graceAt||daysApart(l.graceAt,mis)>=GRACE_GAP);
   if(kept)l.graceAt=mis;l.streak=next||kept?was+1:1;l.best=Math.max(l.best||0,l.streak);l.last=t;
   ui.streakNew={to:l.streak,kept:kept,lost:!next&&!kept&&was>1?was:0};l.show={d:t,to:l.streak,kept:kept,lost:ui.streakNew.lost}; /* kept in the save until he has really seen it: a reload or an update must not swallow it */
-  return true;}
+  stkBox(was>0);return true;}
 function runStats(f){var best=0,run=0,i,cur=0;for(i=0;i<f.length;i++){if(f[i]){run++;if(run>best)best=run;}else run=0;}
   i=f.length-1;if(i>=0&&!f[i])i--;while(i>=0&&f[i]){cur++;i--;}return {cur:cur,best:best};} /* a period that is not perfect yet does not break the streak */
 function nextMonth(ym){var y=+ym.slice(0,4),m=+ym.slice(5,7)+1;if(m>12){m=1;y++;}return y+'-'+pad(m);}

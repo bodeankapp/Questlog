@@ -43,7 +43,7 @@ function juiceModal(m){if(!m||m.type!=='loot'||m.juiced||!juiceOn()||!jCan()){if
     if(m&&m.type==='loot'&&!m.juiced&&!m.sung){m.sung=1;jSnd('motif',{r:jcBest(jcItems(m))});}return false;} /* effects off: the window comes at once, with only the tune */
   if(JC.m!==m)jcShow(m);return true;}
 function jcDrop(){JC.ts.forEach(clearTimeout);JC.ts=[];if(JC.snd&&typeof SND!=='undefined')SND.stop(JC.snd,60);JC.snd=null;if(JC.el&&JC.el.parentNode)JC.el.remove();JC.el=null;JC.m=null;JC.run=false;}
-function jcKind(m){return /Warden/.test(m.title||'')?3:/Monthly|Boss/.test(m.title||'')?2:/Weekly|Echo/.test(m.title||'')?1:0;}
+function jcKind(m){return m.ck!=null?m.ck:/Warden/.test(m.title||'')?3:/Monthly|Boss/.test(m.title||'')?2:/Weekly|Echo/.test(m.title||'')?1:0;}
 function jcSrc(t,f){return 'icons3d/coffer-'+t+'-'+f+'.webp';}
 function jcFrame(t,f,cls){return '<img class="jc-f'+(cls?' '+cls:'')+'" alt="" draggable="false" src="'+jcSrc(t,f)+'"'+(f===0&&t!=='quest'?' onerror="this.onerror=null;this.src=\'sprites/chest-'+(JTIER.indexOf(t)+1)+'.png\'"':'')+'>';}
 /* the light in the seams: a mask over one flat colour */
@@ -61,6 +61,7 @@ function jcShow(m){jcDrop();JC.m=m;JC.at=performance.now();var k=jcKind(m);
   JC.at=performance.now(); /* counted from here: building it may take a slow phone a while */
   jA(e,[{opacity:0},{opacity:1}],{duration:160});
   if(jReduced())return;
+  if(m.quick)JC.ts.push(setTimeout(function(){if(JC.m===m&&!JC.run)jcOpen();},620)); /* he already tapped once */
   jSnd('land',{metal:k,t:JC.at+276});JC.ts.push(setTimeout(function(){jBuzz(14);},276));
   jA(e.querySelector('.jc-sh'),[{transform:'translate3d(0,-70vh,0) scale(1,1.08)'},{transform:'translate3d(0,0,0) scale(1.14,.82)',offset:0.6,easing:'ease-out'},{transform:'translate3d(0,-14px,0) scale(.96,1.05)',offset:0.78,easing:'ease-in'},{transform:'none'}],{duration:460,easing:'cubic-bezier(.5,0,.9,.6)'});
   jA(e.querySelector('.jc-ch'),[{transform:'none'},{transform:'none',offset:0.62},{transform:'rotate(-5deg)',offset:0.68},{transform:'rotate(5deg) translate3d(0,-4px,0)',offset:0.75},{transform:'rotate(-4deg)',offset:0.82},{transform:'rotate(2deg)',offset:0.89},{transform:'none'}],{duration:1700,delay:300,iterations:Infinity});
