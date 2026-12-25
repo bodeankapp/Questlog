@@ -37,7 +37,7 @@ const SIM=function(o){return new Promise(function(done,fail){try{
     if(unlocked('forge'))SLOTS.forEach(function(sl){if(state.equipped[sl]&&gPlan(state.equipped[sl])){gFill('e:'+sl);last=snap(state);}});
     for(c=0;c<(S?3:2);c++){var ord=realmOrder(false).filter(function(x){return !bDead(x);})[0];if(ord==null||winFor(ord)<.6)break;fightBoss(ord);look();ui.modal=null;while(state.bossChests.length){openBossChest(state.bossChests[0].id);look();}wear();}
     if(setsOpen()){hRuns().slice().forEach(function(r){var x=hNow(r);if(x.ok)hClaim(r.s,r.w);else if(x.deed)hDeed(r.s);});look();ui.modal=null;
-      for(c=0;c<4&&hRuns().length<2;c++){var id=setNextId(),w=id&&HWAYS.filter(function(z){return !hOwn(id,z)&&!hRun(id,z);})[0];if(!w)break;hStart(id,w);}}
+      for(c=0;c<4&&hRuns().length<2;c++){var id=qpSet(),w=id&&HWAYS.filter(function(z){return !hOwn(id,z)&&!hRun(id,z);})[0];if(!w)break;hStart(id,w);}}
     base=d0+10*36e5;commit();look();
     note();}
   done({out:out,log:log,rows:FEAT.ACHIEVEMENTS.map(function(a){return [a.id,a.name];})});}catch(e){fail(e);}});};
