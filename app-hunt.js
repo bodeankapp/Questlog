@@ -141,20 +141,20 @@ function brkOne(id){var i=findBag(id);if(i>=0)brkDo([state.inventory[i]]);}
 function selOk(r){return !!r&&!r.mythic&&!r.set&&!r.fav;}
 function selList(){var o=ui.sel||{};return state.inventory.filter(function(r){return o[itemId(r)]&&selOk(r);});}
 function selBar(){var l=selList(),n=l.length,gold=l.reduce(function(a,r){return a+salvageValue(r);},0),ask=ui.selAsk;
-  return '<div class="selbar"><div class="selb-t"><button class="sel-x" data-act="sel-on" aria-label="Stop choosing">'+pdIcon('M6 6l12 12M18 6L6 18',2.4)+'</button><b class="num">'+n+' chosen</b><button class="linkb" data-act="sel-weak">All weak ones</button><button class="linkb" data-act="sel-all">'+(n?'None':'All')+'</button></div><div class="hu-b">'+
+  return '<div class="selbar"><div class="selb-t"><button class="sel-x" data-act="sel-on" aria-label="Stop choosing">'+pdIcon('M6 6l12 12M18 6L6 18',2.4)+'</button><b class="num">'+n+' chosen</b><button class="linkb" data-act="sel-all">'+(n?'None':'All')+'</button></div><div class="hu-b">'+
     '<button class="btn'+(ask==='s'?' dng':'')+'" data-act="sel-sell"'+(n?'':' disabled')+'><span>'+(ask==='s'?'Tap again':'Sell')+'</span><span class="num">+'+fmtN(gold)+'<i class="coin"></i></span></button>'+
     (unlocked('forge')?'<button class="btn'+(ask==='b'?' dng':' pri')+'" data-act="sel-brk"'+(n?'':' disabled')+'><span>'+(ask==='b'?'Tap again':'Break')+'</span><span>'+(n?shHtml(brkSum(l)):'')+'</span></button>':'')+'</div></div>';}
 function selEnd(){ui.sel=null;ui.selAsk='';}
 var SH={t:0,x:0,y:0,eat:false};
-function selHold(id){var r=upRef(id),e,b,d;clearTimeout(SH.t);SH.t=0;if(ui.sel||!r)return;ui.sel={};ui.selAsk='';ui.junk=false;if(selOk(r))ui.sel[id]=1;else toast(r.fav?'That is a favourite. It stays.':'Mythics and set pieces always stay.');
+function selHold(id){var r=upRef(id),e,b,d;clearTimeout(SH.t);SH.t=0;if(ui.sel||!r)return;if(ui.modal){ui.modal=null;ui.tab='hero';ui.sub='store';ui.stSlot=slotOf(r);window.scrollTo(0,0);}ui.sel={};ui.selAsk='';state.selOnce=1;if(selOk(r))ui.sel[id]=1;else toast(r.fav?'That is a favourite. It stays.':'Mythics and set pieces always stay.');
   if(typeof jBuzz==='function')jBuzz(25);render();e=[].filter.call(document.querySelectorAll('.store .srh'),function(q){return q.dataset.id===id;})[0];b=document.querySelector('.selbar');
   if(e&&b){d=e.getBoundingClientRect().bottom+14-b.getBoundingClientRect().top;if(d>0)window.scrollBy(0,d);}}
-document.addEventListener('pointerdown',function(e){SH.eat=false;clearTimeout(SH.t);SH.t=0;var b=e.target.closest&&e.target.closest('.store .srh[data-act="sopen"]');if(!b||!e.isPrimary||e.button>0||!state)return;
+document.addEventListener('pointerdown',function(e){SH.eat=false;clearTimeout(SH.t);SH.t=0;var b=e.target.closest&&e.target.closest('.store .srh[data-act="sopen"],.bsheet .srh[data-act="sopen"]');if(!b||!e.isPrimary||e.button>0||!state)return;
   SH.x=e.clientX;SH.y=e.clientY;SH.t=setTimeout(function(){SH.eat=true;selHold(b.dataset.id);},420);},true);
 document.addEventListener('pointermove',function(e){if(SH.t&&Math.abs(e.clientX-SH.x)+Math.abs(e.clientY-SH.y)>12){clearTimeout(SH.t);SH.t=0;}},true);
 ['pointerup','pointercancel','blur'].forEach(function(n){window.addEventListener(n,function(){clearTimeout(SH.t);SH.t=0;},true);});
 document.addEventListener('click',function(e){if(SH.eat){SH.eat=false;if(e.detail){e.stopPropagation();e.preventDefault();}}},true); /* letting go after a hold is not a tap */
-document.addEventListener('contextmenu',function(e){var b=e.target.closest&&e.target.closest('.store .srh');if(!b)return;e.preventDefault();if(!ui.sel){SH.eat=true;selHold(b.dataset.id);}}); /* right click and the menu key do the same */
+document.addEventListener('contextmenu',function(e){var b=e.target.closest&&e.target.closest('.store .srh,.bsheet .srh');if(!b)return;e.preventDefault();if(!ui.sel){SH.eat=true;selHold(b.dataset.id);}}); /* right click and the menu key do the same */
 function brkBtn(r,id){if(!brkOk(r)||!unlocked('forge'))return '';var ask=BRK[r.rarity][1]>0,on=ui.hAsk==='b'+id;return '<button class="btn'+(on?' dng':'')+'" data-act="'+(on||!ask?'brk':'h-ask')+'" data-id="'+(on||!ask?'':'b')+esc(id)+'">'+(on?'Really?':'Break '+shHtml(brkVal(r)))+'</button>';}
 function meltLv(r){var it=resolveItem(r,lvl());return it?it.ilvl|0:0;}
 /* a mythic below the last boss's power stays below it: the last step is Prestige */
@@ -207,23 +207,20 @@ function fgAnvil(sl){var r=state.equipped[sl],L=lvl(),it=resolveItem(r,L),n=Math
    '<div class="fa-u"><div><b>'+(n<3?(r.mythic?'Make it '+nm[n+1]:'Upgrade +'+(n+1)):r.mythic?'Supreme':'Upgraded +3')+'</b><span class="pips" aria-label="Upgrade '+n+' of 3">'+[0,1,2].map(function(i){return '<i class="pip'+(i<n?' on':'')+'"></i>';}).join('')+'</span>'+(n<3?'<span class="fa-g">'+fgGains(r,u)+'</span>':'<small>It does not get better than this</small>')+'</div>'+
     (n<3?'<button class="btn'+(ok?' pri':'')+'" data-act="upgrade" data-id="e:'+sl+'" aria-label="'+c+' '+TIERN[k].toLowerCase()+(ok?'':', you have '+shHave(k))+'">'+gemSvg(k,19)+'<span class="num">'+(ok?c:shHave(k)+' / '+c)+'</span></button>':'')+'</div>'+(r.mythic&&L>=99?prestigeHtml(r,'e:'+sl):'')+'</section>';}
 function forgeView(){if(!unlocked('forge'))return heroBar('Forge')+'<div class="card fg-lk">'+ANVIL+'<b>Opens at level '+UNLOCK.forge[0]+'</b><p class="muted small">Shards you earn until then are kept.</p></div>';
-  var sel=fgSlot(),weak=junkList(),how=ui.info&&ui.info.forgehow,big=state.inventory.filter(function(r){return brkOk(r)&&BRK[r.rarity][1]>0;}).sort(function(a,b){return BRK[b.rarity][1]-BRK[a.rarity][1]||a.ilvl-b.ilvl;}),
+  var sel=fgSlot(),how=ui.info&&ui.info.forgehow,
     melt=function(i){var ok=shHave(i)>=CONV[i];return '<button class="fg-m'+(ok?' ok':'')+'" data-act="convert" data-id="'+i+'" aria-label="Melt '+CONV[i]+' '+TIERN[i].toLowerCase()+' into 1 '+TIERN[i+1].toLowerCase()+(ok?'':', you have '+shHave(i))+'">'+pdIcon('M5 12h13M12.5 6l6 6-6 6',2.6)+'<span class="num">'+CONV[i]+' : 1</span></button>';};
   return '<div class="fg">'+heroBar('Forge',infoBtn('forgehow'))+
    '<div class="fg-g">'+[0,1,2].map(function(i){return '<div class="fg-s" aria-label="'+shHave(i)+' '+TIERN[i].toLowerCase()+'">'+gemSvg(i,40)+'<b class="num">'+shHave(i)+'</b><span>'+TIERN[i].split(' ')[0]+'</span></div>'+(i<2?melt(i):'');}).join('')+'</div>'+
    (how?'<ul class="fg-how">'+[0,1,2].map(function(i){return '<li>'+gemSvg(i,20)+'<span><b>'+TIERN[i]+'</b><small>'+FGFOR[i]+'</small><small>From: '+FGFROM[i]+'</small></span></li>';}).join('')+'</ul>':'')+
    (sel?'<div class="fg-t6" role="group" aria-label="What you wear">'+FGSL.map(function(sl){var r=state.equipped[sl],it=r&&resolveItem(r,lvl());return it?'<button class="gt" data-act="fg-sel" data-id="'+sl+'" aria-pressed="'+(sl===sel)+'" style="--rc:'+rc(it.rarity)+'" aria-label="'+esc(it.name)+(fgCan(sl)?', you can improve it':'')+'">'+gearPic(it)+'<span class="gt-l num">'+it.ilvl+'</span>'+(fgCan(sl)?'<i class="fg-dot"></i>':'')+'</button>':'<span class="gt none">'+pdIcon(SLOTIC[sl])+'</span>';}).join('')+'</div>'+fgAnvil(sel):'<p class="muted st-no">Wear something first, then it goes on the anvil.</p>')+
-   (big.length||weak.length?'<h3 class="fg-bh">Break for shards</h3>'+(weak.length?'<button class="btn full st-brk'+(ui.junk===2?' on':'')+'" data-act="brk-junk">'+(ui.junk===2?'Tap again to break them':weak.length+' weak '+(weak.length===1?'item':'items'))+' '+shHtml(brkSum(weak))+'</button>':'')+
-     (big.length?'<div class="fg-b">'+big.slice(0,8).map(function(r){var id=itemId(r),on=ui.hAsk==='b'+id,it=resolveItem(r,lvl());return '<button class="'+(on?'on':'')+'" data-act="'+(on?'brk':'h-ask')+'" data-id="'+(on?'':'b')+esc(id)+'" aria-label="Break '+esc(it.name)+'"><span class="gt" style="--rc:'+rc(it.rarity)+'">'+gearPic(it)+'<span class="gt-l num">'+it.ilvl+'</span></span><span class="fg-bv">'+(on?'Break?':shHtml(brkVal(r)))+'</span></button>';}).join('')+'</div>':''):'')+'</div>';}
+   ''+'</div>';}
 
 document.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b||!state)return;var a=b.dataset.act,k=String(b.dataset.id||'').split(':');
   if(a==='h-go')hStart(k[0],k[1]);else if(a==='h-stop')hStop(k[0],k[1]);else if(a==='h-claim')hClaim(k[0],k[1]);else if(a==='h-deed')hDeed(k[0]);
   else if(a==='h-ask'){ui.hAsk=b.dataset.id;render();}else if(a==='gx'){if(!GH.n)gPut(b.closest('.gx').dataset.g,+b.dataset.k,1);}else if(a==='gx-fill')gFill(b.closest('.gx').dataset.g);else if(a==='brk')brkOne(b.dataset.id);else if(a==='h-buy')hBuy(k[0]);
-  else if(a==='sel-on'){if(ui.sel)selEnd();else{ui.sel={};ui.selAsk='';ui.junk=false;}render();}
+  else if(a==='sel-on'){if(ui.sel)selEnd();else{ui.sel={};ui.selAsk='';}render();}
   else if(a==='sel-t'&&ui.sel){var sid=b.dataset.id,sr=upRef(sid);if(!selOk(sr)){toast(sr&&sr.fav?'That is a favourite. It stays.':'Mythics and set pieces always stay.');return;}if(ui.sel[sid])delete ui.sel[sid];else ui.sel[sid]=1;ui.selAsk='';if(typeof jBuzz==='function')jBuzz(8);render();}
-  else if(a==='sel-weak'){ui.sel={};junkList().forEach(function(r){ui.sel[itemId(r)]=1;});ui.selAsk='';render();}
   else if(a==='sel-all'){var had=selList().length;ui.sel={};if(!had)state.inventory.filter(function(r){return selOk(r)&&(!ui.stSlot||slotOf(r)===ui.stSlot);}).forEach(function(r){ui.sel[itemId(r)]=1;});ui.selAsk='';render();}
   else if(a==='sel-sell'||a==='sel-brk'){var sk=a==='sel-sell'?'s':'b',sl=selList();if(!sl.length)return;if(ui.selAsk!==sk){ui.selAsk=sk;render();return;}selEnd();
     if(sk==='b')brkDo(sl);else{var sg=sl.reduce(function(t,r){return t+salvageValue(r);},0);state.inventory=state.inventory.filter(function(r){return sl.indexOf(r)<0;});state.gold+=sg;toast('Sold '+sl.length+(sl.length===1?' item':' items')+' for '+fmtN(sg)+' gold');commit();}}
-  else if(a==='fg-sel'){ui.fgSel=b.dataset.id;ui.hAsk='';render();}
-  else if(a==='brk-junk'){if(ui.junk===2)brkDo(junkList());else{ui.junk=2;render();}}});
+  else if(a==='fg-sel'){ui.fgSel=b.dataset.id;ui.hAsk='';render();}});
