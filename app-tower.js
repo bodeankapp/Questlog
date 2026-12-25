@@ -182,4 +182,4 @@ function mapGo(s){var t=document.querySelector('.twmap'),m=tmAt(s),go=function()
 /* unopened boss chests share one row: the first opens, the rest wait behind it */
 function bossChestRow(){var l=state.bossChests,c=l[0];if(!c)return '';
   return '<div class="card dgn-c">'+iaArt(typeof ITEMART!=='undefined'?ITEMART.chestKind('',c.kind):'',{size:48,cls:'ia-bob'})+'<div class="dgn-ct"><b>'+(l.length>1?l.length+' boss chests':bcName(c.kind))+infoBtn('ch-b'+c.id)+'</b><span class="small muted">'+bcDesc(c)+'</span></div><button class="btn pri sm" data-act="open-bchest" data-id="'+c.id+'">Open</button></div>'+
-   oddsBox('ch-b'+c.id,chestTier(c).mods,chestTier(c).n+(chestTier(c).n===1?' item.':' items.')+(c.m?' Plus the boss\'s mythic item.':''),setChestNote(c));}
+   oddsBox('ch-b'+c.id,chestTier(c).mods,chestTier(c).n+(chestTier(c).n===1?' item.':' items.')+(c.m?' Plus the boss\'s mythic item.':''),'');}

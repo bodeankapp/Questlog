@@ -18,7 +18,7 @@ function roadNow(){var key=today()+'|'+(state.updatedAt||0)+'|'+(state.activity|
   if(v.step.k==='mark'||v.step.k==='idea'){if(!r.w||r.w[0]!==v.step.key)r.w=[v.step.key,today()];else if(daysApart(r.w[1],today())>=4){r.z[v.step.key]=FEAT.addDays(today(),RD_SNOOZE);delete r.w;v.step=roadStep(v,r);}}
   return v;}
 function roadZ(r,k){return !!(r.z[k]&&r.z[k]>today());}
-function roadHabits(){return state.quests.filter(function(q){return q.kind==='daily'&&!q.aq&&!q.done&&!frozenNow(q);});}
+function roadHabits(){return state.quests.filter(function(q){return q.kind==='daily'&&!q.aq&&!q.sq&&!q.done&&!frozenNow(q);});}
 /* fewer or more days for a habit without a number in it */
 function roadDays(q,dir){var d=restricted(q)?q.days.slice():[],best=null,bs=-1;if(dir<0)return !d.length?[1,3,5]:d.length>2?d.slice(0,-1):null;if(!d.length||d.length>=(qStats(q).indexOf('body')>=0?5:6))return null;
   [1,2,3,4,5,6,0].forEach(function(x){if(d.indexOf(x)>=0)return;var s=Math.min.apply(null,d.map(function(y){var g=Math.abs(x-y);return Math.min(g,7-g);}));if(s>bs){bs=s;best=x;}});return d.concat(best).sort();}
@@ -87,7 +87,7 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
   if(a==='no'&&/^(go|wait|calm)$/.test(s.k)){RD.ask=1;RD.k='';render();if(!/idea/.test(roadNow().step.k))toast('No new ideas right now. Your list is good.');return;}
   if(a==='no'){roadNo(s,r);commit();return;}
   if(a!=='yes')return;
-  if(s.k==='chest'){var items=rollSet(3,true),sp=setSwap(items),gd=chestGold('week');items.forEach(function(it){bagAdd(it);});state.gold+=gd;state.chestsOpened++;r.s++;ui.modal={type:'loot',kind:'quest',ids:(sp?[itemId(sp)]:[]).concat(items.map(itemId)),title:ROAD.STAGES[r.s-1][1]+', done',note:'+'+gd+' gold'+setSay(sp),tip:r.s<9?'':'You walked the whole road.'};commit();}
+  if(s.k==='chest'){var items=rollSet(3,true),gd=chestGold('week');items.forEach(function(it){bagAdd(it);});state.gold+=gd;state.chestsOpened++;r.s++;ui.modal={type:'loot',kind:'quest',ids:items.map(itemId),title:ROAD.STAGES[r.s-1][1]+', done',note:'+'+gd+' gold',tip:r.s<9?'':'You walked the whole road.'};commit();}
   else if(s.k==='grow'||s.k==='small'){roadChange(q,s.to,s.k==='grow'?1:-1);if(typeof jBuzz==='function')jBuzz([18,50,34]);toast(s.k==='grow'?'Stepped up. You earned that.':'Lighter now. See you there.');commit();}
   else if(s.k==='idea'){var n=mk('daily',s.s.title,s.s.stat,s.s.effort);state.quests.push(n);state=SUGGEST.accept(state,s.s.id);roadSt().at=today();state.road.sk=0;toast('Added. It starts today.');commit();}
   else if(s.k==='low'){r.z.low=FEAT.addDays(today(),1);ui.tab='home';ui.sub=null;ui.hGoal='daily';commit();window.scrollTo(0,0);var el=document.querySelector('[data-act="toggle"][data-id="'+q.id+'"]');if(el){el.scrollIntoView({block:'center'});var li=el.closest('li,article');if(li)li.classList.add('rd-hi');}}

@@ -32,13 +32,13 @@ function stkBoxes(){return ((state.login||{}).box||[]).slice().sort(function(a,b
 function stkTitle(x){return x.s?x.n+'-day streak chest':'Streak chest';}
 function stkTier(n){return n<14?1:n<30?2:n<100?3:4;}
 /* items, odds and extra shards per tier; small = no Legendary or Mythic, those stay with the chest you earn with your habits */
-var STKG=[{n:1,mods:[1,0.9,0.5,0.12,0]},{n:2,mods:[0,0,1.2,1.6,2],sh:15},{n:3,mods:[0,0,1.2,2,2.5],sh:30},{n:4,mods:null,sh:50},{n:4,mods:null,sh:100,set:1}];
+var STKG=[{n:1,mods:[1,0.9,0.5,0.12,0]},{n:2,mods:[0,0,1.2,1.6,2],sh:15},{n:3,mods:[0,0,1.2,2,2.5],sh:30},{n:4,mods:null,sh:50},{n:4,mods:null,sh:100,leg:1}];
 CHEST_GOLD.stk=[6,18,0.065];CHEST_GOLD.stk1=[60,150,0.045];CHEST_GOLD.stk2=[100,240,0.045];CHEST_GOLD.stk3=[200,420,0.045];CHEST_GOLD.stk4=[300,600,0.045];
 function openStk(d,quick){var l=state.login||{},x=(l.box||[]).filter(function(b){return b.d===d;})[0];if(!x)return;l.box.splice(l.box.indexOf(x),1);state.chestsOpened++;
-  var k=x.s?stkTier(x.n):0,g=STKG[k],L=lvl(),lk=heroStats().luck,its=[],i,gold=chestGold('stk'+(k||'')),it,sp=null;
+  var k=x.s?stkTier(x.n):0,g=STKG[k],L=lvl(),lk=heroStats().luck,its=[],i,gold=chestGold('stk'+(k||'')),it;
   for(i=0;i<g.n;i++){it=k?LOOT.rollChest(L,lk,null,null,g.mods||LOOT.MONTHLY_MODS):LOOT.makeItem(SLOTS[Math.floor(Math.random()*SLOTS.length)],LOOT.RARITIES[Math.min(3,LOOT.rollRarityIndex(L,lk,Math.random,null,g.mods))].id,L);if(it.rarity==='legendary')state.legendaryFound=true;its.push(it);}
-  if(k)sp=setSwap(its,!!g.set);its.forEach(function(q){bagAdd(q);});state.gold+=gold;state.shards+=g.sh||0;
-  ui.modal={type:'loot',ids:(sp?[itemId(sp)]:[]).concat(its.map(itemId)),title:stkTitle(x),ck:[0,1,2,3,4][k],quick:!!quick,note:'+'+gold+' gold'+(g.sh?', +'+g.sh+' shards':'')+setSay(sp)};commit();}
+  if(g.leg)legSure(its);its.forEach(function(q){bagAdd(q);});state.gold+=gold;state.shards+=g.sh||0;
+  ui.modal={type:'loot',ids:its.map(itemId),title:stkTitle(x),ck:[0,1,2,3,4][k],quick:!!quick,note:'+'+gold+' gold'+(g.sh?', +'+g.sh+' shards':'')};commit();}
 /* how far to the next special chest: a bar with the chest at its end */
 function stkBar(n){var sp=stkSpec(n),a=sp?stkPrev(n-1):stkPrev(n),b=sp?n:stkNext(n),k=['iron','iron','gold','legend','mythic'][stkTier(b)];
   return '<div class="stkp'+(sp?' won':'')+'" role="img" aria-label="'+(sp?'You reached the '+b+'-day chest':'The next special chest comes at '+b+' days')+'"><span class="stkp-t"><i style="width:'+Math.max(4,(n-a)/(b-a)*100).toFixed(1)+'%"></i></span><span class="stkp-c"><img src="icons3d/coffer-'+k+'-0.webp" alt="" width="54" height="54"><b class="num">'+b+'</b></span></div>';}

@@ -20,7 +20,7 @@ function newKeys(pre){return Object.keys(newSt().k).filter(function(k){return (!
 function newBadge(cls,label){return '<span class="nwb'+(cls?' '+cls:'')+'" role="img" aria-label="'+(label||'New')+'"></span>';} /* the "!" is drawn by the style sheet */
 
 /* ---------- what counts as new ---------- */
-function newUpSlot(){var r=null;if(!unlocked('forge'))return r;SLOTS.some(function(sl){var it=state.equipped[sl];if(it&&(it.up|0)<3&&state[TIERK[upTier(it)]]>=upCost(it)){r=sl;return true;}return false;});return r;}
+function newUpSlot(){var r=null;if(!unlocked('forge'))return r;SLOTS.some(function(sl){var it=state.equipped[sl];if(it&&(it.up|0)<3&&state.shards>=upCost(it)){r=sl;return true;}return false;});return r;}
 function newUnlocks(){var n=achCount(),o=compOpen(n).map(function(id){return 'c:'+id;});
   BGS.forEach(function(b){if(bgOpen(b))o.push('b:'+b.id);});
   Object.keys(loreSt().seen).forEach(function(id){o.push('l:'+id);});

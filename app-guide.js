@@ -19,7 +19,7 @@ var INTRO={
     'A first win pays XP, gold and a chest with gear. Each of the nine big bosses drops a key piece. The whole key wakes the Warden of the door on the roof, at level 99. Beat him and the next realm opens.']},
   hero:{t:'Your hero',b:[
     'Tap a gear slot to swap what you\'re wearing, or put on everything better with one button. Chests and boss wins drop loot into Storage.',
-    'Skills grow from the habits you tag with them. Forge shards upgrade your gear: the Forge lives at the top of Storage, and you upgrade an item after tapping it. Your companion gives a bonus.']},
+    'Skills grow from the habits you tag with them. Forge shards upgrade your gear: break gear you do not need, and use the shards to level up what you wear. Your companion gives a bonus.']},
   shop:{t:'The Shop',b:[
     'Spend gold on gear, potions and forge shards. You earn gold from quests, chests and bosses.',
     'Gear changes every day, shards restock every Monday.',
@@ -117,10 +117,10 @@ var TIP_MAX=3,TIPS={
     ['.stfl','Your loot','Tap a symbol to see only that kind of gear.'],
     ['.st-sell','Spring cleaning','Turn weak gear into gold.']],
   sets:[
-    ['.st-c','Full sets','Six pieces that belong together. Tap one to see where the next piece drops.']],
+    ['.st-c','Full sets','Six pieces that belong together. Tap one to see how to win each piece.']],
   forge:[
-    ['.fg-l li','Make it stronger','Upgrade what you wear. The button shows the price in shards.'],
-    ['.fg-g','Your shards','You get them from tasks and events. Tap an arrow to melt them into a better kind.']],
+    ['.fg-l li','Make it stronger','Tap a picture to level it up. The button makes it stronger with shards.'],
+    ['.fg-1','Your shards','From tasks, events and gear you break. They raise the level of what you wear.']],
   shop:[
     ['.stack .card','Potions','Used by themselves in a boss fight. Handy for the big ones.'],
     ['[data-act="buy-gear"]','Gear for sale','New gear every day. Gold comes from habits, bosses and chests.']],

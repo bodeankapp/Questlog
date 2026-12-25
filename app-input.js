@@ -38,7 +38,6 @@ document.addEventListener('click',function(e){
   else if(a==='upgrade')upgradeItem(id);
   else if(a==='prestige')prestigeItem(id);
   else if(a==='info'){ui.info=ui.info||{};ui.info[id]=!ui.info[id];render();}
-  else if(a==='convert')convertShards(+id);
   else if(a==='task-size'){var tz=state.tasks.filter(function(x){return x.id===id;})[0];if(tz&&!tz.done){tz.size=tz.size==='q'?'n':tz.size==='n'?'b':'q';commit();}}
   else if(a==='odds'){ui.modal={type:'odds',kind:id};render();}
   else if(a==='tm-toggle'){var tr=state.timers[id];if(tr&&tr.end)tmPause(id);else tmStart(id);tmKeepAlive();commit();}
@@ -50,7 +49,7 @@ document.addEventListener('click',function(e){
   else if(a==='buy-gear')buyGear(id);
   else if(a==='buy-shard')buyShard(+id);
   else if(a==='buy-pot')buyPot(id);
-  else if(a==='sell-junk'){if(ui.junk)sellJunk();else{ui.junk=true;render();setTimeout(function(){if(ui.junk){ui.junk=false;softRender();}},4000);}}
+  else if(a==='sell-junk'){if(ui.junk===true)sellJunk();else{ui.junk=true;render();setTimeout(function(){if(ui.junk){ui.junk=false;softRender();}},4000);}}
   else if(a==='lo-heal'){ui.noHeal=!ui.noHeal;render();}
   else if(a==='lo-power'){ui.noPower=!ui.noPower;render();}
   else if(a==='sopen'){ui.modal={type:'item',id:id};render();}
@@ -89,6 +88,7 @@ document.addEventListener('click',function(e){
   else if(a==='edit'){ui.menuId=null;ui.form=true;ui.editId=id;ui.evForm=null;if(ui.tab!=='home'){ui.tab='plan';}ui.sub=null;window.scrollTo(0,0);render();}
   else if(a==='ask-del'){ui.confirmId=id;render();}
   else if(a==='keep'){ui.confirmId=null;ui.menuId=null;render();}
+  else if(a==='del'&&byId(id)&&byId(id).sq){ui.menuId=null;ui.confirmId=null;hStop(byId(id).sq,'path');}
   else if(a==='del'){state.quests=state.quests.filter(function(x){return x.id!==id;});ui.menuId=null;ui.confirmId=null;commit();}
   else if(a==='del-sub'){q=byId(id);if(q){q.subs=q.subs.filter(function(s){return s.id!==b.dataset.sid;});commit();}}
   else if(a==='add-sug'){var s=SUGGEST.suggest(state,Date.now(),12).filter(function(x){return x.id===id;})[0];if(s){state.quests.push(mk(s.kind,s.title,s.stat,s.effort));state=SUGGEST.accept(state,id);toast('Quest added');commit();}}
