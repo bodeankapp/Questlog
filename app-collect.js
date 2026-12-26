@@ -72,9 +72,13 @@ var BGS=[
 BGS.forEach(function(b){b.img='bg/w-'+b.id+'.webp';b.css="#14122a url('"+b.img+"') 50% 62%/cover no-repeat";/* small copy for the lists */b.sw="#14122a url('bg/w-"+b.id+"-s.webp') center/cover no-repeat";});
 (function(){var css=BGS.map(function(b){var sel='[data-bg="'+b.id+'"]';return '.stage3d'+sel+'{background:'+b.css+'}.bgsw'+sel+'{background:'+b.sw+'}';}).join('\n'),s=document.createElement('style');s.id='bg-css';s.textContent=css;document.head.appendChild(s);})();
 /* put the picture on the stage: v = {u,x,y} as the 3D viewer reports it (pixels per unit, feet), counted from the inside of the stage border */
-function bgPut(st,v){var W=st.clientWidth,H=st.clientHeight,k=Math.max(v.u/WPIC.u,v.y/WPIC.y,(H-v.y)/(WPIC.h-WPIC.y),v.x/WPIC.x,(W-v.x)/(WPIC.w-WPIC.x)); /* the world always fills the stage, around the hero's feet */
-  st.style.backgroundSize=(WPIC.w*k).toFixed(2)+'px '+(WPIC.h*k).toFixed(2)+'px';st.style.backgroundPosition=(v.x-WPIC.x*k).toFixed(2)+'px '+(v.y-WPIC.y*k).toFixed(2)+'px';
-  st.style.setProperty('--wx',v.x.toFixed(1)+'px');st.style.setProperty('--wy',v.y.toFixed(1)+'px');st.style.setProperty('--wu',(WPIC.u*k).toFixed(2)+'px');}
+function bgPut(st,v){var W=st.clientWidth,H=st.clientHeight,big=st.classList.contains('hstage'),x=v.x,cover=function(){return Math.max(v.u/WPIC.u,big?0:v.y/WPIC.y,(H-v.y)/(WPIC.h-WPIC.y),x/WPIC.x,(W-x)/(WPIC.w-WPIC.x));},k=cover(),b,c; /* the world always fills the stage, around the hero's feet */
+  /* the Hero page is tall: there the world does not grow with it. Above the picture the same sky runs on, upside down (.hstage::before), so no edge shows.
+     A set world slides aside until its weapon stands in sight, next to the gear tiles */
+  if(big){b=bgById(st.getAttribute('data-bg'));if(b&&b.tr){c=x+b.tr[0]*WPIC.u*k;x+=b.tr[0]<0?Math.max(0,BG_ED-c):Math.min(0,W-BG_ED-c);k=cover();}st.style.setProperty('--mh',Math.max(0,Math.ceil(v.y-WPIC.y*k)+1)+'px');}
+  st.style.backgroundSize=(WPIC.w*k).toFixed(2)+'px '+(WPIC.h*k).toFixed(2)+'px';st.style.backgroundPosition=(x-WPIC.x*k).toFixed(2)+'px '+(v.y-WPIC.y*k).toFixed(2)+'px';
+  st.style.setProperty('--wx',x.toFixed(1)+'px');st.style.setProperty('--wy',v.y.toFixed(1)+'px');st.style.setProperty('--wu',(WPIC.u*k).toFixed(2)+'px');}
+var BG_ED=92;
 /* a set that is home: with its mythic on (or its look) the weapon in the picture glows softly in the colour of the set, brighter with all six. bgPut lays it in place (style.css .bgtr) */
 function bgTrace(){var b=bgById(bgNow()),e,n=0,crown=false;if(!b||!b.set)return '';e=heroCfg().equipped;SLOTS.forEach(function(k){var id=(e[k]||{}).id||'';if(id==='m_'+b.set||id==='e_'+b.set){crown=true;n++;}else if(id.indexOf('s_'+b.set+'_')===0)n++;});
   return crown?'<i class="bgtr'+(n===6?' full':'')+'" aria-hidden="true" style="--tx:'+b.tr[0]+';--ty:'+b.tr[1]+';--tr:'+b.tr[2]+';--sc:'+SETS.get(b.set).color+'"></i>':'';}
@@ -85,7 +89,7 @@ function bgFlat(){var st=document.getElementById('viewer3d'),sv=st&&!st.classLis
 window.addEventListener('resize',function(){bgFlat();});
 function bgById(id){return BGS.filter(function(b){return b.id===id;})[0]||null;}
 function bgOpen(b){if(b.sea)return !!(state&&state.sea&&state.sea.won&&state.sea.won[b.id]);if(b.adv)return !!(state&&state.adv&&Array.isArray(state.adv.done)&&state.adv.done.some(function(d){return d.a===b.adv;}));return !b.need||!!(state&&state.achievements&&(state.achievements[b.need]||b.old&&state.achievements[b.old]));}
-function bgNow(){var b=bgById(state&&state.bg);return b&&bgOpen(b)?b.id:'dusk';}
+function bgNow(){if(typeof S3!=='undefined'&&S3.on&&S3.world)return S3.world;/* the first minute happens in the world of the hero he picked */var b=bgById(state&&state.bg);return b&&bgOpen(b)?b.id:'dusk';}
 function bgFor(achId){return BGS.filter(function(b){return b.need===achId;})[0]||null;}
 function achNameOf(id){var a=FEAT.ACHIEVEMENTS.filter(function(x){return x.id===id;})[0];return a?a.name:id;}
 

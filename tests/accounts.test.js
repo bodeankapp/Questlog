@@ -68,7 +68,7 @@ const URL_=globalThis.URL;
  console.log('phone 1 sees change:',(await S(p)).name);
  // an existing phone with its own progress links to a new, empty account: its progress is uploaded
  const old={name:'Dean',xp:5000,totalCompleted:80,quests:[{id:'g',kind:'daily',title:'Gym',stat:'body',stats:['body'],effort:1,created:1,lastDone:null,streak:3,subs:[],days:[],req:[]}],activity:[{d:'2026-12-01',t:1,k:'habit',key:'qg',title:'Gym',xp:10,m:1,st:'body',c:'daily'}]};
- const p3=await phone(old);await fill(p3,{name:'Dean',email:'dean@test.dev',password:'secret1'});await p3.waitForTimeout(800);
+ const p3=await phone(old);await fill(p3,{name:'Dean',email:'dean@test.dev',password:'secret1'});await p3.waitForTimeout(800);for(let i=0;i<40&&!db.saves.u2;i++)await p3.waitForTimeout(200);
  console.log('existing phone uploaded:',JSON.stringify((({name,totalCompleted})=>({name,totalCompleted}))(unpack(db.saves.u2.data))),'questions shown:',/Question 1/.test(await txt(p3)));
  // a phone with other progress signs into an account that has progress: you choose
  const p4=await phone(Object.assign({},old,{name:'Other',totalCompleted:5}));await mode(p4,'signin');await fill(p4,{email:'sam@test.dev',password:'secret1'});await p4.waitForTimeout(800);
