@@ -1506,3 +1506,5 @@ span.lockc{padding:0;text-align:left}
 :root[data-ui="astral"] #app>.stage3d.hstage{-webkit-mask:linear-gradient(#000 calc(100% - 46px),transparent);mask:linear-gradient(#000 calc(100% - 46px),transparent)}
 :root[data-ui="astral"] .hs-pow{bottom:38px}:root[data-ui="astral"] .hs-chip{bottom:38px}:root[data-ui="astral"] .hs-look{bottom:88px}
 :root[data-ui="astral"] .hstage~.hdoors{margin-top:-4px}
+/* three skills picked: the others step back */
+.s3c{transition:opacity .2s}.s3grid.full .s3c[aria-pressed=false]{opacity:.45}.s3sub.no{color:#ffd766;animation:s3no .32s}@keyframes s3no{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}@media (prefers-reduced-motion:reduce){.s3sub.no{animation:none}}
