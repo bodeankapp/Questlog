@@ -128,7 +128,7 @@ function render(){
   if(s3Gate())return; /* the first minute, app-start.js */
   var gate=gateView();if(gate){viewerDetach();tourEnd(true);$('#app').innerHTML=gate;return;}
   var t=ui.tab,sub=ui.sub,html='';
-  if(t==='more'&&sub){html={journal:journalView,weeklog:weeklogView,ach:achView,troph:trophView,pets:petsView,bgs:bgsView,quotes:quotesView,stats:statsView,compass:cpView,suggest:sugView,settings:settingsView,shop:shopView,projects:projectsView,oldq:oldqView,guide:guideView,feedback:feedbackView,tools:toolsView,workouts:workoutsView}[sub]();}
+  if(t==='more'&&sub){html={journal:journalView,weeklog:weeklogView,ach:achView,troph:trophView,pets:petsView,bgs:bgsView,quotes:quotesView,stats:statsView,compass:cpView,suggest:sugView,settings:settingsView,projects:projectsView,oldq:oldqView,guide:guideView,feedback:feedbackView,tools:toolsView,workouts:workoutsView}[sub]();}
   else html={home:homeView,plan:planView,dungeon:dungeonView,hero:heroView,more:moreView}[t]();
   var navs=[['dungeon','Dungeon'],['plan','Quests'],['home','Home'],['hero','Hero'],['more','More']];
   viewerDetach();jKeep();

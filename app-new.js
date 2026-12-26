@@ -53,7 +53,7 @@ function newPath(key){var p=key.charAt(0),id=key.slice(2),at=[],app=$('#app'),he
     q=function(sel,did,pos){var l=app.querySelectorAll(sel),i;for(i=0;i<l.length;i++)if(did==null||l[i].getAttribute('data-id')===String(did)||l[i].getAttribute('data-lore')===String(did)){at.push([l[i],pos]);return true;}return false;};
   if(p==='i'){if(hero&&!q('.store .srh',id,'cell'))q('.hd-store',null,'cor');return {tab:'hero',at:at};}
   if(key==='u:up'){var sl=newUpSlot();if(!sl)return null;if(hero)q('.hstage .pd-c',sl,'cell');return {tab:'hero',at:at};}
-  if(key==='f:shop'){q('.hshop',null,'cor');if(hero)return {tab:'more',at:at,also:true};q('.mrow','shop','row');return {tab:'more',at:at};}
+  if(key==='f:shop'){if(hero)q('.hd-shop',null,'cor');return {tab:'hero',at:at};}
   if(p==='o'){q('.fl',id,'cell');return {tab:'dungeon',at:at};}
   if(key==='f:door'){q('[data-act="door"]',null,'in');return {tab:'dungeon',at:at};}
   if(p==='g'){var gk=goalKey(key),on=ui.tab==='home'&&(ui.hGoal||'daily')===gk.k,row=on&&app.querySelector('.todos.open .check[data-id="'+gk.id+'"]');

@@ -15,7 +15,7 @@ const {chromium}=require('playwright');
  const click=(p,sel)=>p.evaluate(s=>document.querySelector(s).click(),sel);
  const pick=async(p,id)=>{await click(p,'[data-act="onb-pick"][data-id="'+id+'"]');await p.waitForTimeout(80);};
  const next=async p=>{await click(p,'[data-act="onb-next"]');await p.waitForTimeout(250);};
- const plan=p=>p.evaluate(()=>[...document.querySelectorAll('.onbh')].map(h=>(h.getAttribute('aria-pressed')==='true'?'[x] ':'[ ] ')+h.innerText.replace(/\s+/g,' ')));
+ const plan=p=>p.evaluate(()=>[...document.querySelectorAll('.onbh:not(.onbpw)')].map(h=>(h.getAttribute('aria-pressed')==='true'?'[x] ':'[ ] ')+h.innerText.replace(/\s+/g,' ')));
  const tot=p=>p.evaluate(()=>document.getElementById('onbtot').textContent);
  // a new player now starts with the three-tap start; here the older questions are opened directly
  const ask=p=>p.evaluate(()=>{ui.onbStep=1;ui.onbA={};render();});

@@ -54,6 +54,10 @@ function obMinutes(list,areas,total){var fixed=0,groups={},flex=[],left;
     if(!c)break;c.m+=up?5:-5;left+=up?-5:5;}
   return list.reduce(function(s,e){return s+e.m;},0);}
 function obTotal(list){var m=list.reduce(function(s,h){return s+(h.on?h.min||0:0);},0);return m>=10?Math.round(m/5)*5:m;}
+/* the goal "3 perfect weeks": only ever offered (first plan, starter list, Month tab), never set for him. Ticking it opens the monthly chest */
+var PW_SAY='Finish all your habits on 5 days a week, 3 weeks in a month.';
+function pwHas(){return state.quests.some(function(q){return q.kind==='monthly'&&q.lock;});}
+function pwAdd(){if(pwHas())return false;var q=mk('monthly','3 perfect weeks',STATS[0][0],5);q.stats=STATS.map(function(x){return x[0];});q.lock=true;state.quests.push(q);return true;}
 function obTotTxt(list){var m=obTotal(list);return m?'About '+m+' min a day':'Nothing ticked. That\'s allowed too.';}
 /* the card on Home asks only what the first minute did not */
 function obQs(){return ui.onbTune?ONB_Q.filter(function(q){return q.k!=='area';}):ONB_Q;}
@@ -70,12 +74,14 @@ function onbView(){var ONB_Q=obQs();var st=Math.max(1,ui.onbStep||1),a=ui.onbA||
   return '<div class="authw"><section class="card authc">'+dots+'<h1 class="disp">Your starter loadout</h1><p class="small muted">'+list.length+' small habits, already ticked. Tap one to drop it. You can change anything later.</p>'+
    '<p class="onbtot" id="onbtot">'+obTotTxt(list)+'</p>'+
    '<div class="stack onbs">'+list.map(function(h,i){return '<button class="onbh" data-act="onb-tog" data-id="'+i+'" aria-pressed="'+!!h.on+'"><span class="onbck">'+ic('check')+'</span><span class="onbt">'+(h.anchor?'<span class="anc">'+esc(h.anchor)+' →</span>':'')+'<b>'+esc(h.title)+'</b><span class="small muted">'+statName(h.stat)+'</span></span></button>';}).join('')+'</div>'+
+   (pwHas()?'':'<h2 class="onbmore">Want a bigger goal too?</h2><button class="onbh onbpw" data-act="onb-pw" aria-pressed="'+!!ui.onbPw+'"><span class="onbck">'+ic('check')+'</span><span class="onbt"><b>3 perfect weeks</b><span class="small muted">'+PW_SAY+'</span></span></button>')+
    '<button class="linkb" data-act="onb-back" style="margin-top:12px">Back</button><div class="onbbar"><button class="btn pri full onbgo" data-act="onb-done">Start</button></div></section></div>';}
 function onbFinish(){var list=(ui.onbList||[]).filter(function(h){return h.on;}),A=ui.onbA||{};
   if(clFreshState(state))state.quests=[];
   state.quests=state.quests.filter(function(q){return !(q.sp&&q.sp===q.title&&!q.lastDone);}); /* the first plan makes room, unless you used or changed it */
   var have={};state.quests.forEach(function(q){have[String(q.title).toLowerCase()]=1;});
   list.forEach(function(h){if(have[h.title.toLowerCase()])return;var q=mk(h.kind,h.title,h.stat,h.effort);q.anchor=h.anchor;state.quests.push(q);});
+  if(ui.onbPw)pwAdd();ui.onbPw=0;
   state.onb=1;state.onbAnswers={goal:obArr(A.goal,'goal'),area:obArr(A.area,'area'),time:obArr(A.time,'time')};
   /* one pointer at the first checkbox; the tour comes with the first minute, or from Settings and the Guide */
   state.tourDone=1;if(list.length&&!(+state.totalCompleted))state.tickHint=1;
@@ -86,6 +92,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-act]
   else if(a==='onb-next'){var Q=obQs()[(ui.onbStep||1)-1];if(!Q||!obArr((ui.onbA||{})[Q.k],Q.k).length)return;ui.onbStep=(ui.onbStep||1)+1;render();window.scrollTo(0,0);}
   else if(a==='onb-back'){ui.onbStep=Math.max(1,(ui.onbStep||1)-1);render();}
   else if(a==='onb-tog'){var h=ui.onbList[+b.dataset.id];h.on=!h.on;b.setAttribute('aria-pressed',String(h.on));var t=document.getElementById('onbtot');if(t)t.textContent=obTotTxt(ui.onbList);}
+  else if(a==='onb-pw'){ui.onbPw=ui.onbPw?0:1;b.setAttribute('aria-pressed',String(!!ui.onbPw));}
   else if(a==='onb-done'){onbFinish();}
   else if(a==='tour-again'){hintOff();state.tour=1;tourEnd(true);ui.tab='home';ui.sub=null;ui.hGoal='daily';save();render();window.scrollTo(0,0);}
   else if(a==='onb-again'){state.onb=0;ui.onbTune=0;ui.onbStep=1;ui.onbA={};ui.onbList=null;save();render();window.scrollTo(0,0);}

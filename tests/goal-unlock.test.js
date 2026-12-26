@@ -24,4 +24,8 @@ await p.click('.pw-g');await p.waitForTimeout(200);console.log('chosen:',await m
 console.log('old titles stay as they are:',await E(()=>{const o=JSON.parse(JSON.stringify(state));delete o.lockPerfect1;o.quests=[{id:'z',kind:'monthly',title:'Perfect month',stat:'mind',effort:1}];return !normalize(o).quests[0].lock;}));
 await E(()=>{state.quests=state.quests.filter(q=>q.kind!=='monthly');});await weeks(3);
 await E(()=>{state.quests.push({id:'w1',kind:'weekly',title:'Clean',stat:'body',effort:1,streak:0,lock:1});ui.hGoal='daily';commit();});console.log('weekly too:',await marks());
+/* the first plan offers it, never sets it */
+await E(()=>{SKIP_INTRO=false;state.perfFix={};s3Plan(['body','mind'],null);state.tour=0;state.s3a=1;ui.tab='home';ui.hGoal='daily';commit();});console.log('new player:',await E(()=>pwHas()+' offered '+!!document.querySelector('.s3pw')));
+await p.waitForTimeout(6500);await p.click('.s3pw .btn');await p.waitForTimeout(200);console.log('taken:',await E(()=>pwHas()+' offer gone '+!document.querySelector('.s3pw')+' | '+document.getElementById('toast').textContent));
+for(const yes of [0,1]){await E(()=>{state.quests=state.quests.filter(q=>!q.lock);commit();document.querySelector('[data-act=s3-tune]').click();ui.onbA={goal:['habits'],area:['body'],time:['am']};ui.onbStep=9;render();});if(yes)await p.click('.onbpw');await p.click('[data-act=onb-done]');await p.waitForTimeout(200);console.log('starter list, ticked '+yes+':',await E(()=>pwHas()));await E(()=>{state.s3p=1;state.tickHint=0;commit();});}
 console.log('errors',JSON.stringify(errs));await b.close();})();

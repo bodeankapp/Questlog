@@ -56,7 +56,7 @@ var GUIDE_RULES=[
   ['Where things are',[
     'Tools: your workouts, your Projects, quest ideas, and your Journal with the Adventure log and the Quotes.',
     'Customize: your companions and backgrounds. Progress: your achievements, trophies, lore cards and stats.',
-    'The Shop is in More, and behind the Shop button on the Hero tab. Quest ideas are in More › Tools.',
+    'The Shop is on the Hero tab, next to Storage. Quest ideas are in More › Tools.',
     'A small ! means something new: loot, a goal you can tick off, an unlock. Follow it and open the thing to clear it.',
     'Found a bug or have an idea? More › Send feedback. A real human reads every one.']],
   ['XP and difficulty',[

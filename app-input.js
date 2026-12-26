@@ -7,7 +7,7 @@ document.addEventListener('click',function(e){
   var a=b.dataset.act,id=b.dataset.id,q;
   if(a==='close-bg'){if(e.target!==b)return;ui.modal=null;render();return;}
   if(a==='tab'){ui.tab=id;ui.arena=null;ui.sub=null;ui.backTab=null;ui.menuId=null;ui.confirmId=null;ui.form=false;ui.evForm=null;ui.evMenu=null;ui.evConfirm=null;window.scrollTo(0,0);render();}
-  else if(a==='go'){if(id==='shop'&&!unlocked('shop')){toast('The Shop opens at level '+UNLOCK.shop[0]+'. You are level '+lvl()+'.');return;}if(id==='projects'){ui.projId=null;ui.pjNew=false;}if(id==='oldq')ui.form=false;if(id===''){ui.sub=ui.backTab?null:toolOf(ui.sub);ui.tab=ui.backTab||'more';ui.backTab=null;}else{if(ui.tab!=='more')ui.backTab=ui.tab;else if(!ui.sub)ui.backTab=null;ui.tab='more';ui.sub=id;}window.scrollTo(0,0);render();} /* Back returns to the tab a page was opened from (Shop from Hero, Quest ideas from Quests), else to More */
+  else if(a==='go'){if(id==='shop'&&!unlocked('shop')){toast('The Shop opens at level '+UNLOCK.shop[0]+'. You are level '+lvl()+'.');return;}if(id==='shop'){ui.tab='hero';ui.sub='shop';ui.modal=null;ui.backTab=null;window.scrollTo(0,0);render();return;}if(id==='projects'){ui.projId=null;ui.pjNew=false;}if(id==='oldq')ui.form=false;if(id===''){ui.sub=ui.backTab?null:toolOf(ui.sub);ui.tab=ui.backTab||'more';ui.backTab=null;}else{if(ui.tab!=='more')ui.backTab=ui.tab;else if(!ui.sub)ui.backTab=null;ui.tab='more';ui.sub=id;}window.scrollTo(0,0);render();} /* Back returns to the tab a page was opened from (Shop from Hero, Quest ideas from Quests), else to More */
   else if(a==='seg'){ui.seg=id;ui.form=false;ui.evForm=null;ui.menuId=null;ui.evMenu=null;ui.confirmId=null;ui.evConfirm=null;if(id==='month')ui.pMonth=(ui.pDate||today()).slice(0,7);if(id==='week'||id==='month')ui.pDate=ui.pDate||today();render();}
   else if(a==='new'){var nk=b.dataset.kind;if(ui.tab!=='home'){ui.tab='home';ui.sub=null;}
     ui.formKind=nk||ui.hGoal;
@@ -52,7 +52,7 @@ document.addEventListener('click',function(e){
   else if(a==='lo-power'){ui.noPower=!ui.noPower;render();}
   else if(a==='sopen'){ui.modal={type:'item',id:id};render();}
   else if(a==='convert')convertShards(id);
-  else if(a==='pw-goal'){if(!state.quests.some(function(q){return q.kind==='monthly'&&q.lock;})){var pw=mk('monthly','3 perfect weeks',STATS[0][0],5);pw.stats=STATS.map(function(x){return x[0];});pw.lock=true;state.quests.push(pw);commit();}}
+  else if(a==='pw-goal'){if(pwAdd()){commit();if(ui.tab==='home'&&ui.hGoal!=='monthly')toast('Added. You find it under Month.');}}
   else if(a==='eqsel'){ui.modal={type:'item',id:'e:'+id};render();}
   else if(a==='look'){ui.sub='';ui.tab='hero';ui.modal={type:'look'};render();window.scrollTo(0,0);}
   else if(a==='lk-slot'){ui.lkSlot=id;render();}

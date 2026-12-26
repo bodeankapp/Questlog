@@ -138,9 +138,10 @@ function s3Skip(){s3Plan(S3.areas.length?S3.areas.slice():['body','mind'],null);
 
 /* ---------- later, on Home: one card at a time ---------- */
 function s3Card(){if(!state.s3||SKIP_INTRO||state.tickHint)return '';var ds=agenda(today()).all.filter(function(i){return i.t==='h';}),dn=ds.filter(function(i){return i.done;}).length,old=state.s3<today(),
-    box=function(k,t,p,act,lb){return '<section class="card s3home"><button class="x" data-act="s3-x" data-id="'+k+'" aria-label="Close">\u00d7</button><b class="s3ht">'+t+'</b><p class="small muted">'+p+' <button class="linkb" data-act="'+act+'">'+lb+'</button></p></section>';};
+    box=function(k,t,p,act,lb,x){return '<section class="card s3home"><button class="x" data-act="s3-x" data-id="'+k+'" aria-label="Close">\u00d7</button><b class="s3ht">'+t+'</b><p class="small muted">'+p+' <button class="linkb" data-act="'+act+'">'+lb+'</button></p>'+(x||'')+'</section>';};
   if(s3Guest()&&!state.s3a&&(old||state.totalCompleted>=3))return box('a','Keep your hero safe','He lives on this phone only.','s3-auth','Make an account');
-  if(state.s3p&&state.s3>=FEAT.addDays(today(),-2))return box('p','Your plan for today',(dn&&!old?dn+' done, '+(ds.length-dn)+' to go.':'Small on purpose.'),'s3-tune','Make it fit me better');
+  if(state.s3p&&state.s3>=FEAT.addDays(today(),-2))return box('p','Your plan for today',(dn&&!old?dn+' done, '+(ds.length-dn)+' to go.':'Small on purpose.'),'s3-tune','Make it fit me better',
+    pwHas()?'':'<div class="s3pw"><span><b>Want a bigger goal? 3 perfect weeks</b><small>'+PW_SAY+'</small></span><button class="btn sm" data-act="pw-goal">Add</button></div>');
   return '';}
 function s3Account(){return s3Guest()?setRow('No account yet','Your hero lives on this phone only. A free account saves him online.',setBtns('<button class="btn sm pri" data-act="s3-auth">Make an account</button>'),'col'):'';}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b||!state)return;var a=b.dataset.act;

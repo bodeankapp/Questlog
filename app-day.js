@@ -33,7 +33,7 @@ function weakHtml(b){if(!b.weakness)return '';var n=weakNeed(b),l=skillLv(b.weak
 /* ---------- streak milestones: quiet days, big parties ---------- */
 var MILES={7:'One whole week',14:'Two weeks strong',30:'One month',60:'Two months',90:'Ninety days',100:'Triple digits',180:'Half a year',365:'One full year',500:'Five hundred',630:'Unstoppable',730:'Two full years',1000:'One thousand'};
 var MILEX={7:'Most people quit before this. You did not.',14:'This is starting to look like a habit.',30:'Thirty days ago this was just a plan.',60:'You are past the hard part.',90:'A quarter of a year of showing up.',100:'Not many people ever see this number.',180:'Half a year, day after day.',365:'A whole year. Take a bow.'};
-function mileHtml(n){var pic='';try{if(V.inst&&viewerDrew(V.inst))pic=V.inst.snapshot();}catch(e){}
+function mileHtml(n){var pic='';try{if(V.inst&&viewerDrew(V.inst)){V.inst.resetView();/* he looks at you, however far he had turned on Home */pic=V.inst.snapshot();}}catch(e){}
   return {pic:/^data:image\/png/.test(pic)?'<img class="mlp" src="'+pic+'" alt="">':'',t:MILES[n],x:MILEX[n]||'Keep the fire going.'};}
 function mileConfetti(el){if(typeof jReduced==='function'&&jReduced())return;var C=['#ffb432','#55aaff','#58d68d','#c486ff','#ff5c7a'],i,h='';
   for(i=0;i<36;i++)h+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;background:'+C[i%5]+';animation-delay:'+(Math.random()*1.4).toFixed(2)+'s;animation-duration:'+(2.2+Math.random()*1.6).toFixed(2)+'s"></i>';
