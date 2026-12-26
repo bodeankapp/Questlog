@@ -137,15 +137,22 @@ function s3Home(){if(!S3.on)return;S3.homeAt=Date.now();ui.modal=null;streakSeen
 function s3Skip(){s3Plan(S3.areas.length?S3.areas.slice():['body','mind'],null);state.tickHint=1;streakSeen();s3Off();ui.tab='home';ui.hGoal='daily';commit();window.scrollTo(0,0);}
 
 /* ---------- later, on Home: one card at a time ---------- */
+/* are there still three weeks (from Monday) in this month to make perfect */
+function pwFits(){var t=today(),m=FEAT.mondayOf(t),n=perfWeeks(t.slice(0,7));if(perfDays(m)>=5)m=FEAT.addDays(m,7);for(;m.slice(0,7)<=t.slice(0,7);m=FEAT.addDays(m,7))if(m.slice(0,7)===t.slice(0,7))n++;return n>=3;}
 function s3Card(){if(!state.s3||SKIP_INTRO||state.tickHint)return '';var ds=agenda(today()).all.filter(function(i){return i.t==='h';}),dn=ds.filter(function(i){return i.done;}).length,old=state.s3<today(),
-    box=function(k,t,p,act,lb,x){return '<section class="card s3home"><button class="x" data-act="s3-x" data-id="'+k+'" aria-label="Close">\u00d7</button><b class="s3ht">'+t+'</b><p class="small muted">'+p+' <button class="linkb" data-act="'+act+'">'+lb+'</button></p>'+(x||'')+'</section>';};
+    box=function(k,t,p,act,lb,x){return '<section class="card s3home"><button class="x" data-act="s3-x" data-id="'+k+'" aria-label="Close">\u00d7</button><b class="s3ht">'+t+'</b><p class="small muted">'+p+' <button class="linkb" data-act="'+act+'">'+lb+'</button></p>'+(x||'')+'</section>';},
+    ofr=function(t,p,act){return '<div class="s3pw"><span><b>'+t+'</b><small>'+p+'</small></span><button class="btn sm" data-act="'+act+'">Add</button></div>';},
+    box2=function(k,t,p,t2,p2,act){return '<section class="card s3home"><button class="x" data-act="s3-x" data-id="'+k+'" aria-label="Close">\u00d7</button><b class="s3ht">'+t+'</b><p class="small muted">'+p+'</p>'+ofr(t2,p2,act)+'</section>';};
+  var age=daysApart(state.s3,today()),wa=wkArea();
+  if(age>=2&&age<14&&!state.s3m&&!pwHas())return box2('m','Ready for something bigger?','You know how it works now.','3 perfect weeks',PW_SAY+(pwFits()?'':' This month is too short for it, so it really starts next month.'),'pw-goal');
   if(s3Guest()&&!state.s3a&&(old||state.totalCompleted>=3))return box('a','Keep your hero safe','He lives on this phone only.','s3-auth','Make an account');
-  if(state.s3p&&state.s3>=FEAT.addDays(today(),-2))return box('p','Your plan for today',(dn&&!old?dn+' done, '+(ds.length-dn)+' to go.':'Small on purpose.'),'s3-tune','Make it fit me better',
-    pwHas()?'':'<div class="s3pw"><span><b>Want a bigger goal? 3 perfect weeks</b><small>'+PW_SAY+'</small></span><button class="btn sm" data-act="pw-goal">Add</button></div>');
+  if(state.s3p&&age<2)return box('p','Your plan for today',(dn&&!old?dn+' done, '+(ds.length-dn)+' to go.':'Small on purpose.'),'s3-tune','Make it fit me better',
+    wkHas()?'':ofr('Something for the week? '+WK_LIB[wa],'Once a week, on a day you like.','wk-goal'));
   return '';}
 function s3Account(){return s3Guest()?setRow('No account yet','Your hero lives on this phone only. A free account saves him online.',setBtns('<button class="btn sm pri" data-act="s3-auth">Make an account</button>'),'col'):'';}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b||!state)return;var a=b.dataset.act;
-  if(a==='s3-x'){if(b.dataset.id==='a')state.s3a=1;else state.s3p=0;save();render();}
+  if(a==='s3-x'){if(b.dataset.id==='a')state.s3a=1;else if(b.dataset.id==='m')state.s3m=1;else state.s3p=0;save();render();}
+  else if(a==='wk-goal'){if(wkAdd()){commit();toast('Added. You find it under Week.');}}
   else if(a==='s3-auth'){ui.auth=1;CL.mode='signup';CL.err=CL.msg='';render();window.scrollTo(0,0);}
   else if(a==='s3-noauth'){ui.auth=0;CL.err=CL.msg='';render();window.scrollTo(0,0);}
   else if(a==='s3-tune'){ui.onbTune=1;ui.onbStep=1;ui.onbList=null;ui.onbA={area:((state.onbAnswers||{}).area||['mind']).slice()};state.onb=0;render();window.scrollTo(0,0);}

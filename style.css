@@ -1488,3 +1488,21 @@ span.lockc{padding:0;text-align:left}
 
 /* the small lists that open in place (Done today and the like) */
 @supports (interpolate-size:allow-keywords) and selector(::details-content){@media (prefers-reduced-motion:no-preference){details.fmore{interpolate-size:allow-keywords}details.fmore::details-content{height:0;overflow:clip;opacity:0;transition:height .32s cubic-bezier(.35,0,.2,1),opacity .32s,content-visibility .32s allow-discrete}details.fmore[open]::details-content{height:auto;opacity:1}}}
+
+/* the scene of Home and Hero runs on behind the clock and the battery: --st is how far. Everything in it stays where it was */
+#app>.card.hh:first-child,:root:not([data-ui="arcade"]) #app>.hstage:first-child{--st:var(--sa-top)}
+:root[data-ui] #app>.card.hh:first-child{margin-top:calc(-1*var(--pad) - var(--st))}
+:root:not([data-ui="arcade"])[data-ui] #app>.hstage:first-child{margin-top:calc(-16px - var(--st))}
+.stage3d.home3d{height:calc(276px + var(--st,0px))}
+.home3d .v3host{padding-top:calc(46px + var(--st,0px))}.home3d .fb{top:calc(46px + var(--st,0px))}
+.hud{height:calc(72px + var(--st,0px));padding-top:var(--st,0px)}
+:root[data-ui] .stage3d.hstage{height:calc(clamp(424px,calc(100svh - var(--sa-top) - var(--sa-bottom) - 200px - var(--hsx,0px)),760px) + var(--st,0px))}
+.hstage .v3host{padding-top:calc(clamp(78px,78px + (100svh - 740px)*.46,140px) + var(--st,0px))}.hstage .fb{top:calc(20px + var(--st,0px))}
+.looking .hstage .v3host{padding-top:calc(14px + var(--st,0px))}
+.hs-top{top:calc(10px + var(--st,0px))}.hs-g{top:calc(76px + var(--st,0px))}
+.hs-sh{background:linear-gradient(180deg,rgba(8,7,18,.62),rgba(8,7,18,.34) calc(40px + var(--st,0px)),transparent calc(76px + var(--st,0px))),linear-gradient(0deg,rgba(8,7,18,.72),rgba(8,7,18,.4) 40px,transparent 84px)}
+.climb:first-child{margin-top:calc(-1*var(--pad) - var(--sa-top))}
+/* Astral has a sky behind the pages: the scene of Hero melts into it, like the one on Home */
+:root[data-ui="astral"] #app>.stage3d.hstage{-webkit-mask:linear-gradient(#000 calc(100% - 46px),transparent);mask:linear-gradient(#000 calc(100% - 46px),transparent)}
+:root[data-ui="astral"] .hs-pow{bottom:38px}:root[data-ui="astral"] .hs-chip{bottom:38px}:root[data-ui="astral"] .hs-look{bottom:88px}
+:root[data-ui="astral"] .hstage~.hdoors{margin-top:-4px}
