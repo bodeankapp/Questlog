@@ -126,7 +126,7 @@ function heroView(){if(ui.sub==='store')return storeView();if(ui.sub==='shop'&&u
    heroDoors(ups);}
 /* the doors under the hero: everything you own is behind Storage, the full sets behind Sets, and the Shop */
 function gemSvg(i,s){return '<span class="sup t'+i+'"><svg viewBox="0 0 24 24" aria-hidden="true"'+(s?' style="width:'+s+'px;height:'+s+'px"':'')+'><path d="M12 2l7 7-7 13L5 9z"/><path d="M12 2l7 7H5z" fill="#fff" opacity=".35"/><path d="M12 2L9.5 9 12 22 5 9z" fill="#000" opacity=".14"/></svg></span>';}
-function heroDoors(ups){var n=state.inventory.length,sd=setsDoor()+(unlocked('shop')?'<button class="hd hd-shop" data-act="go" data-id="shop"><span class="hd-a">'+iaArt('gold-pile',{size:58},ic('shop'))+'</span><b>Shop</b><span class="num">Gear, potions</span></button>':'');
+function heroDoors(ups){var n=state.inventory.length,sd=setsDoor()+(unlocked('shop')?'<button class="hd hd-shop" data-act="go" data-id="shop"><span class="hd-a">'+'<img class="hd-sh" src="icons3d/shop.webp" alt="" width="60" height="60" draggable="false">'+'</span><b>Shop</b><span class="num">Gear, potions</span></button>':'');
   return '<div class="hdoors'+(sd?'':' one')+'"><button class="hd hd-store" data-act="hsub" data-id="store" aria-label="Storage, '+n+(n===1?' item':' items')+(ups.length?', '+ups.length+' better than what you wear':'')+'"><span class="hd-a">'+iaArt('chest-iron',{size:58},ic('chest'))+'</span><b>Storage</b><span class="num">'+(n?n+(n===1?' item':' items'):'Empty')+'</span></button>'+
    sd+'</div>';}
 function heroBar(t,x){return '<div class="hbr"><button class="sb-b" data-act="hsub" data-id="" aria-label="Back to your hero">'+pdIcon('M15 5l-7 7 7 7',2.4)+'</button><h2>'+t+'</h2>'+(x||'')+'</div>';}
