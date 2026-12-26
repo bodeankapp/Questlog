@@ -21,7 +21,9 @@ jobs:
       - run: |
           npm install --no-save --no-package-lock playwright@1.63.0
           npx playwright install webkit
-      - run: ENGINE=webkit SHOTS=shots node tests/iphone.test.js | tee out.txt && grep -q 'errors \[\]' out.txt && grep -q 'pages: all fit' out.txt
+      - run: |
+          ENGINE=webkit SHOTS=shots node tests/iphone.test.js | tee out.txt
+          grep -q 'errors \[\]' out.txt && grep -q 'pages: all fit' out.txt && grep -q 'fight ends: true' out.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: iphone, path: shots }
