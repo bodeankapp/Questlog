@@ -72,7 +72,7 @@ function snapCard(){var l=snapList(),open=!!(ui.open&&ui.open.snaps);if(!l.lengt
    release differs from the installed APK's), the content still updates itself; the new APK is offered once. */
 function nativeId(){var B=nPlug('AppBars');try{return B.info().then(function(r){var m=/-n([0-9a-f]+)$/.exec(r&&r.versionName||'');return m?m[1]:'';},function(){return '';});}catch(e){return Promise.resolve('');}}
 function liveReady(){var U=nPlug('CapacitorUpdater');if(U)U.notifyAppReady().catch(function(){});}
-function updCheck(force){if(!isNative()){webCheck();return;}if(!navigator.onLine)return;var last=+(localStorage.getItem('ql-updchk')||0);if(!force&&Date.now()-last<10*60e3)return;
+function updCheck(force){if(!isNative()){webCheck(force);return;}if(!navigator.onLine)return;var last=+(localStorage.getItem('ql-updchk')||0);if(!force&&Date.now()-last<10*60e3)return;
   try{localStorage.setItem('ql-updchk',String(Date.now()));}catch(e){}
   Promise.all([updLatest(),nativeId()]).then(function(res){var j=res[0],mine=res[1],web=j?j.web:0;if(!j){updNote('Could not reach the update server');return;}
     if(!mine){if(web>APP_VER){NV.upd=web;render();updPop('apk',web);}return;}     /* an APK from before automatic updates */
@@ -103,9 +103,18 @@ function updHave(U,name){if(!U.list)return Promise.resolve(null);return Promise.
 function updGet(U,j,name){var all=function(){return U.download({url:j.url,version:name,checksum:j.sha});};if(!j.files||!/^https:\/\/raw\.githubusercontent\.com\/bodeankapp\/Questlog\//.test(j.files))return all();
   return fetch(j.files).then(function(r){if(!r.ok)throw new Error('no list');return r.json();}).then(function(f){if(f.web!==j.web||!f.list||f.list.length<50)throw new Error('bad list');
     return U.download({url:j.url,version:name,manifest:f.list.map(function(x){return {file_name:x[0],file_hash:x[1],download_url:(x[2]?f.live:f.base)+x[0].split('/').map(encodeURIComponent).join('/')};})});}).catch(all);}
-/* the website: a tab that stayed open while a new version came out */
-function webCheck(){if(!navigator.onLine||!/^http/.test(location.protocol)||Date.now()-(NV.webAt||0)<60e3)return;NV.webAt=Date.now();
-  fetch('sw.js?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){var m=/questlog-v(\d+)/.exec(t);if(m&&+m[1]>APP_VER)updPop('web',+m[1]);}).catch(function(){});}
+/* the website, and so the iPhone: a new version is fetched in the background and takes over when he comes back to the app, just like on Android.
+   Until then the "New version ready" window offers it. webSwitch: never while he is writing or fighting, and once per version, so it cannot go round in circles */
+function webCheck(force){if(!navigator.onLine||!/^http/.test(location.protocol)||!force&&Date.now()-(NV.webAt||0)<60e3)return;NV.webAt=Date.now();
+  fetch('sw.js?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){var m=/questlog-v(\d+)/.exec(t),v=m?+m[1]:0;if(!v)throw 0;if(v<=APP_VER){updNote('Up to date');return;}
+    NV.webNew=v;updNote('Version '+v+' is ready. It switches over when you leave and reopen the app');if(navigator.serviceWorker)navigator.serviceWorker.getRegistration().then(function(g){if(g)return g.update();}).catch(function(){});
+    if(Date.now()-(NV.backAt||0)<5000&&!ui.modal&&!document.querySelector('.modal,#jchest')&&webSwitch())return; /* he only just came back: switch at once */
+    updPop('web',v);}).catch(function(){updNote('Could not reach the update server');});}
+function webSwitch(){var v=NV.webNew;if(!v||isNative()||v<=APP_VER||!navigator.onLine||ui.fighting||S3.on||ui.form||ui.evForm||updBusy())return false;
+  try{if(sessionStorage.getItem('ql-web-try')===String(v))return false;sessionStorage.setItem('ql-web-try',String(v));}catch(e){return false;}
+  save();draftKeep();location.reload();return true;}
+if(!isNative()){(function(){var at=0;document.addEventListener('visibilitychange',function(){if(document.hidden){at=Date.now();return;}NV.backAt=Date.now();if(at&&Date.now()-at>2000&&state&&!webSwitch()){NV.webAt=0;webCheck();}});
+  window.addEventListener('pageshow',function(e){if(e.persisted&&state)webCheck();});setInterval(function(){if(!document.hidden&&state)webCheck();},15*60e3);})();}
 /* "New version ready": shown once per version each time the app is opened, never on top of something else.
    live = downloaded, only needs a restart; apk = the Android part changed; web = reload the page */
 function updPop(kind,ver,id){if(NV.popped===ver)return;
@@ -131,10 +140,10 @@ function updBusy(){if(/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||
 function updHold(){var U=nPlug('CapacitorUpdater'),b;if(!U||!U.setMultiDelay)return;b=updBusy();if(b===NV.hold)return;NV.hold=b;var p=b?U.setMultiDelay({delayConditions:[{kind:'kill',value:''}]}):U.cancelDelay();if(p&&p.catch)p.catch(function(){NV.hold=null;});}
 ['focusin','input'].forEach(function(n){document.addEventListener(n,updHold);});document.addEventListener('focusout',function(){setTimeout(updHold,400);});
 function updNote(s){NV.updMsg=s+' · '+new Date().toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});if(ui.tab==='more'&&ui.sub==='settings')render();}
-function updCard(){return isNative()?setRow('App version '+APP_VER,NV.updMsg?esc(NV.updMsg):'','<button class="btn sm" data-act="upd-now">Check now</button>'):'';}
+function updCard(){return isNative()||/^http/.test(location.protocol)?setRow('App version '+APP_VER,NV.updMsg?esc(NV.updMsg):'','<button class="btn sm" data-act="upd-now">Check now</button>'):'';}
 document.addEventListener('click',function(e){if(e.target.closest('[data-act="upd-now"]')){updNote('Checking…');updCheck(true);}});
 /* after an update took over: say so once */
-function liveNote(){if(!isNative())return;var was=+(localStorage.getItem('ql-ver')||0);try{localStorage.setItem('ql-ver',String(APP_VER));}catch(e){}if(was&&APP_VER>was)setTimeout(function(){toast('Updated to the newest version.');},1800);}
+function liveNote(){if(!isNative()&&!/^http/.test(location.protocol))return;var was=+(localStorage.getItem('ql-ver')||0);try{localStorage.setItem('ql-ver',String(APP_VER));}catch(e){}if(was&&APP_VER>was)setTimeout(function(){toast('Updated to the newest version.');},1800);}
 function updBanner(){if(!NV.upd||ui.tab!=='home')return '';return '<a class="updb" href="https://github.com/bodeankapp/Questlog/releases/latest/download/Herobit.apk" target="_blank" rel="noopener"><b>New version ready</b><span class="small">Tap to download version '+NV.upd+', then install it over this one. Your progress is kept.</span></a>';}
 
 /* ---------- timer alarms (Android app) ----------

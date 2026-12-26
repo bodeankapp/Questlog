@@ -30,7 +30,7 @@ const {chromium}=require('playwright');
  await p.waitForFunction(()=>rec.worn&&rec.worn!==1);console.log('TAPS to worn gear:',p.taps,'|',await E(p,()=>rec.worn));
  await E(p,()=>{state.tour=0;}); /* the guided start waits here until the test asks for it; the skip road below lets it come by itself */
  await p.waitForSelector('.nav',{timeout:15000});await p.waitForTimeout(700);
- console.log('home after taps:',p.taps,'| plan:',await E(p,()=>state.quests.map(q=>q.kind+':'+q.title+(isDone(q)?' (done)':'')).join('; ')),'| card:',await E(p,()=>document.querySelector('.s3home').innerText.replace(/\s+/g,' ')));
+ console.log('home after taps:',p.taps,'| plan:',await E(p,()=>state.quests.map(q=>q.kind+':'+q.title+(isDone(q)?' (done)':'')).join('; ')),'| blocks',await E(p,()=>document.querySelectorAll('#app>*').length+' tabs '+!!document.querySelector('.seg2')),'| cards:',await E(p,()=>document.querySelector('.nx').innerText.replace(/\s+/g,' ')));
  console.log('nothing over home:',await busy(p),'| layer gone:',await E(p,()=>!document.getElementById('s3')),'| chests left:',await E(p,()=>state.starter.n+' '+state.starter.open.length),'| boss ready:',await E(p,()=>unlocked('dungeon')&&BOSS.winChance(heroObj(),BOSS.ORDER[0])>=.85));
  await p.waitForTimeout(6000);console.log('achievements after a while:',await busy(p));
  /* the guided start: comes by itself, points without covering, goes on at a tick, is there once */
@@ -40,7 +40,7 @@ const {chromium}=require('playwright');
  await p.waitForFunction(()=>!document.getElementById('tour').hidden,null,{timeout:20000});await p.waitForTimeout(400);const tl=[];for(let i=0;i<8;i++){const x=await ts();if(x==='none')break;tl.push(x);if(i===1){await p.reload();await p.waitForSelector('#tour.in',{timeout:20000});await p.waitForTimeout(400);console.log('after a reload:',(await ts())===x);}await p.t('[data-tour=next]');await p.waitForTimeout(400);}
  console.log('then:',tl.join(' / '),'| over other windows:',await E(p,()=>(window.over||[]).length),'| flag',await E(p,()=>String(state.tour)));
  await p.reload();await p.waitForTimeout(3000);console.log('never again:',await ts());
- await E(p,()=>{state.quests.filter(q=>!isDone(q)).slice(0,1).forEach(q=>toggleRec(q.id));ui.modal=null;render();});console.log('after 3 done:',await E(p,()=>document.querySelector('.s3home').innerText.replace(/\s+/g,' ')));
+ await E(p,()=>{state.quests.filter(q=>!isDone(q)).slice(0,1).forEach(q=>toggleRec(q.id));ui.modal=null;render();});console.log('after 3 done:',await E(p,()=>document.querySelector('.nx').innerText.replace(/\s+/g,' ')));
  await E(p,()=>document.querySelector('[data-act=s3-auth]').click());console.log('account:',await E(p,()=>!!document.querySelector('[data-form=auth]')&&!!document.querySelector('[data-act=s3-noauth]')));await E(p,()=>document.querySelector('[data-act=s3-noauth]').click());console.log('not now: back home',await E(p,()=>!!document.querySelector('.nav')));
  await p.reload();await p.waitForTimeout(900);console.log('after reload: home',await E(p,()=>!!document.querySelector('.nav')&&!S3.on));
  // tune the plan: two questions, the untouched habits make room, done ones stay

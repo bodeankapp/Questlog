@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main, iphone]
-    paths: ['*.js', '*.css', 'index.html', 'tests/iphone.test.js', '.github/workflows/iphone.yml']
+    paths: ['*.js', '*.css', 'index.html', 'tests/iphone.test.js', 'tests/web-update.test.js', '.github/workflows/iphone.yml']
 permissions:
   contents: read
 concurrency:
@@ -24,6 +24,9 @@ jobs:
       - run: |
           ENGINE=webkit SHOTS=shots node tests/iphone.test.js | tee out.txt
           grep -q 'errors \[\]' out.txt && grep -q 'pages: all fit' out.txt && grep -q 'fight ends: true' out.txt && grep -q 'silent row: false,true,playback,false,ambient' out.txt
+      - run: |
+          ENGINE=webkit node tests/web-update.test.js | tee out2.txt
+          grep -q 'comes back: new version true | progress kept Keeps 77' out2.txt && grep -q 'writing: waits true' out2.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: iphone, path: shots }

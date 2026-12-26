@@ -155,7 +155,7 @@ function render(){
   if((ui.tab==='hero'||ui.tab==='home')&&!ui.sub){viewerSync();bgFlat();}else{viewerDestroy();if(ui.tab==='dungeon'&&!ui.sub)heroPicSync();}
   var sg=document.querySelector('.sg[aria-pressed=true]'),sc=document.querySelector('.seg');if(sg&&sc)sc.scrollLeft=Math.max(0,sg.offsetLeft-(sc.clientWidth-sg.offsetWidth)/2);
   if(ui.evForm){var ef=$('#e-title');if(ef&&!ef.dataset.focused){ef.focus();ef.dataset.focused=1;}}
-  if(ui.form){var f=$('#f-title');if(f&&!f.dataset.focused){f.focus();f.dataset.focused=1;}updatePrev();}
+  if(ui.form){var f=$('#f-title');if(f&&!f.dataset.focused){if(SKIP_INTRO||introKey()!=='habit'||tipsSeen().habit)f.focus();f.dataset.focused=1;}/* the first time the explanation comes first, not the keyboard */updatePrev();}
 }
 function updatePrev(){var f=$('[data-form=quest]');if(!f)return;var kind=f.elements.kind.value,xp=UNIT[kind]*(+f.elements.effort.value),p=$('#f-prev');
   if(p)p.textContent=CAD[kind]?'Reward: '+fxs(xp)+' XP each '+PER[kind]+' (every chosen skill gets the full amount), up to +50% with a streak.':'Reward: '+fxs(xp)+' XP when you claim it, plus '+fxs(SUB_XP)+' XP per step.';

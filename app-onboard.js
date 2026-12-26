@@ -11,38 +11,36 @@ var ONB_Q=[
   {k:'area',q:'Which part of you gets the first upgrade?',o:[['body','Body: move, sleep, eat'],['mind','Mind: read, learn, focus'],['craft','Craft: skills, hobbies, making stuff'],['career','Career: work, study, money'],['spirit','Spirit: calm, faith, your people']]},
   {k:'time',q:'When can you squeeze in a quick quest?',o:[['am','Mornings'],['mid','Lunch break'],['pm','Evenings'],['bed','Right before bed']]}
 ];
-/* generic anchors, used when a habit moves to a time of day the player picked */
-var OB_SLOTS={am:'After waking up',mid:'After lunch',pm:'After dinner',bed:'Before bed'};
-/* starter habits per area: [habit ({m} = minutes), base minutes, time of day, anchor, flags]
+/* starter habits per area: [habit ({m} = minutes), base minutes, time of day it suits, flags]
    flags: f = fixed minutes (never scaled), l = stays at its own time of day. First entries are picked first. */
 var ONB_LIB={
-  body:[['Walk for {m} min',20,'mid','After lunch'],['Stretch for {m} min',5,'am','After brushing my teeth'],['Drink a glass of water',1,'am','After waking up','f'],['Get moving for {m} min',15,'pm','After work'],['Screens off, lights out',1,'bed','Before bed','fl']],
-  mind:[['Read for {m} min',15,'pm','After dinner'],['Learn something for {m} min',15,'am','After my first coffee'],['Write down one thing I learned',2,'bed','Before bed','f'],['Puzzle or brain game for {m} min',10,'mid','During lunch'],['Podcast or audiobook for {m} min',15,'mid','On my way somewhere']],
-  craft:[['Practice my skill for {m} min',20,'pm','After dinner'],['Make something small for {m} min',15,'pm','After work'],['Study one tutorial for {m} min',10,'mid','During lunch'],['Jot down one idea',2,'am','After my first coffee','f'],['Save or share today\'s work',2,'bed','Before bed','fl']],
-  career:[['Focus block: {m} min, no distractions',25,'am','After my first coffee'],['Plan tomorrow\'s top 3 tasks',5,'pm','Before I finish work','fl'],['Inbox sweep for {m} min',10,'mid','After lunch'],['Learn one thing for my job for {m} min',10,'mid','During lunch'],['Write down today\'s spending',2,'bed','Before bed','f']],
-  spirit:[['Quiet, prayer or meditation for {m} min',5,'am','After waking up'],['Write 3 things I\'m grateful for',3,'bed','Before bed','f'],['Message a friend or family member',2,'mid','During lunch','f'],['Walk without my phone for {m} min',15,'pm','After dinner'],['Read something that lifts me for {m} min',5,'am','After my first coffee']]
+  body:[['Walk for {m} min',20,'mid'],['Stretch for {m} min',5,'am'],['Drink a glass of water',1,'am','f'],['Get moving for {m} min',15,'pm'],['Screens off, lights out',1,'bed','fl']],
+  mind:[['Read for {m} min',15,'pm'],['Learn something for {m} min',15,'am'],['Write down one thing I learned',2,'bed','f'],['Puzzle or brain game for {m} min',10,'mid'],['Podcast or audiobook for {m} min',15,'mid']],
+  craft:[['Practice my skill for {m} min',20,'pm'],['Make something small for {m} min',15,'pm'],['Study one tutorial for {m} min',10,'mid'],['Jot down one idea',2,'am','f'],['Save or share today\'s work',2,'bed','fl']],
+  career:[['Focus block: {m} min, no distractions',25,'am'],['Plan tomorrow\'s top 3 tasks',5,'pm','fl'],['Inbox sweep for {m} min',10,'mid'],['Learn one thing for my job for {m} min',10,'mid'],['Write down today\'s spending',2,'bed','f']],
+  spirit:[['Quiet, prayer or meditation for {m} min',5,'am'],['Write 3 things I\'m grateful for',3,'bed','f'],['Message a friend or family member',2,'mid','f'],['Walk without my phone for {m} min',15,'pm'],['Read something that lifts me for {m} min',5,'am']]
 };
 /* one habit that fits why they came (takes one of the slots, never adds one); the big-goal habit gets its own share of the minutes */
 var ONB_GOAL={
-  goal:['Work on my big goal for {m} min',15,'pm','After dinner','','career'],
-  structure:['Plan tomorrow\'s top 3 tasks',5,'pm','Before I finish work','fl','career'],
-  feel:['Write 3 things I\'m grateful for',3,'bed','Before bed','f','spirit']
+  goal:['Work on my big goal for {m} min',15,'pm','','career'],
+  structure:['Plan tomorrow\'s top 3 tasks',5,'pm','fl','career'],
+  feel:['Write 3 things I\'m grateful for',3,'bed','f','spirit']
 };
 function obArr(v,k){var Q=ONB_Q.filter(function(q){return q.k===k;})[0],ok=Q?Q.o.map(function(o){return o[0];}):[];
   v=Object.prototype.toString.call(v)==='[object Array]'?v:(v?[v]:[]);return ok.filter(function(id){return v.indexOf(id)>=0;});}
-function obHas(h,f){return (h[4]||'').indexOf(f)>=0;}
+function obHas(h,f){return (h[3]||'').indexOf(f)>=0;}
 /* the starter habits for a set of answers: OB_HABIT_COUNT habits, about OB_DAILY_MIN minutes a day in total */
 /* o (optional) = {n: number of habits, min: minutes a day, skip: function(title) that leaves a habit out} */
 function onbSuggest(a,o){o=o||{};var areas=obArr(a.area,'area'),goals=obArr(a.goal,'goal'),slots=obArr(a.time,'time');if(!areas.length)areas=['mind'];
-  var n=o.n||OB_HABIT_COUNT[Math.min(areas.length,OB_HABIT_COUNT.length)-1],out=[],seen={},r,k;
+  var n=o.n||OB_HABIT_COUNT[Math.min(areas.length,OB_HABIT_COUNT.length)-1],out=[],seen={},r;
   function fits(h){return !slots.length||slots.indexOf(h[2])>=0?0:(obHas(h,'l')?2:1);} /* real-minute habits first, then the tiny ones; each at a picked time of day before the rest */
   var pools=areas.map(function(ar){return ONB_LIB[ar].filter(function(h){return !o.skip||!o.skip(h[0]);}).map(function(h,i){return {h:h,i:i,s:fits(h),stat:ar,o:fits(h)+(obHas(h,'f')?1.5:0)};}).sort(function(x,y){return x.o-y.o||x.i-y.i;});});
   function add(e){if(out.length>=n||seen[e.h[0]])return false;seen[e.h[0]]=1;out.push(e);return true;}
   for(r=0;r<5&&out.length<n;r++){areas.forEach(function(ar,ai){if(pools[ai][r])add(pools[ai][r]);});
-    if(r===0)goals.some(function(g){var f=ONB_GOAL[g];return f&&add({h:f,s:fits(f),stat:f[5],grp:g==='goal'?'goal':''});});}
-  k=0;out.forEach(function(e){e.anchor=(e.s===1)?OB_SLOTS[slots[k++%slots.length]]:e.h[3];});
+    if(r===0)goals.some(function(g){var f=ONB_GOAL[g];return f&&add({h:f,s:fits(f),stat:f[4],grp:g==='goal'?'goal':''});});}
+  /* no moment attached ("After lunch"): when he does it is up to him */
   obMinutes(out,areas,o.min||OB_DAILY_MIN);
-  return out.map(function(e){return {kind:'daily',title:e.h[0].replace('{m}',e.m),anchor:e.anchor,stat:e.stat,on:true,effort:1,min:e.m};});}
+  return out.map(function(e){return {kind:'daily',title:e.h[0].replace('{m}',e.m),anchor:'',stat:e.stat,on:true,effort:1,min:e.m};});}
 /* spread OB_DAILY_MIN over the picked areas: fixed habits keep their minutes, the rest share what is left in steps of 5 */
 function obMinutes(list,areas,total){var fixed=0,groups={},flex=[],left;
   list.forEach(function(e){if(obHas(e.h,'f')){e.m=e.h[1];fixed+=e.m;return;}var g=e.grp||(areas.indexOf(e.stat)>=0?e.stat:areas[0]);(groups[g]=groups[g]||[]).push(e);flex.push(e);});
@@ -54,13 +52,13 @@ function obMinutes(list,areas,total){var fixed=0,groups={},flex=[],left;
     if(!c)break;c.m+=up?5:-5;left+=up?-5:5;}
   return list.reduce(function(s,e){return s+e.m;},0);}
 function obTotal(list){var m=list.reduce(function(s,h){return s+(h.on?h.min||0:0);},0);return m>=10?Math.round(m/5)*5:m;}
-/* the first bigger goal, offered on day one: something small once a week, in the skill he picked first */
-var WK_LIB={body:'Take one long walk',mind:'Read for a whole hour',craft:'Spend an hour making something',career:'Plan the week ahead',spirit:'Meet up with someone'};
-function wkArea(){var a=obArr((state.onbAnswers||{}).area,'area')[0];return WK_LIB[a]?a:'mind';}
-function wkHas(){return state.quests.some(function(q){return q.kind==='weekly';});}
-function wkAdd(){if(wkHas())return false;var a=wkArea();state.quests.push(mk('weekly',WK_LIB[a],a,2));return true;}
+/* the first bigger goal, offered on day one: finish the day on 5 of the 7 days. Ticking it is only possible once that is done (LOCKN) */
+var WK_T='5 perfect days',WK_SAY='Finish all your habits (3 or more) on 5 of the 7 days. It opens the weekly chest.';
+function wkHas(){return state.quests.some(function(q){return q.kind==='weekly'&&q.lock;});}
+function wkFits(){var t=today();return perfDays(FEAT.mondayOf(t))+(dayPerfect(t)?0:1)+daysApart(t,FEAT.addDays(FEAT.mondayOf(t),6))>=5;}
+function wkAdd(){if(wkHas())return false;var q=mk('weekly',WK_T,STATS[0][0],3);q.stats=STATS.map(function(x){return x[0];});q.lock=true;state.quests.push(q);return true;}
 /* the goal "3 perfect weeks": only ever offered (Home from day 3, Month tab), never set for him. Ticking it opens the monthly chest */
-var PW_SAY='Finish all your habits on 5 days a week, 3 weeks in a month.';
+var PW_SAY='Three weeks in one month with 5 perfect days each. It opens the monthly chest.';
 function pwHas(){return state.quests.some(function(q){return q.kind==='monthly'&&q.lock;});}
 function pwAdd(){if(pwHas())return false;var q=mk('monthly','3 perfect weeks',STATS[0][0],5);q.stats=STATS.map(function(x){return x[0];});q.lock=true;state.quests.push(q);return true;}
 function obTotTxt(list){var m=obTotal(list);return m?'About '+m+' min a day':'Nothing ticked. That\'s allowed too.';}
@@ -79,7 +77,7 @@ function onbView(){var ONB_Q=obQs();var st=Math.max(1,ui.onbStep||1),a=ui.onbA||
   return '<div class="authw"><section class="card authc">'+dots+'<h1 class="disp">Your starter loadout</h1><p class="small muted">'+list.length+' small habits, already ticked. Tap one to drop it. You can change anything later.</p>'+
    '<p class="onbtot" id="onbtot">'+obTotTxt(list)+'</p>'+
    '<div class="stack onbs">'+list.map(function(h,i){return '<button class="onbh" data-act="onb-tog" data-id="'+i+'" aria-pressed="'+!!h.on+'"><span class="onbck">'+ic('check')+'</span><span class="onbt">'+(h.anchor?'<span class="anc">'+esc(h.anchor)+' →</span>':'')+'<b>'+esc(h.title)+'</b><span class="small muted">'+statName(h.stat)+'</span></span></button>';}).join('')+'</div>'+
-   (wkHas()?'':'<h2 class="onbmore">Want something for the week too?</h2><button class="onbh onbpw" data-act="onb-pw" aria-pressed="'+!!ui.onbPw+'"><span class="onbck">'+ic('check')+'</span><span class="onbt"><b>'+WK_LIB[wkArea()]+'</b><span class="small muted">Once a week, on a day you like.</span></span></button>')+
+   (wkHas()?'':'<h2 class="onbmore">Want something for the week too?</h2><button class="onbh onbpw" data-act="onb-pw" aria-pressed="'+!!ui.onbPw+'"><span class="onbck">'+ic('check')+'</span><span class="onbt"><b>'+WK_T+'</b><span class="small muted">'+WK_SAY+'</span></span></button>')+
    '<button class="linkb" data-act="onb-back" style="margin-top:12px">Back</button><div class="onbbar"><button class="btn pri full onbgo" data-act="onb-done">Start</button></div></section></div>';}
 function onbFinish(){var list=(ui.onbList||[]).filter(function(h){return h.on;}),A=ui.onbA||{};
   if(clFreshState(state))state.quests=[];
@@ -155,7 +153,7 @@ function tourHere(){return ui.tab==='home'&&!ui.sub&&(ui.hGoal||'daily')==='dail
 function tourClear(){return !(document.hidden||ui.modal||ui.form||ui.evForm||ui.fighting||ui.streakNew&&!STK_SKIP&&!TR.on||LVHOLD||CEL.on||JC.el||SHEET.open||BUB.el&&!BUB.el.hidden||document.querySelector('#lvup,.modal,#updp,#toast.show,#jfx .j-crit'));}
 function tourAsk(ms){clearTimeout(TR.wait);TR.wait=setTimeout(tourTry,ms);}
 /* runs after every screen update */
-function tourMaybe(){hintMaybe();
+function tourMaybe(){nxKeep();hintMaybe();
   if(TR.on&&!tourHere())tourEnd(true);
   if(TR.on){if(!TR.hold){if(tourClear())setTimeout(tourPlace,30);else tourHold(400);}return;}
   if(tourDue()&&tourHere())tourAsk(700);}
@@ -178,7 +176,7 @@ function tourGo(d){tourShow(TR.i+d,d);}
 function tourShow(i,dir){while(TOUR[i]&&!tourEl(i))i+=dir;if(i<0)return;if(i>=TOUR.length)return tourEnd();
   TR.i=i;if(+state.tour!==i+1){state.tour=i+1;save();}
   var s=TOUR[i],n=TR.l.indexOf(i)+1,last=i===TOUR.length-1,tip=TR.el.lastChild;
-  tip.innerHTML='<div class="tour-n small">'+(n||i+1)+' of '+(n?TR.l.length:TOUR.length)+'</div><h2 id="tour-h">'+esc(s[1])+'</h2><p id="tour-p">'+esc(s[1]==='Plans and loose ends'&&firstOpen()?'Dentist at three? Put it in Events. In the Notepad below, two first jobs are waiting, with gold and shards for both.':s[2])+'</p><div class="row">'+(last?'':'<button class="linkb" data-tour="skip">Skip</button>')+'<span style="flex:1"></span>'+(TR.l.some(function(k){return k<i&&tourEl(k);})?'<button class="btn sm" data-tour="back">Back</button>':'')+'<button class="btn sm pri" data-tour="next">'+(last?'Let\'s go':'Next')+'</button></div>';
+  tip.innerHTML='<div class="tour-n small">'+(n||i+1)+' of '+(n?TR.l.length:TOUR.length)+'</div><h2 id="tour-h">'+esc(s[1])+'</h2><p id="tour-p">'+esc(s[1]==='Plans and loose ends'&&firstOpen()&&nbAge()<0?'Dentist at three? Put it in Events. In the Notepad below, two first jobs are waiting, with gold and shards for both.':s[2])+'</p><div class="row">'+(last?'':'<button class="linkb" data-tour="skip">Skip</button>')+'<span style="flex:1"></span>'+(TR.l.some(function(k){return k<i&&tourEl(k);})?'<button class="btn sm" data-tour="back">Back</button>':'')+'<button class="btn sm pri" data-tour="next">'+(last?'Let\'s go':'Next')+'</button></div>';
   /* scroll until the card fits below or above the thing itself */
   var t=tourEl(i),r=t.getBoundingClientRect(),low=document.querySelector('.nav').getBoundingClientRect().top-8,th=(tip.style.width=Math.min(320,innerWidth-24)+'px',tip.offsetHeight)+22;
   if(!t.closest('.nav')&&(r.top<56||r.bottom+th>low))window.scrollBy(0,r.top-Math.max(64,Math.min(low*.35,low-th-r.height)));

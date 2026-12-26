@@ -18,9 +18,9 @@ var INTRO={
     'A first win pays XP, gold and a chest with gear. Each of the nine big bosses drops a key piece. The whole key wakes the Warden of the door on the roof, at level 99. Beat him and the next realm opens.']},
   hero:{t:'Your hero',b:[
     'Tap a gear slot to swap what you\'re wearing. When you compare, green is better and red is worse. A green level number means there is something better in Storage. Chests and boss wins drop loot into Storage.',
-    'Skills grow from the habits you tag with them. Shards make your gear stronger: tap a piece you wear and put them in. You get them from tasks and from breaking gear you do not need. The better kinds come from Ultras, Legendaries and the bigger chests. Your companion gives a bonus.']},
+    'Skills grow from the habits you tag with them. Shards make your gear stronger: tap a piece you wear and put them in. You get them from tasks, chests and from breaking gear you do not need. The better kinds come from Ultras, Legendaries and the bigger chests. Your companion gives a bonus.']},
   shop:{t:'The Shop',b:[
-    'Spend gold on gear, potions and shards. You earn gold from quests, chests and bosses.',
+    'Spend gold on gear, potions and shards. You earn gold with habits, quests, chests and bosses.',
     'Gear changes every day, shards restock every Monday.',
     'Short on gold? Sell gear you don\'t need from Storage on the Hero tab.']},
   journal:{t:'Journal',b:[
@@ -46,7 +46,7 @@ var INTRO={
     'Bring one companion along. It gives a bonus, fights bosses next to you and levels up to '+PET_MAX+'. Every level makes it stronger.',
     'A companion rewards you at level '+PET_T+', '+PET_G+' and '+PET_MAX+': a title, a legendary piece of gear, and half of its bonus for good, even when another one walks with you.']},
   bgs:{t:'Backgrounds',b:[
-    'Pick the world your hero stands in. Each one unlocks with an achievement.']},
+    'Pick the world your hero stands in. You win new ones with achievements, big quests, sets and the boss of the month.']},
   stats:{t:'Stats',b:[
     'Your progress in numbers: this week\'s habits, skills, your roadmap, mood and all-time totals.',
     'If the line goes up, keep doing what you\'re doing.']}
@@ -94,6 +94,13 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&SHEET.open)
    Seen pages are in state.tips, set when an intro is really on screen (the old state.intro was set before, so a level-up could eat
    one). r counts the replays from Settings. Looking is not progress: clHash leaves tips out and clAdopt joins them (app-cloud.js). */
 var TIP_MAX=3,TIPS={
+  /* the first habit he makes himself: the whole form, one thing at a time */
+  habit:[
+    ['#f-title','Name it','Say exactly what you will do. Not "Get fit", but "Walk for 10 min".'],
+    ['#f-eff','How hard is it?','Harder habits give more XP. Start easy, you can always go up.'],
+    ['#days-wrap','Pick your days','Tap the days it should come back. Tap none and it comes back every day.'],
+    ['#f-sk','What does it train?','These skills grow each time you tick it. Pick up to three.'],
+    ['#f-sub','Add it, done!','It waits on Home. Tick it for XP, gold and your daily chest.']],
   dungeon:[
     ['.fl.now','The tower','This one is next. Tap it to see your odds, then fight.'],
     ['.tw-o','The map','See the whole tower and jump to any part of it.'],
@@ -111,7 +118,7 @@ var TIP_MAX=3,TIPS={
     ['.hs-pow','Gear power','Higher is stronger. Tap it for all your stats and skills.'],
     ['.hd-store','Storage','Everything you win lands here.']],
   store:[
-    ['.stfl','Your loot','A green number is the best you have for that spot.'],
+    ['.stfl','Your loot','A green number is better than what you wear now.'],
     ['.sel-h','Spring cleaning','Hold an item, tap the others, then sell or break them together.']],
   sets:[
     ['.st-c','Full sets','Six pieces that belong together. Tap one to see how to win each piece.']],
@@ -139,7 +146,7 @@ var TIP_MAX=3,TIPS={
   pets:[
     ['.petc','Your companions','Tap one to bring it along. It gives a bonus and helps in fights.'],
     ['.sg[data-id="bgs"]','Backgrounds','Give your hero a new place to stand.']],
-  bgs:[['.bgc','Backgrounds','Tap one to move there. Achievements unlock more.']],
+  bgs:[['.bgc','Backgrounds','Tap one to move there. You win more with achievements, quests and sets.']],
   ach:[
     ['.ach','Almost there','The closest achievement is on top. Harder ones give more.'],
     ['.sg[data-id="troph"]','Trophies','Your boss trophies and lore cards are here.']],
@@ -154,13 +161,13 @@ function tipsJoin(a,b){a=a||{};b=b||{};var ra=+a.r||0,rb=+b.r||0;return ra!==rb?
 document.addEventListener('click',function(e){if(state&&e.target.closest&&e.target.closest('[data-act="tour-again"]')){tipsReset();save();}},true);
 
 /* which page is on screen */
-function introKey(){if(ui.tab==='more')return ui.sub==='projects'&&ui.projId?'':ui.sub||'more';if(ui.tab==='plan')return 'plan';
+function introKey(){if(ui.tab==='home')return ui.form&&!ui.editId&&!ui.sub&&(ui.formKind||'daily')==='daily'?'habit':'';if(ui.tab==='more')return ui.sub==='projects'&&ui.projId?'':ui.sub||'more';if(ui.tab==='plan')return 'plan';
   if(ui.tab==='dungeon')return unlocked('dungeon')&&ui.arena==null?'dungeon':'';if(ui.tab==='hero')return ui.sub||'hero';return '';}
 /* an intro never lands on top of a chest, a level-up, a card or any window */
-function introBlocked(){return SKIP_INTRO||!state||!state.onb||!!gateView()||TR.on||!!state.tour&&ui.tab==='home'||SHEET.open||!!document.getElementById('lvup')||!!LVHOLD||!!ui.modal||!!ui.form||!!ui.evForm||!!ui.fighting||!!ui.streakNew&&!STK_SKIP||
+function introBlocked(){return SKIP_INTRO||!state||!state.onb||!!gateView()||TR.on||!!state.tour&&ui.tab==='home'||SHEET.open||!!document.getElementById('lvup')||!!LVHOLD||!!ui.modal||!!ui.form&&introKey()!=='habit'||!!ui.evForm||!!ui.fighting||!!ui.streakNew&&!STK_SKIP||
   (typeof CEL!=='undefined'&&(CEL.on||CEL.q.length>0&&!state.tickHint))||(typeof JC!=='undefined'&&!!JC.el)||(typeof JT!=='undefined'&&JT.q.length>0)||(typeof TW!=='undefined'&&TW.on&&(TW.busy||state.climb<towerPos()))||!!document.querySelector('.modal,#updp,#toast.show,#jfx .j-crit');}
 function tipEl(sel){var l=document.querySelectorAll(sel),i,r;for(i=0;i<l.length;i++){r=l[i].getBoundingClientRect();if(!l[i].closest('[hidden]')&&r.width>8&&r.height>8)return l[i];}return null;}
-function tipSteps(k){var l=TIPS[k]||[];return l.filter(function(s){return !!tipEl(s[0]);}).slice(0,TIP_MAX);}
+function tipSteps(k){var l=TIPS[k]||[];return l.filter(function(s){return !!tipEl(s[0]);}).slice(0,k==='habit'?5:TIP_MAX);}
 /* runs after every screen update */
 function introCheck(){if(!state)return;var k=introKey(),old=TP.vis;
   if(TP.on){if(k!==TP.k||ui.modal||ui.fighting||gateView())tipsEnd();else setTimeout(tipPlace,30);}
@@ -194,7 +201,7 @@ function spotPlace(el,t){if(!t)return;
   hole.style.left=x1+'px';hole.style.top=y1+'px';hole.style.width=(x2-x1)+'px';hole.style.height=(y2-y1)+'px';hole.style.borderRadius=Math.min(rad?rad+pad:10,(y2-y1)/2)+'px';
   tip.style.width=tw+'px';th=tip.offsetHeight;tip.style.left=Math.max(12,Math.min(vw-tw-12,(x1+x2)/2-tw/2))+'px';
   tip.style.top=(y2+14+th<=low?y2+14:y1-14-th>=10?y1-14-th:Math.max(10,low-th))+'px';}
-function tipsEnd(){if(!TP.on)return;TP.on=SHEET.open=false;TP.el.hidden=true;if(TP.sy&&introKey()===TP.k)window.scrollTo(0,TP.y);} /* back to where the page was */
+function tipsEnd(){if(!TP.on)return;TP.on=SHEET.open=false;TP.el.hidden=true;if(TP.k==='habit'&&introKey()==='habit'){var ft=$('#f-title');TP.sy=null;window.scrollTo(0,0);if(ft)ft.focus({preventScroll:true});return;}if(TP.sy&&introKey()===TP.k)window.scrollTo(0,TP.y);} /* back to where the page was */
 document.addEventListener('keydown',function(e){if(TP.on&&e.key==='Escape'){e.stopImmediatePropagation();tipsEnd();}},true);
 
 /* reminders: on by default in the Android app, once, with a heads-up */

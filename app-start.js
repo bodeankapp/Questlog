@@ -4,7 +4,7 @@
    the companion and update windows wait. Rewards follow the normal rules: toggleRec() pays the quest, commit() levels up and gives the
    level gift, dayFirst() earns the day 1 chest and openStart() opens it. Everything is saved at the second tap, so closing the app
    halfway loses nothing: the chest then waits on Home.
-   state.s3 = the day somebody started this way ('' or missing for everyone who played before), s3p = the plan card is showing, s3a = account card closed. */
+   state.s3 = the day somebody started this way ('' or missing for everyone who played before), s3p = the card to fit the plan is showing, s3a = account card closed, nx = other cards closed. */
 'use strict';
 /* [area, name, plain words, picture] */
 var S3_AREAS=[['body','Body','Move, sleep, eat','boots-sneaker-4'],['mind','Mind','Read, learn, focus','trinket-bookmark-4'],['craft','Craft','Hobbies, making','weapon-hammer-4'],['career','Career','Work, study, money','trinket-key-4'],['spirit','Spirit','Calm, faith, people','trinket-orb-4']];
@@ -138,22 +138,38 @@ function s3Home(){if(!S3.on)return;S3.homeAt=Date.now();ui.modal=null;streakSeen
 /* Skip: straight to Home with a small plan and the guided start, whose first tick gives the same level and chest */
 function s3Skip(){s3Plan(S3.areas.length?S3.areas.slice():['body','mind'],null);state.tickHint=1;streakSeen();s3Off();ui.tab='home';ui.hGoal='daily';commit();window.scrollTo(0,0);}
 
-/* ---------- later, on Home: one card at a time ---------- */
 /* are there still three weeks (from Monday) in this month to make perfect */
 function pwFits(){var t=today(),m=FEAT.mondayOf(t),n=perfWeeks(t.slice(0,7));if(perfDays(m)>=5)m=FEAT.addDays(m,7);for(;m.slice(0,7)<=t.slice(0,7);m=FEAT.addDays(m,7))if(m.slice(0,7)===t.slice(0,7))n++;return n>=3;}
-function s3Card(){if(!state.s3||SKIP_INTRO||state.tickHint)return '';var ds=agenda(today()).all.filter(function(i){return i.t==='h';}),dn=ds.filter(function(i){return i.done;}).length,old=state.s3<today(),
-    box=function(k,t,p,act,lb,x){return '<section class="card s3home"><button class="x" data-act="s3-x" data-id="'+k+'" aria-label="Close">\u00d7</button><b class="s3ht">'+t+'</b><p class="small muted">'+p+' <button class="linkb" data-act="'+act+'">'+lb+'</button></p>'+(x||'')+'</section>';},
-    ofr=function(t,p,act){return '<div class="s3pw"><span><b>'+t+'</b><small>'+p+'</small></span><button class="btn sm" data-act="'+act+'">Add</button></div>';},
-    box2=function(k,t,p,t2,p2,act){return '<section class="card s3home"><button class="x" data-act="s3-x" data-id="'+k+'" aria-label="Close">\u00d7</button><b class="s3ht">'+t+'</b><p class="small muted">'+p+'</p>'+ofr(t2,p2,act)+'</section>';};
-  var age=daysApart(state.s3,today()),wa=wkArea();
-  if(age>=2&&age<14&&!state.s3m&&!pwHas())return box2('m','Ready for something bigger?','You know how it works now.','3 perfect weeks',PW_SAY+(pwFits()?'':' This month is too short for it, so it really starts next month.'),'pw-goal');
-  if(s3Guest()&&!state.s3a&&(old||state.totalCompleted>=3))return box('a','Keep your hero safe','He lives on this phone only.','s3-auth','Make an account');
-  if(state.s3p&&age<2)return box('p','Your plan for today',(dn&&!old?dn+' done, '+(ds.length-dn)+' to go.':'Small on purpose.'),'s3-tune','Make it fit me better',
-    wkHas()?'':ofr('Something for the week? '+WK_LIB[wa],'Once a week, on a day you like.','wk-goal'));
-  return '';}
+/* ---------- the first two weeks on Home: calm, and one clear next thing ----------
+   nbAge = days since the first minute (0 = the first day), -1 for everybody else: their Home does not change.
+   What a new player does not need yet comes later (NB: the day it appears), or as soon as he uses it himself */
+var NB={bounty:1,tabs:2,notes:2,quote:3};
+function nbAge(){if(!state||!state.s3||SKIP_INTRO)return -1;var a=daysApart(state.s3,today());return a>=0&&a<14?a:-1;}
+function nbHide(k){var a=nbAge();if(a<0||a>=NB[k])return false;
+  if(k==='tabs')return (ui.hGoal||'daily')==='daily'&&!state.quests.some(function(q){return !!CAD[q.kind]&&q.kind!=='daily';});
+  if(k==='notes')return !state.events.length&&!state.tasks.some(function(x){return !x.go;});return true;}
+/* cards you swipe sideways: first what is ready for you, then what you could add. An x only on what you may skip */
+function nxList(){var a=nbAge(),L=[],off=state.nx||{},
+    img=function(u,cls){return '<img src="'+u+'" alt="" draggable="false"'+(cls?' class="'+cls+'"':'')+'>';},few=state.quests.filter(function(q){return q.kind==='daily';}).length<FEAT.MIN_PERFECT,job='+'+FIRST_GOLD+' gold, +'+FIRST_SH+' shards',
+    has=function(g){return state.tasks.some(function(x){return x.go===g&&!x.done;});};
+  if(a<0)return L;
+  chestList().forEach(function(c){L.push({k:c.key,t:c.title,p:c.sub,act:c.act,id:c.id,b:'Open',i:iaArt(typeof ITEMART!=='undefined'?ITEMART.chestKind(c.act):'',{size:60,cls:'ia-bob'},ic('chest'))});});
+  if(has('boss')&&unlocked('dungeon'))L.push({k:'boss',t:'Beat your first boss',p:job,act:'first-go',id:'boss',b:'Fight',i:img(bfile(realmOrder(false)[0])+'.webp')});
+  if(!wkHas()&&!off.wk&&a<7)L.push({k:'wk',x:1,h:wkFits()?'This week':'From Monday',t:WK_T+' out of 7',p:few?'Needs 3 habits a day. Wins a chest.':'All your habits done. Wins a chest.',act:'wk-goal',b:'Add',i:iaArt('chest-iron',{size:60},ic('chest'))});
+  if(a>=1&&has('quest')&&!off.quest)L.push({k:'quest',x:1,h:'Think bigger',t:'Start your first quest',p:job,act:'first-go',id:'quest',b:'Look',i:img('bg/w-valley-s.webp','sq')});
+  if(a>=2&&!off.pw&&!pwHas())L.push({k:'pw',x:1,h:pwFits()?'This month':'From next month',t:'3 perfect weeks',p:'5 perfect days each. Wins the big chest.',act:'pw-goal',b:'Add',i:iaArt('chest-gold',{size:60},ic('chest'))});
+  if(s3Guest()&&!state.s3a&&(a>=1||state.totalCompleted>=3))L.push({k:'a',x:1,h:'Save your hero',t:'Make a free account',p:'He lives on this phone only',act:'s3-auth',b:'Make',i:img('icons3d/hero-'+S3_HEROES[2].id+'.webp')});
+  if(a<2&&state.s3p)L.push({k:'p',x:1,h:'Your habits',t:'Make them fit me better',p:'Two quick questions',act:'s3-tune',b:'Go',i:img('icons3d/weapon-hammer-4.webp')});
+  return L;}
+function nxCards(){var L=nxList();if(!L.length)return '';
+  return '<div class="nx'+(L.length>1?' many':'')+'" data-k="'+L.map(function(c){return c.k;}).join()+'" role="group" aria-label="Next up">'+L.map(function(c){
+    return '<article class="nx-c'+(c.x?'':' do')+'"><span class="nx-i" aria-hidden="true">'+c.i+'</span><div class="nx-t"><small>'+(c.h||'Next up')+'</small><b>'+esc(c.t)+'</b><span>'+esc(c.p)+'</span></div><button class="btn '+(c.x?'':'pri')+'" data-act="'+c.act+'"'+(c.id?' data-id="'+c.id+'"':'')+' aria-label="'+c.b+': '+esc(c.t)+'">'+c.b+'</button>'+(c.x?'<button class="x" data-act="nx-x" data-id="'+c.k+'" aria-label="Not now: '+esc(c.t)+'">\u00d7</button>':'')+'</article>';}).join('')+'</div>';}
+/* after every screen update: the same cards stay where he swiped them, new ones start at the first */
+var NX={k:'',x:0};
+function nxKeep(){var e=document.querySelector('.nx');if(!e)return;if(e.dataset.k!==NX.k){NX.k=e.dataset.k;NX.x=0;}if(NX.x)e.scrollLeft=NX.x;if(e._n)return;e._n=1;e.addEventListener('scroll',function(){NX.x=e.scrollLeft;},{passive:true});}
 function s3Account(){return s3Guest()?setRow('No account yet','Your hero lives on this phone only. A free account saves him online.',setBtns('<button class="btn sm pri" data-act="s3-auth">Make an account</button>'),'col'):'';}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b||!state)return;var a=b.dataset.act;
-  if(a==='s3-x'){if(b.dataset.id==='a')state.s3a=1;else if(b.dataset.id==='m')state.s3m=1;else state.s3p=0;save();render();}
+  if(a==='nx-x'){var nk=b.dataset.id;if(nk==='a')state.s3a=1;else if(nk==='p')state.s3p=0;else{state.nx=state.nx&&typeof state.nx==='object'?state.nx:{};state.nx[nk]=1;}save();render();}
   else if(a==='wk-goal'){if(wkAdd()){commit();toast('Added. You find it under Week.');}}
   else if(a==='s3-auth'){ui.auth=1;CL.mode='signup';CL.err=CL.msg='';render();window.scrollTo(0,0);}
   else if(a==='s3-noauth'){ui.auth=0;CL.err=CL.msg='';render();window.scrollTo(0,0);}

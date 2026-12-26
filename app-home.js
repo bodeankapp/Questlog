@@ -140,10 +140,10 @@ function goalsCard(ag,t){var extra='',k=ui.hGoal||'daily',day=k==='daily',hs=ag.
     body='<div class="hbar"><div class="shd"><div class="shh" role="heading" aria-level="2">'+({daily:'Habits',weekly:'Weekly goals',monthly:'Monthly goals',yearly:'Yearly goals'})[k]+'</div><button class="addb" data-act="new" data-kind="'+k+'">+ '+(day?'Habit':'Goal')+'</button></div>'+bar+'</div>';
   if(day){
     var off=state.quests.filter(function(q){return q.kind==='daily'&&!dueToday(q);}),fe=foldList(es,'hev',function(it){var c=evCard(it.e);return it.time?'<div class="tl"><span class="tlt num">'+esc(tRange(it.e))+'</span><div>'+c+'</div></div>':c;});
-    body+=bountyLine()+(hs.length?listRows(hs,'habits','today'):off.length?'<p class="small muted" style="margin:12px 0">No habits due today. Rest counts too.</p>':
+    body+=(nbHide('bounty')?'':bountyLine())+(hs.length?listRows(hs,'habits','today'):off.length?'<p class="small muted" style="margin:12px 0">No habits due today. Rest counts too.</p>':
       '<div class="empty"><p>Start with one small habit, something that takes two minutes.</p><button class="btn pri" data-act="new" data-kind="daily">Add your first habit</button></div>')+
     (off.length?'<details class="fmore ndt"'+(ui.ndtOpen?' open':'')+'><summary data-act="ndt">'+off.length+' not due today</summary><div class="stack">'+off.map(recCard).join('')+'</div></details>':'');
-    extra='<section class="card hbox"><div class="shd"><div class="shh" role="heading" aria-level="2">Events today</div><span class="row" style="gap:4px">'+gcalSyncBtn()+'<button class="addb" data-act="ev-new" data-date="'+t+'">+ Event</button></span></div>'+gcalNotice()+
+    extra=nbHide('notes')?'':'<section class="card hbox"><div class="shd"><div class="shh" role="heading" aria-level="2">Events today</div><span class="row" style="gap:4px">'+gcalSyncBtn()+'<button class="addb" data-act="ev-new" data-date="'+t+'">+ Event</button></span></div>'+gcalNotice()+
     (es.length?'<div class="stack">'+fe.html+'</div>'+fe.btn:'<p class="small muted">Nothing planned.</p>')+gcalConnectBtn()+
     '</section><section class="card hbox">'+notepad()+'</section>';
   }else{
@@ -152,7 +152,7 @@ function goalsCard(ag,t){var extra='',k=ui.hGoal||'daily',day=k==='daily',hs=ag.
     (cs?'<p class="small muted num" style="margin-top:10px">Chest: weekly goals '+cs.weekliesDone+'/'+cs.weekliesTotal+' · perfect days (3+ habits) '+cs.dailyDaysFull+'/5</p>':'')+
     (mcs&&!mcs.opened?pwHas()?'<p class="small muted num" style="margin-top:10px">Monthly chest: perfect weeks '+mcs.weeks+'/3'+(mcs.tick?'. Tick off your goal to unlock it.':mcs.eligible?' \u00b7 unlocked':'')+'</p>'
       :mcs.weeks<3?'<button class="linkb pw-g" data-act="pw-goal">'+ic('plus')+'Add a goal: 3 perfect weeks</button>':'':'');}
-  return '<section class="card today">'+tabs+body+'</section>'+extra+(k==='weekly'?calWeek():k==='monthly'?calMonth():k==='yearly'?calYear():'');}
+  return '<section class="card today">'+(nbHide('tabs')?'':tabs)+body+'</section>'+extra+(k==='weekly'?calWeek():k==='monthly'?calMonth():k==='yearly'?calYear():'');}
 function calWeek(){var t=today(),mon=FEAT.mondayOf(ui.pDate),DN=['MON','TUE','WED','THU','FRI','SAT','SUN'],days=[];for(var i=0;i<7;i++)days.push(FEAT.addDays(mon,i));
   var strip=days.map(function(d,i){return '<button class="wd'+(hasEv(d)?' has':'')+(d===t?' tod':'')+'" data-act="pdate" data-id="'+d+'" aria-pressed="'+(d===ui.pDate)+'" aria-label="'+dayLabel(d,true)+(hasEv(d)?', has events':'')+'"><span>'+DN[i]+'</span><b>'+Number(d.slice(8))+'</b></button>';}).join('');
   return '<div class="sech" style="margin-top:18px"><span class="cap">Calendar</span></div><div class="card">'+navRow(new Date(mon+'T12:00:00').toLocaleDateString(undefined,{month:'long',year:'numeric'}),'pweek',7)+'<div class="week" style="margin-top:10px">'+strip+'</div></div>'+evList(ui.pDate);}
@@ -174,10 +174,10 @@ function homeView(){var L=lvl(),p=BOSS.progress(state.xp,lvlCap()),t=today(),ag=
   var head='<section class="card hh"><div class="stage3d home3d'+moodClass()+'" data-bg="'+bgNow()+'" id="viewer3d" style="'+heroVarsStyle()+'">'+bgTrace()+'<div class="fb"><div class="fbh">'+heroSvg()+'</div><div class="fbp">'+COMP.render(state.companion)+'</div></div>'+
     '<div class="hud">'+lvRing(L,p.pct,dayFull())+'<div class="who"><div class="hname">'+esc(state.name)+'</div><div class="small">'+left+'</div></div>'+
     '<button class="hstk num'+(ui.stkBump?' bump':'')+'" data-act="streak" aria-label="'+day+' day'+(day===1?'':'s')+' in a row. Show your streak">'+ic('flame')+streakDay(day)+'</button><span class="gold num" aria-label="'+state.gold+' gold"><i class="coin"></i>'+fmtN(state.gold)+'</span></div></div></section>';
-  var banner=comebackBanner()+cpCard()+chestSlider();
+  var banner=comebackBanner()+cpCard()+(nbAge()<0?chestSlider():nxCards());
   var todayCard=goalsCard(ag,t);
-  return updBanner()+(ui.form?formHtml():'')+(ui.evForm?eventForm():'')+head+banner+s3Card()+todayCard+roadHome()+
-   quoteHtml(FEAT.quoteOfDay(t),true,true)+quoteBook(FEAT.quoteOfDay(t));}
+  return updBanner()+(ui.form?formHtml():'')+(ui.evForm?eventForm():'')+head+banner+todayCard+(nbHide('quote')?'':roadHome())+
+   (nbHide('quote')?'':quoteHtml(FEAT.quoteOfDay(t),true,true)+quoteBook(FEAT.quoteOfDay(t)));}
 /* a line about habits: the book behind it is one tap away, as a quest */
 function quoteBook(q){return q.cat==='habits'&&!advRuns().some(function(c){return !!c.pg;})&&advRuns().length<ADV_MAX?'<button class="linkb qbook" data-act="aq-open" data-id="book1">Read the book as a quest</button>':'';}
 function shopView(){shopSync();var stock=shopStock(),sold=state.shop.sold;
@@ -207,7 +207,7 @@ function taskRow(x){if(x.go)return firstRow(x);var carried=x.date<today();
   return '<li class="todo'+(x.done?' done':'')+'"><button class="check" data-act="task-toggle" data-id="'+x.id+'" aria-pressed="'+x.done+'" aria-label="Mark done: '+esc(x.title)+'">'+ic('check')+'</button><div class="tt"><div class="qt">'+esc(x.title)+'</div>'+'<div class="qm"><span>'+(carried?'<span class="late">from '+dayLabel(x.date)+'</span> · ':'')+(x.done?'':'<button class="szb" data-act="task-size" data-id="'+x.id+'" aria-label="Task size: '+TSIZE[x.size||'n'].n+'. Tap to change">'+TSIZE[x.size||'n'].n+'</button> · ')+shTag(x,'Task')+((x.subs&&x.subs.length)?(x.done||true?' · <span class="stc2">'+(x.subs.length-openSubs(x))+'/'+x.subs.length+' steps</span>':''):'')+'</span></div>'+timerHtml('t',x)+tSubs(x)+'</div><button class="x" data-act="task-subs" data-id="'+x.id+'" aria-label="Follow-up steps" aria-expanded="'+(ui.tsOpen===x.id)+'">+</button><button class="x" data-act="task-del" data-id="'+x.id+'" aria-label="Delete task">×</button></li>';}
 function infoBtn(k){var on=!!(ui.info&&ui.info[k]);return '<button class="infob" data-act="info" data-id="'+k+'" aria-expanded="'+on+'" aria-label="More information">i</button>';}
 function infoNote(k,t){return (ui.info&&ui.info[k])?'<p class="small muted infon" role="note">'+esc(t)+'</p>':'';}
-function notepad(){var l=tasksToday(),dn=l.filter(function(x){return x.done;}).length;
+function notepad(){var l=tasksToday().filter(function(x){return !(x.go&&nbAge()>=0);}),dn=l.filter(function(x){return x.done;}).length;
   return '<div class="notepad"><div class="shd"><div class="shh" role="heading" aria-level="2">Notepad '+infoBtn('shards')+'</div>'+(l.length?'<span class="small muted num">'+dn+'/'+l.length+'</span>':'')+'</div>'+
    (l.length?(function(f){return '<ul class="todos">'+f.html+'</ul>'+f.btn;})(foldList(l,'notes',taskRow)):'<p class="small muted">One-off things for today, so you do not forget them.</p>')+infoNote('shards','Finished tasks and events give shards to upgrade gear. Tasks give shards by their size (Quick 1, Normal 2, Big 4). Events give shards by how long they last (30 min 1, 1 h 2, 2 h 3, 4 h 4, longer 5). They also give a little overall XP (about the same as a shard or two, more as you level). Max '+SH_CAP+' shards and '+fxs(GXP_CAP)+' XP a day. Unfinished tasks carry over to the next day.')+
    '<form class="row" data-form="task"><input type="text" name="title" maxlength="120" autocomplete="off" placeholder="Add a task" aria-label="New task for today"><select name="size" aria-label="Task size" class="szs"><option value="q">Quick</option><option value="n" selected>Normal</option><option value="b">Big</option></select><input type="number" name="tmin" class="tmin" inputmode="numeric" min="1" max="600" step="1" placeholder="Timer (min)" aria-label="Timer minutes (optional)"><button class="btn" type="submit">Add</button></form>'+

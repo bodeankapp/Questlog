@@ -60,7 +60,7 @@ const tick=(p,id)=>p.evaluate(id=>document.querySelector('li.todo [data-act="tog
  // anchor field in the form
  await p.evaluate(()=>document.querySelector('.nb[data-id="home"]').click());await p.waitForTimeout(250);
  await p.evaluate(()=>document.querySelector('[data-act="new"][data-kind="daily"]').click());await p.waitForTimeout(250);
- await p.fill('#f-title','Floss');await p.fill('input[name=anchor]','After brushing my teeth');
+ await p.fill('#f-title','Floss');await p.evaluate(()=>{document.getElementById('f-more').open=true;});await p.fill('input[name=anchor]','After brushing my teeth');
  await p.evaluate(()=>document.querySelector('[data-form=quest]').dispatchEvent(new Event('submit',{cancelable:true,bubbles:true})));await p.waitForTimeout(400);
  console.log('form anchor:',await p.evaluate(()=>{const q=window.__ql.state.quests.find(x=>x.title==='Floss');return q&&q.anchor;}));
  await p.evaluate(()=>document.querySelector('[data-act="new"][data-kind="main"]')?0:0);
