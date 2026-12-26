@@ -158,7 +158,7 @@ function itemSheet(m){var L=lvl(),worn=m.id.indexOf('e:')===0,ref=upRef(m.id),sl
   return '<div class="is-h" style="--rc:'+rc(it.rarity)+'"><span class="gt">'+gearPic(it)+'<span class="gt-l num">'+it.ilvl+'</span></span><div><h2>'+esc(it.name)+'</h2><p><b class="is-r">'+rlabel(it.rarity)+'</b> '+SLOTNAME[sl].toLowerCase()+(worn?', equipped':'')+'</p></div>'+x+'</div>'+setLine(ref)+
     statCells(it.stats,worn?null:cur?cur.stats:{})+
     (worn?'':'<p class="is-vs"><b class="num '+(d>0?'up':d<0?'dn':'')+'">'+(d>0?'+'+d+' power':d<0?'\u2212'+(-d)+' power':'Same power')+'</b> '+(cur?'compared with '+esc(cur.name):'in an empty slot')+'</p>')+
-    (unlocked('forge')?'<div class="sk">'+skBar()+meltHtml(ref,m.id)+upHtml(ref,m.id)+'</div>':'')+
+    '<div class="is-up">'+upHtml(ref,m.id)+'</div>'+meltHtml(ref,m.id)+
     ((it.perks||[]).length||it.flavour?'<div class="is-p">'+(it.perks||[]).map(function(p){return '<p><b>'+esc(p.name)+'</b> <span class="num">'+fmtP(p.stat,p.value)+'</span><small>'+esc(p.desc)+'</small></p>';}).join('')+(it.flavour?'<q>'+esc(it.flavour)+'</q>':'')+'</div>':'')+
     swap+
     (!worn&&(ref.mythic||ref.fav||ref.set)?'<p class="is-n">'+(ref.mythic?'Mythic items cannot be sold.':ref.set?'Set pieces are never sold and take no space.':'Favourites are never sold.')+'</p>':'')+
@@ -384,4 +384,4 @@ function settingsView(){var lt=document.documentElement.getAttribute('data-theme
     setRow('Backup file',cloudOn()&&CL.session?'Your progress is saved in your account. This is an extra copy.':'Your progress lives on this device. Save a copy now and then.',setBtns('<button class="btn sm" data-act="export">Export</button><label class="btn sm" for="bk-in">Import</label><input id="bk-in" type="file" accept="application/json,.json" hidden>')+(ui.importMsg?'<p class="small" role="status">'+esc(ui.importMsg)+'</p>':''),'col')+
     snaps+
     foldRow('ics','','Calendar file','Take events in or out as an .ics file',icsOpen)+(icsOpen?setBtns('<label class="btn sm" for="ics-in">Import events</label><input id="ics-in" type="file" accept=".ics,text/calendar" hidden><button class="btn sm" data-act="ics-export">Export events</button>')+'<p class="small" role="status">'+esc(ui.icsMsg||'')+'</p>':''))+
-   setGroup('Help','<button class="foldr go" data-act="tour-again"><span class="fr-t"><b>Replay the tour</b></span><span class="fr-ch">'+ic('chev')+'</span></button><button class="foldr go" data-act="onb-again"><span class="fr-t"><b>Answer the starter questions again</b></span><span class="fr-ch">'+ic('chev')+'</span></button>'+updCard())+'</div>';}
+   setGroup('Help','<button class="foldr go" data-act="tour-again"><span class="fr-t"><b>Replay the tour</b></span><span class="fr-ch">'+ic('chev')+'</span></button><button class="foldr go" data-act="onb-again"><span class="fr-t"><b>Answer the starter questions again</b></span><span class="fr-ch">'+ic('chev')+'</span></button>'+iosCard()+updCard())+'</div>';}

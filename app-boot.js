@@ -8,7 +8,7 @@ setInterval(tmCheck,1000);document.addEventListener('visibilitychange',function(
 if('serviceWorker' in navigator&&!isNative())window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});
 (cloudOn()&&CL.session?clSync(false).then(function(){if(S3.on&&S3.step==='wait')render();}):Promise.resolve()).then(bossBack); /* after the account, so the two never argue */
 try{localStorage.removeItem(TKEY);}catch(e){} /* left by the old focus timer */
-liveReady();liveNote();
+liveReady();liveNote();iosFirst();
 if(state.curveNote)setTimeout(function(){delete state.curveNote;save();toast('Levels are bigger now. You kept your level and your progress.',true);},3500);
 setTimeout(function(){widgetTicks();nativeAfter();updCheck(true);},1500);
 window.__ql={get state(){return state;},set state(v){state=v;},render:render,commit:commit};
