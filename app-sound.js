@@ -1,4 +1,5 @@
-/* Herobit: sound. Everything is made on the spot with Web Audio, there are no sound files.
+/* Herobit: sound. Chests, level-ups and ticks are made on the spot with Web Audio. The fight has its own recorded set (sfx-data.js, made by sound/make.py):
+   a blow needs a crack and a deep body, and the soft chain of the melodies takes away exactly those two. Until that set is loaded the old made-on-the-spot sounds play.
    THE MOTIF ("the lid"): four notes, short-LONG-tiny-LOOONG, each leap a bit wider than the last, like a lid that comes loose.
      core    A4  D5  B4  F#5   scale steps 5 1 6 3   leaps +5 -3 +7   lengths 1/2, 3/4, 1/4, long (one beat = 0.4 s)
      answer  E5  A5  F#5 D6    the same shape higher, and home on the 1: only legendary, mythic and the quest finale get it
@@ -20,9 +21,11 @@ var SND=(function(){
     var W=new Float32Array(1025);for(i=0;i<1025;i++){var x=(i/512-1)*1.6;W[i]=0.86*Math.tanh(x)/Math.tanh(1.6);}sh.curve=W;out.gain.value=0.72;
     var L=Math.round(R*1.7),ir=ctx.createBuffer(2,L,R);for(c=0;c<2;c++){var d=ir.getChannelData(c),y=0;for(i=0;i<L;i++){var u=i/L;y+=(rnd()-y)*(0.55-0.42*u);d[i]=y*Math.pow(1-u,2.6)*(i<R*0.012?i/(R*0.012):1);}}
     cv.buffer=ir;wet.gain.value=0.9;K.mix.connect(hp);K.send.connect(cv);cv.connect(wet);wet.connect(hp);hp.connect(pk);pk.connect(lp);lp.connect(co);co.connect(sh);sh.connect(out);out.connect(ctx.destination);
+    /* the fight goes past all of that: full range, only a limiter that holds the peaks */
+    var li=ctx.createDynamicsCompressor(),cl=ctx.createWaveShaper(),fo=ctx.createGain(),Z=new Float32Array(1025);K.fx=ctx.createGain();li.threshold.value=-3.5;li.knee.value=2;li.ratio.value=14;li.attack.value=0.003;li.release.value=0.14;for(i=0;i<1025;i++){var z=i/512-1,az=Math.abs(z);Z[i]=az<0.7?z:(z<0?-1:1)*(0.7+0.23*Math.tanh((az-0.7)/0.23));}cl.curve=Z;fo.gain.value=0.92;K.fx.connect(fo);fo.connect(li);li.connect(cl);cl.connect(ctx.destination);
     var N=K.noise=ctx.createBuffer(1,R*2,R),n=N.getChannelData(0);for(i=0;i<n.length;i++)n[i]=rnd();ctx._ql=K;return K;}
   /* a player: everything one sound consists of hangs on its own bus, so it can fade out when the player skips. Notes that lie in the past are left out */
-  function player(ctx,gain,reverb){var K=kit(ctx),b=ctx.createGain(),s=ctx.createGain(),d=ctx.createGain(),P={ctx:ctx,K:K,bus:b,dry:d,fade:[b,d],q:[],end:0,t0:0};b.gain.value=d.gain.value=gain;s.gain.value=reverb==null?0.35:reverb;b.connect(K.mix);d.connect(K.mix);b.connect(s);s.connect(K.send);return P;}
+  function player(ctx,gain,reverb){var K=kit(ctx),b=ctx.createGain(),s=ctx.createGain(),d=ctx.createGain(),x=ctx.createGain(),P={ctx:ctx,K:K,bus:b,dry:d,fx:x,fade:[b,d,x],q:[],end:0,t0:0};b.gain.value=d.gain.value=gain;s.gain.value=reverb==null?0.35:reverb;x.connect(K.fx);b.connect(K.mix);d.connect(K.mix);b.connect(s);s.connect(K.send);return P;}
   /* notes are only built shortly before they sound: a phone never carries the whole piece at once */
   var AHEAD=0.45;function soon(f){return function(P,t){if(t>P.ctx.currentTime+AHEAD){var a=arguments,b=P.bus;P.q.push([t,function(){var o=P.bus;P.bus=b;f.apply(null,a);P.bus=o;}]);P.end=Math.max(P.end,t+0.5);}else f.apply(null,arguments);};}
   function pump(P){var n=P.ctx.currentTime+AHEAD;P.q=P.q.filter(function(x){if(x[0]>n)return true;x[1]();return false;});}
@@ -130,9 +133,46 @@ var SND=(function(){
       boom(P,E,0.9+g*0.12);chord(P,E,[62,66,69,74,78],50,g?1.35:1.05,1.3,{open:2600,choir:[0.25,0.6,1][g]});[74,78,81].forEach(function(m,i){bell(P,E+i*0.03,m,2,0.4);});shimmer(P,E+0.22,g?9:6,0.075,0.2,86);},
     /* not a sad one: the motif asks a question and leaves the door open */
     defeat:function(P,t){lead(P,t,DEFEAT,0.62,{pluck:0.7,bell:0.6,horn:0.22,last:0.8});pad(P,t,[57,62,69],0.55,0.5,1000);pad(P,t+1.5*BEAT,[55,62,69],1.1,0.6,1100);bell(P,t+3.1*BEAT,81,1.2,0.22);}});
+  /* ---- the recorded set ---- */
+  var SM={buf:{},ok:false,p:null,cut:0,n:{}},MANY={blade:3,heavy:2,hit:4,smash:3,arrow:2,burst:2,fist:2,crit:2,loose:2,cast:2,block:3,hurt:3,roar:2,growl:2,slam:2,claw:2,pet:3,crack:3};
+  function load(ctx){if(SM.p)return SM.p;SM.p=new Promise(function(ok,no){if(window.SFX_DATA)return ok();var e=document.createElement('script'),me=document.querySelector('script[src*="app-sound.js"]'),q=me&&/\?.*$/.exec(me.getAttribute('src'));e.src='sfx-data.js'+(q?q[0]:'');e.onload=ok;e.onerror=no;document.head.appendChild(e);})
+    .then(function(){var c=ctx||make(),D=window.SFX_DATA;if(!c||!D)throw 0;return Promise.all(Object.keys(D).map(function(k){var s=atob(D[k]),u=new Uint8Array(s.length),i;for(i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new Promise(function(r,x){var p=c.decodeAudioData(u.buffer,r,x);if(p&&p.catch)p.catch(x);}).then(function(b){SM.buf[k]=b;});}));})
+    .then(function(){window.SFX_DATA=null;var d=SM.buf.hit0.getChannelData(0),i=0;while(i<d.length&&Math.abs(d[i])<0.05)i++;SM.cut=Math.max(0,i/SM.buf.hit0.sampleRate-0.0015);/* what the packing put in front */SM.ok=true;return true;}).catch(function(){SM.p=null;return false;});return SM.p;}
+  /* plays one: name, loudness, speed. The same one never comes twice in a row, and no two are quite equally high */
+  function smp(P,t,name,g,rate,to){var m=MANY[name],k=name,n=SM.n[name]=(SM.n[name]|0)+1;if(m)k=name+(n%m);var b=SM.buf[k];if(!b)return;var r=(rate||1)*(m?1+((n*7)%5-2)*0.017:1),now=P.ctx.currentTime,off=SM.cut,late=now-t,s,a;if(late>0.02){off+=late*r;t=now;}if(off>=b.duration-0.02)return;
+    s=P.ctx.createBufferSource();s.buffer=b;s.playbackRate.value=r;a=P.ctx.createGain();if(late>0.02){a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g,t+0.012);}else a.gain.value=g;s.connect(a);a.connect(to||P.fx);s.start(t,off);P.end=Math.max(P.end,t+(b.duration-off)/r);}
+  /* w = how he fights: slash, back, smash, thrust, shoot, cast, fist */
+  var HITS={smash:'smash',shoot:'arrow',cast:'burst',fist:'fist'},SW={blade:0.16,heavy:0.16};
+  function blow(P,t,w,g,to){smp(P,t,HITS[w]||'hit',g,w==='thrust'?1.12:1,to);}
+  var FX={
+    fhit:function(P,t,o){blow(P,t,o.w,o.soft?0.78:1);},
+    fcrit:function(P,t,o){blow(P,t,o.w,0.9);smp(P,t,'crit',1.25);},
+    /* the swing: loudest o.at ms from now, right before the blow. Bow and staff: first the tension, then the release */
+    fswing:function(P,t,o){var h=t+(o.at||160)/1000;if(o.w==='shoot'){smp(P,h-0.37,'draw',0.6);smp(P,h,'loose',0.66);}else if(o.w==='cast'){smp(P,h-0.59,'charge',0.6);smp(P,h,'cast',0.6);}else{if(o.big||o.w==='smash'||o.w==='fist')smp(P,h-0.17,'heavy',o.big?0.95:0.75);if(o.w!=='smash'&&o.w!=='fist')smp(P,h-0.17,'blade',o.big?0.95:0.8,o.w==='thrust'?1.15:o.w==='back'?1.07:1);}},
+    fdash:function(P,t){smp(P,t,'run',0.5);},
+    fmiss:function(P,t){smp(P,t-0.1,'heavy',0.7,1.2);smp(P,t-0.06,'blade',0.55,0.85);},
+    fblock:function(P,t){smp(P,t,'block',0.9);},
+    fguard:function(P,t){smp(P,t,'block',0.7,0.86);smp(P,t,'hurt',0.5,1.15);},
+    fhurt:function(P,t,o){if(o.crit)smp(P,t,'hurtbig',0.95);smp(P,t,'hurt',o.crit?0.7:0.92);},
+    ffall:function(P,t){smp(P,t,'fall',0.7);},
+    frage:function(P,t,o){smp(P,t,'rage',0.62,o.p);smp(P,t,'slam',0.6);},
+    froar:function(P,t,o){smp(P,t,o.long?'roar':'growl',o.long?0.6:0.5,o.p);},
+    fphase:function(P,t,o){smp(P,t,'phase',0.8);smp(P,t+0.18,'roar',0.36,(o.p||1)*0.86);},
+    fslam:function(P,t){smp(P,t,'slam',0.95);},
+    flunge:function(P,t,o){smp(P,t+(o.at||240)/1000-0.24,'lunge',0.8);},
+    fclaw:function(P,t){smp(P,t,'claw',0.75);},
+    fbolt:function(P,t,o){var h=t+(o.at||170)/1000;smp(P,h-0.19,'bolt',0.55);smp(P,h,'burst',0.62,0.84);},
+    fpet:function(P,t,o){var h=t+(o.at||0)/1000,k=o.vox==='big'?0.78:o.vox==='bird'?1.22:1;smp(P,h-0.17,'blade',0.3,1.3*k);smp(P,h,'pet',0.5,k);},
+    fpotion:function(P,t){smp(P,t,'potion',0.75);},
+    kill:function(P,t,o){var big=o.big|0,B=(o.B||900)/1000,f=(o.freeze||240)/1000,h=t+B,i,n=7+big*2,x;
+      if(B>0.3){x=P.ctx.createGain();x.gain.setValueAtTime(1,Math.max(0,t+0.12));x.gain.linearRampToValueAtTime(0,Math.max(0.01,t+0.155));x.connect(P.fx);blow(P,t,o.w,0.9,x);smp(P,t,'crit',1.2,1,x);
+        x=P.ctx.createGain();x.gain.setValueAtTime(1,Math.max(0,h-0.09));x.gain.linearRampToValueAtTime(0,Math.max(0.01,h-0.06));x.connect(P.fx);for(i=0;i<n;i++){var k=i/(n-1);smp(P,t+f+(B-0.12-f)*(1-Math.pow(1-k,1.6)),'crack',0.16+0.26*k,1.15-0.3*k,x);}var r=P.ctx.createGain(),q=B-f;r.gain.setValueAtTime(0,Math.max(0,t+f));r.gain.linearRampToValueAtTime(1,Math.max(0.01,t+f+0.08));r.connect(x);smp(P,h-0.06-0.96,'rise',0.5,1,r);}
+      smp(P,h,big?'break1':'break0',1.5);smp(P,h+0.05,'roar',0.4,0.72);},
+    victory:function(P,t,o){smp(P,t,'victory'+(o.big|0),0.55);},
+    defeat:function(P,t){smp(P,t,'defeat',0.7);}};
   var GAIN={fhit:0.72,fcrit:0.52,fhurt:0.8,fmiss:1.2,fblock:1.15,frage:0.5,fphase:0.5,fpet:0.36,fpotion:0.42,froar:0.5,fdash:0.5,fslam:0.6,fbolt:0.4,kill:0.8,victory:0.8,defeat:0.6,motif:[0.54,0.61,0.68,0.76,0.86,0.96],level:0.76,finale:0.88,theme:0.88,land:0.45,tick:0.6};
   function gainOf(n,o){var g=GAIN[n==='chest'||n==='open'?'motif':n]||0.7;return typeof g==='number'?g:g[o.r|0];}
-  function schedule(ctx,name,o,t0){o=o||{};var P=player(ctx,gainOf(name,o),name==='tick'||/^f[a-z]+$/.test(name)&&name!=='finale'?0.12:0.32+0.04*(o.r|0));P.t0=t0;DEF[name](P,t0,o);return P;}
+  function schedule(ctx,name,o,t0){o=o||{};var P=player(ctx,gainOf(name,o),name==='tick'||/^f[a-z]+$/.test(name)&&name!=='finale'?0.12:0.32+0.04*(o.r|0));P.t0=t0;var f=SM.ok&&FX[name]||DEF[name];if(f)f(P,t0,o);return P;}
 
   /* ---- live playing ---- */
   var A={ctx:null,sleep:0,live:[],n:0};
@@ -143,7 +183,7 @@ var SND=(function(){
     try{A.ctx=new C({latencyHint:'interactive'});kit(A.ctx);}catch(e){A.ctx=null;}return A.ctx;}
   function rest(ms){clearTimeout(A.sleep);A.sleep=setTimeout(function(){var c=A.ctx;if(c&&c.state==='running')try{c.suspend().then(null,function(){});}catch(e){}},ms);}
   /* wake the sound card a moment before it is needed, so the sound starts together with the picture */
-  function warm(){if(!on()||document.hidden)return;var c=make();if(!c)return;try{if(c.state!=='running'){var p=c.resume();if(p&&p.then)p.then(null,function(){});}}catch(e){}if(!A.live.length)rest(4000);}
+  function warm(){if(!on()||document.hidden)return;var c=make();if(!c)return;if(!SM.p&&!A.lt)A.lt=setTimeout(function(){A.lt=0;load();},2500);try{if(c.state!=='running'){var p=c.resume();if(p&&p.then)p.then(null,function(){});}}catch(e){}if(!A.live.length)rest(4000);}
   /* o.t = performance.now() of the moment the animation started: a sound card that wakes up late joins in at the right place */
   function play(name,o){o=o||{};if(!on()||document.hidden)return null;var c=make();if(!c)return null;var h={name:name,P:null,dead:false},at=o.t||performance.now();A.live.push(h);A.n++;clearTimeout(A.sleep);
     var go=function(){if(h.dead||h.P)return;if(c.state!=='running'){drop(h);return;}var gone=(performance.now()-at)/1000,lat=Math.min(0.08,c.outputLatency||c.baseLatency||0);if(gone>1.5&&name!=='finale'&&name!=='chest'){drop(h);return;}
@@ -159,4 +199,4 @@ var SND=(function(){
   /* Settings */
   function card(){return setRow('Sounds','Chests, fights, level-ups and finished quests. Other music keeps playing.','<button class="jsw" role="switch" data-act="snd" aria-checked="'+on()+'" aria-label="Sounds"><i></i></button>');}
   document.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('[data-act="snd"]'):null;if(!b||!state)return;state.snd=!on();if(!on())stopAll(40);commit();if(on())play('motif',{r:0});var n=document.querySelector('[data-act="snd"]');if(n)n.focus({preventScroll:true});});
-  return {on:on,play:play,stop:stop,stopAll:stopAll,warm:warm,card:card,VICTORY:VICTORY,VB:VB,DEFEAT:DEFEAT,schedule:schedule,pump:pump,BEAT:BEAT,CORE:CORE,ANSWER:ANSWER,LEVEL:LEVEL,THEME:THEME,THEME_END:THEME_END,A:A};})();
+  return {on:on,load:load,play:play,stop:stop,stopAll:stopAll,warm:warm,card:card,VICTORY:VICTORY,VB:VB,DEFEAT:DEFEAT,schedule:schedule,pump:pump,BEAT:BEAT,CORE:CORE,ANSWER:ANSWER,LEVEL:LEVEL,THEME:THEME,THEME_END:THEME_END,A:A};})();

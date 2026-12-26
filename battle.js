@@ -18,9 +18,11 @@ var BATTLE = (function () {
     var cam = arena.querySelector('.a-cam') || arena, HE = null, BO = null, sd = (opts.seed | 0) * 7 + 3; /* HE, BO: the living hero and boss (app-arena.js); null = only their pictures */
     if (opts.live && !reduced) { try { HE = arHero(hero); BO = arBoss(boss); } catch (e) {} }
     var style = HE ? HE.style : 'slash', far = style === 'cast' || style === 'shoot';
+    /* every boss has his own voice: the big ones low */
+    var VP = (opts.big ? .84 : 1.02) + (sd % 5) * .035;
     var pet = opts.pet ? arena.querySelector('.a-pet') : null, extra = [], snds = [], fast = speed >= 1.25, big = opts.big | 0;
     /* less = may be left out: on a fast fight only every other round has it */
-    function sfx(name, o, less) { if (typeof SND === 'undefined' || (less && fast && idx % 2)) return; o = o || {}; o.v = idx * 3 + (name.length % 5); var h = SND.play(name, o); if (h) snds.push(h); }
+    function sfx(name, o, less) { if (typeof SND === 'undefined' || (less && fast && idx % 2)) return; o = o || {}; o.v = idx * 3 + (name.length % 5); if (!o.w) o.w = style; o.p = VP; var h = SND.play(name, o); if (h) snds.push(h); }
     function buzz(p) { if (typeof jBuzz === 'function') jBuzz(p); }
     if (typeof SND !== 'undefined') SND.warm();
     var last = frames[frames.length - 1] || { r: 0, heroHp: 1, heroMax: 1, bossHp: 0, bossMax: 1, shield: 0, end: 'boss' };
@@ -140,11 +142,11 @@ var BATTLE = (function () {
         at(function () { var q = box(hero); sfx('fslam'); ring(q.x + q.w * .7, q.y + q.h * .96, arena.clientWidth * .95, acc); ring(q.x + q.w * .7, q.y + q.h * .96, arena.clientWidth * .6, '#fff'); dust(q.x + q.w * .8, q.y + q.h * .96, 10, 90); shake(crit ? 11 : 7); }, hit);
       } else if (kind === 'bolt') {
         anim(boss, [{ translate: '0 0', scale: 1 }, { translate: '10px -4px', scale: 1.03, offset: .36 }, { translate: '-14px 6px', scale: 1.05, offset: .46 }, { translate: '0 0', scale: 1 }], { duration: T });
-        bolt({ x: b.x + b.w * .36, y: b.y + b.h * .36 }, { x: h.x + h.w * .5, y: h.y + h.h * .5 }, acc, crit ? 64 : 46, hit * .7, hit * .3); at(function () { sfx('fbolt', {}, true); }, hit * .6);
+        sfx('fbolt', { at: hit }); bolt({ x: b.x + b.w * .36, y: b.y + b.h * .36 }, { x: h.x + h.w * .5, y: h.y + h.h * .5 }, acc, crit ? 64 : 46, hit * .7, hit * .3);
       } else {
-        var c = kind === 'claw', k = c ? .5 : .62;
+        var c = kind === 'claw', k = c ? .5 : .62; sfx('flunge', { at: hit });
         anim(boss, [{ translate: '0 0', scale: 1 }, { translate: '20px -8px', scale: .97, offset: .3, easing: 'cubic-bezier(.7,0,.9,.5)' }, { translate: dx * k + 'px ' + (c ? 18 : 26) + 'px', scale: c ? 1.08 : 1.14, offset: .52 }, { translate: dx * k + 'px ' + (c ? 18 : 26) + 'px', scale: c ? 1.06 : 1.1, offset: .6, easing: 'ease-in-out' }, { translate: '0 0', scale: 1 }], { duration: T });
-        if (c) at(function () { claws(box(hero)); }, hit * .94); else at(function () { dust(b.x + b.w * .5 + dx * k, b.y + b.h, 5, 50); }, hit);
+        if (c) at(function () { sfx('fclaw'); claws(box(hero)); }, hit * .94); else at(function () { dust(b.x + b.w * .5 + dx * k, b.y + b.h, 5, 50); }, hit);
       }
     }
     function burst(n) {
@@ -211,7 +213,7 @@ var BATTLE = (function () {
         if (boss) boss.style.opacity = 0;
       } else {
         setBars(fr.bossHp, 0, fr.shield);
-        if (HE && !quick) { act('fall', 900); anim(hero, [{ translate: '0 0', filter: 'none' }, { translate: '-14px 0', filter: 'none', offset: .3 }, { translate: '-14px 0', filter: 'grayscale(.8) brightness(.6)' }], { duration: 1100 / speed, fill: 'forwards' }); at0(function () { var q = box(hero); dust(q.x + q.w * .5, q.y + q.h * .97, 6, 40); }, 520); }
+        if (HE && !quick) { act('fall', 900); at0(function () { sfx('ffall'); }, 330); anim(hero, [{ translate: '0 0', filter: 'none' }, { translate: '-14px 0', filter: 'none', offset: .3 }, { translate: '-14px 0', filter: 'grayscale(.8) brightness(.6)' }], { duration: 1100 / speed, fill: 'forwards' }); at0(function () { var q = box(hero); dust(q.x + q.w * .5, q.y + q.h * .97, 6, 40); }, 520); }
         else anim(hero, [{ opacity: .95 }, { translate: '-6px 14px', rotate: '-80deg', opacity: .45, filter: 'grayscale(1) brightness(.6)' }], { duration: 800 / speed, fill: 'forwards', easing: 'ease-in' });
         if (reduced && hero) { hero.style.filter = 'grayscale(1) brightness(.6)'; hero.style.opacity = .5; }
         banner('DEFEAT', 'lose', 1700);
@@ -261,7 +263,9 @@ var BATTLE = (function () {
       if (two) { HIT = D * .27; act('slash', D * .36, col); if (HE) { at(function () { act('back', D * .36, col); }, D * .27); } }
       else { if (!far) act('dash', D * .16); if (style === 'shoot') LEN = (HIT - fly) / .42; at(function () { act(mv, LEN, col); }, far ? Math.max(0, HIT - fly - LEN * .42) : D * .10); }
       if (dead && !petHit) zoom(boss, 1.16, D * 1.4, .24);
-      sfx('fdash', {}, true);
+      if (!far) sfx('fdash', {}, true);
+      sfx('fswing', { w: two ? 'slash' : mv === 'smash' && style === 'slash' ? 'slash' : mv, at: far ? HIT - fly : HIT, big: f.hCrit || dead });
+      if (two) at(function () { sfx('fswing', { w: 'back', at: D * .36 * .42 }); }, D * .27);
       function where() { var b = box(boss); return { x: b.x + b.w * .40, y: b.y + b.h * .52 }; }
       if (far) { var hb = box(hero), w0 = where(); bolt({ x: hb.x + hb.w * (style === 'cast' ? .95 : .90), y: hb.y + hb.h * (style === 'cast' ? .02 : .24) }, w0, col, 34, style === 'cast' ? HIT - fly : HIT - fly, fly, style === 'shoot'); }
       function blow(n, first) { /* what you see and feel when it lands */
@@ -271,12 +275,12 @@ var BATTLE = (function () {
       }
       if (petHit) at(function () { petJump(f, dead); }, D * .2);
       var part = two ? Math.round(f.hDealt * .45) : 0;
-      if (two) at(function () { sfx('fhit'); blow(part, true); setBars(Math.max(1, prev.bossHp - part), cur.h, f.shield); }, HIT);
+      if (two) at(function () { sfx('fhit', { soft: 1 }); buzz(10); blow(part, true); setBars(Math.max(1, prev.bossHp - part), cur.h, f.shield); }, HIT);
       at(function () {
         var hitHp = Math.max(dead && !f.pDealt ? 0 : 1, prev.bossHp - f.hDealt);
         if (f.pDealt > 0) at(function () { petPop(f); if (BO) BO.kick(.8, -.6, .3); setBars(dead ? 0 : Math.max(0, prev.bossHp - f.hDealt - f.pDealt), cur.h, f.shield); if (dead) kill(); }, D * .15);
         if (dead && !f.pDealt) hitHp = 0;
-        if (f.hDealt > 0) { if (!dead || f.pDealt) sfx(f.hCrit ? 'fcrit' : 'fhit'); if (f.hCrit) buzz(20); } else if (f.hAbsorbed > 0) sfx('fblock'); else sfx('fmiss');
+        if (f.hDealt > 0) { if (!dead || f.pDealt) sfx(f.hCrit ? 'fcrit' : 'fhit'); buzz(f.hCrit ? [28, 20, 40] : 14); } else if (f.hAbsorbed > 0) sfx('fblock'); else sfx('fmiss');
         var p = where();
         if (f.hDealt > 0) blow(f.hDealt - part);
         else if (f.hAbsorbed > 0) { pop('blk', 'BLOCKED', boss, 0, 10); star(p.x, p.y, 120, '#7fd8ff'); sparks(p.x, p.y, 10, 3.1, '#7fd8ff', 90); bit('bt-aegis', p.x, p.y, [{ transform: 'translate(-50%,-50%) scale(.8)', opacity: .9 }, { transform: 'translate(-50%,-50%) scale(1.08)', opacity: 0 }], { duration: 420 / speed, easing: 'ease-out' }); stop(50); if (BO) BO.kick(.3, -.2, 0); }
@@ -295,7 +299,7 @@ var BATTLE = (function () {
       at(function () {
         var mid = Math.max(0, f.heroHp - (f.healed || 0)), h = box(hero), hx = h.x + h.w * .55, hy = h.y + h.h * .42;
         if (f.bTaken > 0) {
-          sfx('fhurt', { crit: f.bCrit }, !f.bCrit); if (f.bCrit) buzz(34);
+          sfx(big || !HE ? 'fhurt' : 'fguard', { crit: f.bCrit }); if (f.bCrit) buzz(34);
           if (big || !HE) { if (f.end !== 'hero') act('hurt', D * .5); hitFlash(hero); star(hx, hy, f.bCrit ? 170 : 110, '#ff6a5a'); sparks(hx, hy, f.bCrit ? 16 : 8, 2.7, '#ff7a5a', 100); recoil(hero, f.bCrit ? -30 : -18, f.bCrit ? 4 : 0); dust(h.x + h.w * .4, h.y + h.h * .97, 4, 34); stop(f.bCrit ? 90 : 40); }
           else { star(hx + h.w * .14, hy, 84, '#ffe6b0'); sparks(hx + h.w * .14, hy, 10, -.6, '#ffd98a', 80); recoil(hero, -11, 0); stop(30); }
           pop(f.bCrit ? 'hcrit' : 'hdmg', (f.bCrit ? 'CRIT ' : '') + '-' + fn(f.bTaken), hero, 0, -4);
