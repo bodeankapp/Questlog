@@ -146,6 +146,7 @@ function render(){
   introCheck();
   if(typeof newPaint==='function')newPaint();
   draftKeep();if(typeof updHold==='function')updHold();
+  if(typeof bkNote==='function')bkNote();
   ui.flash=false;
   if(ui.focusPj){var fp=document.getElementById(ui.focusPj);if(fp)fp.focus();ui.focusPj=null;}
   if(ui.focusTsub){var ti2=document.getElementById('tsub-in');if(ti2)ti2.focus();ui.focusTsub=null;}
