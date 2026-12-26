@@ -111,6 +111,11 @@ var SND=(function(){
     /* the companion: a yelp as it jumps, a light tap o.at ms later when it lands */
     fpet:function(P,t,o){var p=pv(o.v),h=t+(o.at||0)/1000;if(o.vox==='bird'){chirp(P,t,0.6,1050*p,1650*p,0.055);chirp(P,t+0.075,0.7,1250*p,1950*p,0.06);}else if(o.vox==='big')growl(P,t,0.15,170*p,250*p,0.55);else{chirp(P,t,0.75,420*p,690*p,0.05,'sawtooth');chirp(P,t+0.055,0.5,680*p,480*p,0.06,'sawtooth');}
       knock(P,h,0.45,1.5*p);thump(P,h,0.4,240*p);pluck(P,h,[81,83,86,78][(o.v|0)%4],0.5);},
+    /* the boss takes a breath before a heavy blow */
+    froar:function(P,t,o){var p=pv(o.v);growl(P,t,o.long?0.75:0.3,(o.long?84:120)*p,(o.long?170:200)*p,o.long?1:0.6);if(o.long){boom(P,t+0.05,0.5);growl(P,t+0.5,0.45,170*p,92*p,0.8);}},
+    fdash:function(P,t,o){whoosh(P,t,0.12,500*pv(o.v),1500,0.35);},
+    fslam:function(P,t,o){boom(P,t,0.9);thump(P,t,1,80*pv(o.v));knock(P,t+0.03,0.6,0.5);},
+    fbolt:function(P,t,o){var p=pv(o.v);chirp(P,t,0.5,300*p,1100*p,0.16,'sawtooth');whoosh(P,t,0.2,600,2400,0.4);},
     fpotion:function(P,t){[[0,330,470],[0.09,390,560],[0.18,470,700]].forEach(function(x){chirp(P,t+x[0],0.7,x[1],x[2],0.06,'sine');});[74,78,81].forEach(function(m,i){bell(P,t+0.27+i*0.06,m,0.8,0.4);});},
     /* THE KILL: the last blow, cut off dead; nothing; it cracks; o.B ms later it breaks apart */
     kill:function(P,t,o){var big=o.big|0,B=(o.B||900)/1000,f=(o.freeze||240)/1000,b=P.bus,x=P.ctx.createGain(),i,n=7+big*2;x.gain.setValueAtTime(1,Math.max(0,t));x.gain.setValueAtTime(1,Math.max(0,t+0.11));x.gain.linearRampToValueAtTime(0,Math.max(0.01,t+0.15));x.connect(P.dry);P.bus=x;if(B>0.3){DEF.fcrit(P,t,{v:0});P.bus=b;
@@ -125,7 +130,7 @@ var SND=(function(){
       boom(P,E,0.9+g*0.12);chord(P,E,[62,66,69,74,78],50,g?1.35:1.05,1.3,{open:2600,choir:[0.25,0.6,1][g]});[74,78,81].forEach(function(m,i){bell(P,E+i*0.03,m,2,0.4);});shimmer(P,E+0.22,g?9:6,0.075,0.2,86);},
     /* not a sad one: the motif asks a question and leaves the door open */
     defeat:function(P,t){lead(P,t,DEFEAT,0.62,{pluck:0.7,bell:0.6,horn:0.22,last:0.8});pad(P,t,[57,62,69],0.55,0.5,1000);pad(P,t+1.5*BEAT,[55,62,69],1.1,0.6,1100);bell(P,t+3.1*BEAT,81,1.2,0.22);}});
-  var GAIN={fhit:0.72,fcrit:0.52,fhurt:0.8,fmiss:1.2,fblock:1.15,frage:0.5,fphase:0.5,fpet:0.36,fpotion:0.42,kill:0.8,victory:0.8,defeat:0.6,motif:[0.54,0.61,0.68,0.76,0.86,0.96],level:0.76,finale:0.88,theme:0.88,land:0.45,tick:0.6};
+  var GAIN={fhit:0.72,fcrit:0.52,fhurt:0.8,fmiss:1.2,fblock:1.15,frage:0.5,fphase:0.5,fpet:0.36,fpotion:0.42,froar:0.5,fdash:0.5,fslam:0.6,fbolt:0.4,kill:0.8,victory:0.8,defeat:0.6,motif:[0.54,0.61,0.68,0.76,0.86,0.96],level:0.76,finale:0.88,theme:0.88,land:0.45,tick:0.6};
   function gainOf(n,o){var g=GAIN[n==='chest'||n==='open'?'motif':n]||0.7;return typeof g==='number'?g:g[o.r|0];}
   function schedule(ctx,name,o,t0){o=o||{};var P=player(ctx,gainOf(name,o),name==='tick'||/^f[a-z]+$/.test(name)&&name!=='finale'?0.12:0.32+0.04*(o.r|0));P.t0=t0;DEF[name](P,t0,o);return P;}
 

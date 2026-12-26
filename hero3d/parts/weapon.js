@@ -231,13 +231,19 @@ function bow({r,P,seed}){const sd=seed%53,o=[],fl=[],H=[.78,.80,.84,.86,.98,.90]
     if(r===3)[[-.07,.28,-.20,.44],[-.0,.50,-.09,.68]].forEach(a=>o.push(mesh(sheet([[[a[0],s*(a[1]-.06)],[a[0]+.02,s*(a[1]+.07)]],[[a[2],s*a[3]],[a[2]+.005,s*(a[3]+.01)]]],[.04,.004]),P.edge,{kind:'metal'})));
     if(r===4)[[-.06,.20,-.26,.36],[-.05,.30,-.24,.50],[-.03,.40,-.17,.62]].forEach((a,i)=>o.push(mesh(sheet([[[a[0],s*(a[1]-.05)],[a[0]+.02,s*(a[1]+.06)]],[[a[2],s*a[3]],[a[2]+.005,s*(a[3]+.01)]]],[.04,.004]),i%2?P.trim:P.guard,{kind:'metal'})));
     if(r===5){[[-.07,.24,-.23,.34],[-.05,.38,-.20,.54],[.06,.56,-.03,.76]].forEach(a=>o.push(mesh(sheet([[[a[0],s*(a[1]-.06)],[a[0]+.02,s*(a[1]+.07)]],[[a[2],s*a[3]],[a[2]+.005,s*(a[3]+.01)]]],[.045,.004]),P.trim,{kind:'metal'})));o.push(...crack([[-.02,s*.16,.5],[-.045,s*.28],[-.02,s*.42],[.09,s*.60,.3]],.010,.068,P));}});
-  o.push(mesh(line([[tip[0],tip[1]],[tip[0],-tip[1]]],lit?.011:.009,.006),r===5?'#ffb040':r===3?'#d79bff':r===4?'#ffe9a0':'#e6dcc0',{kind:lit?'glow':'matte'}),mesh(bar([[tip[0],tip[1]],[tip[0],-tip[1]]],.007,.009),r===5?'#ff7a2a':r===3?'#b06cff':r===4?'#ffd35a':'#cbbf9d',{kind:lit?'glow':'matte'}),...grip(-.13,.13,.062,P,{turns:4}));
+  /* the string stands loose from the bow: it bends to the hand that draws it, with an arrow on it (act.js) */
+  const sc=[r===5?'#ffb040':r===3?'#d79bff':r===4?'#ffe9a0':'#e6dcc0',r===5?'#ff7a2a':r===3?'#b06cff':r===4?'#ffd35a':'#cbbf9d'],half=()=>group(bake(group(mesh(line([[0,0],[0,1]],lit?.011:.009,.006),sc[0],{kind:lit?'glow':'matte'}),mesh(bar([[0,0],[0,1]],.007,.009),sc[1],{kind:lit?'glow':'matte'})))),up=live(half()),lo=live(half()),
+    ar=live(group(bake(group(mesh(bar([[0,0],[0,1.16]],.013,.013),r===5?'#5c1f1a':C.wood),mesh(sheet([[[-.045,1.12],[.045,1.12]],[[-.002,1.30],[.002,1.30]]],[.03,.004]),P.edge,{kind:'metal'}),...[0,Math.PI/2].map(ry=>mesh(sheet([[[-.05,.06],[0,.03],[.05,.06]],[[-.045,.26],[0,.24],[.045,.26]]],[.004,.004]),'#e2d3ae',{rot:[0,ry,0]}))))));ar.visible=false;fl.push(up,lo,ar);
+  /* they hang from the hand, so places on the bow are first turned into places on the hand: wp = {o, q, k} of the bow in it */
+  const hang=(v,w)=>v.clone().multiplyScalar(w.k).applyQuaternion(w.q).add(w.o),str={tip,set(n,w){const N=n||V(tip[0],0,0);[[up,1],[lo,-1]].forEach(([g,k])=>{const a=V(tip[0],tip[1]*k,0),d=N.clone().sub(a),q=g.children[0];g.position.copy(hang(a,w));q.scale.set(1,d.length(),1);q.quaternion.setFromUnitVectors(UP,d.normalize());});},
+    arrow(n,w){ar.visible=!!n;if(!n)return;ar.position.copy(hang(n,w));ar.children[0].quaternion.setFromUnitVectors(UP,V(0,.05,.07).sub(n).normalize());}};
+  o.push(...grip(-.13,.13,.062,P,{turns:4}));
   if(r)[1,-1].forEach(s=>o.push(stone(P,.05,1.4,{at:[-.03,s*.20,.05]})));
   if(r===5){[[-.20,.36],[-.17,-.30],[-.14,.56],[-.10,-.52],[.27,.88],[.0,.72]].forEach(([x,y],i)=>fl.push(flame([x,y,0],[x>0?.2:-.5,1,0],.065,.22+(i%2)*.06,sd+i)));fl.push(sparks([-.05,.2,0],.6,4,'#ffb040',sd));}
   /* quiver: leather tube with a rim, four fletched arrows */
   const Q=[mesh(tube([[-.34,.085],[-.30,.10],[.16,.125],[.22,.12]],7),r===5?P.blade:r===4?P.wrap:P===PAL[0]?C.leather:P.wrap,{jit:.15}),mesh(tube([[.15,.142],[.22,.142]],7),P.trim,{kind:'metal'}),mesh(tube([[-.24,.115],[-.18,.118]],7),P.trim,{kind:'metal'}),mesh(tube([[.215,.11],[.222,.11]],6),'#1a130d')];
   [[-.05,.03,.50,.10],[.05,.04,.56,-.07],[.0,-.05,.46,.0]].forEach(([x,z,h,a],i)=>{const g=[mesh(bar([[0,.10],[0,h]],.016,.016),r===5?'#5c1f1a':C.wood),...[0,Math.PI/2].map(ry=>mesh(sheet([[[-.055,h-.12],[0,h-.16],[.055,h-.12]],[[-.06,h+.03],[0,h-.02],[.06,h+.03]]],[.004,.004]),['#e2d3ae','#e2d3ae',r===0?'#b8a27a':P.gem][i],{kind:r===5&&i===2?'glow':'matte',rot:[0,ry,0]}))];Q.push(place(group(...g),[x,0,z],[0,i,a]));});
-  return {o,fl,hold:GRIP.bow,left:true,back:place(group(...Q),[-.25,.17,-.13],[-.12,0,.46])};}
+  return {o,fl,hold:GRIP.bow,left:true,str,back:place(group(...Q),[-.25,.17,-.13],[-.12,0,.46])};}
 
 /* ---- pen: a fountain pen the size of a war club, or a great quill ---- */
 function pen({r,P,seed,name}){const sd=seed%47,o=[],fl=[],quill=/quill/.test(name.toLowerCase()),dark='#1c1822',nibC=r===0?'#a9adb0':r===1?'#c9ab5c':r===2?'#d8e6ee':r===3?'#cfc6e2':r===4?'#f0b83c':'#57434a';
@@ -283,7 +289,8 @@ const GRIP={
  spear:{at:[-.90,1.66,.42],el:[-1.1,1.3,-.6],dir:[-.062,1,.03],face:[0,0,1]},
  staff:{at:[-.90,1.66,.42],el:[-1.1,1.3,-.6],dir:[-.062,1,.03],face:[0,0,1]},
  wand:{at:[-.66,1.86,.62],el:[-1.1,1.3,-.5],dir:[-.42,.86,.28],face:[0,0,1]},
- bow:{at:[.86,1.56,.50],el:[1.1,1.4,-.6],dir:[.10,1,0],face:[0,0,1]},
+ /* bow: carried low at his side, the string on HIS side and the belly of the bow towards the enemy, upper limb leaning forward */
+ bow:{at:[.84,1.56,.46],el:[1.2,1.5,-.6],dir:[.20,.94,.26],face:[.62,0,-.78],pic:{at:[.86,1.56,.50],el:[1.1,1.4,-.6],dir:[.10,1,0],face:[0,0,1]}},
  pen:{at:[-.70,1.4,.16],hang:[-.27,-.96,.06],el:[-2.2,1.7,-.7],dir:[-.40,-.75,.52],face:[.3,0,.6],tilt:.26,pic:{at:[-.74,1.66,.54],el:[-1.1,1.3,-.6],dir:[-.30,.95,.06],face:[0,0,1]}},
  quill:{at:[-.74,1.62,.54],el:[-1.1,1.3,-.6],dir:[-.22,.97,.06],face:[0,0,1]}};
 const Q=()=>new THREE.Quaternion(),DOWN=V(0,-1,0),UP=V(0,1,0);
@@ -327,7 +334,7 @@ export function wield(w,{dx=0}={}){const s=w.left?'L':'R',W=group(...w.o,...w.fl
   let J0=null,HQ=null;const fires=[...w.fl,...(w.swing||[])],tmp=Q(),e=new THREE.Euler();
   const add={['hand'+s]:[W]};if(w.back)add.back=[w.back];
   return {add,hide:[],grips:w.hold.off?['L','R']:[s],
-    pose(J,f){const {hq,w:wq}=carry(J,s,{...w.hold,at:[w.hold.at[0]+dx,w.hold.at[1],w.hold.at[2]]},W,f,!!w.lock);J0=J;if(w.lock)HQ=hq;const inv=wq.clone().invert(),up=UP.clone().applyQuaternion(inv);
+    pose(J,f){const {hq,w:wq}=carry(J,s,{...w.hold,at:[w.hold.at[0]+dx,w.hold.at[1],w.hold.at[2]]},W,f,!!w.lock);J0=J;/* for act.js: which hand, where the grip is and which way the weapon points, all seen from that hand */Object.defineProperty(J,'wp',{configurable:true,value:{s,at:V(...HOLD).multiplyScalar(f.hn),axis:V(0,w.hang?-1:1,0).applyQuaternion(W.quaternion),side:V(1,0,0).applyQuaternion(W.quaternion),q:W.quaternion.clone(),k:W.scale.x*f.hn,o:W.position.clone().multiplyScalar(f.hn),str:w.str}});if(w.lock)HQ=hq;const inv=wq.clone().invert(),up=UP.clone().applyQuaternion(inv);
       /* fire and sparks always rise, whichever way the weapon points */
       w.fl.forEach(f=>{if(f.userData.out)f.quaternion.setFromUnitVectors(UP,V(...f.userData.out).normalize().multiplyScalar(.55).add(up).normalize());else if(f.userData.sparks)f.quaternion.copy(inv);});
       (w.swing||[]).forEach(f=>{if(f.userData.out)f.quaternion.setFromUnitVectors(UP,V(...f.userData.out).normalize());});if(w.hang)w.hang.quaternion.copy(inv);},
@@ -337,6 +344,7 @@ export function wield(w,{dx=0}={}){const s=w.left?'L':'R',W=group(...w.o,...w.fl
         else if(u.spin)f.children[0].rotation.z=t*u.spin;});
       if(w.hang){if(!w.hang.userData.q)w.hang.userData.q=w.hang.quaternion.clone();e.set(Math.sin(t*1.3)*.05,0,Math.sin(t*1.05+.6)*.07);w.hang.quaternion.copy(w.hang.userData.q).multiply(tmp.setFromEuler(e));}
       /* planted weapons stay upright while the arm breathes */
+      if(w.str&&J0&&!J0.wp.busy){w.str.set(null,J0.wp);w.str.arrow(null);}
       if(HQ&&J0){tmp.copy(J0.hips.quaternion).multiply(J0.torso.quaternion).multiply(J0['arm'+s].quaternion).multiply(J0['fore'+s].quaternion).invert();J0['hand'+s].quaternion.copy(tmp.multiply(HQ));}}};}
 export function build(q){const r=Math.max(0,Math.min(5,q.r|0)),kind=MAKE[q.kind]?q.kind:'sword',P=PAL[r],w=MAKE[kind]({r,P,seed:q.seed||1,name:q.name||'',colors:q.colors||{}});if(q.pic&&w.hold.pic)w.hold=w.hold.pic;if(r===4)regal(kind,w,P,q.seed||1,q.name||'');
   /* the widest ones (fire, wings) are held a little closer, to stay in frame */return wield(w,{dx:(r===5?.09:r>=3?.04:0)*(w.left?0:kind==='hammer'||kind==='axe'?.5:1)});}

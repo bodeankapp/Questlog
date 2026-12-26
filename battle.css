@@ -83,3 +83,22 @@
 .lost .fw-boss{position:absolute!important;z-index:1;left:30%;right:0;top:4%;bottom:7%}.lost .fw-hero{left:3%;width:38%;height:56%;bottom:5%}.lost .fw-hero>img{filter:grayscale(.75) brightness(.7)}.lost .fw-pet{left:29%;height:30%;bottom:4%}
 .fres.lost h2{color:var(--fg);font-size:38px}
 .fw-left{width:min(230px,80%);height:10px;margin:4px 0 2px;border-radius:6px;overflow:hidden;background:rgba(128,128,128,.28)}.fw-left i{display:block;height:100%;border-radius:6px;background:var(--acc)}
+
+/* the living fight (app-arena.js, battle.js) */
+.a-cam{position:absolute;inset:0;will-change:transform}
+.a-live{position:absolute;pointer-events:none;z-index:2}.a-hero.has3d>.a-h3d,.a-hero.has3d>svg,.a-boss.haswarp>.bimg{visibility:hidden}
+.a-warp{position:absolute;max-width:none;pointer-events:none}
+.arena.lv .a-boss{animation:none;filter:none}.arena.lv .a-hero,.arena.lv .a-pet{animation:none}
+.arena.lv .a-hsh{opacity:0}
+.bt-dash{position:absolute;width:20px;height:3px;margin:-1.5px 0 0;border-radius:2px;transform-origin:0 50%}
+.bt-star{position:absolute;background:currentColor;clip-path:polygon(50% 0,56% 40%,86% 14%,61% 45%,100% 50%,61% 55%,86% 86%,56% 60%,50% 100%,44% 60%,14% 86%,39% 55%,0 50%,39% 45%,14% 14%,44% 40%)}
+.bt-dust{position:absolute;width:34px;height:22px;border-radius:50%;background:radial-gradient(closest-side,rgba(214,200,186,.75),transparent)}
+.bt-ring,.bt-roar{position:absolute;box-sizing:border-box;border-radius:50%;border:5px solid #fff}
+.bt-roar{width:300px;height:300px;border:3px solid color-mix(in srgb,var(--acc) 40%,#fff)}
+.bt-orb{position:absolute;border-radius:50%;background:radial-gradient(closest-side,#fff 22%,currentColor 48%,transparent)}
+.bt-arrow{position:absolute;width:46px;height:3px;margin:-1.5px 0 0 -23px;border-radius:2px;background:linear-gradient(90deg,transparent,#fff 60%,#ffe2a0);box-shadow:0 0 8px #ffe2a0}
+.bt-claw{position:absolute;width:9px;border-radius:50%;background:linear-gradient(#fff0,#fff 30%,#ff8a7a 70%,#fff0);box-shadow:0 0 10px #ff5a4a}
+.bt-aegis{position:absolute;width:210px;height:210px;border-radius:50%;border:3px solid #7fd8ff;background:radial-gradient(closest-side,transparent 55%,rgba(127,216,255,.4))}
+.bt-em{position:absolute;bottom:-6px;width:4px;height:4px;border-radius:50%;background:color-mix(in srgb,var(--acc) 60%,#fff);box-shadow:0 0 6px var(--acc);animation:btem 4s linear infinite}
+@keyframes btem{0%{transform:none;opacity:0}12%{opacity:.8}60%{opacity:.5}100%{transform:translate(22px,-420px);opacity:0}}
+.bt-hero .bt-fill.low{animation:btlow .7s ease-in-out infinite alternate}@keyframes btlow{to{filter:brightness(1.7)}}

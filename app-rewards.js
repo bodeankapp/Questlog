@@ -274,6 +274,6 @@ function fightBoss(i){var preL=lvl(),b=BOSS.BOSSES[i],hero=fightHero(),useH=stat
   var sd=res.win&&rz?setRiseWin(i):null;
   var modal={type:'fight',lv:preL,i:i,res:res,first:first&&!paid,rew:rew,chest:chest,sd:sd,risen:rz},ar=$('#arena'),done=function(){ui.modal=modal;ui.arena=null;TW.focus=twSlot(i);commit();}; /* the tower waits behind the window; after a first win the hero climbs once it closes */
   if(window.BATTLE&&ar&&res.frames&&res.frames.length){state.updatedAt=Date.now();save();ui.fighting=true;
-    var inst=BATTLE.play(ar,res.frames,{win:res.win,bossName:(rz?BOSS.risen(i):b).name,petName:hero.pet?hero.pet.name:'',pet:hero.pet?petFight():null,big:fightBig(i),onDone:function(){ui.fighting=false;try{if(inst)inst.destroy();}catch(e){}done();}});return;}
+    var inst=BATTLE.play(ar,res.frames,{live:1,seed:i,acc:bacc(i),win:res.win,bossName:(rz?BOSS.risen(i):b).name,petName:hero.pet?hero.pet.name:'',pet:hero.pet?petFight():null,big:fightBig(i),onDone:function(){ui.fighting=false;try{if(inst)inst.destroy();}catch(e){}done();}});return;}
   done();}
 
