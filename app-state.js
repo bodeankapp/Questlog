@@ -214,6 +214,7 @@ function normalize(r){var s=JSON.parse(JSON.stringify(r));
   if(!s.opn||typeof s.opn!=='object'){var ol=BOSS.levelFor(+s.xp||0,99);s.opn=ol>=8?{shop:1,forge:1}:ol>=5?{shop:1}:{};
     var od=BOSS.ORDER.filter(function(b){return !BOSS.BOSSES[b].beyond;}),hi=-1;od.forEach(function(b,k){if(s.bossesDefeated.indexOf(b)>=0)hi=k;});
     od.slice(0,Math.max(0,hi)).forEach(function(b){if(s.bossesDefeated.indexOf(b)>=0||s.bossPaid.indexOf(b)>=0||BOSS.BOSSES[b].tier!=='minor')return;s.bossesDefeated.push(b);if(!Array.isArray(s.bossChests))s.bossChests=[];s.bossChests.push({id:'bcm'+b,boss:b,kind:'minor',m:null});delete s.climb;});}
+  bossGaps(s);
   if(typeof s.lightShown!=='number')s.lightShown=Array.isArray(s.bossesDefeated)?s.bossesDefeated.length:0;
   if(!(Number.isInteger(s.climb)&&s.climb>=0&&s.climb<=BOSS.BOSSES.length))delete s.climb; /* the floor where the hero was last seen, see app-tower.js. Older saves start on their own floor */
   if(!Array.isArray(s.events))s.events=[];s.events=s.events.filter(function(e){return e&&e.title&&/^\d{4}-\d{2}-\d{2}$/.test(e.date||'');}).map(function(e){return {id:e.id||rid(),title:String(e.title),date:e.date,time:/^\d{2}:\d{2}$/.test(e.time||'')?e.time:'',done:!!e.done,note:e.note||'',uid:e.uid||'',src:e.src==='google'?'google':'',sh:Math.max(0,+e.sh||0),shDay:e.shDay||'',gold:Math.max(0,+e.gold||0),gxp:Math.max(0,+e.gxp||0),gxpDay:e.gxpDay||'',mins:Math.min(1440,Math.max(0,Math.round(+e.mins||0))),tmin:Math.min(600,Math.max(0,Math.round(+e.tmin||0)))};});
@@ -235,6 +236,9 @@ function normalize(r){var s=JSON.parse(JSON.stringify(r));
 /* Saving safely: a save the app cannot read is never replaced by a blank hero without a copy, a blank hero is never
    written over saved progress, and the last good save is kept under KEY+'-bak' to restore from when the main copy is missing or unreadable. */
 var BAK=KEY+'-bak',SAVE={bakAt:0,restored:false};
+/* v226: a small boss he beat before (bossPaid) that now stands below his highest beaten one is beaten. v216 moved the floors and left these out, so somebody on floor 17 fell back to 16. No second reward */
+function bossGaps(s){var od=BOSS.ORDER.filter(function(b){return !BOSS.BOSSES[b].beyond;}),hi=-1,n=0;od.forEach(function(b,k){if(s.bossesDefeated.indexOf(b)>=0)hi=k;});
+  od.slice(0,Math.max(0,hi)).forEach(function(b){if(s.bossesDefeated.indexOf(b)<0&&s.bossPaid.indexOf(b)>=0&&BOSS.BOSSES[b].tier==='minor'){s.bossesDefeated.push(b);n++;}});if(n)delete s.climb;return n;}
 function saveBlank(s){return !s||typeof s!=='object'||(!(+s.totalCompleted)&&!((s.activity||[]).length)&&!s.onb&&!s.tourDone);}
 function lsPut(k,t){try{localStorage.setItem(k,t);return true;}catch(e){return false;}}
 function readSave(k){var t=null;try{t=localStorage.getItem(k);}catch(e){return {err:e};}if(!t)return {raw:null};

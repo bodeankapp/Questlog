@@ -52,6 +52,13 @@ function snapTake(){var t=today();if(NV.snapDay===t||clFreshState(state))return;
       put=function(name){return FS.writeFile({path:'Herobit/'+name+tag+'.json',data:data,directory:'DOCUMENTS',encoding:'utf8',recursive:true});};
     /* after a reinstall Android no longer lets the app overwrite its old files, so it writes new names instead */
     put('backup-'+wd).catch(function(){var id=localStorage.getItem('ql-bkid');if(!id){id=Math.random().toString(36).slice(2,6);try{localStorage.setItem('ql-bkid',id);}catch(e){}}return put('backup-'+wd+'-'+id);}).catch(function(){});}}
+/* v226, once: a beaten boss stays beaten. Bosses that a daily backup of this same hero knows as beaten and that are gone now come back. It only ever adds; no second rewards.
+   The same hero = shares a habit or quest with him and was not further than he is now. Backups from before the reset of 18 December (bossReset1) don't count */
+function bossBack(){if(state.bossBk||clFreshState(state)||CL.choice)return Promise.resolve(0);var me=state;
+  return Promise.all(snapList().map(function(x){return clUnpack(x.p).catch(function(){return null;});})).then(function(l){if(state!==me)return 0;var ids={},n=0;state.quests.forEach(function(q){ids[q.id]=1;});
+    l.forEach(function(o){if(!o||!o.bossReset1||!Array.isArray(o.bossesDefeated)||!Array.isArray(o.quests)||(+o.totalCompleted||0)>state.totalCompleted||!o.quests.some(function(q){return q&&ids[q.id];}))return;
+      o.bossesDefeated.forEach(function(b){if(!Number.isInteger(b)||!BOSS.BOSSES[b]||state.bossesDefeated.indexOf(b)>=0)return;state.bossesDefeated.push(b);if(state.bossPaid.indexOf(b)<0)state.bossPaid.push(b);n++;});});
+    state.bossBk=1;if(n){delete state.climb;bossGaps(state);state=normalize(state);state.updatedAt=Date.now();}save();if(n&&!ui.fighting&&!ui.modal){render();toast('The bosses you beat are back.');}return n;}).catch(function(){return 0;});}
 /* Documents copies only on Android 11 and newer: older versions would ask for storage permission */
 function docsOk(){var m=/Android (\d+)/.exec(navigator.userAgent||'');return !!(nPlug('Filesystem')&&m&&+m[1]>=11);}
 function snapRestore(i){var s=snapList()[i];if(!s)return;clUnpack(s.p).then(function(o){if(!o||!Array.isArray(o.quests)){toast('That backup could not be read.');return;}state=normalize(o);state.updatedAt=Date.now();ui.seenLv=lvl();ui.snapAsk=null;save();applyTheme();render();toast('Restored your progress from '+dayLabel(s.d,true)+'.');});}
