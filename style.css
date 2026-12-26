@@ -1528,3 +1528,5 @@ span.lockc{padding:0;text-align:left}
 :root[data-ui] .stage3d.hstage.wpn{--side-l:122px}.hstage.solo.wpn .v3host{padding-left:calc(max(0px,var(--hsp)) + 72px)}
 /* the top of that sky sinks into the dark, so its reflection is never seen */
 .hs-sh{background:linear-gradient(180deg,rgba(8,7,18,.96),rgba(8,7,18,.8) calc(var(--mh,0px)*.6),rgba(8,7,18,.42) calc(var(--mh,0px) + 16px),transparent calc(var(--mh,0px)*.5 + 76px + var(--st,0px))),linear-gradient(0deg,rgba(8,7,18,.72),rgba(8,7,18,.4) 40px,transparent 84px)}
+/* the title he wears, under his name on Home too */
+.who .hs-ttl{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:1.25}.who:has(.hs-ttl) :is(.hname,.small){line-height:1.2}
