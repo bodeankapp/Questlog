@@ -14,6 +14,12 @@ const wide=[];for(const [t,s] of [['home',''],['plan',''],['hero',''],['hero','s
 console.log('pages:',wide.join()||'all fit','| 3D hero',await p.evaluate(()=>viewerOk()));
 await p.evaluate(()=>{ui.tab='hero';ui.sub='';ui.sk='lv';ui.modal={type:'item',id:'e:chest'};render();});await p.waitForTimeout(900);await shot(p,'4-item');
 console.log('item window:',await p.evaluate(()=>{const w=document.querySelector('.modal .gx');return !!w&&w.scrollWidth<=w.clientWidth;}));
+await p.evaluate(()=>{ui.modal=null;ui.tab='more';ui.sub='settings';render();});await p.touchscreen.tap(200,60);await p.waitForTimeout(900);
+console.log('sound after a tap:',await p.evaluate(()=>SND.A.ctx?SND.A.ctx.state:'none'));
+console.log('put to sleep, next tap:',await p.evaluate(()=>SND.A.ctx.suspend().then(()=>SND.A.ctx.state)),await p.touchscreen.tap(200,60).then(()=>p.waitForTimeout(900)).then(()=>p.evaluate(()=>SND.A.ctx.state)));
+await p.evaluate(()=>{const c=SND.A.ctx;window.__old=c;return c.suspend().then(()=>{c.resume=()=>new Promise(()=>{});});});await p.touchscreen.tap(200,60);await p.waitForTimeout(900);await p.touchscreen.tap(200,60);await p.waitForTimeout(900);
+console.log('stuck, fresh one:',await p.evaluate(()=>SND.A.ctx!==window.__old&&SND.A.ctx.state));
+console.log('silent row:',await p.evaluate(()=>{if(!navigator.audioSession)Object.defineProperty(navigator,'audioSession',{value:{type:'auto'},configurable:true});render();const b=()=>document.querySelector('[data-act=snd-loud]'),r=[b().getAttribute('aria-checked')];b().click();r.push(b().getAttribute('aria-checked'),navigator.audioSession.type);b().click();r.push(b().getAttribute('aria-checked'),navigator.audioSession.type);return r.join();}));await shot(p,'4-sound');
 console.log('fight sounds:',await p.evaluate(()=>{const C=window.OfflineAudioContext||window.webkitOfflineAudioContext;return SND.load(new C(2,44100,44100));}));
 await p.evaluate(()=>{ui.modal=null;ui.tab='dungeon';ui.arena=nextBoss();render();});await p.waitForTimeout(900);await p.evaluate(()=>{fightBoss(ui.arena);});await p.waitForTimeout(2600);await shot(p,'5-fight');
 console.log('fight:',await p.evaluate(()=>!!document.querySelector('.bt-layer')));await p.waitForFunction(()=>!ui.fighting,null,{timeout:90000}).catch(()=>{});await p.waitForTimeout(1500);await shot(p,'6-after');console.log('fight ends:',await p.evaluate(()=>!ui.fighting));

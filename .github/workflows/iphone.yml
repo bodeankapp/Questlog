@@ -23,7 +23,7 @@ jobs:
           npx playwright install --with-deps webkit
       - run: |
           ENGINE=webkit SHOTS=shots node tests/iphone.test.js | tee out.txt
-          grep -q 'errors \[\]' out.txt && grep -q 'pages: all fit' out.txt && grep -q 'fight ends: true' out.txt
+          grep -q 'errors \[\]' out.txt && grep -q 'pages: all fit' out.txt && grep -q 'fight ends: true' out.txt && grep -q 'silent row: false,true,playback,false,ambient' out.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: iphone, path: shots }

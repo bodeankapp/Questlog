@@ -177,11 +177,15 @@ var SND=(function(){
   /* ---- live playing ---- */
   var A={ctx:null,sleep:0,live:[],n:0};
   function on(){return typeof state!=='undefined'&&!!state&&state.snd!==false;}
+  function ios(){return typeof isIos==='function'&&isIos();}
+  /* iPhone: mix with other apps and stay quiet when the phone is on silent. Who wants sound on silent too can choose that, but Apple then pauses other music */
+  function loud(){try{return localStorage.getItem('ql-loud')==='1';}catch(e){return false;}}
+  function mode(){try{if(navigator.audioSession)navigator.audioSession.type=loud()?'playback':'ambient';}catch(e){}}
   function make(){if(A.ctx)return A.ctx;var C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
-    /* iPhone: mix with other apps and stay quiet when the phone is on silent */
-    try{if(navigator.audioSession)navigator.audioSession.type='ambient';}catch(e){}
+    mode();
     try{A.ctx=new C({latencyHint:'interactive'});kit(A.ctx);}catch(e){A.ctx=null;}return A.ctx;}
-  function rest(ms){clearTimeout(A.sleep);A.sleep=setTimeout(function(){var c=A.ctx;if(c&&c.state==='running')try{c.suspend().then(null,function(){});}catch(e){}},ms);}
+  /* an iPhone only wakes the sound at a touch, so there it stays awake long enough for a whole fight */
+  function rest(ms){if(ios())ms=Math.max(ms,45000);clearTimeout(A.sleep);A.sleep=setTimeout(function(){var c=A.ctx;if(c&&c.state==='running')try{c.suspend().then(null,function(){});}catch(e){}},ms);}
   /* wake the sound card a moment before it is needed, so the sound starts together with the picture */
   function warm(){if(!on()||document.hidden)return;var c=make();if(!c)return;if(!SM.p&&!A.lt)A.lt=setTimeout(function(){A.lt=0;load();},2500);try{if(c.state!=='running'){var p=c.resume();if(p&&p.then)p.then(null,function(){});}}catch(e){}if(!A.live.length)rest(4000);}
   /* o.t = performance.now() of the moment the animation started: a sound card that wakes up late joins in at the right place */
@@ -194,9 +198,16 @@ var SND=(function(){
   function stop(h,ms){if(!h||h.dead)return;if(!h.P){drop(h);return;}var t=A.ctx.currentTime,d=(ms||90)/1000;clearInterval(h.pump);h.P.q=[];h.P.fade.forEach(function(n){var g=n.gain;try{g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+d);}catch(e){}});clearTimeout(h.to);h.to=setTimeout(function(){drop(h);},d*1000+60);}
   function stopAll(ms){A.live.slice().forEach(function(h){stop(h,ms);});}
   document.addEventListener('visibilitychange',function(){if(document.hidden){A.live.slice().forEach(drop);if(A.ctx&&A.ctx.state==='running')try{A.ctx.suspend().then(null,function(){});}catch(e){}}});
-  /* the browser only allows sound after a touch: the first one wakes it, once */
-  ['pointerup','click','keydown'].forEach(function(n){document.addEventListener(n,function f(){if(A.ctx||!on())return;warm();},true);});
+  /* the browser only allows sound after a touch: the first one wakes it, once. An iPhone also puts it to sleep by itself (a call, another app),
+     so there every touch looks whether it is awake. Does it stay asleep after a touch, then the next one starts a fresh one */
+  function touch(){if(!on())return;if(!A.ctx)return warm();if(!ios()||A.ctx.state==='running')return;
+    if(A.bad){A.bad=0;var o=A.ctx;A.live.slice().forEach(drop);A.ctx=null;try{o.close().then(null,function(){});}catch(e){}}
+    warm();var c=A.ctx;if(!c)return;try{var s=c.createBufferSource();s.buffer=c.createBuffer(1,1,22050);s.connect(c.destination);s.start(0);}catch(e){}
+    clearTimeout(A.chk);A.chk=setTimeout(function(){if(A.ctx===c&&!document.hidden)A.bad=c.state==='running'?0:1;},700);}
+  ['pointerup','touchend','click','keydown'].forEach(function(n){document.addEventListener(n,touch,true);});
   /* Settings */
-  function card(){return setRow('Sounds','Chests, fights, level-ups and finished quests. Other music keeps playing.','<button class="jsw" role="switch" data-act="snd" aria-checked="'+on()+'" aria-label="Sounds"><i></i></button>');}
+  function card(){return setRow('Sounds','Chests, fights, level-ups and finished quests. Other music keeps playing.','<button class="jsw" role="switch" data-act="snd" aria-checked="'+on()+'" aria-label="Sounds"><i></i></button>')+
+    (on()&&ios()&&navigator.audioSession?setRow('Sound on silent too','Your iPhone mutes Herobit when it is on silent. Turn this on to hear it anyway. It pauses other music.','<button class="jsw" role="switch" data-act="snd-loud" aria-checked="'+loud()+'" aria-label="Sound on silent too"><i></i></button>'):'');}
+  document.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('[data-act="snd-loud"]'):null;if(!b||!state)return;try{localStorage.setItem('ql-loud',loud()?'0':'1');}catch(x){}mode();render();play('motif',{r:0});});
   document.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('[data-act="snd"]'):null;if(!b||!state)return;state.snd=!on();if(!on())stopAll(40);commit();if(on())play('motif',{r:0});var n=document.querySelector('[data-act="snd"]');if(n)n.focus({preventScroll:true});});
   return {on:on,load:load,play:play,stop:stop,stopAll:stopAll,warm:warm,card:card,VICTORY:VICTORY,VB:VB,DEFEAT:DEFEAT,schedule:schedule,pump:pump,BEAT:BEAT,CORE:CORE,ANSWER:ANSWER,LEVEL:LEVEL,THEME:THEME,THEME_END:THEME_END,A:A};})();
