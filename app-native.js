@@ -74,20 +74,35 @@ function nativeId(){var B=nPlug('AppBars');try{return B.info().then(function(r){
 function liveReady(){var U=nPlug('CapacitorUpdater');if(U)U.notifyAppReady().catch(function(){});}
 function updCheck(force){if(!isNative()){webCheck();return;}if(!navigator.onLine)return;var last=+(localStorage.getItem('ql-updchk')||0);if(!force&&Date.now()-last<10*60e3)return;
   try{localStorage.setItem('ql-updchk',String(Date.now()));}catch(e){}
-  Promise.all([fetch('https://api.github.com/repos/bodeankapp/Questlog/releases/tags/apk-latest').then(function(r){return r.ok?r.json():null;}),nativeId()]).then(function(res){var j=res[0],mine=res[1];if(!j)return;
-    var body=j.body||'',wm=/app version v(\d+)/.exec(body),nm=/Android part k([0-9a-f]+)/.exec(body),web=wm?+wm[1]:0;
+  Promise.all([updLatest(),nativeId()]).then(function(res){var j=res[0],mine=res[1],web=j?j.web:0;if(!j){updNote('Could not reach the update server');return;}
     if(!mine){if(web>APP_VER){NV.upd=web;render();updPop('apk',web);}return;}     /* an APK from before automatic updates */
-    var U=nPlug('CapacitorUpdater'),a=(j.assets||[]).filter(function(x){return x.name==='web.zip';})[0],sha=/web sha256 ([0-9a-f]{64})/.exec(body);
+    var U=nPlug('CapacitorUpdater');
     if(web<=APP_VER){updNote('Up to date');
       /* the content is new but the Android part is older: offer the new APK once, everything else keeps working without it */
-      if(nm&&nm[1]!==mine&&localStorage.getItem('ql-apk-asked')!==nm[1])updPop('apk',web,nm[1]);return;}
-    if(!U||!a||!sha){updNote('Version '+web+' is out, but it can\'t be downloaded automatically');return;}
-    var stamp=String(a.updated_at||a.id);if(localStorage.getItem('ql-live')===stamp){updPop('live',web,localStorage.getItem('ql-live-id')||'');updNote('Version '+web+' is ready. It switches over when you leave and reopen the app');return;}
-    updNote('Downloading version '+web+'…');
-    U.download({url:a.browser_download_url,version:'1.'+web+'.'+stamp.replace(/\D/g,''),checksum:sha[1]}).then(function(b){return U.next({id:b.id}).then(function(){return b.id;});})
-      .then(function(bid){try{localStorage.setItem('ql-live',stamp);localStorage.setItem('ql-live-id',bid||'');}catch(e){}updPop('live',web,bid);updNote('Version '+web+' is ready. It switches over when you leave and reopen the app');})
-      .catch(function(e){updNote('Download failed: '+String(e&&e.message||e).slice(0,120));});
+      if(j.native&&j.native!==mine&&localStorage.getItem('ql-apk-asked')!==j.native)updPop('apk',web,j.native);return;}
+    if(!U||!j.url||!j.sha){updNote('Version '+web+' is out, but it can\'t be downloaded automatically');return;}
+    if(localStorage.getItem('ql-live')===j.sha){updPop('live',web,localStorage.getItem('ql-live-id')||'');updNote('Version '+web+' is ready. It switches over when you leave and reopen the app');return;}
+    if(NV.dl===j.sha)return;NV.dl=j.sha; /* one at a time */
+    var name='1.'+web+'.'+parseInt(j.sha.slice(0,10),16),part=function(p){updNote('Downloading version '+web+(p?', '+p+'%':'…'));};part();
+    if(!NV.dlOn&&U.addListener){NV.dlOn=1;try{U.addListener('download',function(e){var p=Math.round(e&&e.percent||0);if(NV.dl&&p&&p%20===0&&p<100)part(p);});}catch(e){}}
+    updHave(U,name).then(function(b){return b||updGet(U,j,name);}).then(function(b){return U.next({id:b.id}).then(function(){return b.id;});})
+      .then(function(bid){NV.dl='';try{localStorage.setItem('ql-live',j.sha);localStorage.setItem('ql-live-id',bid||'');}catch(e){}updPop('live',web,bid);updNote('Version '+web+' is ready. It switches over when you leave and reopen the app');})
+      .catch(function(e){NV.dl='';updNote('Download failed: '+String(e&&e.message||e).slice(0,120));});
   }).catch(function(){updNote('Could not reach the update server');});}
+/* What is the newest version? Two places know, and the highest one counts. GitHub's own list only answers a limited number of times an hour per internet address,
+   and on mobile data thousands of phones share one: they got no answer and stayed behind. The small file on the branch "live" (tools/live.mjs) has no such trouble */
+var LIVE='https://raw.githubusercontent.com/bodeankapp/Questlog/live/latest.json',WEBZIP='https://github.com/bodeankapp/Questlog/releases/download/apk-latest/web.zip';
+function updLatest(){var get=function(u){return fetch(u,{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});};
+  return Promise.all([get(LIVE),get('https://api.github.com/repos/bodeankapp/Questlog/releases/tags/apk-latest')]).then(function(l){var a=l[0]&&l[0].web>0&&/^[0-9a-f]{64}$/.test(l[0].sha||'')?l[0]:null,j=l[1],b=null;
+    if(a)a.url=WEBZIP;
+    if(j){var t=j.body||'',w=/app version v(\d+)/.exec(t),n=/Android part k([0-9a-f]+)/.exec(t),s=/web sha256 ([0-9a-f]{64})/.exec(t),z=(j.assets||[]).filter(function(x){return x.name==='web.zip';})[0];if(w)b={web:+w[1],native:n?n[1]:'',sha:s?s[1]:'',url:z?z.browser_download_url:''};}
+    return a&&(!b||a.web>=b.web)?a:b;});}
+/* a download goes on when he leaves the app, but then nobody told the phone to use it, and the next time everything was fetched again. Now a finished one is picked up */
+function updHave(U,name){if(!U.list)return Promise.resolve(null);return Promise.resolve(U.list()).then(function(l){return ((l&&l.bundles)||[]).filter(function(b){return b.version===name&&/^(pending|success)$/.test(b.status);})[0]||null;}).catch(function(){return null;});}
+/* only the files that changed (1 to 2 MB) when the list of files is there; otherwise, or when that fails, the whole package (24 MB) */
+function updGet(U,j,name){var all=function(){return U.download({url:j.url,version:name,checksum:j.sha});};if(!j.files||!/^https:\/\/raw\.githubusercontent\.com\/bodeankapp\/Questlog\//.test(j.files))return all();
+  return fetch(j.files).then(function(r){if(!r.ok)throw new Error('no list');return r.json();}).then(function(f){if(f.web!==j.web||!f.list||f.list.length<50)throw new Error('bad list');
+    return U.download({url:j.url,version:name,manifest:f.list.map(function(x){return {file_name:x[0],file_hash:x[1],download_url:(x[2]?f.live:f.base)+x[0].split('/').map(encodeURIComponent).join('/')};})});}).catch(all);}
 /* the website: a tab that stayed open while a new version came out */
 function webCheck(){if(!navigator.onLine||!/^http/.test(location.protocol)||Date.now()-(NV.webAt||0)<60e3)return;NV.webAt=Date.now();
   fetch('sw.js?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){var m=/questlog-v(\d+)/.exec(t);if(m&&+m[1]>APP_VER)updPop('web',+m[1]);}).catch(function(){});}

@@ -300,13 +300,6 @@ function convertShards(id){var x=String(id).split(':'),n=+x[0],c=Math.max(1,x[1]
 function upRef(id){if(id.indexOf('e:')===0)return state.equipped[id.slice(2)]||null;var i=findBag(id);return i>=0?state.inventory[i]:null;}
 function upgradeItem(id){var r=upRef(id);if(!r||(r.up|0)>=3)return;var c=upCost(r);if(!shPay(upTier(r),c))return;shPut(r,upTier(r),c);
   r.up=(r.up|0)+1;toast(r.mythic?'It is now the '+resolveItem(r,lvl()).name:'Upgraded to +'+r.up);commit();}
-function upInfo(r,id){var n=Math.min(3,r.up|0),L=lvl(),cur=resolveItem(r,L),k,rows='',ik='u'+id;
-  if(!(ui.info&&ui.info[ik]))return '';
-  var fv=function(key,v){return key==='spd'?spdP(v):key==='crit'||key==='luck'?v.toFixed(1):fmtN(v);};
-  for(k=n+1;k<=3;k++){var c={},p;for(p in r)if(Object.prototype.hasOwnProperty.call(r,p))c[p]=r[p];c.up=k;var nx=resolveItem(c,L),
-    ch=SK.filter(function(x){return cur.stats[x];}).map(function(x){return SKL[x]+' '+fv(x,nx.stats[x]);}).join(' · '),cost=Math.max(1,Math.round(UPB[r.mythic?5:Math.max(0,LOOT.RARITIES.map(function(y){return y.id;}).indexOf(r.rarity))]*UPF[k-1]));
-    rows+='<div class="upi"><b>+'+k+'</b> <span>'+ch+'</span><small>Costs '+cost+' '+TIERN[k-1].toLowerCase()+' · stats +'+Math.round(UPG[k]*100)+'% in total</small></div>';}
-  return '<div class="infon upn" role="note">'+(n>=3?'This piece is fully upgraded. Stats are +'+Math.round(UPG[3]*100)+'% from the base.':'<div class="small muted">Stats after each upgrade (perks stay the same):</div><div class="upi"><b>Now</b> <span>'+SK.filter(function(x){return cur.stats[x];}).map(function(x){return SKL[x]+' '+fv(x,cur.stats[x]);}).join(' · ')+'</span></div>'+rows)+'<div class="small muted" style="margin-top:6px">Upgrades add to the base stats. Even a maxed piece stays weaker than the next rarity on average. Break gear you do not need to get shards.</div>'+prestigeInfo(r)+'</div>';}
 var PRESTIGE_COST=20;
 function prestigeItem(id){var r=upRef(id);if(!r||!r.mythic||!MYTHIC.canPrestige(r))return;if(lvl()<99){toast('Prestige unlocks at level 99');return;}
   if(!shPay(2,PRESTIGE_COST))return;
@@ -319,14 +312,18 @@ function prestigeInfo(r){if(!r.mythic||!MYTHIC.canPrestige(r))return '';
 function prestigeHtml(r,id){if(!r.mythic)return '';var d=MYTHIC.byId(r.mythic);if(!d||d.boss>=9)return '';
   if(!MYTHIC.canPrestige(r))return '<div class="small muted" style="margin-top:6px">Prestiged: this piece has the power of the final boss mythic.</div>';
   var ok=lvl()>=99;
-  if(!ok)return '<p class="small muted" style="margin:0 0 6px">Prestige opens at level 99.</p>';
-  return '<button class="btn sm'+(state.shards3>=PRESTIGE_COST?' pri':' ghost')+'" data-act="prestige" data-id="'+id+'" style="margin-top:6px">'+'Prestige · '+PRESTIGE_COST+' legendary'+'</button>';}
+  if(!ok)return ''; /* not before level 99 */
+  return '<button class="btn sm'+(state.shards3>=PRESTIGE_COST?' pri':' ghost')+'" data-act="prestige" data-id="'+id+'" style="margin-top:6px">'+'Prestige · '+PRESTIGE_COST+gemSvg(2,15)+'</button>'+prestigeInfo(r);}
 /* what the next upgrade changes: [[stat, now, then], ..], biggest first */
 function upSteps(r){var n=Math.min(3,r.up|0),L=lvl(),c={},p,a,b;if(n>=3)return [];for(p in r)if(Object.prototype.hasOwnProperty.call(r,p))c[p]=r[p];c.up=n+1;a=resolveItem(r,L).stats;b=resolveItem(c,L).stats;
   return ['atk','def','hp','spd','crit','luck'].filter(function(k){return (b[k]||0)>(a[k]||0)&&statV(k,a[k])!==statV(k,b[k]);}).map(function(k){return [k,a[k],b[k]];});}
-function upNext(r){var l=upSteps(r);return l.length?'<div class="upx" aria-label="After the next upgrade">'+l.map(function(x){return '<span>'+stI(x[0])+'<span class="num">'+statV(x[0],x[1])+'</span><i aria-hidden="true">\u2192</i><b class="num">'+statV(x[0],x[2])+'</b></span>';}).join('')+'</div>':'';}
-function upHtml(r,id){if(!unlocked('forge'))return '';var n=Math.min(3,r.up|0),pips='',i;for(i=0;i<3;i++)pips+='<i class="pip'+(i<n?' on':'')+'"></i>';
-  return upNext(r)+'<div class="row sp upr"><span class="pips" aria-label="Upgrade level '+n+' of 3">'+pips+infoBtn('u'+id)+'</span>'+(n>=3?'<span class="small muted">Max upgraded</span>':'<button class="btn sm'+(shHave(n)>=upCost(r)?' pri':' ghost')+'" data-act="upgrade" data-id="'+id+'">Upgrade +'+(n+1)+' · '+(shHave(n)>=upCost(r)?'':shHave(n)+' / ')+upCost(r)+gemSvg(n,14)+'</button>')+'</div>'+(n<3?swapBtn(n,upCost(r)):'')+upInfo(r,id)+prestigeHtml(r,id);}
+/* THE SHARD PART of the item window: your shards with the swaps between them, then two rows with one button each. what = left side, btn = right side */
+function skRow(what,btn){return '<div class="sk-r"><div>'+what+'</div>'+btn+'</div>';}
+function skBtn(act,id,label,ok,cost){return '<button class="btn'+(ok?' pri':'')+' sk-b" data-act="'+act+'" data-id="'+id+'"'+(ok?'':' disabled')+'><span>'+label+'</span><span class="sk-c num">'+cost+'</span></button>';}
+function skBar(){return '<div class="sk-w">'+[0,1,2].map(function(k){var c=CONV[k-1],ok=k&&shHave(k-1)>=c;return (k?'<button class="sk-x num" data-act="convert" data-id="'+(k-1)+':1"'+(ok?'':' disabled')+' aria-label="Swap '+c+' '+TIERN[k-1].toLowerCase()+' for 1 '+TIERN[k].toLowerCase().replace('shards','shard')+'">'+c+pdIcon('M9 6l6 6-6 6',2.6)+'1</button>':'')+'<span class="num" aria-label="'+shHave(k)+' '+TIERN[k].toLowerCase()+'">'+gemSvg(k,21)+fmtN(shHave(k))+'</span>';}).join('')+'</div>';}
+function upHtml(r,id){if(!unlocked('forge'))return '';var n=Math.min(3,r.up|0),pips='',i,c=upCost(r),ok=shHave(n)>=c;for(i=0;i<3;i++)pips+='<i class="pip'+(i<n?' on':'')+'"></i>';
+  return skRow('<p class="sk-t"><b>'+(n>=3?'Fully upgraded':'Upgrade')+'</b><span class="pips" aria-label="Upgraded '+n+' of 3">'+pips+'</span></p>'+(n>=3?'':'<p class="sk-g">'+upSteps(r).slice(0,3).map(function(x){return '<span>'+stI(x[0])+'<b class="num">+'+statV(x[0],x[2]-x[1]).replace(/^\+/,'')+'</b></span>';}).join('')+'</p>'),
+    n>=3?'':skBtn('upgrade',id,'Upgrade',ok,gemSvg(n,15)+(ok?c:shHave(n)+' / '+c)))+prestigeHtml(r,id);}
 function slotOf(r){return r.mythic?MYTHIC.byId(r.mythic).slot:r.slot;}
 function gearMap(){var L=lvl(),m={};SLOTS.forEach(function(sl){m[sl]=resolveItem(state.equipped[sl],L)||null;});return m;}
 /* Skill bonuses: pct = percent of your total per skill level, abs = flat points per skill level */

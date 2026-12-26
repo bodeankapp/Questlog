@@ -184,38 +184,34 @@ function gPlan(r){var lv=meltLv(r),left,o=[0,0,0],k,m;if(lv>=upCap(r))return nul
   for(k=0;k<3&&left>0;k++){m=Math.min(shHave(k),Math.ceil(left/GXP[k]));o[k]=m;left-=m*GXP[k];}if(left>0)return null;
   for(k=0;k<3;k++)while(o[k]>0&&left+GXP[k]<=0){o[k]--;left+=GXP[k];}return o;}
 function gXp(n){return fmtN(Math.round(n));}
-/* the bar and the three shards: tap for one, hold for more */
-function gHtml(r,id){if(!unlocked('forge'))return '';var lv=meltLv(r),can=gCan(r),need=gNeed(lv),x=r.gx|0,p=can?gPlan(r):null,full=lv>=lvl();
-  return '<div class="gx" data-g="'+esc(id)+'"><div class="gx-t"><b class="num">Level '+lv+'</b><span class="num gx-n">'+(can?gXp(x)+' / '+gXp(need)+' XP':full?'As high as you are':'Prestige takes it further')+'</span></div><div class="gx-b'+(can?'':' max')+'"><i style="width:'+(can?Math.min(100,x/need*100):100)+'%"></i></div>'+
-   (can?'<div class="gx-s">'+[0,1,2].map(function(k){return '<button data-act="gx" data-k="'+k+'"'+(shHave(k)?'':' disabled')+' aria-label="Put in one '+TIERN[k].toLowerCase().replace('shards','shard')+', '+gXp(GXP[k])+' XP. You have '+shHave(k)+'">'+gemSvg(k,30)+'<b class="num">+'+gXp(GXP[k])+' XP</b><small class="num">'+shHave(k)+' left</small></button>';}).join('')+'</div>'+
-     (p?'<button class="btn full gx-f" data-act="gx-fill">To level '+(lv+1)+' '+(p[0]+p[1]+p[2]?p.map(function(n,k){return n?'<span class="shn num">'+gemSvg(k,16)+n+'</span>':'';}).join(''):'')+'</button>':'')
-    :x>0&&full?'<p class="gx-w">'+gXp(x)+' XP waits in it for your next level.</p>':'')+'</div>';}
+/* the level row: how far it is, and one button that takes the smallest shards that do it */
+function gHtml(r,id){if(!unlocked('forge'))return '';var lv=meltLv(r),can=gCan(r),need=gNeed(lv),x=r.gx|0,p=can?gPlan(r):null,full=lv>=lvl(),miss=Math.ceil((need-x)/GXP[0]),worth=0,k;for(k=0;k<3;k++)worth+=shHave(k)*GXP[k];
+  return '<div class="gx" data-g="'+esc(id)+'">'+skRow('<p class="sk-t gx-t"><b class="num">Level '+lv+'</b><span class="num gx-n">'+(can?gXp(x)+' / '+gXp(need)+' XP':full?'As high as you are':'Prestige takes it further')+'</span></p><div class="gx-b'+(can?'':' max')+'"><i style="width:'+(can?Math.min(100,x/need*100):100)+'%"></i></div>'+(x>0&&full&&!can?'<p class="gx-w">'+gXp(x)+' XP waits in it for your next level.</p>':''),
+    can?skBtn('gx-fill',id,'Level up',!!p,p?(p[0]+p[1]+p[2]?p.map(function(n,k){return n?gemSvg(k,15)+n:'';}).join(''):'Free'):gemSvg(0,15)+Math.floor(worth/GXP[0])+' / '+miss):'')+'</div>';}
 function meltHtml(r,id){return gHtml(r,id);}
 /* after a shard: the bar slides, a new level flashes */
 function gShow(id,was,up){var e=document.querySelector('.gx[data-g="'+id+'"]'),i=e&&e.querySelector('.gx-b i');if(!i)return;if(!up){i.style.transition='none';i.style.width=was+'%';void i.offsetWidth;i.style.transition='';var r=upRef(id);i.style.width=Math.min(100,(r.gx|0)/gNeed(meltLv(r))*100)+'%';return;}
   e.classList.add('up');}
 function gTop(r,g){if(g>0&&meltLv(r)>=lvl())state.gearTop=1;} /* for the achievement: he brought it there himself */
-function gPut(id,k,n,quiet){var r=upRef(id),was,g,lv;if(!r)return -1;lv=meltLv(r);was=gCan(r)?(r.gx|0)/gNeed(lv)*100:100;g=gFeed(r,k,n);if(g<0)return g;gTop(r,g);
-  if(typeof jBuzz==='function')jBuzz(g?[20,40,60]:8);if(quiet){state.updatedAt=Date.now();render();}else commit();gShow(id,was,g>0);if(g>0)toast('Level '+meltLv(upRef(id))+'!',true);return g;}
 function gFill(id){var r=upRef(id),p=r&&gPlan(r),k,g=0,was;if(!p)return;was=meltLv(r);if(!(p[0]+p[1]+p[2]))g=gFeed(r,0,0);for(k=0;k<3;k++)if(p[k])g=Math.max(g,gFeed(r,k,p[k]));gTop(r,g);if(typeof jBuzz==='function')jBuzz([20,40,60]);commit();gShow(id,0,true);toast('Level '+meltLv(upRef(id))+'!',true);}
-var GH={t:0,id:'',k:0,n:0};
-function gHold(){var v=GH.n<8?1:GH.n<20?2:GH.n<40?5:10,g;GH.n++;g=gPut(GH.id,GH.k,v,true);if(g<0||g>0||!GH.id){gEnd();return;}GH.t=setTimeout(gHold,GH.n<4?170:90);} /* stops at every new level, so nobody pours in too much */
-function gEnd(){clearTimeout(GH.t);if(GH.n)commit();GH.t=0;GH.id='';setTimeout(function(){GH.n=0;},30);}
-document.addEventListener('pointerdown',function(e){var b=e.target.closest&&e.target.closest('[data-act="gx"]');if(!b||b.disabled)return;GH.id=b.closest('.gx').dataset.g;GH.k=+b.dataset.k;GH.n=0;clearTimeout(GH.t);GH.t=setTimeout(gHold,380);});
-['pointerup','pointercancel','blur'].forEach(function(n){window.addEventListener(n,function(){if(GH.t)gEnd();});});
-window.addEventListener('contextmenu',function(e){if(e.target.closest&&e.target.closest('.gx-s'))e.preventDefault();});
+/* in the window of a set: short of legendary shards for a piece, and enough of the kind below: one button swaps just what is missing */
+function swapBtn(k,need){var miss=need-shHave(k),n;if(k<1||miss<=0)return '';n=Math.min(miss,Math.floor(shHave(k-1)/CONV[k-1]));
+  if(n<1)return k>1?swapBtn(k-1,CONV[k-1]):'';
+  return '<button class="btn full swp" data-act="convert" data-id="'+(k-1)+':'+n+'" aria-label="Swap '+n*CONV[k-1]+' '+TIERN[k-1].toLowerCase()+' for '+n+' '+TIERN[k].toLowerCase()+'">Swap <span class="num">'+n*CONV[k-1]+'</span>'+gemSvg(k-1,16)+' for <span class="num">'+n+'</span>'+gemSvg(k,16)+'</button>';}
+/* hold a swap to go on swapping */
+var SX={t:0,n:0};
+function sxEnd(){clearTimeout(SX.t);SX.t=0;setTimeout(function(){SX.n=0;},30);}
+document.addEventListener('pointerdown',function(e){var b=e.target.closest&&e.target.closest('.sk-x');if(!b||b.disabled)return;var id=b.dataset.id;SX.n=0;clearTimeout(SX.t);
+  SX.t=setTimeout(function go(){var x=document.querySelector('.sk-x[data-id="'+id+'"]');if(!x||x.disabled){sxEnd();return;}SX.n++;convertShards(id);SX.t=setTimeout(go,SX.n<6?170:80);},400);});
+['pointerup','pointercancel','blur'].forEach(function(n){window.addEventListener(n,function(){if(SX.t)sxEnd();});});
+window.addEventListener('contextmenu',function(e){if(e.target.closest&&e.target.closest('.sk-x'))e.preventDefault();});
 function hBuy(id){var r;if(!setsOpen()||!setOpened(id)||hOwn(id,'find')||shHave(2)<HBUY)return;state.shards3-=HBUY;ui.hAsk='';r=setGive(id,hSlot(id,'find'));if(r)ui.modal={type:'loot',kind:'quest',ids:[itemId(r)],title:'Made by you',note:SETS.get(id).name+' set '+setN(id)+' of 6',juiced:true};if(typeof jBuzz==='function')jBuzz([30,60,90]);commit();}
 
 /* ---------- shards are used in the window of a piece of gear: there is no page for them ---------- */
 function fgCan(sl){var r=state.equipped[sl];return !!r&&(!!gPlan(r)||(r.up|0)<3&&shHave(upTier(r))>=upCost(r));}
-/* short of a better kind, and enough of the one below it: one button swaps just what is missing. '' when there is nothing to swap */
-function swapBtn(k,need){var miss=need-shHave(k),n;if(k<1||miss<=0)return '';n=Math.min(miss,Math.floor(shHave(k-1)/CONV[k-1]));
-  if(n<1)return k>1?swapBtn(k-1,CONV[k-1]):'';
-  return '<button class="btn full swp" data-act="convert" data-id="'+(k-1)+':'+n+'" aria-label="Swap '+n*CONV[k-1]+' '+TIERN[k-1].toLowerCase()+' for '+n+' '+TIERN[k].toLowerCase()+'">Swap <span class="num">'+n*CONV[k-1]+'</span>'+gemSvg(k-1,16)+' for <span class="num">'+n+'</span>'+gemSvg(k,16)+'</button>';}
-
 document.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b||!state)return;var a=b.dataset.act,k=String(b.dataset.id||'').split(':');
   if(a==='h-go')hStart(k[0],k[1]);else if(a==='h-stop')hStop(k[0],k[1]);else if(a==='h-claim')hClaim(k[0],k[1]);else if(a==='h-tip')hPathAdd(k[0]);
-  else if(a==='h-ask'){ui.hAsk=b.dataset.id;render();}else if(a==='gx'){if(!GH.n)gPut(b.closest('.gx').dataset.g,+b.dataset.k,1);}else if(a==='gx-fill')gFill(b.closest('.gx').dataset.g);else if(a==='brk')brkOne(b.dataset.id);else if(a==='h-buy')hBuy(k[0]);
+  else if(a==='h-ask'){ui.hAsk=b.dataset.id;render();}else if(a==='gx-fill')gFill(b.closest('.gx').dataset.g);else if(a==='brk')brkOne(b.dataset.id);else if(a==='h-buy')hBuy(k[0]);
   else if(a==='sel-on'){if(ui.sel)selEnd();else{ui.sel={};ui.selAsk='';}render();}
   else if(a==='sel-t'&&ui.sel){var sid=b.dataset.id,sr=upRef(sid);if(!selOk(sr)){toast(sr&&sr.fav?'That is a favourite. It stays.':'Mythics and set pieces always stay.');return;}if(ui.sel[sid])delete ui.sel[sid];else ui.sel[sid]=1;ui.selAsk='';if(typeof jBuzz==='function')jBuzz(8);render();}
   else if(a==='sel-all'){var had=selList().length;ui.sel={};if(!had)state.inventory.filter(function(r){return selOk(r)&&(!ui.stSlot||slotOf(r)===ui.stSlot);}).forEach(function(r){ui.sel[itemId(r)]=1;});ui.selAsk='';render();}

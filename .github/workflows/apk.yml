@@ -145,3 +145,14 @@ jobs:
             LifeQuestlog.apk
             web.zip
           body_path: release.md
+
+      - name: Let phones fetch only the changed files (branch "live")
+        # when this fails, phones simply take the whole web.zip of the release
+        continue-on-error: true
+        run: |
+          node tools/live.mjs www live ${{ github.sha }} ${{ steps.ver.outputs.app }} ${{ steps.ver.outputs.native }} ${{ steps.cap.outputs.websha }}
+          cd live && git init -q -b live && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "v${{ steps.ver.outputs.app }}"
+          cd .. && node tools/live.mjs latest live $(git -C live rev-parse HEAD) && cd live
+          git add -A && git commit -qm "v${{ steps.ver.outputs.app }}: ready"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" live

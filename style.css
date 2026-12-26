@@ -1470,3 +1470,13 @@ span.lockc{padding:0;text-align:left}
 .hd-sh{width:58px;height:58px;display:block;object-fit:contain}
 /* the little bar says: pull me down. A window that is being pulled takes the dark behind it along */
 .modal.bsheet:not(.mapm)>div::before{content:"";position:absolute;z-index:6;left:50%;top:7px;width:38px;height:4px;margin-left:-19px;border-radius:4px;background:color-mix(in srgb,var(--fg) 26%,transparent);pointer-events:none}.bsheet.bossm>div::before{background:rgba(255,255,255,.5)}.modal.swp-on{background:rgba(0,0,0,calc(.66*var(--swo,1)));-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* the shard part of the item window (skBar, skRow) */
+.sk{margin-top:14px}.sk .sup{display:inline-flex;margin:0;vertical-align:0}
+.sk-w{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:52px;padding:4px 14px;border-radius:18px;background:color-mix(in srgb,var(--fg) 7%,var(--panel))}
+.sk-w>span{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:calc(17px*var(--uk));color:var(--ink)}
+.sk-x{display:inline-flex;align-items:center;justify-content:center;gap:1px;position:relative;min-width:60px;height:34px;padding:0 9px;border:0;border-radius:99px;background:color-mix(in srgb,var(--fg) 13%,var(--panel));color:var(--fg);font:600 calc(14px*var(--uk))/1 var(--ui);cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:transform .08s}.sk-x::after{content:"";position:absolute;inset:-7px -3px}.sk-x svg{width:13px;height:13px;opacity:.75}.sk-x:active{transform:scale(.93)}.sk-x:disabled{opacity:.38;cursor:default;transform:none}
+.sk-r{display:flex;align-items:center;gap:14px;min-height:78px;padding:11px 0;border-bottom:1px solid var(--line)}.sk-r>div{flex:1;min-width:0}.sk-r p{margin:0}
+.sk-t{display:flex;align-items:center;justify-content:space-between;gap:4px 10px;flex-wrap:wrap}.sk-t b{font-size:calc(17px*var(--uk));color:var(--ink)}.sk .gx{padding:0}.sk .gx-t{margin:0 0 8px;align-items:baseline}.sk .gx-b{height:10px}.sk .pip{width:11px;height:11px}
+.sk-g{display:flex;flex-wrap:wrap;gap:3px 11px;margin-top:7px!important;font-size:calc(15px*var(--uk))}.sk-g span{display:inline-flex;align-items:center;gap:3px}.sk-g .sti{margin:0}.sk-g b{color:var(--good);font-weight:700}
+.btn.sk-b{flex:none;display:grid;justify-items:center;align-content:center;gap:4px;width:118px;min-height:56px;padding:6px 8px;line-height:1.1;font-size:calc(15px*var(--uk))}.sk-c{display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:calc(14px*var(--uk));font-weight:700}.btn.pri .sk-c{padding:3px 9px;border-radius:99px;background:rgba(18,18,28,.82);color:#fff}.btn.sk-b:disabled{opacity:.75}
