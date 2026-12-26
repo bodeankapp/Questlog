@@ -55,7 +55,7 @@ function advAccept(m){if(m.hb&&byId(m.hb))m.d=trDays(byId(m.hb));var a=adv(),b=q
   if(m.ed)Object.keys(m.ed).forEach(function(k){var p=k.split('.'),h=ch[+p[0]],v=String(m.ed[k]).trim().slice(0,80);if(h&&h.s[+p[1]]&&v)h.s[+p[1]][0]=v;});
   if(!c.win)c.win=advOwnWin(area);if(!b)c.sk=advSk(m);if(b&&b.pg)c.pg={n:advPages(b,m),p:advPps(advPages(b,m),m.w,m.d),from:0,at:0,k:b.pg};
   if(a.cur)a.more.unshift(a.cur);a.cur=c;ui.advAdd=0;ui.advMenu=ui.advAsk=false;if(a.next===c.bp)delete a.next;delete a.tip;delete a.keep;delete a.gift;a.tipAt=today();trStart(c,m);advWeek(c,true);advObjs(c);
-  ui.modal=null;ui.advNew=1;window.scrollTo(0,0);commit();toast(c.hb?'Quest accepted! Ticking "'+byId(c.hb).title+'" is your step.':'Quest accepted! Your first step is on Home today.');}
+  ui.modal=null;ui.advNew=1;ui.qOpen=c.id;window.scrollTo(0,0);commit();toast(c.hb?'Quest accepted! Ticking "'+byId(c.hb).title+'" is your step.':'Quest accepted! Your first step is on Home today.');}
 function advOwnWin(a){return {body:'The Unstoppable',mind:'The Curious',craft:'The Self-Made',career:'The Climber',spirit:'The Kindled'}[a];}
 
 /* ---------- the week ---------- */
@@ -256,7 +256,7 @@ function advOpen(id){var b=qbById(id);ui.modal=b?Object.assign({type:'advq'},adv
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-act="tab"]');if(b&&b.dataset.id==='plan'){ui.advMenu=ui.advAsk=false;ui.advNew=ui.advAdd=0;ui.qOpen='';}},true); /* the Quests tab opens with everything folded */
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-act^="aq-"]');if(!b||!state||b.disabled)return;var k=b.dataset.act.slice(3),id=b.dataset.id,a=adv(),c=a.cur,m=ui.modal,p,t=today();
   if(k==='go'){if(qbById(id).pg||trFit(id))advOpen(id);else advAccept(advDefault(qbById(id)));} /* a book first needs its size */
-  else if(k==='add'){ui.advAdd=!ui.advAdd;ui.qOpen='';render();}
+  else if(k==='add')addTap();
   else if(k==='bg'){m.bg=id;render();}
   else if(k==='open')advOpen(id);
   else if(k==='own')advOpen('');

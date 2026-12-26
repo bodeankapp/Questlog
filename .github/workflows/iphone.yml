@@ -1,5 +1,5 @@
 name: iPhone check
-# Runs the app in WebKit, the engine of Safari, on a Mac. The pictures it takes hang under the run
+# Runs the app in WebKit, the engine of Safari. Not on a Mac: those are often not free. The pictures it takes hang under the run
 on:
   workflow_dispatch:
   push:
@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   iphone:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -20,7 +20,7 @@ jobs:
         with: { node-version: 22 }
       - run: |
           npm install --no-save --no-package-lock playwright@1.63.0
-          npx playwright install webkit
+          npx playwright install --with-deps webkit
       - run: |
           ENGINE=webkit SHOTS=shots node tests/iphone.test.js | tee out.txt
           grep -q 'errors \[\]' out.txt && grep -q 'pages: all fit' out.txt && grep -q 'fight ends: true' out.txt

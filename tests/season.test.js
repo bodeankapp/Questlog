@@ -24,6 +24,7 @@ await p.click('[data-act=sea-win]');await p.waitForTimeout(500);if(process.env.S
 await p.click('.sea-w [data-act=pet]');await p.waitForTimeout(200);await E(()=>{if(!ui.modal){ui.modal={type:'sea',id:'s-jan'};render();}});await p.click('.sea-w [data-act=bg]');await p.waitForTimeout(200);console.log('with him:',await E(()=>state.companion+' '+state.bg+' '+(petObj()||{}).name+' '+bgNow()));
 await E(()=>{ui.modal=null;commit();});console.log('february:',await card());
 await day('2027-02-16');await E(()=>seaStart());console.log('late start, less health:',await E(()=>state.sea.hp));
+await E(()=>{ui.modal=null;ui.tab='plan';ui.qOpen='sea';render();});const fold=()=>E(()=>{document.querySelector('.sea-b').click();return new Promise(r=>setTimeout(()=>r(document.querySelectorAll('.sea-i').length),700));});console.log('folds:',await fold(),await fold(),await fold());
 await day('2027-03-01');console.log('not beaten, gone, nothing lost:',await E(()=>!state.sea.k&&seaWon('s-jan')&&!seaWon('s-feb')),'|',await card());
 await day('2027-03-28');console.log('too late to start:',await card());
 for(const [d,n] of [['2027-04-02','April'],['2027-05-02','May'],['2027-06-02','June'],['2027-07-02','July'],['2027-08-02','August'],['2027-09-02','September'],['2027-10-02','October'],['2027-11-02','November'],['2027-12-02','December'],['2028-01-02','January again'],['2028-02-02','February again']]){await day(d);console.log(n+':',await card());}

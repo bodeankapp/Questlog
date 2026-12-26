@@ -1409,8 +1409,8 @@ form[data-form=event] :is(.grid2>*,label.f>input){min-width:0}:root[data-ui="arc
 
 /* ---------- the Quests page (app-qpage.js) ---------- */
 .qp-new{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:44px;padding:8px 16px 8px 12px}.qp-new svg{width:18px;height:18px}.qp-new[aria-expanded=true]{padding:8px 16px}
-.qp-c{flex:none;width:22px;height:22px;display:grid;place-items:center;color:var(--muted);transition:rotate .2s}.qp-c svg{width:20px;height:20px}[aria-expanded=true]>.qp-c,.qp-q.on .qp-r>.qp-c{rotate:180deg}
-.qp-in{display:grid;grid-template-rows:1fr;min-width:0}.qp-in>div{min-width:0;min-height:0}.qp-in.go{animation:qpo .22s ease-out}.qp-in.go>div{overflow:hidden}@keyframes qpo{from{grid-template-rows:0fr;opacity:.3}}
+.qp-c{flex:none;width:22px;height:22px;display:grid;place-items:center;color:var(--muted);transition:rotate .3s}.qp-c svg{width:20px;height:20px}[aria-expanded=true]>.qp-c,.qp-q.on .qp-r>.qp-c{rotate:180deg}
+.qp-in{display:grid;grid-template-rows:1fr;min-width:0}.qp-in>div{min-width:0;min-height:0}.qp-in.go{animation:qpo .34s cubic-bezier(.35,0,.2,1)}.qp-in.go>div{overflow:hidden}@keyframes qpo{from{grid-template-rows:0fr;opacity:.3}}
 /* the set he is chasing: always a dark picture, in every style */
 .qp-s{border-radius:22px;overflow:hidden;background:color-mix(in srgb,var(--sc) 16%,var(--panel))}
 .qp-ban{position:relative;display:flex;flex-direction:column;width:100%;min-height:228px;padding:18px 18px 16px;border:0;border-radius:inherit;overflow:hidden;text-align:left;color:#fff;font:inherit;cursor:pointer;background:radial-gradient(70% 90% at 78% 46%,color-mix(in srgb,var(--sc) 66%,#1b1930),#141226 92%)}
@@ -1479,9 +1479,12 @@ span.lockc{padding:0;text-align:left}
 
 /* the two menus in the item window (skHtml) */
 .sk{margin-top:14px}.sk .sup{display:inline-flex;margin:0;vertical-align:0}.sk-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr);gap:10px}
-.sk-h{display:flex;align-items:center;gap:8px;min-height:56px;padding:0 13px;border:0;border-radius:19px;background:color-mix(in srgb,var(--fg) 7%,var(--panel));color:var(--ink);font:700 calc(16px*var(--uk))/1.2 var(--ui);cursor:pointer;-webkit-tap-highlight-color:transparent}.sk-h.on{box-shadow:inset 0 0 0 2px var(--accent)}.sk-h svg{flex:none;width:18px;height:18px;margin-left:auto;color:var(--muted);transition:transform .18s}.sk-h.on svg{transform:rotate(180deg)}.sk-h b{white-space:nowrap}
+.sk-h{display:flex;align-items:center;gap:8px;min-height:56px;padding:0 13px;border:0;border-radius:19px;background:color-mix(in srgb,var(--fg) 7%,var(--panel));color:var(--ink);font:700 calc(16px*var(--uk))/1.2 var(--ui);cursor:pointer;-webkit-tap-highlight-color:transparent}.sk-h.on{box-shadow:inset 0 0 0 2px var(--accent)}.sk-h svg{flex:none;width:18px;height:18px;margin-left:auto;color:var(--muted);transition:transform .28s}.sk-h.on svg{transform:rotate(180deg)}.sk-h b{white-space:nowrap}
 .sk-p{margin-top:10px;padding:14px;border-radius:20px;background:color-mix(in srgb,var(--fg) 7%,var(--panel))}.sk .gx{padding:0}.sk .gx-t b{display:none}.sk .gx-s button{background:color-mix(in srgb,var(--fg) 12%,var(--panel))}.sk-d{margin:0;text-align:center;color:var(--muted)}
 .btn.sk-u{display:flex;align-items:center;justify-content:center;gap:9px;min-height:54px;margin:0}.sk-c{display:inline-flex;align-items:center;gap:5px}.btn.pri .sk-c{padding:5px 11px;border-radius:99px;background:rgba(18,18,28,.84);color:#fff}.sk-c i{font-style:normal;opacity:.65;margin:0 1px}.is-st em.up{font-size:calc(15px*var(--uk))}
 @media (prefers-reduced-motion:reduce){.sk-h svg{transition:none}}
 .cpd-m{width:100%;margin-top:12px;text-align:left}
 .cpd-g{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--on-accent,#1d1a12);font-size:14px}
+
+/* the small lists that open in place (Done today and the like) */
+@supports (interpolate-size:allow-keywords) and selector(::details-content){@media (prefers-reduced-motion:no-preference){details.fmore{interpolate-size:allow-keywords}details.fmore::details-content{height:0;overflow:clip;opacity:0;transition:height .32s cubic-bezier(.35,0,.2,1),opacity .32s,content-visibility .32s allow-discrete}details.fmore[open]::details-content{height:auto;opacity:1}}}

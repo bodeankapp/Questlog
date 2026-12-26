@@ -2,7 +2,7 @@
    On an empty trail it goes to Home, and from Home the app steps aside. Windows can also be swiped down. Loaded after app-native.js. */
 'use strict';
 var BK={st:[],cur:null,y:0,web:false};
-var BKF=['tab','sub','projId','pjNew','advAdd','advNew','backTab','wv','wt'];
+var BKF=['tab','sub','projId','pjNew','advAdd','backTab','wv','wt'];
 function bkSnap(){var v=BKF.map(function(f){var x=ui[f];return x===undefined||x===false||x===''||x===0?null:x;});return {v:v,k:JSON.stringify(v.filter(function(x,i){return BKF[i]!=='backTab';})),y:0};}
 /* at the end of every render(): a new page goes on the trail. Somebody who used the Back button on the page itself steps back on the trail too (a tap on the menu below is always a step forward). A fight is no page */
 function bkNote(){var c,l=BK.st.length;if(ui.arena!=null)return;c=bkSnap();if(!BK.cur){BK.cur=c;return;}if(c.k===BK.cur.k)return;

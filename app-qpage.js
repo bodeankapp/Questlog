@@ -66,7 +66,6 @@ function qpRow(a,c){var o=ui.qOpen===c.id,s=qpStep(c),q=s.q,line=typeof trLine==
 
 /* ---------- the page ---------- */
 function advView(){var a=adv(),last=a.done[a.done.length-1],soon=last&&daysApart(last.end,today())<3,add,l,o;
-  if(ui.advNew&&a.cur)ui.qOpen=a.cur.id;
   l=advRuns().sort(function(x,y){return x.st<y.st?-1:x.st>y.st?1:x.id<y.id?-1:1;});o=l.filter(function(c){return c.id===ui.qOpen;})[0];if(o&&o!==a.cur)advFront(o.id);
   add=l.length&&ui.advAdd;
   return '<div class="aqp"><div class="row sp phead"><h2 class="disp">Quests</h2><button class="btn pri qp-new" data-act="'+(l.length?'aq-add':'aq-own')+'"'+(l.length?' aria-expanded="'+!!add+'"':'')+'>'+(add?'Not now':ic('plus')+'New quest')+'</button></div>'+
@@ -75,12 +74,43 @@ function advView(){var a=adv(),last=a.done[a.done.length-1],soon=last&&daysApart
     :'<h3 class="aq-h">Take on something bigger</h3>'+(soon?'<p class="aq-lead">You finished <b>'+esc(last.t)+'</b>. What will the next story be?</p>'+advKeep(a):'<p class="aq-lead">One big goal. The app plans the small steps into your week.</p>')+advPick3())+advFoot(a)+'</div>';}
 function planView(){return advView();}
 
-/* open or close. What he tapped stays where it is on the screen */
-function qpTap(id){var sel='.qp-f[data-id="'+id+'"],.qp-ban[data-id="'+id+'"]',e=document.querySelector(sel),y=e?e.getBoundingClientRect().top:0,shut=ui.qOpen===id,box=document.getElementById('qp-in-'+id),calm=jReduced();
+/* ---------- every menu that folds open and shut moves the same way ---------- */
+var FD={t:0,n:{}},FD_IN=340,FD_OUT=280;
+function fdOff(){return jReduced()||!Element.prototype.animate;}
+/* grows from `from` pixels to its own height, or shrinks to nothing */
+function fdMove(els,open,from){els.forEach(function(e){var c=getComputedStyle(e),o={overflow:e.style.overflow,boxSizing:e.style.boxSizing},h=e.offsetHeight,
+    full={height:h+'px',paddingTop:c.paddingTop,paddingBottom:c.paddingBottom,marginTop:c.marginTop,marginBottom:c.marginBottom,opacity:1},
+    none=from?{height:from+'px',opacity:.35}:{height:'0px',paddingTop:'0px',paddingBottom:'0px',marginTop:'0px',marginBottom:'0px',opacity:0},a;if(!h)return;
+    if(from)full={height:h+'px',opacity:1};e.style.overflow='hidden';e.style.boxSizing='border-box';
+    a=e.animate(open?[none,full]:[full,none],{duration:open?FD_IN:FD_OUT,easing:'cubic-bezier(.35,0,.2,1)',fill:open?'none':'forwards'});
+    if(open)a.onfinish=a.oncancel=function(){e.style.overflow=o.overflow;e.style.boxSizing=o.boxSizing;};});}
+/* the arrow turns along: the page is new after render(), so it starts where the old one stood */
+function fdArrow(b){var v=b&&b.querySelector('.fr-ch,.qp-c,.qc-ch,svg:last-of-type');if(v&&!fdOff())v.animate([{rotate:'-180deg'},{rotate:'0deg'}],{duration:FD_IN,easing:'cubic-bezier(.35,0,.2,1)'});}
+function fdShut(els,b,draw){fdMove(els,false);if(b){b.setAttribute('aria-expanded','false');b.classList.remove('on');}FD.t=setTimeout(function(){FD.t=0;draw();},FD_OUT);}
+/* the menus in the window of a piece and of a companion */
+function skTap(id){var P='.modal .sk-p,.modal .cpd-in',all=function(s){return [].slice.call(document.querySelectorAll(s));},up=function(){return ui.modal&&/^e:/.test(ui.modal.id||'')?all('.modal .is-st em.up'):[];},was=ui.sk,p=all(P),from=p[0]?p[0].offsetHeight:0;
+  if(FD.t){clearTimeout(FD.t);FD.t=0;was='';from=0;}ui.sk=was===id?'':id;if(fdOff())return render();
+  if(!ui.sk)return fdShut(p.concat(was==='up'?up():[]),document.querySelector('.modal .sk-h[data-id="'+id+'"]'),render);
+  render();fdMove(all(P),true,from);if(id==='up')fdMove(up(),true);fdArrow(document.querySelector('.modal .sk-h[data-id="'+id+'"]'));}
+/* the plain rows (foldRow) and the quest cards on Home */
+function foldTap(id,b){var o=ui.open=ui.open||{},sel='[data-act="fold"][data-id="'+id+'"]',row=b.classList.contains('foldr'),card=b.classList.contains('qc-h')&&b.closest('.qc'),n,h,e,els=[],k,find=function(){return [].filter.call(document.querySelectorAll(sel),function(x){return x.className===b.className;})[0];};
+  if(FD.t){clearTimeout(FD.t);FD.t=0;render();b=find()||b;card=card&&b.closest('.qc');}
+  if(fdOff()||!(row||card)){o[id]=!o[id];render();return;}
+  if(card){h=card.offsetHeight;o[id]=!o[id];render();e=find();e=e&&e.closest('.qc');if(!e)return;k=e.offsetHeight;if(k===h)return;e.style.overflow='hidden';e.animate([{height:h+'px'},{height:k+'px'}],{duration:k>h?FD_IN:FD_OUT,easing:'cubic-bezier(.35,0,.2,1)'}).onfinish=function(){e.style.overflow='';};fdArrow(find());return;}
+  if(o[id]){o[id]=false;for(e=b,k=0;k<(FD.n[id]||1)&&(e=e.nextElementSibling)&&!e.classList.contains('foldr');k++)els.push(e);fdShut(els,b,render);return;}
+  n=b.parentNode.children.length;o[id]=true;render();e=find();if(!e)return;fdArrow(e);n=FD.n[id]=Math.max(0,e.parentNode.children.length-n);for(k=0;k<n&&(e=e.nextElementSibling);k++)els.push(e);fdMove(els,true);}
+/* the choices under New quest */
+function addTap(){var pick=function(n){var e=document.querySelector('.aqp .phead'),l=[];while(n-->0&&e&&(e=e.nextElementSibling))l.push(e);return l;},kids=function(){var e=document.querySelector('.aqp');return e?e.children.length:0;},n=kids();
+  if(FD.t){clearTimeout(FD.t);FD.t=0;}ui.qOpen='';ui.advAdd=!ui.advAdd;if(fdOff())return render();
+  if(!ui.advAdd)return fdShut(pick(FD.n.add||0),document.querySelector('.qp-new'),render);
+  render();FD.n.add=Math.max(0,kids()-n);fdMove(pick(FD.n.add),true);}
+/* open or close on the Quests page. What he tapped stays where it is on the screen */
+function qpTap(id){var sel='.qp-f[data-id="'+id+'"],.qp-ban[data-id="'+id+'"],.sea-b[data-id="'+id+'"]',e=document.querySelector(sel),y=e?e.getBoundingClientRect().top:0,shut=ui.qOpen===id,box=document.getElementById('qp-in-'+id),calm=fdOff();
+  if(FD.t){clearTimeout(FD.t);FD.t=0;}
   ui.advNew=0;ui.advMenu=ui.advAsk=false;ui.hAsk='';ui.qOpen=shut?'':id;
   var draw=function(){var had=document.activeElement&&document.activeElement.matches('[data-act="qp-fold"]'),n;if(ui.tab!=='plan')return;ui.qAnim=shut||calm?'':id;
     render();ui.qAnim='';n=document.querySelector(sel);if(!n)return;window.scrollBy({top:n.getBoundingClientRect().top-y,behavior:'instant'});if(had)n.focus({preventScroll:true});};
   if(!shut){ui.advAdd=0;if(id!=='set'&&id!=='sea'){advFront(id);save();}}
-  if(shut&&box&&!calm&&box.animate){e.setAttribute('aria-expanded','false');y=e.getBoundingClientRect().top;box.style.overflow='hidden';box.animate([{height:box.offsetHeight+'px'},{height:'0px'}],{duration:160,easing:'ease-in',fill:'forwards'});setTimeout(function(){y=e.isConnected?e.getBoundingClientRect().top:y;draw();},160);}
+  if(shut&&box&&e&&!calm){var a=e.closest('.qp-q');if(a)a.classList.remove('on');fdShut([box],e,function(){y=e.isConnected?e.getBoundingClientRect().top:y;draw();});}
   else draw();}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-act="qp-fold"]');if(b&&state)qpTap(b.dataset.id);});
