@@ -29,7 +29,7 @@ function stkBox(old){var t=today(),l=state.login,first=!l.bx,p;if(!state.onb||l.
   l.box.push({d:t,n:l.streak,s:stkSpec(l.streak)?1:0});
   var small=l.box.filter(function(x){return !x.s;});if(small.length>7)l.box.splice(l.box.indexOf(small[0]),1);return true;}
 function stkBoxes(){return ((state.login||{}).box||[]).slice().sort(function(a,b){return b.s-a.s||b.n-a.n;});}
-function stkTitle(x){return x.s?x.n+'-day streak chest':'Streak chest';}
+function stkTitle(x){return x.s?x.n+'-day streak chest':'Daily chest';}
 function stkTier(n){return n<14?1:n<30?2:n<100?3:4;}
 /* items, odds and extra shards per tier; small = no Legendary or Mythic, those stay with the chest you earn with your habits */
 var STKG=[{n:1,mods:[1,0.9,0.5,0.12,0]},{n:2,mods:[0,0,1.2,1.6,2],sh:15},{n:3,mods:[0,0,1.2,2,2.5],sh:30},{n:4,mods:null,sh:50},{n:4,mods:null,sh:100,leg:1}];

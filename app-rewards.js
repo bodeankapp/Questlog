@@ -166,8 +166,8 @@ function chestList(){var t=today(),L=[],mon=monday(),cym=t.slice(0,7);
   (state.starter?state.starter.open:[]).forEach(function(k){if(START[k])L.push({key:'ch-s'+k,act:'open-start',id:k,title:startTitle(k),sub:k.charAt(0)==='l'?'You earned this one':+k.slice(1)===START_DAYS?'Best starter chest':'Starter chest '+k.slice(1)+' of '+START_DAYS,mods:null,head:'A surprise, and always gear for your weakest slots.',note:'You get one on each of your first '+START_DAYS+' active days. They do not have to be in a row.'});});
   [cym,prevMonth(cym)].forEach(function(ym,i){if(monthChest(ym).eligible)L.push({key:'ch-m'+ym,act:'open-mchest',id:ym,title:'Monthly chest',sub:(i?'Last month':monthName(ym).split(' ')[0])+' \u00b7 the big one',mods:LOOT.MONTHLY_MODS,head:'4 items and gold, Ultra or better.'});});
   [mon,FEAT.addDays(mon,-7)].forEach(function(wk,i){if(FEAT.chestStatus(state,wk,t).eligible)L.push({key:'ch-w'+wk,act:'open-chest',id:wk,title:'Weekly chest',sub:i?'Last week':'This week',mods:LOOT.WEEKLY_MODS,head:'3 items and gold.'});});
-  stkBoxes().forEach(function(x){L[x.s?'unshift':'push']({key:'ch-k'+x.d,act:'open-stk',id:x.d,title:stkTitle(x),sub:x.s?x.n+' days in a row. You earned this':'For opening Herobit',mods:null,head:x.s?'A special chest. The longer your streak, the better they get.':'A small one, every day you open Herobit.'});});
-  dayChestList().forEach(function(dk){L.push({key:'ch-d'+dk,act:'open-day',id:dk,title:'Daily chest',sub:dk===t?'Earned today':petObj()?petObj().name+' kept it safe for you':'From '+dayLabel(dk),mods:DAYMODS,head:'1 item and gold.'});});
+  stkBoxes().forEach(function(x){L[x.s?'unshift':'push']({key:'ch-k'+x.d,act:'open-stk',id:x.d,title:stkTitle(x),sub:x.s?x.n+' days in a row. You earned this':'For opening Herobit today',mods:null,head:x.s?'A special chest. The longer your streak, the better they get.':'A small one, every day you open Herobit.'});});
+  dayChestList().forEach(function(dk){L.push({key:'ch-d'+dk,act:'open-day',id:dk,title:'Perfect day chest',sub:dk===t?'All your habits done':petObj()?petObj().name+' kept it safe for you':'From '+dayLabel(dk),mods:DAYMODS,head:'1 item and gold.'});});
   return advChests().concat(petChests(),L,bountyChests());}
 /* painted item art (itemart.js) with the old icon as fallback */
 function iaArt(k,o,fb){return typeof ITEMART!=='undefined'?ITEMART.svg(k,o):(fb||'');}
@@ -210,7 +210,7 @@ function potPrice(k){return Math.round(POTS[k].price*(1+(goldLf()-1)*0.5));}
 function dayChestList(){return (dayReady()?[today()]:[]).concat(FEAT.dayChests(state,today()));}
 function openDayChest(dk){if(dayChestList().indexOf(dk)<0)return;var fx=document.getElementById('jfx'),lu=document.getElementById('lvup');if(fx)fx.innerHTML='';if(lu){clearTimeout(LVUP);lu.remove();}$('#toast').className='toast'; /* opened right after the last tick: one celebration at a time */
   var it=LOOT.rollChest(lvl(),heroStats().luck,null,{chestsSinceRare:state.dayPity|0,need:PITY_DAY},DAYMODS),gold=chestGold('day');state.dayPity=lowR(it)?(state.dayPity|0)+1:0;
-  var its=[it],sp=setDay(its);its.forEach(function(x){bagAdd(x);});state.gold+=gold;state=FEAT.openDayMark(state,dk,Date.now());ui.modal={type:'loot',ids:(sp?[itemId(sp)]:[]).concat(its.map(itemId)),title:'Daily chest · '+dayLabel(dk),note:'+'+gold+' gold'+setSay(sp)};commit();}
+  var its=[it],sp=setDay(its);its.forEach(function(x){bagAdd(x);});state.gold+=gold;state=FEAT.openDayMark(state,dk,Date.now());ui.modal={type:'loot',ids:(sp?[itemId(sp)]:[]).concat(its.map(itemId)),title:'Perfect day chest · '+dayLabel(dk),note:'+'+gold+' gold'+setSay(sp)};commit();}
 function hashStr(t){var h=2166136261;for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
 function shopPrice(it){return Math.max(12,Math.round(LOOT.itemScore(it)*2.4));}
 function shopStock(){var t=today(),rng=BOSS.makeRng(hashStr('shop'+t)),L=lvl(),mods=[1,0.8,0.3,0.06,0],sl=SLOTS.slice(),out=[],i;

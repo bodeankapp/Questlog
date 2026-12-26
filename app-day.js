@@ -1,10 +1,10 @@
 /* Herobit: small things that make a day feel like a game. Loaded after app-streak.js; all parts share one global scope.
-   - the daily chest on the day bar, open as soon as it is earned
+   - the perfect day chest on the day bar, open as soon as it is earned
    - the boss's weak spot on its card
    - the big show on streak milestones
    - habits ticked on the Android widget */
 'use strict';
-/* ---------- the daily chest: earned at DAY_CHEST_PCT of at least DAY_CHEST_MIN habits, and open at once. One a day (state.dayChests) ---------- */
+/* ---------- the perfect day chest: earned when all habits of the day are done (DAY_CHEST_PCT of at least DAY_CHEST_MIN), and open at once. The chest for opening the app is another one (stkBoxes). One a day (state.dayChests) ---------- */
 function dayGoal(n){return n>=FEAT.DAY_CHEST_MIN?Math.ceil(n*FEAT.DAY_CHEST_PCT-1e-9):0;}
 function dayCount(){var l=agenda(today()).all.filter(function(i){return i.t==='h';});return {d:l.filter(function(i){return i.done;}).length,n:l.length};}
 function dayWon(){var c=dayCount(),g=dayGoal(c.n);return !!g&&c.d>=g;}
@@ -13,15 +13,16 @@ function dayReady(){return !dayGot()&&(dayWon()||FEAT.dayEarned(state,today()));
 /* today's chest sits on the day bar; without a bar it waits in the chest row like the others */
 function dayOnBar(){return (ui.hGoal||'daily')==='daily'&&dayGoal(dayCount().n)>0;}
 function dayBar(d,n){var g=dayGoal(n),got=dayGot(),rdy=!!g&&dayReady(),full=n>0&&d>=n,b=segBar(d,n),t=today(),inf=ui.info&&ui.info.dchest;if(!n)return '';
-  if(g)b=b.replace('<span class="sgs">','<span class="sgw"><span class="sgs">').replace('</span><b class="num">','</span><button class="dch'+(rdy?' won':got?' got':'')+'" style="left:'+(g>=n?'calc(100% - 15px)':(g/n*100).toFixed(1)+'%')+'" '+(rdy?'data-act="open-day" data-id="'+t+'" aria-label="Open your daily chest"':'data-act="info" data-id="dchest" aria-expanded="'+!!inf+'" aria-label="Daily chest: '+(got?'opened today':'at '+g+' of '+n+' habits')+'"')+'>'+iaArt('chest-wood',{size:30},ic('chest'))+(got?'<i class="dch-ok">'+ic('check')+'</i>':'')+'</button></span><b class="num">').replace('role="img" ','');
+  if(g)b=b.replace('<span class="sgs">','<span class="sgw"><span class="sgs">').replace('</span><b class="num">','</span><button class="dch'+(rdy?' won':got?' got':'')+'" style="left:'+(g>=n?'calc(100% - 15px)':(g/n*100).toFixed(1)+'%')+'" '+(rdy?'data-act="open-day" data-id="'+t+'" aria-label="Open your perfect day chest"':'data-act="info" data-id="dchest" aria-expanded="'+!!inf+'" aria-label="Perfect day chest: '+(got?'opened today':'at '+g+' of '+n+' habits')+'"')+'>'+iaArt('chest-wood',{size:30},ic('chest'))+(got?'<i class="dch-ok">'+ic('check')+'</i>':'')+'</button></span><b class="num">').replace('role="img" ','');
   if(full)b=b.replace('class="segs','class="segs fire');if(g)b=b.replace('class="segs','class="segs hasch');
-  return b+(inf&&!rdy?'<p class="small muted infon" role="note">'+(got?'Opened! There is a new chest to earn every day.':'Do '+g+' of your '+n+' habits today and this chest opens right away. Any day with '+FEAT.DAY_CHEST_MIN+' habits or more has one.')+'</p>':'')+
-    (rdy&&!Object.keys(HOLD.ids).length?'<button class="dcl" data-act="open-day" data-id="'+t+'">Your daily chest is ready<b>Open</b></button>':'');}
+  return b+(inf&&!rdy?'<p class="small muted infon" role="note">'+(got?'Opened! There is a new chest to earn every day.':'Finish all '+n+' habits today for a perfect day, and this chest is yours. Any day with '+FEAT.DAY_CHEST_MIN+' habits or more has one.')+'</p>':'')+
+    (rdy&&!Object.keys(HOLD.ids).length?'<button class="dcl" data-act="open-day" data-id="'+t+'">Your perfect day chest is ready<b>Open</b></button>':'');}
 /* called after every commit: notes the earned chest, and the companion points at it once */
 function daySync(){if(!state)return;if(!state.look)state.look=lookClean(null);var t=today(),c=dayCount(),g=dayGoal(c.n),E=state.dayEarn,w;
+  if(!state.dayRule){state.dayRule=1;if(E&&g&&c.d<g)delete E[t];} /* until v237 four out of five was enough: a chest of today that was noted that way waits for the whole day. Earlier days keep theirs */
   if(g&&c.d>=g&&!dayGot()){if(!E)E=state.dayEarn={};E[t]=Math.min(E[t]||g,g);}
   if(E)Object.keys(E).forEach(function(k){if((state.dayChests||{})[k]||(k<t&&!FEAT.dayEarned(state,k)))delete E[k];});
-  w=dayReady();if(DAY.day===t&&w&&!DAY.won&&petObj()&&DAY.said!==t){DAY.said=t;setTimeout(function(){if(dayReady())bubSay('Chest earned! Go on, open it.');},1500);}DAY.day=t;DAY.won=w;}
+  w=dayReady();if(DAY.day===t&&w&&!DAY.won&&petObj()&&DAY.said!==t){DAY.said=t;setTimeout(function(){if(dayReady())bubSay('A perfect day! Go on, open your chest.');},1500);}DAY.day=t;DAY.won=w;}
 var DAY={day:'',won:false,said:''};
 
 /* ---------- the boss's weak spot ---------- */

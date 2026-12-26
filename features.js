@@ -645,7 +645,7 @@ var FEAT = (function () {
     st.weekly[mon] = { done: wq.filter(function (q) { return q.lastDone === mon; }).length, total: wq.length };
     return st;
   };
-  var DAY_CHEST_MIN = 3, DAY_CHEST_PCT = 0.8;
+  var DAY_CHEST_MIN = 3, DAY_CHEST_PCT = 1;
   F.DAY_CHEST_MIN = DAY_CHEST_MIN; F.DAY_CHEST_PCT = DAY_CHEST_PCT;
   // state.dayEarn[day] = how many habits earned that day's chest. The ticks of the day itself are counted, so a habit added,
   // retired or deleted afterwards does not take an earned chest away; unticking below the goal does.
@@ -655,7 +655,7 @@ var FEAT = (function () {
     (state.activity || []).forEach(function (a) { if (a.d === dk && a.k === 'habit') n++; });
     return n >= g;
   };
-  // Unopened day chests of past days: at least 3 dailies due and >= 80% done (looks back 7 days), or earned and still waiting.
+  // Unopened day chests of past days: at least 3 dailies due and all of them done (looks back 7 days), or earned and still waiting.
   F.dayChests = function (state, todayKey) {
     var hist = (state && state.history) || {}, opened = (state && state.dayChests) || {}, out = [], i, dk, h;
     for (i = 1; i <= 7; i++) {

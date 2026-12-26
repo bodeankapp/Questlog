@@ -64,12 +64,12 @@ var GUIDE_RULES=[
     'Be honest about it. Nobody checks, but nobody else levels up either.',
     'Streaks pay extra: +10% XP for every day in a row, up to +50%.',
     'Everything you finish pays, always. On a monster day the extra XP counts for a little less, so marking it all Epic is no shortcut. Showing up tomorrow is.',
-    'Three or more habits today? Do four out of five (or all of a short list) and the daily chest on your progress bar opens right away. One a day.',
+    'Three or more habits today? Finish them all for a perfect day, and the chest on your progress bar opens right away. One a day.',
     'The daily bounty on Home is one small goal from what you already planned. Finish it for a small chest. Miss it and nothing happens.',
     'Gold comes with every bit of XP. Tasks and events also drop shards, with a daily limit.']],
   ['Streaks',[
     'Your daily streak grows on the first open of each day. One missed day will not end it, once every '+GRACE_GAP+' days. Two becomes a habit.',
-    'Every new day brings a small streak chest. After 7, 14 and 30 days in a row you get a special one, and they keep coming. The longer the streak, the better the chest.',
+    'You get a small daily chest just for opening Herobit. After 7, 14 and 30 days in a row you get a special one, and they keep coming. The longer the streak, the better the chest.',
     'Miss one day of a habit and its streak survives, once every '+GRACE_GAP+' days.',
     'A second missed day would end it, unless you have a streak freeze. Freezes are used automatically and protect every habit for that day.',
     'You earn a freeze for every '+SFZ_EVERY+' perfect days and can hold '+SFZ_MAX+'.']],
@@ -100,7 +100,7 @@ var TIP_MAX=3,TIPS={
     ['#f-eff','How hard is it?','Harder habits give more XP. Start easy, you can always go up.'],
     ['#days-wrap','Pick your days','Tap the days it should come back. Tap none and it comes back every day.'],
     ['#f-sk','What does it train?','These skills grow each time you tick it. Pick up to three.'],
-    ['#f-sub','Add it, done!','It waits on Home. Tick it for XP, gold and your daily chest.']],
+    ['#f-sub','Add it, done!','It waits on Home. Tick it for XP, gold and a perfect day.']],
   dungeon:[
     ['.fl.now','The tower','This one is next. Tap it to see your odds, then fight.'],
     ['.tw-o','The map','See the whole tower and jump to any part of it.'],
