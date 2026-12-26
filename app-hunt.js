@@ -215,7 +215,7 @@ function swapBtn(k,need){var miss=need-shHave(k),n;if(k<1||miss<=0)return '';n=M
 
 document.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b||!state)return;var a=b.dataset.act,k=String(b.dataset.id||'').split(':');
   if(a==='h-go')hStart(k[0],k[1]);else if(a==='h-stop')hStop(k[0],k[1]);else if(a==='h-claim')hClaim(k[0],k[1]);else if(a==='h-tip')hPathAdd(k[0]);
-  else if(a==='h-ask'){ui.hAsk=b.dataset.id;render();}else if(a==='gx'){if(!GH.n)gPut(b.closest('.gx').dataset.g,+b.dataset.k,1);}else if(a==='gx-fill')gFill(b.closest('.gx').dataset.g);else if(a==='brk')brkOne(b.dataset.id);else if(a==='h-buy')hBuy(k[0]);
+  else if(a==='sk'){ui.sk=ui.sk===b.dataset.id?'':b.dataset.id;render();}else if(a==='h-ask'){ui.hAsk=b.dataset.id;render();}else if(a==='gx'){if(!GH.n)gPut(b.closest('.gx').dataset.g,+b.dataset.k,1);}else if(a==='gx-fill')gFill(b.closest('.gx').dataset.g);else if(a==='brk')brkOne(b.dataset.id);else if(a==='h-buy')hBuy(k[0]);
   else if(a==='sel-on'){if(ui.sel)selEnd();else{ui.sel={};ui.selAsk='';}render();}
   else if(a==='sel-t'&&ui.sel){var sid=b.dataset.id,sr=upRef(sid);if(!selOk(sr)){toast(sr&&sr.fav?'That is a favourite. It stays.':'Mythics and set pieces always stay.');return;}if(ui.sel[sid])delete ui.sel[sid];else ui.sel[sid]=1;ui.selAsk='';if(typeof jBuzz==='function')jBuzz(8);render();}
   else if(a==='sel-all'){var had=selList().length;ui.sel={};if(!had)state.inventory.filter(function(r){return selOk(r)&&(!ui.stSlot||slotOf(r)===ui.stSlot);}).forEach(function(r){ui.sel[itemId(r)]=1;});ui.selAsk='';render();}

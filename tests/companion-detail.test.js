@@ -18,6 +18,7 @@ const read=()=>p.evaluate(()=>{const d=document.querySelector('.modal [role=dial
   return {art:!!d.querySelector('.cpd-art img'),name:t('.cpd-n'),bio:t('.cpd-bio'),tag:t('.cpd-tag'),lv:t('.cpd-lv'),xp:t('.cpd-xp'),bar:(d.querySelector('.cpd-box .bar i')||{style:{}}).style.width,
     rows:[...d.querySelectorAll('.cpd-r')].map(r=>r.children[0].textContent+'='+r.children[1].textContent).join(' | '),set:!!d.querySelector('[data-act="pet"]')};});
 await p.evaluate(()=>document.querySelector('.petc[data-id="chick"]').click());await p.waitForTimeout(300);
+console.log('closed first:',await p.evaluate(()=>!document.querySelector('.cpd-r,.ptr')&&!document.querySelector('.cpd-g')));await p.evaluate(()=>document.querySelector('.cpd-m').click());await p.waitForTimeout(200);
 const ch=await read();
 const exp=await p.evaluate(()=>{const L=petLv('chick'),a=petCum(L),z=petCum(L+1);return {lv:L+' / '+PET_MAX,xp:fmtN(petXpOf('chick')-a)+' / '+fmtN(z-a)+' XP to level '+(L+1),bar:petProg('chick').pct+'%',tot:fmtN(petXpOf('chick')),
   bonus:COMP.boostParts(petBoost('chick')).join(' · '),str:Math.round(petMult(L)*100)+'% of base',strike:Math.round(petPct(L)*100)+'% of your hit',dmg:fmtN(window.__ql.state.compStats.chick.dmg)};});

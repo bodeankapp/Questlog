@@ -146,9 +146,9 @@ function rarN(r){return r==='mythic'?9:LOOT.RARITIES.map(function(x){return x.id
 function lootSort(l){var L=lvl(),m=l.map(function(r){var it=resolveItem(r,L);return {r:r,n:rarN(it.rarity),s:LOOT.itemScore(it)};});
   return m.sort(function(a,b){return b.n-a.n||b.s-a.s;}).map(function(x){return x.r;});}
 /* ---------- the two bottom sheets ---------- */
-function statCells(st,cur,all){var l=SK.filter(function(k){return all||(st[k]||0)||(cur&&cur[k]);});if(!all)l=l.filter(function(k){return st[k];}).concat(l.filter(function(k){return !st[k];})); /* what it has first, then what you would lose */
+function statCells(st,cur,all,to){var l=SK.filter(function(k){return all||(st[k]||0)||(cur&&cur[k]);});if(!all)l=l.filter(function(k){return st[k];}).concat(l.filter(function(k){return !st[k];})); /* what it has first, then what you would lose */
   return '<div class="is-st'+(l.length===4?' n4':'')+'">'+l.map(function(k){var d=cur?(st[k]||0)-(cur[k]||0):0;
-  return '<div'+(st[k]?'':' class="z"')+'><b class="num">'+statV(k,st[k])+'</b><span>'+stI(k)+STN[k]+'</span>'+(cur?'<em class="num '+(d>0?'up':d<0?'dn':'')+'">'+(d?(d>0?'\u25B2 ':'\u25BC ')+statV(k,Math.abs(d)):'same')+'</em>':'')+'</div>';}).join('')+'</div>';}
+  return '<div'+(st[k]?'':' class="z"')+'><b class="num">'+statV(k,st[k])+'</b><span>'+stI(k)+STN[k]+'</span>'+(to&&to[k]?'<em class="num up">\u2192 '+statV(k,to[k])+'</em>':cur?'<em class="num '+(d>0?'up':d<0?'dn':'')+'">'+(d?(d>0?'\u25B2 ':'\u25BC ')+statV(k,Math.abs(d)):'same')+'</em>':'')+'</div>';}).join('')+'</div>';}
 function itemSheet(m){var L=lvl(),worn=m.id.indexOf('e:')===0,ref=upRef(m.id),sl=worn?m.id.slice(2):ref?slotOf(ref):null;if(!sl)return '';
   var it=ref?resolveItem(ref,L):null,cur=worn?null:resolveItem(state.equipped[sl],L),x='<button class="is-x" data-act="close" aria-label="Close">'+pdIcon('M6 6l12 12M18 6L6 18',2.4)+'</button>',
     pool=worn?state.inventory.filter(function(r){return slotOf(r)===sl;}):[],
@@ -156,9 +156,9 @@ function itemSheet(m){var L=lvl(),worn=m.id.indexOf('e:')===0,ref=upRef(m.id),sl
   if(!it)return '<div class="is-h"><span class="gt none">'+pdIcon(SLOTIC[sl])+'</span><div><h2>'+SLOTNAME[sl]+'</h2><p>Nothing equipped</p></div>'+x+'</div>'+swap;
   var d=Math.round(LOOT.itemScore(it)-(cur?LOOT.itemScore(cur):0));
   return '<div class="is-h" style="--rc:'+rc(it.rarity)+'"><span class="gt">'+gearPic(it)+'<span class="gt-l num">'+it.ilvl+'</span></span><div><h2>'+esc(it.name)+'</h2><p><b class="is-r">'+rlabel(it.rarity)+'</b> '+SLOTNAME[sl].toLowerCase()+(worn?', equipped':'')+'</p></div>'+x+'</div>'+setLine(ref)+
-    statCells(it.stats,worn?null:cur?cur.stats:{})+
+    statCells(it.stats,worn?null:cur?cur.stats:{},false,upTo(ref))+
     (worn?'':'<p class="is-vs"><b class="num '+(d>0?'up':d<0?'dn':'')+'">'+(d>0?'+'+d+' power':d<0?'\u2212'+(-d)+' power':'Same power')+'</b> '+(cur?'compared with '+esc(cur.name):'in an empty slot')+'</p>')+
-    '<div class="is-up">'+upHtml(ref,m.id)+'</div>'+meltHtml(ref,m.id)+
+    skHtml(ref,m.id)+
     ((it.perks||[]).length||it.flavour?'<div class="is-p">'+(it.perks||[]).map(function(p){return '<p><b>'+esc(p.name)+'</b> <span class="num">'+fmtP(p.stat,p.value)+'</span><small>'+esc(p.desc)+'</small></p>';}).join('')+(it.flavour?'<q>'+esc(it.flavour)+'</q>':'')+'</div>':'')+
     swap+
     (!worn&&(ref.mythic||ref.fav||ref.set)?'<p class="is-n">'+(ref.mythic?'Mythic items cannot be sold.':ref.set?'Set pieces are never sold and take no space.':'Favourites are never sold.')+'</p>':'')+
