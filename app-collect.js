@@ -72,13 +72,23 @@ var BGS=[
 BGS.forEach(function(b){b.img='bg/w-'+b.id+'.webp';b.css="#14122a url('"+b.img+"') 50% 62%/cover no-repeat";/* small copy for the lists */b.sw="#14122a url('bg/w-"+b.id+"-s.webp') center/cover no-repeat";});
 (function(){var css=BGS.map(function(b){var sel='[data-bg="'+b.id+'"]';return '.stage3d'+sel+'{background:'+b.css+'}.bgsw'+sel+'{background:'+b.sw+'}';}).join('\n'),s=document.createElement('style');s.id='bg-css';s.textContent=css;document.head.appendChild(s);})();
 /* put the picture on the stage: v = {u,x,y} as the 3D viewer reports it (pixels per unit, feet), counted from the inside of the stage border */
-function bgPut(st,v){var W=st.clientWidth,H=st.clientHeight,big=st.classList.contains('hstage'),x=v.x,cover=function(){return Math.max(v.u/WPIC.u,big?0:v.y/WPIC.y,(H-v.y)/(WPIC.h-WPIC.y),x/WPIC.x,(W-x)/(WPIC.w-WPIC.x));},k=cover(),b,c; /* the world always fills the stage, around the hero's feet */
-  /* the Hero page is tall: there the world does not grow with it. Above the picture the same sky runs on, upside down (.hstage::before), so no edge shows.
-     A set world slides aside until its weapon stands in sight, next to the gear tiles */
-  if(big){b=bgById(st.getAttribute('data-bg'));if(b&&b.tr){c=x+b.tr[0]*WPIC.u*k;x+=b.tr[0]<0?Math.max(0,BG_ED-c):Math.min(0,W-BG_ED-c);k=cover();}st.style.setProperty('--mh',Math.max(0,Math.ceil(v.y-WPIC.y*k)+1)+'px');}
+/* the eye-catcher of every world: where it stands in the picture (0 = left edge, 1 = right edge). The hero never stands in front of it (bgPut).
+   A set world is not in here: its eye-catcher is the weapon (tr) */
+var BGF={amethyst:.66,aurora:.68,blossom:.66,crystal:.76,dawn:.67,dusk:.61,ember:.71,fallen:.5,forest:.63,forge:.71,frostspire:.68,goldcave:.75,gravewatch:.68,hall:.5,lava:.68,moonlake:.72,ocean:.61,pier:.67,
+  'q-body':.67,'q-career':.5,'q-craft':.71,'q-mind':.7,'q-spirit':.65,rust:.71,'s-jan':.68,'s-feb':.74,'s-mar':.33,'s-apr':.68,'s-may':.5,'s-jun':.64,'s-jul':.71,'s-aug':.28,'s-sep':.41,'s-oct':.61,'s-nov':.35,'s-dec':.66,
+  skytemple:.68,stars:.7,temple:.5,'temple-crystal':.5,'temple-ivy':.5,'temple-night':.5,'temple-path':.5,'temple-sky':.5,terrace:.63,valley:.67,void:.5,whisperwood:.65};
+/* a weapon that stands on the left: on the Hero page the hero leaves a strip free for it (style.css .wpn) */
+function bgWpn(){var b=bgById(bgNow());return !!(b&&b.tr&&b.tr[0]<0);}
+function bgPut(st,v){var W=st.clientWidth,H=st.clientHeight,big=st.classList.contains('hstage'),x=v.x,k=Math.max(v.u/WPIC.u,big?0:v.y/WPIC.y,(H-v.y)/(WPIC.h-WPIC.y),x/WPIC.x,(W-x)/(WPIC.w-WPIC.x)),b,f,t; /* the world always fills the stage, around the hero's feet */
+  /* the world slides aside until its eye-catcher is in the clear: a weapon next to the gear tiles, the rest in the open air right of the hero, above the companion.
+     On Home that is only needed for what stands right behind him */
+  b=big||st.classList.contains('home3d')?bgById(st.getAttribute('data-bg')):null;
+  if(b){f=b.tr?(WPIC.x+b.tr[0]*WPIC.u)/WPIC.w:BGF[b.id];t=b.tr&&b.tr[0]<0?Math.min(102,W*.255):W*.715;
+    if(f&&(big||!b.tr&&Math.abs(f-.5)*WPIC.w*k<W*.16)){k=Math.max(k,t/(WPIC.w*f),(W-t)/(WPIC.w*(1-f)));x=t+WPIC.x*k-f*WPIC.w*k;}}
+  /* the Hero page is tall: there the world does not grow with it. Above the picture the same sky runs on, upside down (.hstage::before), so no edge shows */
+  if(big)st.style.setProperty('--mh',Math.max(0,Math.ceil(v.y-WPIC.y*k)+1)+'px');
   st.style.backgroundSize=(WPIC.w*k).toFixed(2)+'px '+(WPIC.h*k).toFixed(2)+'px';st.style.backgroundPosition=(x-WPIC.x*k).toFixed(2)+'px '+(v.y-WPIC.y*k).toFixed(2)+'px';
   st.style.setProperty('--wx',x.toFixed(1)+'px');st.style.setProperty('--wy',v.y.toFixed(1)+'px');st.style.setProperty('--wu',(WPIC.u*k).toFixed(2)+'px');}
-var BG_ED=92;
 /* a set that is home: with its mythic on (or its look) the weapon in the picture glows softly in the colour of the set, brighter with all six. bgPut lays it in place (style.css .bgtr) */
 function bgTrace(){var b=bgById(bgNow()),e,n=0,crown=false;if(!b||!b.set)return '';e=heroCfg().equipped;SLOTS.forEach(function(k){var id=(e[k]||{}).id||'';if(id==='m_'+b.set||id==='e_'+b.set){crown=true;n++;}else if(id.indexOf('s_'+b.set+'_')===0)n++;});
   return crown?'<i class="bgtr'+(n===6?' full':'')+'" aria-hidden="true" style="--tx:'+b.tr[0]+';--ty:'+b.tr[1]+';--tr:'+b.tr[2]+';--sc:'+SETS.get(b.set).color+'"></i>':'';}

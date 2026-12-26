@@ -1524,3 +1524,7 @@ span.lockc{padding:0;text-align:left}
 
 /* Hero: the sky of his world runs on above the picture (bgPut) */
 .stage3d.hstage::before{content:"";position:absolute;z-index:0;left:0;right:0;top:0;height:var(--mh,0px);background:inherit;background-position-y:0;transform:scaleY(-1);pointer-events:none}
+/* a weapon stands in this world: the hero keeps to the right of it, so nothing hides it */
+:root[data-ui] .stage3d.hstage.wpn{--side-l:122px}.hstage.solo.wpn .v3host{padding-left:calc(max(0px,var(--hsp)) + 72px)}
+/* the top of that sky sinks into the dark, so its reflection is never seen */
+.hs-sh{background:linear-gradient(180deg,rgba(8,7,18,.96),rgba(8,7,18,.8) calc(var(--mh,0px)*.6),rgba(8,7,18,.42) calc(var(--mh,0px) + 16px),transparent calc(var(--mh,0px)*.5 + 76px + var(--st,0px))),linear-gradient(0deg,rgba(8,7,18,.72),rgba(8,7,18,.4) 40px,transparent 84px)}
