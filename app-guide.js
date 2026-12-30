@@ -127,7 +127,7 @@ var TIP_MAX=3,TIPS={
     ['[data-form="pjup"]','Keep track','Write down what changed, so you know where you were.'],
     ['[data-act="pj-finish"]','The finish','All tasks done? Finish it here for your XP and gold.']],
   hero:[
-    ['.hstage .hs-l','Your gear','Tap a slot to swap what you wear, make it stronger or change how it looks.'],
+    ['.hstage .hs-l','Your gear','Legendary is the best grade, then Mythic. Tap a slot to swap, upgrade or restyle a piece.','grades'],
     ['.hs-pow','Gear power','Higher is stronger. Tap it for all your stats and skills. Look, on the left, changes your hero.'],
     ['.hd-store','Storage','Everything you win lands here. The doors next to it open as you level up.']],
   store:[
@@ -150,7 +150,7 @@ var TIP_MAX=3,TIPS={
   workouts:[
     ['.wo-days','Your week','Tap a day to plan a workout on it. It comes back every week.'],
     ['.seg .sg[data-id="hist"]','Look back','History keeps every workout, Progress shows your best sets. Make your own with + New.'],
-    ['.wo-gear','Your goal','How many workouts a week. A goal on Home can count them too, with Hard lock.']],
+    ['.wo-gear','Your goal','How many workouts a week. A goal on Home can count them too, with Hard lock.','wolock']],
   wolog:[
     ['.wo-r .check','Tick every set','Fill in what you did and tick it. Last shows what you did the time before.'],
     ['.wo-xh','Each exercise','Tap the name to see your progress, swap it or take it out.'],
