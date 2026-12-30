@@ -103,7 +103,7 @@ function trPlan(c){var t=today(),old=c.plan.filter(function(p){return p.d<t||adv
 function trA(c,d){var p=c.plan.filter(function(x){return x.d===d;})[0];return p?p.a:c.log.length%c.ch[c.ci].s.length;}
 /* the habit he ticks for this quest today, or null when today is free */
 function stepHabit(c){var t=today(),h,p,l;if(!c)return null;l=c.log.filter(function(x){return x[0]===t;})[0];if(c.hb){h=byId(c.hb);return h&&(isDone(h)||dueToday(h))?h:null;}p=advOpenPlan(c).filter(function(x){return x.d===t;})[0];return p||l?byId(advStepId(c,p?p.a:l[1]))||null:null;}
-function trStep(c){var t=today(),l=c.log.filter(function(x){return x[0]===t;})[0],S=c.ch[c.ci].s;return S[(l?l[1]:trA(c,t))%S.length][0];}
+function trStep(c){if(c.pg)return bkGoal(c);var t=today(),l=c.log.filter(function(x){return x[0]===t;})[0],S=c.ch[c.ci].s;return S[(l?l[1]:trA(c,t))%S.length][0];}
 /* start: what the sheet chose goes into the new quest */
 function trStart(c,m){var x=m.bp?null:trNew(m),h=m.hb&&byId(m.hb);if(x)c.tr=x;if(h){c.hb=h.id;c.hs=today();}else if(m.hbt)c.nj=1;}
 /* a quest that ran next to the same habit: one habit from now on, with the longest streak. Nothing he earned goes away */

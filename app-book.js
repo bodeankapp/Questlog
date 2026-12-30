@@ -18,6 +18,9 @@ function bkSize(c){return Math.round(c.pg.n/bkK(c));}
 /* page P of the whole quest in the words of the book on the table */
 function bkAt(c,P){var k=bkK(c),z=bkSize(c),i;if(k<2)return {b:0,p:P,n:c.pg.n};i=Math.min(k-1,Math.floor(Math.max(0,P-(P>0?1:0))/z));return {b:i,p:P-i*z,n:i===k-1?c.pg.n-i*z:z};}
 function bkName(c,P){var a=bkAt(c,P);return (bkK(c)>1?'book '+(a.b+1)+', ':'')+'page '+a.p;}
+/* the page goal in words. Every page asks this one (the step itself, Home, Quests, and through the title of the step the reminder and the widget): done = how far he got today, else the next stretch from the ribbon */
+function bkGoal(c,done){var r=bkReal(c);if(done&&r)return 'Read to '+bkName(c,r);return r>=c.pg.n?'Read a little in your next book':'Read to '+bkName(c,Math.min(c.pg.n,r+c.pg.p));}
+function bkNextGoal(c){return 'Next time: '+bkGoal(c).replace(/^R/,'r')+'.';}
 /* where the chapters end, in pages: fixed the first time, so a chest never moves away */
 function bkEnds(c){var g=c.pg,L=c.ch.length,at=advPage(c),sum=0,left=[],i,s=0;if(Array.isArray(g.b)&&g.b.length===L&&g.b[L-1]===g.n)return g.b;
   for(i=0;i<L;i++){left[i]=i<c.ci?0:Math.max(1,c.ch[i].need-(i===c.ci?advDoneIn(c,i):0));sum+=left[i];}
@@ -41,7 +44,7 @@ function bkResize(c,n){var k=bkK(c),at=Math.min(advPage(c),n*k);n=Math.max(20,Ma
 
 /* ---------- on the screen ---------- */
 function bkBtn(c){return '<button class="bkb" data-act="bk-open" data-id="'+c.id+'" aria-label="Move your bookmark, now on '+bkName(c,bkReal(c))+'">'+ic('mark')+'<span class="num">'+(bkK(c)>1?bkName(c,bkReal(c)).replace(/^b/,'B'):'Page '+bkReal(c))+'</span></button>';}
-function bkRowBtn(q){var c=advOf(q);return !c||c.fin?'':c.pg?bkBtn(c):trBtn(c);}
+function bkRowBtn(q){var c=advOf(q),d=isDone(q);return !c||c.fin?'':c.pg?bkBtn(c)+(d||c.hb?'<small class="muted">'+(d?bkNextGoal(c):bkGoal(c))+'</small>':''):trBtn(c);}
 function bkEnd(c,P){var left=c.pg.n-P,d=Math.ceil(left/c.pg.p/advRate(c)*7);if(left<=0)return 'That is the last page!';return 'At your pace you finish '+(d<=1?'tomorrow':'around '+dayLabel(FEAT.addDays(today(),d)))+'.';}
 function bkNext(c,P){var B=bkEnds(c),i=c.ci;while(i<B.length&&P>=B[i])i++;return i>=B.length?'':(i>c.ci?(i-c.ci===1?'A chest is':(i-c.ci)+' chests are')+' yours. ':'')+(B[i]-P)+' pages to the '+(i===B.length-1?'finish':'next chest')+'.';}
 function bkText(c){var L=bkLimit(c),P=Math.min(BK.v,L);return BK.v>L?'What a day! '+(L-bkDay(c).at)+' pages count today, the other '+(BK.v-L)+' next time you read. '+bkNext(c,P):bkNext(c,P)+' '+bkEnd(c,P);}
