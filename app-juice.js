@@ -25,7 +25,7 @@ function juiceCard(){var on=juiceOn();return setRow('Effects and vibration','Spa
 /* ui.modal type 'loot' first shows as a closed chest; m.juiced marks it opened, and then the normal loot window is drawn.
    ui.modal stays set the whole time, so level-ups, achievement cards and companion messages keep waiting. */
 var JC={m:null,el:null,t:0,run:false,at:0,ts:[],snd:null};
-var JCOL={common:'#c3cbd6',uncommon:'#58d68d',rare:'#55aaff',ultra:'#c486ff',legendary:'#ffb432',mythic:'#ff5c7a'},JORD=['common','uncommon','rare','ultra','legendary','mythic'];
+var JCOL={common:'#c3cbd6',uncommon:'#58d68d',rare:'#55aaff',ultra:'#c486ff',legendary:'#ff5c7a',mythic:'#ffb432'},JORD=['common','uncommon','rare','ultra','legendary','mythic'];
 var JTIER=['wood','iron','gold','legend','mythic'],JTOF=[0,0,1,2,3,4],JC_FADE=180;
 function jSnd(n,o){return typeof SND!=='undefined'?SND.play(n,o):null;}
 /* The script of one opening, in ms, per rarity 0..5. Picture, sound and buzz all read it, so they hit at the same moment.
@@ -222,7 +222,7 @@ function jTickFx(c,p){
     if(pc&&now>from)jA(pc,[{strokeDasharray:from+' 100'},{strokeDasharray:now+' 100'}],{duration:170,delay:220,easing:'ease-out',fill:'backwards'});}}
 
 /* critical hit and end of the day: one at a time, and only when nothing else is on screen */
-function jBusy(){return !!ui.modal||(typeof QF!=='undefined'&&!!QF.el)||!!ui.fighting||!!LVHOLD||!!document.getElementById('lvup')||(typeof CEL!=='undefined'&&(CEL.on||CEL.q.length>0))||(typeof SHEET!=='undefined'&&SHEET.open)||TR.on||!!state.tickHint||document.hidden;}
+function jBusy(){return !!ui.modal||(typeof PF!=='undefined'&&PF.on)||(typeof QF!=='undefined'&&!!QF.el)||!!ui.fighting||!!LVHOLD||!!document.getElementById('lvup')||(typeof CEL!=='undefined'&&(CEL.on||CEL.q.length>0))||(typeof SHEET!=='undefined'&&SHEET.open)||TR.on||!!state.tickHint||document.hidden;}
 function jQueue(o){o.at=Date.now();JT.q.push(o);if(!JT.t)JT.t=setTimeout(function(){JT.t=0;jNext();},o.k==='crit'?190:400);} /* after the XP has left the box */
 function jNext(){if(JT.t||!JT.q.length)return;var o=JT.q[0];
   if(jBusy()){JT.t=setTimeout(function(){JT.t=0;jNext();},250);return;}

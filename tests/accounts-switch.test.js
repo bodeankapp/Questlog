@@ -52,7 +52,7 @@ const URL_=globalThis.URL;
  await set(p);await p.evaluate(()=>document.querySelector('[data-act="acc-add"]').click());await p.waitForTimeout(300);await mode(p,'signup');
  console.log('hero name empty:',await p.evaluate(()=>document.querySelector('[name=name]').value===''));
  await fill(p,{name:'Ben',email:'ben@test.dev',password:'secret1'});await p.waitForTimeout(2600);
- console.log('second account:',await who(p),'| new game:',await p.evaluate(()=>!!document.querySelector('#s3 .s3h')),'| Ann online:',unpack(db.saves.u1.data).totalCompleted,unpack(db.saves.u1.data).ui,'| same style:',await p.evaluate(()=>state.ui));
+ console.log('second account:',await who(p),'| new game:',await p.evaluate(()=>!!document.querySelector('#s3 [data-s3=prove]')),'| Ann online:',unpack(db.saves.u1.data).totalCompleted,unpack(db.saves.u1.data).ui,'| same style:',await p.evaluate(()=>state.ui));
  await p.evaluate(()=>{s3Off();state.onb=1;state.s3=today();state.tourDone=1;state.totalCompleted=2;state.xp=50;commit();});
  await set(p);console.log('list:',(await p.evaluate(()=>[].map.call(document.querySelectorAll('.accs .acc'),e=>e.innerText.replace(/\s+/g,' ')).join(' | '))));
  // switch back at once, before the four seconds of the upload

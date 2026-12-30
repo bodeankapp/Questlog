@@ -39,8 +39,8 @@ function s3Want(){if(SKIP_INTRO||!state||state.s3||state.onb||ui.onbStep||ui.aut
 /* played as a guest: no account yet, and none asked for until later */
 function s3Guest(){return cloudOn()&&!CL.session&&!!state&&!!state.s3&&!clGet('ql-known')&&!CL.reset;}
 /* called at the start of render(): true while the first minute (or its waiting screen) is on screen */
-function s3Gate(){if(!S3.on){var w=s3Want();if(!w)return false;S3.on=true;$('#app').innerHTML='';tourEnd(true);s3Step(w==='wait'?'wait':'hero');return true;}
-  if(S3.step==='hero'||S3.step==='pick'||S3.step==='wait'){var n=s3Want();if(!n){s3Off();return false;}if((n==='wait')!==(S3.step==='wait'))s3Step(n==='wait'?'wait':'hero');}
+function s3Gate(){if(!S3.on){var w=s3Want();if(!w)return false;S3.on=true;$('#app').innerHTML='';tourEnd(true);s3Step(w==='wait'?'wait':'why');return true;}
+  if(S3.step==='why'||S3.step==='hero'||S3.step==='pick'||S3.step==='wait'){var n=s3Want();if(!n){s3Off();return false;}if((n==='wait')!==(S3.step==='wait'))s3Step(n==='wait'?'wait':'why');}
   else if(S3.step==='chest'&&ui.modal&&ui.modal.type==='loot'&&!juiceModal(ui.modal))s3Worn();
   return true;}
 /* the quiet minutes after it: everything that wants attention gets its own turn */
@@ -53,7 +53,7 @@ function s3Box(){if(S3.el)return S3.el;var e=document.createElement('div');e.id=
   e.innerHTML='<div class="stage3d s3stage" data-bg="'+bgNow()+'" id="viewer3d" style="'+heroVarsStyle()+'"><div class="fb"><div class="fbh"></div></div></div><div class="s3sun" aria-hidden="true"></div><div class="s3shade" aria-hidden="true"></div><div class="s3bg" aria-hidden="true"></div><div class="s3ui"></div>';
   document.body.appendChild(e);document.body.classList.add('s3-on');S3.el=e;e.addEventListener('click',s3Tap);
   /* the words and the choices are painted and work first, then the 3D hero steps in */
-  requestAnimationFrame(function(){setTimeout(s3Hero,S3.step==='hero'?600:30);});return e;}
+  requestAnimationFrame(function(){setTimeout(s3Hero,S3.step==='hero'||S3.step==='why'?600:30);});return e;}
 function s3Hero(){if(!S3.on||!S3.el)return;var f=S3.el.querySelector('.fbh');if(!viewerOk()){f.innerHTML=heroSvg();S3.el.classList.add('flat');bgFlat();return;}
   if(!V.inst||!S3.el.contains(V.host)){viewerSync();if(!V.inst){s3Hero2(f);return;}}else V.inst.set(heroCfg());
   S3.el.classList.add('in3d');}
@@ -67,11 +67,13 @@ function s3Links(l){return '<div class="s3links">'+l.map(function(x){return '<bu
 function s3Step(st){var e=s3Box(),u=e.querySelector('.s3ui'),h='';S3.step=st;e.setAttribute('data-step',st);
   if(st==='wait'){var bad=CL.status==='offline'||CL.status==='error';h='<div class="s3low s3center"><h1 class="s3t">'+(bad?'No connection':'Finding your hero')+'</h1><p class="s3p">'+(bad?'We could not reach your account yet. Your progress is safe there.':'One moment, he is putting his boots on.')+'</p>'+(bad?'<button type="button" class="s3go" data-s3="retry">Try again</button>'+s3Links([['force','Start a new hero']]):'')+'</div>';
     clearTimeout(S3.wt);S3.wt=setTimeout(function(){if(S3.on&&S3.step==='wait')render(),S3.on&&S3.step==='wait'&&(CL.status==='offline'||CL.status==='error')!==bad&&s3Step('wait');},500);}
+  /* why the app is here: the first thing anybody reads */
+  else if(st==='why')h='<div class="s3top s3why"><h1 class="s3t">You are capable of more than you think.</h1><p class="s3p">Small things, done every day, prove it.</p></div><img class="s3back" src="icons3d/hero-back.webp" alt="" width="390" height="660"><button type="button" class="s3go" data-s3="prove">Prove it</button>'+(cloudOn()&&!CL.session?s3Links([['have','I already have an account']]):'');
   /* one big hero in his own world: swipe, tap a face, or just press Play */
   else if(st==='hero')h='<div class="s3who" aria-live="polite"></div>'+
     '<div class="s3line" role="group" aria-label="Heroes">'+S3_HEROES.map(function(x,i){return '<div class="s3h" data-s3="hero" data-id="'+i+'"><img src="icons3d/hero-'+x.id+'.webp" alt="" width="460" height="640" draggable="false"></div>';}).join('')+'</div>'+
     '<div class="s3faces" role="group" aria-label="Choose your hero">'+S3_HEROES.map(function(x,i){return '<button type="button" class="s3f" data-s3="hero" data-id="'+i+'" aria-label="'+x.n+', '+s3Type(x)+'" style="background-image:url(icons3d/hero-'+x.id+'.webp)"></button>';}).join('')+'</div>'+
-    '<button type="button" class="s3go" data-s3="choose">Play</button>'+(cloudOn()&&!CL.session?s3Links([['have','I already have an account']]):'');
+    '<button type="button" class="s3go" data-s3="choose">Play</button>';
   else if(st==='pick')h='<div class="s3top"><h1 class="s3t">Level up<br>your real life</h1><p class="s3p">Your first loot is one habit away.</p></div>'+
     '<div class="s3low"><h2 class="s3q" id="s3q">What do you want to work on?</h2><p class="s3sub" aria-live="polite">Pick up to '+S3_MAX+' skills</p><div class="s3grid'+(S3.areas.length>=S3_MAX?' full':'')+'" role="group" aria-labelledby="s3q">'+S3_AREAS.map(function(a){return '<button type="button" class="s3c" data-s3="area" aria-pressed="'+(S3.areas.indexOf(a[0])>=0)+'" data-id="'+a[0]+'" style="--c:var(--'+a[0]+')"><img src="icons3d/'+a[3]+'.webp" alt="" width="64" height="64"><b>'+a[1]+'</b><span>'+a[2]+'</span><i class="s3ok" aria-hidden="true">'+ic('check')+'</i></button>';}).join('')+'</div><button type="button" class="s3go s3next" data-s3="areas"'+(S3.areas.length?'':' disabled')+'>Let\'s go</button>'+
     s3Links([['heroes','Change hero'],['skip','Skip']])+'</div>';
@@ -83,14 +85,15 @@ function s3Step(st){var e=s3Box(),u=e.querySelector('.s3ui'),h='';S3.step=st;e.s
   else if(st==='won')h=s3Ring()+'<div class="s3low s3center"><h1 class="s3t s3pop">Quest done!</h1><p class="s3p">And in real life, too.</p></div>';
   else if(st==='chest')h='';
   else if(st==='worn'){var it=S3.item;h=s3Ring()+'<div class="s3low"><section class="s3card s3loot" style="--c:'+rc(it.rarity)+'"><div class="s3row"><span class="s3pic">'+gearPic(it)+'</span><div><div class="s3cap">'+rlabel(it.rarity)+' '+SLOTNAME[it.slot].toLowerCase()+'</div><h1 class="s3n">'+esc(it.name)+'</h1><p class="s3p">'+(S3.gain>0?'<b>+'+S3.gain+' power.</b> ':'')+'Already equipped.</p></div></div>'+(S3.lv?'<p class="s3rw s3lv"><b>Level '+S3.lv.to+'!</b><span>'+S3.lv.gift+'</span></p>':'')+'<button type="button" class="s3go s3auto" data-s3="home"><i></i><span>To your plan</span></button></section></div>';}
-  u.innerHTML=h;if(st==='hero')s3Line();if(V.inst&&S3.el.contains(V.host))requestAnimationFrame(function(){if(V.inst)V.inst.refit();});
-  var f=u.querySelector('h1');if(f&&st!=='pick'&&st!=='hero'){f.tabIndex=-1;try{f.focus({preventScroll:true});}catch(x){}}}
+  u.innerHTML=h;if(st==='hero'){S3.tw=performance.now();s3Line();}if(V.inst&&S3.el.contains(V.host))requestAnimationFrame(function(){if(V.inst)V.inst.refit();});
+  var f=u.querySelector('h1');if(f&&st!=='pick'&&st!=='hero'&&st!=='why'){f.tabIndex=-1;try{f.focus({preventScroll:true});}catch(x){}}}
 S3.ck=0;
 
 /* ---------- the taps ---------- */
 function s3Tap(e){var b=e.target.closest('[data-s3]');if(!b)return;var a=b.dataset.s3;
   if(a==='hero'){var i=+b.dataset.id;if(i!==S3.hero)s3To(i,true);}
-  else if(a==='choose')s3Choose();
+  else if(a==='prove'){jBuzz(12);s3Step('hero');}
+  else if(a==='choose'){if(performance.now()-S3.tw<350)return;s3Choose();} /* a double tap on Prove it never chooses */
   else if(a==='heroes')s3Step('hero');
   else if(a==='area'){if(performance.now()-S3.tc<350)return;var id=b.dataset.id,k=S3.areas.indexOf(id);var sb=S3.el.querySelector('.s3sub');
     if(k<0&&S3.areas.length>=S3_MAX){sb.textContent='That is '+S3_MAX+' already. Tap one to swap it out';sb.classList.remove('no');void sb.offsetWidth;sb.classList.add('no');jBuzz([10,40,10]);return;}

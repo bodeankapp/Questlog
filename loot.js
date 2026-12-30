@@ -24,8 +24,8 @@ var LOOT = (function () {
     { id: 'uncommon',  label: 'Uncommon',  color: '#1f9d4d', perks: 1 },
     { id: 'rare',      label: 'Rare',      color: '#2b7de9', perks: 2 },
     { id: 'ultra',     label: 'Ultra',     color: '#9b59d0', perks: 3 },
-    { id: 'legendary', label: 'Mythic',    color: '#e07b00', perks: 4 },
-    { id: 'mythic',    label: 'Legendary', color: '#ff5c7a', perks: 5 }
+    { id: 'legendary', label: 'Mythic',    color: '#ff5c7a', perks: 4 },
+    { id: 'mythic',    label: 'Legendary', color: '#e07b00', perks: 5 }
   ];
   var RARITY_COLOR = {};
   var i;

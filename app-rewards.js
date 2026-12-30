@@ -65,7 +65,7 @@ function toggleRec(id){var q=byId(id);if(!q)return;sfzProcess();var mc=q.kind===
     if(q.kind==='daily'){q.undo={day:keyFor('daily'),streak:q.streak,lastDone:q.lastDone,graceAt:q.graceAt||null};if(sst.grace)q.graceAt=sst.missed;}
     var xp=potTake(q,Math.round(unit(q)*(1+Math.min(ns-1,5)*0.1)*100)/100,BIG[q.kind],qStats(q));
     q.streak=ns;q.lastDone=keyFor(q.kind);q.lastXp=xp;q.lastGold=goldFor(xp);state.gold+=q.lastGold;state.totalCompleted++;if(q.kind==='daily')state.bestStreak=Math.max(state.bestStreak||0,ns);var hsN=0;if(q.kind==='daily')hsN=habPay(q);award(qStats(q),xp,q.title,hsN);actAdd(q.kind==='daily'?'habit':'goal','q'+q.id,q.title,xp,qStats(q).join(','),q.kind);}
-  if(typeof juiceTick==='function')juiceTick('q'+q.id,isDone(q),q.lastXp,q.kind==='daily');state=FEAT.recordDay(state,today());commit();if(mc&&monthChest(today().slice(0,7)).eligible)toast('Your monthly chest is unlocked!',true);}
+  if(typeof juiceTick==='function')juiceTick('q'+q.id,isDone(q),q.lastXp,q.kind==='daily');state=FEAT.recordDay(state,today());commit();if(q.kind==='daily'&&isDone(q)&&typeof juiceTick==='function'&&typeof proofTick==='function')proofTick();if(mc&&monthChest(today().slice(0,7)).eligible)toast('Your monthly chest is unlocked!',true);}
 function masterXp(q,ag){return Math.round(unit(q)*Math.min(ag.days,HABIT_DAYS)/6.6);}
 function masterHabit(id){var q=byId(id);if(!q||q.kind!=='daily')return;var ag=habitAge(q),xp=potTake({},masterXp(q,ag),true);
   state.mastered=(state.mastered||[]).concat([{title:q.title,stat:q.stat,stats:qStats(q),effort:q.effort,anchor:q.anchor||'',days:ag.days,done:ag.done,at:today()}]);

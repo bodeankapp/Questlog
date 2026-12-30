@@ -25,6 +25,7 @@ function bkTop(){var m;
   if(TR.on){tourEnd();return true;}
   if((m=document.getElementById('lvup'))){m.click();return true;}
   if(ui.modal){ui.modal=null;render();return true;}
+  if(pfClose())return true;
   return false;}
 /* true = done, false = there is nothing left to go back to */
 function qlBack(){if(!state)return false;var a=document.activeElement;if(a&&a.blur&&a!==document.body)a.blur();

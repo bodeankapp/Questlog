@@ -48,6 +48,9 @@ var INTRO={
     'A companion rewards you at level '+PET_T+', '+PET_G+' and '+PET_MAX+': a title, a mythic piece of gear, and half of its bonus for good, even when another one walks with you.']},
   bgs:{t:'Backgrounds',b:[
     'Pick the world your hero stands in. You win new ones with achievements, big quests, sets and the boss of the month.']},
+  proof:{t:'Proof',b:[
+    'What you really did, counted from your own ticks. If a habit has a number in its name, like "Read 10 pages", the pages add up. Otherwise it counts the days.',
+    'After 7, 30, 100, 200 and 365 days, and every year after that, one of these gets its own moment.']},
   stats:{t:'Stats',b:[
     'Your progress in numbers: this week\'s habits, skills, your roadmap, mood and all-time totals.',
     'If the line goes up, keep doing what you\'re doing.']}
@@ -143,8 +146,8 @@ var TIP_MAX=3,TIPS={
     ['[data-act="buy-shard"]','Shards','They make your gear stronger. New ones every Monday.'],
     ['[data-act="buy-gear"]','Gear for sale','New gear every day. Gold comes from habits, bosses and chests.']],
   more:[
-    ['.mrow[data-id="tools"]','Your tools','Workouts, your journal, projects for big jobs and fresh quest ideas.'],
-    ['.mrow[data-id="pets"]','You and your hero','Customize: companions and worlds. Progress: achievements, trophies, stats and your Compass.'],
+    ['.mrow[data-id="proof"]','Proof','What you really did, in numbers. Open it on a day you doubt yourself.','proofrow'],
+    ['.mrow[data-id="tools"]','Your stuff','Tools: workouts, journal, projects. Below: companions, worlds, achievements and stats.'],
     ['.mrow[data-id="guide"]','Lost?','The Guide explains everything. Settings has the look, reminders and backups.']],
   tools:[
     ['.mrow[data-id="workouts"]','Workouts','Plan your training and log every set.'],
@@ -182,6 +185,9 @@ var TIP_MAX=3,TIPS={
   troph:[
     ['.tshelf','Trophy shelf','Every big boss you beat leaves one here.'],
     ['.lore-c','Lore cards','You find them by doing what is on the card. Tap one you found to read it.']],
+  proof:[
+    ['.pfl','What you really did','Counted from your own ticks. Put a number in a habit, like "Read 10 pages", and it adds up.'],
+    ['.pfrow','Where it began','Tap one to see your first time next to your total, and to share it.']],
   stats:[
     ['.seg+.card','This week','How many of your habits you did each day. Your skills and all your totals are below.'],
     ['[data-act="share"]','Show it off','Makes a picture of your level, streak or year to send to a friend.']],
@@ -205,7 +211,7 @@ document.addEventListener('click',function(e){if(state&&e.target.closest&&e.targ
 function introKey(){if(ui.tab==='home')return ui.form&&!ui.editId&&!ui.sub&&(ui.formKind||'daily')==='daily'?'habit':ui.sub||ui.form?'':'home';if(ui.tab==='more')return ui.sub==='projects'&&ui.projId?'project':ui.sub==='workouts'&&ui.wv&&ui.wv!=='home'?{log:'wolog',edit:'woedit'}[ui.wv]||'':ui.sub==='workouts'&&ui.wv==='log'?'wolog':ui.sub||'more';if(ui.tab==='plan')return 'plan';
   if(ui.tab==='dungeon')return unlocked('dungeon')&&ui.arena==null?'dungeon':'';if(ui.tab==='hero')return ui.sub||'hero';return '';}
 /* an intro never lands on top of a chest, a level-up, a card or any window */
-function introBlocked(){return SKIP_INTRO||!state||!state.onb||!!gateView()||TR.on||!!state.tour&&ui.tab==='home'||SHEET.open||!!document.getElementById('lvup')||!!LVHOLD||!!ui.modal||!!ui.form&&introKey()!=='habit'||!!ui.evForm||!!ui.fighting||!!ui.streakNew&&!STK_SKIP||
+function introBlocked(){return SKIP_INTRO||PF.on||!state||!state.onb||!!gateView()||TR.on||!!state.tour&&ui.tab==='home'||SHEET.open||!!document.getElementById('lvup')||!!LVHOLD||!!ui.modal||!!ui.form&&introKey()!=='habit'||!!ui.evForm||!!ui.fighting||!!ui.streakNew&&!STK_SKIP||
   (typeof CEL!=='undefined'&&(CEL.on||CEL.q.length>0&&!state.tickHint))||(typeof JC!=='undefined'&&!!JC.el)||(typeof JT!=='undefined'&&JT.q.length>0)||(typeof TW!=='undefined'&&TW.on&&(TW.busy||state.climb<towerPos()))||!!document.querySelector('.modal,#updp,#toast.show,#jfx .j-crit');}
 function tipEl(sel){var l=document.querySelectorAll(sel),i,r;for(i=0;i<l.length;i++){r=l[i].getBoundingClientRect();if(!l[i].closest('[hidden]')&&r.width>8&&r.height>8)return l[i];}return null;}
 /* what this page still has to tell: all of it the first time, later only the steps with a key he has not seen. Home was told by the tour */
