@@ -137,7 +137,7 @@
 :root[data-ui="neon"] .btn.pri:focus-visible{outline-offset:-4px;outline-color:var(--accent-ink)}
 :root[data-ui="neon"] :is(.chip,.sg)[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);box-shadow:none}
 :root[data-ui="neon"] :is(.sg2,.hbar,.bty,.today .todo,.hbox .todo,.alld,.hbox .q,.lkb,.lkc,.weak){border-radius:3px}
-:root[data-ui="neon"] :is(.aq-po,.aq-st,.aq-row,.aq-seg button,.aq-tp,.aq-why,.aq-d,.wo-bar,.wo-d i,.wo-sp button,.wo-stp,.wo-wd button,.wo-un button,.wo-pk i,.wo-ck i){border-radius:3px}
+:root[data-ui="neon"] :is(.aq-po,.aq-st,.aq-row,.aq-seg button,.aq-tp,.aq-why,.aq-d,.wo-rt,.wo-rt button:not(.jsw),.wo-bar,.wo-d i,.wo-sp button,.wo-stp,.wo-wd button,.wo-un button,.wo-pk i,.wo-ck i){border-radius:3px}
 /* what you have reached shines: bars run from cyan to magenta */
 :root[data-ui="neon"] .bar{height:6px}
 :root[data-ui="neon"] .top h1,:root[data-ui="neon"] h2.disp,:root[data-ui="neon"] .phead h2{letter-spacing:0;font-weight:600}

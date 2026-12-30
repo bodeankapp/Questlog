@@ -98,7 +98,9 @@ var SND=(function(){
       var e=t+13.5*B;boom(P,e,1.15);chord(P,e,[62,66,69,74,78],50,1.25,1.35,{open:2600,choir:0.9});[74,78,81,86].forEach(function(m,i){bell(P,e+i*0.035,m,1.9,0.36);});shimmer(P,e+0.25,9,0.09,0.2,86);},
     finale:function(P,t,o){DEF.tension(P,t,o);DEF.open(P,t+o.B/1000,o);DEF.theme(P,t+o.B/1000,o);},
     /* a habit ticked off: one soft wooden note, the first of the motif */
-    tick:function(P,t){pluck(P,t,81,0.3);knock(P,t,0.07,1.2);}};
+    tick:function(P,t){pluck(P,t,81,0.3);knock(P,t,0.07,1.2);},
+    /* the rest timer of a workout: beep beep */
+    beep:function(P,t){[0,0.24].forEach(function(d){osc(P,'sine',1175,t+d,t+d+0.16,amp(P,t+d,0.005,0.5,0.1,0.012));osc(P,'sine',2350,t+d,t+d+0.16,amp(P,t+d,0.005,0.15,0.1,0.012));});}};
   /* ---- the arena. v = a number that differs per blow: 4 ways to hit times 7 pitches, so no two rounds in a row sound the same ---- */
   var PV=[1,1.13,0.89,1.06,0.82,1.2,0.95],pv=function(v){return PV[(v|0)%7];},VB={0:[0.33,7.5],1:[0.36,8.5],2:[0.36,10.5]};
   var VICTORY=[CORE.concat(ANSWER.slice(0,3),[[4.5,1.3,86],[6,0.5,81],[6.5,0.75,86],[7.25,0.25,83],[7.5,4,90]]),CORE.concat(ANSWER.slice(0,3),[[4.5,1.3,86],[6,0.5,81],[6.5,0.75,86],[7.25,0.25,83],[7.5,0.9,88],[8.5,4,90]]),
@@ -170,12 +172,12 @@ var SND=(function(){
       smp(P,h,big?'break1':'break0',1.5);smp(P,h+0.05,'roar',0.4,0.72);},
     victory:function(P,t,o){smp(P,t,'victory'+(o.big|0),0.55);},
     defeat:function(P,t){smp(P,t,'defeat',0.7);}};
-  var GAIN={fhit:0.72,fcrit:0.52,fhurt:0.8,fmiss:1.2,fblock:1.15,frage:0.5,fphase:0.5,fpet:0.36,fpotion:0.42,froar:0.5,fdash:0.5,fslam:0.6,fbolt:0.4,kill:0.8,victory:0.8,defeat:0.6,motif:[0.54,0.61,0.68,0.76,0.86,0.96],level:0.76,finale:0.88,theme:0.88,land:0.45,tick:0.6};
+  var GAIN={fhit:0.72,fcrit:0.52,fhurt:0.8,fmiss:1.2,fblock:1.15,frage:0.5,fphase:0.5,fpet:0.36,fpotion:0.42,froar:0.5,fdash:0.5,fslam:0.6,fbolt:0.4,kill:0.8,victory:0.8,defeat:0.6,motif:[0.54,0.61,0.68,0.76,0.86,0.96],level:0.76,finale:0.88,theme:0.88,land:0.45,tick:0.6,beep:1};
   function gainOf(n,o){var g=GAIN[n==='chest'||n==='open'?'motif':n]||0.7;return typeof g==='number'?g:g[o.r|0];}
-  function schedule(ctx,name,o,t0){o=o||{};var P=player(ctx,gainOf(name,o),name==='tick'||/^f[a-z]+$/.test(name)&&name!=='finale'?0.12:0.32+0.04*(o.r|0));P.t0=t0;var f=SM.ok&&FX[name]||DEF[name];if(f)f(P,t0,o);return P;}
+  function schedule(ctx,name,o,t0){o=o||{};var P=player(ctx,gainOf(name,o),name==='beep'?0:name==='tick'||/^f[a-z]+$/.test(name)&&name!=='finale'?0.12:0.32+0.04*(o.r|0));P.t0=t0;var f=SM.ok&&FX[name]||DEF[name];if(f)f(P,t0,o);return P;}
 
   /* ---- live playing ---- */
-  var A={ctx:null,sleep:0,live:[],n:0};
+  var A={ctx:null,sleep:0,live:[],n:0,hold:0};
   function on(){return typeof state!=='undefined'&&!!state&&state.snd!==false;}
   function ios(){return typeof isIos==='function'&&isIos();}
   /* iPhone: mix with other apps and stay quiet when the phone is on silent. Who wants sound on silent too can choose that, but Apple then pauses other music */
@@ -185,22 +187,26 @@ var SND=(function(){
     mode();
     try{A.ctx=new C({latencyHint:'interactive'});kit(A.ctx);}catch(e){A.ctx=null;}return A.ctx;}
   /* an iPhone only wakes the sound at a touch, so there it stays awake long enough for a whole fight */
-  function rest(ms){if(ios())ms=Math.max(ms,45000);clearTimeout(A.sleep);A.sleep=setTimeout(function(){var c=A.ctx;if(c&&c.state==='running')try{c.suspend().then(null,function(){});}catch(e){}},ms);}
+  function rest(ms){if(ios())ms=Math.max(ms,45000,A.hold-Date.now()+3000);clearTimeout(A.sleep);A.sleep=setTimeout(function(){var c=A.ctx;if(c&&c.state==='running')try{c.suspend().then(null,function(){});}catch(e){}},ms);}
   /* wake the sound card a moment before it is needed, so the sound starts together with the picture */
-  function warm(){if(!on()||document.hidden)return;var c=make();if(!c)return;if(!SM.p&&!A.lt)A.lt=setTimeout(function(){A.lt=0;load();},2500);try{if(c.state!=='running'){var p=c.resume();if(p&&p.then)p.then(null,function(){});}}catch(e){}if(!A.live.length)rest(4000);}
+  function warm(){if(!on()&&A.hold<Date.now()||document.hidden)return;var c=make();if(!c)return;if(!SM.p&&!A.lt)A.lt=setTimeout(function(){A.lt=0;load();},2500);try{if(c.state!=='running'){var p=c.resume();if(p&&p.then)p.then(null,function(){});}}catch(e){}if(!A.live.length)rest(4000);}
   /* o.t = performance.now() of the moment the animation started: a sound card that wakes up late joins in at the right place */
-  function play(name,o){o=o||{};if(!on()||document.hidden)return null;var c=make();if(!c)return null;var h={name:name,P:null,dead:false},at=o.t||performance.now();A.live.push(h);A.n++;clearTimeout(A.sleep);
+  function play(name,o){o=o||{};if(!on()&&name!=='beep'||document.hidden)return null;var c=make();if(!c)return null;var h={name:name,P:null,dead:false},at=o.t||performance.now();A.live.push(h);A.n++;clearTimeout(A.sleep);
     var go=function(){if(h.dead||h.P)return;if(c.state!=='running'){drop(h);return;}var gone=(performance.now()-at)/1000,lat=Math.min(0.08,c.outputLatency||c.baseLatency||0);if(gone>1.5&&name!=='finale'&&name!=='chest'){drop(h);return;}
         h.P=schedule(c,name,o,c.currentTime+Math.max(-gone-lat,-20)+(gone<0.01?0.012:0));h.pump=setInterval(function(){pump(h.P);if(!h.P.q.length){clearInterval(h.pump);h.to=setTimeout(function(){drop(h);},Math.max(0.1,h.P.end-c.currentTime)*1000+300);}},120);};
     if(c.state==='running')go();else{var p=null;try{p=c.resume();}catch(e){}if(p&&p.then)p.then(go,function(){drop(h);});setTimeout(function(){if(!h.P&&!h.dead)drop(h);},1600);}
     return h;}
+  /* the rest timer of a workout, also when the game sounds are off: he set that timer himself. hold(when) comes with the tap that starts it and keeps an iPhone awake
+     for it (0 = no longer). For the beeps themselves the page says "a short sound over music", and right after that it is an ordinary page again */
+  function hold(at){A.hold=at||0;if(at)warm();}
+  function beep(){A.hold=0;if(!make())return null;try{if(navigator.audioSession)navigator.audioSession.type='transient';}catch(e){}setTimeout(mode,1100);return play('beep');}
   function drop(h){h.dead=true;clearTimeout(h.to);clearInterval(h.pump);var i=A.live.indexOf(h);if(i>=0)A.live.splice(i,1);if(h.P)try{h.P.fade.forEach(function(g){g.disconnect();});}catch(e){}if(!A.live.length)rest(1200);}
   function stop(h,ms){if(!h||h.dead)return;if(!h.P){drop(h);return;}var t=A.ctx.currentTime,d=(ms||90)/1000;clearInterval(h.pump);h.P.q=[];h.P.fade.forEach(function(n){var g=n.gain;try{g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(0,t+d);}catch(e){}});clearTimeout(h.to);h.to=setTimeout(function(){drop(h);},d*1000+60);}
   function stopAll(ms){A.live.slice().forEach(function(h){stop(h,ms);});}
   document.addEventListener('visibilitychange',function(){if(document.hidden){A.live.slice().forEach(drop);if(A.ctx&&A.ctx.state==='running')try{A.ctx.suspend().then(null,function(){});}catch(e){}}});
   /* the browser only allows sound after a touch: the first one wakes it, once. An iPhone also puts it to sleep by itself (a call, another app),
      so there every touch looks whether it is awake. Does it stay asleep after a touch, then the next one starts a fresh one */
-  function touch(){if(!on())return;if(!A.ctx)return warm();if(!ios()||A.ctx.state==='running')return;
+  function touch(){if(!on()&&A.hold<Date.now())return;if(!A.ctx)return warm();if(!ios()||A.ctx.state==='running')return;
     if(A.bad){A.bad=0;var o=A.ctx;A.live.slice().forEach(drop);A.ctx=null;try{o.close().then(null,function(){});}catch(e){}}
     warm();var c=A.ctx;if(!c)return;try{var s=c.createBufferSource();s.buffer=c.createBuffer(1,1,22050);s.connect(c.destination);s.start(0);}catch(e){}
     clearTimeout(A.chk);A.chk=setTimeout(function(){if(A.ctx===c&&!document.hidden)A.bad=c.state==='running'?0:1;},700);}
@@ -210,4 +216,4 @@ var SND=(function(){
     (on()&&ios()&&navigator.audioSession?setRow('Sound on silent too','Your iPhone mutes Herobit when it is on silent. Turn this on to hear it anyway. It pauses other music.','<button class="jsw" role="switch" data-act="snd-loud" aria-checked="'+loud()+'" aria-label="Sound on silent too"><i></i></button>'):'');}
   document.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('[data-act="snd-loud"]'):null;if(!b||!state)return;try{localStorage.setItem('ql-loud',loud()?'0':'1');}catch(x){}mode();render();play('motif',{r:0});});
   document.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('[data-act="snd"]'):null;if(!b||!state)return;state.snd=!on();if(!on())stopAll(40);commit();if(on())play('motif',{r:0});var n=document.querySelector('[data-act="snd"]');if(n)n.focus({preventScroll:true});});
-  return {on:on,load:load,play:play,stop:stop,stopAll:stopAll,warm:warm,card:card,VICTORY:VICTORY,VB:VB,DEFEAT:DEFEAT,schedule:schedule,pump:pump,BEAT:BEAT,CORE:CORE,ANSWER:ANSWER,LEVEL:LEVEL,THEME:THEME,THEME_END:THEME_END,A:A};})();
+  return {on:on,load:load,play:play,stop:stop,stopAll:stopAll,warm:warm,hold:hold,beep:beep,card:card,VICTORY:VICTORY,VB:VB,DEFEAT:DEFEAT,schedule:schedule,pump:pump,BEAT:BEAT,CORE:CORE,ANSWER:ANSWER,LEVEL:LEVEL,THEME:THEME,THEME_END:THEME_END,A:A};})();

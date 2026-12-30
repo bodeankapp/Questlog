@@ -1253,6 +1253,9 @@ body.s3-on .jc{background:radial-gradient(90% 60% at 50% 45%,rgba(24,16,58,.62),
 .wo-prs{display:grid;place-items:center;color:var(--accent-text)}.wo-prs svg{width:20px;height:20px}
 .wo-sp{display:flex;gap:6px;margin:0 0 6px}.wo-sp i{width:4px}.wo-sp button{flex:1;min-height:46px;padding:0;border:0;border-radius:var(--r-s);background:color-mix(in srgb,var(--accent) 13%,var(--panel));color:var(--accent-text);font:600 calc(16px*var(--uk)) var(--ui);cursor:pointer}.wo-sp button:active,.wo-stp button:active{background:color-mix(in srgb,var(--accent) 30%,var(--panel2))}
 #app .wo-add{margin-top:6px;min-height:48px}#app .wo-more{margin-top:14px;min-height:52px}#app .wo-fin{margin-top:14px}
+.wo-rt{position:sticky;bottom:calc(84px + var(--sa-bottom));z-index:3;display:flex;align-items:center;gap:6px;min-height:60px;margin-top:14px;padding:6px 8px 6px 14px;border:1px solid var(--line);border-radius:var(--r-m);background:linear-gradient(var(--panel),var(--panel)),var(--bg);box-shadow:var(--shadow);overflow:hidden}
+.wo-rt.on,.wo-rt.over{border-color:var(--accent)}.wo-rt>i{position:absolute;left:0;bottom:0;height:4px;background:var(--accent)}.wo-rt>span{flex:1;min-width:0;display:grid}.wo-rt small{font-size:calc(14px*var(--uk));line-height:1.25;color:var(--muted)}.wo-rt b{font-size:calc(18px*var(--uk));line-height:1.25}.wo-rt.on b{font-size:calc(22px*var(--uk))}.wo-rt.over b{color:var(--accent-text)}
+.wo-rt button:not(.jsw){flex:none;min-width:48px;height:46px;padding:0 6px;border:0;border-radius:var(--r-s);background:color-mix(in srgb,var(--accent) 13%,var(--panel));color:var(--accent-text);font:600 calc(16px*var(--uk))/1 var(--ui);cursor:pointer}.wo-xs:focus-within+.wo-rt{position:relative;bottom:auto}.bsheet .wo-ru{margin:12px 0 0}
 .wo-ask{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.wo-ask p{width:100%;text-align:center}.wo-ask .btn{flex:1}
 .wo-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:14px}
 /* own workouts */
@@ -1270,7 +1273,7 @@ body.s3-on .jc{background:radial-gradient(90% 60% at 50% 45%,rgba(24,16,58,.62),
 .wo-ch{margin-top:12px}.wo-ch .wo-ln{width:100%;height:auto}.wo-ac{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.wo-ac .btn{padding:8px 6px;min-height:50px}.wo-ac .btn:last-child:nth-child(odd){grid-column:1/-1}
 .wo-sm{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-top:16px;text-align:center}.wo-sm b{display:block;font:700 calc(22px*var(--uk))/1.2 var(--ui)}.wo-sm span{font-size:calc(13px*var(--uk));color:var(--muted)}
 .wo-pl{display:grid;gap:10px}.wo-pl li{display:flex;align-items:center;gap:12px;font-size:calc(14px*var(--uk));line-height:1.35}.wo-pl svg{width:26px;height:26px;flex:none;color:var(--accent-text)}.wo-xp{margin-top:16px;color:var(--accent-text)}
-:root:is([data-ui=arcade]) :is(.wo-bar,.wo-d i,.wo-d.td>span,.wo-sp button,.wo-stp,.wo-wd button,.wo-un button,.wo-pk i,.wo-ck i){border-radius:0}
+:root:is([data-ui=arcade]) :is(.wo-rt,.wo-rt button,.wo-bar,.wo-d i,.wo-d.td>span,.wo-sp button,.wo-stp,.wo-wd button,.wo-un button,.wo-pk i,.wo-ck i){border-radius:0}
 :is(.wo-d,.wo-pk,.wo-ck) i svg{transform:translate(8%,7%)}
 .wo-two>*{min-width:0}.wo-two input{min-width:0;padding:10px 8px}
 :root[data-ui=arcade] #app .wo-in{font-size:19px}:root[data-ui=arcade] :is(.wo-r>.muted,.wo-stp b,.wo-stp span){font-size:17px}:root[data-ui=arcade] .wo-stp button{width:40px}:root:is([data-ui=arcade]) #app .wo-r .check::before{border-radius:0}

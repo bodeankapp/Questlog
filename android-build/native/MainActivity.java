@@ -16,9 +16,10 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        // the app's own plugins: today's progress for the home-screen widget, and screen-edge sizes
+        // the app's own plugins: today's progress for the home-screen widget, screen-edge sizes, and the rest timer of a workout
         registerPlugin(WidgetBridgePlugin.class);
         registerPlugin(AppBarsPlugin.class);
+        registerPlugin(RestTimerPlugin.class);
         super.onCreate(savedInstanceState);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             // use the whole screen, also beside the camera; the page keeps its content clear of it

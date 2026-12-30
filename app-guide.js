@@ -78,7 +78,9 @@ var GUIDE_RULES=[
     'Change the time or turn it off in Settings › Daily reminder.']],
   ['Workouts',[
     'Want a goal that only counts real training? Make a daily, weekly or monthly goal, open More options and pick "Finish workouts" under Hard lock. You can tick it once you finished that many.',
-    'Every workout in your History counts on its own day, also two on one day. A goal you just tick by hand still works too.']]
+    'Every workout in your History counts on its own day, also two on one day. A goal you just tick by hand still works too.',
+    'The rest timer starts each time you tick a set and beeps twice when it is over. Tick the next set and it starts again. Set it with the gear in Workouts, or change it during your workout.',
+    'In the newest Android app it also beeps with the screen off, and your music goes down for a moment. On an iPhone it only beeps while Herobit is open on the screen, and not when the phone is on silent.']]
 ];
 
 /* the bottom sheet used for notices and lore cards */
@@ -139,7 +141,11 @@ var TIP_MAX=3,TIPS={
   workouts:[
     ['.wo-days','Your week','Tap a day to plan a workout on it.'],
     ['[data-act="wo-new"]','Make your own','Build a workout once, start it with one tap.'],
-    ['.wo-gear','Your goal','How many workouts a week. A goal on Home can count them too, with Hard lock.']],
+    ['.wo-gear','Goal and rest timer','Set your weekly goal and your rest. A goal on Home can count workouts, with Hard lock.']],
+  wolog:[
+    ['.wo-r .check','Tick every set','Done with a set? Tick it, and your rest starts by itself.'],
+    ['#wo-rt','Rest timer','Beeps twice when your rest is over. Make it longer or shorter, or turn it off.'],
+    ['.wo-fin','All done?','Finish it. It counts for your week and for goals behind a Hard lock.']],
   journal:[
     ['#j-text','Today\'s entry','Write a few words, or let your voice do the typing.'],
     ['.mood','Your mood','Pick the face that fits today.']],
@@ -164,7 +170,7 @@ function tipsJoin(a,b){a=a||{};b=b||{};var ra=+a.r||0,rb=+b.r||0;return ra!==rb?
 document.addEventListener('click',function(e){if(state&&e.target.closest&&e.target.closest('[data-act="tour-again"]')){tipsReset();save();}},true);
 
 /* which page is on screen */
-function introKey(){if(ui.tab==='home')return ui.form&&!ui.editId&&!ui.sub&&(ui.formKind||'daily')==='daily'?'habit':'';if(ui.tab==='more')return ui.sub==='projects'&&ui.projId?'':ui.sub||'more';if(ui.tab==='plan')return 'plan';
+function introKey(){if(ui.tab==='home')return ui.form&&!ui.editId&&!ui.sub&&(ui.formKind||'daily')==='daily'?'habit':'';if(ui.tab==='more')return ui.sub==='projects'&&ui.projId?'':ui.sub==='workouts'&&ui.wv==='log'?'wolog':ui.sub||'more';if(ui.tab==='plan')return 'plan';
   if(ui.tab==='dungeon')return unlocked('dungeon')&&ui.arena==null?'dungeon':'';if(ui.tab==='hero')return ui.sub||'hero';return '';}
 /* an intro never lands on top of a chest, a level-up, a card or any window */
 function introBlocked(){return SKIP_INTRO||!state||!state.onb||!!gateView()||TR.on||!!state.tour&&ui.tab==='home'||SHEET.open||!!document.getElementById('lvup')||!!LVHOLD||!!ui.modal||!!ui.form&&introKey()!=='habit'||!!ui.evForm||!!ui.fighting||!!ui.streakNew&&!STK_SKIP||
