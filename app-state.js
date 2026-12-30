@@ -293,7 +293,7 @@ var UPNAME=['','Greater','Ultra','Supreme'];
 function upName(s,n){return n?UPNAME[n]+' '+s.replace(/^The /,''):s;}
 /* prices are set against what somebody who plays every day finds in a month: about 400 basic, 75 ultra and 20 legendary shards (tests/_setsim.js).
    +1 is a week of tasks for a mythic, +2 five Ultras, +3 more than two Legendaries. Melting helps out, it never replaces finding the real thing */
-var UPB=[16,20,24,30,40,50],UPF=[1,0.5,0.24],TIERN=['Basic shards','Ultra shards','Legendary shards'],TIERK=['shards','shards2','shards3'],CONV=[10,5];
+var UPB=[16,20,24,30,40,50],UPF=[1,0.5,0.24],TIERN=['Basic shards','Ultra shards','Mythic shards'],TIERK=['shards','shards2','shards3'],CONV=[10,5];
 function upCost(r){var ri=r.mythic?5:Math.max(0,LOOT.RARITIES.map(function(x){return x.id;}).indexOf(r.rarity));return Math.max(1,Math.round(UPB[ri]*UPF[Math.min(2,r.up|0)]));}
 function upTier(r){return Math.min(2,r.up|0);}
 function convertShards(id){var x=String(id).split(':'),n=+x[0],c=Math.max(1,x[1]|0);if(!CONV[n]||!shPay(n,CONV[n]*c))return;state[TIERK[n+1]]+=c;toast('+'+c+' '+(c===1?TIERN[n+1].replace('shards','shard'):TIERN[n+1]).toLowerCase());commit();}
@@ -310,12 +310,12 @@ function prestigeInfo(r){if(!r.mythic||!MYTHIC.canPrestige(r))return '';
   var c={},p;for(p in r)if(Object.prototype.hasOwnProperty.call(r,p))c[p]=r[p];c.il=MYTHIC.capIl();
   var L=lvl(),cur=resolveItem(r,L),nx=resolveItem(c,L),fv=function(key,v){return key==='spd'?spdP(v):key==='crit'||key==='luck'?v.toFixed(1):fmtN(v);},
     ch=SK.filter(function(x){return nx.stats[x];}).map(function(x){return SKL[x]+' '+fv(x,cur.stats[x])+' \u2192 '+fv(x,nx.stats[x]);}).join(' \u00b7 ');
-  return '<div class="upi" style="margin-top:8px"><b>Prestige</b> <span>'+ch+'</span><small>Costs '+PRESTIGE_COST+' legendary shards at level 99. Brings this mythic up to the power of the final boss mythic, never beyond it. Upgrades are kept.</small></div>';}
+  return '<div class="upi" style="margin-top:8px"><b>Prestige</b> <span>'+ch+'</span><small>Costs '+PRESTIGE_COST+' mythic shards at level 99. Brings this legendary item up to the power of the last boss\'s one, never beyond it. Upgrades are kept.</small></div>';}
 function prestigeHtml(r,id){if(!r.mythic)return '';var d=MYTHIC.byId(r.mythic);if(!d||d.boss>=9)return '';
-  if(!MYTHIC.canPrestige(r))return '<div class="small muted" style="margin-top:6px">Prestiged: this piece has the power of the final boss mythic.</div>';
+  if(!MYTHIC.canPrestige(r))return '<div class="small muted" style="margin-top:6px">Prestiged: this piece has the power of the last boss\'s legendary item.</div>';
   var ok=lvl()>=99;
   if(!ok)return ''; /* not before level 99 */
-  return '<button class="btn sm'+(state.shards3>=PRESTIGE_COST?' pri':' ghost')+'" data-act="prestige" data-id="'+id+'" style="margin-top:10px">'+'Prestige · '+PRESTIGE_COST+' legendary'+'</button>'+prestigeInfo(r);}
+  return '<button class="btn sm'+(state.shards3>=PRESTIGE_COST?' pri':' ghost')+'" data-act="prestige" data-id="'+id+'" style="margin-top:10px">'+'Prestige · '+PRESTIGE_COST+' mythic'+'</button>'+prestigeInfo(r);}
 /* what the next upgrade changes: [[stat, now, then], ..], biggest first */
 function upSteps(r){var n=Math.min(3,r.up|0),L=lvl(),c={},p,a,b;if(n>=3)return [];for(p in r)if(Object.prototype.hasOwnProperty.call(r,p))c[p]=r[p];c.up=n+1;a=resolveItem(r,L).stats;b=resolveItem(c,L).stats;
   return ['atk','def','hp','spd','crit','luck'].filter(function(k){return (b[k]||0)>(a[k]||0)&&statV(k,a[k])!==statV(k,b[k]);}).map(function(k){return [k,a[k],b[k]];});}

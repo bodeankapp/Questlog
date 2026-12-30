@@ -129,11 +129,11 @@ function petBonds(un){return COMP.LIST.filter(function(c){return un.indexOf(c.id
 function petBond(id){var b=COMP.boostOf(id)||{},o={};Object.keys(b).forEach(function(k){o[k]=Math.round(b[k]*petMult(PET_MAX)*5)/10;});return o;}
 function petTitle(){var id=state&&state.petTtl,c=id&&COMP.LIST.filter(function(x){return x.id===id;})[0];return c&&compOpen(achCount()).indexOf(id)>=0&&petLv(id)>=PET_T?c.title:'';}
 function petGifts(){var un=compOpen(achCount()),g=state.petGift||{};return COMP.LIST.filter(function(c){return un.indexOf(c.id)>=0&&!g[c.id]&&petLv(c.id)>=PET_G;});}
-function petChests(){return petGifts().map(function(c){return {key:'ch-p'+c.id,act:'open-pet',id:c.id,title:'A gift from '+c.name,sub:'It has been saving this for you',mods:null,head:'1 legendary piece of gear.',note:'Every companion has one gift. You get it at level '+PET_G+'.'};});}
+function petChests(){return petGifts().map(function(c){return {key:'ch-p'+c.id,act:'open-pet',id:c.id,title:'A gift from '+c.name,sub:'It has been saving this for you',mods:null,head:'1 mythic piece of gear.',note:'Every companion has one gift. You get it at level '+PET_G+'.'};});}
 function openPetGift(id){var c=petGifts().filter(function(x){return x.id===id;})[0],g=PET_GIFT[id];if(!c||!g)return;(state.petGift||(state.petGift={}))[id]=Date.now();state.chestsOpened++;state.legendaryFound=true;
   var it=LOOT.makeItem(g[0],'legendary',lvl());it.id='pet-'+id;it.name=g[1];it.flavour=g[2];it.unique=false;bagAdd(it);ui.modal={type:'loot',nolk:1,ids:[itemId(it)],title:'A gift from '+c.name,note:''};commit();}
 /* the three rewards in its window: what is still ahead stays a surprise */
-function petRoad(c,L){var R=[[PET_T,'A title for you','You can wear the title \u201c'+c.title+'\u201d'],[PET_G,'A legendary piece of gear',(state.petGift||{})[c.id]?PET_GIFT[c.id][1]+' is yours':'Its gift is waiting for you'],
+function petRoad(c,L){var R=[[PET_T,'A title for you','You can wear the title \u201c'+c.title+'\u201d'],[PET_G,'A mythic piece of gear',(state.petGift||{})[c.id]?PET_GIFT[c.id][1]+' is yours':'Its gift is waiting for you'],
     [PET_MAX,'A bond for life',COMP.boostParts(petBond(c.id)).join(', ')+' forever, whoever walks with you']],nx=R.filter(function(r){return L<r[0];})[0];
   return '<ol class="ptr">'+R.map(function(r){var ok=L>=r[0],b='';if(ok&&r[0]===PET_T)b='<button class="btn sm" data-act="pet-ttl" data-id="'+c.id+'">'+(state.petTtl===c.id?'Take off':'Wear')+'</button>';
      if(ok&&r[0]===PET_G&&!(state.petGift||{})[c.id])b='<button class="btn pri sm" data-act="open-pet" data-id="'+c.id+'">Open</button>';

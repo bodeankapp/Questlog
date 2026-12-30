@@ -6,7 +6,7 @@ function setSt(){var s=state.sets;if(!s||typeof s!=='object'||Array.isArray(s))s
 /* sets do not exist until the first mythic is yours: no door, no quests, no pieces from chests. sets.on: 1 = just opened, 2 = introduced */
 function setsOpen(){var s=setSt();if(!s.on&&(setRefs().some(function(r){return !!r.mythic;})||(!(state.bossChests||[]).some(function(c){return c.m;})&&SETS.LIST.some(function(d,i){return bDead(i);}))))s.on=1;return !!s.on;}
 function setIntro(){var s=setSt(),m=setRefs().filter(function(r){return r.mythic&&SETS.of(r);}).pop();s.on=2;save();ui.modal={type:'setin',id:m?SETS.of(m):SETS.LIST[0].id};render();}
-function setInSheet(id){var d=SETS.get(id);return '<div class="st-h" style="--sc:'+d.color+'">'+setImg(id)+'<div class="st-ht"><small>New</small><h2>Sets</h2><p>Your mythic belongs to a set of six.</p></div></div>'+
+function setInSheet(id){var d=SETS.get(id);return '<div class="st-h" style="--sc:'+d.color+'">'+setImg(id)+'<div class="st-ht"><small>New</small><h2>Sets</h2><p>Your legendary item belongs to a set of six.</p></div></div>'+
   '<ul class="st-in"><li>'+ic('chest')+'<span><b>Six pieces, six adventures</b>One lies in a chest, one sleeps, one is guarded by your own Shadow.</span></li><li>'+ic('check')+'<span><b>It all adds up</b>A bonus at 2 pieces, one more at 4, and a power of its own at 6.</span></li><li>'+ic('hero')+'<span><b>One look</b>All six together come alive.</span></li></ul>'+
   '<div class="is-a st-a"><button class="btn pri" data-act="set-open" data-id="'+id+'">See the '+esc(d.name)+' set</button><button class="btn" data-act="close">Later</button></div>';}
 function setRefs(){return state.inventory.concat(SLOTS.map(function(k){return state.equipped[k];})).filter(Boolean);}
@@ -40,9 +40,9 @@ function setRisen(i){return setRiseLeft(i)&&lvl()>=setRiseAt(i)?BOSS.risen(i):nu
 /* its reward: gold and a Legendary of his level, good fuel for the set */
 function setRiseWin(i){var g=BOSS.BOSSES[i].reward.gold,r;setSt().r.push(i);state.gold+=g;r=LOOT.makeItem(SLOTS[Math.floor(Math.random()*SLOTS.length)],'legendary',lvl());state.legendaryFound=true;bagAdd(r);
   return {s:'got',id:setAt(i),gold:g,item:itemId(r),name:r.name,slot:r.slot,il:r.ilvl,k:'gear'};}
-function setResult(m){var d=m.sd,r;if(!d||d.s!=='got')return m.risen&&!m.res.win?'<p class="small muted">Its Legendary waits here until you win.</p>':'<p class="small muted">You already have its rewards. This one was for fun.</p>';
+function setResult(m){var d=m.sd,r;if(!d||d.s!=='got')return m.risen&&!m.res.win?'<p class="small muted">Its Mythic waits here until you win.</p>':'<p class="small muted">You already have its rewards. This one was for fun.</p>';
   r=d.item&&findBag(d.item)>=0?state.inventory[findBag(d.item)]:null;
-  return (d.item?'<button class="st-got" data-act="sopen" data-id="'+d.item+'" style="--sc:'+rc('legendary')+'"><span class="gt" style="--rc:'+rc('legendary')+'">'+(r?gearPic(r):'')+'</span><span><b>'+esc(d.name)+'</b><small>Legendary, level '+d.il+'</small></span></button>':'')+'<p class="small num">+'+d.gold+' gold</p>';}
+  return (d.item?'<button class="st-got" data-act="sopen" data-id="'+d.item+'" style="--sc:'+rc('legendary')+'"><span class="gt" style="--rc:'+rc('legendary')+'">'+(r?gearPic(r):'')+'</span><span><b>'+esc(d.name)+'</b><small>Mythic, level '+d.il+'</small></span></button>':'')+'<p class="small num">+'+d.gold+' gold</p>';}
 
 /* ---------- pictures ---------- */
 function setItem(id,sl){var d=SETS.get(id),m;if(sl===d.crown){m=MYTHIC.byId((setRefs().some(function(r){return r.mythic==='e_'+id;})?'e_':'m_')+id);return {slot:sl,name:m.name,rarity:'mythic',mythic:m.id};}return {slot:sl,name:d.p[sl][0],rarity:'legendary',set:id};}
@@ -100,7 +100,7 @@ SETS.LIST.forEach(function(d){FEAT.ACHIEVEMENTS.push({id:'set_'+d.id,set:d.id,na
 (function(){var full=function(c){var o=(c&&c.sets)||{};return Object.keys(o).filter(function(k){return o[k]>=6;}).length;};
   FEAT.ACHIEVEMENTS.push({id:'set_all',name:'Nine Wardrobes',desc:'Complete all nine sets.',hid:1,icon:'relic',tier:6,sh:[0,0,5],stat:'spirit',target:9,prog:full,test:function(s,c){return full(c)>=9;}});
   /* hid: not on the page before sets exist for him (setsOpen) */
-  [['set_piece','One of Six','Win a set piece, next to a mythic.',2,'piece'],['set_shadow','Out of the Shadow','Win the fight for a set piece.',3,'duel'],['set_riddle','Now I Get It','Solve a riddle.',3,'riddle']].forEach(function(x){
+  [['set_piece','One of Six','Win a set piece, next to a legendary item.',2,'piece'],['set_shadow','Out of the Shadow','Win the fight for a set piece.',3,'duel'],['set_riddle','Now I Get It','Solve a riddle.',3,'riddle']].forEach(function(x){
     FEAT.ACHIEVEMENTS.push({id:x[0],name:x[1],desc:x[2],hid:1,icon:'relic',tier:x[3],stat:'spirit',test:function(s,c){return !!(c&&c.won&&c.won[x[4]]);}});});})();
 /* under the loot: what a new piece means for its quest */
 function setLoot(refs){if(!setsOpen())return '';var seen={};return refs.map(function(r){var id=r&&SETS.of(r),d=id&&SETS.get(id),n;if(!d||seen[id])return '';seen[id]=1;n=setN(id);

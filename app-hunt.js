@@ -155,7 +155,7 @@ function selBar(){var l=selList(),n=l.length,gold=l.reduce(function(a,r){return 
     (unlocked('forge')?'<button class="btn'+(ask==='b'?' dng':' pri')+'" data-act="sel-brk"'+(n?'':' disabled')+'><span>'+(ask==='b'?'Tap again':'Break')+'</span><span>'+(n?shHtml(brkSum(l)):'')+'</span></button>':'')+'</div></div>';}
 function selEnd(){ui.sel=null;ui.selAsk='';}
 var SH={t:0,x:0,y:0,eat:false};
-function selHold(id){var r=upRef(id),e,b,d;clearTimeout(SH.t);SH.t=0;if(ui.sel||!r)return;if(ui.modal){ui.modal=null;ui.tab='hero';ui.sub='store';ui.stSlot=slotOf(r);window.scrollTo(0,0);}ui.sel={};ui.selAsk='';state.selOnce=1;if(selOk(r))ui.sel[id]=1;else toast(r.fav?'That is a favourite. It stays.':'Mythics and set pieces always stay.');
+function selHold(id){var r=upRef(id),e,b,d;clearTimeout(SH.t);SH.t=0;if(ui.sel||!r)return;if(ui.modal){ui.modal=null;ui.tab='hero';ui.sub='store';ui.stSlot=slotOf(r);window.scrollTo(0,0);}ui.sel={};ui.selAsk='';state.selOnce=1;if(selOk(r))ui.sel[id]=1;else toast(r.fav?'That is a favourite. It stays.':'Legendaries and set pieces always stay.');
   if(typeof jBuzz==='function')jBuzz(25);render();e=[].filter.call(document.querySelectorAll('.store .srh'),function(q){return q.dataset.id===id;})[0];b=document.querySelector('.selbar');
   if(e&&b){d=e.getBoundingClientRect().bottom+14-b.getBoundingClientRect().top;if(d>0)window.scrollBy(0,d);}}
 document.addEventListener('pointerdown',function(e){SH.eat=false;clearTimeout(SH.t);SH.t=0;var b=e.target.closest&&e.target.closest('.store .srh[data-act="sopen"],.bsheet .srh[data-act="sopen"]');if(!b||!e.isPrimary||e.button>0||!state)return;
@@ -217,7 +217,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-act]
   if(a==='h-go')hStart(k[0],k[1]);else if(a==='h-stop')hStop(k[0],k[1]);else if(a==='h-claim')hClaim(k[0],k[1]);else if(a==='h-tip')hPathAdd(k[0]);
   else if(a==='sk')skTap(b.dataset.id);else if(a==='h-ask'){ui.hAsk=b.dataset.id;render();}else if(a==='gx'){if(!GH.n)gPut(b.closest('.gx').dataset.g,+b.dataset.k,1);}else if(a==='gx-fill')gFill(b.closest('.gx').dataset.g);else if(a==='brk')brkOne(b.dataset.id);else if(a==='h-buy')hBuy(k[0]);
   else if(a==='sel-on'){if(ui.sel)selEnd();else{ui.sel={};ui.selAsk='';}render();}
-  else if(a==='sel-t'&&ui.sel){var sid=b.dataset.id,sr=upRef(sid);if(!selOk(sr)){toast(sr&&sr.fav?'That is a favourite. It stays.':'Mythics and set pieces always stay.');return;}if(ui.sel[sid])delete ui.sel[sid];else ui.sel[sid]=1;ui.selAsk='';if(typeof jBuzz==='function')jBuzz(8);render();}
+  else if(a==='sel-t'&&ui.sel){var sid=b.dataset.id,sr=upRef(sid);if(!selOk(sr)){toast(sr&&sr.fav?'That is a favourite. It stays.':'Legendaries and set pieces always stay.');return;}if(ui.sel[sid])delete ui.sel[sid];else ui.sel[sid]=1;ui.selAsk='';if(typeof jBuzz==='function')jBuzz(8);render();}
   else if(a==='sel-all'){var had=selList().length;ui.sel={};if(!had)state.inventory.filter(function(r){return selOk(r)&&(!ui.stSlot||slotOf(r)===ui.stSlot);}).forEach(function(r){ui.sel[itemId(r)]=1;});ui.selAsk='';render();}
   else if(a==='sel-sell'||a==='sel-brk'){var sk=a==='sel-sell'?'s':'b',sl=selList();if(!sl.length)return;if(ui.selAsk!==sk){ui.selAsk=sk;render();return;}selEnd();
     if(sk==='b')brkDo(sl);else{var sg=sl.reduce(function(t,r){return t+salvageValue(r);},0);state.inventory=state.inventory.filter(function(r){return sl.indexOf(r)<0;});state.gold+=sg;toast('Sold '+sl.length+(sl.length===1?' item':' items')+' for '+fmtN(sg)+' gold');commit();}}});

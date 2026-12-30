@@ -19,7 +19,7 @@ var INTRO={
     'A first win pays XP, gold and a chest with gear. Each of the nine big bosses drops a key piece. The whole key wakes the Warden of the door on the roof, at level 99. Beat him and the next realm opens.']},
   hero:{t:'Your hero',b:[
     'Tap a gear slot to swap what you\'re wearing. When you compare, green is better and red is worse. A green level number means there is something better in Storage. Chests and boss wins drop loot into Storage.',
-    'Skills grow from the habits you tag with them. Shards make your gear stronger: tap a piece you wear and put them in. You get them from tasks, chests and from breaking gear you do not need. The better kinds come from Ultras, Legendaries and the bigger chests. Your companion gives a bonus.']},
+    'Skills grow from the habits you tag with them. Shards make your gear stronger: tap a piece you wear and put them in. You get them from tasks, chests and from breaking gear you do not need. The better kinds come from Ultras, Mythics and the bigger chests. Your companion gives a bonus.']},
   shop:{t:'The Shop',b:[
     'Spend gold on gear, potions and shards. You earn gold with habits, quests, chests and bosses.',
     'Gear changes every day, shards restock every Monday.',
@@ -45,7 +45,7 @@ var INTRO={
     'Every big boss you beat leaves a trophy here. The lore cards you find are below them.']},
   pets:{t:'Your companions',b:[
     'Bring one companion along. It gives a bonus, fights bosses next to you and levels up to '+PET_MAX+'. Every level makes it stronger.',
-    'A companion rewards you at level '+PET_T+', '+PET_G+' and '+PET_MAX+': a title, a legendary piece of gear, and half of its bonus for good, even when another one walks with you.']},
+    'A companion rewards you at level '+PET_T+', '+PET_G+' and '+PET_MAX+': a title, a mythic piece of gear, and half of its bonus for good, even when another one walks with you.']},
   bgs:{t:'Backgrounds',b:[
     'Pick the world your hero stands in. You win new ones with achievements, big quests, sets and the boss of the month.']},
   stats:{t:'Stats',b:[

@@ -72,7 +72,7 @@ function reopen(id){var q=byId(id);if(!q||!q.done)return;award(potSk(q,qStats(q)
 
 /* ---------- loot ---------- */
 function rc(r){return r==='mythic'?MYTHIC_COLOR:'var(--rarity-'+r+')';}
-function rlabel(r){if(r==='mythic')return 'Mythic';var x=LOOT.RARITIES.filter(function(a){return a.id===r;})[0];return x?x.label:r;}
+function rlabel(r){var x=LOOT.RARITIES.filter(function(a){return a.id===r;})[0];return x?x.label:r;}
 function spdP(v){return (Math.round(v*1000)/10)+'%';}
 function fmtN(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');}
 var PSTAT={atk:'attack',def:'defence',hp:'health',spd:'speed',crit:'crit chance',luck:'luck'};

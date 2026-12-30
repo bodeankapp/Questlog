@@ -17,13 +17,15 @@ var LOOT = (function () {
 
   var SLOTS = ['weapon', 'helm', 'chest', 'legs', 'boots', 'trinket'];
   var STATS = ['atk', 'spd', 'def', 'hp', 'crit', 'luck'];
+  /* NAMES: since the end of 2026 the player reads the rarest grade, id 'mythic', as Legendary, and the second, id 'legendary', as Mythic. Only the words changed, never the ids: saves, files, colours and
+     odds hang on those. An id is never shown: always the label here (rlabel in app-rewards.js), and the shards through TIERN. In comments the ids are meant. tests/names-swapped.test.js watches this */
   var RARITIES = [
     { id: 'common',    label: 'Common',    color: '#7d8590', perks: 0 },
     { id: 'uncommon',  label: 'Uncommon',  color: '#1f9d4d', perks: 1 },
     { id: 'rare',      label: 'Rare',      color: '#2b7de9', perks: 2 },
     { id: 'ultra',     label: 'Ultra',     color: '#9b59d0', perks: 3 },
-    { id: 'legendary', label: 'Legendary', color: '#e07b00', perks: 4 },
-    { id: 'mythic',    label: 'Mythic',    color: '#ff5c7a', perks: 5 }
+    { id: 'legendary', label: 'Mythic',    color: '#e07b00', perks: 4 },
+    { id: 'mythic',    label: 'Legendary', color: '#ff5c7a', perks: 5 }
   ];
   var RARITY_COLOR = {};
   var i;
