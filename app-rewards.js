@@ -80,19 +80,21 @@ function fmtP(k,v){return fmtS(k,v)+' '+(PSTAT[k]||k);} /* perk value with the s
 function fmtS(k,v){return k==='spd'?'+'+spdP(Number(v)):(k==='crit'||k==='luck')?'+'+Number(v).toFixed(1)+'%':'+'+fmtN(v);}
 function salvageValue(it){return Math.max(1,Math.round(LOOT.itemScore(resolveItem(it,lvl()))*0.6));}
 /* ---------- a lucky chest ----------
-   Now and then the best item of a chest turns into a better one right in front of him: one rarity up (sometimes two), and if it can be, better than what he wears in that spot.
-   It runs once per chest, inside commit(), before anything is saved, so skipping the animation changes nothing. The chance is never shown; a long dry spell always ends */
-var LUCK_P=0.08,LUCK_MAX=20,LUCK_UP2=0.2;
+   Now and then the best item of a chest turns into a better one right in front of him. Then it may happen again, and again: every turn one rarity up, until the best the chest can hold (m.lkc).
+   The last one, if it can be, beats what he wears in that spot. All turns are rolled once per chest, inside commit(), before anything is saved: the bag already holds the last item, m.lk.st is only what the animation shows,
+   so closing the app halfway loses nothing. The chance is never shown; a long dry spell always ends. LUCK_ON = there is another turn, a little less often each time. LUCK_P went down when LUCK_ON came, so a chest is worth the same as before */
+var LUCK_P=0.066,LUCK_MAX=20,LUCK_ON=0.32;
 function luckRoll(m){if(!m||m.type!=='loot'||m.lkd||m.juiced||m.nolk||!m.ids||!m.ids.length)return;m.lkd=1;
-  var L=lvl(),R=['common','uncommon','rare','ultra','legendary'],n=state.lkN|0,b=null,bs=-1,i,k,it,t,c,cs,ts;
+  var L=lvl(),R=['common','uncommon','rare','ultra','legendary'],n=state.lkN|0,b=null,bs=-1,i,k,g,it,t,c,cs,st=[];
   m.ids.forEach(function(id){var j=findBag(id),r=j>=0?state.inventory[j]:null,s;if(!r||r.mythic||r.set||r.fav||R.indexOf(r.rarity)<0||r.rarity==='legendary')return;s=LOOT.itemScore(r);if(s>bs){bs=s;b=j;}});
   if(b===null)return;if(state.chestsOpened<4)return;if(Math.random()>=LUCK_P&&n+1<LUCK_MAX){state.lkN=n+1;return;}
-  state.lkN=0;it=state.inventory[b];k=Math.min(m.lkc||4,R.indexOf(it.rarity)+(Math.random()<LUCK_UP2?2:1));if(k<=R.indexOf(it.rarity))return;cs=state.equipped[slotOf(it)];cs=cs?LOOT.itemScore(resolveItem(cs,L)):0;
-  for(i=0;i<12;i++){c=LOOT.makeItem(slotOf(it),R[k],Math.max(L,+it.ilvl||1));ts=LOOT.itemScore(c);if(!t||ts>LOOT.itemScore(t))t=c;if(LOOT.itemScore(t)>cs&&LOOT.itemScore(t)>bs)break;}
-  if(LOOT.itemScore(t)<=bs)return;
+  state.lkN=0;it=state.inventory[b];g=R.indexOf(it.rarity);k=1;while(k<4&&Math.random()<LUCK_ON-(k-1)*0.12)k++;k=Math.min(m.lkc||4,g+k);if(k<=g)return;cs=state.equipped[slotOf(it)];cs=cs?LOOT.itemScore(resolveItem(cs,L)):0;
+  while(g<k){g++;t=null;for(i=0;i<12;i++){c=LOOT.makeItem(slotOf(it),R[g],Math.max(L,+it.ilvl||1));if(!t||LOOT.itemScore(c)>LOOT.itemScore(t))t=c;if(LOOT.itemScore(t)>bs&&(g<k||LOOT.itemScore(t)>cs))break;}
+    if(LOOT.itemScore(t)<=bs)break;bs=LOOT.itemScore(t);st.push(t);}
+  if(!st.length)return;t=st[st.length-1];
   var old=itemId(it),nw=itemId(t);if(typeof newDrop==='function')newDrop('i:'+old);state.inventory[b]=t;seenAdd(state,t);if(typeof newMark==='function')newMark('i:'+nw);if(t.rarity==='legendary')state.legendaryFound=true;
-  m.ids=m.ids.map(function(x){return x===old?nw:x;});m.lk={id:nw,from:it};}
-function luckSay(m){return m.lk?'<p class="lk-say"><b>Lucky!</b> '+esc(m.lk.from.name)+' became something better.</p>':'';}
+  m.ids=m.ids.map(function(x){return x===old?nw:x;});m.lk={id:nw,from:it,st:st};}
+function luckSay(m){var n=m.lk?m.lk.st.length:0;return n?'<p class="lk-say"><b>Lucky'+(n>1?' '+n+' times':'')+'!</b> '+esc(m.lk.from.name)+' became something '+(n>1?'much ':'')+'better.</p>':'';}
 function bagAdd(ref){state.inventory.push(ref);seenAdd(state,ref);if(typeof newMark==='function')newMark('i:'+itemId(ref));
   while(bagN()>MAXBAG){var worst=-1,ws=1e9;state.inventory.forEach(function(r,i){if(r.mythic||r.fav||r.set)return;var s=LOOT.itemScore(r);if(s<ws){ws=s;worst=i;}});
     if(worst<0)break;state.gold+=salvageValue(state.inventory[worst]);state.inventory.splice(worst,1);}}

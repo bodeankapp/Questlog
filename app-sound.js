@@ -85,6 +85,16 @@ var SND=(function(){
       for(i=0;i<=st.length;i++){var at=i?st[i-1]/1000:q*0.15,d=q-at;if(d<0.05||late(P,t+at))continue;if(r||!i){var g=amp(P,t+at,d*0.95,0.05+0.012*r,0,0.05),l=filt(P,'lowpass',600,2,g);l.frequency.setValueAtTime(420,t+at);l.frequency.linearRampToValueAtTime(900+r*330,t+q);osc(P,'sawtooth',hz(V[i%5]),t+at,t+q+0.05,l,-7);osc(P,'sawtooth',hz(V[i%5]),t+at,t+q+0.05,l,7);}
         if(i){bell(P,t+at,V[i%5]+12,0.5,0.42);boom(P,t+at,0.16+0.05*i);}}
       P.bus=b;P.end=Math.max(end,P.end,t+q+0.1);},
+    /* the lucky turn, nothing like a chest: a slide whistle and quick wooden taps that race to the turn, one pop, and a hopping marimba run. o.n = which turn (1..4): every next one starts higher,
+       has more notes and more players. o.T = ms from the start to the turn, 0 = only the turn itself */
+    lucky:function(P,t,o){var n=Math.max(1,Math.min(4,o.n|0)),T=(o.T||0)/1000,S=[62,64,66,69,71,74,76,78,81,83,86,88,90,93,95,98],u=(n-1)*2,h=t+T,i,m,k,g=0.078-n*0.004,e;
+      if(T>0.3){m=7+n*2;for(i=0;i<m;i++){k=i/(m-1);pluck(P,t+(T-0.12)*(1-Math.pow(1-k,1.8)),S[u+2+(i%2?2:0)+Math.floor(k*2)],0.3+0.45*k);knock(P,t+(T-0.12)*(1-Math.pow(1-k,1.8)),0.2+0.25*k,1.5+0.4*k);}
+        chirp(P,t+T*0.3,0.42+n*0.05,300*Math.pow(1.19,n),1250*Math.pow(1.13,n),T*0.62,'sine');}
+      chirp(P,h,1,260,1500+n*160,0.05,'sine');thump(P,h,0.5+n*0.1,150);knock(P,h,0.7,1.3);
+      for(i=0;i<5+n;i++){k=S[Math.min(15,u+[0,2,1,3,2,4,3,5,4][i])];pluck(P,h+0.05+i*g,k+12>98?k:k+12,0.95);bell(P,h+0.05+i*g,k,0.35,0.42);}
+      e=h+0.05+(5+n)*g+0.05;[[0,5],[0.15,5],[0.3,6]].forEach(function(x,j){k=S[Math.min(15,u+x[1]+1)];pluck(P,e+x[0],k,1);bell(P,e+x[0],k,j===2?1.5:0.4,0.75);if(n>1)horn(P,e+x[0],k>84?k-12:k,j===2?0.5:0.1,0.35+n*0.1);});
+      bass(P,h,50,0.25,0.7);bass(P,e+0.3,50,0.5,0.8);chord(P,e+0.3,n>2?[62,66,69,74]:D,0,0.55+n*0.12,0.7+n*0.12,{open:1500+n*300,choir:n>2?0.25*(n-1):0});if(n>1)boom(P,e+0.3,0.25+n*0.12);
+      coins(P,e+0.32,4+n*3,0.4+n*0.06);shimmer(P,e+0.4,2+n*2,0.065,0.16+n*0.02,86);},
     /* the lid flies open */
     open:function(P,t,o){var r=o.r|0;boom(P,t,[0.4,0.45,0.6,0.7,0.95,1.15][r]);knock(P,t,0.9,0.8);clink(P,t,0.9,1180);whoosh(P,t,0.3+r*0.05,700,2600,0.4+r*0.09);coins(P,t+0.12,5+r*2,0.42);},
     chest:function(P,t,o){DEF.tension(P,t,o);DEF.open(P,t+o.B/1000,o);DEF.motif(P,t+o.B/1000,o);},
@@ -170,8 +180,8 @@ var SND=(function(){
       smp(P,h,big?'break1':'break0',1.5);smp(P,h+0.05,'roar',0.4,0.72);},
     victory:function(P,t,o){smp(P,t,'victory'+(o.big|0),0.55);},
     defeat:function(P,t){smp(P,t,'defeat',0.7);}};
-  var GAIN={fhit:0.72,fcrit:0.52,fhurt:0.8,fmiss:1.2,fblock:1.15,frage:0.5,fphase:0.5,fpet:0.36,fpotion:0.42,froar:0.5,fdash:0.5,fslam:0.6,fbolt:0.4,kill:0.8,victory:0.8,defeat:0.6,motif:[0.54,0.61,0.68,0.76,0.86,0.96],level:0.76,finale:0.88,theme:0.88,land:0.45,tick:0.6};
-  function gainOf(n,o){var g=GAIN[n==='chest'||n==='open'?'motif':n]||0.7;return typeof g==='number'?g:g[o.r|0];}
+  var GAIN={fhit:0.72,fcrit:0.52,fhurt:0.8,fmiss:1.2,fblock:1.15,frage:0.5,fphase:0.5,fpet:0.36,fpotion:0.42,froar:0.5,fdash:0.5,fslam:0.6,fbolt:0.4,kill:0.8,victory:0.8,defeat:0.6,motif:[0.54,0.61,0.68,0.76,0.86,0.96],level:0.76,finale:0.88,theme:0.88,lucky:[0.72,0.8,0.9,1],land:0.45,tick:0.6};
+  function gainOf(n,o){var g=GAIN[n==='chest'||n==='open'?'motif':n]||0.7;return typeof g==='number'?g:g[n==='lucky'?Math.max(1,Math.min(4,o.n|0))-1:o.r|0];}
   function schedule(ctx,name,o,t0){o=o||{};var P=player(ctx,gainOf(name,o),name==='tick'||/^f[a-z]+$/.test(name)&&name!=='finale'?0.12:0.32+0.04*(o.r|0));P.t0=t0;var f=SM.ok&&FX[name]||DEF[name];if(f)f(P,t0,o);return P;}
 
   /* ---- live playing ---- */
