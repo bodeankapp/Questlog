@@ -65,16 +65,22 @@ function dayPerfect(dk){var t=today(),h;if(dk>t)return false;if(state.perfFix&&s
 function perfDays(mon){var n=0,i;for(i=0;i<7;i++)if(dayPerfect(FEAT.addDays(mon,i)))n++;return n;}
 function perfWeeks(ym){var first=ym+'-01',m=FEAT.mondayOf(first),n=0;if(m<first)m=FEAT.addDays(m,7);for(;m.slice(0,7)===ym;m=FEAT.addDays(m,7))if(perfDays(m)>=5)n++;return n;}
 function perfMonths(y){var n=0,i;for(i=1;i<=12;i++)if(perfWeeks(y+'-'+pad(i))>=3)n++;return n;}
-var REQT=[['none','No requirement'],['perfect','Perfect days, weeks or months (weekly, monthly, yearly goals)'],['count','Complete a habit a number of times'],['after','Another quest is done first'],['date','Not before a date and time'],['streak','Keep a habit streak']];
+var REQT=[['none','No requirement'],['perfect','Perfect days, weeks or months (weekly, monthly, yearly goals)'],['count','Complete a habit a number of times'],['work','Finish workouts (Workouts tool)'],['after','Another quest is done first'],['date','Not before a date and time'],['streak','Keep a habit streak']];
 var PTXT={daily:'today',weekly:'this week',monthly:'this month',yearly:'this year'};
 function doneNow(q){return CAD[q.kind]?isDone(q):!!q.done;}
 function actRange(q){var t=today(),m;if(q.kind==='daily')return [t,t];if(q.kind==='weekly'){m=FEAT.mondayOf(t);return [m,FEAT.addDays(m,6)];}if(q.kind==='monthly')return [t.slice(0,7)+'-01',t.slice(0,7)+'-31'];if(q.kind==='yearly')return [t.slice(0,4)+'-01-01',t.slice(0,4)+'-12-31'];return ['0000-00-00','9999-99-99'];}
 function actCountFor(q,a){var r=actRange(q),n=0;(state.activity||[]).forEach(function(e){if(e.d<r[0]||e.d>r[1])return;if(a==='any'?e.k==='habit':e.key==='q'+a)n++;});return n;}
+/* "workouts done" is kept as {t:'count',a:WOREQ,n}: a version from before it does not know that habit, so it leaves the goal open and keeps the rule. Every finished workout of the
+   Workouts tool counts on the day it stands on, also two on one day. WOPLUS = the day of the workout that is being finished right now, to see what it would unlock */
+var WOREQ='wo:done',WOPLUS='';
+function woReq(q){return (q.req||[]).filter(function(r){return r.t==='count'&&r.a===WOREQ;})[0]||null;}
+function woCountFor(q){var r=actRange(q);return ((state.wo&&state.wo.h)||[]).concat(WOPLUS?[{d:WOPLUS}]:[]).filter(function(h){return h.d>=r[0]&&h.d<=r[1];}).length;}
 function reqItems(q){var out=[],t=today(),per=PTXT[q.kind]?' '+PTXT[q.kind]:'',need,have;
   if(q.lock&&LOCKN[q.kind]){need=LOCKN[q.kind][0];have=q.kind==='weekly'?perfDays(FEAT.mondayOf(t)):q.kind==='monthly'?perfWeeks(t.slice(0,7)):perfMonths(t.slice(0,4));
     out.push({ok:have>=need,have:Math.min(have,need),need:need,chip:Math.min(have,need)+'/'+need+' '+LOCKN[q.kind][1],label:'Get '+need+' '+LOCKN[q.kind][1]+per});}
   (q.req||[]).forEach(function(r){var tq,h,nm;
-    if(r.t==='count'){tq=r.a==='any'?null:byId(r.a);if(r.a!=='any'&&!tq)return;h=actCountFor(q,r.a);
+    if(r.t==='count'&&r.a===WOREQ){h=woCountFor(q);out.push({ok:h>=r.n,have:Math.min(h,r.n),need:r.n,chip:Math.min(h,r.n)+'/'+r.n+(r.n===1?' workout':' workouts'),label:'Finish '+r.n+(r.n===1?' workout':' workouts')+' in the Workouts tool'+per});}
+    else if(r.t==='count'){tq=r.a==='any'?null:byId(r.a);if(r.a!=='any'&&!tq)return;h=actCountFor(q,r.a);
       out.push({ok:h>=r.n,have:Math.min(h,r.n),need:r.n,chip:Math.min(h,r.n)+'/'+r.n+(r.a==='any'?' habits done':' times'),label:(r.a==='any'?'Complete any daily habit ':'Complete "'+tq.title+'" ')+r.n+(r.n===1?' time':' times')+per});}
     else if(r.t==='after'){tq=byId(r.id);if(!tq)return;out.push({ok:doneNow(tq),chip:'finish "'+tq.title.slice(0,22)+'" first',label:'Finish "'+tq.title+'" first'});}
     else if(r.t==='date'){nm=new Date(r.ts).toLocaleString(undefined,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});out.push({ok:Date.now()>=r.ts,chip:'opens '+nm,label:'Not before '+nm});}
