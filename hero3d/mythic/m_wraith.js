@@ -26,10 +26,10 @@ export function tsuka(y0,y1,c,trim,{r=.050}={}){const o=grip(y0,y1,r,{wrap:c,tri
 export function sheath({main=INK,ring='#f3f1ea',trim=GOLD,cord='#1d7f86',P=[[.40,.10,.36],[.475,-.02,.10],[.53,-.16,-.20],[.55,-.32,-.52],[.52,-.44,-.80]],w=.060}={}){const V=new THREE.CatmullRomCurve3(P.map(p=>new THREE.Vector3(...p))),seg=(a,b,n,r,c)=>M(pipe(Array.from({length:n+1},(_,i)=>[...V.getPoint(a+(b-a)*i/n).toArray(),r]),{n:6,flat:.62}),c);
   return [seg(0,1,7,w,main),seg(0,.045,1,w*1.22,trim),seg(.95,1,1,w*1.14,trim),seg(.12,.19,1,w*1.12,ring),seg(.21,.225,1,w*1.16,trim),seg(.55,.62,1,w*1.12,ring),seg(.64,.655,1,w*1.16,trim),
     /* the cord */M(pipe([[...V.getPoint(.23).toArray(),.020],[.55,-.16,.04,.018],[.56,-.30,-.02,.016],[.54,-.42,.0,.022],[.54,-.50,.0,0]],{n:4}),cord,{jit:.2})];}
-export const LOW={at:[-.66,1.66,.30],el:[-1.25,1.66,-.45],dir:[-.52,-.76,-.36],face:[-.30,.30,-1],rev:true};
+export const LOW={at:[-.66,1.70,.32],el:[-1.25,1.66,-.45],dir:[-.60,-.74,-.24],face:[-.30,.30,-1],rev:true};
 export const guard=(W,o)=>{const p=W.pose;/* the free hand rests on the sheath at his hip, thumb by the mouth */W.grips=[...W.grips,'L'];W.pose=(J,f)=>{p(J,f);const G=[[.47,1.58,.30],[1.15,1.50,-.50],[.22,-.42,-.88]],y=J.hips.position.y-1.44,k=(f.hp+1)/2;reach(J,'L',[G[0][0]*k,G[0][1]+y,G[0][2]*(f.dp+1)/2],[G[1][0],G[1][1]+y,G[1][2]],new THREE.Vector3(...G[2]).normalize(),f);};return W;};
 /* a straight blade: black steel, a bright cutting edge with a wavy temper line, slanted point. Returns [meshes]; at(u,s) as in curve() */
-export const STRAIGHT={y:.19,len:1.95,w:.076};
+export const STRAIGHT={y:.19,len:2.08,w:.078};
 export function steel(K,{flat='#1b1c26',edge='#e9edf4',temper='#8f97ab',d=.034,tip=.875}={}){const n=14,R=.02,end=s=>tip+(1-tip)*Math.pow((s+1)/2,.9),E=[],T=[],F=[];
   const wav=i=>-.50+(i%2?.16:-.08)+.05*Math.sin(i*2.3),P=(i,s,z)=>{const u=i/n*end(s);return [...K.at(u,s),z];};
   for(const z of [1,-1])for(let i=0;i<n;i++){const q=(L,a,b,c,e)=>z>0?L.push(...a,...b,...c,...a,...c,...e):L.push(...a,...c,...b,...a,...e,...c);
