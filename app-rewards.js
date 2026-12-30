@@ -50,7 +50,7 @@ function checkAch(){if(checking||!state)return;checking=true;
 
 /* ---------- quest actions ---------- */
 /* a habit gives basic shards by how hard it is (easy 1, medium 2, hard 3, epic 4), and more as he grows: from level 10 it climbs to ten times as much at 99, and the limit a day with it (10 to 100).
-   A shard is always worth the same gear XP. Together with GXN this keeps about 2 worn pieces at his own level early on and about 4 late, never all six: finding better gear stays worth it. The numbers: node tests/_shardsim.js */
+   A shard is always worth the same gear XP. Together with GXN this keeps about 2 worn pieces at his own level early on and 4 to 5 late, never all six: finding better gear stays worth it. The numbers: node tests/_shardsim.js */
 var HSH={1:1,2:2,3:3,5:4},HSH_CAP=10;
 function shMul(L){return 1+Math.max(0,L-10)/89*9;}
 function habCap(){return Math.round(HSH_CAP*shMul(lvl()));}
