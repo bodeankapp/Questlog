@@ -2,7 +2,7 @@
    Effect: embers rise from horns and mane. The face under the jaw stays open. */
 import {THREE,C,rng,geo,plate,box,gem,mesh,group,place,PI,kit,hull,pipe,lit,light,halo,live,cut,star,paintBy,ramp,feather,blend,lerp} from './g2.js';
 import {build as helmet} from '../parts/helm.js';import {fx} from '../fx.js';
-const S={scale:'#a3261f',scale2:'#7a1820',dark:'#4c1119',belly:'#d98a3a',bone:'#ecdcb4',boneD:'#8a5a3a',gold:'#e6ab3e'};
+const S={scale:'#b0281d',scale2:'#5e141b',dark:'#340c14',belly:'#d98a3a',bone:'#ecdcb4',boneD:'#8a5a3a',gold:'#e6ab3e'};
 /* the cloth hood and the eyes of the ordinary crown; r picks their colour, hood = own cloth colour */
 export function hoodAndEyes(o,r,hood){const p=helmet({...o,kind:'crown',r,name:'',id:''}),A=p.add.head,h=A.slice(0,A.findIndex(m=>m.userData.live)+1);/* cloth first, then the eyes; the crown itself stays behind */if(hood){const a=new THREE.Color(hood),b=new THREE.Color(['#6f6247','#4e5636','#35557c','#3b2c60','#8f3527','#3a1b1c'][r]);h.forEach(m=>{if(m.userData.live||!m.isMesh)return;const c=m.geometry.attributes.color;for(let i=0;i<c.count;i++)c.setXYZ(i,c.getX(i)*a.r/b.r,c.getY(i)*a.g/b.g,c.getZ(i)*a.b/b.b);});}return {head:h,tick:p.tick};}
 /* horn along a path of [x,y,z,r], ridged, bone at the root and hot at the tip */
@@ -25,7 +25,7 @@ export function build(o){const X=kit(o),{put}=X,H='head',M=mesh,E=hoodAndEyes(o,
     Q.push(M(pipe(f([[.285,.40,-.02,.052],[.292,.26,.04,.050],[.272,.13,.13,.040],[.232,.055,.225,.020],[.205,.045,.275,0]]),{n:6,flat:.7,seed:7}),S.scale,{jit:.16,grad:.35}),...[[.262,.175,.118],[.240,.118,.180]].map(([x,y,z],k)=>M(pipe([[d*x,y,z,.016],[d*x*.985,y+.055-.01*k,z+.022,0]],{n:4}),S.bone)));
     /* horns: one great pair, two smaller */
     const hot=[[0,S.boneD],[.25,S.bone],[.62,'#e8a04a'],[.82,'#ff6a1e'],[1,'#ffd36a']];
-    Q.push(hornOf(f([[.165,.57,-.06,.078],[.34,.70,-.20,.066],[.50,.90,-.26,.046],[.52,1.13,-.17,.026],[.44,1.29,-.02,0]]),hot,{seed:3+i}),hornOf(f([[.235,.47,-.12,.052],[.37,.50,-.26,.040],[.47,.62,-.36,.022],[.50,.76,-.36,0]]),hot,{seed:6+i,n:5}),hornOf(f([[.27,.35,-.10,.038],[.37,.32,-.21,.026],[.45,.37,-.31,0]]),[[0,S.boneD],[1,S.bone]],{seed:8+i,n:5}));
+    Q.push(hornOf(f([[.165,.57,-.06,.090],[.35,.69,-.18,.078],[.53,.88,-.22,.056],[.56,1.10,-.12,.034],[.46,1.28,.04,0]]),hot,{seed:3+i}),hornOf(f([[.235,.47,-.12,.052],[.37,.50,-.26,.040],[.47,.62,-.36,.022],[.50,.76,-.36,0]]),hot,{seed:6+i,n:5}),hornOf(f([[.27,.35,-.10,.038],[.37,.32,-.21,.026],[.45,.37,-.31,0]]),[[0,S.boneD],[1,S.bone]],{seed:8+i,n:5}));
     /* fin of skin behind the jaw */
     const fin=[[.262,.44,-.10],[.43,.42,-.24],[.40,.31,-.21],[.43,.24,-.23],[.36,.17,-.18],[.345,.10,-.17],[.262,.13,-.05]].map(p=>[p[0]*d,p[1],p[2]]),c=[d*.262,.29,-.06];Q.push(paintBy(geo(fin.slice(0,-1).flatMap((p,k)=>[...c,...p,...fin[k+1]])),x=>new THREE.Color(blend(S.scale2,S.belly,(Math.abs(x)-.26)/.13)),{jit:.14,grad:0}));});
   /* scales over the back of the head, down to the nape */
@@ -37,7 +37,7 @@ export function build(o){const X=kit(o),{put}=X,H='head',M=mesh,E=hoodAndEyes(o,
   [[.655,-.06,.14,-.5],[.645,-.17,.17,-.95],[.575,-.265,.16,-1.35],[.46,-.31,.13,-1.75],[.33,-.315,.10,-2.0]].forEach(([y,z,l,a],i)=>Q.push(M(pipe([[0,0,0,.034],[0,l*.5,-.008,.024],[0,l,-.03,0]],{n:4,flat:1.7}),i%2?S.belly:S.gold,{at:[0,y,z],rot:[a,0,0],grad:.4})));
   put(H,place(group(Q),[0,.0,0]));
   /* fire of the mane, between the horns */
-  const fl=[];[[0,.63,-.10,.26,.055],[.075,.62,-.13,.20,.045],[-.075,.62,-.13,.21,.045],[.04,.57,-.24,.20,.045],[-.045,.56,-.24,.18,.045]].forEach(([x,y,z,h,w],i)=>{[['#ff5a10',1],['#ffc04a',.55]].forEach(([c,k],j)=>fl.push(M(pipe([[x,y,z,w*.5*k],[x*1.15,y+h*.3,z-.02,w*k],[x*1.3,y+h*.65*k,z-.07,w*.55*k],[x*1.5,y+h*k,z-.15,0]],{n:4,seed:i}),c,{kind:'glow',at:[0,0,j*.02]})));});
+  const fl=[];[[0,.63,-.10,.52,.105],[.10,.62,-.11,.40,.085],[-.10,.62,-.11,.42,.085],[.18,.60,-.13,.27,.065],[-.18,.60,-.13,.28,.065],[.05,.57,-.24,.40,.085],[-.06,.54,-.27,.34,.080]].forEach(([x,y,z,h,w],i)=>{[['#e8380c',1,0],['#ff8a1c',.72,.4],['#ff8a1c',.72,-.4],['#ffe27a',.42,.7],['#ffe27a',.42,-.7]].forEach(([c,k,e])=>fl.push(M(pipe([[x,y,z,w*.5*k],[x*1.15,y+h*.3,z-.02,w*k],[x*1.3,y+h*.65*k,z-.07,w*.55*k],[x*1.5,y+h*k,z-.15,0]],{n:4,seed:i}),c,{kind:'glow',at:[0,0,e*w]})));});
   const F=live(fl.map(m=>{m.position.y-=.62;m.position.z+=.12;return m;}),[0,.62,-.12]);put(H,F.o);X.ticks.push(t=>{F.i.scale.set(1+.05*Math.sin(t*9),1+.13*Math.sin(t*7.3)+.08*Math.sin(t*12.7),1);F.i.rotation.x=.06*Math.sin(t*3.1);});
   X.fx(H,fx('ember',{n:16,pts:[[.47,1.22,-.05],[-.47,1.22,-.05],[.5,.76,-.36],[-.5,.76,-.36],[0,.86,-.22],[.05,.82,-.25]],size:[.07,.07,.07],speed:.8,scale:.95,seed:2}));
   return X.out(['hair']);}
