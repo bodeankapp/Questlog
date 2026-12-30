@@ -1,0 +1,20 @@
+// His shards in Storage: how many of each kind, changing them upwards one or many at a time, and what each kind is for.
+const APP='file://'+require('path').resolve(__dirname,'..','index.html');require('./_setup');const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:360,height:780}}),errs=[];p.on('pageerror',e=>errs.push(String(e)));await p.route('**/fonts.*/**',r=>r.abort());await p.goto(APP);await p.waitForTimeout(800);
+const E=(f,a)=>p.evaluate(f,a),has=()=>E(()=>[state.shards,state.shards2,state.shards3].join()),ck=async q=>{await p.locator(q).click();await p.waitForTimeout(80);};
+await E(()=>{state.onb=1;state.tourDone=1;state.xp=BOSS.cumXp(4);ui.seenLv=4;state.inventory=[LOOT.makeItem('helm','rare',9),LOOT.makeItem('legs','common',9)];ui.tab='hero';ui.sub='store';commit();});
+console.log('before gear upgrades:',await E(()=>!!document.querySelector('.shb')));
+await E(()=>{state.xp=BOSS.cumXp(20);ui.seenLv=20;checkAch();state.shards=347;state.shards2=12;state.shards3=3;celHide();commit();celHide();state.shards=347;state.shards2=12;state.shards3=3;render();});await p.waitForTimeout(300);
+console.log('at a glance:',await E(()=>[...document.querySelectorAll('.shb-h b')].map(x=>x.textContent).join()),'| closed',await E(()=>!document.querySelector('.shb-p')));
+await ck('.shb-h');await p.waitForTimeout(500);console.log('rate:',await E(()=>[...document.querySelectorAll('.shb-r>span')].map(x=>x.textContent).join(' | ')));
+const ok=()=>p.waitForTimeout(60);await ck('.shb-r:nth-child(1) .btn:nth-of-type(1)');console.log('one:',await has());
+await ck('.shb-r:nth-child(1) .btn:nth-of-type(2)');const q=await E(()=>/Really/.test(document.querySelector('.shb-p').textContent)),h=await has();if(process.env.SHOT)await p.screenshot({path:process.env.SHOT});await ck('.shb-r:nth-child(1) .btn.dng');console.log('many: asks first',q,h,'| then',await has());
+await ck('.shb-r:nth-child(2) .btn:nth-of-type(2)');await ck('.shb-r:nth-child(2) .btn.dng');console.log('ultra to mythic:',await has());
+console.log('not enough: disabled',await E(()=>[...document.querySelectorAll('.shb-r .btn')].map(x=>x.disabled).join()),'| forced',await (async()=>{await E(()=>{convertShards('0:5');convertShards('1:9');convertShards('2:1');});return has();})());
+console.log('worth:',await E(()=>[...document.querySelectorAll('.shb-p li')].map(x=>x.textContent).join(' | ')),'| the upgrade agrees',await E(()=>[0,1,2].every(k=>upTier({up:k,rarity:'rare'})===k)));
+await E(()=>save(true));await p.reload();await p.waitForTimeout(800);console.log('kept:',await has());
+console.log('out of the way:',await E(()=>{ui.tab='hero';ui.sub='store';ui.stSlot='helm';render();const a=!document.querySelector('.shb');ui.stSlot='';ui.sel={};render();const c=!!document.querySelector('.shb');ui.sel=null;ui.shOpen=true;render();return 'one slot '+a+' | nothing jumps when he starts choosing '+c;})+await (async()=>{await ck('.shb-h');await p.waitForTimeout(900);return ' | closed again '+await E(()=>!document.querySelector('.shb-p'));})());
+console.log('empty Storage:',await E(()=>{const k=state.inventory;state.inventory=[];render();const r=!!document.querySelector('.shb');state.inventory=k;return r;}));
+console.log('six styles, 360 wide:',await E(()=>{const o=[];state.shards=12345;state.shards2=1234;state.shards3=567;ui.shOpen=true;UISTYLES.forEach(u=>{state.ui=u[0];applyTheme();render();if(document.documentElement.scrollWidth>360)o.push(u[0]+' wide');document.querySelectorAll('.shb-h,.shb-r,.shb-p li').forEach(e=>{if(e.scrollWidth>e.clientWidth+1)o.push(u[0]+' '+e.className);});});return o.join()||'fits';}));
+console.log('intro:',await E(()=>TIPS.store.length<=3&&TIPS.store.some(t=>t[0]==='.shb')),'| guide',await E(()=>/change 10 basic shards into 1 ultra, or 5 ultra into 1 mythic/.test(guideView())));
+console.log('errors',JSON.stringify(errs));await b.close();})();

@@ -302,7 +302,7 @@ function upName(s,n){return n?UPNAME[n]+' '+s.replace(/^The /,''):s;}
 var UPB=[16,20,24,30,40,50],UPF=[1,0.5,0.24],TIERN=['Basic shards','Ultra shards','Mythic shards'],TIERK=['shards','shards2','shards3'],CONV=[10,5];
 function upCost(r){var ri=r.mythic?5:Math.max(0,LOOT.RARITIES.map(function(x){return x.id;}).indexOf(r.rarity));return Math.max(1,Math.round(UPB[ri]*UPF[Math.min(2,r.up|0)]));}
 function upTier(r){return Math.min(2,r.up|0);}
-function convertShards(id){var x=String(id).split(':'),n=+x[0],c=Math.max(1,x[1]|0);if(!CONV[n]||!shPay(n,CONV[n]*c))return;state[TIERK[n+1]]+=c;toast('+'+c+' '+(c===1?TIERN[n+1].replace('shards','shard'):TIERN[n+1]).toLowerCase());commit();}
+function convertShards(id){var x=String(id).split(':'),n=+x[0],c=Math.max(1,x[1]|0);if(!CONV[n]||!shPay(n,CONV[n]*c))return;state[TIERK[n+1]]+=c;ui.hAsk='';toast('+'+c+' '+(c===1?TIERN[n+1].replace('shards','shard'):TIERN[n+1]).toLowerCase());commit();}
 function upRef(id){if(id.indexOf('e:')===0)return state.equipped[id.slice(2)]||null;var i=findBag(id);return i>=0?state.inventory[i]:null;}
 /* what an upgrade takes out of his shards, [basic, ultra, legendary]: the right kind first, and what is missing from the kind below, swapped on the way. null = not enough */
 function upPlan(r){var k=upTier(r),need=upCost(r),o=[0,0,0],n;for(;k>=0&&need>0;k--){n=Math.min(shHave(k),need);o[k]=n;need-=n;if(need>0){if(!k)return null;need*=CONV[k-1];}}return o;}

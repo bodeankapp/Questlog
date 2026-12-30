@@ -93,6 +93,8 @@ function skTap(id){var P='.modal .sk-p,.modal .cpd-in',all=function(s){return []
   if(!ui.sk)return fdShut(p,document.querySelector('.modal .sk-h[data-id="'+id+'"]'),render);
   render();fdMove(all(P),true,from);fdArrow(document.querySelector('.modal .sk-h[data-id="'+id+'"]'));
   setTimeout(function(){var e=document.querySelector('.modal .sk-p');if(e&&ui.sk===id)e.scrollIntoView({block:'nearest',behavior:'smooth'});},FD_IN+40);} /* a long menu slides up, clear of the buttons at the bottom */
+/* the shards in Storage */
+function shTap(){var q=function(s){return document.querySelector('.shb'+s);},p=q(' .shb-p');if(FD.t){clearTimeout(FD.t);FD.t=0;}ui.shOpen=!ui.shOpen;ui.hAsk='';if(fdOff())return render();if(!ui.shOpen&&p)return fdShut([p],q(' .shb-h'),render);render();fdMove([q(' .shb-p')],true,0);fdArrow(q(' .shb-h'));}
 /* the plain rows (foldRow) and the quest cards on Home */
 function foldTap(id,b){var o=ui.open=ui.open||{},sel='[data-act="fold"][data-id="'+id+'"]',row=b.classList.contains('foldr'),card=b.classList.contains('qc-h')&&b.closest('.qc'),n,h,e,els=[],k,find=function(){return [].filter.call(document.querySelectorAll(sel),function(x){return x.className===b.className;})[0];};
   if(FD.t){clearTimeout(FD.t);FD.t=0;render();b=find()||b;card=card&&b.closest('.qc');}
