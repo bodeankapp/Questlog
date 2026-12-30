@@ -30,13 +30,13 @@ export function build(o){const X=kit(o),{put,both}=X,M=mesh;put('hips',pelvis(S.
       M(shell(TH,d,[[-.30,.030,.95,-.02],[-.42,.044,1.0,-.01,.010],[-.53,.034,.62,-.05,.010]],{mid:.10}),S.por2,{jit:.07}),M(shell(TH,d,[[-.515,.040,.66,-.052,.010],[-.548,.043,.60,-.056,.010]],{mid:.10,th:.03}),S.gold,G),
       ...[-.13,-.27,-.45].map((y,k)=>M(strip((a,Y,e)=>at(a,Y,e),[[1.9,y+.01],[2.6,y],[3.4,y],[4.1,y+.01]],.045,.020),S.roseD)));
     /* knee: a porcelain flower opening round a glowing heart */
-    const fl=[];for(let k=0;k<7;k++){const a=k/7*PI*2+PI/2,c=k%2?S.por:S.por2;fl.push(place(group(M(cut([[-.040,.02],[.040,.02],[.062,.085],[.040,.145],[0,.168],[-.040,.145],[-.062,.085]].map(p=>[p[0],p[1]]),.030,.012,[0,.09]),k%2?S.por:'#f6d3cb',{seed:k,jit:.06,grad:0,rot:[-.24,0,0]})),[0,0,-.012],[0,0,a-PI/2]));}
+    const fl=[];for(let k=0;k<7;k++){const a=k/7*PI*2+PI/2;fl.push(place(group(M(cut([[-.040,.02],[.040,.02],[.062,.085],[.040,.145],[0,.168],[-.040,.145],[-.062,.085]].map(p=>[p[0],p[1]]),.030,.012,[0,.09]),k%2?'#f2849a':'#c42e55',{seed:k,jit:.06,grad:0,rot:[-.24,0,0]})),[0,0,-.012],[0,0,a-PI/2]));}
     fl.push(M(cut(star(7,.120,.092,-PI/2),.035,.01),S.gold,{...G}),lit(cut(HEART.map(p=>[p[0]*.170,p[1]*.170]),.060,.02),'#c4304e','#ff9c98',{at:[0,.004,.030],spark:.8}),halo(.26,'#ff8a7c',.10,[0,0,.07]));
-    put(N,onLeg(SH,d,group(fl),.0,.03,.070,-.05),M(tubeOf(SH,[.07,-.06,-.17,-.28,-.36,-.50],.010,{n:9,d,jag:.008,seed:i+5}),S.cloth2,{grad:.3}),
+    const kn=group(fl);kn.scale.setScalar(1.32);put(N,onLeg(SH,d,kn,.0,.03,.075,-.05),M(tubeOf(SH,[.07,-.06,-.17,-.28,-.36,-.50],.010,{n:9,d,jag:.008,seed:i+5}),S.cloth2,{grad:.3}),
       M(shell(SH,d,[[-.10,.030,.75,.02,.010],[-.22,.040,.95,0,.022],[-.35,.036,.72,0,.018],[-.42,.030,.45,-.03,.012]],{mid:0}),S.por,{jit:.07}),M(shell(SH,d,[[-.125,.044,.80,-.035,.018],[-.155,.046,.80,-.04,.018]],{mid:0,th:.03}),S.gold,G),
       M(shell(SH,d,[[-.02,.026,.75],[-.18,.030,.9],[-.36,.026,.6]],{mid:PI}),S.por2,{jit:.07}),M(strip(as,[[0,-.20,.3],[0,-.27,1],[0,-.36,.2]],.045,.068),S.rose,{grad:0}));
     /* wing on the outside of the knee; it stirs */
-    const w=live([...wing(d,S.por,'#f7dcd0','#e98f94',{n:7,l:.60,w:.062,seed:3+i}),M(cut(star(6,.055,.040),.03,.01),S.gold,{...G,at:[0,0,.045]}),lit(gem(.022,1.2),S.lo,S.hi,{at:[0,0,.072]})],[d*.190,.0,-.03],[.05,d*.34,0]);put(N,w.o);X.ticks.push(t=>{w.i.rotation.set(0,d*.10*Math.sin(t*1.35+i),-d*.05*Math.sin(t*1.35+i+.7));});
+    const w=live([...wing(d,'#fff0ea','#f2849a','#c42e55',{n:7,l:.68,w:.078,seed:3+i}),M(cut(star(6,.055,.040),.03,.01),S.gold,{...G,at:[0,0,.045]}),lit(gem(.022,1.2),S.lo,S.hi,{at:[0,0,.072]})],[d*.190,.0,-.03],[.05,d*.34,0]);put(N,w.o);X.ticks.push(t=>{w.i.rotation.set(0,d*.10*Math.sin(t*1.35+i),-d*.05*Math.sin(t*1.35+i+.7));});
     put(N,ribbon([d*.08,.0,-.16],d,.80,.040,'#f3c9bd',S.roseD,{seed:1+i,drop:.34}));if(d>0)put(N,ribbon([d*.02,-.05,-.17],d,.62,.034,S.rose,'#fff0dc',{seed:4+i,drop:.62}));
     X.fx(N,fx('petal',{color:'#ffd0cc',color2:'#e27488',n:6,at:[d*.16,.08,.02],size:[.46,.16,.36],speed:.75,scale:.74,seed:3+i}));});
   return X.out(['thigh','shin','pelvis']);}
