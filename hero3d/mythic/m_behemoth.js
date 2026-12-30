@@ -38,6 +38,6 @@ export function build(o){const X=kit(o),{put,both}=X,M=mesh,f=ramp(S.fire);
       if(k%4===2)put(N,flower(.052,S.petal,S.core,[Math.sin(a)*.275,h+.040,Math.cos(a)*.262],[-.5,a,0]));}
     /* a ring of stones that the heat carries round the ankle */
     const p=live(Array.from({length:6},(_,k)=>{const a=k/6*2*PI;return M(rock(.052-.016*(k%2),k+2,.2),k%2?S.r2:S.r1,{at:[Math.sin(a)*.40,.05*Math.sin(k*2.1),Math.cos(a)*.38]});}),[0,-.33,0],[.16,0,-d*.22]);put(N,p.o);X.ticks.push(t=>{p.i.position.y=.025*Math.sin(t*1.3+i*2);p.i.rotation.y=d*t*.45;});
-    X.fx(N,fx('ember',{n:8,at:[d*.05,-.18,0],size:[.42,.06,.42],speed:.72,scale:1.0,seed:4+i}));X.fx(F,fx('ember',{n:4,at:[0,-.10,.10],size:[.42,.04,.60],speed:.6,scale:.55,seed:9+i}));});
-  X.fx('shinL',fx('smoke',{n:3,at:[.05,-.12,-.05],size:[.25,.05,.25],scale:.55,alpha:.55,seed:3}));X.fx('shinR',fx('smoke',{n:3,at:[-.05,-.12,-.05],size:[.25,.05,.25],scale:.55,alpha:.55,seed:6}));
+    X.fx(N,fx('ember',{n:8,at:[d*.05,-.18,0],size:[.42,.06,.42],speed:.72,scale:1.0,seed:4+i}));});
+
   return X.out(['foot']);}

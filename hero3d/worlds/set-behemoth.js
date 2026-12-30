@@ -34,5 +34,5 @@ export function build(hv){const g=O.G(),N=noise(12),r=K.rng(6),add=(...a)=>a.for
   add(K.spot(0,-3.2,2.6,2.0,'#f8ffa8',.34,.06));for(let i=0;i<40;i++)add(glow(K.gem(.010+.014*r(),1.4),'#f0ffa0',{at:at(-3.4+6.8*r(),.6+2.6*r(),-1-6*r())}));
   [[-1.55,3.05,.11],[-1.75,2.92,.08],[2.0,3.2,.09]].forEach(([x,y,s],i)=>add(bird(x,y,s,'#41685c',-40,{up:i%2?-.4:1})));
   /* the trace of the set: its weapon waits here */
-  const T=stand(hv,[-1.78,-.30],{to:[-.96,-.3],s:.66},trace('behemoth','mace',{at:[-1.78,.02,-.30],sink:.10,rot:[0,.2,hv?.05:.13]}),K.halo(-1.85,1.4,-1.4,.75,.95,'#f4ffb8',.42),K.lamp([-1.4,1.6,.8],'#ffe0b0',2.6,3));add(T);for(let i=0;i<9;i++)T.add(K.flower(-1.78+.34*Math.cos(i*.7),-.30+.26*Math.sin(i*.7),.16+.05*(i%3),['#fff4d8','#ffb0c0','#c8a8f0'][i%3],{seed:i+90,s:.05}));
+  const T=stand(hv,[-1.78,-.30],{to:[-.96,-.3],s:.95},trace('behemoth','mace',{at:[-1.78,.02,-.30],down:true,sink:.05,rot:[0,.2,hv?.05:.13]}),K.halo(-1.85,1.4,-1.4,.75,.95,'#f4ffb8',.42),K.lamp([-1.4,1.6,.8],'#ffe0b0',2.6,3));add(T);for(let i=0;i<9;i++)T.add(K.flower(-1.78+.34*Math.cos(i*.7),-.30+.26*Math.sin(i*.7),.16+.05*(i%3),['#fff4d8','#ffb0c0','#c8a8f0'][i%3],{seed:i+90,s:.05}));
   return {root:g};}

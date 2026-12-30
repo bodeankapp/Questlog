@@ -82,7 +82,7 @@ export function chest(o){const X=kit(o),{put,both}=X,T='torso',at=(u,v,e)=>on(v,
   const st=(a,y,w,h,i)=>{const e=hem(y,.055),b=slab(w,h,.10,R3[i%5],i+40);b.position.set(Math.sin(a)*e.rx,y,Math.cos(a)*e.rz);b.rotation.order='YXZ';b.rotation.set(-.26,a,0);put('belt',b);};[[.62,-.13,.24,.20],[-.62,-.13,.24,.20],[.68,-.32,.20,.17],[-.68,-.32,.20,.17],[1.4,-.13,.26,.20],[-1.4,-.13,.26,.20],[1.42,-.31,.19,.15],[-1.42,-.31,.19,.15],[2.3,-.12,.25,.18],[-2.3,-.12,.25,.18]].forEach((q,i)=>st(...q,i));
   const lo=(u,v,e)=>{const h=hem(-v,e);return [Math.sin(u)*h.rx,-v,Math.cos(u)*h.rz];};put('belt',pad(.06,3,S.moss,[.30,-.21,.36],[1.3,.6,.8]),bloom(.050,[.02,-.40,.415],[-.2,0,0]),bloom(.040,[-.08,-.52,.440],[-.2,0,.6]),bloom(.036,[.10,-.58,.452],[-.2,0,.3]),vine([[.0,-.05,.31],[.05,-.22,.355],[-.03,-.40,.405],[.05,-.58,.445]],.012));
   buckle(X,slab(.24,.20,.09,S.r1,3),lit(rock(.050,4,.15),'#e0420e','#ffe08a',{at:[0,0,.05],scale:[1,1,.5]}));
-  X.fx(T,fx('ember',{n:10,pts:[[.62,1.15,-.05],[-.62,1.15,-.05],[.80,.95,0],[-.80,.95,0],[0,.60,.45]],size:[.20,.10,.20],speed:.6,scale:.75,seed:5}));X.fx('back',fx('mote',{color:'#e8ffb0',color2:'#a8d040',n:6,at:[0,-.5,.2],r:.95,size:[2,1.0,1.6],speed:.5,scale:.6,seed:6}));
+
   return X.out(['torso','upper','fore','skirt','scarf','beltbase']);}
 export function legs(o){const X=kit(o);hose(X,S.cloth,S.clothD);X.both((s,d,i)=>{const L='leg'+s,N='shin'+s,a=(u,v,e)=>legAt(TH,d)(u,v,e);
     /* thighs like tree trunks of rock: one great boulder outside, fire in the joints */
@@ -94,22 +94,16 @@ export function legs(o){const X=kit(o);hose(X,S.cloth,S.clothD);X.both((s,d,i)=>
     X.put(N,onKnee(d,group(C),{off:.075,y:.02}),pad(.085,7+i,S.moss,[d*.13,.13,.21],[1.2,.6,.8]),bloom(.066,[d*.145,.165,.285],[-.4,.3,.3]));
     [[.72,-.27,.24,.32,S.r1],[-.72,-.27,.24,.32,S.r2],[PI,-.25,.24,.32,S.r3],[1.75,-.29,.22,.28,S.r3],[-1.75,-.29,.22,.28,S.r3],[0,-.44,.20,.15,S.r2]].forEach(([u,y,w,h,c],k)=>X.put(N,onLeg(SH,d,slab(w,h,.13,c,k+20+i*9),u,y,.050,.03)));
     X.put(N,...river([[0,-.10,.275,.040],[d*.012,-.20,.262,.030],[-d*.012,-.30,.255,.038],[0,-.40,.27,.022],[0,-.47,.265,.004]]));});
-  X.fx('hips',fx('ember',{n:6,at:[0,-.62,.22],size:[.55,.1,.1],speed:.55,scale:.75,seed:7}));
   return X.out(['thigh','shin','pelvis']);}
-/* The Power Nap: the head of a stone giant on a tree trunk. He is asleep, and so is whatever he falls on */
-export function weapon(o){const Q=[],L=[],Y=1.0;
-  Q.push(M(pipe([[0,-.50,0,.060],[.014,-.1,0,.050],[-.012,.30,0,.060],[0,.52,0,.088],[0,.70,0,.11]],{n:6,jag:.05}),'#5a4430',{jit:.18}),...grip(-.28,.18,.066,{wrap:'#6b7f38',trim:S.r2},{turns:5}),M(rock(.105,3,.18),S.r2,{at:[0,-.54,0]}),vine([[.07,.18,.02],[-.07,.34,.05],[.08,.50,.03],[-.09,.66,.07]],.020));
-  /* roots of the trunk hold the head from below */
-  [.4,1.7,2.9,4.2,5.4].forEach((a,k)=>Q.push(M(pipe([[Math.sin(a)*.07,.48,Math.cos(a)*.07,.050],[Math.sin(a)*.24,.62,Math.cos(a)*.20,.044],[Math.sin(a)*.33,.82,Math.cos(a)*.26,.022],[Math.sin(a)*.32,.98,Math.cos(a)*.26,0]],{n:5}),'#6b5038',{jit:.18})));
-  Q.push(M(rock(.37,6,.10),S.r2,{at:[0,Y,-.06],scale:[1.0,1.16,.86],jit:.15,grad:.4}),place(group(sleeper({seed:2,c:'#93939c',c2:S.r2})),[0,Y,.10],null,[1.0,.98,.95]));
-  /* on the back of the head the fire has not quite gone out */
-  Q.push(...river([[.05,1.40,-.30,.05],[-.03,1.24,-.385,.045],[.05,1.06,-.40,.055],[-.02,.88,-.385,.036],[.02,.72,-.32,.006]],[0,0,-1]));
-  /* a crown of pillars grows out of the skull */
-  [[-.27,.26,-.35],[-.15,.42,-.18],[0,.52,.02],[.16,.40,.20],[.28,.24,.38]].forEach(([x,h,t],k)=>{const g=group(pillar(.090,h,k+70),pad(.088,k+3,k%2?S.moss:S.moss2,[0,h+.02,0],[1.12,.45,1.12]));if(k%2===0)g.add(bloom(.068,[0,h+.065,.03],[-.5,0,0]));Q.push(place(g,[x,Y+.31-Math.abs(x)*.35,-.05],[-.08,0,-t]));});
-  Q.push(bloom(.085,[.27,Y+.33,.27],[-.2,.3,.2]),bloom(.056,[.36,Y+.24,.22],[-.1,.6,.5]));
-  const p=live(Array.from({length:6},(_,k)=>{const a=k/6*2*PI;return M(rock(.050-.012*(k%2),k+2,.2),k%2?S.r2:S.r1,{at:[Math.sin(a)*.50,.06*Math.sin(k*2),Math.cos(a)*.44]});}),[0,Y*.92,0],[.15,0,-.15]);L.push(p.o);
-  const e=fx('ember',{n:10,at:[0,Y+.25,0],size:[.6,.5,.4],speed:.6,scale:.95,seed:3}),z=fx('smoke',{n:3,at:[0,Y+.62,0],size:[.2,.05,.2],speed:.5,scale:.7,alpha:.5,seed:6});L.push(e.o,z.o);
-  return wield({o:[place(group(Q),null,null,.90)],fl:L,hold:{at:[-.80,1.33,.56],el:[-1.1,1.25,-.6],dir:[-.30,.95,.06],face:[.10,0,1]},ticks:[e.tick,z.tick,t=>{p.i.rotation.y=t*.4;p.i.position.y=.03*Math.sin(t*1.2);}]});}
+/* The Power Nap: a root staff with the small head of a stone giant at its end. He sleeps on the ground beside the hero's boot; wherever he falls it is quiet */
+export function weapon(o){const Q=[],L=[],Y=1.02,K=.47;
+  Q.push(M(pipe([[0,-.42,0,.040],[.012,-.1,0,.038],[-.012,.28,0,.042],[.010,.55,0,.046],[0,.84,0,.060]],{n:6,jag:.05}),'#5a4430',{jit:.18}),...grip(-.24,.16,.052,{wrap:'#6b7f38',trim:S.r2},{turns:5}),pad(.058,3,S.r2,[0,-.44,0],[1,1,1]),vine([[.05,.16,.02],[-.05,.32,.04],[.05,.48,.02],[-.05,.64,.04],[.05,.78,.05]],.013));
+  [.5,2.1,3.6,5.1].forEach((a,k)=>Q.push(M(pipe([[Math.sin(a)*.04,.72,Math.cos(a)*.04,.028],[Math.sin(a)*.12,.80,Math.cos(a)*.11,.026],[Math.sin(a)*.165,.92,Math.cos(a)*.14,.014],[Math.sin(a)*.17,1.03,Math.cos(a)*.14,0]],{n:4}),'#6b5038',{jit:.18})));
+  /* the head hangs the right way up when the staff points down */
+  const h=group(M(rock(.37,6,.10),S.r2,{at:[0,0,-.16],scale:[1.0,1.16,.86],jit:.15,grad:.4}),group(sleeper({seed:2,c:'#93939c',c2:S.r2})),/* he sleeps on both sides, so his face shows whichever way the staff turns */place(group(sleeper({seed:7,c:'#93939c',c2:S.r2})),[0,0,-.30],[0,PI,0]),bloom(.110,[.27,.33,.20],[-.2,.3,.2]),bloom(.075,[-.25,.36,.18],[-.1,-.4,.5]));
+  Q.push(place(h,[0,Y,.05],[0,0,PI],K));
+  const e=fx('ember',{n:6,at:[0,Y-.10,0],size:[.3,.2,.2],speed:.5,scale:.65,seed:3});L.push(e.o);
+  return wield({o:Q,fl:L,hold:{at:[-.86,1.36,.40],el:[-1.15,1.40,-.5],dir:[-.17,-.98,.04],face:[.02,0,1],rev:true},ticks:[e.tick]});}
 /* a mountain small enough to carry, fast asleep: a floating island with a face, a warm crater and a waterfall of fire off its edge */
 export function trinket(o){const X=kit(o),Q=[],n=9;
   Q.push(M(loft([{y:.0,rx:.27,rz:.24},{y:.14,rx:.225,rz:.205},{y:.30,rx:.135,rz:.13},{y:.40,rx:.105,rz:.105}],{n,jag:.07,seed:5,cap:false}),S.r2,{jit:.15,grad:.5}),paintBy(loft([{y:.28,rx:.05,rz:.05},{y:.42,rx:.098,rz:.098}],{n,cap:false}),(x,y)=>f((y-.27)/.17),{kind:'glow'}),paintBy(new THREE.CircleGeometry(.092,8).rotateX(-PI/2),()=>new THREE.Color('#ffe48a'),{kind:'glow',at:[0,.385,0]}));
@@ -120,5 +114,5 @@ export function trinket(o){const X=kit(o),Q=[],n=9;
   Q.push(...river([[.17,.37,.05,.030],[.24,.20,.12,.036],[.31,.04,.17,.044],[.355,-.06,.19,.040],[.352,-.22,.19,.028],[.345,-.40,.185,.004]],[.80,0,.60]),bloom(.066,[-.23,.055,.22],[-.7,-.5,0]),bloom(.050,[-.10,.05,.31],[-.6,0,.5]),bloom(.048,[.16,.05,.29],[-.6,.3,.5]),halo(.50,'#ff8a32',.40,[0,.14,-.16],{n:14}));
   const at=[.93,1.40,.24];hover(X,Q,{at,turn:.45,tilt:[.12,0,-.05],scale:.92});
   /* a wreath of cloud */const c=live([0,1.3,2.5,3.8,5.1].map((a,k)=>M(rock(.075-.012*(k%2),k+3,.2),'#f4efe6',{at:[Math.sin(a)*.36,.03*Math.sin(k*2),Math.cos(a)*.34],scale:[1.5,.55,1],rot:[0,a,0],jit:.05})),[at[0],at[1]+.30,at[2]],[.10,0,-.08]);c.o.userData.rigid=true;X.put('root',c.o);X.ticks.push(t=>{c.i.rotation.y=t*.25;});
-  X.fx('root',fx('smoke',{n:3,at:[.93,1.90,.24],size:[.08,.03,.08],scale:.60,alpha:.6,speed:.6,seed:3}));X.fx('root',fx('ember',{n:6,at:[.93,1.84,.24],size:[.16,.05,.16],speed:.6,scale:.8,seed:11}));
+  X.fx('root',fx('smoke',{n:3,at:[.93,1.90,.24],size:[.08,.03,.08],scale:.60,alpha:.6,speed:.6,seed:3}));
   return X.out([]);}

@@ -1,8 +1,8 @@
-/* Boots of the Deep Rest: the volcano sleeps so deep that it became a small moon. Night-blue stone with moonlight in the cracks, a crescent at the ankle,
+/* Boots of the Deep Rest: the volcano sleeps so deep that it became a small moon. Pale moon stone with warm moonlight in the cracks, a crescent at the ankle,
    a ring of ice and dust around each boot, mushrooms and flowers that shine in the dark. Effect: slow fireflies and cold mist. */
 import {THREE,C,rng,geo,loft,plate,gem,rock,mesh,group,place,PI,kit,pipe,lit,halo,live,cut,star,paintBy,ramp,crystal,grid} from './g2.js';
 import {foot,pad,flower,under} from './m_behemoth.js';import {fx} from '../fx.js';
-const S={r1:'#7f93cc',r2:'#5a6cae',r3:'#3a4684',claw:'#e6ecf8',claw2:'#8fd8ff',moss:'#3fb6a4',moss2:'#2a7f8c',fire:[[0,'#ffffff'],[.4,'#a8ecff'],[1,'#4f8cf0']],glow:'#8fd4ff',petal:'#d9b8ff',core:'#fff6b8',gold:'#f3d489'};
+const S={r1:'#9a9db2',r2:'#6d7088',r3:'#44475e',claw:'#e6ecf8',claw2:'#ffcf8a',moss:'#8fb04a',moss2:'#5f8a3a',fire:[[0,'#fffbe6'],[.4,'#ffdc86'],[1,'#ff9a3c']],glow:'#ffc873',petal:'#d9b8ff',core:'#fff6b8',gold:'#f3d489'};
 const shroom=(h,r,at,rot,sd)=>{const c=ramp([[0,'#fff4ff'],[.45,'#d89bff'],[1,'#7a4be0']]);return place(group(mesh(loft([{y:0,rx:r*.34,rz:r*.34},{y:h,rx:r*.24,rz:r*.24}],{n:5,cap:false}),'#e8e6f8',{jit:.06}),lit(loft([{y:h-.012,rx:r*.35,rz:r*.35},{y:h-.022,rx:r,rz:r},{y:h+r*.40,rx:r*.72,rz:r*.72},{y:h+r*.78,rx:r*.14,rz:r*.14}],{n:7,seed:sd}),'#7a4be0','#f0c8ff',{seed:sd,fn:(x,y)=>y<h?['#ffffff','#ffffff']:['#7040d0','#eab8ff']})),at,rot);};
 /* crescent in the xy plane, horns up */
 const crescent=(R,k=.80,off=.42)=>{const o=[],n=12;for(let i=0;i<=n;i++){const a=PI*.86+i/n*PI*1.28;o.push([Math.cos(a)*R,Math.sin(a)*R]);}for(let i=n-1;i>0;i--){const a=PI*.86+i/n*PI*1.28,q=Math.sin(i/n*PI);o.push([Math.cos(a)*R*(1-q*.42),Math.sin(a)*R*(1-q*.42)+q*0]);}return o;};
