@@ -47,5 +47,5 @@ export function build(hv){const r=rng(5),g=group(),add=(...a)=>a.forEach(x=>g.ad
   [[-.9,.5,2.75,3.2,2],[.95,.35,.25,3.0,5],[-.55,-.95,-2.2,3.6,7],[.6,-.95,-1.0,3.8,9],[.35,1.15,1.1,2.4,13],[-.4,1.2,2.1,2.0,15],[2.6,-2.6,-.4,2.4,17]].forEach(([x,z,a,l,q])=>add(vein(x,z,a,l,.013,'#f0a432',{seed:q,h,hot:'#ffd070'})));
   add(spot(0,-3.4,2.6,1.7,'#a8b4ff',.26,.05));
   /* the trace of the set: its weapon waits here */
-  add(stand(hv,[-2.12,-.68],{to:[-.90,-.68],s:.84,y:.06},trace('wraith','sword',{at:[-2.12,.42,-.68],down:true,sink:.34,rot:[.06,.5,hv?.07:.20]}),halo(-2.0,1.15,-1.4,.55,.8,'#ffc46a',.20),lamp([-2.0,1.3,.1],'#ffd9a0',4,3)));
+  add(stand(hv,[-2.12,-.68],{},trace('wraith','sword',{at:[-2.12,.42,-.68],down:true,sink:.34,rot:[.06,.5,hv?.07:.20]}),halo(-2.0,1.15,-1.4,.55,.8,'#ffc46a',.20),lamp([-2.0,1.3,.1],'#ffd9a0',4,3)));
   return {root:g};}

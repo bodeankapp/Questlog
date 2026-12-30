@@ -60,15 +60,17 @@ export function chest(o){const X=kit(o),{put,both}=X,T='torso',at=(u,v,e)=>on(v,
   const N=7,st=[],tips=[[],[]];for(let i=0;i<N;i++){const a=(i-3)*.47,q=[.90,1.0,1.04,.98,1.04,1.0,.90][i],[body,tip]=stump(q*1.62,.125,[.66,.72,.68,.80,.68,.72,.66][i],[2,4,6,8,5,3,1][i]),pos=[Math.sin(a)*.10,-.02+Math.cos(a)*.10,-.30-.018*(i%2)],r=[0,0,-a];st.push(place(group(body),pos,r));tips[i%2].push(place(group(tip),pos,r));}
   const F=live(st);F.o.userData.rigid=true;put('back',F.o);tips.forEach((k,i)=>{const L=live(k);L.o.userData.rigid=true;put('back',L.o);X.ticks.push(t=>{L.i.scale.setScalar(1.018+.016*Math.sin(t*1.2+i*2.6));L.i.position.y=.006*Math.sin(t*.9+i);});});
   /* shoulders: on the left the demon he fought, horns and all; on the right great boards that sweep out like a wing */
-  both((s,d,i)=>{const j='arm'+s,O=d*PI/2,B=[],k0=d>0?.92:1.16;
-    const P=(u,v,e=0)=>{const a=u*1.02,r=.335+(d>0?.17:.27)*v*v+.05*v+e;return [d*(Math.cos(a)*r+.02),.26-.72*v-.05*Math.abs(u)*(1-v)+(d>0?0:.10*u*u*v),Math.sin(a)*(r+.075)];},n=5;
+  both((s,d,i)=>{const j='arm'+s,O=d*PI/2,B=[],k0=d>0?.92:.96;
+    const P=(u,v,e=0)=>{const a=u*1.02,r=.335+(d>0?.17:.20)*v*v+.05*v+e;return [d*(Math.cos(a)*r+.02),.26-.72*v-.05*Math.abs(u)*(1-v)+(d>0?0:.10*u*u*v),Math.sin(a)*(r+.075)];},n=5;
     for(let k=0;k<n;k++){const v0=k/n,v1=(k+1.12)/n,us=[-1,-.5,0,.5,1],fl=a=>d>0?a.slice().reverse():a,row=(v,e)=>fl(us.map(u=>P(u,v+(k===n-1&&e>0&&v>.9?.10*(1-Math.abs(u)):0),e)));
       B.push(M(geo(grid([row(v0,-.012),row(lerp(v0,v1,.15),.026),row(v1,.036)])),k===2?S.red:k%2?S.lac:S.lac2,{...G,jit:.09,grad:.3}),M(geo(grid([row(v1-.034,.044),row(v1+.014,.050)])),S.gold,G),M(geo(grid([row(v0,-.03),row(v1,.0)].reverse())),'#120f14',{jit:.1,grad:0}));
       if(d<0||k>2)[-.72,-.24,.24,.72].forEach(u=>{const f=(q,t)=>P(q,lerp(v0,v1,.12+t*.62),.046+.004*t);B.push(...lace((q,t)=>d>0?f(2*u-q,t):f(q,t),u,.036,k===2?S.lit:S.red));});}
     B.push(wire([-1,-.5,0,.5,1].map(u=>P(u,.0,.004)),.034,5));
     if(d>0){B.push(place(group(demon({c:'#c22532',c2:'#5a0f1a',brow:S.gold,horns:.62,seed:7})),P(-.30,.50,.06),[-.16,PI/2-.80,-.10,'YXZ'],[.86,.80,.84]));}
     else [[-.62,.66,-.25],[-.05,.86,.0]].forEach(([u,l,z],q)=>{const p=P(u,-.02,-.05);B.push(place(hornOf([[0,-.06,0,.060],[-.10,l*.30,0,.066],[-.13,l*.55,0,.045],[-.06,l*.86,0,0]],[[0,'#17121a'],[.5,S.red],[.85,S.gold],[1,'#fff2c4']],{n:5}),p,[z*.9,0,.42]));});
-    const g=place(group(B),[0,.075,0],[0,-d*.34,-d*(d>0?.10:.02)]);g.scale.setScalar(k0);put(j,g);
+    const g=place(group(B),[0,.075,0],[0,-d*.34,-d*(d>0?.10:.02)]);g.scale.setScalar(k0);
+    /* the boards of the sword arm hang from the shoulder, not from the arm: in a blow they stay at his side instead of in front of him */
+    if(d>0)put(j,g);else{const h=live([g],[d*.46,.74,0],[-.02,0,-.40]);h.o.userData.sway={x:.03,z:.02,s:1.1,p:1};put(T,h.o);}
     /* torn sleeve, lacquered splints on the forearm, gold rings */
     const f='fore'+s;put(f,M(arc([{y:.06,rx:.185},{y:-.06,rx:.205},{y:-.17,rx:.190}],{n:8,jag:.03,torn:.05,seed:i+3}),S.red2,{jit:.14}),M(arc([{y:-.04,rx:.165},{y:-.42,rx:.128}],{n:8}),S.cloth,{jit:.12}));
     [-.78,-.26,.26,.78].forEach((u,k)=>put(f,M(arc([{y:-.05-.03*(1-Math.abs(u)),rx:.205},{y:-.12,rx:.215},{y:-.40,rx:.168}],{a0:O+u-.22,a1:O+u+.22,n:2}),k%2?S.lac:S.lac2,{...G,jit:.08,grad:.3})));put(f,...[-.14,-.27,-.39].map((y,k)=>M(arc([{y:y+.016,rx:.222-k*.018},{y:y-.016,rx:.220-k*.018}],{a0:O-1.15,a1:O+1.15,n:6}),k===1?S.red:S.gold,G)));});
