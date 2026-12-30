@@ -4,11 +4,11 @@ import {crust,smoke} from './_D.js';
 import {pic,pair,floor,orb,bird,rays} from './_S.js';
 import * as O from './_o.js';import {flame as fire} from './_T.js';
 const N=noise(11),A='#2a2530',B='#1c1822',C='#3c3340',BONE='#a8917e',BONE2='#7c675e';
-import {trace} from './_trace.js';
+import {trace,stand} from './_trace.js';
 export const look={key:['#ffa04c',3.5,[-1.2,4.4,-5.0]],fill:['#ffd0b0',2.15,[-3,3.2,5]],rim:['#ff8a2a',4.2,[3.6,2.8,-4.0]],rim2:['#ffb03c',3.6,[-3.8,2.8,-4.0]],sky:'#b06a62',ground:'#5a2414',hemi:.85,exp:1.08,amb:'#402830',edge:'#8a3a20',
   shade:['#0a0304',.66],pool:.64,haze:['#2e1220',15,60],top:.44,low:.46,bloom:.95};
 export function near(){return live(pebbles(16,['#33272c','#231b20','#5a4644'],{seed:7,s:.042}),motes(26,{color:['#ff8a34','#ffc45a','#ff5a24'],size:.014,box:[2.6,3.5,1.6],dir:[.05,.30,0],wob:.2,seed:6,flick:1.2}));}
-export function build(){const g=group(),add=(...a)=>a.forEach(x=>g.add(x)),r=rng(4),R=noise(2);
+export function build(hv){const g=group(),add=(...a)=>a.forEach(x=>g.add(x)),r=rng(4),R=noise(2);
   add(sky([[1.0,'#c8482a'],[1.8,'#9a2f2c'],[2.4,'#642032'],[3.1,'#381630'],[4.8,'#120818']],{jit:.02,side:[['#ff7a34',.45,0,1.7,2.6,.7]]}));
   [[-3.4,3.2,2.6,.32],[3.5,3.0,2.6,.34],[-2.2,3.9,2.4,.14],[2.4,3.85,2.4,.14]].forEach(([x,y,w,h],i)=>add(cloud(x,y,-108,w,h,'#d8502c','#3a1428',{n:10,seed:i+3,L:[-x*.2,-.8,.3],base:'#c84a2c',flatten:.5})));
   add(ridge(-90,O.peaks([[-3.7,3.0,.7],[-2.7,2.5,.5],[-1.9,2.2,.4],[1.9,2.25,.4],[2.8,2.8,.55],[3.8,3.1,.7]],1.6,{seed:3,p:.85}),'#9a3a2c','#481a28',{base:'#e0602c',L:[0,.4,.5],seed:3,foot:1.3,n:120,rows:8}),mist(-80,1.5,2.0,'#ff7a30',.55,{seed:3}));
@@ -48,5 +48,5 @@ export function build(){const g=group(),add=(...a)=>a.forEach(x=>g.add(x)),r=rng
   for(let i=0;i<46;i++){const Z=3-11*r(),x=(r()-.5)*2*(3+(8-Z)*.4);if(Math.hypot(x,Z)<1.8||(Math.abs(x)<2.4&&Z<-2))continue;const s=.05+.24*r()*r();add(boulder(s,i%3?'#33272c':'#4a383a',{seed:i,at:[x,h(x,Z)+s*.2,Z]}));}
   for(let i=0;i<70;i++)add(glow(gem(.010+.018*r(),1.5),r()<.5?'#ffc04a':'#ff6a26',{at:at(-3.4+6.8*r(),.8+3.4*r(),-1-6*r())}));
   /* the trace of the set: its weapon waits here */
-  add(trace('drake','axe',{at:[-2.45,.02,-.55],sink:.12,rot:[-.06,.35,.16]}),lamp([-2.2,1.6,.5],'#ffd0a0',5,3));for(let i=0;i<5;i++)add(boulder(.15+.05*(i%2),'#3c3038',{seed:i+60,at:[-2.45+.24*Math.cos(i*1.26),.05,-.55+.2*Math.sin(i*1.26)]}));
+  const T=stand(hv,[-2.45,-.55],{},trace('drake','axe',{at:[-2.45,.02,-.55],sink:.12,rot:[-.06,.35,hv?.05:.16]}),lamp([-2.2,1.6,.5],'#ffd0a0',5,3));add(T);for(let i=0;i<5;i++)T.add(boulder(.15+.05*(i%2),'#3c3038',{seed:i+60,at:[-2.45+.24*Math.cos(i*1.26),.05,-.55+.2*Math.sin(i*1.26)]}));
   return {root:g};}

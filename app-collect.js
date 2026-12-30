@@ -11,15 +11,15 @@ var BGS=[
   {id:'dusk',name:'Night Sky',need:''},
   {id:'forest',name:'Moonlit Forest',need:'streak_7'},
   /* the nine worlds of the sets (set = its set). Opened by an achievement like the others; the armour's own weapon waits somewhere in the picture: tr = [x,y,size] of that place, in units from the hero's feet */
-  {id:'set-snooze',name:'First Sunrise',need:'perfect_day',set:'snooze',tr:[-2.8,1.3,1.0]},
-  {id:'set-drake',name:'Dragon\'s Doorstep',need:'taskmaster',set:'drake',tr:[-2.45,1.35,.95]},
-  {id:'set-hydra',name:'Silent Grove',need:'quote_saver',set:'hydra',tr:[-2.1,2.1,.95]},
-  {id:'set-golem',name:'The Big Door',need:'well_rounded',set:'golem',tr:[-2.3,1.7,.95]},
-  {id:'set-wraith',name:'Midnight Gate',need:'sk_pday_7',set:'wraith',tr:[-2.2,1.25,1.0]},
-  {id:'set-critic',name:'Winged Heart',need:'journal_25',set:'critic',tr:[-1.8,1.3,1.0]},
-  {id:'set-behemoth',name:'Sleeping Volcano',need:'sk_pmonth_1',set:'behemoth',tr:[-1.85,1.4,1.0]},
-  {id:'set-sunk',name:'The Last Dive',need:'skill_50',set:'sunk',tr:[2.7,2.0,1.0]},
-  {id:'set-oldself',name:'Edge of Everything',need:'sk_login_90',set:'oldself',tr:[-1.87,1.1,1.0]},
+  {id:'set-snooze',name:'First Sunrise',need:'perfect_day',set:'snooze',tr:[-2.8,1.3,1.0],hv:[-.95,1.2,1.0]},
+  {id:'set-drake',name:'Dragon\'s Doorstep',need:'taskmaster',set:'drake',tr:[-2.45,1.35,.95],hv:[-.93,1.35,.95]},
+  {id:'set-hydra',name:'Silent Grove',need:'quote_saver',set:'hydra',tr:[-2.1,2.1,.95],hv:[-1.0,1.75,.85]},
+  {id:'set-golem',name:'The Big Door',need:'well_rounded',set:'golem',tr:[-2.3,1.7,.95],hv:[-.91,1.7,.95]},
+  {id:'set-wraith',name:'Midnight Gate',need:'sk_pday_7',set:'wraith',tr:[-2.2,1.25,1.0],hv:[-.9,1.3,1.0]},
+  {id:'set-critic',name:'Winged Heart',need:'journal_25',set:'critic',tr:[-1.8,1.3,1.0],hv:[-.93,1.35,1.0]},
+  {id:'set-behemoth',name:'Sleeping Volcano',need:'sk_pmonth_1',set:'behemoth',tr:[-1.85,1.4,1.0],hv:[-.92,1.25,.9]},
+  {id:'set-sunk',name:'The Last Dive',need:'skill_50',set:'sunk',tr:[2.7,2.0,1.0],hv:[-.87,1.7,.9]},
+  {id:'set-oldself',name:'Edge of Everything',need:'sk_login_90',set:'oldself',tr:[-1.87,1.1,1.0],hv:[-.9,1.05,.95]},
   {id:'dawn',name:'Mountain Dawn',need:'quests_50'},
   {id:'temple-sky',name:'Skylight Temple',need:'streak_3'},
   {id:'temple-crystal',name:'Emerald Sanctum',need:'sk_login_7'},
@@ -70,28 +70,19 @@ var BGS=[
   {id:'q-spirit',name:'Rosewood Grove',need:'adv',adv:'spirit',look:'whisperwood'}
 ];
 BGS.forEach(function(b){b.img='bg/w-'+b.id+'.webp';b.css="#14122a url('"+b.img+"') 50% 62%/cover no-repeat";/* small copy for the lists */b.sw="#14122a url('bg/w-"+b.id+"-s.webp') center/cover no-repeat";});
-(function(){var css=BGS.map(function(b){var sel='[data-bg="'+b.id+'"]';return '.stage3d'+sel+'{background:'+b.css+'}.bgsw'+sel+'{background:'+b.sw+'}';}).join('\n'),s=document.createElement('style');s.id='bg-css';s.textContent=css;document.head.appendChild(s);})();
+(function(){var css=BGS.map(function(b){var sel='[data-bg="'+b.id+'"]';return '.stage3d'+sel+'{background:'+b.css+'}'+(b.tr?'.hstage'+sel+'{background:'+b.css.replace('.webp','-h.webp')+'}':'')+'.bgsw'+sel+'{background:'+b.sw+'}';}).join('\n'),s=document.createElement('style');s.id='bg-css';s.textContent=css;document.head.appendChild(s);})();
 /* put the picture on the stage: v = {u,x,y} as the 3D viewer reports it (pixels per unit, feet), counted from the inside of the stage border */
-/* the eye-catcher of every world: where it stands in the picture (0 = left edge, 1 = right edge). The hero never stands in front of it (bgPut).
-   A set world is not in here: its eye-catcher is the weapon (tr) */
-var BGF={amethyst:.66,aurora:.68,blossom:.66,crystal:.76,dawn:.67,dusk:.61,ember:.71,fallen:.5,forest:.63,forge:.71,frostspire:.68,goldcave:.75,gravewatch:.68,hall:.5,lava:.68,moonlake:.72,ocean:.61,pier:.67,
-  'q-body':.67,'q-career':.5,'q-craft':.71,'q-mind':.7,'q-spirit':.65,rust:.71,'s-jan':.68,'s-feb':.74,'s-mar':.33,'s-apr':.68,'s-may':.5,'s-jun':.64,'s-jul':.71,'s-aug':.28,'s-sep':.41,'s-oct':.61,'s-nov':.35,'s-dec':.66,
-  skytemple:.68,stars:.7,temple:.5,'temple-crystal':.5,'temple-ivy':.5,'temple-night':.5,'temple-path':.5,'temple-sky':.5,terrace:.63,valley:.67,void:.5,whisperwood:.65};
-/* a weapon that stands on the left: on the Hero page the hero leaves a strip free for it (style.css .wpn) */
-function bgWpn(){var b=bgById(bgNow());return !!(b&&b.tr&&b.tr[0]<0);}
-function bgPut(st,v){var W=st.clientWidth,H=st.clientHeight,big=st.classList.contains('hstage'),x=v.x,k=Math.max(v.u/WPIC.u,big?0:v.y/WPIC.y,(H-v.y)/(WPIC.h-WPIC.y),x/WPIC.x,(W-x)/(WPIC.w-WPIC.x)),b,f,t; /* the world always fills the stage, around the hero's feet */
-  /* the world slides aside until its eye-catcher is in the clear: a weapon next to the gear tiles, the rest in the open air right of the hero, above the companion.
-     On Home that is only needed for what stands right behind him */
-  b=big||st.classList.contains('home3d')?bgById(st.getAttribute('data-bg')):null;
-  if(b){f=b.tr?(WPIC.x+b.tr[0]*WPIC.u)/WPIC.w:BGF[b.id];t=b.tr&&b.tr[0]<0?Math.min(102,W*.255):W*.715;
-    if(f&&(big||!b.tr&&Math.abs(f-.5)*WPIC.w*k<W*.16)){k=Math.max(k,t/(WPIC.w*f),(W-t)/(WPIC.w*(1-f)));x=t+WPIC.x*k-f*WPIC.w*k;}}
+/* a set world has a weapon planted in it (tr), and on the Hero page it always stands in sight: that page has its own picture of the world, with the weapon in the strip
+   between the gear tiles and the hero (hv; made by world.mjs). The hero leaves that strip free (style.css .wpn), so the world itself stays centred behind him */
+function bgWpn(){var b=bgById(bgNow());return !!(b&&b.tr);}
+function bgPut(st,v){var W=st.clientWidth,H=st.clientHeight,big=st.classList.contains('hstage'),x=v.x,k=Math.max(v.u/WPIC.u,big?0:v.y/WPIC.y,(H-v.y)/(WPIC.h-WPIC.y),x/WPIC.x,(W-x)/(WPIC.w-WPIC.x)); /* the world always fills the stage, with its middle at the hero's feet */
   /* the Hero page is tall: there the world does not grow with it. Above the picture the same sky runs on, upside down (.hstage::before), so no edge shows */
   if(big)st.style.setProperty('--mh',Math.max(0,Math.ceil(v.y-WPIC.y*k)+1)+'px');
   st.style.backgroundSize=(WPIC.w*k).toFixed(2)+'px '+(WPIC.h*k).toFixed(2)+'px';st.style.backgroundPosition=(x-WPIC.x*k).toFixed(2)+'px '+(v.y-WPIC.y*k).toFixed(2)+'px';
   st.style.setProperty('--wx',x.toFixed(1)+'px');st.style.setProperty('--wy',v.y.toFixed(1)+'px');st.style.setProperty('--wu',(WPIC.u*k).toFixed(2)+'px');}
 /* a set that is home: with its mythic on (or its look) the weapon in the picture glows softly in the colour of the set, brighter with all six. bgPut lays it in place (style.css .bgtr) */
-function bgTrace(){var b=bgById(bgNow()),e,n=0,crown=false;if(!b||!b.set)return '';e=heroCfg().equipped;SLOTS.forEach(function(k){var id=(e[k]||{}).id||'';if(id==='m_'+b.set||id==='e_'+b.set){crown=true;n++;}else if(id.indexOf('s_'+b.set+'_')===0)n++;});
-  return crown?'<i class="bgtr'+(n===6?' full':'')+'" aria-hidden="true" style="--tx:'+b.tr[0]+';--ty:'+b.tr[1]+';--tr:'+b.tr[2]+';--sc:'+SETS.get(b.set).color+'"></i>':'';}
+function bgTrace(hv){var b=bgById(bgNow()),e,n=0,crown=false,p;if(!b||!b.set)return '';e=heroCfg().equipped;SLOTS.forEach(function(k){var id=(e[k]||{}).id||'';if(id==='m_'+b.set||id==='e_'+b.set){crown=true;n++;}else if(id.indexOf('s_'+b.set+'_')===0)n++;});
+  p=hv?b.hv:b.tr;return crown?'<i class="bgtr'+(n===6?' full':'')+'" aria-hidden="true" style="--tx:'+p[0]+';--ty:'+p[1]+';--tr:'+p[2]+';--sc:'+SETS.get(b.set).color+'"></i>':'';}
 function bgOfSet(id){return BGS.filter(function(b){return b.set===id;})[0]||null;}
 /* without 3D: the flat hero stands on the same spot of the same picture */
 function bgFlat(){var st=document.getElementById('viewer3d'),sv=st&&!st.classList.contains('live')&&st.querySelector('.fbh svg');if(!sv)return;var a=st.getBoundingClientRect(),r=sv.getBoundingClientRect();if(!r.height)return;

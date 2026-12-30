@@ -1,10 +1,10 @@
 /* The Sleeping Volcano (set Long Rest, from Lava Peaks and Rust Horizon): cooled down, overgrown, fast asleep behind the hero with two closed eyes. Mossy basalt columns, a meadow of small flowers, pale lime morning light. */
 import * as K from './_kit.js';import * as O from './_o.js';import {rays,bird} from './_S.js';import {smoke} from './_D.js';
 const {at,k,mix,noise,smooth,W,glow,THREE,loft}=K;
-import {trace} from './_trace.js';
+import {trace,stand} from './_trace.js';
 export const look={key:['#fff2b8',3.6,[1.5,4.8,-4.8]],fill:['#cfe0d0',2.05,[-3,3,5]],rim:['#f0ff9a',4.0,[3.6,3.2,-4.2]],rim2:['#c4ff7a',3.4,[-3.8,3,-4.2]],sky:'#c0d8b0',ground:'#4a5a34',hemi:.95,exp:1.08,shade:['#0c140a',.55],pool:.62,amb:'#3c4a3c',edge:'#7c9a54',haze:['#a8bc84',13,72],reach:13,bloom:.75,top:.44,low:.42};
 export const near=()=>K.live([...O.grass(8,'#5c7c38','#d8f08a',{h:.14}),...K.pebbles(8,['#3c3c40','#54545a'],{seed:4,s:.036}),K.flower(-.98,.72,.15,'#fff4d8',{seed:2,s:.045,kind:'matte'}),K.flower(1.16,.55,.13,'#ffb0c0',{seed:5,s:.042,kind:'matte'}),K.flower(-.62,1.10,.11,'#c8a8f0',{seed:7,s:.04,kind:'matte'})],K.motes(16,{color:['#e8ffa0','#fff4c0','#c8f070'],size:.014,box:[2.6,3.2,1.5],dir:[.04,.06,0],wob:.24,flick:1.1,seed:4}));
-export function build(){const g=O.G(),N=noise(12),r=K.rng(6),add=(...a)=>a.forEach(x=>g.add(x));
+export function build(hv){const g=O.G(),N=noise(12),r=K.rng(6),add=(...a)=>a.forEach(x=>g.add(x));
   add(K.sky([[1.2,'#fff0b4'],[1.9,'#f0eca0'],[2.7,'#b8d494'],[3.5,'#5c9c88'],[4.8,'#1f4a54']],{side:[['#fffbd0',.8,0,2.7,1.9,1.3]]}));
   add(rays(0,3.0,-112,18,.8,4.2,'#fff8c0',.22,{seed:4,w:.6,a0:.05,a1:Math.PI-.05}));
   add(O.streaks([[-2.9,3.3,2.3,.14,.03],[2.9,3.45,2.3,.14,.03],[-3.2,2.7,1.8,.10],[3.3,2.85,1.8,.10]],'#fdf8d0','#8cba94',{seed:6}));
@@ -34,5 +34,5 @@ export function build(){const g=O.G(),N=noise(12),r=K.rng(6),add=(...a)=>a.forEa
   add(K.spot(0,-3.2,2.6,2.0,'#f8ffa8',.34,.06));for(let i=0;i<40;i++)add(glow(K.gem(.010+.014*r(),1.4),'#f0ffa0',{at:at(-3.4+6.8*r(),.6+2.6*r(),-1-6*r())}));
   [[-1.55,3.05,.11],[-1.75,2.92,.08],[2.0,3.2,.09]].forEach(([x,y,s],i)=>add(bird(x,y,s,'#41685c',-40,{up:i%2?-.4:1})));
   /* the trace of the set: its weapon waits here */
-  add(trace('behemoth','mace',{at:[-1.78,.02,-.30],sink:.10,rot:[0,.2,.13]}),K.halo(-1.85,1.4,-1.4,.75,.95,'#f4ffb8',.42),K.lamp([-1.4,1.6,.8],'#ffe0b0',2.6,3));for(let i=0;i<9;i++)add(K.flower(-1.78+.34*Math.cos(i*.7),-.30+.26*Math.sin(i*.7),.16+.05*(i%3),['#fff4d8','#ffb0c0','#c8a8f0'][i%3],{seed:i+90,s:.05}));
+  const T=stand(hv,[-1.78,-.30],{to:[-.94,-.3],s:.84},trace('behemoth','mace',{at:[-1.78,.02,-.30],sink:.10,rot:[0,.2,hv?.05:.13]}),K.halo(-1.85,1.4,-1.4,.75,.95,'#f4ffb8',.42),K.lamp([-1.4,1.6,.8],'#ffe0b0',2.6,3));add(T);for(let i=0;i<9;i++)T.add(K.flower(-1.78+.34*Math.cos(i*.7),-.30+.26*Math.sin(i*.7),.16+.05*(i%3),['#fff4d8','#ffb0c0','#c8a8f0'][i%3],{seed:i+90,s:.05}));
   return {root:g};}

@@ -2,10 +2,10 @@
 import * as T from './_T.js';import {pic,rays} from './_S.js';import {raw} from './_D.js';
 const {THREE,rng,rock,gem,loft,W,metal,glow,flat,sky,halo,mist,beam,water,boulder,box,plate,slab,pillar,tube,noise,mix,smooth,k,at,spot,lamp,motes,live,pebbles,group,litter,floor,curtain,patch,wind,shrub,lily,wall,top,fern}=T;
 const TAU_=Math.PI*2,N=noise(9),ST=['#3a5a56','#476a62','#30504c'],JADE='#8fe8c8';
-import {trace} from './_trace.js';
+import {trace,stand} from './_trace.js';
 export const look={key:['#f0ffc8',3.8,[-1.6,6.2,-3.6]],fill:['#b8e8dc',2.1,[3,3,5]],rim:['#8affd4',3.8,[-3.6,3.4,-4.2]],rim2:['#ffe09a',3.6,[4,3.2,-3.8]],sky:'#8fc8b0',ground:'#2c4a40',hemi:.95,exp:1.08,amb:'#24443e',edge:'#2f7a68',shade:['#02110f',.62],pool:.62,reflect:.12,haze:['#174840',14,60],top:.40,low:.45,bloom:.85};
 export function near(){return live([...pebbles(9,['#5f7f74','#3f5c54'],{seed:3,s:.034}),...litter?[litter(12,r=>{const a=r()*6.283,d=.6+.9*r();return [Math.cos(a)*d,Math.sin(a)*d];},['#5f8f4a','#8db45a','#3f6b3a'],{s:.036,seed:4,kind:'matte'})]:[]],motes(16,{color:['#c8ffd8','#8affd0','#fff0b0'],size:.013,box:[2.6,3.4,1.5],dir:[.02,.07,0],wob:.2,seed:4,flick:1}));}
-export function build(){const g=group(),add=(...a)=>a.forEach(x=>g.add(x)),r=rng(8);
+export function build(hv){const g=group(),add=(...a)=>a.forEach(x=>g.add(x)),r=rng(8);
   add(sky([[1.0,'#1c5048'],[1.9,'#2f7a68'],[2.8,'#58a878'],[3.6,'#90c880'],[4.8,'#d0f098']],{side:[['#d8ffcc',.6,0,4.6,1.7,1.4]]}));
   /* back wall with a high round opening */
   {const z=-15,V=pic(z),q=rng(4);for(let y=0,row=0;y<5;y+=.32,row++)for(let x=-5.4-(row%2)*.28;x<5.4;){const b=.45+.3*q(),cx=x+b/2;x+=b;if(Math.hypot(cx/1.15,y+.16-3.4)<1.9)continue;V.add(slab(b-.02,.30,.4,mix('#28423f','#3a5a54',q()),[cx,y+.16,(q()-.5)*.08],{seed:q()*1e5|0}));}
@@ -35,5 +35,5 @@ export function build(){const g=group(),add=(...a)=>a.forEach(x=>g.add(x)),r=rng
   add(spot(-1.0,-1.6,1.3,.9,'#d0ffd0',.26),spot(1.2,-2.0,1.3,.9,'#d0ffd0',.24),lamp([-2.8,1.0,-3],'#4fe8b0',9,6),lamp([2.8,1.0,-3],'#4fe8b0',9,6),lamp([0,5.0,-3.4],'#f0ffc0',16,6));
   for(let i=0;i<50;i++)add(glow(gem(.010+.014*r(),1.4),r()<.4?'#fff0b0':'#8affd0',{at:at(-3.4+6.8*r(),.7+3.0*r(),-1-5*r())}));
   /* the trace of the set: its weapon waits here */
-  add(trace('hydra','staff',{at:[-2.15,.0,-1.05],sink:.02,rot:[0,.2,.10]}),halo(-2.0,1.9,-1.4,.6,.7,'#4fffc0',.18),lamp([-1.9,2.0,-.1],'#d8ffe0',5,3));
+  add(stand(hv,[-2.15,-1.05],{to:[-1.18,-.7],s:.8},trace('hydra','staff',{at:[-2.15,.0,-1.05],sink:.02,rot:hv?[0,Math.PI-.2,-.05]:[0,.2,.10]}),halo(-2.0,1.9,-1.4,.6,.7,'#4fffc0',.18),lamp([-1.9,2.0,-.1],'#d8ffe0',5,3)));
   return {root:g};}

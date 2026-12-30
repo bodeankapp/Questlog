@@ -1,10 +1,10 @@
 /* The Winged Gate (set Kind Words, from Blossom Hill and Sunset Terrace): two gigantic marble wings bend towards each other and leave a heart of soft evening light, right behind the hero. Cherry blossom, roses, feathers in the air. */
 import * as K from './_kit.js';import * as O from './_o.js';import {orb,rays,pic,TAU} from './_S.js';
 const {at,k,mix,noise,smooth,W,metal,glow,THREE}=K,PINK=['#8c2a5c','#e8689c','#ffc8d4'];
-import {trace} from './_trace.js';
+import {trace,stand} from './_trace.js';
 export const look={key:['#ffd0b4',3.5,[1.2,4.8,-4.8]],fill:['#e4c4ec',2.0,[-3,2.8,5]],rim:['#fff0dc',3.8,[3.6,3.2,-4.4]],rim2:['#ff9ac4',3.2,[-3.8,3,-4.2]],sky:'#d890b4',ground:'#4c2644',hemi:.95,exp:1.07,shade:['#2a0820',.50],pool:.6,amb:'#583450',edge:'#a85c80',haze:['#7c3468',13,70],reach:13,bloom:.75,top:.42,low:.40};
 export const near=()=>K.live([...O.grass(6,'#7c6470','#f0b0b8',{h:.13}),K.litter(18,r=>{const a=r()*6.283,d=.55+r();return [Math.cos(a)*d,Math.sin(a)*d];},['#ffb8cc','#fff0ee','#f088ac'],{s:.034,seed:3,kind:'matte'})],K.motes(12,{color:['#fff4ee','#ffd8e0'],size:.036,shape:.28,kind:'matte',box:[2.6,3.7,1.5],dir:[.10,-.13,0],wob:.30,flick:0,seed:3}),K.motes(8,{color:['#ffe0c8'],size:.012,dir:[.02,.08,0],flick:1,seed:8}));
-export function build(){const g=O.G(),N=noise(4),r=K.rng(5),add=(...a)=>a.forEach(x=>g.add(x)),SY=2.45;
+export function build(hv){const g=O.G(),N=noise(4),r=K.rng(5),add=(...a)=>a.forEach(x=>g.add(x)),SY=2.45;
   add(K.sky([[1.2,'#f08088'],[1.9,'#b84a7c'],[2.5,'#7c2f6c'],[3.3,'#4c205a'],[4.8,'#24103a']],{side:[['#ff9a8c',.5,0,1.7,3.4,.5]]}),K.stars(50,{y0:3.4,color:'#ffe0ec'}));
   add(K.halo(0,1.75,-108,3.2,1.0,'#ff9a8c',.35));
   add(O.streaks([[-2.9,3.35,2.4,.14,.04],[2.8,3.5,2.4,.14,.05],[-3.2,2.75,1.9,.12],[3.2,2.8,2.0,.12]],'#ffa0a4','#8c3078',{seed:3}));
@@ -40,5 +40,5 @@ export function build(){const g=O.G(),N=noise(4),r=K.rng(5),add=(...a)=>a.forEac
   for(let i=0;i<16;i++){const p=at((r()<.5?-1:1)*(1.3+2*r()),1.1+2.6*r(),-2-3*r()),f=feather(.26+.16*r(),.12,'#fff0ee',i);f.position.set(...p);f.rotation.set(r(),r()*2,r()*6);f.userData.cast=false;add(f);}
   add(K.spot(0,-3.4,2.2,2.2,'#ffb0a0',.22,.05));
   /* the trace of the set: its weapon waits here */
-  add(trace('critic','bow',{at:[-2.0,.05,-1.25],sink:.03,scale:1.08,rot:[-.10,.35,-.10]}),K.lamp([-2.0,1.5,.2],'#fff0e8',5,3));
+  add(stand(hv,[-2.0,-1.25],{to:[-1.0,-.8]},trace('critic','bow',{at:[-2.0,.05,-1.25],sink:.03,scale:1.08,rot:[-.10,.35,-.10]}),K.lamp([-2.0,1.5,.2],'#fff0e8',5,3)));
   return {root:g};}

@@ -4,11 +4,11 @@ import {shard,cluster,shell} from './_D.js';
 import {pic,pair,orb,rays,bird} from './_S.js';
 import * as O from './_o.js';
 const N=noise(5),MINT=['#7ff0d8','#4fc9b8','#a8fff0'],ST='#565d6c',ST2='#474d5c',ST3='#676e7c';
-import {trace} from './_trace.js';
+import {trace,stand} from './_trace.js';
 export const look={key:['#ffd08a',3.7,[.6,4.6,-5.2]],fill:['#bcd8e0',2.1,[-3,3.2,5]],rim:['#ffb65a',4.0,[3.4,3.2,-4.2]],rim2:['#7ff0dc',2.6,[-4.2,2.8,-3.4]],sky:'#8fa6b8',ground:'#5a4634',hemi:.95,exp:1.08,amb:'#34404c',edge:'#4a7a7c',
   shade:['#080a10',.62],pool:.62,haze:['#4c6470',11,60],top:.42,low:.44,bloom:.7};
 export function near(){return live([...pebbles(14,['#565d6c','#3d4350','#7d8490'],{seed:4,s:.042}),...pebbles(5,['#4fc9b8','#9af4e4'],{seed:9,s:.026})],motes(20,{color:['#ffdf9a','#fff0c8','#ffc870'],size:.012,box:[2.4,3.4,1.6],dir:[.02,.08,.0],wob:.2,seed:5,flick:.9}));}
-export function build(){const r=rng(5),g=group(),add=(...a)=>a.forEach(x=>g.add(x)),z=-9,K=k(z);
+export function build(hv){const r=rng(5),g=group(),add=(...a)=>a.forEach(x=>g.add(x)),z=-9,K=k(z);
   /* the morning outside */
   add(sky([[1.0,'#ffd888'],[1.8,'#ffc668'],[2.5,'#ffae4c'],[3.3,'#f58a3c'],[4.6,'#d86a38']],{side:[['#ffe79a',.7,0,2.5,1.1,.9]]}),orb(0,2.62,.80,'#fff6cf','#ffe7a0',{z:-110}),halo(0,2.62,-108,1.3,1.2,'#ffdc8a',.5));
   [[-1.0,3.05,1.2,.10],[.95,3.3,1.1,.09],[.9,2.2,.9,.08],[-.95,2.35,.8,.07]].forEach(([x,y,w,h],i)=>add(cloud(x,y,-100,w,h,'#fff2cc','#f8b878',{n:8,seed:i+2,L:[-x,-.3,.4],flatten:.45})));
@@ -51,5 +51,5 @@ export function build(){const r=rng(5),g=group(),add=(...a)=>a.forEach(x=>g.add(
   for(let i=0;i<26;i++){const x=(r()-.5)*2*2.7,Z=2.4-10*r();if(Math.hypot(x,Z)<1.4||Math.abs(x)<.7)continue;add(tuft(x,Z,.10+.12*r(),'#6c8f56',{n:6,seed:i,r:.07,tip:'#e8d488',y:h(x,Z)}));}
   add(vine(...at(-1.72,3.4,z+1.4),1.7,'#5c8456',{seed:3,light:'#d8c878',s:.10}),vine(...at(1.62,3.55,z+1.4),2.3,'#5c8456',{seed:6,light:'#d8c878',s:.10}));
   /* the trace of the set: its weapon waits here */
-  add(trace('golem','hammer',{at:[-2.30,.02,-.75],sink:.06,rot:[-.10,.30,.17]}),lamp([-1.9,1.5,.5],'#ffdca8',5,3));for(let i=0;i<4;i++)add(boulder(.15,'#5a6270',{seed:i+60,at:[-2.3+.24*Math.cos(i*1.5),.03,-.75+.2*Math.sin(i*1.5)],moss:'#6c8a5c'}));
+  const T=stand(hv,[-2.30,-.75],{},trace('golem','hammer',{at:[-2.30,.02,-.75],sink:.06,rot:[-.10,.30,hv?.05:.17]}),lamp([-1.9,1.5,.5],'#ffdca8',5,3));add(T);for(let i=0;i<4;i++)T.add(boulder(.15,'#5a6270',{seed:i+60,at:[-2.3+.24*Math.cos(i*1.5),.03,-.75+.2*Math.sin(i*1.5)],moss:'#6c8a5c'}));
   return {root:g};}

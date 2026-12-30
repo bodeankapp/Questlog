@@ -1,10 +1,10 @@
 /* The First Sunrise (set Dawnbreaker, from Mountain Dawn): a giant low sun with rays, exactly behind the hero, over a sea of golden clouds. A round sundial of pale stone on the highest ledge. */
 import * as K from './_kit.js';import * as O from './_o.js';import {orb,rays,bird,pic,pair,TAU} from './_S.js';
 const {at,k,mix,noise,smooth,W,metal,glow,THREE}=K,SX=0,SY=2.32,SR=1.34;
-import {trace} from './_trace.js';
+import {trace,stand} from './_trace.js';
 export const look={key:['#ffcf86',3.7,[-.9,4.4,-5.2]],fill:['#c0a4e0',2.15,[3,2.6,5]],rim:['#ffb04a',4.0,[-3.4,3,-4.4]],rim2:['#ffa45c',3.2,[3.8,2.8,-4.2]],sky:'#c890b8',ground:'#5a3850',hemi:.95,exp:1.09,shade:['#1a0a24',.52],pool:.6,amb:'#4a3458',edge:'#a8605c',haze:['#b0689c',13,80],reach:13,bloom:.8,top:.40,low:.42};
 export const near=()=>K.live([...O.grass(4,'#6a6078','#ffd890',{h:.11}),...K.pebbles(9,['#8a7a98','#6a5c7c'],{seed:3,s:.034})],K.motes(18,{color:['#ffd27a','#fff0c0','#ffb04a'],size:.013,box:[2.6,3.5,1.6],dir:[.03,.12,0],wob:.2,flick:.9,seed:4}));
-export function build(){const g=O.G(),N=noise(14),r=K.rng(31),add=(...a)=>a.forEach(x=>g.add(x));
+export function build(hv){const g=O.G(),N=noise(14),r=K.rng(31),add=(...a)=>a.forEach(x=>g.add(x));
   add(K.sky([[1.2,'#ffc05a'],[1.9,'#ff9444'],[2.6,'#e8605a'],[3.3,'#9c3f86'],[4.0,'#51307c'],[5,'#241a52']],{side:[['#ffb04a',.75,SX,SY,2.5,1.9]]}),K.stars(60,{y0:3.6,avoid:[SX,SY,2]}));
   add(rays(SX,SY,-104,26,1.42,4.6,'#ffb648',.34,{seed:4,w:.62}),rays(SX,SY,-103,13,1.42,3.3,'#ffe08a',.30,{seed:9,w:.42,a0:.12,a1:TAU+.12}));
   add(K.halo(SX,SY,-105,2.7,2.5,'#ffae44',.5),orb(SX,SY,SR,'#fff4c0','#ffc95c',{z:-100,seed:5,jit:.03}),K.halo(SX,SY,-98,1.9,1.8,'#ffb03c',.30));
@@ -32,5 +32,5 @@ export function build(){const g=O.G(),N=noise(14),r=K.rng(31),add=(...a)=>a.forE
   add(K.spot(0,-3.0,2.6,1.9,'#ffb040',.42,.05),K.spot(0,-.6,1.5,1.6,'#ffd080',.20,.04));
   [[-1.62,3.12,.13],[-1.84,2.98,.09],[1.72,3.22,.12],[1.55,3.38,.08]].forEach(([x,y,s],i)=>add(bird(x,y,s,'#6a2c58',-40,{up:i%2?-.4:1,dir:i<2?1:-1})));
   /* the trace of the set: its weapon waits here */
-  add(trace('snooze','sword',{at:[-2.62,.34,.10],down:true,sink:.30,rot:[0,.35,.16]}),K.lamp([-2.3,1.3,.9],'#ffe6c0',4,3));
+  add(stand(hv,[-2.62,.10],{to:[-.98,-.3],y:-.30},trace('snooze','sword',{at:[-2.62,.34,.10],down:true,sink:.30,neck:[.08,.42,'#c9704e'],rot:[0,.35,hv?.05:.16]}),K.lamp([-2.3,1.3,.9],'#ffe6c0',4,3)));
   return {root:g};}

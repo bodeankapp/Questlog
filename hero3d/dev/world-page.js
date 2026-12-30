@@ -3,7 +3,7 @@ import {THREE,free} from '../kit.js';
 import {rig,project,shadow,PIC,CAM} from '../worlds/light.js';
 import {LIST} from 'world-list';
 let R=null;const canv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
-export function draw(id,K=2){const mod=LIST[id],W=PIC.w*K,H=PIC.h*K,o=mod.build(),root=o.root||o,look=mod.look;
+export function draw(id,K=2,hv){const mod=LIST[id],W=PIC.w*K,H=PIC.h*K,o=mod.build(hv),root=o.root||o,look=mod.look;
   if(!R){R=new THREE.WebGLRenderer({alpha:false,antialias:true,preserveDrawingBuffer:true,stencil:false});R.toneMapping=THREE.ACESFilmicToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;}R.setPixelRatio(1);R.setSize(W,H,false);R.setClearColor(look.haze?look.haze[0]:'#000',1);
   const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(),L=rig(S),l=L.set(look);R.toneMappingExposure=l.exp;shadow(L.key,4096,look.reach||15,2.2);S.add(root);if(look.haze)S.fog=new THREE.Fog(look.haze[0],look.haze[1],look.haze[2]);project(cam,W,H,PIC.u*K,PIC.x*K,PIC.y*K);
   let tris=0,waters=[],seen=new Set();root.traverse(m=>{if(!m.isMesh)return;tris+=m.geometry.attributes.position.count/3;const k=m.userData.k;if(k==='water')waters.push(m);if(['wmatte','wmetal','matte','metal'].includes(k)){m.castShadow=m.userData.cast!==false;m.receiveShadow=true;}if(k!=='lamp'&&k!=='glow'&&k!=='haze')seen.add(m.material);});

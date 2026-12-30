@@ -3,10 +3,10 @@ import {planet} from '../sets/cosmos.js';
 import {THREE,rng,rock,gem,loft,group,W,metal,glow,flat,sky,stars,halo,mist,cloud,ridge,water,noise,mix,smooth,free0,at,k,spot,lamp,motes,live,pebbles,tube,plate,poly,box} from './_kit.js';
 import {shard,meteor} from './_D.js';import {rays,TAU} from './_S.js';
 const N=noise(13),DK=['#1d1732','#ffb04a'],DV=['#241a44','#a07aff'],COLS=[DK,DV,DK,DV];
-import {trace} from './_trace.js';
+import {trace,stand} from './_trace.js';
 export const look={key:['#d8e8ff',3.4,[-.8,4.6,-5.2]],fill:['#b8c4f8',2.2,[3,2.8,5]],rim:['#8ac4ff',4.4,[-3.6,3.2,-4.2]],rim2:['#d8a8ff',4.0,[3.8,3,-4.2]],sky:'#7c8cd8',ground:'#2c2c5c',hemi:.95,exp:1.1,amb:'#262a54',edge:'#5a6ad0',shade:['#02030f',.55],pool:.62,reflect:.34,haze:['#2c3c80',12,60],top:.36,low:.42,bloom:.95};
 export function near(){return live([],motes(9,{color:['#ffd878','#ffe8b0'],size:.013,box:[2.6,3.4,1.5],dir:[0,.12,0],wob:.14,seed:4,flick:1,shape:2}),motes(16,{color:['#c08aff','#ffb060','#9affc8','#ffffff'],size:.013,box:[2.6,3.4,1.5],dir:[0,.14,0],wob:.14,seed:7,flick:1,shape:2}));}
-export function build(){const g=group(),add=(...a)=>a.forEach(x=>g.add(x)),r=rng(6),q=rng(11);
+export function build(hv){const g=group(),add=(...a)=>a.forEach(x=>g.add(x)),r=rng(6),q=rng(11);
   add(sky([[1.2,'#ffb060'],[1.95,'#e8743c'],[2.25,'#a03a62'],[2.75,'#48207c'],[3.5,'#170f44'],[4.8,'#04040f']],{jit:.02,side:[['#ffe0a8',.7,0,1.95,1.9,.40],['#8a3a9a',.5,0,2.5,1.8,1.2]]}));
   /* the milky way: a river of light rising from behind him */
   for(let i=0;i<30;i++){const u=r(),x=-2.9+5.9*u+(r()-.5)*.5,y=2.35+2.0*u+(r()-.5)*.55;add(halo(x,y,-117+i*.02,.45+.55*r(),.28+.3*r(),['#7a3ce8','#d0509a','#8a5cf0','#ff8a4a'][i%4],.10+.10*r()));}
@@ -33,5 +33,5 @@ export function build(){const g=group(),add=(...a)=>a.forEach(x=>g.add(x)),r=rng
   add(lamp([-2.6,1.6,-3.6],'#ffb070',14,7),lamp([2.6,1.6,-3.6],'#c09aff',14,7),lamp([0,4.5,-3.5],'#c8dcff',16,8));add(spot(0,-3.0,2.0,1.8,'#ffb880',.24,.01));
   for(let i=0;i<70;i++){const c=COLS[i%4];add(glow(gem(.010+.016*r(),2),c[1],{at:at(-3.4+6.8*r(),.5+3.6*r(),-1-6*r())}));}
   /* the trace of the set: its weapon waits here */
-  add(trace('oldself','sword',{at:[-2.05,.02,-.85],down:true,sink:.16,scale:.90,rot:[0,.25,.06]}),halo(-1.85,1.0,-1.5,.6,1.0,'#ffb060',.30),spot(-2.05,-.7,.7,.45,'#ffb060',.5,.01),lamp([-1.8,1.4,.2],'#e0ecff',6,3));
+  add(stand(hv,[-2.05,-.85],{to:[-.97,-.7],s:.9},trace('oldself','sword',{at:[-2.05,.02,-.85],down:true,sink:.16,scale:.90,rot:[0,.25,.06]}),halo(-1.85,1.0,-1.5,.6,1.0,'#ffb060',.30),spot(-2.05,-.7,.7,.45,'#ffb060',.5,.01),lamp([-1.8,1.4,.2],'#e0ecff',6,3)));
   return {root:g};}
