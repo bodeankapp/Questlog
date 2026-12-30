@@ -89,20 +89,27 @@ export function boots(o){const X=kit(o);X.both((s,d,i)=>{const N='shin'+s,F='foo
     X.put(N,M(arc([{y:-.225,rx:.212,rz:.218,dip:-.05},{y:-.170,rx:.240,rz:.246,dip:-.05},{y:-.165,rx:.19,rz:.20,dip:-.05}],{n:8}),S.gold,G),hornOf(f([[.20,-.22,-.03,.040],[.32,-.15,-.09,.030],[.38,.02,-.11,0]]),HOT,{seed:8+i,n:5}),hornOf(f([[.18,-.32,-.08,.032],[.28,-.28,-.16,.022],[.33,-.15,-.19,0]]),HOT,{seed:10+i,n:4}));});
   X.fx('root',fx('ember',{n:8,pts:[[.46,.05,.30],[-.50,.05,.12],[.44,.05,.02],[-.48,.05,-.18]],size:[.24,.04,.20],speed:.7,scale:.75,seed:8}));
   return X.out(['foot']);}
-/* Duefang: a long axe with one slender blade, a wing of the drake turned to the outside. Its eye sits where blade and shaft meet, fire runs along the edge */
-export function weapon(o){const Q=[],L=[],Y=.92;
-  Q.push(M(pipe([[0,-.78,0,.030],[.010,-.2,0,.040],[-.008,.35,0,.040],[0,.90,0,.044],[0,1.18,0,.036]],{n:6}),'#3a1c1a',{jit:.16}),...grip(-.24,.22,.054,{wrap:'#5a1a18',trim:S.gold},{turns:5}),...[.34,.66,1.12].map(y=>M(loft([{y:y-.026,rx:.050,rz:.050},{y,rx:.066,rz:.066},{y:y+.026,rx:.050,rz:.050}],{n:7}),S.gold,G)),
-    /* a claw at the end of the shaft, a horn on top, a hook to the back */
-    hornOf([[0,-.74,0,.046],[.012,-.86,0,.032],[.07,-.97,0,0]],HOT,{n:5}),hornOf([[0,1.14,0,.046],[.015,1.32,0,.034],[-.045,1.52,0,0]],HOT,{n:5}),hornOf([[.03,Y+.02,0,.046],[.15,Y+.04,0,.034],[.235,Y-.07,0,0]],HOT,{n:5}));
-  /* the blade: rows from the shaft to the edge, scalloped at the root so that it stays light */
-  const n=10,mid=u=>[-.055-.240*Math.pow(Math.sin(u*PI),.55)*(1-.15*u)-.10*u*u-.05*(1-u)*(1-u)*2,lerp(Y+.36,Y-.34,u)],edge=u=>[-.10-.315*Math.pow(Math.sin(lerp(.10,.90,u)*PI),.9)-.03*u,lerp(Y+.44,Y-.48,u)],root=u=>[-.03-.105*Math.pow(Math.sin(u*PI),.5),lerp(Y+.20,Y-.16,u)],R=f=>Array.from({length:n+1},(_,i)=>f(i/n)),mix=(a,b,k)=>a.map((p,i)=>p.map((c,j)=>lerp(c,b[i][j],k)));
-  const rr=R(root),mm=R(mid),ee=R(edge);
-  Q.push(M(sheet([rr,mix(rr,mm,.55),mm],[.036,.044,.026]),'#2a0d14',{...G,jit:.18,grad:.1}),paintBy(M(sheet([mm,mix(mm,ee,.55),ee],[.026,.018,.002]),'#fff').geometry,(x,y)=>ramp([[0,'#ff5a14'],[.25,'#ffc04a'],[.5,'#fff6cc'],[.75,'#ffc04a'],[1,'#ff5a14']])(sat((y-Y+.5)/1.0)),{kind:'glow',jit:.10,grad:0}));
-  [.02,.30,.56,.80,.99].forEach((u,q)=>{const m=mid(u),e=edge(u);Q.push(hornOf([[-.03,Y+.10-.05*q,0,.030],[m[0],m[1],0,.038],[e[0]*1.02,e[1]+(q?0:.03)-(q===4?.04:0),0,0]],[[0,S.boneD],[.5,S.bone],[.85,'#ff9a3a'],[1,S.hot]],{n:4,seed:q}));});
-  [1,-1].forEach(z=>Q.push(place(group(...eye(.082,.70,S.scale)),[0,Y,z*.050],[0,z>0?0:PI,0])));
-  L.push(live([halo(.40,'#ff5a14',.40,[-.32,Y,-.03])],[0,0,0]).o);
-  const f=fx('ember',{n:12,pts:[[-.50,Y,0],[-.48,Y+.22,0],[-.36,Y+.42,0],[-.48,Y-.22,0],[-.36,Y-.42,0]],size:[.05,.14,.05],speed:.8,scale:.80,seed:3});L.push(f.o);
-  return wield({o:Q,fl:L,hold:{at:[-.90,1.44,.44],out:.80,el:[-1.1,1.15,-.6],dir:[-.10,1,.04],face:[-.05,0,1]},ticks:[f.tick]});}
+/* Duefang: a battle axe. Its two blades are the drake's wings, spread; his head sits between them and the fire runs along both edges */
+export function weapon(o){const Q=[],H=[],L=[],Y=0;
+  Q.push(M(pipe([[0,-.62,0,.040],[.010,-.2,0,.046],[-.008,.35,0,.048],[0,1.02,0,.060]],{n:6}),'#4a2a1e',{jit:.16}),...grip(-.24,.22,.060,{wrap:'#5a1a18',trim:S.gold},{turns:5}),...[.30].map(y=>M(loft([{y:y-.030,rx:.060,rz:.060},{y,rx:.076,rz:.076},{y:y+.030,rx:.060,rz:.060}],{n:7}),S.gold,G)),
+    /* the end of the shaft: a claw */
+    M(loft([{y:-.66,rx:.052,rz:.052},{y:-.58,rx:.072,rz:.072},{y:-.50,rx:.050,rz:.050}],{n:6}),S.gold,G),hornOf([[0,-.63,0,.052],[.015,-.74,0,.036],[.075,-.84,0,0]],HOT,{n:5}));
+  /* a wing as a blade: from the shaft out, scalloped below, one long horn up and one down */
+  const R=[[.030,.17,-.17,0],[.15,.17,-.20,0],[.30,.265,-.32,.03],[.405,.40,-.47,.045]],n=8,row=([x,a,b,bow])=>Array.from({length:n+1},(_,i)=>{const u=i/n;return [x+bow*Math.sin(u*PI),lerp(a,b,u)+(i===0||i===n?0:0)];});
+  const edge=Array.from({length:n+1},(_,i)=>{const u=i/n;return [.41+.105*Math.sin(u*PI)-(i===0?.015:i===n?.030:0),lerp(.49,-.57,u)];});
+  [1,-1].forEach(d=>{const f=r=>r.map(([x,y])=>[d*x,y+Y]),rows=[...R.map(row),edge].map(f),th=[.052,.046,.034,.024,.003];
+    const body=M(sheet(rows.slice(0,4),th.slice(0,4)),'#fff',{...G,jit:.16,grad:.05,seed:3}),fire=ramp([[0,'#2c0b14'],[.45,'#4a0f18'],[.8,'#7d1a1a'],[1,'#c8401c']]);
+    H.push(paintBy(body.geometry,(x,y)=>fire(sat(Math.abs(x)/.44)),{...G,jit:.15,grad:0}),paintBy(M(sheet(rows.slice(3),th.slice(3)),'#fff').geometry,(x,y)=>ramp([[0,S.bone],[.45,'#ffe6b0'],[1,'#ff9a35']])(sat(Math.abs(y-Y)/.52)),{...G,jit:.08,grad:0}));
+    /* the fingers of the wing, bone that glows towards the edge */
+    [[0,.0],[2,.02],[4,0],[6,-.02],[8,0]].forEach(([k],q)=>{const e=edge[k],m=row(R[2])[k];H.push(hornOf([[d*.03,Y+.10-.050*q,0,.034],[d*m[0],Y+m[1]*.96,0,.040],[d*e[0]*.985,Y+e[1]*.97,0,0]],[[0,S.boneD],[.5,S.bone],[.85,'#ff9a3a'],[1,S.hot]],{n:4,seed:q}));});
+    /* embers behind the edge: thin line of light */
+    H.push(byY(mesh(line(row(R[3]).map(([x,y],i)=>[d*x,Y+y,i===0||i===n?.3:1]),.019,.031),'#fff',{kind:'glow'}),[[Y-.5,'#ff5a14'],[Y,'#ffd76a'],[Y+.45,'#ff5a14']]));});
+  /* his head looks out between the wings; a spine on top */
+  H.push(place(group(...skull({scale:'#c23424',scale2:S.scale2,dark:S.dark},{len:.8}),...[1,-1].flatMap(d=>[lit(cut([[-.06,-.012],[0,-.034],[.062,.006],[.02,.032],[-.04,.022]].map(p=>[p[0]*d,p[1]]),.02),'#ff7a14','#fff0a0',{at:[d*.232,.492,.195],rot:[-.12,d*.95,-d*.10],scale:1.25}),hornOf((d>0?P=>P:flip)([[.16,.58,-.04,.080],[.30,.74,-.10,.066],[.36,.98,-.06,.040],[.28,1.16,.0,0]]),HOT,{seed:4}),M(pipe([[d*.10,.375,.42,.022],[d*.095,.29,.43,0]],{n:4}),S.bone),M(pipe([[d*.16,.375,.30,.022],[d*.155,.30,.31,0]],{n:4}),S.bone)])),[0,Y-.27,-.045],[.12,0,0],[.60,.60,.52]),
+    M(loft([{y:Y-.24,rx:.072,rz:.072},{y:Y-.18,rx:.094,rz:.094},{y:Y+.12,rx:.090,rz:.090},{y:Y+.20,rx:.05,rz:.05}],{n:7}),S.scale2,G),place(group(M(cut(star(7,.105,.068),.03),S.gold,G),lit(gem(.052,1.2),'#ff4a10','#ffe89a',{at:[0,0,.030],scale:[1,1,.6]})),[0,Y-.02,-.105],[0,PI,0]));
+  Q.push(place(group(H),[0,.80,0],null,.86));
+  const Z=.80,k=.86,f=fx('ember',{n:14,pts:[[.50,0,0],[-.50,0,0],[.46,.35,0],[-.46,.35,0],[.44,-.42,0],[-.44,-.42,0]].map(([x,y])=>[x*k,Z+y*k,0]),size:[.06,.24,.05],speed:.8,scale:.85,seed:3});L.push(f.o);
+  return wield({o:Q,fl:L,hold:{at:[-.79,1.44,.48],out:.70,el:[-1.1,1.15,-.6],dir:[-.02,1,.05],face:[-.05,0,1]},ticks:[f.tick]});}
 /* the last egg: it hatches when you hand it in on time */
 export function trinket(o){const X=kit(o),Q=[],E=[{y:-.185,r:.055},{y:-.150,r:.120},{y:-.070,r:.168},{y:.030,r:.166},{y:.120,r:.122},{y:.180,r:.060},{y:.200,r:.004}];
   Q.push(paintBy(loft(E.map(e=>({y:e.y,rx:e.r*.93,rz:e.r*.93})),{n:9,rot:.2}),(x,y)=>ramp([[0,'#ff4a10'],[.5,'#ff9a30'],[1,'#ffe59a']])(sat((y+.18)/.36)),{kind:'glow'}));

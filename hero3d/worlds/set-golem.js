@@ -51,5 +51,5 @@ export function build(hv){const r=rng(5),g=group(),add=(...a)=>a.forEach(x=>g.ad
   for(let i=0;i<26;i++){const x=(r()-.5)*2*2.7,Z=2.4-10*r();if(Math.hypot(x,Z)<1.4||Math.abs(x)<.7)continue;add(tuft(x,Z,.10+.12*r(),'#6c8f56',{n:6,seed:i,r:.07,tip:'#e8d488',y:h(x,Z)}));}
   add(vine(...at(-1.72,3.4,z+1.4),1.7,'#5c8456',{seed:3,light:'#d8c878',s:.10}),vine(...at(1.62,3.55,z+1.4),2.3,'#5c8456',{seed:6,light:'#d8c878',s:.10}));
   /* the trace of the set: its weapon waits here */
-  const T=stand(hv,[-2.30,-.75],{},trace('golem','hammer',{at:[-2.30,.02,-.75],down:true,sink:.03,rot:[-.06,.30,hv?.05:.14]}),lamp([-1.9,1.5,.5],'#ffdca8',5,3));add(T);for(let i=0;i<4;i++)T.add(boulder(.15,'#5a6270',{seed:i+60,at:[-2.3+.24*Math.cos(i*1.5),.03,-.75+.2*Math.sin(i*1.5)],moss:'#6c8a5c'}));
+  const T=stand(hv,[-2.30,-.75],{},trace('golem','hammer',{at:[-2.30,.02,-.75],sink:.06,rot:[-.10,.30,hv?.05:.17]}),lamp([-1.9,1.5,.5],'#ffdca8',5,3));add(T);for(let i=0;i<4;i++)T.add(boulder(.15,'#5a6270',{seed:i+60,at:[-2.3+.24*Math.cos(i*1.5),.03,-.75+.2*Math.sin(i*1.5)],moss:'#6c8a5c'}));
   return {root:g};}

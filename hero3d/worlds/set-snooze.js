@@ -32,5 +32,5 @@ export function build(hv){const g=O.G(),N=noise(14),r=K.rng(31),add=(...a)=>a.fo
   add(K.spot(0,-3.0,2.6,1.9,'#ffb040',.42,.05),K.spot(0,-.6,1.5,1.6,'#ffd080',.20,.04));
   [[-1.62,3.12,.13],[-1.84,2.98,.09],[1.72,3.22,.12],[1.55,3.38,.08]].forEach(([x,y,s],i)=>add(bird(x,y,s,'#6a2c58',-40,{up:i%2?-.4:1,dir:i<2?1:-1})));
   /* the trace of the set: its weapon waits here */
-  add(stand(hv,[-2.62,.10],{to:[-.96,-.3],y:-.30},trace('snooze','sword',{at:[-2.62,.34,.10],down:true,sink:.30,neck:[.08,.30,'#c9704e'],rot:[0,.35,hv?.05:.16]}),K.lamp([-2.3,1.3,.9],'#ffe6c0',4,3)));
+  add(stand(hv,[-2.62,.10],{to:[-.98,-.3],y:-.30},trace('snooze','sword',{at:[-2.62,.34,.10],down:true,sink:.30,neck:[.08,.42,'#c9704e'],rot:[0,.35,hv?.05:.16]}),K.lamp([-2.3,1.3,.9],'#ffe6c0',4,3)));
   return {root:g};}

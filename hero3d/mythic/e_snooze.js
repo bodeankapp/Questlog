@@ -1,5 +1,5 @@
 /* Dawnbreaker Unbound: the alarm rings where there is no bed. The sun is in eclipse, the blade has become a tuning fork, and the ring of the alarm climbs up between its two tines without end */
-import {REST} from './m_snooze.js';import {THREE,geo,loft,gem,mesh,group,place,tint,float,dart,shell,bar,sheet,blade,shine,line,grip,pipe,wield,fx} from './_forge.js';
+import {THREE,geo,loft,gem,mesh,group,place,tint,float,dart,shell,bar,sheet,blade,shine,line,grip,pipe,wield,fx} from './_forge.js';
 const VOID='#17173a',DUSK='#39327e',HOT='#fff3cf',FIRE='#ffb04a',PINK='#ff5f8f',ICE='#9fd4ff';
 export function build(o){const S=[],L=[],Y=.40,M=(g,c,k={})=>mesh(g,c,{kind:'metal',jit:.15,...k});
   /* two tines: night outside, dawn along the inner edge */
@@ -27,6 +27,4 @@ export function build(o){const S=[],L=[],Y=.40,M=(g,c,k={})=>mesh(g,c,{kind:'met
   [1,-1].forEach(s=>S.push(M(bar([[s*.09,Y+.13],[s*.27,Y+.11],[s*.37,Y-.06],[s*.31,Y-.22]],[.055,.055,.042,.004],[.075,.06,.045,.004]),DUSK),M(bar([[s*.12,Y+.185],[s*.30,Y+.165],[s*.415,Y-.06],[s*.34,Y-.24]],[.013,.015,.013,.003],[.05,.045,.035,.003]),'#e9a24e'),M(bar([[s*.05,Y+.10],[s*.11,Y+.18],[s*.11,Y+.26]],[.05,.05,.04],[.05,.055,.05]),VOID)));
   S.push(...grip(-.30,.13,.058,{wrap:DUSK,trim:'#e9a24e'},{turns:4}),M(loft([{y:.12,rx:.06,rz:.06},{y:.17,rx:.095,rz:.095},{y:.24,rx:.06,rz:.06}],{n:6}),'#e9a24e'),M(shell([[.095,-.46],[.088,-.42],[.060,-.35],[.03,-.31]],{n:8,thick:.015}),'#e9a24e'),shine(gem(.040,1.3),PINK,{at:[0,-.47,0]}));
   const f=fx('stardust',{color:'#fff4d0',color2:'#ff6fa0',n:14,at:[0,1.15,0],size:[.6,1.4,.3],scale:.9,speed:.8,seed:3}),g=fx('sunray',{color:'#ffcf8a',color2:'#ff5f8f',n:7,at:[0,Y,0],scale:.72,alpha:.5,seed:9});L.push(f.o,g.o);
-  /* as slim as the first one: planted beside him, so the armour stays in sight */
-  const K=.66;L.forEach(m=>{m.position.multiplyScalar(K);m.scale.set(m.scale.x*K*.86,m.scale.y*K*1.0,m.scale.z*K*.86);});
-  return wield({o:[place(group(S),null,null,[K*.86,K*1.08,K])],fl:L,hold:REST,ticks:[f.tick,g.tick,t=>{one.children[0].position.y=(t*.34%1)*.22;}]});}
+  return wield({o:S,fl:L,hold:{at:[-.72,1.60,.50],el:[-1.0,1.25,-.7],dir:[-.25,.97,-.05],face:[-.10,0,1]},ticks:[f.tick,g.tick,t=>{one.children[0].position.y=(t*.34%1)*.22;}]});}

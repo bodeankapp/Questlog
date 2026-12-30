@@ -41,15 +41,19 @@ export function boots(o){const X=kit(o),Z=TOES.square;X.both((s,d,i)=>{const N='
     X.put(N,M(arc([{y:-.265,rx:.225,rz:.232},{y:-.250,rx:.256,rz:.262},{y:-.195,rx:.260,rz:.266},{y:-.185,rx:.20,rz:.21}],{n:8}),S.gold,G),...cluster([[d*.225,-.23,-.06,.085,.56,-.18,-d*.40],[d*.245,-.27,.06,.066,.40,.14,-d*.72],[d*.14,-.22,-.19,.070,.44,-.50,-d*.20],[d*.30,-.40,-.03,.050,.28,0,-d*1.1]],S.lo,S.hi,S.tip,i+6));});
   X.fx('root',fx('shard',{color:'#c8fff0',color2:'#1f9c98',n:4,at:[0,.16,0],r:.74,size:[1.4,.16,1.2],scale:.42,speed:.6,seed:8}));
   return X.out(['foot']);}
-/* The Big Knock: a slim hammer with a small head, a door knocker of gold on one side and a point of crystal on the other. It rests on its head beside him */
+/* The Big Knock: a hammer of stone. On its face a door with a ring for a knocker, a little open; the back is grown over with crystal */
 export function weapon(o){const Q=[],L=[],y=1.16;
-  Q.push(M(loft([{y:-.42,rx:.032,rz:.032},{y:.2,rx:.036,rz:.036},{y:y,rx:.040,rz:.040}],{n:6}),S.wood,{jit:.16}),...grip(-.22,.18,.050,{wrap:S.cloth,trim:S.gold},{turns:6}),...[.40,.70,.97].map(v=>M(loft([{y:v-.022,rx:.046,rz:.046},{y:v,rx:.058,rz:.058},{y:v+.022,rx:.046,rz:.046}],{n:7}),S.gold,G)),...cluster([[0,-.41,0,.044,.18,PI,0]],S.lo,S.hi,S.tip,3),
-    /* a thread of light climbs the handle */M(pipe([[.038,.24,.02,.006],[-.02,.42,.040,.007],[.030,.62,.034,.007],[-.030,.82,.032,.007],[.02,1.0,.040,.004]],{n:3}),'#8ff5e6',{kind:'glow'}));
-  Q.push(M(plate([[-.15,-.105],[.13,-.115],[.165,-.075],[.165,.075],[.13,.115],[-.15,.105],[-.18,.06],[-.18,-.06]],.20,{bevel:.022}),S.stone,{jit:.13,grad:.3,at:[0,y,0]}),...[-.125,.115].map(x=>M(plate([[-.014,-.125],[.014,-.125],[.014,.125],[-.014,.125]],.226,{bevel:.005}),S.gold,{...G,at:[x,y,0]})),
-    ...[1,-1].flatMap(z=>[M(cut([[-.045,-.070],[.045,-.070],[.045,.025],[0,.072],[-.045,.025]].slice()[z>0?'slice':'reverse'](),.006*z,0),'#ffc860',{kind:'glow',at:[0,y,z*.104],jit:.05}),halo(.13,S.warm,.40,[0,y,z*.14],{n:8})]),
-    place(group(M(plate([[-.095,-.095],[.095,-.095],[.11,0],[.095,.095],[-.095,.095],[-.11,0]],.07,{bevel:.018}),S.pale,{jit:.13}),M(new THREE.TorusGeometry(.052,.013,4,10),S.gold,{...G,at:[0,-.008,.050]}),M(gem(.022,1),S.gold,{...G,at:[0,.048,.045]})),[-.205,y,0],[0,-PI/2,0]),...cluster([[.155,y,0,.050,.27,0,-PI/2],[.150,y+.05,.02,.030,.15,.1,-1.1],[.150,y-.05,.02,.030,.15,.1,-2.05]],S.lo,S.hi,S.tip,9));
-  const f=fx('ember',{color:'#fff2b8',color2:'#ff9430',n:6,at:[0,y,.12],size:[.16,.16,.06],speed:.5,scale:.5,seed:3});L.push(f.o);
-  return wield({o:Q,fl:L,hold:{at:[-.88,1.42,.38],el:[-1.18,1.42,-.5],dir:[-.16,-.98,.02],face:[.05,0,1],rev:true},ticks:[f.tick]});}
+  Q.push(M(loft([{y:-.56,rx:.040,rz:.040},{y:.2,rx:.046,rz:.046},{y:y,rx:.050,rz:.050}],{n:6}),S.wood,{jit:.16}),...grip(-.20,.20,.060,{wrap:S.cloth,trim:S.gold},{turns:5}),...[.42,.82].map(v=>M(loft([{y:v-.03,rx:.060,rz:.060},{y:v,rx:.074,rz:.074},{y:v+.03,rx:.060,rz:.060}],{n:7}),S.gold,G)),...cluster([[0,-.53,0,.060,.24,PI,0],[.03,-.53,0,.036,.15,PI-.4,.3]],S.lo,S.hi,S.tip,3));
+  /* the head: blocks bound with gold */
+  Q.push(M(plate([[-.30,-.23],[.26,-.25],[.33,-.17],[.33,.17],[.26,.25],[-.30,.23],[-.36,.13],[-.36,-.13]],.44,{bevel:.035}),S.stone,{jit:.13,grad:.3,at:[0,y,0]}),...[1,-1].map(z=>M(plate([[-.17,-.17],[.12,-.18],[.17,-.10],[.17,.10],[.12,.18],[-.17,.17],[-.22,.08],[-.22,-.08]],.06,{bevel:.015}),S.pale,{jit:.12,at:[-.02,y,z*.225]})));
+  [-.285,.245].forEach((x,i)=>Q.push(M(plate([[-.030,-.275],[.030,-.275],[.030,.275],[-.030,.275]],.49,{bevel:.008}),S.gold,{...G,at:[x,y,0]})));
+  /* open door on both broad sides, warm inside, a ring to knock with */
+  [1,-1].forEach(z=>Q.push(place(group(...door({w:.075,h:.078,y:-.090,open:1.0,frame:S.pale,frame2:S.stone,deep:.07}).map(m=>m)),[-.02,y-.03,z*.245],[0,z>0?0:PI,0]),halo(.24,S.warm,.34,[-.02,y,z*.33])));
+  /* striking face to the left (away from him): a heavy block; crystals burst from the other end */
+  Q.push(place(group(M(plate([[-.20,-.20],[.20,-.20],[.23,0],[.20,.20],[-.20,.20],[-.23,0]],.12,{bevel:.03}),S.stone2,{jit:.13}),M(new THREE.TorusGeometry(.095,.022,5,12),S.gold,{...G,at:[0,-.02,.085]}),M(gem(.036,1),S.gold,{...G,at:[0,.085,.075]})),[-.42,y,0],[0,-PI/2,0]));
+  Q.push(...cluster([[.32,y,.0,.085,.42,0,-PI/2],[.31,y+.12,.05,.064,.34,.2,-1.05],[.31,y-.10,.05,.058,.28,.2,-2.05],[.30,y+.10,-.09,.056,.28,-.3,-1.2],[.30,y-.09,-.09,.050,.24,-.3,-1.95],[.12,y+.22,.04,.056,.30,.1,-.42],[-.08,y+.21,-.05,.044,.22,-.15,.12],[.02,y+.22,.09,.034,.16,.3,-.05]],S.lo,S.hi,S.tip,9));
+  const f=fx('ember',{color:'#fff2b8',color2:'#ff9430',n:7,at:[-.02,y,.30],size:[.22,.24,.06],speed:.5,scale:.55,seed:3}),g=fx('shard',{color:'#c8fff0',color2:'#1f9c98',n:5,at:[.10,y,0],r:.52,size:[1,.5,.9],scale:.5,speed:.7,seed:5});L.push(f.o,g.o);
+  return wield({o:Q,fl:L,hold:{at:[-.72,1.62,.56],el:[-1.1,1.25,-.6],dir:[-.24,.96,.06],face:[-.05,0,1]},ticks:[f.tick,g.tick]});}
 /* the key to every door he would rather not open */
 export function trinket(o){const X=kit(o),Q=[],b=[[-.028,-.34],[.028,-.34],[.028,.02],[-.028,.02]];
   Q.push(M(plate(b,.050,{bevel:.012}),S.gold,G),M(plate([[.02,-.33],[.150,-.33],[.150,-.27],[.110,-.27],[.110,-.235],[.02,-.235]],.045,{bevel:.010}),S.gold,G),M(plate([[.02,-.20],[.115,-.20],[.115,-.145],[.02,-.145]],.045,{bevel:.010}),S.gold,G),...[.02,-.115].map(y=>M(loft([{y:y-.022,rx:.046,rz:.046},{y,rx:.060,rz:.060},{y:y+.022,rx:.046,rz:.046}],{n:7}),S.gold,G)));

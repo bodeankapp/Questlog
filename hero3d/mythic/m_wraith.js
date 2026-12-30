@@ -27,6 +27,8 @@ export function sheath({main=INK,ring='#f3f1ea',trim=GOLD,cord='#1d7f86',P=[[.40
   return [seg(0,1,7,w,main),seg(0,.045,1,w*1.22,trim),seg(.95,1,1,w*1.14,trim),seg(.12,.19,1,w*1.12,ring),seg(.21,.225,1,w*1.16,trim),seg(.55,.62,1,w*1.12,ring),seg(.64,.655,1,w*1.16,trim),
     /* the cord */M(pipe([[...V.getPoint(.23).toArray(),.020],[.55,-.16,.04,.018],[.56,-.30,-.02,.016],[.54,-.42,.0,.022],[.54,-.50,.0,0]],{n:4}),cord,{jit:.2})];}
 export const LOW={at:[-.66,1.70,.32],el:[-1.25,1.66,-.45],dir:[-.60,-.74,-.24],face:[-.30,.30,-1],rev:true};
+/* the sheath is as long as the blade that goes in it: its line runs on until the length fits, dropping a little like the blade bends */
+const fit=(P,want)=>{const V=P.map(p=>new THREE.Vector3(...p)),n=V.length;let l=0;for(let i=1;i<n;i++)l+=V[i].distanceTo(V[i-1]);const d=V[n-1].clone().sub(V[n-2]).normalize(),k=(want-l)/2;for(let i=0;i<2;i++){d.y-=.06;d.normalize();V.push(V[V.length-1].clone().addScaledVector(d,k));}return V.map(v=>v.toArray());};
 export const guard=(W,o)=>{const p=W.pose;/* the free hand rests on the sheath at his hip, thumb by the mouth */W.grips=[...W.grips,'L'];W.pose=(J,f)=>{p(J,f);const G=[[.47,1.58,.30],[1.15,1.50,-.50],[.22,-.42,-.88]],y=J.hips.position.y-1.44,k=(f.hp+1)/2;reach(J,'L',[G[0][0]*k,G[0][1]+y,G[0][2]*(f.dp+1)/2],[G[1][0],G[1][1]+y,G[1][2]],new THREE.Vector3(...G[2]).normalize(),f);};return W;};
 /* a straight blade: black steel, a bright cutting edge with a wavy temper line, slanted point. Returns [meshes]; at(u,s) as in curve() */
 export const STRAIGHT={y:.19,len:2.08,w:.078};
@@ -66,5 +68,5 @@ export function katana(o,{len=STRAIGHT.len,w=STRAIGHT.w,bend=.14,metal={},ink={}
   S.push(M(loft([{y:.13,rx:.080,rz:.038},{y:.235,rx:.112,rz:.046},{y:.262,rx:.104,rz:.040}],{n:4,rot:Math.PI/4}),au),...guardOf(.158,gd,au,hot),...tsuka(-.54,.075,wrap,au,{r:.050}));
   const cord=(x,l)=>mesh(loft([{y:-l,rx:.040,rz:.040},{y:-l*.62,rx:.034,rz:.034},{y:-l*.45,rx:.014,rz:.014},{y:-.02,rx:.012,rz:.012}],{n:5,jag:.08}),wrap,{jit:.2,at:[x,0,0]}),t=group(group(M(gem(.030,1.2),au,{at:[0,-.02,0]}),cord(-.03,.34),cord(.035,.26)));t.position.set(0,-.60,0);t.userData.live=true;
   const f=fx('ember',{color:'#ffb060',color2:'#c81e12',n:12,pts:[.15,.35,.55,.75,.92].map(u=>[...K.mid(u),0]),size:[.12,.24,.12],scale:.70,speed:.7,seed:4});L.push(f.o);const E=fxs.map(q=>fx(...q(K)));E.forEach(e=>L.push(e.o));
-  const W=wield({o:S,fl:L,hang:t,hold:LOW,ticks:[f.tick,...E.map(e=>e.tick)]});W.add.belt=[group(sheath(sheathOf))];return guard(W,o);}
+  const W=wield({o:S,fl:L,hang:t,hold:LOW,ticks:[f.tick,...E.map(e=>e.tick)]});W.add.belt=[group(sheath({...sheathOf,P:fit(sheathOf.P,len+.05)}))];return guard(W,o);}
 export const build=o=>katana(o);
