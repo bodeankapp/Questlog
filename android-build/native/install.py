@@ -36,6 +36,8 @@ receiver = '''        <receiver android:name=".QuestWidget" android:exported="fa
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/quest_widget_info" />
         </receiver>
+        <receiver android:name=".RestTimer" android:exported="false" />
+        <service android:name=".RestTimerService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
     </application>'''
 assert t.count('</application>') == 1
 t = t.replace('</application>', receiver)
@@ -52,10 +54,13 @@ t = t.replace('</activity>', '''    <intent-filter>
         </activity>''')
 # exact timer alarms: Android 12 asks for SCHEDULE_EXACT_ALARM (on by default there), 13+ grants USE_EXACT_ALARM to timer apps.
 # POST_NOTIFICATIONS comes with the local-notifications plugin.
+# The two beeps of the rest timer (RestTimer.java) need a short foreground service when the app is not in front; Android never asks the player about it.
 assert t.count('</manifest>') == 1
 t = t.replace('</manifest>', '''    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
 </manifest>''')
 m.write_text(t)
 print('native parts installed:', sorted(p.name for p in pkg.glob('*.java')))

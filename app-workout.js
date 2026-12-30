@@ -1,7 +1,7 @@
 /* Herobit: the Tools page (More > Tools) and the workout tracker on it. Loaded after app-quests.js, before app-boot.js; shares the global scope.
 
    state.wo = {u:'kg'|'lb', g:workouts a week, p:[own workouts], h:[finished workouts, oldest first], c:the one going on now or absent,
-               b:{exercise:[weight,reps]} bests of workouts that fell off the list, xd:day the XP was paid, pay:what was paid, to take it back}
+               b:{exercise:[weight,reps]} bests of workouts that fell off the list, r:rest in seconds (absent = 90), ro:1 = rest timer off, xd:day the XP was paid, pay:what was paid, to take it back}
    p: {id, n:name, d:[weekdays, 0 = Sunday], x:[[exercise, sets, reps], ..]}
    h: {id, d:day, n:name, p:id of the own workout, m:minutes, b:new bests, x:[[exercise, [weight,reps,weight,reps,..]], ..]}
    c: {id, d, n, p, t:started, e:last tick, x:[{n:exercise, s:[[weight or null, reps or null, 1 = done], ..]}, ..]}
@@ -41,7 +41,7 @@ function woNorm(s){var w=s.wo;if(w===undefined)return;if(!w||typeof w!=='object'
   o.h=arr(w.h).filter(function(h){return h&&DK.test(h.d||'')&&one(h);}).map(function(h){var r={id:String(h.id),d:h.d,n:nm(h.n)||'Workout',p:nm(h.p),m:Math.min(600,woR(h.m)),x:arr(h.x).filter(function(x){return Array.isArray(x)&&nm(x[0])&&Array.isArray(x[1]);}).slice(0,WO.MAXX).map(function(x){return [nm(x[0]),x[1].slice(0,WO.MAXS*2-x[1].length%2).map(function(v,i){return i%2?woR(v):woW(v);})];})};if(+h.b>0)r.b=woR(h.b);return r;}).filter(function(h){return h.x.length;});
   if(w.b&&typeof w.b==='object'&&!Array.isArray(w.b))Object.keys(w.b).slice(0,200).forEach(function(k){if(Array.isArray(w.b[k]))b[nm(k)]=[woW(w.b[k][0]),woR(w.b[k][1])];});o.b=b;
   if(w.c&&Array.isArray(w.c.x)&&w.c.id)o.c={id:String(w.c.id),d:DK.test(w.c.d||'')?w.c.d:today(),n:nm(w.c.n)||'Workout',p:nm(w.c.p),t:+w.c.t||0,e:+w.c.e||0,x:w.c.x.filter(function(x){return x&&nm(x.n)&&Array.isArray(x.s);}).slice(0,WO.MAXX).map(function(x){return {n:nm(x.n),s:x.s.filter(Array.isArray).slice(0,WO.MAXS).map(function(t){return [t[0]==null?null:woW(t[0]),t[1]==null?null:woR(t[1]),t[2]?1:0];})};})};
-  if(DK.test(w.xd||''))o.xd=w.xd;if(w.pay&&typeof w.pay==='object'&&DK.test(w.pay.d||'')&&w.pay.id)o.pay=w.pay;
+  if(+w.r>0)o.r=rtClamp(w.r);if(w.ro)o.ro=1;if(DK.test(w.xd||''))o.xd=w.xd;if(w.pay&&typeof w.pay==='object'&&DK.test(w.pay.d||'')&&w.pay.id)o.pay=w.pay;
   s.wo=o;woTrim(o);}
 /* newest last; past the limit the oldest go, but their bests stay known */
 function woTrim(w){w.h=w.h.map(function(h,i){return [h,i];}).sort(function(a,b){return a[0].d<b[0].d?-1:a[0].d>b[0].d?1:a[1]-b[1];}).map(function(x){return x[0];});
@@ -90,7 +90,7 @@ var WOD=['Su','Mo','Tu','We','Th','Fr','Sa'],WODL=['Sunday','Monday','Tuesday','
 function workoutsView(){var w=wo(),v=ui.wv||'home';
   if(v==='log'&&w.c)return woLog();if(v==='edit'&&woPreset(ui.woEd))return woEdit();if(v==='past'&&ui.woPast)return woPastV();if(v==='pick'&&woOwner())return woPick();
   ui.wv='home';var tb=ui.wt||'plan';
-  return woHead('Workouts','wo-out','<button class="wo-gear" data-act="wo-set" aria-label="Weekly goal and unit">'+ic('gear')+'</button>')+
+  return woHead('Workouts','wo-out','<button class="wo-gear" data-act="wo-set" aria-label="Weekly goal, rest timer and unit">'+ic('gear')+'</button>')+
    '<div class="seg" role="group" aria-label="Workouts sections">'+[['plan','This week'],['hist','History'],['prog','Progress']].map(function(x){return '<button class="sg" data-act="wo-tab" data-id="'+x[0]+'" aria-pressed="'+(x[0]===tb)+'">'+x[1]+'</button>';}).join('')+'</div>'+
    (tb==='hist'?woHist():tb==='prog'?woProg():woPlan());}
 function woPlan(){var w=wo(),t=today(),mon=monday(),wk=woWeek(mon),n=wk.length,v=0,i,cells='',next=null,td=new Date().getDay(),any=w.p.some(function(p){return p.d.length;});wk.forEach(function(h){v+=woVol(h);});
@@ -133,7 +133,7 @@ function woCards(c){var at=woAt(c);return c.x.map(function(x,i){var all=x.s.leng
   return '<section class="card wo-x'+(all&&ui.wv==='log'?' ok':'')+'"><button class="wo-xh" data-act="wo-ex" data-x="'+i+'" data-n="'+esc(x.n)+'" aria-label="'+esc(x.n)+': progress and options"><b>'+esc(x.n)+'</b><span aria-hidden="true">⋯</span></button>'+woTable(c,x,i,at)+
    (x.s.length<WO.MAXS?'<button class="btn full wo-add" data-act="wo-add" data-x="'+i+'">+ Add set</button>':'')+'</section>';}).join('');}
 function woLog(){var c=wo().c,t=woTicks(c);
-  return woHead(c.n,'wo-home','<span class="wo-ct num">'+t[0]+'/'+t[1]+' sets</span>')+(c.x.length?'':'<p class="muted wo-rest">Pick your first exercise.</p>')+'<div class="wo-xs">'+woCards(c)+'</div>'+
+  return woHead(c.n,'wo-home','<span class="wo-ct num">'+t[0]+'/'+t[1]+' sets</span>')+(c.x.length?'':'<p class="muted wo-rest">Pick your first exercise.</p>')+'<div class="wo-xs">'+woCards(c)+'</div>'+(c.x.length?rtBar():'')+
    '<button class="btn '+(c.x.length?'':'pri ')+'full wo-more" data-act="wo-pick">+ Add exercise</button>'+
    (c.x.length?'<button class="btn '+(t[0]?'pri ':'')+'full wo-fin" data-act="wo-fin">Finish workout</button>':'')+
    (ui.woAsk==='drop'?'<div class="wo-ask"><p>Throw this workout away?</p><button class="btn dng" data-act="wo-drop">Throw away</button><button class="btn" data-act="wo-ask" data-id="">Keep it</button></div>':'<button class="linkb wo-free wo-q" data-act="wo-ask" data-id="drop">Cancel workout</button>');}
@@ -149,6 +149,38 @@ function woEdit(){var p=woPreset(ui.woEd);
    (p.x.length?'<div class="cap wo-lb">Exercises</div><div class="card wo-ls">'+p.x.map(function(x,i){var k=woKind(x[0]);return '<div class="wo-e"><button class="wo-xh" data-act="wo-ex" data-x="'+i+'" data-n="'+esc(x[0])+'"><b>'+esc(x[0])+'</b><span aria-hidden="true">⋯</span></button><div>'+woStep('wo-es',i,x[1],x[1]===1?'set':'sets')+woStep('wo-er',i,x[2],k==='t'?'sec':k==='m'?'min':'reps')+'</div></div>';}).join('')+'</div>':'')+
    '<button class="btn '+(p.x.length?'':'pri ')+'full wo-more" data-act="wo-pick">+ Add exercise</button>'+(p.x.length?'<button class="btn pri full wo-fin" data-act="wo-home">Done</button>':'')+
    (ui.woAsk==='pre'?'<div class="wo-ask"><p>Delete '+esc(p.n)+'? Your history stays.</p><button class="btn dng" data-act="wo-del">Delete</button><button class="btn" data-act="wo-ask" data-id="">Keep it</button></div>':'<button class="linkb wo-free wo-q" data-act="wo-ask" data-id="pre">Delete workout</button>');}
+
+/* ---------- the rest timer ----------
+   Ticking a set starts it, the next one starts it again from full; there is only one. RT.r = {w:id of the workout, e:when it is over, t:how long it was} lives in this phone's own
+   storage and not in the save: only the phone in his hand beeps. It is a moment and not a countdown, so a locked screen or a reload changes nothing.
+   Android: the RestTimer plugin beeps, in front and in the background. Everywhere else, and in an app from before that plugin, the page beeps while it is on screen */
+var RT={r:null,over:'',no:false,ok:false};
+try{RT.r=JSON.parse(localStorage.getItem('ql-rest')||'null');}catch(e){}
+function rtClamp(s){return Math.max(15,Math.min(600,Math.round(+s/15)*15||90));}
+function rtLen(){return wo().r||90;}
+function rtT(s){return Math.floor(s/60)+':'+pad(s%60);}
+function rtP(){var P=RT.no?null:nPlug('RestTimer');return P&&typeof P.start==='function'?P:null;}
+function rtCall(m,o){var P=rtP();if(P)try{Promise.resolve(P[m](o)).catch(function(){RT.no=true;});}catch(e){RT.no=true;}return !!P;}
+function rtRun(){var c=state&&state.wo&&state.wo.c,r=RT.r;return r&&r.e>0&&c&&r.w===c.id?r:null;}
+function rtKeep(r){RT.r=r;try{if(r)localStorage.setItem('ql-rest',JSON.stringify(r));else localStorage.removeItem('ql-rest');}catch(e){}}
+function rtSet(e,t){rtKeep({w:wo().c.id,e:e,t:t});RT.over='';RT.ok=true;rtCall('start',{at:e});SND.hold(rtP()?0:e);}
+function rtStart(){if(!wo().ro)rtSet(Date.now()+rtLen()*1000,rtLen()*1000);}
+function rtStop(){if(RT.r){rtKeep(null);rtCall('cancel');SND.hold(0);}RT.over='';}
+/* 15 seconds more or less: for the rest that is running and for every one after it */
+function rtMore(d){var w=wo(),was=rtLen(),r=rtRun(),e;w.r=rtClamp(was+d*15);d=(w.r-was)*1000;woSave();if(!r||!d)return;e=r.e+d;if(e<=Date.now())rtStop();else rtSet(e,Math.max(r.t+d,e-Date.now()));}
+function rtTick(){var r=RT.r,n=Date.now();if(!r||!state)return;
+  if(!rtRun()){rtStop();return;} /* that workout is gone, for example finished on another phone */
+  if(r.e>n){if(!RT.ok){RT.ok=true;rtCall('start',{at:r.e});}rtDraw();return;}
+  rtKeep(null);SND.hold(0);if(n-r.e<60e3)RT.over=r.w;if(!rtP()&&n-r.e<2500)SND.beep();rtDraw(true);}
+function rtBar(){var r=rtRun(),off=!!wo().ro,over=!r&&RT.over===wo().c.id,s=r?Math.max(0,Math.ceil((r.e-Date.now())/1000)):rtLen(),B=function(d,t){return '<button data-act="wo-rt" data-s="'+d+'" aria-label="'+t+'">'+(d<0?'\u2212':'+')+'15</button>';};
+  return '<div class="wo-rt'+(r?' on':over?' over':'')+'" id="wo-rt" role="group" aria-label="Rest timer">'+(r?'<i id="wo-rtf" style="width:'+rtPct(r)+'%"></i>':'')+
+    '<span><small'+(over?' role="status"':'')+'>'+(r?'Rest':over?'Rest is over':'Rest timer')+'</small><b class="num" id="wo-rtt">'+(over?'Next set!':off&&!r?'Off':rtT(s))+'</b></span>'+(off&&!r?'':B(-1,'15 seconds less')+B(1,'15 seconds more'))+
+    (r?'<button data-act="wo-rx0">Stop</button>':'<button class="jsw" role="switch" data-act="wo-ro" aria-checked="'+!off+'" aria-label="Rest timer after every set"><i></i></button>')+'</div>';}
+function rtPct(r){return Math.max(0,Math.min(100,Math.round(1000*(r.e-Date.now())/r.t)/10));}
+/* only the bar, never the whole page: the keyboard may be open */
+function rtDraw(all){var e=document.getElementById('wo-rt'),r=rtRun(),t,s;if(!e||!wo().c)return;if(all||!r||!document.getElementById('wo-rtf')){t=document.createElement('div');t.innerHTML=rtBar();e.replaceWith(t.firstChild);return;}
+  s=rtT(Math.max(0,Math.ceil((r.e-Date.now())/1000)));t=document.getElementById('wo-rtt');if(t.textContent!==s){t.textContent=s;document.getElementById('wo-rtf').style.width=rtPct(r)+'%';}}
+setInterval(rtTick,200);document.addEventListener('visibilitychange',function(){if(!document.hidden)rtTick();});
 
 /* ---------- picking exercises ---------- */
 function woPickList(){var q=String(ui.woQ||'').trim(),k=q.toLowerCase(),pk=ui.woPk||[],mine=woNames(),custom=mine.filter(function(n){return !(n.toLowerCase() in WOK);}),all=0,ex=false,
@@ -167,7 +199,7 @@ function woPut(names){var o=woOwner(),ed=ui.woBk==='edit',mk=function(n){var k=w
 /* ---------- windows ---------- */
 SHEETS.wo=function(m){var w=wo(),k=m.k;
   if(k==='day'){var d=m.d;return woShH('Every '+WODL[d],'Pick what you train. It repeats every week.')+'<div class="wo-ck">'+w.p.map(function(p){return '<button data-act="wo-dp" data-id="'+p.id+'" aria-pressed="'+(p.d.indexOf(d)>=0)+'"><span>'+esc(p.n)+'</span><i>'+ic('check')+'</i></button>';}).join('')+'</div>'+(w.p.length?'':'<p class="is-n">Make a workout first.</p>')+'<button class="btn pri full" data-act="close">Done</button>';}
-  if(k==='set')return woShH('Weekly goal')+woStep('wo-g','',w.g,w.g===1?'workout a week':'workouts a week')+'<h3>Weight in</h3><div class="wo-un"><button data-act="wo-u" data-id="kg" aria-pressed="'+(w.u==='kg')+'">kg</button><button data-act="wo-u" data-id="lb" aria-pressed="'+(w.u==='lb')+'">lb</button></div><button class="btn pri full" data-act="close">Done</button>';
+  if(k==='set')return woShH('Workout settings')+'<h3>Weekly goal</h3>'+woStep('wo-g','',w.g,w.g===1?'workout a week':'workouts a week')+'<h3>Rest timer</h3><p class="is-n">Starts when you tick a set. Beeps twice when it is over.</p><div class="wo-un wo-ru"><button data-act="wo-ro" data-id="1" aria-pressed="'+!w.ro+'">On</button><button data-act="wo-ro" data-id="0" aria-pressed="'+!!w.ro+'">Off</button></div>'+(w.ro?'':woStep('wo-rt','',rtT(rtLen()),'rest'))+'<h3>Weight in</h3><div class="wo-un"><button data-act="wo-u" data-id="kg" aria-pressed="'+(w.u==='kg')+'">kg</button><button data-act="wo-u" data-id="lb" aria-pressed="'+(w.u==='lb')+'">lb</button></div><button class="btn pri full" data-act="close">Done</button>';
   if(k==='ex'){var P=woPts(m.n),b=woBest(m.n),l=P.l.length,o=m.x!=null&&ui.wv!=='home'?(ui.wv==='edit'?woPreset(ui.woEd):woC()):null,A=function(a,t,off){return '<button class="btn" data-act="'+a+'" data-x="'+m.x+'"'+(off?' disabled':'')+'>'+t+'</button>';};
     return woShH(m.n,b?'Best: '+woSetT(m.n,b[0],b[1]):'')+(l>1?'<div class="wo-ch">'+woLine(P,320,96)+'<div class="row sp small muted num"><span>'+dayLabel(P.l[0][0]).replace(/^\S+\s/,'')+': '+P.l[0][1]+(P.w?' '+woU():'')+'</span><span>'+dayLabel(P.l[l-1][0]).replace(/^\S+\s/,'')+': '+P.l[l-1][1]+(P.w?' '+woU():'')+'</span></div></div>':'<p class="is-n">'+(l?'One workout so far. The line starts at two.':'No finished workout with this yet.')+'</p>')+
      (o?'<div class="wo-ac">'+A('wo-up','Move up',m.x<1)+A('wo-dn','Move down',m.x>=o.x.length-1)+A('wo-sw','Swap exercise')+(ui.wv==='edit'?'':A('wo-rs','Remove last set',o.x[m.x]&&o.x[m.x].s.length<2))+'<button class="btn dng" data-act="wo-rx" data-x="'+m.x+'">Remove exercise</button></div>':'');}
@@ -201,7 +233,7 @@ function woPrs(h){var out=[];h.x.forEach(function(x){var b=woBest(x[0],h.id),t=w
 function woJoin(l){var o=[],at={};l.forEach(function(x){var k=x[0].toLowerCase();if(!x[1].length)return;if(k in at)o[at[k]][1]=o[at[k]][1].concat(x[1]).slice(0,WO.MAXS*2);else{at[k]=o.length;o.push(x);}});return o;}
 function woEnd(qid){var w=wo(),c=w.c;if(!c)return;var h={id:c.id,d:c.d,n:c.n,p:c.p,m:Math.min(600,Math.max(1,Math.round(((c.e||Date.now())-c.t)/6e4))),x:woJoin(c.x.map(woFlat))};if(!h.x.length){toast('Fill in the reps of a set first.');return;}
   var pr=woPrs(h),n=woSets(h),t=today(),q=qid&&byId(qid),dn=woHabits().filter(isDone)[0],s={id:h.id,pr:pr,xp:''};if(pr.length)h.b=pr.length;
-  w.h.push(h);woTrim(w);delete w.c;ui.wv='home';ui.wt='plan';ui.woAt=null;ui.modal={type:'wo',k:'sum',id:h.id,s:s};window.scrollTo(0,0);
+  rtStop();w.h.push(h);woTrim(w);delete w.c;ui.wv='home';ui.wt='plan';ui.woAt=null;ui.modal={type:'wo',k:'sum',id:h.id,s:s};window.scrollTo(0,0);
   if(q&&!isDone(q)&&!lockOn(q)){s.xp='<b>'+esc(q.title)+'</b> is ticked too.';w.xd=t;toggleRec(q.id);return;} /* pays, saves and draws */
   if(w.xd===t)s.xp='You already got your workout XP today.';
   else if(dn)s.xp='<b>'+esc(dn.title)+'</b> already paid the XP today.';
@@ -248,12 +280,15 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-act]
   else if(a==='wo-tick'){c=woC();t=c.x[xi].s[si];ui.woRaw=null;
     if(!t[2]){var f=!t[1]?'r':t[0]==null&&woKind(c.x[xi].n)===''?'w':'';if(f){toast(f==='r'?'Fill in the reps first.':'Fill in the weight first. 0 is fine too.');t=$('#wo-'+f+'-'+xi+'-'+si);if(t)t.focus();return;}
       t[2]=1;c.e=Date.now();c.x[xi].s.forEach(function(s,i){if(i>si&&!s[2]&&s[0]==null)s[0]=t[0];}); /* the first time: carry the weight on to the next sets */
-      if(typeof jBuzz==='function')jBuzz(12);}
+      if(ui.wv==='log')rtStart();if(typeof jBuzz==='function')jBuzz(12);}
     else t[2]=0;ui.woAt=null;if(ui.wv==='log')woSave();render();}
   else if(a==='wo-add'){c=woC();o=c.x[xi].s;t=o[o.length-1];o.push(t?[t[0],t[1],ui.wv==='past'?1:0]:[null,null,ui.wv==='past'?1:0]);ui.woAt=ui.wv==='past'?[xi,o.length-1]:null;if(ui.wv==='log')woSave();render();}
   else if(a==='wo-st'){c=woC();t=woAt(c);if(!t)return;o=c.x[t[0]].s[t[1]];ui.woRaw=null;var fl=b.dataset.f,v;
     if(fl==='w'){v=Math.max(0,Math.round((woShow(o[0]||0)+si)*100)/100);o[0]=woRead(String(v));}else o[1]=Math.max(1,woR((o[1]||0)+si));
     v=$('#wo-'+fl+'-'+t[0]+'-'+t[1]);if(v)v.value=woVal(fl,t[0],t[1]);if(ui.wv==='log')woSave();}
+  else if(a==='wo-rt'){rtMore(si);if(ui.modal)render();else rtDraw(true);}
+  else if(a==='wo-rx0'){rtStop();rtDraw(true);}
+  else if(a==='wo-ro'){if(id?id==='0':!w.ro)w.ro=1;else delete w.ro;RT.over='';woSave();if(ui.modal)render();else rtDraw(true);}
   /* one exercise */
   else if(a==='wo-ex'){ui.modal={type:'wo',k:'ex',n:b.dataset.n,x:b.dataset.x==null?null:xi,id:b.dataset.n};render();}
   else if(a==='wo-up'||a==='wo-dn'||a==='wo-rx'||a==='wo-rs'){o=ui.wv==='edit'?woPreset(ui.woEd):woC();t=o.x[xi];ui.woAt=null;
@@ -263,7 +298,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-act]
   else if(a==='wo-fin')woFinAsk();
   else if(a==='wo-end')woEnd(id);
   else if(a==='wo-gt'){o=byId(id);if(o&&!isDone(o))toggleRec(id);}
-  else if(a==='wo-drop'){delete w.c;woSave();woTo('home');}
+  else if(a==='wo-drop'){rtStop();delete w.c;woSave();woTo('home');}
   /* a finished workout */
   else if(a==='wo-past'){t=w.h.filter(function(x){return x.id===id;})[0];if(!t)return;ui.woPast={id:t.id,d:t.d,n:t.n,x:t.x.map(function(x){var s=[],i;for(i=0;i<x[1].length;i+=2)s.push([x[1][i],x[1][i+1],1]);return {n:x[0],s:s};})};woTo('past');}
   else if(a==='wo-psave'){c=ui.woPast;t=w.h.filter(function(x){return x.id===c.id;})[0];o=woJoin(c.x.map(woFlat));if(!o.length){toast('Nothing is ticked. Delete the workout instead.');return;}
