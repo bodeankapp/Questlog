@@ -1,7 +1,7 @@
-/* Heartstone of the Open Door: a golem's stone made into armour. In the chest a door stands open; a crystal heart beats in the warm light behind it.
+/* Heartstone of the Open Door: a golem's stone made into armour. He carries the gate itself on his back: a stone arch full of morning light, its two doors thrown wide open like wings. In the chest a door stands open; a crystal heart beats in the warm light behind it.
    Effect: motes of door light drift out over the threshold. Cool stone and sea-green crystal around one warm place. */
-import {THREE,C,rng,geo,loft,plate,box,gem,mesh,group,place,PI,kit,arms,arc,grow,on,outward,hang,hem,cape,strip,cluster,crystal,lit,light,halo,live,swing,cut,HEART,paintBy,ramp,blend,grid} from './g2.js';
-import {fx} from '../fx.js';
+import {THREE,C,rng,geo,loft,plate,box,gem,mesh,group,place,PI,kit,arms,arc,grow,on,outward,hang,hem,cape,strip,cluster,crystal,lit,light,halo,live,swing,cut,HEART,paintBy,ramp,blend,grid,pipe} from './g2.js';
+import {fx} from '../fx.js';import {plate as whole} from '../kit.js';
 const S={stone:'#7f8a96',stone2:'#667280',pale:'#a3abb0',dark:'#39424e',under:'#24343c',cloth:'#1f5a5e',clothD:'#123c42',gold:'#dba545',lo:'#0f7f80',hi:'#4fe0cc',tip:'#e2fff2',warm:'#ffb648'};
 const G={kind:'metal'};
 /* the door itself, facing +z, threshold at y -.23. w = half width of the opening */
@@ -21,6 +21,26 @@ export function door({w=.105,h=.17,y=-.235,frame=S.pale,frame2=S.stone,leaf='#8a
   const lf=[[0,y+.012],[w*.98,y+.012],[w*.98,y+h*2+.185],[w*.5,y+h*2+.135],[w*.12,y+h*2+.065],[0,y+h*2]];
   [1,-1].forEach(d=>{const g=group(mesh(plate(lf,.026),leaf,{jit:.16}),...[.10,.60,1.10,1.60].map((t,i)=>mesh(box(w*.98,.028,.040),trim,{...G,at:[w*.49,y+.03+h*t,0]})),mesh(gem(.022,1),trim,{...G,at:[w*.80,y+h*.9,.0],scale:[1,1,1.6]}));s.push(place(group(place(g,[-w*.98,0,0])),[d*(w+.012),0,.09],[0,-d*open,0],[-d,1,1]));});
   return s;}
+/* the gate behind him: a pointed arch of great stones with light in it, two heavy doors thrown open. frame(put, ticks) hangs it on the back */
+export function archway(X){const M=mesh,W=.66,Y0=-1.02,Y1=.62,K=[],n=9,A=i=>{const a=i/n*PI;return [Math.cos(a)*W,Y1+Math.sin(a)*.56*(1+.12*Math.sin(a))];},q=rng(5);
+  /* the arch: standing blocks, then a ring of wedges and a keystone with crystal */
+  [1,-1].forEach(d=>[[Y0,.40],[Y0+.42,.38],[Y0+.82,.40],[Y0+1.24,.38]].forEach(([y,h],i)=>K.push(M(whole([[-.10,0],[.10,0],[.115,h*.5],[.10,h],[-.10,h],[-.115,h*.5]],.24+.03*(i%2),{bevel:.025}),[S.stone,S.pale,S.stone2][(i+(d>0))%3],{seed:i+d,jit:.13,grad:.25,at:[d*(W+.05),y,0]}))));
+  for(let i=0;i<n;i++){const a=A(i),b=A(i+1),e=.23+.05*(i%2),o=(p)=>{const l=Math.hypot(p[0],p[1]-Y1)||1;return [p[0]+p[0]/l*e,p[1]+(p[1]-Y1)/l*e];},m=(p,r,t=.05)=>[p[0]+(r[0]-p[0])*t,p[1]+(r[1]-p[1])*t],P=[m(a,b),o(m(a,b)),o(m(b,a)),m(b,a)];K.push(M(whole(P,.25+q()*.05,{bevel:.022}),i===4?S.pale:i%2?S.stone:S.stone2,{seed:i+20,jit:.13,grad:.2}));}
+  K.push(M(whole([[-.10,.0],[.10,.0],[.16,.30],[0,.42],[-.16,.30]],.36,{bevel:.03}),S.pale,{jit:.1,at:[0,Y1+.55,.02]}),lit(gem(.085,1.5),S.lo,S.tip,{at:[0,Y1+.74,.21],scale:[1,1,.6]}),M(new THREE.TorusGeometry(W-.015,.022,4,18,PI),S.gold,{...G,at:[0,Y1,.14],scale:[1,.93,1]}));
+  /* crystal has grown over the top */
+  K.push(...cluster([[.44,Y1+.62,0,.080,.46,-.1,-.62],[-.44,Y1+.62,0,.080,.46,-.1,.62],[.70,Y1+.36,0,.065,.36,-.1,-1.0],[-.70,Y1+.36,0,.065,.36,-.1,1.0],[.27,Y1+.78,-.04,.062,.36,-.1,-.32],[-.27,Y1+.78,-.04,.062,.36,-.1,.32]],S.lo,S.hi,S.tip,40));
+  /* the morning behind it */
+  const v=[],sky=ramp([[0,'#fff3c0'],[.30,'#ffcf70'],[.62,'#f58a34'],[1,'#8a3a1c']]),R=[[W,Y0],[W,-.2],...Array.from({length:n+1},(_,i)=>A(i)),[-W,-.2],[-W,Y0]],c=[0,.62];R.forEach((a,i)=>{const b=R[(i+1)%R.length],m=(p,t)=>[c[0]+(p[0]-c[0])*t,c[1]+(p[1]-c[1])*t],r=[.3,.65,1];v.push(...c,-.03,...m(a,.3),-.03,...m(b,.3),-.03);[0,1].forEach(k=>v.push(...m(a,r[k]),-.03,...m(a,r[k+1]),-.03,...m(b,r[k+1]),-.03,...m(a,r[k]),-.03,...m(b,r[k+1]),-.03,...m(b,r[k]),-.03));});
+  K.push(paintBy(geo(v),(x,y)=>sky(Math.min(1,Math.hypot(x*1.1,(y-.62)*.72)/1.05)),{kind:'glow',jit:.07,grad:0}),...Array.from({length:9},(_,i)=>{const a=(i-4)*.36;return M(cut([[-.022,0],[.022,0],[.004,.30],[-.004,.30]],.004,0),'#fff6d0',{kind:'glow',at:[Math.sin(a)*.42,.62+Math.cos(a)*.42,.0],rot:[0,0,-a]});}));
+  /* and the land that waits on the other side, for whoever walks behind him */
+  const land=(L,z,c)=>{const w=[];for(let i=0;i<L.length-1;i++){const [x,y]=L[i],[X1,Y2]=L[i+1];w.push(x,Y0+.01,z,X1,Y0+.01,z,X1,Y2,z,x,Y0+.01,z,X1,Y2,z,x,y,z);}K.push(M(geo(w),c,{kind:'glow',jit:.10,grad:0}));};
+  K.push(M(new THREE.CircleGeometry(.24,14),'#fffbe0',{kind:'glow',at:[.06,.30,-.045],rot:[0,PI,0],jit:.03,grad:0}));land([[-.65,-.05],[-.42,.16],[-.20,-.02],[.05,.12],[.30,-.06],[.50,.10],[.65,.0]],-.055,'#e08a4a');land([[-.65,-.28],[-.35,-.16],[0,-.34],[.32,-.18],[.65,-.32]],-.065,'#4f9a72');land([[-.65,-.62],[-.2,-.50],[.25,-.66],[.65,-.54]],-.075,'#1f6a62');
+  {const w=[];[[-.05,Y0+.01,.16],[.02,-.74,.09],[-.06,-.52,.05],[.02,-.36,.02]].reduce((A,B)=>{w.push(A[0]-A[2],A[1],-.085,A[0]+A[2],A[1],-.085,B[0]+B[2],B[1],-.085,A[0]-A[2],A[1],-.085,B[0]+B[2],B[1],-.085,B[0]-B[2],B[1],-.085);return B;});K.push(M(geo(w),'#ffe0a0',{kind:'glow',jit:.05,grad:0}));}
+  const g=live(K,[0,.02,-.34],[-.05,0,0]);g.o.userData.rigid=true;X.put('back',g.o);
+  /* the doors: they swing a little in the draught */
+  [1,-1].forEach(d=>{const L=.60,T=Y1+.50,D=[],pt=[[0,Y0+.02],[L,Y0+.02],[L,Y1+.06],[L*.80,Y1+.30],[L*.42,Y1+.50],[0,T+.10]];D.push(M(whole(pt,.075,{bevel:.012}),'#9a5f30',{jit:.18,grad:.3}),...[.20,.40].map(x=>M(whole([[x-.008,Y0+.05],[x+.008,Y0+.05],[x+.008,Y1+.30],[x-.008,Y1+.30]],.086),'#5e3618',{jit:.1})),...[Y0+.22,-.18,Y1-.02].map(y=>M(whole([[-.02,y-.055],[L-.10,y-.04],[L-.02,y],[L-.10,y+.04],[-.02,y+.055]],.105,{bevel:.012}),S.gold,G)),...[Y0+.22,-.18,Y1-.02].flatMap(y=>[.12,.32].map(x=>M(gem(.026,.8),'#ffe0a0',{...G,at:[x,y,.058]}))),
+      M(new THREE.TorusGeometry(.085,.018,4,10),S.gold,{...G,at:[L-.17,-.42,.065]}),M(pipe([[0,Y0+.02,.0,.024],[L,Y0+.02,0,.024],[L,Y1+.06,0,.024],[L*.80,Y1+.30,0,.024],[L*.42,Y1+.50,0,.024],[0,T+.10,0,.024]],{n:4}),S.gold,G),...cluster([[L*.75,Y1+.30,0,.045,.26,0,-.5],[L*.5,Y1+.44,0,.035,.18,0,-.2],[L-.02,Y0+.06,.04,.045,.24,.2,-1.0]],S.lo,S.hi,S.tip,51));
+    const w=live([place(group(D),null,null,[d,1,1])],[d*(W+.10),.02,-.32],[-.05,-d*.40,0]);w.o.userData.rigid=true;X.put('back',w.o);X.ticks.push(t=>{w.i.rotation.y=d*(.05+.07*Math.sin(t*.9+d*.4));});});}
 export function build(o){const X=kit(o),{put,both}=X,T='torso',M=mesh,q=rng(7);
   put(T,M(arc(grow(.012),{n:9,tw:1,jag:.02,seed:4}),S.under,{jit:.12}));
   /* chest: heavy fitted blocks with dark joints between them */
@@ -44,12 +64,11 @@ export function build(o){const X=kit(o),{put,both}=X,T='torso',M=mesh,q=rng(7);
       M(arc([{y:.27,rx:.07,x:-d*.05},{y:.245,rx:.23,x:d*.0},{y:.11,rx:.36,x:d*.03},{y:-.04,rx:.405,x:d*.03,dip:.03},{y:-.12,rx:.375,x:d*.03,dip:.04},{y:-.11,rx:.27,dip:.04}],{...A,jag:.045,seed:i+9}),S.stone,{jit:.15,grad:.32}),
       M(arc([{y:.035,rx:.395,x:d*.03,dip:.02},{y:.02,rx:.425,x:d*.03,dip:.02},{y:-.035,rx:.435,x:d*.03,dip:.03},{y:-.045,rx:.39,x:d*.03,dip:.03}],A),S.gold,G),
       ...[-.8,0,.8].map((a,k)=>{const A2=d*PI/2+a,g=lit(gem(.034,1.5),S.lo,S.hi);g.position.set(Math.sin(A2)*.435+d*.03,-.02,Math.cos(A2)*.435);return g;}));
-    put(j,...cluster([[d*.15,.13,-.02,.100,.60,-.05,-d*.36],[d*.04,.16,-.11,.066,.40,-.35,-d*.08],[d*.27,.05,.07,.076,.40,.22,-d*.78],[d*.27,.05,-.13,.066,.34,-.40,-d*.82],[d*.08,.19,.12,.052,.22,.45,-d*.18],[d*.37,-.01,-.02,.05,.22,.0,-d*1.2]],S.lo,S.hi,S.tip,i+2));
+    put(j,...cluster([[d*.17,.13,-.02,.125,.62,-.05,-d*.62],[d*.04,.16,-.11,.066,.40,-.35,-d*.08],[d*.28,.05,.07,.095,.50,.22,-d*1.0],[d*.30,.03,-.10,.085,.44,-.30,-d*1.15],[d*.08,.19,.12,.052,.22,.45,-d*.18],[d*.37,-.01,-.02,.05,.22,.0,-d*1.2]],S.lo,S.hi,S.tip,i+2));
     /* forearms: stone guard, gold rim, one crystal blade */
     const f='fore'+s,B={a0:d*PI/2-1.7,a1:d*PI/2+1.7,n:5};put(f,M(arc([{y:-.05,rx:.172},{y:-.25,rx:.16},{y:-.44,rx:.132}],{n:7}),S.under),M(arc([{y:.09,rx:.16,dip:-.09},{y:-.05,rx:.235},{y:-.24,rx:.205},{y:-.39,rx:.172},{y:-.39,rx:.14}],{...B,jag:.04,seed:i}),S.stone,{jit:.15}),M(arc([{y:-.36,rx:.170},{y:-.385,rx:.196},{y:-.435,rx:.184},{y:-.44,rx:.13}],{n:7}),S.gold,G),
       ...cluster([[d*.20,-.17,.02,.036,.24,0,-d*.35],[d*.19,-.22,-.05,.026,.15,-.3,-d*.55]],S.lo,S.hi,S.tip,i+8));});
-  /* back: a ridge of crystal that rises behind the shoulders like a mountain range */
-  put('back',...cluster([[0,.02,-.05,.095,.46,-.62,0],[-.16,.10,-.04,.085,.74,-.40,.44],[.16,.10,-.04,.085,.74,-.40,-.44],[-.28,.06,-.03,.060,.52,-.35,.86],[.28,.06,-.03,.060,.52,-.35,-.86],[-.08,-.12,-.05,.052,.24,-1.0,.25],[.09,-.14,-.05,.046,.22,-1.05,-.3]],S.lo,S.hi,S.tip,21),M(arc([{y:.16,rx:.36,rz:.10,z:.03},{y:.02,rx:.41,rz:.13,z:.03,dip:.03},{y:-.10,rx:.37,rz:.10,z:.03,dip:.10}],{a0:PI-1.45,a1:PI+1.45,n:6,jag:.05,seed:3}),S.stone,{jit:.15}));
+  archway(X);
   /* cape: deep green cloth with the sign of the open door in gold */
   X.both((s,d)=>put(T,M(outward(new THREE.Object3D(),0,0,0)&&gem(.055,.8),S.gold,{...G,at:[d*.30,.80,-.23]})));
   const K=cape({len:1.42,w0:.37,w1:.70,seed:12,torn:.16}),dy=ramp([[0,S.clothD],[.45,S.cloth],[1,'#2f8079']]),gate=(w,a,b,k=0)=>[[w,b],[w,a+.10],[w*.62,a+.03],[k,a],[-w*.62,a+.03],[-w,a+.10],[-w,b]];
