@@ -108,9 +108,9 @@ function trStep(c){if(c.pg)return bkGoal(c);var t=today(),l=c.log.filter(functio
 function trStart(c,m){var x=m.bp?null:trNew(m),h=m.hb&&byId(m.hb);if(x)c.tr=x;if(h){c.hb=h.id;c.hs=today();}else if(m.hbt)c.nj=1;}
 /* a quest that ran next to the same habit: one habit from now on, with the longest streak. Nothing he earned goes away */
 function trJoin(c,h){var t=today(),own=state.quests.filter(function(q){return q.aq===c.id;}).concat(c.park),best=own.reduce(function(b,q){return Math.max(b,liveStreak(q));},0),hs=liveStreak(h),last=own.reduce(function(b,q){return q.lastDone&&q.lastDone>b?q.lastDone:b;},''),now=own.filter(function(q){return q.lastDone===t;})[0],top=Math.max(best,hs);
-  if(now&&h.lastDone!==t){h.undo={day:t,streak:Math.max(hs,best-1),lastDone:now.undo&&now.undo.lastDone>(h.lastDone||'')?now.undo.lastDone:h.lastDone,graceAt:h.graceAt||null};h.lastDone=t;h.lastXp=now.lastXp;h.lastGold=now.lastGold;if(now.px)h.px=now.px;top=Math.max(best,hs+1);
+  if(now&&h.lastDone!==t){h.undo={day:t,streak:Math.max(hs,best-1),lastDone:now.undo&&now.undo.lastDone>(h.lastDone||'')?now.undo.lastDone:h.lastDone,graceAt:h.graceAt||null};h.lastDone=t;h.lastXp=now.lastXp;h.lastGold=now.lastGold;h.lastSh=now.lastSh|0;if(now.px)h.px=now.px;top=Math.max(best,hs+1);
     (state.activity||[]).forEach(function(e){if(e.d===t&&e.key==='q'+now.id)e.key='q'+h.id;});}
-  else if(best>hs&&last>(h.lastDone||'')){h.lastDone=last;h.lastXp=0;h.lastGold=0;h.undo=null;delete h.px;}
+  else if(best>hs&&last>(h.lastDone||'')){h.lastDone=last;h.lastXp=0;h.lastGold=0;h.lastSh=0;h.undo=null;delete h.px;}
   if(top>hs)h.streak=top;own.forEach(function(q){delete state.timers['q'+q.id];});state.quests=state.quests.filter(function(q){return q.aq!==c.id;});c.park=[];c.hb=h.id;c.hs=t;
   if(c.dpw!==trDays(h))advDpw(c,trDays(h));else trPlan(c);state=FEAT.recordDay(state,t);commit();}
 

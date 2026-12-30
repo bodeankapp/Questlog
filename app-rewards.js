@@ -28,10 +28,10 @@ function potSk(o,now){return o.px&&Array.isArray(o.px.s)&&o.px.s.length?o.px.s:n
 function potBack(o,old){var x=o.px,p;delete o.px;if(!x||!(x.p>=0))return old||0;p=potOf(x.k);if(p.key===x.key){p.t=Math.max(0,r2(p.t-x.r));p.g=Math.max(0,r2(p.g-x.p));}return x.p;}
 /* focus and journal XP is added by features.js in full: pay it through the daily limit and take the rest back */
 function potTrim(raw,stat){var pay=potTake({},raw),cut=raw-pay;if(cut>0){state.xp=Math.max(0,state.xp-cut);if(stat in state.stats)state.stats[stat]=Math.max(0,state.stats[stat]-cut);if(state.log[0])state.log[0].amount=pay;}return pay;}
-function award(stat,amount,text){var sts=Array.isArray(stat)?stat:[stat],bL=lvl(),bS=sts.map(skillLv);
+function award(stat,amount,text,sh){var sts=Array.isArray(stat)?stat:[stat],bL=lvl(),bS=sts.map(skillLv);
   state.xp=Math.max(0,state.xp+amount);if(typeof petGain==='function')petGain(amount);sts.forEach(function(k){state.stats[k]=Math.max(0,(state.stats[k]||0)+amount);});logPush(text,amount,sts[0]);
   var aL=lvl(),ups=[];sts.forEach(function(k,i){if(skillLv(k)>bS[i])ups.push(statName(k)+' Lv '+skillLv(k));});
-  if(amount>0){if(aL>bL)ui.flash=true;toast('+'+fxs(amount,bL)+' XP \u00b7 '+sts.map(statName).join(' + ')+(ups.length?' \u00b7 '+ups.join(', '):''));}
+  if(amount>0){if(aL>bL)ui.flash=true;toast('+'+fxs(amount,bL)+' XP \u00b7 '+sts.map(statName).join(' + ')+(sh?' \u00b7 +'+sh+(sh===1?' shard':' shards'):'')+(ups.length?' \u00b7 '+ups.join(', '):''));}
   else if(amount<0)toast('-'+fxs(-amount,bL)+' XP');}
 function afterApply(oldXp,oldLv,text,amount,stat){if(amount>0)logPush(text,amount,stat);if(lvl()>oldLv){ui.flash=true;toast('Level up! You are Lv '+lvl(),true);}else if(amount>0)toast('+'+fxs(amount,oldLv)+' XP · '+text);}
 function achPay(x,g,sh){return [x||!g?'+'+fxs(x||0)+' XP':'',g?'+'+fmtN(g)+' gold':'',sh&&sh.some(Boolean)?shTxt(sh):''].filter(Boolean).join(', ');}
@@ -49,14 +49,22 @@ function checkAch(){if(checking||!state)return;checking=true;
   }finally{checking=false;}}
 
 /* ---------- quest actions ---------- */
+/* a habit gives basic shards by how hard it is (easy 1, medium 2, hard 3, epic 4), and more as he grows: from level 10 it climbs to ten times as much at 99, and the limit a day with it (10 to 100).
+   A shard is always worth the same gear XP. Together with GXN this keeps about 2 worn pieces at his own level early on and about 4 late, never all six: finding better gear stays worth it. The numbers: node tests/_shardsim.js */
+var HSH={1:1,2:2,3:3,5:4},HSH_CAP=10;
+function shMul(L){return 1+Math.max(0,L-10)/89*9;}
+function habCap(){return Math.round(HSH_CAP*shMul(lvl()));}
+function habSh(q){return Math.max(1,Math.round((HSH[q.effort]||1)*shMul(lvl())));}
+function habShDay(){var t=today();return state.quests.reduce(function(n,q){return n+(q.kind==='daily'&&q.lastDone===t?q.lastSh|0:0);},0);} /* what his habits gave today */
+function habPay(q){var n=Math.min(habSh(q),Math.max(0,habCap()-(habShDay()-(q.lastSh|0))));q.lastSh=n;state.shards=shHave(0)+n;return n;}
 function toggleRec(id){var q=byId(id);if(!q)return;sfzProcess();var mc=q.kind==='monthly'&&q.lock&&monthChest(today().slice(0,7)).tick;
   if(lockOn(q)){toast('Locked: '+lockInfo(q).msg);return;}
-  if(isDone(q)){award(potSk(q,qStats(q)),-potBack(q,q.lastXp),'Undid: '+q.title);state.gold=Math.max(0,state.gold-(q.lastGold||0));q.lastGold=0;
+  if(isDone(q)){award(potSk(q,qStats(q)),-potBack(q,q.lastXp),'Undid: '+q.title);state.gold=Math.max(0,state.gold-(q.lastGold||0));q.lastGold=0;state.shards=Math.max(0,shHave(0)-(q.lastSh|0));q.lastSh=0;
     if(q.undo&&q.undo.day===q.lastDone){q.streak=q.undo.streak;q.lastDone=q.undo.lastDone;q.graceAt=q.undo.graceAt;q.undo=null;}else{q.streak=Math.max(0,q.streak-1);q.lastDone=q.streak>0?prevOf(q):null;}q.lastXp=0;state.totalCompleted=Math.max(0,state.totalCompleted-1);actRemove('q'+q.id);}
   else{var sst=q.kind==='daily'?streakState(q):null,ns=(q.kind==='daily'?(sst.alive?q.streak:0):(q.lastDone===prevOf(q)?q.streak:0))+1;
     if(q.kind==='daily'){q.undo={day:keyFor('daily'),streak:q.streak,lastDone:q.lastDone,graceAt:q.graceAt||null};if(sst.grace)q.graceAt=sst.missed;}
     var xp=potTake(q,Math.round(unit(q)*(1+Math.min(ns-1,5)*0.1)*100)/100,BIG[q.kind],qStats(q));
-    q.streak=ns;q.lastDone=keyFor(q.kind);q.lastXp=xp;q.lastGold=goldFor(xp);state.gold+=q.lastGold;state.totalCompleted++;if(q.kind==='daily')state.bestStreak=Math.max(state.bestStreak||0,ns);award(qStats(q),xp,q.title);actAdd(q.kind==='daily'?'habit':'goal','q'+q.id,q.title,xp,qStats(q).join(','),q.kind);}
+    q.streak=ns;q.lastDone=keyFor(q.kind);q.lastXp=xp;q.lastGold=goldFor(xp);state.gold+=q.lastGold;state.totalCompleted++;if(q.kind==='daily')state.bestStreak=Math.max(state.bestStreak||0,ns);var hsN=0;if(q.kind==='daily')hsN=habPay(q);award(qStats(q),xp,q.title,hsN);actAdd(q.kind==='daily'?'habit':'goal','q'+q.id,q.title,xp,qStats(q).join(','),q.kind);}
   if(typeof juiceTick==='function')juiceTick('q'+q.id,isDone(q),q.lastXp,q.kind==='daily');state=FEAT.recordDay(state,today());commit();if(mc&&monthChest(today().slice(0,7)).eligible)toast('Your monthly chest is unlocked!',true);}
 function masterXp(q,ag){return Math.round(unit(q)*Math.min(ag.days,HABIT_DAYS)/6.6);}
 function masterHabit(id){var q=byId(id);if(!q||q.kind!=='daily')return;var ag=habitAge(q),xp=potTake({},masterXp(q,ag),true);

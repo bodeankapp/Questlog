@@ -19,7 +19,7 @@ var INTRO={
     'A first win pays XP, gold and a chest with gear. Each of the nine big bosses drops a key piece. The whole key wakes the Warden of the door on the roof, at level 99. Beat him and the next realm opens.']},
   hero:{t:'Your hero',b:[
     'Tap a gear slot to swap what you\'re wearing. When you compare, green is better and red is worse. A green level number means there is something better in Storage. Chests and boss wins drop loot into Storage. Level and Upgrade show what you gain before you pay.',
-    'Skills grow from the habits you tag with them. Shards make your gear stronger: tap a piece you wear and put them in. You get them from tasks, chests and from breaking gear you do not need. The better kinds come from Ultras, Mythics and the bigger chests, and in Storage you can change '+CONV[0]+' basic shards into 1 ultra, or '+CONV[1]+' ultra into 1 mythic. Your companion gives a bonus.']},
+    'Skills grow from the habits you tag with them. Shards make your gear stronger: tap a piece you wear and put them in. You get them from habits, tasks, chests and from breaking gear you do not need. The better kinds come from Ultras, Mythics and the bigger chests, and in Storage you can change '+CONV[0]+' basic shards into 1 ultra, or '+CONV[1]+' ultra into 1 mythic. Your companion gives a bonus.']},
   shop:{t:'The Shop',b:[
     'Spend gold on gear, potions and shards. You earn gold with habits, quests, chests and bosses.',
     'Gear changes every day, shards restock every Monday.',
@@ -67,7 +67,7 @@ var GUIDE_RULES=[
     'Everything you finish pays, always. On a monster day the extra XP counts for a little less, so marking it all Epic is no shortcut. Showing up tomorrow is.',
     'Three or more habits today? Finish them all for a perfect day, and the chest on your progress bar opens right away. One a day.',
     'The daily bounty on Home is one small goal from what you already planned. Finish it for a small chest with gold and shards, more as you level up. Miss it and nothing happens.',
-    'Gold comes with every bit of XP. Tasks and events also drop shards, with a daily limit.']],
+    'Gold comes with every bit of XP. Habits give shards too: the harder the habit and the higher your level, the more, up to a limit a day. Tasks and events also drop some.']],
   ['Streaks',[
     'Your daily streak grows on the first open of each day. One missed day will not end it, once every '+GRACE_GAP+' days. Two becomes a habit.',
     'You get a small daily chest just for opening Herobit. After 7, 14 and 30 days in a row you get a special one, and they keep coming. The longer the streak, the better the chest.',
@@ -106,7 +106,7 @@ var TIP_MAX=3,TIPS={
   /* the first habit he makes himself: the whole form, one thing at a time */
   habit:[
     ['#f-title','Name it','Say exactly what you will do. Not "Get fit", but "Walk for 10 min".'],
-    ['#f-eff','How hard is it?','Harder habits give more XP. Start easy, you can always go up.'],
+    ['#f-eff','How hard is it?','Harder habits give more XP and shards. Start easy, you can always go up.','habsh'],
     ['#days-wrap','Pick your days','Tap the days it should come back. Tap none and it comes back every day. A time is up to you.'],
     ['#f-sk','What does it train?','These skills grow each time you tick it. Pick up to three.'],
     ['#f-sub','Add it, done!','Tick it on Home for XP and gold. Want a timer or a lock on it? Look in More options.']],

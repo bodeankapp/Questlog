@@ -11,8 +11,8 @@ function run({days,sets,seed,xp=150,tasks=8}){const rng=BOSS.makeRng(seed),P={xp
   const put=it=>{const s=slot(it),l=L(),c=P.eq[s];if(!c||LOOT.itemScore(res(it,l))>LOOT.itemScore(res(c,l))){if(c)P.bag.push(c);P.eq[s]=it;}else P.bag.push(it);};
   const find=z=>{const w=SETS.LIST[z].w;return Object.keys(w).filter(k=>w[k]==='find')[0];},mine=(z,s)=>all().some(r=>r.set===SETS.LIST[z].id&&r.slot===s);
   const piece=(z,s)=>{put(SETS.make(SETS.LIST[z].id,s,SETS.level(L()),rng));if(!SETS.missing(SETS.LIST[z].id,all()).length)P.done[SETS.LIST[z].id]=P.day;};
-  /* shards, app-hunt.js: every shard is gear XP, a level of gear costs 20 times his own. Two thirds go into levels, the rest is for upgrades; the lowest piece first */
-  const need=L=>(BOSS.cumXp(L+1)-BOSS.cumXp(L))*20,melt=()=>{const l=L();P.gx=(P.gx||0)+(P.act?tasks:0)*100*.67;P.bag=P.bag.filter(r=>{const n=r.set||r.mythic?0:{common:100,uncommon:200,rare:400,ultra:5000,legendary:30000}[r.rarity]||0;P.gx+=n*.67;return !n;});
+  /* shards, app-hunt.js: every shard is gear XP, a level of gear costs 16 times his own. Two thirds go into levels, the rest is for upgrades; the lowest piece first */
+  const need=L=>(BOSS.cumXp(L+1)-BOSS.cumXp(L))*16,melt=()=>{const l=L();P.gx=(P.gx||0)+(P.act?tasks+xp/14*(1+Math.max(0,l-10)/89*9):0)*100*.67;P.bag=P.bag.filter(r=>{const n=r.set||r.mythic?0:{common:100,uncommon:200,rare:400,ultra:5000,legendary:30000}[r.rarity]||0;P.gx+=n*.67;return !n;});
     if(P.day%7===0)P.gx+=5000*.67;if(P.day%30===0)P.gx+=30000*.67;
     for(let g=0;g<200;g++){const w=Object.values(P.eq).filter(r=>r.set||r.mythic).sort((a,b)=>res(a,l).ilvl-res(b,l).ilvl)[0];if(!w)return;const lv=res(w,l).ilvl,to=Math.min(l,lv+1,w.mythic&&MYTHIC.canPrestige(w)?MYTHIC.capIl()-1:149);if(to<=lv||P.gx<need(lv))return;P.gx-=need(lv);P.ups=(P.ups||0)+1;
       if(w.mythic)w.il=to;else{const n=SETS.make(w.set,w.slot,to,rng);Object.assign(w,{ilvl:n.ilvl,stats:n.stats,perks:n.perks});}}};

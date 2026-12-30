@@ -130,10 +130,10 @@ function hList(id){var d=SETS.get(id),z=SETS.index(id),b=BOSS.BOSSES[z],f=setFlo
    Every shard is worth XP for gear: a basic one 100, an ultra one 1,000, a legendary one 6,000 (GXP). Any shard goes into any piece.
    From one level to the next a piece needs GXN times what the hero himself needs for that level (boss.js), so gear costs grow exactly like his own levels do.
    A piece never passes his level. What the last shard gives too much is not lost: it stays in the piece (r.gx) and counts when he is a level further.
-   Where they come from: 0 basic from tasks, events and common gear, 1 ultra from Ultra gear and weekly chests, 2 legendary from Legendary gear, monthly and boss chests.
+   Where they come from: 0 basic from habits, tasks, events and common gear, 1 ultra from Ultra gear and weekly chests, 2 legendary from Legendary gear, monthly and boss chests.
    They also pay for upgrades (+1 basic, +2 ultra, +3 legendary), Prestige and the hidden piece of a set (HBUY). CONV of one kind melt into 1 of the next.
    Most of what went into a piece comes back when he breaks it. r.iv = shards in it. */
-var BRK={common:[1,0],uncommon:[2,0],rare:[4,0],ultra:[5,1],legendary:[5,2]},GXP=[100,1000,6000],GXN=20,HBUY=15,REFUND=.8,CHSH={week:[1,5],month:[2,5],major:[2,2],echo:[2,2],guard:[2,5]};
+var BRK={common:[1,0],uncommon:[2,0],rare:[4,0],ultra:[5,1],legendary:[5,2]},GXP=[100,1000,6000],GXN=16,HBUY=15,REFUND=.8,CHSH={week:[1,5],month:[2,5],major:[2,2],echo:[2,2],guard:[2,5]};
 function shHave(k){return state[TIERK[k]]|0;}
 function shPay(k,n){if(shHave(k)<n){toast('You need '+n+' '+TIERN[k].toLowerCase()+'.');return false;}state[TIERK[k]]-=n;return true;}
 function shPut(r,k,n){var v=r.iv||[r.inv|0,0,0];delete r.inv;v[k]+=n;r.iv=v;}
