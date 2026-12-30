@@ -134,7 +134,7 @@ var TIP_MAX=3,TIPS={
     ['.hd-store','Storage','Everything you win lands here. The doors next to it open as you level up.']],
   store:[
     ['.stfl','Your loot','Tap a piece to wear, sell or break it. A green number beats what you wear now.'],
-    ['.shb','Your shards','Tap to change basic ones into ultra, and ultra into mythic.'],
+    ['.shb','Your shards','Tap to change basic ones into ultra, and ultra into mythic.','shardbox'],
     ['.sel-h','Spring cleaning','Hold an item, tap the others, then sell or break them together.']],
   sets:[
     ['.st-c','Full sets','Six pieces that belong together. Wear 2, 4 or 6 for a bonus. Tap one to see how to win them.']],
