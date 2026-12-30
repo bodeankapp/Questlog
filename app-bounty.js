@@ -64,14 +64,17 @@ function bountyLine(){var b=state.bounty,t=today(),ev,tx;if(!b)return '';if(b.da
   if(!b.t)return '';ev=bountyEval(b);if(ev.miss||!ev.ok)return '';
   tx=ic('chest')+'<span class="bty-k">Bounty:</span><span class="bty-t'+(b.q?' cut':'')+'">'+bountyText(b,ev)+'</span>'+(ev.need>1?'<span class="bty-n num">'+ev.have+'/'+ev.need+'</span>':'');
   return b.t==='journal'?'<button class="bty" data-act="go" data-id="journal">'+tx+ic('chev')+'</button>':'<div class="bty">'+tx+'</div>';}
-function bountyChests(){var b=state.bounty,t=today();return (b?b.open:[]).map(function(d){return {key:'ch-y'+d,act:'open-bounty',id:d,title:'Bounty chest',sub:d===t?'Small, but it rattles':'From '+dayLabel(d),mods:null,head:'Small but cheerful. A surprise every time.',note:'You get one for finishing the daily bounty on Home.'};});}
+function bountyChests(){var b=state.bounty,t=today();return (b?b.open:[]).map(function(d){return {key:'ch-y'+d,act:'open-bounty',id:d,title:'Bounty chest',sub:d===t?'Small, but it rattles':'From '+dayLabel(d),mods:null,head:'Small but cheerful. It grows with your level.',note:'You get one for finishing the daily bounty on Home.'};});}
+/* what is in it: always gold and always shards, worth more with his level, now and then a potion. A better kind of shard joins in at the level where the Shop starts to sell it (SHSTOCK).
+   Balanced against the perfect day chest: worth it at every level, never worth more. tests/bounty.test.js keeps it there */
+function bountySh(L){if(!unlocked('forge'))return null;var u=L>=SHSTOCK[1].lv,m=L>=SHSTOCK[2].lv,x=Math.random;
+  return [(L<25?2:3)+Math.floor(x()*3),u&&x()<0.28+(L-SHSTOCK[1].lv)*0.006?1:0,m&&x()<0.03?1:0];}
 function openBounty(d){var b=state.bounty,ix=b?b.open.indexOf(d):-1;if(ix<0)return;b.open.splice(ix,1);if(d>b.got)b.got=d;bountyHold();$('#toast').className='toast'; /* nothing over the open chest */
-  var g=chestGold('bounty'),r=Math.random(),ids=[],ex=[],P=state.potions,k=r<0.15?'heal':r<0.25?'power':'';
+  var L=lvl(),g=chestGold('bounty'),r=Math.random(),ex=[],P=state.potions,k=r<0.1?'heal':r<0.15?'power':'',sh=bountySh(L);if(!sh)g=Math.round(g*1.5); /* no use for shards yet: gold instead */
   state.gold+=g;ex.push('+'+g+' gold');
-  if(k&&P[k]<POTMAX){P[k]++;ex.push('+1 '+POTS[k].name.toLowerCase());}
-  else if(r>=0.8){var it=LOOT.rollChest(lvl(),heroStats().luck,null,null,DAYMODS);if(it.rarity==='legendary')state.legendaryFound=true;bagAdd(it);ids.push(itemId(it));}
-  else{var s=2+Math.floor(Math.random()*4);state.shards+=s;ex.push('+'+s+' shards');}
-  ui.modal={type:'loot',ids:ids,title:'Bounty chest',note:ex.join(', ')};commit();}
+  if(sh)sh.forEach(function(n,i){if(!n)return;state[TIERK[i]]=shHave(i)+n;ex.push('+'+n+' '+TIERN[i].toLowerCase().replace(n===1?'shards':'-','shard'));});
+  if(k&&(P[k]|0)<POTMAX){P[k]=(P[k]|0)+1;ex.push('+1 '+POTS[k].name.toLowerCase());}
+  ui.modal={type:'loot',ids:[],title:'Bounty chest',note:ex.join(', ')};commit();}
 
 /* ---------- fired up: +3% attack per thing done today, until midnight. Only in boss fights: the Hero page shows the plain stats ---------- */
 var FIRED={each:3,max:15};

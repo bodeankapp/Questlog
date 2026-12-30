@@ -20,7 +20,7 @@ await p.evaluate(()=>{
   window.setB=o=>{base();Object.assign(state.bounty,{day:today(),t:'',q:'',s:'',n:0,b:0,by:0,keys:[],got:'',open:[]},o);commit();};
   window.B=()=>{const e=bountyEval(state.bounty);return (e.done?'done':e.miss?'missed':'open')+' chests '+state.bounty.open.length;};});
 // picking: 400 players and days, every time of day
-console.log('picks:',await p.evaluate(()=>{const kinds={};let bad=[],same=true;base();const real=Date.now;
+console.log('picks:',await p.evaluate(()=>{const kinds={},draw=render;let bad=[],same=true;render=()=>{};/* 400 drawings of Home prove nothing here */base();const real=Date.now;
   for(let i=0;i<400;i++){base();const bo=state.bounty;if(i%4===0)byId('read').lastDone='2026-12-19';if(i%5===0)state.journal=[{id:'j',date:'2026-12-20',t:1,text:'hello',mood:3,tags:[]}];bo.seed=i+1;bo.t='';bo.last='';bo.open=[];bo.day=today();
     bountyPick(bo);const a=JSON.stringify(bo);bountyPick(bo);if(JSON.stringify(bo)!==a)same=false;kinds[bo.t]=1;
     if(bo.q==='ice'||bo.q==='sat')bad.push('not due '+bo.q);if(bo.t==='first'&&bo.q==='late')bad.push('evening first');if(bo.t==='n'&&bo.n!==2)bad.push('n '+bo.n);
@@ -29,10 +29,10 @@ console.log('picks:',await p.evaluate(()=>{const kinds={};let bad=[],same=true;b
     const tick=id=>{const q=byId(id);if(!isDone(q)){q.lastDone=today();state.activity.push({d:today(),t:Date.now(),k:'habit',key:'q'+id,title:q.title});}};
     if(bo.t==='n')['gym','walk'].forEach(tick);if(bo.q)tick(bo.q);if(bo.t==='skill')dueHabits().filter(q=>qStats(q).indexOf(bo.s)>=0).forEach(q=>tick(q.id));if(bo.t==='journal')state.journal.push({id:'k',date:today(),t:2,text:'x',mood:3,tags:[]});
     if(!bountyEval(bo).done)bad.push('cannot finish '+bo.t);}
-  return Object.keys(kinds).sort().join(',')+' | same every time: '+same+' | problems: '+(bad.slice(0,4).join(';')||'none');}));
+  render=draw;render();return Object.keys(kinds).sort().join(',')+' | same every time: '+same+' | problems: '+(bad.slice(0,4).join(';')||'none');}));
 console.log('nothing due:',await p.evaluate(()=>{const f=[];base();state.quests=[H('sat','Long run','body',{days:[6]})];state.bounty.t='';bountySync(true);f.push(state.bounty.t||'none');
   state.tasks=[{id:'t1',title:'Call the bank',date:today(),done:false,subs:[]}];bountySync(true);f.push(state.bounty.t);state.bounty.t='';state.tasks=[];state.journal=[{id:'j',date:'2026-12-20',t:1,text:'hello',mood:3,tags:[]}];bountySync(true);f.push(state.bounty.t);return f.join(' ');}));
-console.log('not the same kind twice:',await p.evaluate(()=>{let ok=true;for(let i=1;i<60;i++){base();state.bounty.seed=i;state.bounty.last='n';bountyPick(state.bounty);if(state.bounty.t==='n')ok=false;}return ok;}));
+console.log('not the same kind twice:',await p.evaluate(()=>{const draw=render;render=()=>{};let ok=true;for(let i=1;i<60;i++){base();state.bounty.seed=i;state.bounty.last='n';bountyPick(state.bounty);if(state.bounty.t==='n')ok=false;}render=draw;render();return ok;}));
 // any 2 before 12:00: progress, undo, redo, chest
 await p.evaluate(()=>setB({t:'n',n:2,by:12}));console.log('line:',await line());await shot('1-open');
 await p.evaluate(()=>toggleRec('gym'));console.log('one done:',await line());
@@ -41,7 +41,7 @@ await p.evaluate(()=>document.querySelector('.todo [data-id="walk"]').click());c
 console.log('undo:',await p.evaluate(()=>{toggleRec('walk');return B();}),'| line',await line());
 await at('2026-12-22T13:00:00');console.log('redo after noon:',await p.evaluate(()=>{toggleRec('walk');return B();}));
 console.log('slider:',await p.evaluate(()=>{window.scrollTo(0,0);const c=bountyChests()[0];return !!document.querySelector('.banner[data-act="open-bounty"]')+' | tells nothing: '+!/gold|item|rare|shard|potion/i.test(c.title+c.sub+c.head+c.note);}));await p.evaluate(()=>window.scrollTo(0,0));await p.screenshot({path:SHOTS+'/bounty-3-banner.png'});
-const g0=await p.evaluate(()=>state.gold);await p.evaluate(()=>{window.rnd=Math.random;Math.random=()=>0.1;document.querySelector('button.bty').click();Math.random=rnd;});await p.waitForTimeout(400);await p.click('#jchest');await p.waitForTimeout(300);await p.evaluate(()=>{if(JC.el)jcEnd();});await p.waitForTimeout(500);/* tap to open, tap to skip */
+const g0=await p.evaluate(()=>state.gold);await p.evaluate(()=>{window.rnd=Math.random;Math.random=()=>0.05;document.querySelector('button.bty').click();Math.random=rnd;});await p.waitForTimeout(400);await p.click('#jchest');await p.waitForTimeout(300);await p.evaluate(()=>{if(JC.el)jcEnd();});await p.waitForTimeout(500);/* tap to open, tap to skip */
 console.log('opened:',await p.evaluate(()=>document.querySelector('.modal').innerText.replace(/\s+/g,' ').trim()),'| gold up:',await p.evaluate(g=>state.gold>g,g0));await p.screenshot({path:SHOTS+'/bounty-4-chest.png'});
 await p.evaluate(()=>{ui.modal=null;render();});await shot('5-collected');
 console.log('farm:',await p.evaluate(()=>{for(let i=0;i<4;i++){toggleRec('walk');toggleRec('walk');toggleRec('gym');toggleRec('gym');}openBounty(today());state.bounty.t='';commit();return state.bounty.open.length+' '+(ui.modal?'opened':'nothing');}),'| line',await line());
@@ -54,6 +54,12 @@ console.log('skill:',await p.evaluate(()=>{setB({t:'skill',s:'body'});const f=[$
 console.log('frozen target:',await p.evaluate(()=>{setB({t:'first',q:'walk'});byId('walk').fz=[{f:today(),t:today()}];commit();return state.bounty.t+' '+(state.bounty.q==='walk')+' '+B();}).then(x=>/ false open chests 0/.test(x)?'swapped':x));
 console.log('chest survives midnight:',await (async()=>{await p.evaluate(()=>{setB({t:'again',q:'read'});toggleRec('read');});await at('2026-12-23T07:00:00');return p.evaluate(()=>{commit();const f=state.bounty.open.join();openBounty('2026-12-22');ui.modal=null;return f+' | today still has its own: '+(state.bounty.got<today()&&state.bounty.day===today()&&!!state.bounty.t);});})());
 console.log('bounty gold random:',await p.evaluate(()=>{const a=[];state.xp=0;for(let i=0;i<400;i++)a.push(chestGold('bounty'));const lo=Math.min(...a),hi=Math.max(...a);return lo>=CHEST_GOLD.bounty[0]&&hi<=CHEST_GOLD.bounty[1]&&hi>lo*1.5;}));
+// what is in it: gold and shards that grow with his level, the better kinds from the level where the Shop sells them, and all in all less than the perfect day chest
+console.log('pay:',await p.evaluate(()=>{const keep=JSON.stringify(state),c=commit,hd=bountyHold,n=1500,w=[1,10,60],say=new Set();commit=bountyHold=()=>{};state.opn=null;let last=0,up=true,under=true,shown=true,used=[];
+  for(const L of [5,15,30,45,60,80,99]){state.xp=BOSS.cumXp(L);let g=0,e=0;const k=[0,0,0];for(let i=0;i<n;i++){state.gold=state.shards=state.shards2=state.shards3=0;state.potions={heal:0,power:0};state.bounty.open=['2026-01-01'];const b=state.inventory.length;openBounty('2026-01-01');if(!/^\+\d+ gold/.test(ui.modal.note)||unlocked('forge')!==/\+\d+ basic shards/.test(ui.modal.note)||state.inventory.length!==b)shown=false;g+=state.gold;[0,1,2].forEach(j=>{k[j]+=shHave(j);e+=shHave(j)*w[j];});}
+    const u=shardUnit(),mine=(g+e*u)/n;if(mine<=last)up=false;last=mine;used.push(k.map(x=>x?1:0).join(''));if(unlocked('forge')){let d=0;for(let i=0;i<8000;i++){const x=LOOT.rollChest(L,0,null,null,DAYMODS);d+=chestGold('day');if(x.rarity!=='mythic')brkVal(x).forEach((q,j)=>d+=q*w[j]*u);}if(mine>=d/8000*1.15)under=false;}}
+  state=JSON.parse(keep);commit=c;bountyHold=hd;ui.modal=null;render();return 'grows '+up+' | kinds '+used.join()+' | shown '+shown+' | under the perfect day chest '+under;}));
+await p.evaluate(()=>{state.xp=BOSS.cumXp(45);ui.seenLv=lvl();state.bounty.open=[today()];state.bounty.got='';const r=Math.random;Math.random=()=>0.05;openBounty(today());Math.random=r;});await p.waitForTimeout(400);await p.click('#jchest');await p.waitForTimeout(300);await p.evaluate(()=>{if(JC.el)jcEnd();});await p.waitForTimeout(500);console.log('window at 45:',await p.evaluate(()=>document.querySelector('.modal').innerText.replace(/\s+/g,' ').trim()));await p.screenshot({path:SHOTS+'/bounty-11-pay.png'});await p.evaluate(()=>{ui.modal=null;const e=document.getElementById('lvup');if(e)e.remove();LVHOLD=null;render();});
 // fired up
 await at('2026-12-22T09:00:00');
 console.log('fired:',await p.evaluate(()=>{setB({});state.xp=BOSS.cumXp(6);state.tasks=[1,2,3].map(i=>({id:'t'+i,title:'Task '+i,date:today(),done:false,subs:[]}));commit();const f=[firedUp().pct],a0=fightHero().stats.atk,base0=heroStats().atk;['gym','walk','read'].forEach(toggleRec);f.push(firedUp().pct);window.lv=lvl();

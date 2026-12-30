@@ -66,7 +66,7 @@ var GUIDE_RULES=[
     'Streaks pay extra: +10% XP for every day in a row, up to +50%.',
     'Everything you finish pays, always. On a monster day the extra XP counts for a little less, so marking it all Epic is no shortcut. Showing up tomorrow is.',
     'Three or more habits today? Finish them all for a perfect day, and the chest on your progress bar opens right away. One a day.',
-    'The daily bounty on Home is one small goal from what you already planned. Finish it for a small chest. Miss it and nothing happens.',
+    'The daily bounty on Home is one small goal from what you already planned. Finish it for a small chest with gold and shards, more as you level up. Miss it and nothing happens.',
     'Gold comes with every bit of XP. Tasks and events also drop shards, with a daily limit.']],
   ['Streaks',[
     'Your daily streak grows on the first open of each day. One missed day will not end it, once every '+GRACE_GAP+' days. Two becomes a habit.',
