@@ -32,22 +32,24 @@ function eventForm(){var f=ui.evForm,e=f.id?state.events.filter(function(x){retu
 function selO(l,v){return l.map(function(o){return '<option value="'+o[0]+'"'+(String(o[0])===String(v)?' selected':'')+'>'+o[1]+'</option>';}).join('');}
 function daysPick(q,kind){var cur=q&&Array.isArray(q.days)?q.days:[];return '<div class="f" id="days-wrap" style="margin-bottom:12px"'+(kind==='daily'?'':' hidden')+'><span class="cap">Repeat on (none = every day)</span><div class="chips wkd" role="group" aria-label="Days">'+DAYORD.map(function(i){return '<label class="skillpick"><input type="checkbox" name="days" value="'+i+'"'+(cur.indexOf(i)>=0?' checked':'')+'><span>'+DAYN[i]+'</span></label>';}).join('')+'</div></div>';}
 function skillPick(q){var cur=q?qStats(q):['mind'];return '<div class="f" id="f-sk" style="margin-bottom:12px"><span class="cap">Skills (up to 3)</span><div class="chips wkd five" role="group" aria-label="Skills">'+STATS.map(function(t){return '<label class="skillpick"><input type="checkbox" name="stats" value="'+t[0]+'"'+(cur.indexOf(t[0])>=0?' checked':'')+'><span>'+t[1]+'</span></label>';}).join('')+'</div></div>';}
-function reqHtml(q,kind){var all=((q&&q.lock&&LOCKN[q.kind])?[{t:'perfect'}]:[]).concat((q&&q.req)||[]),i,h='',hab=state.quests.filter(function(x){return CAD[x.kind]&&(!q||x.id!==q.id);}).map(function(x){return [x.id,x.title+' ('+x.kind+')'];}),
+function reqHtml(q,kind){var all=((q&&q.lock&&LOCKN[q.kind])?[{t:'perfect'}]:[]).concat(((q&&q.req)||[]).map(function(r){return r.a===WOREQ?{t:'work',n:r.n}:r;})),i,h='',hab=state.quests.filter(function(x){return CAD[x.kind]&&(!q||x.id!==q.id);}).map(function(x){return [x.id,x.title+' ('+x.kind+')'];}),
     oth=state.quests.filter(function(x){return !q||x.id!==q.id;}).map(function(x){return [x.id,x.title+' ('+x.kind+')'];});
   function dv(ts){if(!ts)return '';var d=new Date(ts-new Date(ts).getTimezoneOffset()*60000);return d.toISOString().slice(0,16);}
   for(i=0;i<3;i++){var r=all[i]||{t:'none'};
     h+='<div class="req" data-i="'+i+'"><select name="rt'+i+'" data-req="'+i+'" aria-label="Requirement '+(i+1)+'">'+selO(REQT,r.t)+'</select>'+
      '<div class="rp small muted" data-t="perfect" hidden></div>'+
      '<div class="rp" data-t="count" hidden><select name="ra'+i+'" aria-label="Which habit">'+selO([['any','Any daily habit']].concat(hab),r.a||'any')+'</select><input type="number" name="rn'+i+'" min="1" max="999" value="'+(r.n||3)+'" aria-label="How many times"></div>'+
+     '<div class="rp" data-t="work" hidden><input type="number" name="rw'+i+'" min="1" max="365" value="'+(r.t==='work'?r.n:kind==='daily'?1:kind==='monthly'?12:kind==='yearly'?100:3)+'" aria-label="How many workouts"><span class="small muted"></span></div>'+
      '<div class="rp" data-t="after" hidden><select name="rq'+i+'" aria-label="Which quest">'+selO(oth,r.id)+'</select></div>'+
      '<div class="rp" data-t="date" hidden><input type="datetime-local" name="rd'+i+'" value="'+dv(r.ts)+'" aria-label="Not before"></div>'+
      '<div class="rp" data-t="streak" hidden><select name="rh'+i+'" aria-label="Which habit">'+selO(hab,r.id)+'</select><input type="number" name="rk'+i+'" min="1" max="999" value="'+(r.t==='streak'?r.n:7)+'" aria-label="Streak length"></div></div>';}
   return '<div class="f" id="req-wrap"><span class="cap">Hard lock</span><p class="small muted" style="margin:2px 0 8px">It cannot be ticked or claimed until every requirement you pick is met. Up to 3.</p>'+h+'</div>';}
-function reqVis(f,kind){var i,t;for(i=0;i<3;i++){var sel=f.elements['rt'+i];if(!sel)continue;t=sel.value;[].slice.call(f.querySelectorAll('.req[data-i="'+i+'"] .rp')).forEach(function(p){p.hidden=p.dataset.t!==t;if(p.dataset.t==='perfect')p.textContent=LOCKN[kind]?'Locked until '+LOCKN[kind][0]+' '+LOCKN[kind][1]+' '+PTXT[kind]+'.':'Only works for weekly, monthly and yearly goals.';});}}
+function reqVis(f,kind){var i,t;for(i=0;i<3;i++){var sel=f.elements['rt'+i];if(!sel)continue;t=sel.value;[].slice.call(f.querySelectorAll('.req[data-i="'+i+'"] .rp')).forEach(function(p){p.hidden=p.dataset.t!==t;if(p.dataset.t==='perfect')p.textContent=LOCKN[kind]?'Locked until '+LOCKN[kind][0]+' '+LOCKN[kind][1]+' '+PTXT[kind]+'.':'Only works for weekly, monthly and yearly goals.';if(p.dataset.t==='work')p.lastChild.textContent='Workouts '+(PTXT[kind]||'in total')+'. The ones you finish in More \u203a Tools \u203a Workouts count.';});}}
 function readReq(f,kind){var out={lock:false,req:[]},i,t,v=function(n){return f.elements[n]?f.elements[n].value:'';};
   for(i=0;i<3;i++){t=v('rt'+i);
     if(t==='perfect'){if(LOCKN[kind])out.lock=true;}
     else if(t==='count')out.req.push({t:'count',a:v('ra'+i)||'any',n:Math.max(1,Math.min(999,+v('rn'+i)||1))});
+    else if(t==='work')out.req.push({t:'count',a:WOREQ,n:Math.max(1,Math.min(365,Math.round(+v('rw'+i))||1))});
     else if(t==='after'&&v('rq'+i))out.req.push({t:'after',id:v('rq'+i)});
     else if(t==='date'&&v('rd'+i)){var ts=new Date(v('rd'+i)).getTime();if(ts)out.req.push({t:'date',ts:ts});}
     else if(t==='streak'&&v('rh'+i))out.req.push({t:'streak',id:v('rh'+i),n:Math.max(1,Math.min(999,+v('rk'+i)||1))});}

@@ -101,7 +101,7 @@ function woPlan(){var w=wo(),t=today(),mon=monday(),wk=woWeek(mon),n=wk.length,v
   if(!go&&any){var done=wk.some(function(h){return h.d===t;}),nx=null;for(i=1;i<=7&&!nx;i++)w.p.forEach(function(p){if(!nx&&p.d.indexOf((td+i)%7)>=0)nx=[p,(td+i)%7,i];});
     go='<p class="wo-rest">'+(done?'Done for today.':'Nothing planned today.')+(nx?' Next: <b>'+esc(nx[0].n)+'</b> '+(nx[2]===1?'tomorrow':'on '+WODL[nx[1]])+'.':'')+'</p>';}
   return '<div class="card wo-wk"><div class="wo-days">'+cells+'</div>'+(any||n?'':'<p class="small muted wo-tip">Tap a day to plan a workout on it.</p>')+
-    '<button class="wo-goal" data-act="wo-set"><span class="row sp"><b>'+(n>=w.g?'Goal reached: '+woPl(n,'workout'):n+' of '+woPl(w.g,'workout'))+'</b><span class="small muted num">'+(v>0?woVolT(v)+' lifted':'')+'</span></span><span class="bar"><i style="width:'+Math.min(100,Math.round(100*n/w.g))+'%"></i></span></button></div>'+
+    '<button class="wo-goal" data-act="wo-set"><span class="row sp"><b>'+(n>=w.g?'Goal reached: '+woPl(n,'workout'):n+' of '+woPl(w.g,'workout'))+'</b><span class="small muted num">'+(v>0?woVolT(v)+' lifted':'')+'</span></span><span class="bar"><i style="width:'+Math.min(100,Math.round(100*n/w.g))+'%"></i></span></button>'+woGoals().map(woGoalRow).join('')+'</div>'+
    (go?'<div class="wo-go">'+go+'</div>':'')+
    '<div class="sech"><span class="cap">My workouts</span><button class="linkb" data-act="wo-new">+ New</button></div>'+
    (w.p.length?'<div class="card wo-ls">'+w.p.map(function(p){return '<div class="wo-p"><button data-act="wo-edit" data-id="'+p.id+'" aria-label="Change '+esc(p.n)+'"><b>'+esc(p.n)+'</b><span class="small muted">'+woPl(p.x.length,'exercise')+(p.d.length?' · '+p.d.map(function(d){return WOD[d];}).join(', '):'')+'</span></button>'+(w.c||!p.x.length?'':'<button class="btn sm" data-act="wo-start" data-id="'+p.id+'" aria-label="Start '+esc(p.n)+'">Start</button>')+'</div>';}).join('')+'</div>':'<p class="small muted">No workouts yet. Tap New to make one.</p>')+
@@ -173,11 +173,11 @@ SHEETS.wo=function(m){var w=wo(),k=m.k;
      (o?'<div class="wo-ac">'+A('wo-up','Move up',m.x<1)+A('wo-dn','Move down',m.x>=o.x.length-1)+A('wo-sw','Swap exercise')+(ui.wv==='edit'?'':A('wo-rs','Remove last set',o.x[m.x]&&o.x[m.x].s.length<2))+'<button class="btn dng" data-act="wo-rx" data-x="'+m.x+'">Remove exercise</button></div>':'');}
   if(k==='fin'){var t=woTicks(w.c||{x:[]}),q=m.q&&byId(m.q),left=t[1]-t[0];if(!w.c)return '';
     return woShH('Finish workout?')+(left?'<p class="is-n">'+(left===1?'1 set is not ticked. It':left+' sets are not ticked. They')+' will not be saved.</p>':'')+
-     (q?'<p class="wo-hq"><b>'+esc(q.title)+'</b> is on your list today. Was this it?</p><button class="btn pri full" data-act="wo-end" data-id="'+q.id+'">Yes, tick it too</button><button class="btn full" data-act="wo-end" data-id="">No, that is something else</button>':'<button class="btn pri full" data-act="wo-end" data-id="">Finish</button><button class="btn full" data-act="close">Keep going</button>');}
+     (q&&woReq(q)?'<p class="wo-hq">With this workout you can tick off <b>'+esc(q.title)+'</b>.</p><button class="btn pri full" data-act="wo-end" data-id="'+q.id+'">Finish and tick it</button><button class="btn full" data-act="wo-end" data-id="">Only finish</button>':q?'<p class="wo-hq"><b>'+esc(q.title)+'</b> is on your list today. Was this it?</p><button class="btn pri full" data-act="wo-end" data-id="'+q.id+'">Yes, tick it too</button><button class="btn full" data-act="wo-end" data-id="">No, that is something else</button>':'<button class="btn pri full" data-act="wo-end" data-id="">Finish</button><button class="btn full" data-act="close">Keep going</button>');}
   if(k==='sum'){var s=m.s,h=w.h.filter(function(x){return x.id===s.id;})[0];if(!h)return '';var v=woVol(h),n=woWeek(FEAT.mondayOf(h.d)).length;
     return woShH(h.n+' done')+'<div class="wo-sm">'+[[woSets(h),woSets(h)===1?'set':'sets']].concat(v>0?[[fmtN(woShow(v)),woU()+' lifted']]:[]).concat(h.m?[[h.m,'min']]:[]).map(function(x){return '<div><b class="num">'+x[0]+'</b><span>'+x[1]+'</span></div>';}).join('')+'</div>'+
      (s.pr.length?'<h3>New best</h3><ul class="wo-pl">'+s.pr.map(function(p){return '<li>'+ic('trophy')+'<span><b>'+esc(p[0])+'</b><br>'+woSetT(p[0],p[1],p[2])+'</span></li>';}).join('')+'</ul>':'')+
-     '<p class="wo-xp">'+s.xp+'</p><p class="is-n">'+(n>=w.g?'Weekly goal reached: '+n+' of '+w.g+'.':n+' of '+woPl(w.g,'workout')+' this week.')+'</p><button class="btn pri full" data-act="close">Done</button>';}
+     '<p class="wo-xp">'+s.xp+'</p><p class="is-n">'+(n>=w.g?'Weekly goal reached: '+n+' of '+w.g+'.':n+' of '+woPl(w.g,'workout')+' this week.')+'</p>'+woGoals().map(woGoalRow).join('')+'<button class="btn pri full" data-act="close">Done</button>';}
   return '';};
 
 /* ---------- start, finish, XP ---------- */
@@ -185,8 +185,14 @@ function woStart(id){var w=wo(),p=id?woPreset(id):null;ui.wt='plan';if(w.c){ui.w
   w.c={id:'w'+rid(),d:today(),n:p?p.n:'Workout',p:p?p.id:'',t:Date.now(),e:0,x:p?p.x.map(function(x){return woMk(x[0],x[1],x[2]);}):[]};ui.wv='log';ui.woAt=null;woSave();}
 /* a habit or quest step for training on today's list: ticking that is the reward then, so nothing is paid twice */
 var WOH=/\b(gym|train(ing|en)?|work ?-?outs?|lift(ing)?|weights|strength|exercise|sports?|fitness|crossfit|sporten|sportschool|krachttraining|move for|get moving)\b/i;
-function woHabits(){var c=advRuns().filter(function(x){return /^(strong|train12|pullup)$/.test(x.bp);})[0],tr=!!c;return state.quests.filter(function(q){return q.kind==='daily'&&(dueToday(q)||isDone(q))&&qStats(q).indexOf('body')>=0&&(WOH.test(q.title)||(tr&&advOf(q)===c));});}
-function woFinAsk(){var c=wo().c,t=woTicks(c),h=woHabits(),paid=wo().xd===today(),q=paid||h.some(isDone)?null:h.filter(function(x){return !isDone(x)&&!lockOn(x);})[0];
+function woHabits(){var c=advRuns().filter(function(x){return /^(strong|train12|pullup)$/.test(x.bp);})[0],tr=!!c;return state.quests.filter(function(q){return q.kind==='daily'&&(dueToday(q)||isDone(q))&&(!!woReq(q)||qStats(q).indexOf('body')>=0&&(WOH.test(q.title)||(tr&&advOf(q)===c)));});}
+/* habits and goals that count workouts (Hard lock, app-state.js). While such a habit is open today the workout itself pays nothing: the habit does, once */
+function woOpenHab(){return state.quests.filter(function(q){return q.kind==='daily'&&woReq(q)&&dueToday(q)&&!isDone(q);})[0];}
+function woGoals(){return state.quests.filter(function(q){return CAD[q.kind]&&q.kind!=='daily'&&woReq(q);});}
+function woGoalRow(q){var r=woReq(q),n=Math.min(woCountFor(q),r.n),ok=!isDone(q)&&!lockOn(q);
+  return '<div class="wo-gl"><span><b>'+esc(q.title)+'</b><span class="small muted">'+(isDone(q)?'Ticked off':n+' of '+r.n+' '+PTXT[q.kind])+'</span></span>'+(ok?'<button class="btn sm" data-act="wo-gt" data-id="'+q.id+'" aria-label="Tick off '+esc(q.title)+'">Tick it off</button>':isDone(q)?ic('check'):'')+'</div>';}
+function woFinAsk(){var c=wo().c,t=woTicks(c),h=woHabits(),paid=wo().xd===today(),q=null;
+  WOPLUS=c.d;try{if(!paid&&!h.some(isDone)){q=h.filter(function(x){return !isDone(x)&&!lockOn(x);});q=q.filter(woReq)[0]||q[0];}}finally{WOPLUS='';}
   if(!t[0]){toast('Tick a set first.');return;}
   if(q||t[1]>t[0]){ui.modal={type:'wo',k:'fin',id:'fin',q:q?q.id:null};render();}else woEnd('');}
 function woFlat(x){var f=[];x.s.forEach(function(s){if(s[2]&&s[1]>0)f.push(s[0]||0,s[1]);});return [x.n,f];}
@@ -196,9 +202,10 @@ function woJoin(l){var o=[],at={};l.forEach(function(x){var k=x[0].toLowerCase()
 function woEnd(qid){var w=wo(),c=w.c;if(!c)return;var h={id:c.id,d:c.d,n:c.n,p:c.p,m:Math.min(600,Math.max(1,Math.round(((c.e||Date.now())-c.t)/6e4))),x:woJoin(c.x.map(woFlat))};if(!h.x.length){toast('Fill in the reps of a set first.');return;}
   var pr=woPrs(h),n=woSets(h),t=today(),q=qid&&byId(qid),dn=woHabits().filter(isDone)[0],s={id:h.id,pr:pr,xp:''};if(pr.length)h.b=pr.length;
   w.h.push(h);woTrim(w);delete w.c;ui.wv='home';ui.wt='plan';ui.woAt=null;ui.modal={type:'wo',k:'sum',id:h.id,s:s};window.scrollTo(0,0);
-  if(q&&!isDone(q)){s.xp='<b>'+esc(q.title)+'</b> is ticked too.';w.xd=t;toggleRec(q.id);return;} /* pays, saves and draws */
+  if(q&&!isDone(q)&&!lockOn(q)){s.xp='<b>'+esc(q.title)+'</b> is ticked too.';w.xd=t;toggleRec(q.id);return;} /* pays, saves and draws */
   if(w.xd===t)s.xp='You already got your workout XP today.';
   else if(dn)s.xp='<b>'+esc(dn.title)+'</b> already paid the XP today.';
+  else if((dn=woOpenHab()))s.xp='<b>'+esc(dn.title)+'</b> gives the XP today, once you tick it.';
   else if(n<3)s.xp='A workout gives XP from 3 sets.';
   else{ /* like a habit of that length: up to 10 minutes Easy, longer Medium (about 3 minutes a set) */
     var o={},L=lvl(),xp=potTake(o,UNIT.daily*(n<4?1:2)*cbm('xp'),false,['body']),g=goldFor(xp);state.gold+=g;state.totalCompleted++;w.xd=t;w.pay={d:t,id:h.id,px:o.px,xp:xp,g:g};
@@ -255,6 +262,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-act]
   /* the end */
   else if(a==='wo-fin')woFinAsk();
   else if(a==='wo-end')woEnd(id);
+  else if(a==='wo-gt'){o=byId(id);if(o&&!isDone(o))toggleRec(id);}
   else if(a==='wo-drop'){delete w.c;woSave();woTo('home');}
   /* a finished workout */
   else if(a==='wo-past'){t=w.h.filter(function(x){return x.id===id;})[0];if(!t)return;ui.woPast={id:t.id,d:t.d,n:t.n,x:t.x.map(function(x){var s=[],i;for(i=0;i<x[1].length;i+=2)s.push([x[1][i],x[1][i+1],1]);return {n:x[0],s:s};})};woTo('past');}

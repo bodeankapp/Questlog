@@ -1232,6 +1232,7 @@ body.s3-on .jc{background:radial-gradient(90% 60% at 50% 45%,rgba(24,16,58,.62),
 .wo-d.td>span{color:var(--accent-ink);background:var(--accent);border-radius:99px;padding:0 7px}.wo-d:not(.td)>span{padding:0 7px}.wo-d:is(.pl,.ok):not(.old) em,.wo-d.ok em{color:var(--fg)}
 .wo-tip{text-align:center;margin:0 0 6px}
 .wo-goal{display:grid;gap:8px;width:calc(100% - 8px);margin:4px 4px 0;padding:12px 4px;border:0;border-top:1px solid var(--line);background:none;text-align:left;cursor:pointer;font-size:calc(15px*var(--uk))}
+.wo-gl{display:flex;align-items:center;gap:10px;min-height:52px;margin:0 8px;padding:6px 0;border-top:1px solid var(--line);font-size:calc(14px*var(--uk))}.wo-gl>span{flex:1;min-width:0;display:grid;gap:2px;overflow-wrap:anywhere}.wo-gl b{font-weight:600}.wo-gl .btn{flex:none;min-height:44px}.wo-gl>svg{width:20px;height:20px;flex:none;color:var(--accent-text)}.bsheet .wo-gl{margin:12px 0 0;border-bottom:1px solid var(--line)}.bsheet .wo-gl+.wo-gl{margin-top:0;border-top:0}.bsheet .wo-gl+.btn{margin-top:16px}
 .wo-go{margin-top:14px}.wo-rest{text-align:center;color:var(--muted);margin:16px 0 0;font-size:calc(15px*var(--uk))}.wo-rest b{color:var(--fg)}
 #app .sech .linkb{padding:0 4px;min-height:44px;font-weight:600;font-size:calc(15px*var(--uk))}
 /* lists */

@@ -76,7 +76,10 @@ var GUIDE_RULES=[
     'You earn a freeze for every '+SFZ_EVERY+' perfect days and can hold '+SFZ_MAX+'.']],
   ['Reminders',[
     'In the Android app you get one reminder a day, and only when you still have habits open.',
-    'Change the time or turn it off in Settings › Daily reminder.']]
+    'Change the time or turn it off in Settings › Daily reminder.']],
+  ['Workouts',[
+    'Want a goal that only counts real training? Make a daily, weekly or monthly goal, open More options and pick "Finish workouts" under Hard lock. You can tick it once you finished that many.',
+    'Every workout in your History counts on its own day, also two on one day. A goal you just tick by hand still works too.']]
 ];
 
 /* the bottom sheet used for notices and lore cards */
@@ -147,7 +150,7 @@ var TIP_MAX=3,TIPS={
   workouts:[
     ['.wo-days','Your week','Tap a day to plan a workout on it. It comes back every week.'],
     ['.seg .sg[data-id="hist"]','Look back','History keeps every workout, Progress shows your best sets. Make your own with + New.'],
-    ['.wo-gear','Your goal','Set how many workouts a week you want.']],
+    ['.wo-gear','Your goal','How many workouts a week. A goal on Home can count them too, with Hard lock.']],
   wolog:[
     ['.wo-r .check','Tick every set','Fill in what you did and tick it. Last shows what you did the time before.'],
     ['.wo-xh','Each exercise','Tap the name to see your progress, swap it or take it out.'],
