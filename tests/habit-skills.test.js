@@ -11,7 +11,7 @@ const { chromium } = require('playwright');
  const sn=()=>p.evaluate(()=>JSON.stringify({xp:window.__ql.state.xp,st:window.__ql.state.stats}));
  console.log('quest skills:',await p.evaluate(()=>window.__ql.state.quests.filter(q=>q.title==='Go to the gym')[0].stats.join('+')));
  console.log('before',await sn());
- await p.click('li.todo:has-text("Go to the gym") .check');await p.waitForTimeout(200);console.log('done  ',await sn());
+ await p.click('li.todo:has-text("Go to the gym") .check');await p.waitForTimeout(200);console.log('done  ',await sn());await p.evaluate(()=>{const d=[...document.querySelectorAll('details.fmore')].find(d=>/Go to the gym/.test(d.textContent));if(d)d.open=true;});await p.waitForTimeout(500);
  await p.click('li.todo:has-text("Go to the gym") .check');await p.waitForTimeout(200);console.log('undone',await sn());
  await p.click('li.todo:has-text("Go to the gym") .more');await p.click('button[data-act=edit]');await p.waitForTimeout(200);
  console.log('edit form checked:',await p.$$eval('input[name=stats]:checked',e=>e.map(x=>x.value).join('+')));
