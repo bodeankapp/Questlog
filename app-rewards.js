@@ -226,7 +226,7 @@ function shardSync(){var w=weekMon(today());if(!state.shardShop||state.shardShop
 function shardUnit(){return Math.max(6,Math.round(7*goldLf()));}
 function shardPrice(i){var u=shardUnit(),p=SHSTOCK[i].n*u*[1,6,32][i];return Math.max(1,Math.round(p*(1-(cB().shop||0)/100)));}
 function buyShard(i){shardSync();var d=SHSTOCK[i];if(!d)return;if(lvl()<d.lv){toast('Unlocks at level '+d.lv);return;}if(state.shardShop.b[i]>=d.max){toast('Sold out until Monday');return;}var p=shardPrice(i);if(state.gold<p){toast('Not enough gold');return;}
-  state.gold-=p;state.shardShop.b[i]++;state[TIERK[i]]+=d.n;toast('+'+d.n+' '+TIERN[i].toLowerCase());commit();}
+  state.gold-=p;state.shardShop.b[i]++;state[TIERK[i]]+=d.n;toast('+'+d.n+' '+TIERN[i].toLowerCase().replace(d.n===1?'shards':'-','shard'));commit();}
 function shardShopHtml(){shardSync();var mon=new Date(weekMon(today())+'T12:00:00');mon.setDate(mon.getDate()+7);var left=Math.max(1,Math.round((mon-new Date())/864e5));
   return '<div class="sech"><span class="cap">Shards</span><span class="cap">restocks Monday, in '+left+(left===1?' day':' days')+'</span></div><div class="stack">'+SHSTOCK.map(function(d,i){var rest=d.max-state.shardShop.b[i],p=shardPrice(i),out=rest<=0,lock=lvl()<d.lv;
     if(lock)return '<div class="card muted"><div class="row sp"><b>'+d.n+' '+TIERN[i].toLowerCase().replace(d.n===1?'shards':'-','shard')+'</b><span class="small num">Unlocks at level '+d.lv+'</span></div></div>';

@@ -137,7 +137,7 @@ var BRK={common:[1,0],uncommon:[2,0],rare:[4,0],ultra:[5,1],legendary:[5,2]},GXP
 function shHave(k){return state[TIERK[k]]|0;}
 function shPay(k,n){if(shHave(k)<n){toast('You need '+n+' '+TIERN[k].toLowerCase()+'.');return false;}state[TIERK[k]]-=n;return true;}
 function shPut(r,k,n){var v=r.iv||[r.inv|0,0,0];delete r.inv;v[k]+=n;r.iv=v;}
-function shTxt(o){return o.map(function(n,k){return n?'+'+n+' '+TIERN[k].split(' ')[0].toLowerCase():'';}).filter(Boolean).join(', ')+' shards';}
+function shTxt(o){return o.map(function(n,k){return n?'+'+n+' '+TIERN[k].split(' ')[0].toLowerCase():'';}).filter(Boolean).join(', ')+(o.reduce(function(a,n){return a+n;},0)===1?' shard':' shards');}
 function shHtml(o){return o.map(function(n,k){return n?'<span class="shn num">'+gemSvg(k,16)+'+'+n+'</span>':'';}).join('');}
 /* chests bring some too: ultra in the weekly one, legendary in the monthly one and from big bosses */
 function chestSh(kind){var c=CHSH[kind];if(!c||!unlocked('forge'))return '';state[TIERK[c[0]]]=shHave(c[0])+c[1];return ', +'+c[1]+' '+TIERN[c[0]].toLowerCase();}

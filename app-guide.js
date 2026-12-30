@@ -18,7 +18,7 @@ var INTRO={
     'Real life counts here: everything you finish today fires you up for +3% attack, up to +15%, until midnight.',
     'A first win pays XP, gold and a chest with gear. Each of the nine big bosses drops a key piece. The whole key wakes the Warden of the door on the roof, at level 99. Beat him and the next realm opens.']},
   hero:{t:'Your hero',b:[
-    'Tap a gear slot to swap what you\'re wearing. When you compare, green is better and red is worse. A green level number means there is something better in Storage. Chests and boss wins drop loot into Storage.',
+    'Tap a gear slot to swap what you\'re wearing. When you compare, green is better and red is worse. A green level number means there is something better in Storage. Chests and boss wins drop loot into Storage. Level and Upgrade show what you gain before you pay.',
     'Skills grow from the habits you tag with them. Shards make your gear stronger: tap a piece you wear and put them in. You get them from tasks, chests and from breaking gear you do not need. The better kinds come from Ultras, Mythics and the bigger chests. Your companion gives a bonus.']},
   shop:{t:'The Shop',b:[
     'Spend gold on gear, potions and shards. You earn gold with habits, quests, chests and bosses.',
