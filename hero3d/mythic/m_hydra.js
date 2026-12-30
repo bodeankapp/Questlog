@@ -3,8 +3,8 @@
 import {THREE,C,rng,geo,plate,gem,mesh,group,place,PI,kit,hull,pipe,lit,light,halo,live,cut,star,paintBy,ramp,grid,blend,lerp,sat,ring,loft} from './g2.js';
 import {fx} from '../fx.js';import {hornOf} from './m_drake.js';
 const G={kind:'metal'};
-/* where a pendant hangs: low on most chest pieces, small and high above the door of the Heartstone */
-export function spot(o,s=1){const c=o.eq&&o.eq.chest,door=c&&/golem/.test(c.id||'');return door?{at:[0,.775,.545],k:.54*s,z:.50}:{at:[0,.575,.51],k:s,z:.49};}
+/* where a pendant hangs: low on most chest pieces, small and high above the door of the Heartstone and the window of the diver */
+export function spot(o,s=1){const c=o.eq&&o.eq.chest,door=c&&/golem|sunk/.test(c.id||'');return door?{at:[0,.775,.545],k:.54*s,z:.50}:{at:[0,.575,.51],k:s,z:.49};}
 /* cord round the neck: list of beads along a curve. bead(i) -> mesh or null */
 export function cord(p,c,c2,{r=.013,n=11,kind='metal',size=.026}={}){const y=p.at[1],z=p.z,P=[[.012,y+.12*p.k,z],[.13,Math.max(y+.12*p.k+.03,.72),z-.035],[.265,.845,.325],[.31,.93,.06],[.17,.985,-.20],[0,1.0,-.27]],V=new THREE.CatmullRomCurve3(P.map(a=>new THREE.Vector3(...a)),false,'centripetal'),L=V.getSpacedPoints(n);
   return [1,-1].flatMap(d=>[mesh(pipe(V.getSpacedPoints(8).map(a=>[d*a.x,a.y,a.z,r]),{n:4}),c,{kind}),...L.slice(1,-1).map((a,i)=>mesh(gem(size*(i%3===1?1.25:.85),1),i%3===1?c2:c,{kind:i%3===1?'glow':kind,at:[d*a.x,a.y,a.z],seed:i}))]);}

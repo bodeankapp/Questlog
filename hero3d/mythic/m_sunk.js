@@ -1,7 +1,7 @@
-/* Anchor Cut Free: a golden anchor, one arm broken off; deep-sea glass has grown into the break. The cut chain still floats around him, on a ring of water.
+/* Anchor Cut Free: a golden anchor, one arm broken off; deep-sea glass has grown into the break. It floats beside his free hand on its own small sea, the cut chain drifts up from it.
    Effect: bubbles rise from the water. */
 import {THREE,C,rng,geo,loft,plate,box,gem,ring,rock,mesh,group,place,PI,kit,pipe,lit,light,halo,live,cut,star,paintBy,ramp,grid,sat} from './g2.js';
-import {spot,cord} from './m_hydra.js';import {fx} from '../fx.js';
+import {fx} from '../fx.js';
 const G={kind:'metal'},S={gold:'#e8b040',gold2:'#b87a26',lo:'#0b4f86',hi:'#4fd6e6',tip:'#e8ffff'};
 /* water is seen through: one shared material */
 let WATER=null;const water=()=>WATER||(WATER=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.80,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));
@@ -14,7 +14,7 @@ export function tide(list,{n=38}={}){const m0=5,tot=list.length*n*(m0-1)*6,A=new
   let o=0;list.forEach((L,li)=>{const C=L.col.map(c=>new THREE.Color(c)),r=rng(li+3);for(let i=0;i<n;i++)for(let k=0;k<m0-1;k++)for(let j=0;j<6;j++){if(j%3===0)L.f=.82+r()*.36;const c=C[k];K[o++]=c.r*L.f;K[o++]=c.g*L.f;K[o++]=c.b*L.f;}});
   lay(0);return {o:m,tick:lay};}
 export const link=(r,c,at,rot,open)=>mesh(ring(r,r*.30,{n:7,m:3,arc:open||PI*2}).scale(.72,1.15,1),c,{...G,at,rot,grad:.1});
-export function build(o){const X=kit(o),p=spot(o,1.08),M=mesh,q=[];X.put('torso',cord(p,S.gold,'#7fe6f0',{size:.028}));
+export function build(o){const X=kit(o),M=mesh,q=[];
   /* anchor: ring, stock, shank, one whole arm; the other is glass */
   q.push(M(ring(.052,.017,{n:9,m:4}),S.gold,{...G,at:[0,.225,0]}),M(loft([{y:-.21,rx:.040,rz:.034},{y:.0,rx:.030,rz:.028},{y:.175,rx:.026,rz:.026}],{n:6}),S.gold,G),M(pipe([[-.155,.105,0,.020],[-.06,.122,0,.024],[.06,.122,0,.024],[.155,.105,0,.020]],{n:6}),S.gold2,G),...[1,-1].map(d=>M(gem(.034,1),S.gold,{...G,at:[d*.168,.103,0]})),
     M(pipe([[.0,-.215,0,.040],[-.10,-.195,0,.038],[-.175,-.120,0,.030],[-.205,-.035,0,.014]],{n:6}),S.gold,G),M(plate([[-.285,-.070],[-.200,.060],[-.120,-.055],[-.190,-.040]].reverse(),.036,{bevel:.010}),S.gold,G),
@@ -23,10 +23,9 @@ export function build(o){const X=kit(o),p=spot(o,1.08),M=mesh,q=[];X.put('torso'
     /* a drop of the deep in the crossing */
     M(cut(star(6,.062,.052),.02,.02),S.gold2,{...G,at:[0,.0,.016]}),lit(rock(.044,3,.05),S.lo,S.tip,{at:[0,0,.044],scale:[1,1.15,.6],spark:.6}),
     halo(.40,'#38c8e0',.26,[0,0,-.03]));
-  const a=live(q,p.at);a.o.scale.setScalar(p.k);X.put('torso',a.o);X.ticks.push(t=>{a.i.rotation.z=.07*Math.sin(t*1.1);});
-  const w=tide([{r:1.0,y:.88,h:.19,w:.16,tilt:[-.17,.10],v:.8,col:['#0a4a86','#1480b4','#46cfe0','#effeff']}]);X.put('root',w.o);X.ticks.push(w.tick);
-  /* the cut chain rides on the water */
-  const L=[];for(let i=0;i<6;i++){const b=.35+i*.105,r=1.02,y=.98-.17*Math.cos(b)*r+.10*Math.sin(b)*r;L.push(link(.062,i%2?S.gold2:S.gold,[Math.sin(b)*r,y+.03*Math.sin(i*1.7),Math.cos(b)*r*.93],[i%2?1.1:.2,b+PI/2,PI/2+.2],i===0||i===5?PI*1.35:0));}
-  const c=live(L);c.o.userData.aura=true;X.put('root',c.o);X.ticks.push(t=>{c.i.position.y=.03*Math.sin(t*1.3);c.i.rotation.y=.35*Math.sin(t*.22);});
-  X.fx('root',fx('bubble',{color:'#d8fcff',color2:'#4fc6de',n:16,pts:Array.from({length:16},(_,i)=>{const b=i*2.4;return [Math.sin(b)*.95,.95,Math.cos(b)*.88];}),size:[.14,.10,.14],speed:.85,scale:1.15,seed:4}));
+  /* the cut chain drifts up out of the ring, its last link is open */
+  [[.02,.315,.2],[.055,.405,1.2],[.045,.500,.4],[.095,.585,1.3],[.150,.655,.7]].forEach(([x,y,r],i)=>q.push(link(.044,i%2?S.gold2:S.gold,[x,y,.02*(i%2)],[0,r,-.25*(i>2)],i===4?PI*1.3:0)));
+  const a=live(q,[.92,1.30,.30]);a.o.scale.setScalar(1.62);a.o.userData.rigid=true;X.put('root',a.o);
+  const w=tide([{r:.205,y:-.17,h:.062,w:.060,tilt:[-.20,.16],v:1.1,col:['#0a4a86','#1480b4','#46cfe0','#effeff']}],{n:22});a.i.add(w.o);X.ticks.push(w.tick,t=>{a.i.rotation.set(0,.45*Math.sin(t*.6),.09*Math.sin(t*1.1));a.i.position.y=.035*Math.sin(t*1.25);});
+  X.fx('root',fx('bubble',{color:'#d8fcff',color2:'#4fc6de',n:7,at:[.95,1.20,.26],size:[.60,.25,.45],speed:.75,scale:.75,seed:4}));
   return X.out([]);}
