@@ -1,19 +1,15 @@
-name: Build Android APK
+name: Android compile check
 # Builds the Android app from the files in this repo on every push to main,
 # and publishes it as the "Herobit test build" release, so the newest APK
 # is always at: https://github.com/bodeankapp/Questlog/releases/latest/download/Herobit.apk
 on:
   workflow_dispatch:
   push:
-    branches: [main]
-    paths-ignore:
-      - 'tests/**'
-      - 'hero3d/**'
-      - '**.md'
+    branches: [apkcheck]
 permissions:
-  contents: write
+  contents: read
 concurrency:
-  group: apk
+  group: apkcheck
   cancel-in-progress: true
 jobs:
   apk:
@@ -119,41 +115,3 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: LifeQuestlog-apk, path: LifeQuestlog.apk }
 
-      - name: Write the release text, and check that every older version can still update itself
-        run: |
-          cat > release.md <<'TXT'
-          Newest test build: app version v${{ steps.ver.outputs.app }}, Android part k${{ steps.ver.outputs.native }}, web sha256 ${{ steps.cap.outputs.websha }}, build ${{ github.run_number }} (commit ${{ github.sha }}).
-
-          How to install on Android:
-          1. Open this page on your phone and tap Herobit.apk.
-          2. When Android asks, allow installs from this source (your browser or Files app).
-          3. Open Herobit. Your data stays on your phone. Back up with Settings > Export, or sign in once accounts are on.
-          4. Optional: Settings > Daily reminder, and long-press your home screen > Widgets > Herobit.
-
-          Updating: the app updates its content by itself. A newer APK is only needed for new Android parts such as the widget: install it over the old one. Your data is kept.
-          TXT
-          node tools/old-apps.mjs --selftest
-          node tools/old-apps.mjs release.md web.zip   # stops here when a phone would get stuck: nothing is published
-
-      - name: Publish the test build
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: apk-latest
-          name: Herobit test build
-          make_latest: true
-          files: |
-            Herobit.apk
-            LifeQuestlog.apk
-            web.zip
-          body_path: release.md
-
-      - name: Let phones fetch only the changed files (branch "live")
-        # when this fails, phones simply take the whole web.zip of the release
-        continue-on-error: true
-        run: |
-          node tools/live.mjs www live ${{ github.sha }} ${{ steps.ver.outputs.app }} ${{ steps.ver.outputs.native }} ${{ steps.cap.outputs.websha }}
-          cd live && git init -q -b live && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A && git commit -qm "v${{ steps.ver.outputs.app }}"
-          cd .. && node tools/live.mjs latest live $(git -C live rev-parse HEAD) && cd live
-          git add -A && git commit -qm "v${{ steps.ver.outputs.app }}: ready"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" live
