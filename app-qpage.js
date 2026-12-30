@@ -88,10 +88,11 @@ function fdMove(els,open,from){els.forEach(function(e){var c=getComputedStyle(e)
 function fdArrow(b){var v=b&&b.querySelector('.fr-ch,.qp-c,.qc-ch,svg:last-of-type');if(v&&!fdOff())v.animate([{rotate:'-180deg'},{rotate:'0deg'}],{duration:FD_IN,easing:'cubic-bezier(.35,0,.2,1)'});}
 function fdShut(els,b,draw){fdMove(els,false);if(b){b.setAttribute('aria-expanded','false');b.classList.remove('on');}FD.t=setTimeout(function(){FD.t=0;draw();},FD_OUT);}
 /* the menus in the window of a piece and of a companion */
-function skTap(id){var P='.modal .sk-p,.modal .cpd-in',all=function(s){return [].slice.call(document.querySelectorAll(s));},up=function(){return ui.modal&&/^e:/.test(ui.modal.id||'')?all('.modal .is-st em.up'):[];},was=ui.sk,p=all(P),from=p[0]?p[0].offsetHeight:0;
+function skTap(id){var P='.modal .sk-p,.modal .cpd-in',all=function(s){return [].slice.call(document.querySelectorAll(s));},was=ui.sk,p=all(P),from=p[0]?p[0].offsetHeight:0;
   if(FD.t){clearTimeout(FD.t);FD.t=0;was='';from=0;}ui.sk=was===id?'':id;if(fdOff())return render();
-  if(!ui.sk)return fdShut(p.concat(was==='up'?up():[]),document.querySelector('.modal .sk-h[data-id="'+id+'"]'),render);
-  render();fdMove(all(P),true,from);if(id==='up')fdMove(up(),true);fdArrow(document.querySelector('.modal .sk-h[data-id="'+id+'"]'));}
+  if(!ui.sk)return fdShut(p,document.querySelector('.modal .sk-h[data-id="'+id+'"]'),render);
+  render();fdMove(all(P),true,from);fdArrow(document.querySelector('.modal .sk-h[data-id="'+id+'"]'));
+  setTimeout(function(){var e=document.querySelector('.modal .sk-p');if(e&&ui.sk===id)e.scrollIntoView({block:'nearest',behavior:'smooth'});},FD_IN+40);} /* a long menu slides up, clear of the buttons at the bottom */
 /* the plain rows (foldRow) and the quest cards on Home */
 function foldTap(id,b){var o=ui.open=ui.open||{},sel='[data-act="fold"][data-id="'+id+'"]',row=b.classList.contains('foldr'),card=b.classList.contains('qc-h')&&b.closest('.qc'),n,h,e,els=[],k,find=function(){return [].filter.call(document.querySelectorAll(sel),function(x){return x.className===b.className;})[0];};
   if(FD.t){clearTimeout(FD.t);FD.t=0;render();b=find()||b;card=card&&b.closest('.qc');}

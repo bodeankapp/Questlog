@@ -319,10 +319,14 @@ function prestigeHtml(r,id){if(!r.mythic)return '';var d=MYTHIC.byId(r.mythic);i
 /* what the next upgrade changes: [[stat, now, then], ..], biggest first */
 function upSteps(r){var n=Math.min(3,r.up|0),L=lvl(),c={},p,a,b;if(n>=3)return [];for(p in r)if(Object.prototype.hasOwnProperty.call(r,p))c[p]=r[p];c.up=n+1;a=resolveItem(r,L).stats;b=resolveItem(c,L).stats;
   return ['atk','def','hp','spd','crit','luck'].filter(function(k){return (b[k]||0)>(a[k]||0)&&statV(k,a[k])!==statV(k,b[k]);}).map(function(k){return [k,a[k],b[k]];});}
-/* TWO MENUS under the stats of a piece: Level and Upgrade, one open at a time. While Upgrade is open the stats show what they become (upTo) */
-function upTo(r){var o={};if(ui.sk==='up'&&unlocked('forge'))upSteps(r).forEach(function(x){o[x[0]]=x[2];});return o;}
+/* the same for one more level */
+function lvSteps(r){var L=lvl(),lv=meltLv(r),a,b;if(lv>=upCap(r))return [];a=resolveItem(r,L).stats;b=resolveItem(lupMade(r,lv+1),L).stats;return SK.filter(function(k){return (b[k]||0)>(a[k]||0);}).map(function(k){return [k,a[k],b[k]];});}
+/* what he gets, before he pays: Attack 120 -> 134 +14, one line per stat. Small steps in crit and luck get a decimal more, so they never look like nothing */
+function gainHtml(t,l){if(!l.length)return '';var f=function(k,v,fine){return fine?(k==='spd'?Math.round(v*10000)/100:Math.round(v*100)/100)+'%':statV(k,v);};
+  return '<div class="gn"><p>'+t+'</p>'+l.map(function(x){var k=x[0],d=x[2]-x[1],fine=!/^(atk|def|hp)$/.test(k)&&(statV(k,x[1])===statV(k,x[2])||statV(k,d)==='0%');return '<div>'+stI(k)+'<span>'+STN[k]+'</span><b class="num">'+f(k,x[1],fine)+' \u2192 '+f(k,x[2],fine)+'</b><em class="num">+'+f(k,d,fine)+'</em></div>';}).join('')+'</div>';}
+/* TWO MENUS under the stats of a piece: Level and Upgrade, one open at a time. Each says first what it gives (gainHtml) */
 function upHtml(r,id){var n=Math.min(3,r.up|0),p=n<3?upPlan(r):null;
-  return (n>=3?'<p class="sk-d">Fully upgraded.</p>':'<button class="btn full sk-u'+(p?' pri':'')+'" data-act="upgrade" data-id="'+id+'"'+(p?'':' disabled')+'>Upgrade <span class="sk-c num">'+(p?[2,1,0].filter(function(k){return p[k];}).map(function(k){return gemSvg(k,16)+p[k];}).join('<i>+</i>'):gemSvg(n,16)+shHave(n)+' / '+upCost(r))+'</span></button>')+prestigeHtml(r,id);}
+  return (n>=3?'<p class="sk-d">Fully upgraded.</p>':gainHtml('This upgrade gives',upSteps(r))+'<button class="btn full sk-u'+(p?' pri':'')+'" data-act="upgrade" data-id="'+id+'"'+(p?'':' disabled')+'>Upgrade <span class="sk-c num">'+(p?[2,1,0].filter(function(k){return p[k];}).map(function(k){return gemSvg(k,16)+p[k];}).join('<i>+</i>'):gemSvg(n,16)+shHave(n)+' / '+upCost(r))+'</span></button>')+prestigeHtml(r,id);}
 function skHtml(r,id){if(!unlocked('forge'))return '';var n=Math.min(3,r.up|0),pips='',i,b=function(k,t){var on=ui.sk===k;return '<button class="sk-h'+(on?' on':'')+'" data-act="sk" data-id="'+k+'" aria-expanded="'+on+'">'+t+pdIcon('M6 9l6 6 6-6',2.4)+'</button>';};for(i=0;i<3;i++)pips+='<i class="pip'+(i<n?' on':'')+'"></i>';
   return '<div class="sk"><div class="sk-two">'+b('lv','<b class="num">Level '+meltLv(r)+'</b>')+b('up','<b>Upgrade</b><span class="pips" aria-label="'+n+' of 3">'+pips+'</span>')+'</div>'+(ui.sk==='lv'?'<div class="sk-p">'+meltHtml(r,id)+'</div>':ui.sk==='up'?'<div class="sk-p">'+upHtml(r,id)+'</div>':'')+'</div>';}
 function slotOf(r){return r.mythic?MYTHIC.byId(r.mythic).slot:r.slot;}

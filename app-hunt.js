@@ -172,7 +172,7 @@ function gNeed(L){return Math.round((BOSS.cumXp(L+1)-BOSS.cumXp(L))*GXN);}
 function gCan(r){return meltLv(r)<upCap(r);}
 /* the same piece at another level */
 function lupMade(r,to){var c={},k,f,lv=meltLv(r),s;for(k in r)c[k]=r[k];if(r.mythic){c.il=to;return c;}
-  f=LOOT.levelFactor(to)/LOOT.levelFactor(lv);s={};for(k in r.stats)s[k]=k==='atk'||k==='def'||k==='hp'?Math.round(r.stats[k]*f):k==='spd'?Math.min(.4,Math.round(r.stats[k]*f*100)/100):Math.round(r.stats[k]*f*10)/10;
+  f=LOOT.levelFactor(to)/LOOT.levelFactor(lv);s={};for(k in r.stats)s[k]=k==='atk'||k==='def'||k==='hp'?Math.round(r.stats[k]*f):k==='spd'?Math.min(.4,Math.round(r.stats[k]*f*1e4)/1e4):Math.round(r.stats[k]*f*1e3)/1e3; /* fine steps: rounded to what the screen shows, a small crit or speed would never grow one level at a time */
   c.stats=s;c.perks=(r.perks||[]).map(function(p){var q={},z;for(z in p)q[z]=p[z];q.value=p.value*f;return q;});c.ilvl=to;return c;}
 /* n shards of kind k into a piece; returns how many levels it gained, -1 when nothing went in */
 function gFeed(r,k,n){var lv=meltLv(r),cap=upCap(r),to=lv,x=r.gx|0,used=0,c,z;if(!r||lv>=cap)return -1;
@@ -185,9 +185,9 @@ function gPlan(r){var lv=meltLv(r),left,o=[0,0,0],k,m;if(lv>=upCap(r))return nul
   for(k=0;k<3;k++)while(o[k]>0&&left+GXP[k]<=0){o[k]--;left+=GXP[k];}return o;}
 function gXp(n){return fmtN(Math.round(n));}
 /* the bar and the three shards: tap for one, hold for more */
-function gHtml(r,id){if(!unlocked('forge'))return '';var lv=meltLv(r),can=gCan(r),need=gNeed(lv),x=r.gx|0,p=can?gPlan(r):null,full=lv>=lvl();
-  return '<div class="gx" data-g="'+esc(id)+'"><div class="gx-t"><b class="num">Level '+lv+'</b><span class="num gx-n">'+(can?gXp(x)+' / '+gXp(need)+' XP':full?'As high as you are':'Prestige takes it further')+'</span></div><div class="gx-b'+(can?'':' max')+'"><i style="width:'+(can?Math.min(100,x/need*100):100)+'%"></i></div>'+
-   (can?'<div class="gx-s">'+[0,1,2].map(function(k){return '<button data-act="gx" data-k="'+k+'"'+(shHave(k)?'':' disabled')+' aria-label="Put in one '+TIERN[k].toLowerCase().replace('shards','shard')+', '+gXp(GXP[k])+' XP. You have '+shHave(k)+'">'+gemSvg(k,30)+'<b class="num">+'+gXp(GXP[k])+' XP</b><small class="num">'+shHave(k)+' left</small></button>';}).join('')+'</div>'+
+function gHtml(r,id){if(!unlocked('forge'))return '';var lv=meltLv(r),can=gCan(r),need=gNeed(lv),x=r.gx|0,p=can?gPlan(r):null,full=lv>=lvl(),up=GXP.map(function(g){var t=lv,y=x+g,c=upCap(r);while(t<c&&y>=gNeed(t)){y-=gNeed(t);t++;}return t-lv;}); /* up = levels that one shard is good for */
+  return '<div class="gx" data-g="'+esc(id)+'">'+(can?gainHtml('Level '+(lv+1)+' gives',lvSteps(r)):'')+'<div class="gx-t"><b class="num">Level '+lv+'</b><span class="num gx-n">'+(can?gXp(x)+' / '+gXp(need)+' XP':full?'As high as you are':'Prestige takes it further')+'</span></div><div class="gx-b'+(can?'':' max')+'"><i style="width:'+(can?Math.min(100,x/need*100):100)+'%"></i></div>'+
+   (can?'<div class="gx-s">'+[0,1,2].map(function(k){return '<button data-act="gx" data-k="'+k+'"'+(shHave(k)?'':' disabled')+' aria-label="Put in one '+TIERN[k].toLowerCase().replace('shards','shard')+', '+gXp(GXP[k])+' XP. You have '+shHave(k)+'">'+gemSvg(k,30)+'<b class="num">+'+gXp(GXP[k])+' XP</b>'+(up[k]?'<em class="num">+'+up[k]+(up[k]===1?' level':' levels')+'</em>':'')+'<small class="num">'+shHave(k)+' left</small></button>';}).join('')+'</div>'+
      (p?'<button class="btn full gx-f" data-act="gx-fill">To level '+(lv+1)+' '+(p[0]+p[1]+p[2]?p.map(function(n,k){return n?'<span class="shn num">'+gemSvg(k,16)+n+'</span>':'';}).join(''):'')+'</button>':'')
     :x>0&&full?'<p class="gx-w">'+gXp(x)+' XP waits in it for your next level.</p>':'')+'</div>';}
 function meltHtml(r,id){return gHtml(r,id);}
