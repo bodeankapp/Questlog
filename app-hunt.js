@@ -133,7 +133,7 @@ function hList(id){var d=SETS.get(id),z=SETS.index(id),b=BOSS.BOSSES[z],f=setFlo
    Where they come from: 0 basic from habits, tasks, events and common gear, 1 ultra from Ultra gear and weekly chests, 2 legendary from Legendary gear, monthly and boss chests.
    They also pay for upgrades (+1 basic, +2 ultra, +3 legendary), Prestige and the hidden piece of a set (HBUY). CONV of one kind melt into 1 of the next.
    Most of what went into a piece comes back when he breaks it. r.iv = shards in it. */
-var BRK={common:[1,0],uncommon:[2,0],rare:[4,0],ultra:[5,1],legendary:[5,2]},GXP=[100,1000,6000],GXN=13.6,HBUY=15,REFUND=.8,CHSH={week:[1,5],month:[2,5],major:[2,2],echo:[2,2],guard:[2,5]};
+var BRKM=1.2,BRK={common:[1,0],uncommon:[2,0],rare:[4,0],ultra:[5,1],legendary:[5,2]},GXP=[100,1000,6000],GXN=13.6,HBUY=15,REFUND=.8,CHSH={week:[1,5],month:[2,5],major:[2,2],echo:[2,2],guard:[2,5]};
 function shHave(k){return state[TIERK[k]]|0;}
 function shPay(k,n){if(shHave(k)<n){toast('You need '+n+' '+TIERN[k].toLowerCase()+'.');return false;}state[TIERK[k]]-=n;return true;}
 function shPut(r,k,n){var v=r.iv||[r.inv|0,0,0];delete r.inv;v[k]+=n;r.iv=v;}
@@ -142,7 +142,10 @@ function shHtml(o){return o.map(function(n,k){return n?'<span class="shn num">'+
 /* chests bring some too: ultra in the weekly one, legendary in the monthly one and from big bosses */
 function chestSh(kind){var c=CHSH[kind];if(!c||!unlocked('forge'))return '';state[TIERK[c[0]]]=shHave(c[0])+c[1];return ', +'+c[1]+' '+TIERN[c[0]].toLowerCase();}
 function brkOk(r){return !!(r&&!r.mythic&&!r.fav&&!r.set&&BRK[r.rarity]);}
-function brkVal(r){var o=[0,0,0],b=BRK[r.rarity],v=r.iv||[r.inv|0,0,0];o[b[1]]+=b[0];return o.map(function(n,k){return n+Math.floor(v[k]*REFUND);});}
+/* what the piece itself gives grows with its level: from level 10 up to five times as many basic shards at 99, and one and a half times the ultra and mythic ones, which hold their worth.
+   The part behind the comma is a chance fixed by the piece, so what the button says is what he gets */
+function brkN(r){var b=BRK[r.rarity],L=Math.min(99,meltLv(r)),n=b[0]*BRKM*(1+Math.max(0,L-10)/89*(b[1]?.5:4)),f=Math.floor(n);return f+(hashStr(String(r.id||''))%1000<Math.round((n-f)*1000)?1:0);}
+function brkVal(r){var o=[0,0,0],b=BRK[r.rarity],v=r.iv||[r.inv|0,0,0];o[b[1]]+=brkN(r);return o.map(function(n,k){return n+Math.floor(v[k]*REFUND);});}
 function brkSum(l){return l.reduce(function(o,r){if(brkOk(r))brkVal(r).forEach(function(n,k){o[k]+=n;});return o;},[0,0,0]);}
 function brkDo(l){l=l.filter(brkOk);var o=brkSum(l);if(!l.length)return;state.inventory=state.inventory.filter(function(x){return l.indexOf(x)<0;});o.forEach(function(n,k){state[TIERK[k]]=shHave(k)+n;});state.gearBrk=1;ui.junk=false;ui.hAsk='';sheetShut();toast(shTxt(o));commit();}
 function brkOne(id){var i=findBag(id);if(i>=0)brkDo([state.inventory[i]]);}
