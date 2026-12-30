@@ -7,6 +7,7 @@ var INTRO={
   plan:{t:'Quests: the long game',b:[
     'The card on top knows one good next step. Keep a habit up and it offers a slightly harder one. Struggling? It makes it smaller. Tap the line below it to see your whole road.',
     'Pick one big goal. The app cuts it into chapters and puts small steps on your Home page, on days that suit you.',
+    'Reading a book? Move your bookmark when you read more or less, and the page goal on Home moves along. A day counts twice what you planned at most, the rest counts next time.',
     'Missed a step? It moves to another day. Every chapter ends with a chest, and the finish gives a title and a world you can only get here.']},
   projects:{t:'Projects',b:[
     'For anything bigger than a to-do list: moving house, a renovation, launching something. You find them in More › Tools.',
@@ -92,66 +93,100 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&SHEET.open)
    One plain table. page: [[what to point at, title, one short sentence], ...]. The first match that is on screen counts, a step
    without one is skipped, and at most TIP_MAX steps are shown. A page of which nothing matches stays quiet and unseen.
    Seen pages are in state.tips, set when an intro is really on screen (the old state.intro was set before, so a level-up could eat
-   one). r counts the replays from Settings. Looking is not progress: clHash leaves tips out and clAdopt joins them (app-cloud.js). */
+   one). A step can carry a fourth word, its key: a really NEW function, or something that is not on the page at the first visit. Who saw the page already gets to see just
+   that step, once, the first time it is on screen (state.tips['+key']). A new player gets it in the normal introduction and never again. Home has the tour (app-onboard.js):
+   put a new function there in TIPS.home too, with a key; for new players the tour counts as having seen it. Never use a key twice. r counts the replays from Settings. Looking is not progress: clHash leaves tips out and clAdopt joins them (app-cloud.js). */
 var TIP_MAX=3,TIPS={
+  home:[],
   /* the first habit he makes himself: the whole form, one thing at a time */
   habit:[
     ['#f-title','Name it','Say exactly what you will do. Not "Get fit", but "Walk for 10 min".'],
     ['#f-eff','How hard is it?','Harder habits give more XP. Start easy, you can always go up.'],
-    ['#days-wrap','Pick your days','Tap the days it should come back. Tap none and it comes back every day.'],
+    ['#days-wrap','Pick your days','Tap the days it should come back. Tap none and it comes back every day. A time is up to you.'],
     ['#f-sk','What does it train?','These skills grow each time you tick it. Pick up to three.'],
-    ['#f-sub','Add it, done!','It waits on Home. Tick it for XP, gold and a perfect day.']],
+    ['#f-sub','Add it, done!','Tick it on Home for XP and gold. Want a timer or a lock on it? Look in More options.']],
   dungeon:[
-    ['.fl.now','The tower','This one is next. Tap it to see your odds, then fight.'],
-    ['.tw-o','The map','See the whole tower and jump to any part of it.'],
+    ['.fl.now','The tower','This one is next. Tap it to see your odds, then fight. Losing costs you nothing.'],
+    ['.tw-o','The map','See the whole tower, look back at bosses you beat and jump to any floor.'],
     ['.fl.door.now .fl-p','The Warden','He guards the door to the next realm. Beat him and it opens.'],
     ['.tw-k','The key','Each big boss drops a piece. Nine pieces wake the Warden of the door.']],
   plan:[
     ['.aq-fin','You made it','Every step is done. Claim your big reward!'],
     ['.aq-po.big','One big goal','Pick a quest. The app turns it into small steps in your week.'],
     ['[data-act="aq-own"]','Your own idea','Not in the list? Make your own quest.'],
-    ['.qp-q','Your next step','Do this one and you are done here. It shows up on Home too.'],
-    ['.qp-f','Too much?','Open a quest to change the days or pause it. Nothing gets lost.']],
-  projects:[['[data-act="pj-new"]','Projects','For big jobs, like moving house. Split it into tasks and tick them off.']],
+    ['.qp-r','Your next step','Tick it here or on Home, it is the same step.'],
+    ['.qp-f','Open a quest','See your map and chests. The dots on it change the days or pause it, nothing gets lost.','qopen'],
+    ['.qp-q.on .bkb','Your bookmark','Read more or less? Move it. Your next page goal moves along, here and on Home.','bookmark'],
+    ['.qp-ban','The set you chase','Tap it to start adventures that win the pieces. Two can run at a time.','chase']],
+  projects:[['[data-act="pj-new"]','Projects','For big jobs, like moving house. Say what done looks like and pick a reward.']],
+  project:[
+    ['[data-form="pjtask"]','Cut it into tasks','Add tasks, with a date if you like. Each one can have steps and its own status.'],
+    ['[data-form="pjup"]','Keep track','Write down what changed, so you know where you were.'],
+    ['[data-act="pj-finish"]','The finish','All tasks done? Finish it here for your XP and gold.']],
   hero:[
-    ['.hstage .hs-l','Your gear','Tap a slot to swap what you wear or make it stronger.'],
-    ['.hs-pow','Gear power','Higher is stronger. Tap it for all your stats and skills.'],
-    ['.hd-store','Storage','Everything you win lands here.']],
+    ['.hstage .hs-l','Your gear','Tap a slot to swap what you wear, make it stronger or change how it looks.'],
+    ['.hs-pow','Gear power','Higher is stronger. Tap it for all your stats and skills. Look, on the left, changes your hero.'],
+    ['.hd-store','Storage','Everything you win lands here. The doors next to it open as you level up.']],
   store:[
-    ['.stfl','Your loot','A green number is better than what you wear now.'],
+    ['.stfl','Your loot','Tap a piece to wear, sell or break it. A green number beats what you wear now.'],
     ['.sel-h','Spring cleaning','Hold an item, tap the others, then sell or break them together.']],
   sets:[
-    ['.st-c','Full sets','Six pieces that belong together. Tap one to see how to win each piece.']],
+    ['.st-c','Full sets','Six pieces that belong together. Wear 2, 4 or 6 for a bonus. Tap one to see how to win them.']],
   shop:[
     ['.stack .card','Potions','Used by themselves in a boss fight. Handy for the big ones.'],
+    ['[data-act="buy-shard"]','Shards','They make your gear stronger. New ones every Monday.'],
     ['[data-act="buy-gear"]','Gear for sale','New gear every day. Gold comes from habits, bosses and chests.']],
   more:[
-    ['.mrow[data-id="tools"]','Your tools','Handy things for real life live in here.'],
-    ['.mrow[data-id="pets"]','Make it yours','Pick a companion and a world for your hero.'],
-    ['.mrow[data-id="guide"]','Lost?','The Guide explains everything in plain words.']],
+    ['.mrow[data-id="tools"]','Your tools','Workouts, your journal, projects for big jobs and fresh quest ideas.'],
+    ['.mrow[data-id="pets"]','You and your hero','Customize: companions and worlds. Progress: achievements, trophies, stats and your Compass.'],
+    ['.mrow[data-id="guide"]','Lost?','The Guide explains everything. Settings has the look, reminders and backups.']],
   tools:[
     ['.mrow[data-id="workouts"]','Workouts','Plan your training and log every set.'],
-    ['.mrow[data-id="journal"]','Journal','Two sentences about your day is plenty.'],
-    ['.mrow[data-id="projects"]','Projects','For big jobs, like moving house.']],
+    ['.mrow[data-id="journal"]','Journal','Two sentences about your day is plenty. Your Adventure log and quotes are in here too.'],
+    ['.mrow[data-id="projects"]','Projects and ideas','Projects are for big jobs, like moving house. Quest ideas has new habits for you.']],
   workouts:[
-    ['.wo-days','Your week','Tap a day to plan a workout on it.'],
-    ['[data-act="wo-new"]','Make your own','Build a workout once, start it with one tap.'],
+    ['.wo-days','Your week','Tap a day to plan a workout on it. It comes back every week.'],
+    ['.seg .sg[data-id="hist"]','Look back','History keeps every workout, Progress shows your best sets. Make your own with + New.'],
     ['.wo-gear','Your goal','Set how many workouts a week you want.']],
+  wolog:[
+    ['.wo-r .check','Tick every set','Fill in what you did and tick it. Last shows what you did the time before.'],
+    ['.wo-xh','Each exercise','Tap the name to see your progress, swap it or take it out.'],
+    ['.wo-fin','All done?','Finish it. It counts for your week and goes into History.']],
+  woedit:[
+    ['.wo-wd','Pick the days','It is planned on these days every week.'],
+    ['[data-act="wo-pick"]','Add exercises','Pick from the list or type your own. Then set how many sets and reps.']],
   journal:[
-    ['#j-text','Today\'s entry','Write a few words, or let your voice do the typing.'],
-    ['.mood','Your mood','Pick the face that fits today.']],
-  weeklog:[['.fmore','Your adventure so far','Everything you finished, month by month. Tap one to open it.']],
-  quotes:[['.save','Quotes','A little push for slow days. Save the ones you like.']],
-  suggest:[['.sugc','Quest ideas','Picked for you, new every day. One tap adds one.']],
+    ['#j-text','Today\'s entry','Write a few words, or let your voice do the typing. Tap a day on top to read it back.'],
+    ['.mood','Your mood','Pick the face that fits today. A tag, like work or sport, helps to look back later.'],
+    ['.sg[data-id="weeklog"]','More in here','The Adventure log keeps all you did. Quotes are for a slow day.']],
+  weeklog:[
+    ['.fmore','Your adventure so far','Everything you finished, month by month. Tap one to open it.'],
+    ['[data-act="wlcopy"]','Take it with you','Copy a month and paste it in a chat with Claude for a good look back.']],
+  quotes:[['.save','Quotes','A little push for slow days. Tap the star to keep one, it goes under saved on top.']],
+  suggest:[
+    ['.sugc','Quest ideas','Picked for you, new every day. One tap adds one. Not for me brings another.'],
+    ['[data-act="report"]','Want real advice?','Copy your progress and paste it in a chat with Claude.']],
   pets:[
-    ['.petc','Your companions','Tap one to bring it along. It gives a bonus and helps in fights.'],
+    ['.petc','Your companions','Tap one to bring it along and see what it earns you as it levels up. The star keeps it on top.'],
     ['.sg[data-id="bgs"]','Backgrounds','Give your hero a new place to stand.']],
-  bgs:[['.bgc','Backgrounds','Tap one to move there. You win more with achievements, quests and sets.']],
+  bgs:[['.bgc','Backgrounds','Tap one to move there, the star keeps it on top. Achievements, quests and sets win you more.']],
   ach:[
     ['.ach','Almost there','The closest achievement is on top. Harder ones give more.'],
-    ['.sg[data-id="troph"]','Trophies','Your boss trophies and lore cards are here.']],
-  troph:[['.tshelf','Trophy shelf','Every big boss you beat leaves one here.']],
-  stats:[['.seg+.card','This week','How many of your habits you did each day.']]
+    ['.sg[data-id="troph"]','Trophies and more','Your boss trophies and lore cards. Stats has your numbers, Compass shows how you work.']],
+  troph:[
+    ['.tshelf','Trophy shelf','Every big boss you beat leaves one here.'],
+    ['.lore-c','Lore cards','You find them by doing what is on the card. Tap one you found to read it.']],
+  stats:[
+    ['.seg+.card','This week','How many of your habits you did each day. Your skills and all your totals are below.'],
+    ['[data-act="share"]','Show it off','Makes a picture of your level, streak or year to send to a friend.']],
+  compass:[
+    ['.sg[data-id="compass"]','Your Compass','It learns how you work from your own ticks, and says so when you drift.'],
+    ['[data-act="cp-no"]','Not true?','Take away what does not fit you.','cpno'],
+    ['#cp-note','A line to yourself','Write it on a good day. You get it back on a bad one.','cpnote']],
+  settings:[
+    ['.set-ui','Your style','Pick a look, light or dark. Your name, your hero and the sounds are here too.'],
+    ['[data-form="rem"]','One reminder a day','Only when habits are still open. Pick the time, or turn it off.'],
+    ['[data-act="export"]','Keep a copy','The app keeps a copy a day. Export saves one yourself, Import brings it back.']]
 };
 var TP={on:false,k:'',l:[],i:0,el:null,vis:'',t:0,till:0,y:0,sy:null};
 function tipsSeen(){var x=state.tips;return x&&typeof x==='object'&&!Array.isArray(x)?x:(state.tips={r:0});}
@@ -161,22 +196,25 @@ function tipsJoin(a,b){a=a||{};b=b||{};var ra=+a.r||0,rb=+b.r||0;return ra!==rb?
 document.addEventListener('click',function(e){if(state&&e.target.closest&&e.target.closest('[data-act="tour-again"]')){tipsReset();save();}},true);
 
 /* which page is on screen */
-function introKey(){if(ui.tab==='home')return ui.form&&!ui.editId&&!ui.sub&&(ui.formKind||'daily')==='daily'?'habit':'';if(ui.tab==='more')return ui.sub==='projects'&&ui.projId?'':ui.sub||'more';if(ui.tab==='plan')return 'plan';
+function introKey(){if(ui.tab==='home')return ui.form&&!ui.editId&&!ui.sub&&(ui.formKind||'daily')==='daily'?'habit':ui.sub||ui.form?'':'home';if(ui.tab==='more')return ui.sub==='projects'&&ui.projId?'project':ui.sub==='workouts'&&ui.wv&&ui.wv!=='home'?{log:'wolog',edit:'woedit'}[ui.wv]||'':ui.sub||'more';if(ui.tab==='plan')return 'plan';
   if(ui.tab==='dungeon')return unlocked('dungeon')&&ui.arena==null?'dungeon':'';if(ui.tab==='hero')return ui.sub||'hero';return '';}
 /* an intro never lands on top of a chest, a level-up, a card or any window */
 function introBlocked(){return SKIP_INTRO||!state||!state.onb||!!gateView()||TR.on||!!state.tour&&ui.tab==='home'||SHEET.open||!!document.getElementById('lvup')||!!LVHOLD||!!ui.modal||!!ui.form&&introKey()!=='habit'||!!ui.evForm||!!ui.fighting||!!ui.streakNew&&!STK_SKIP||
   (typeof CEL!=='undefined'&&(CEL.on||CEL.q.length>0&&!state.tickHint))||(typeof JC!=='undefined'&&!!JC.el)||(typeof JT!=='undefined'&&JT.q.length>0)||(typeof TW!=='undefined'&&TW.on&&(TW.busy||state.climb<towerPos()))||!!document.querySelector('.modal,#updp,#toast.show,#jfx .j-crit');}
 function tipEl(sel){var l=document.querySelectorAll(sel),i,r;for(i=0;i<l.length;i++){r=l[i].getBoundingClientRect();if(!l[i].closest('[hidden]')&&r.width>8&&r.height>8)return l[i];}return null;}
-function tipSteps(k){var l=TIPS[k]||[];return l.filter(function(s){return !!tipEl(s[0]);}).slice(0,k==='habit'?5:TIP_MAX);}
+/* what this page still has to tell: all of it the first time, later only the steps with a key he has not seen. Home was told by the tour */
+function tipsDue(k){var x=tipsSeen(),l=TIPS[k]||[];return x[k]||k==='home'?l.filter(function(s){return s[3]&&!x['+'+s[3]];}):l;}
+function tipsKeep(l){var x=tipsSeen();l.forEach(function(s){if(s[3])x['+'+s[3]]=1;});}
+function tipSteps(k){return tipsDue(k).filter(function(s){return !!tipEl(s[0]);}).slice(0,k==='habit'?5:TIP_MAX);}
 /* runs after every screen update */
 function introCheck(){if(!state)return;var k=introKey(),old=TP.vis;
   if(TP.on){if(k!==TP.k||ui.modal||ui.fighting||gateView())tipsEnd();else setTimeout(tipPlace,30);}
   if(!SKIP_INTRO&&remAutoDue()){if(!introBlocked()){remAuto();return;}clearTimeout(TP.rt);TP.rt=setTimeout(introCheck,1000);} /* the card or window that is up goes first */
   if(!SKIP_INTRO&&setsOpen()&&state.sets.on===1){if(!introBlocked()){setIntro();return;}clearTimeout(TP.st);TP.st=setTimeout(introCheck,1000);} /* the first mythic opens the sets */
   if(k===old)return;TP.vis=k;clearTimeout(TP.t); /* a page counts as opened once; one intro each time at most */
-  if(!k||!TIPS[k]||SKIP_INTRO||tipsSeen()[k])return;TP.till=Date.now()+6000;TP.t=setTimeout(introTry,450);}
+  if(!k||SKIP_INTRO||!tipsDue(k).length)return;TP.till=Date.now()+6000;TP.t=setTimeout(introTry,450);}
 /* something else is on screen: wait for it a moment, and otherwise leave it for the next visit */
-function introTry(){var k=TP.vis;if(!state||TP.on||introKey()!==k||tipsSeen()[k])return;
+function introTry(){var k=TP.vis;if(!state||TP.on||introKey()!==k)return;
   if(document.hidden||introBlocked()){if(Date.now()<TP.till)TP.t=setTimeout(introTry,500);return;}
   var l=tipSteps(k);if(l.length)tipsStart(k,l);}
 function tipsStart(k,l){var e=TP.el;
@@ -186,7 +224,7 @@ function tipsStart(k,l){var e=TP.el;
       else if(b||!ev.target.closest('.tour-tip'))tipsEnd();});
     window.addEventListener('resize',tipPlace);window.addEventListener('scroll',tipPlace,{passive:true});}
   e.innerHTML='<div class="tour-hole"></div><div class="tour-tip" role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="tip-h" aria-describedby="tip-p"></div>';
-  TP.on=SHEET.open=true;TP.k=k;TP.l=l;TP.sy=null;TP.y=window.scrollY;tipsSeen()[k]=1;save();e.hidden=false;e.classList.remove('in');tipShow(0);
+  TP.on=SHEET.open=true;TP.k=k;TP.l=l;TP.sy=null;TP.y=window.scrollY;if(k!=='home')tipsSeen()[k]=1;tipsKeep(l);save();e.hidden=false;e.classList.remove('in');tipShow(0);
   requestAnimationFrame(function(){requestAnimationFrame(function(){e.classList.add('in');});});} /* SHEET.open keeps every other card, message and climb waiting */
 function tipShow(i){while(i<TP.l.length&&!tipEl(TP.l[i][0]))i++;if(i>=TP.l.length)return tipsEnd();TP.i=i;
   var s=TP.l[i],n=TP.l.length,last=i===n-1,tip=TP.el.querySelector('.tour-tip'),t=tipEl(s[0]),r=t.getBoundingClientRect(),nav=document.querySelector('.nav'),low=nav?nav.getBoundingClientRect().top:innerHeight;

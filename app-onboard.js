@@ -141,8 +141,8 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 var TOUR=[
   ['#app li.todo .check[data-act="toggle"][aria-pressed="false"]:not([aria-disabled="true"])','Did one? Tick it!','Tap the box and grab your XP. Not done yet? Tap Next, it will wait for you.',1],
   ['.hbar .segs','Fill the bar','Every tick fills a piece. Get to the chest and it is yours. There is a new one every day.'],
-  ['.hbar [data-act="new"]','Add your own','Something you want to do more often? Add it here. Start so small that it feels silly.'],
-  ['.seg2','Think bigger','Week, Month and Year hold your bigger goals, each with a calendar.'],
+  ['.hbar [data-act="new"]','Add your own','Something you want to do more often? Add it here and start small. The dots next to a habit change it, or freeze it for a while.'],
+  ['.seg2','Think bigger','Week, Month and Year hold your bigger goals. Good weeks and months win a chest.'],
   ['.hbox','Plans and loose ends','Dentist at three? Put it in Events. The Notepad below is for small one-off jobs.'],
   ['.nav>div','Off you go!','Dungeon: beat bosses. Quests: chase one big goal. Hero: wear your loot. More: tools, settings and the Guide, where you can replay this.']
 ];
@@ -184,7 +184,7 @@ function tourShow(i,dir){while(TOUR[i]&&!tourEl(i))i+=dir;if(i<0)return;if(i>=TO
 function tourPlace(){if(TR.on&&!TR.hold)spotPlace(TR.el,tourEl(TR.i));}
 /* silent = the screen went away, not the player: the tour comes back at the same step */
 function tourEnd(silent){clearTimeout(TR.wait);if(TR.on){TR.on=false;TR.hold=0;TR.el.hidden=true;}else if(silent)return;
-  if(silent||!state)return;delete state.tour;state.tourDone=1;state.tickHint=0;save();window.scrollTo(0,0);render();}
+  if(silent||!state)return;delete state.tour;state.tourDone=1;state.tickHint=0;tipsKeep(TIPS.home);save();window.scrollTo(0,0);render();}
 /* a tick, by finger or by keyboard: show the XP and whatever it wins first, then go on */
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('li.todo .check[data-act="toggle"]');if(!b||!TR.on||!TOUR[TR.i][3])return;var id=b.dataset.id;
   setTimeout(function(){var q=byId(id);if(!TR.on||!q||!isDone(q))return;state.tour=TR.i+2;save();tourHold(1100);},0);});
