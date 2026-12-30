@@ -153,16 +153,12 @@ var TIP_MAX=3,TIPS={
     ['.wo-days','Your week','Tap a day to plan a workout on it. It comes back every week.'],
     ['.seg .sg[data-id="hist"]','Look back','History keeps every workout, Progress shows your best sets. Make your own with + New.'],
     ['.wo-gear','Goal and rest timer','Set your weekly goal and your rest. A goal on Home can count workouts, with Hard lock.','wolock']],
-  wolog:[
-    ['.wo-r .check','Tick every set','Fill in what you did and tick it. Last shows what you did the time before.'],
-    ['.wo-xh','Each exercise','Tap the name to see your progress, swap it or take it out.'],
-    ['.wo-fin','All done?','Finish it. It counts for your week and goes into History.']],
   woedit:[
     ['.wo-wd','Pick the days','It is planned on these days every week.'],
     ['[data-act="wo-pick"]','Add exercises','Pick from the list or type your own. Then set how many sets and reps.']],
   wolog:[
     ['.wo-r .check','Tick every set','Done with a set? Tick it, and your rest starts by itself.'],
-    ['#wo-rt','Rest timer','Beeps twice when your rest is over. Make it longer or shorter, or turn it off.'],
+    ['#wo-rt','Rest timer','Beeps twice when your rest is over. Make it longer or shorter, or turn it off.','restTimer'],
     ['.wo-fin','All done?','Finish it. It counts for your week and for goals behind a Hard lock.']],
   journal:[
     ['#j-text','Today\'s entry','Write a few words, or let your voice do the typing. Tap a day on top to read it back.'],
