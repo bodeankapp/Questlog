@@ -40,6 +40,11 @@ const PAL={bark:'#4a382a',bark2:'#6b523a',bone:'#d9cda6',lo:'#1f9a62',hi:'#eafff
 /* the stag walks a ring round him; tan = which way it looks */
 export function walk(X,c,{r=.98,y=.02,s=.54,w=.16,p0=.9,d=1}={}){const h=stag(c,s);X.put('root',h.o);X.ticks.push(t=>{const a=p0+d*t*w;h.o.position.set(Math.sin(a)*r,y+.02*Math.abs(Math.sin(t*2.2)),Math.cos(a)*r*.85);h.o.rotation.y=a+(d>0?0:PI);});}
 export function build(o){const X=kit(o),p=spot(o,1.0),e=seed(PAL);
-  X.put('torso',cord(p,'#6b523a','#8dffc0'));place(e.o,p.at,null,p.k);X.put('torso',e.o);X.ticks.push(e.tick);walk(X,{lo:'#1f9a62',hi:'#c8ffdf'});
+  X.put('torso',cord(p,'#6b523a','#8dffc0'));place(e.o,p.at,null,p.k);X.put('torso',e.o);X.ticks.push(e.tick);
+  /* a moth of moonlight carries the seed: long tails, quiet wings */
+  [1,-1].forEach(d=>{const c=[0,.02],F=[[0,.07],[.10,.21],[.27,.30],[.40,.27],[.36,.17],[.26,.06],[.13,-.01],[0,-.03]],B=[[0,-.01],[.14,.00],[.25,-.05],[.25,-.15],[.16,-.23],[.13,-.36],[.18,-.50],[.09,-.44],[.05,-.26],[0,-.10]],r=ramp([[0,'#0f7a52'],[.40,'#2fc487'],[.72,'#9df5c4'],[1,'#f4fff2']]),f=(P,m,z)=>{const v=[];P.forEach((a,i)=>{const b=P[(i+1)%P.length],h=[(a[0]+m[0])/2,(a[1]+m[1])/2],g=[(b[0]+m[0])/2,(b[1]+m[1])/2],q=(p,e)=>[d*p[0],p[1],z+e];v.push(...q(m,.02),...q(h,.018),...q(g,.018),...q(h,.018),...q(a,0),...q(b,0),...q(h,.018),...q(b,0),...q(g,.018));});return paintBy(geo(v),(x,y)=>r(Math.hypot(x-d*m[0]*.3,y-m[1]*.4)/.33),{kind:'glow',jit:.12,grad:0});},
+    eye=(x,y,z,s)=>[mesh(gem(s,1),'#0f5a42',{kind:'glow',at:[d*x,y,z],scale:[1,1,.3]}),mesh(gem(s*.5,1),'#fff6c0',{kind:'glow',at:[d*x,y,z+s*.25],scale:[1,1,.3]})];
+    const w=live([f(F,[.19,.12],.0),f(B,[.14,-.10],-.012),...eye(.255,.185,.024,.034),...eye(.165,-.10,.012,.028),mesh(pipe([[d*.01,.09,.03,.012],[d*.06,.20,.06,.008],[d*.12,.25,.08,0]],{n:3}),'#d9cda6')],[p.at[0],p.at[1]+.01,p.at[2]-.035]);w.o.scale.setScalar(p.k*.90);X.put('torso',w.o);X.ticks.push(t=>{w.i.rotation.y=-d*(.16+.30*(.5+.5*Math.sin(t*1.5)));});});
+  walk(X,{lo:'#1f9a62',hi:'#c8ffdf'});
   X.fx('root',fx('mote',{color:'#eafff2',color2:'#3fe68c',n:16,at:[0,1.35,0],r:1.0,size:[2.1,1.8,1.8],speed:.45,scale:.85,seed:3}));
   return X.out([]);}

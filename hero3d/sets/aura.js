@@ -35,11 +35,11 @@ wraith:[`float n=n2(p*2.2+vec2(T*.10,-T*.06))*.6+n2(p*5.-vec2(T*.12,T*.05))*.4;i
   ink=ve*smoothstep(.66,.52,r)*.40;o+=ink*vec3(.055,.065,.14);
   for(int i=0;i<4;i++){float f=float(i),u=fract(T*(.030+.006*f)+f*.27);vec2 b=p-vec2(mix(-1.05,1.05,u)*(mod(f,2.)*2.-1.),.52+.13*f+.06*sin(u*9.+f));b*=12.-1.4*f;b.x*=mod(f,2.)*2.-1.;float fl=.42+.40*sin(T*(4.2+f)+f*2.),w=abs(b.x),h=(.40-abs(w-.40))*(1.5*fl-.15)-max(w-.40,0.)*.35;float bd=smoothstep(.05,-.02,b.y-h)*smoothstep(-.05,.02,b.y-h+.34*(1.-w)*(.45+.9*w)-.05*abs(fract(w*4.)-.5))*step(w,1.)+smoothstep(.20,.12,length(b*vec2(.50,1.45)-vec2(.10,-.10)));bd=clamp(bd,0.,1.)*smoothstep(0.,.12,u)*smoothstep(1.,.88,u);o=mix(o,vec3(.022,.025,.060),bd*.94);ink=max(ink,bd*.90);}
   return o;`],
-/* a ring of leaves turns slowly on the ground; behind him a pale moon between tall black trees, mist at their feet */
+/* a ring of leaves turns slowly on the ground; behind him pale mist between tall black trees (the moon is in his antlers), mist at their feet */
 hydra:[`vec3 o=vec3(0.);for(int i=0;i<2;i++){float f=float(i),n=17.+6.*f,g=a+(f*2.-1.)*T*.12,w=fract(g/P*n)-.5,id=floor(g/P*n),R=.92+.20*f+.05*sin(id*2.4);vec2 q=vec2(w*P*R/n*13.,(r-R)*13.);float c=1.6*sin(id*1.7);q=vec2(q.x*cos(c)-q.y*sin(c),q.x*sin(c)+q.y*cos(c));float l=smoothstep(.10,.0,abs(q.y)-.20*(1.-q.x*q.x*5.))*step(abs(q.x),.45);o+=l*(.45+.45*sin(T*.9+id))*mix(vec3(.20,.85,.50),vec3(.80,1.,.75),c*.3+.5);}
   o+=exp(-pow((r-1.)*2.6,2.))*(.10+.12*n2(p*3.+T*.1))*vec3(.18,.90,.52);return o;`,
  `float s=n1(a*P*3.+T*.15);return pow(1.-y,2.4)*.30*(.3+s)*vec3(.20,.90,.55);`,
- `vec2 m=p*vec2(.82,1.)-vec2(0.,.40);float r=length(m),D=smoothstep(.625,.612,r),s=n2(m*3.4+2.)*.6+n2(m*8.)*.4;vec3 o=D*(.42+.22*s+.08*smoothstep(.2,.6,r))*vec3(.62,.98,.76);o+=exp(-max(r-.62,0.)*6.)*(1.-D)*.24*vec3(.25,.90,.55);
+ `vec2 m=p*vec2(.82,1.)-vec2(0.,.40);float r=length(m),D=smoothstep(.72,.05,r)*.62,s=n2(m*3.4+2.)*.6+n2(m*8.)*.4;vec3 o=D*(.42+.22*s+.08*smoothstep(.2,.6,r))*vec3(.62,.98,.76);o+=exp(-max(r-.62,0.)*6.)*(1.-D)*.24*vec3(.25,.90,.55);
   float tr=0.;for(int i=0;i<7;i++){float f=float(i),x=(f-3.)*.235+.07*sin(f*5.3),w=(.020+.012*sin(f*3.7+1.))*(1.25-.45*p.y);x+=.03*sin(p.y*3.+f*2.);tr=max(tr,smoothstep(w+.008,w,abs(m.x-x)));for(int k=0;k<4;k++){float g=float(k),y0=.02+.20*g+.07*sin(f*3.+g*2.),X=(m.x-x)*(mod(f+g,2.)*2.-1.),yy=y0+X*.75-X*X*1.2;tr=max(tr,step(0.,X)*step(X,.20)*smoothstep(.013*(1.-X*4.6)+.005,.0,abs(p.y-yy)));}}
   tr*=smoothstep(.72,.55,r);o=mix(o,vec3(.020,.060,.045),tr*.90);float fg=n2(vec2(p.x*2.2+T*.06,p.y*3.))*smoothstep(.35,-.45,p.y)*smoothstep(.95,.4,r);o=mix(o,vec3(.16,.41,.29),fg*.75);ink=max(ink,tr*.35*D);return o;`],
 /* paving stones with crystal light in the joints; behind him a tall door stands open */
