@@ -2,14 +2,14 @@
      hunt    the mythic: beat the boss of the set
      find    in a daily, weekly or monthly chest (setSwap and setDay in app-sets.js)
      grow    the piece sleeps; every perfect day wakes it a little (GROW days)
-     duel    a guardian to fight (app-foe.js). Only for the Ronin, and for fights from before v213: his own best week of the last two is his Shadow: beat it twice, a week at a time
+     duel    a guardian to fight (app-foe.js). Only for the Ronin, and for fights from before v213: his own best week of the last two is his Shadow. Beat it once, in a week (HWIN); won the moment he passes it. A lost week just starts a new one
      riddle  a hint without an explanation; the right thing on RIDDLE days. The longer he looks, the more it tells
      path    three steps with a habit he already has: some days, and one perfect day opens the next step. Nothing asks for a new habit, there is only a tip
    At most HMAX at a time. state.sets.a = running [{s set, w way, st first day that counts, b counted before it was put aside, ...}], pk = put aside, same shape.
    duel: base, days (best week, day by day). path: i step, h the habit he walks with, pf where the search for the perfect day starts. rd 1 = told that it is ready.
    Everything is counted from the history, the activity log and the journal, so undoing a tick counts back too. */
 'use strict';
-var HMAX=2,HWAYS=['grow','duel','riddle','path'],HGROW=10,HWIN=2,HRID=7;
+var HMAX=2,HWAYS=['grow','duel','riddle','path'],HGROW=10,HWIN=1,HRID=7;
 var HNAME={hunt:'Hunt it',find:'Find it',grow:'Bring it to life',duel:'Beat your Shadow',riddle:'Solve the riddle',path:'Walk the path'};
 function hActs(d){return (state.activity||[]).filter(function(e){return e.d===d;});}
 function hHour(e){var x=new Date(+e.t);return ymd(x)===e.d?x.getHours()+x.getMinutes()/60:24;}
@@ -62,7 +62,7 @@ function hNow(c){var t=today(),b=c.b|0,n,k,r,st;
   if(c.w==='grow'){n=b+hDays(c.st,t,hPerf);return {n:Math.min(HGROW,n),of:HGROW,ok:n>=HGROW};}
   if(c.w==='riddle'){n=b+hDays(c.st,t,HRIDDLE[c.s].f);return {n:Math.min(HRID,n),of:HRID,ok:n>=HRID};}
   if(foeRun(c))return foeNow(c);
-  if(c.w==='duel'){n=b;for(k=0;k<60;k++){r=hRound(c,k);if(!r.over)break;if(r.won)n++;if(n>=HWIN)break;}return {n:Math.min(HWIN,n),of:HWIN,ok:n>=HWIN,r:r};}
+  if(c.w==='duel'){n=b;for(k=0;k<60;k++){r=hRound(c,k);if(r.won)n++;if(!r.over||n>=HWIN)break;}return {n:Math.min(HWIN,n),of:HWIN,ok:n>=HWIN,r:r};}
   st=HPATH[c.s][2];if(c.i>=3)return {n:3,of:3,ok:true,i:3};n=b+hPathDays(c);k=hDays(c.pf||c.st,t,hPerf)>0;return {n:c.i,of:3,ok:false,i:c.i,d:Math.min(st[c.i][1],n),dof:st[c.i][1],perf:k,next:n>=st[c.i][1]&&k};}
 /* the habit that walks the path: his own choice, and until he chooses the one with the longest streak, of the skill of this path if he has one */
 function hPathL(){return state.quests.filter(function(q){return q.kind==='daily'&&!q.done&&!q.aq&&!q.sq&&!(typeof frozenNow==='function'&&frozenNow(q));});}
@@ -73,7 +73,7 @@ function hPathSet(c,id){var t=today(),n,had;if(c.h===id)return;if(c.h){n=hPathDa
 function hPathAdd(id){var c=hRun(id,'path'),x=c&&HPATH[id][2][Math.min(2,c.i)],q;if(!x)return;q=mk('daily',x[0],HPATH[id][1],x[2]>10?2:1);if(x[2])q.tmin=x[2];state.quests.push(q);hPathSet(c,q.id);commit();toast('Added to your habits. It is yours now.');}
 function hPathDays(c){var o={},k='q'+(c.h||'');(state.activity||[]).forEach(function(e){if(e.key===k&&e.d>=c.st)o[e.d]=1;});return Object.keys(o).length;}
 /* one number for the bar */
-function hPct(c){var x=hNow(c);if(x.ok)return 100;if(x.foe)return Math.floor(x.n/x.of*100);if(c.w==='path')return Math.round((x.i+(x.d/x.dof)*.8)/3*100);if(c.w==='duel')return Math.round((x.n+(x.r.won?1:Math.min(.95,x.r.me/(c.base+1))))/HWIN*100);return Math.round(x.n/x.of*100);}
+function hPct(c){var x=hNow(c);if(x.ok)return 100;if(x.foe)return Math.floor(x.n/x.of*100);if(c.w==='path')return Math.round((x.i+(x.d/x.dof)*.8)/3*100);if(c.w==='duel')return Math.round(Math.min(.95,x.r.me/(c.base+1))*100);return Math.round(x.n/x.of*100);}
 
 /* ---------- starting, putting aside, winning ---------- */
 function hStart(id,w){if(!setsOpen()||!setOpened(id)||HWAYS.indexOf(w)<0||hOwn(id,w)||hRun(id,w))return;var s=hSt(),t=today(),c,sh;s.a=s.a||[];s.pk=s.pk||[];
@@ -106,14 +106,14 @@ function hBody(c){var x=hNow(c),P,h,r;
   if(c.w==='riddle')return hRidText(c)+hDots(x.n,x.of);
   if(x.foe)return foeBody(c);
   if(c.w==='duel'){r=x.r;if(r.day<1)return '<p>He starts tomorrow.</p>';var m=Math.max(c.base+1,r.me,1);
-    return '<div class="hu-v"><span>You</span><b class="bar"><i style="width:'+Math.round(r.me/m*100)+'%"></i></b><em class="num">'+r.me+'</em><span>Shadow</span><b class="bar sh"><i style="width:'+Math.round(r.sh/m*100)+'%"></i><u style="left:'+Math.round(c.base/m*100)+'%"></u></b><em class="num">'+r.sh+'</em></div><p>'+(r.won?'This week is yours.':'Your best week was '+c.base+' habits. Do one more than that.')+' '+(r.left?r.left+(r.left===1?' day':' days')+' left.':'Last day.')+'</p>'+hDots(x.n,x.of);}
+    return '<div class="hu-v"><span>You</span><b class="bar"><i style="width:'+Math.round(r.me/m*100)+'%"></i></b><em class="num">'+r.me+'</em><span>Shadow</span><b class="bar sh"><i style="width:'+Math.round(r.sh/m*100)+'%"></i><u style="left:'+Math.round(c.base/m*100)+'%"></u></b><em class="num">'+r.sh+'</em></div><p>'+(r.won?'This week is yours.':'Your best week was '+c.base+' habits. Do one more than that.')+' '+(r.left?r.left+(r.left===1?' day':' days')+' left.':'Last day.')+'</p>';}
   P=HPATH[c.s][2][x.i];r=hPathH(c);if(!r)return '<p>Add a habit on Home first. Then you can walk this path with it.</p>';
   return '<p class="hu-s"><b>Step '+(x.i+1)+' of 3</b> '+(c.st>today()&&!x.d?'Opens tomorrow.':'Do it on '+P[1]+' days, and have one perfect day.')+'</p>'+
     '<label class="hu-pk"><span>Your habit</span><select data-path="'+c.s+'">'+hPathL().map(function(q){return '<option value="'+esc(q.id)+'"'+(q.id===r.id?' selected':'')+'>'+esc(q.title)+'</option>';}).join('')+'</select></label>'+hDots(x.d,x.dof)+
     '<p class="hu-t'+(x.perf?' on':'')+'">'+ic(x.perf?'check':'lock')+'<span>One perfect day</span></p>'+
     (hPathL().some(function(q){return q.title===P[0];})?'':'<p class="hu-tip">Looking for something new? <button class="linkb" data-act="h-tip" data-id="'+c.s+'">'+esc(P[0])+'</button></p>');}
 /* what a way is, before it starts */
-function hPitch(id,w){return w==='grow'?'It is grey and cold. Carry it with you: every perfect day brings some of it back.':w==='duel'&&FOE[id]?FOE[id][1]+' He has '+FOE_HP+' health, and you can do '+FOE_DAY+' damage a day.':w==='duel'?'Your own best week comes to life as a rival. Beat him twice and he hands it over.':w==='riddle'?'One hint. No explanation. It glows when you get it right.':HPATH[id][0]+'. Three steps with a habit you already have. A perfect day opens the next one.';}
+function hPitch(id,w){return w==='grow'?'It is grey and cold. Carry it with you: every perfect day brings some of it back.':w==='duel'&&FOE[id]?FOE[id][1]+' He has '+FOE_HP+' health, and you can do '+FOE_DAY+' damage a day.':w==='duel'?'Your own best week comes to life as a rival. Do better in one week and he hands it over.':w==='riddle'?'One hint. No explanation. It glows when you get it right.':HPATH[id][0]+'. Three steps with a habit you already have. A perfect day opens the next one.';}
 /* the piece itself: grey, and lit from below as far as he is */
 function hPic(id,w,p){var g=gearPic(setItem(id,hSlot(id,w)));return '<span class="hu-p'+(p>=100?' ok':'')+'" style="--p:'+p+'%"><span class="g">'+g+'</span><span class="l">'+g+'</span></span>';}
 function hCard(id,w,name){var d=SETS.get(id),c=hRun(id,w),k=id+':'+w,p=c?hPct(c):0,ok=c&&hNow(c).ok,it=setItem(id,hSlot(id,w)),wait=(hSt().pk||[]).some(function(x){return x.s===id&&x.w===w;}),full=!c&&hRuns().length>=HMAX;
