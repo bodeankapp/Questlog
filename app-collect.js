@@ -85,7 +85,7 @@ function bgTrace(hv){var b=bgById(bgNow()),e,n=0,crown=false,p;if(!b||!b.set)ret
   p=hv?b.hv:b.tr;return crown?'<i class="bgtr'+(n===6?' full':'')+'" aria-hidden="true" style="--tx:'+p[0]+';--ty:'+p[1]+';--tr:'+p[2]+';--sc:'+SETS.get(b.set).color+'"></i>':'';}
 function bgOfSet(id){return BGS.filter(function(b){return b.set===id;})[0]||null;}
 /* without 3D: the flat hero stands on the same spot of the same picture */
-function bgFlat(){var st=document.getElementById('viewer3d'),sv=st&&!st.classList.contains('live')&&st.querySelector('.fbh svg');if(!sv)return;var a=st.getBoundingClientRect(),r=sv.getBoundingClientRect();if(!r.height)return;
+function bgFlat(){var st=vStage(),sv=st&&!st.classList.contains('live')&&st.querySelector('.fbh svg');if(!sv)return;var a=st.getBoundingClientRect(),r=sv.getBoundingClientRect();if(!r.height)return;
   bgPut(st,{u:r.height*.9/3.2,x:r.left+r.width/2-a.left-st.clientLeft,y:r.bottom-r.height*.055-a.top-st.clientTop});}
 window.addEventListener('resize',function(){bgFlat();});
 function bgById(id){return BGS.filter(function(b){return b.id===id;})[0]||null;}
