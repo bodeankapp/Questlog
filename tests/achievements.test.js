@@ -5,7 +5,7 @@ require('./_setup');
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844}});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push('PAGEERR '+e.message));
 await p.route('**/fonts.*/**',r=>r.abort());await p.goto(APP);await p.waitForTimeout(1500);
-const open=async()=>{await p.evaluate(()=>document.querySelector('.nb[data-id="more"]').click());await p.waitForTimeout(200);await p.evaluate(()=>document.querySelector('[data-act="go"][data-id="ach"]').click());await p.waitForTimeout(300);};
+const open=async()=>{await p.evaluate(()=>document.querySelector('.nb[data-id="more"]').click());await p.waitForTimeout(200);await p.evaluate(()=>document.querySelector('[data-act="go"][data-id="ach"]').click());await p.evaluate(()=>document.querySelector('.sg[data-id=ach]').click());await p.waitForTimeout(300);};
 const row=name=>p.evaluate(n=>{const r=[...document.querySelectorAll('.ach')].find(x=>x.querySelector('.achb>div').textContent===n);return r?r.innerText.replace(/\s+/g,' ').trim():'missing';},name);
 await open();
 console.log('sections:',await p.evaluate(()=>[...document.querySelectorAll('h2.cap')].map(h=>h.textContent).join(' + ')));

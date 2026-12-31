@@ -1,5 +1,5 @@
 /* Herobit: proof. The Why of the app: "You are capable of more than you think. Small things, done every day, prove it."
-   1. The Proof page (More): what somebody really did, in real numbers, counted from his own ticks (state.activity). Never game numbers.
+   1. The Proof page (Progress, first tab): what somebody really did, in real numbers, counted from his own ticks (state.activity). Never game numbers.
    2. The proof moment: where one habit began next to what it became, over the whole screen. It counts from his first day in the app (PF_DAYS, then every year),
       comes right after ticking a habit, one at a time, and waits until there is enough to be proud of (PF_MIN).
    state.pf = the last mark that was shown, pfAt = the day it was shown. Loaded after app-start.js.
@@ -64,10 +64,18 @@ document.addEventListener('keydown',function(e){if(PF.on&&e.key==='Escape')pfClo
 /* the picture he can share */
 function pfShare(r){var T=r.n?pfTot(r.n,r.u):{t:fmtN(r.d),u:r.d===1?'day':'days'},n0=r.n?pfTot(r.n0,r.u):{t:'1',u:'day'};return {top:'It started with '+n0.t+' '+n0.u,big:T.t,sub:T.u,rows:[['Days done',fmtN(r.d)],['Started',new Date(r.f+'T12:00:00').toLocaleDateString(undefined,{day:'numeric',month:'short'})]]};}
 
-/* ---------- the page ---------- */
-function proofView(){var l=pfRows(),f=pfFirst(),act=state.activity||[],c=function(k){return act.filter(function(e){return e.k===k;}).length;},
-   more=[['Workouts',c('workout')],['Goals reached',c('goal')],['Quests finished',c('quest')],['Tasks done',c('task')],['Journal pages',(state.journal||[]).length]].filter(function(x){return x[1]>0;});
-  return backBar('Proof')+'<p class="pfwhy">You are capable of more than you think.</p>'+
-   (l.length?'<p class="small muted pfsub">What you really did since '+new Date(f+'T12:00:00').toLocaleDateString(undefined,{day:'numeric',month:'long'})+'. Tap one to see where it began.</p><div class="card pfl">'+l.map(function(r){var T=r.n?pfTot(r.n,r.u):null;return '<button type="button" class="pfrow" data-pf="row" data-id="'+esc(r.id)+'"><span class="pfx"><b>'+(T?T.t:fmtN(r.d))+'</b><span>'+(T?T.u:r.d===1?'day':'days')+'</span></span><span class="pfy"><span>'+esc(r.t)+'</span><span class="small muted">'+(T?'on '+r.d+(r.d===1?' day':' days'):'since '+dayLabel(r.f))+'</span></span><span class="chev">'+ic('chev')+'</span></button>';}).join('')+'</div>'
+/* ---------- the page: the first tab of Progress ---------- */
+var PF_REST=21; /* a habit he has not ticked for three weeks is not something he does now: it leaves the page, and comes back with its whole total at the next tick */
+function pfNow(){return pfRows().filter(function(r){return r.on&&daysApart(r.l,today())<=PF_REST;});}
+/* the last four weeks, a dot for every day: filled = done */
+function pfDots(r){var t=today(),d={},o='',i;(state.activity||[]).forEach(function(e){if(e.k==='habit'&&e.key===r.id)d[e.d]=1;});for(i=27;i>=0;i--)o+='<i'+(d[FEAT.addDays(t,-i)]?' class="y"':'')+'></i>';return '<span class="pfdots" aria-hidden="true">'+o+'</span>';}
+function pfCard(r,big){var q=byId(r.id.slice(1)),T=r.n?pfTot(r.n,r.u):{t:fmtN(r.d),u:r.d===1?'day':'days'},n0=r.n?pfTot(r.n0,r.u):null;
+  return '<button type="button" class="card pfcard'+(big?' big':'')+'" style="--c:var(--'+q.stat+')" data-pf="row" data-id="'+esc(r.id)+'"><span class="pfct">'+esc(r.t)+'</span><span class="pfcn"><b>'+T.t+'</b> <span>'+T.u+'</span></span>'+
+   (big?'<span class="pfcs">Started with '+(n0?n0.t+' '+n0.u:'one day')+', '+pfAgo(r.f).toLowerCase()+'</span>':'')+pfDots(r)+'</button>';}
+function proofView(){var l=pfNow(),b=pfBest(),act=state.activity||[],c=function(k){return act.filter(function(e){return e.k===k;}).length;},
+   more=[['Workouts',c('workout')],['Goals',c('goal')],['Quests',c('quest')],['Tasks',c('task')],['Journal pages',(state.journal||[]).length]].filter(function(x){return x[1]>0;});
+  if(b){b=l.filter(function(r){return r.id===b.id;})[0];if(b)l=[b].concat(l.filter(function(r){return r!==b;}));}
+  return subBar('proof')+(l.length?'<div class="pfgrid">'+l.map(function(r,i){return pfCard(r,!i);}).join('')+'</div><p class="small muted pfkey"><i></i>Each dot is a day you did it, over the last 4 weeks.</p>'
     :'<div class="empty"><p>Nothing here yet. Tick your first habit and it starts counting.</p></div>')+
-   (more.length?'<div class="card pfm" style="margin-top:12px">'+more.map(function(x){return '<div class="row sp"><span>'+x[0]+'</span><b class="num">'+fmtN(x[1])+'</b></div>';}).join('')+'</div>':'');}
+   (more.length?'<div class="card"><span class="cap">Also done</span><div class="pfalso">'+more.map(function(x){return '<div><b>'+fmtN(x[1])+'</b><span>'+x[0]+'</span></div>';}).join('')+'</div></div>':'');}
+SUBTABS.ach.tabs.unshift(['proof','Proof']);

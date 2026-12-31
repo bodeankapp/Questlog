@@ -146,8 +146,8 @@ var TIP_MAX=3,TIPS={
     ['[data-act="buy-shard"]','Shards','They make your gear stronger. New ones every Monday.'],
     ['[data-act="buy-gear"]','Gear for sale','New gear every day. Gold comes from habits, bosses and chests.']],
   more:[
-    ['.mrow[data-id="proof"]','Proof','What you really did, in numbers. Open it on a day you doubt yourself.','proofrow'],
-    ['.mrow[data-id="tools"]','Your stuff','Tools: workouts, journal, projects. Below: companions, worlds, achievements and stats.'],
+    ['.mrow[data-id="tools"]','Your tools','Workouts, your journal, projects for big jobs and fresh quest ideas.'],
+    ['.mrow[data-id="ach"]','Your progress','Proof of what you really did, achievements, trophies, stats and your Compass.','proofin'],
     ['.mrow[data-id="guide"]','Lost?','The Guide explains everything. Settings has the look, reminders and backups.']],
   tools:[
     ['.mrow[data-id="workouts"]','Workouts','Plan your training and log every set.'],
@@ -186,8 +186,8 @@ var TIP_MAX=3,TIPS={
     ['.tshelf','Trophy shelf','Every big boss you beat leaves one here.'],
     ['.lore-c','Lore cards','You find them by doing what is on the card. Tap one you found to read it.']],
   proof:[
-    ['.pfl','What you really did','Counted from your own ticks. Put a number in a habit, like "Read 10 pages", and it adds up.'],
-    ['.pfrow','Where it began','Tap one to see your first time next to your total, and to share it.']],
+    ['.pfgrid','What you really did','Counted from your own ticks. Put a number in a habit, like "Read 10 pages", and it adds up.'],
+    ['.pfcard','Where it began','Tap one to see your first time next to your total, and to share it.']],
   stats:[
     ['.seg+.card','This week','How many of your habits you did each day. Your skills and all your totals are below.'],
     ['[data-act="share"]','Show it off','Makes a picture of your level, streak or year to send to a friend.']],
