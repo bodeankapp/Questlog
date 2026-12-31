@@ -82,7 +82,7 @@ function hStart(id,w){if(!setsOpen()||!setOpened(id)||HWAYS.indexOf(w)<0||hOwn(i
   if(c){s.pk=s.pk.filter(function(x){return x!==c;});c.st=c.off===t?FEAT.addDays(t,1):t;delete c.off;}else{c={s:id,w:w,st:t,b:0};if(w==='duel'&&FOE[id])c.v=2;}
   if(w==='duel'&&!foeRun(c)){sh=hShadow();if(!(c.base>0)){c.base=sh.s;c.days=sh.l;}}
   if(w==='path'){c.i=c.i|0;c.v=2;}
-  s.a.push(c);hSync();commit();toast(w==='path'?'You walk it with your own habit.':foeRun(c)?foeWho(id)+' is waiting. Every habit hurts him.':w==='duel'?'Your Shadow is awake. Seven days, starting now.':w==='riddle'?'Listen closely.':'It is with you now.');}
+  s.a.push(c);hSync();commit();toast(w==='path'?'You walk it with your own habit.':foeRun(c)?foeWho(id)+' is waiting.':w==='duel'?'Your Shadow is awake.':w==='riddle'?'Listen closely.':'It is with you now.');}
 function hStop(id,w){var s=hSt(),c=hRun(id,w),x;if(!c)return;x=hNow(c);if(w==='path'){c.b=x.i>2?0:x.d;c.pf=c.pf||c.st;}else if(!x.foe)c.b=x.n;c.off=today();s.a=s.a.filter(function(y){return y!==c;});s.pk=(s.pk||[]).concat([c]);ui.hAsk='';hSync();commit();toast('Put aside. It remembers how far you were.');}
 function hClaim(id,w){var s=hSt(),c=hRun(id,w),r;if(!c||!hNow(c).ok)return;r=setGive(id,hSlot(id,w));s.a=s.a.filter(function(x){return x!==c;});hSync();if(r)ui.modal={type:'loot',kind:'quest',ids:[itemId(r)],title:hName(id,w,c),note:SETS.get(id).name+' set '+setN(id)+' of 6',juiced:true};if(typeof jBuzz==='function')jBuzz([30,60,90]);commit();}
 /* runs inside commit(): the habit of a path is on Home while it runs, and a finished adventure says so once */
@@ -102,28 +102,28 @@ function hRidText(c){var R=HRIDDLE[c.s],n=hNow(c).n,d=daysApart(c.st,today());re
 function hDots(n,of){var h='',i;for(i=0;i<of;i++)h+='<i'+(i<n?' class="on"':'')+'></i>';return '<span class="hu-d" role="img" aria-label="'+n+' of '+of+'">'+h+'</span>';}
 function hBody(c){var x=hNow(c),P,h,r;
   if(x.ok)return '';
-  if(c.w==='grow')return '<p>'+(x.n?'It is waking up. ':'It sleeps. ')+(hPerf(today())?'Today was perfect, and it felt that.':'Finish all your daily habits today and it wakes a little more.')+'</p>'+hDots(x.n,x.of);
+  if(c.w==='grow')return '<p>'+(hPerf(today())?'Today was perfect. It felt that.':x.n?'It is waking up.':'It sleeps. Perfect days wake it up.')+'</p>'+hDots(x.n,x.of);
   if(c.w==='riddle')return hRidText(c)+hDots(x.n,x.of);
   if(x.foe)return foeBody(c);
   if(c.w==='duel'){r=x.r;if(r.day<1)return '<p>He starts tomorrow.</p>';var m=Math.max(c.base+1,r.me,1);
-    return '<div class="hu-v"><span>You</span><b class="bar"><i style="width:'+Math.round(r.me/m*100)+'%"></i></b><em class="num">'+r.me+'</em><span>Shadow</span><b class="bar sh"><i style="width:'+Math.round(r.sh/m*100)+'%"></i><u style="left:'+Math.round(c.base/m*100)+'%"></u></b><em class="num">'+r.sh+'</em></div><p>'+(r.won?'This week is yours.':'Your best week was '+c.base+' habits. Do one more than that.')+' '+(r.left?r.left+(r.left===1?' day':' days')+' left.':'Last day.')+'</p>';}
-  P=HPATH[c.s][2][x.i];r=hPathH(c);if(!r)return '<p>Add a habit on Home first. Then you can walk this path with it.</p>';
-  return '<p class="hu-s"><b>Step '+(x.i+1)+' of 3</b> '+(c.st>today()&&!x.d?'Opens tomorrow.':'Do it on '+P[1]+' days, and have one perfect day.')+'</p>'+
+    return '<div class="hu-v"><span>You</span><b class="bar"><i style="width:'+Math.round(r.me/m*100)+'%"></i></b><em class="num">'+r.me+'</em><span>Shadow</span><b class="bar sh"><i style="width:'+Math.round(r.sh/m*100)+'%"></i><u style="left:'+Math.round(c.base/m*100)+'%"></u></b><em class="num">'+r.sh+'</em></div><p>'+(r.won?'This week is yours.':'Do more than '+c.base+' habits.')+' '+(r.left?r.left+(r.left===1?' day':' days')+' left.':'Last day.')+'</p>';}
+  P=HPATH[c.s][2][x.i];r=hPathH(c);if(!r)return '<p>Add a habit on Home first.</p>';
+  return '<p class="hu-s"><b>Step '+(x.i+1)+' of 3</b> '+(c.st>today()&&!x.d?'Opens tomorrow.':'Do it on '+P[1]+' days.')+'</p>'+
     '<label class="hu-pk"><span>Your habit</span><select data-path="'+c.s+'">'+hPathL().map(function(q){return '<option value="'+esc(q.id)+'"'+(q.id===r.id?' selected':'')+'>'+esc(q.title)+'</option>';}).join('')+'</select></label>'+hDots(x.d,x.dof)+
     '<p class="hu-t'+(x.perf?' on':'')+'">'+ic(x.perf?'check':'lock')+'<span>One perfect day</span></p>'+
-    (hPathL().some(function(q){return q.title===P[0];})?'':'<p class="hu-tip">Looking for something new? <button class="linkb" data-act="h-tip" data-id="'+c.s+'">'+esc(P[0])+'</button></p>');}
+    (hPathL().some(function(q){return q.title===P[0];})?'':'<p class="hu-tip">Idea: <button class="linkb" data-act="h-tip" data-id="'+c.s+'">'+esc(P[0])+'</button></p>');}
 /* what a way is, before it starts */
-function hPitch(id,w){return w==='grow'?'It is grey and cold. Carry it with you: every perfect day brings some of it back.':w==='duel'&&FOE[id]?FOE[id][1]+' He has '+FOE_HP+' health, and you can do '+FOE_DAY+' damage a day.':w==='duel'?'Your own best week comes to life as a rival. Do better in one week and he hands it over.':w==='riddle'?'One hint. No explanation. It glows when you get it right.':HPATH[id][0]+'. Three steps with a habit you already have. A perfect day opens the next one.';}
+function hPitch(id,w){return w==='grow'?'It sleeps. Perfect days wake it up.':w==='duel'?'A fight. '+(FOE[id]?FOE[id][1]:'Beat your own best week.'):w==='riddle'?'One hint. No explanation.':'Three steps, with your own habit.';}
 /* the piece itself: grey, and lit from below as far as he is */
 function hPic(id,w,p){var g=gearPic(setItem(id,hSlot(id,w)));return '<span class="hu-p'+(p>=100?' ok':'')+'" style="--p:'+p+'%"><span class="g">'+g+'</span><span class="l">'+g+'</span></span>';}
 function hCard(id,w,name){var d=SETS.get(id),c=hRun(id,w),k=id+':'+w,p=c?hPct(c):0,ok=c&&hNow(c).ok,it=setItem(id,hSlot(id,w)),wait=(hSt().pk||[]).some(function(x){return x.s===id&&x.w===w;}),full=!c&&hRuns().length>=HMAX;
   return '<div class="hu'+(c?' run':'')+(ok?' ok':'')+'" style="--sc:'+d.color+'"><div class="hu-h">'+hPic(id,w,p)+'<div><small>'+(name?esc(d.name)+' \u00b7 ':'')+hName(id,w,c)+'</small><b>'+esc(it.name)+'</b></div>'+(c&&!ok?'<button class="hu-x" data-act="h-ask" data-id="x'+k+'" aria-label="Put aside">'+ic('dots')+'</button>':'')+'</div>'+
     (c?ui.hAsk==='x'+k?'<p>Put it aside? You keep how far you are.</p><div class="hu-b"><button class="btn" data-act="h-stop" data-id="'+k+'">Put aside</button><button class="btn" data-act="h-ask" data-id="">Keep going</button></div>':ok?'<button class="btn pri full" data-act="h-claim" data-id="'+k+'">'+(w==='grow'?'It is awake. Take it':w==='duel'?'He is beaten. Take it':'Take it')+'</button>':hBody(c)
-      :'<p>'+esc(hPitch(id,w))+'</p>'+(full?'<small class="hu-n">Two at a time. Finish one or put one aside first.</small>':'<button class="btn full" data-act="h-go" data-id="'+k+'">'+(wait?'Pick it up again':'Start')+'</button>'))+'</div>';}
+      :'<p>'+esc(hPitch(id,w))+'</p>'+(full?'':'<button class="btn full" data-act="h-go" data-id="'+k+'">'+(wait?'Pick it up again':'Start')+'</button>'))+'</div>';}
 /* the missing pieces in the window of a set, what runs first */
-function hList(id){var d=SETS.get(id),z=SETS.index(id),b=BOSS.BOSSES[z],f=setFloors(id),have=SETS.have(id,setRefs()),h='',plain=function(w,t,btn){var it=setItem(id,hSlot(id,w));return '<div class="hu" style="--sc:'+d.color+'"><div class="hu-h">'+hPic(id,w,0)+'<div><small>'+HNAME[w]+'</small><b>'+esc(it.name)+'</b><p>'+t+'</p></div>'+(btn||'')+'</div></div>';};
-  HWAYS.filter(function(w){return !have[hSlot(id,w)];}).sort(function(a,b){return !!hRun(id,b)-!!hRun(id,a);}).forEach(function(w){h+=hCard(id,w);});
-  if(!have[hSlot(id,'find')])h+=plain('find','It lies in a daily, weekly or monthly chest somewhere.')+(unlocked('forge')?'<button class="btn'+(shHave(2)>=HBUY?' pri':'')+' full hu-buy"'+(shHave(2)>=HBUY?'':' disabled')+' data-act="'+(ui.hAsk==='f'+id?'h-buy':'h-ask')+'" data-id="'+(ui.hAsk==='f'+id?'':'f')+id+'">'+(ui.hAsk==='f'+id?'Yes, use them':'Or make it')+' <span class="num">'+(shHave(2)>=HBUY?HBUY:shHave(2)+'/'+HBUY)+'</span>'+gemSvg(2,16)+'</button>'+swapBtn(2,HBUY):'');
+function hList(id){var d=SETS.get(id),z=SETS.index(id),b=BOSS.BOSSES[z],f=setFloors(id),have=SETS.have(id,setRefs()),h='',tw=0,plain=function(w,t,btn){var it=setItem(id,hSlot(id,w));return '<div class="hu" style="--sc:'+d.color+'"><div class="hu-h">'+hPic(id,w,0)+'<div><small>'+HNAME[w]+'</small><b>'+esc(it.name)+'</b><p>'+t+'</p></div>'+(btn||'')+'</div></div>';};
+  HWAYS.filter(function(w){return !have[hSlot(id,w)];}).sort(function(a,b){return !!hRun(id,b)-!!hRun(id,a);}).forEach(function(w){if(!tw&&!hRun(id,w)&&hRuns().length>=HMAX){tw=1;h+='<small class="hu-n">Two at a time. Finish one first.</small>';}h+=hCard(id,w);});
+  if(!have[hSlot(id,'find')])h+=plain('find','In a daily, weekly or monthly chest.')+(unlocked('forge')?'<button class="btn'+(shHave(2)>=HBUY?' pri':'')+' full hu-buy"'+(shHave(2)>=HBUY?'':' disabled')+' data-act="'+(ui.hAsk==='f'+id?'h-buy':'h-ask')+'" data-id="'+(ui.hAsk==='f'+id?'':'f')+id+'">'+(ui.hAsk==='f'+id?'Yes, use them':'Or make it')+' <span class="num">'+(shHave(2)>=HBUY?HBUY:shHave(2)+'/'+HBUY)+'</span>'+gemSvg(2,16)+'</button>'+swapBtn(2,HBUY):'');
   if(!have[d.crown])h=plain('hunt','Beat '+esc(b1(b.name))+' on floor '+f[f.length-1]+'.',bUnlocked(z)?'<button class="btn sm" data-act="enter" data-id="'+z+'">Go</button>':'')+h;
   return h?'<div class="hus">'+h+'</div>':'';}
 /* ---------- shards and gear XP ----------

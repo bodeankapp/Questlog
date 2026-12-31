@@ -2,18 +2,18 @@
    A guardian has FOE_HP health and takes at most FOE_DAY damage a day, then nothing hurts him until tomorrow: a good week beats him, no single day does.
    Only ticking the daily habits a player already has hurts him: a fight never adds habits. How hard one hits follows its difficulty, just like its XP (easy 1, medium 2, hard 3, epic 5).
    All of today's habits together are always a full day; the one rule of a guardian gets you there with fewer.
-   A missed day costs a day, never progress. c (in state.sets.a, way 'duel', v 2): dm damage per day, wk the marked habit or skill of today {d, id | s}, full = day he was told about the limit.
+   A missed day costs a day, never progress. c (in state.sets.a, way 'duel', v 2): dm damage per day, wk the marked habit or skill of today {d, id | s}.
    Today is counted again from the activity log on every change, so undoing a tick gives him his health back. */
 'use strict';
 var FOE_HP=700,FOE_DAY=100,FOE_TIDE=[1,3,5],FOE_GAP=90;
 var FOE={
-  snooze:['Never Miss a Dawn','The longer your streak on a habit, the harder it hits.'],
-  drake:['Hit the Weak Spot','His weak spot is the habit you skip most. It hits 3 times as hard.'],
-  hydra:['Keep the Combo','Habits right after each other make a combo and hit double.'],
-  golem:['Crack the Stone','The first two habits only scratch him. After that, everything hits double.'],
-  critic:['The Comeback','Bad day yesterday? Then today everything hits double.'],
-  behemoth:['All Day Long','The first habit of the morning, the afternoon and the evening hits double.'],
-  sunk:['Ride the High Tide','Three days a week it is high tide. Then everything hits double.'],
+  snooze:['Never Miss a Dawn','The longer your streak, the harder you hit.'],
+  drake:['Hit the Weak Spot','The habit you skip most hits 3x.'],
+  hydra:['Keep the Combo','Habits back to back hit double.'],
+  golem:['Crack the Stone','After two habits, you hit double.'],
+  critic:['The Comeback','After a bad day, you hit double.'],
+  behemoth:['All Day Long','Your first habit each morning, afternoon and evening hits double.'],
+  sunk:['Ride the High Tide','At high tide, you hit double.'],
   oldself:['Break the Star','Every day another skill hits double.']};
 function foeRun(c){return !!c&&c.w==='duel'&&c.v===2;}
 function hName(id,w,c){return w==='duel'&&FOE[id]&&(!c||foeRun(c))?FOE[id][0]:HNAME[w];}
@@ -50,18 +50,17 @@ function foeToday(l){if(l.length>1&&l.every(function(x){return x.done;}))return 
 /* what hNow() gives for a guardian */
 function foeNow(c){var t=today(),on=c.st<=t,l=on?foeHits(c):[],d=on?foeToday(l):0,n=d,k;for(k in c.dm||{})if(k!==t||!on)n+=+c.dm[k]||0;n=Math.min(FOE_HP,n);return {n:n,of:FOE_HP,ok:n>=FOE_HP,foe:1,hp:FOE_HP-n,day:d,l:l,wait:!on};}
 /* runs in hSync(), so inside every commit: today's damage is written down, for tomorrow */
-function foeSync(c){var t=today(),x;if(c.st>t)return;c.dm=c.dm&&typeof c.dm==='object'?c.dm:{};c.t0=c.t0||c.st;x=foeNow(c);c.dm[t]=x.day;
-  if(x.day>=FOE_DAY&&c.full!==t&&!x.ok){c.full=t;setTimeout(function(){if(!ui.modal&&!ui.fighting)toast('Full damage! '+foeWho(c.s)+' is safe until tomorrow.',true);},1200);}}
+function foeSync(c){var t=today(),x;if(c.st>t)return;c.dm=c.dm&&typeof c.dm==='object'?c.dm:{};c.t0=c.t0||c.st;x=foeNow(c);c.dm[t]=x.day;}
 /* the small mark on Home: only where it changes what you would do first */
 function foeTag(q){if(!state.sets||isDone(q))return '';var c=hRuns().filter(function(r){return foeRun(r)&&r.wk&&r.wk.d===today()&&r.st<=today()&&(r.wk.id===q.id||r.wk.s&&qStats(q).indexOf(r.wk.s)>=0);})[0];return c&&(c.dm||{})[today()]<FOE_DAY?'<span class="foe-tg">'+(c.wk.id?'3x':'2x')+' damage</span>':'';}
 
 /* ---------- on the screen ---------- */
-function foeState(c,x){if(x.wait)return 'The fight starts tomorrow.';if(x.day>=FOE_DAY)return 'He is safe until tomorrow. Well fought!';
+function foeState(c,x){if(x.wait)return 'The fight starts tomorrow.';if(x.day>=FOE_DAY)return 'Max damage today. Back tomorrow!';
   if(c.s==='sunk')return foeTide(c)?'High tide today!':foeTide(c,1)?'High tide comes tomorrow.':'Low tide. High tide in 2 days.';
   if(c.s==='oldself'&&c.wk&&c.wk.s)return 'Today: '+STATS.filter(function(z){return z[0]===c.wk.s;})[0][1]+'.';return '';}
 function foeBody(c){var x=hNow(c),s=foeState(c,x),op=x.l.filter(function(y){return !y.done;}).sort(function(a,b){return b.dmg-a.dmg;}),safe=x.day>=FOE_DAY,show=safe?[]:op.slice(0,3);
   return '<div class="foe"><div class="foe-s">'+bart(SETS.index(c.s),true)+(safe?'<span class="foe-sh" aria-hidden="true"></span>':'')+'</div>'+
    '<div class="foe-h"><span>'+esc(foeWho(c.s))+'</span><b class="num">'+x.hp+' / '+FOE_HP+'</b></div><span class="bar foe-b" role="img" aria-label="His health: '+x.hp+' of '+FOE_HP+'"><i style="width:'+(x.hp/FOE_HP*100)+'%"></i></span>'+
-   '<div class="foe-h sm"><span>Your damage today</span><b class="num">'+x.day+' / '+FOE_DAY+'</b></div><span class="bar" aria-hidden="true"><i style="width:'+x.day+'%"></i></span>'+
+   '<div class="foe-h sm"><span>Your damage today</span><b class="num">'+x.day+'</b></div>'+/* the limit is a surprise: he hears of it on the day he reaches it (foeState) */
    '<p>'+FOE[c.s][1]+'</p>'+(s?'<p class="foe-t">'+esc(s)+'</p>':'')+
    (show.length?'<ul class="foe-l">'+show.map(function(y){return '<li><button class="check" data-act="toggle" data-id="'+y.q.id+'" aria-pressed="false" aria-label="Mark done: '+esc(y.q.title)+'">'+ic('check')+'</button><span><b>'+esc(y.q.title)+'</b>'+'<small>'+foeLv(y.q)+(y.why?' \u00b7 '+esc(y.why):'')+'</small>'+'</span><em class="num">'+Math.min(FOE_DAY-x.day,Math.round(y.dmg))+'</em></li>';}).join('')+'</ul>':'')+'</div>';}
