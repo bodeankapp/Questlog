@@ -57,8 +57,8 @@ SHEETS.sea=function(m){var s=seaOf(m.id);if(!s)return '';var on=state.companion=
 /* ---------- on Home: a window when a new boss arrives (or when he is about to fall), and a banner as long as he is there ---------- */
 function seaMon(x){return monthName(today().slice(0,4)+'-'+pad(x.s.m)).split(' ')[0];}
 function seaBanner(){var x=seaNow(),hp,p;if(!x)return '';hp=x.hp-x.sh;p=x.n-x.sh;seaLater(900);
-  return '<button class="seah'+(p>0||!x.on?' hot':'')+'" style="--sc:'+x.s.c+'" data-act="sea-ar" aria-label="'+esc(x.s.boss)+', boss of '+seaMon(x)+'. Enter the arena">'+seaStage(x)+'<span class="sea-t"><small>Boss of '+seaMon(x)+' \u00b7 '+(x.left===1?'last day':x.left+' days left')+'</small><b>'+esc(x.s.boss)+'</b>'+
-    (x.on?'<span class="bar"><i style="width:'+(hp/x.hp*100)+'%"></i></span>':'')+'<em>'+(x.ok?'Finish him':p>0?'Attack for '+p:x.on?'Enter the arena':'Take him on')+'</em></span></button>';}
+  return '<button class="seah'+(p>0||!x.on?' hot':'')+'" style="--sc:'+x.s.c+'" data-act="sea-ar" aria-label="'+esc(x.s.boss)+', boss of '+seaMon(x)+'. Enter the arena">'+seaStage(x)+'<span class="sea-t"><small>'+seaMon(x)+' \u00b7 '+(x.left===1?'last day':x.left+' days left')+'</small><b>'+esc(x.s.boss)+'</b>'+
+    (x.on?'<span class="bar"><i style="width:'+(hp/x.hp*100)+'%"></i></span>':'')+'</span><em>'+(x.ok?'Finish him':p>0?'Attack':'Enter')+'</em></button>';}
 var SEAT=0;
 function seaLater(ms){clearTimeout(SEAT);SEAT=setTimeout(seaPop,ms);}
 /* does something else ask for attention right now? */
