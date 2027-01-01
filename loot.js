@@ -269,6 +269,8 @@ var LOOT = (function () {
     return item;
   }
 
+  // how often the second highest rank is one of the named items; the rest are all kinds of gear
+  var NAMED = 0.35;
   function uniquesFor(slot, ilvl) {
     var out = [], k;
     for (k = 0; k < LEGENDARIES.length; k++) {
@@ -291,8 +293,8 @@ var LOOT = (function () {
     if (ri < 0) { ri = 0; }
     if (ri === 4) {
       var pool = uniquesFor(slot, ilvl);
-      if (pool.length) { return buildUnique(pick(pool, rng), ilvl, rng); }
-      // No hand-written legendary for this slot at this level: procedural legendary.
+      if (pool.length && rng() < NAMED) { return buildUnique(pick(pool, rng), ilvl, rng); }
+      // All the other kinds can be this rare too. No hand-written legendary for this slot at this level: procedural legendary.
     }
     var perks = pickPerks(slot, RARITIES[ri].perks, levelFactor(ilvl), rng);
     var flav = ri >= 4 ? pick(GENERIC_FLAV, rng) : '';
@@ -345,10 +347,6 @@ var LOOT = (function () {
     } else {
       if (!(pity && pity.need === 1) && rng() * 100 < mythicOdds(level, luckPercent, mods)) { return makeItem(pick(SLOTS, rng), 'mythic', level, rng); }
       ri = rollRarityIndex(level, luckPercent, rng, pity, mods);
-    }
-    if (ri === 4) {
-      var pool = uniquesFor(null, level);
-      if (pool.length) { return buildUnique(pick(pool, rng), level, rng); }
     }
     return makeItem(pick(SLOTS, rng), RARITIES[ri].id, level, rng);
   }

@@ -1,5 +1,6 @@
 /* BATTLE: animated auto-battle playback inside the boss arena. ES5, no deps.
-   BATTLE.play(arenaEl, frames, {win, bossName, speed, pet: {name, vox}, big: 0..2, onDone}) -> {skip, destroy}
+   BATTLE.play(arenaEl, frames, {win, bossName, speed, pet: {name, vox}, big: 0..2, from, raid, onDone}) -> {skip, destroy}
+   from = the health he starts with when that is not full; raid = a few blows in a longer fight: it may end with both still standing (app-season.js)
    Sounds (app-sound.js) and buzz (app-juice.js) are optional: without them it plays silently. */
 var BATTLE = (function () {
   function fn(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
@@ -30,7 +31,7 @@ var BATTLE = (function () {
     var bossMax = first.bossMax || 1, heroMax = first.heroMax || 1;
     var shieldMax = (first.shield || 0) + (first.hAbsorbed || 0);
     var victory = last.end === 'boss' && opts.win !== false;
-    var cur = { b: bossMax, h: heroMax };
+    var B0 = opts.from > 0 ? Math.min(bossMax, opts.from) : bossMax, cur = { b: B0, h: heroMax };
 
     ['.a-act', '.a-name'].forEach(function (s) { var n = arena.querySelector(s); if (n) { hid.push([n, n.style.visibility]); n.style.visibility = 'hidden'; } });
     arena.classList.add('fx'); if (BO || HE) arena.classList.add('lv'); document.body.classList.add('infight'); /* toasts wait: the XP of a win would give away the ending */
@@ -57,7 +58,7 @@ var BATTLE = (function () {
       if (sh != null) { bSh.style.opacity = sh > 0 ? 1 : 0; bSh.firstChild || el('bt-sfill', null, bSh); bSh.firstChild.style.width = pct(sh, shieldMax || bossMax) + '%'; }
       hFill.classList.toggle('low', pct(h, heroMax) < 30);
     }
-    setBars(bossMax, heroMax, first.shield ? first.shield + first.hAbsorbed : 0);
+    setBars(B0, heroMax, first.shield ? first.shield + first.hAbsorbed : 0);
     // fix: shield starts full (first frame's shield is after round 1)
     function anim(node, kf, o) {
       if (reduced || !node || !node.animate) return null;
@@ -207,6 +208,11 @@ var BATTLE = (function () {
       if (victory && !quick) return kill();
       if (finished) return; finished = true;
       var fr = last;
+      if (opts.raid && !victory) { /* both still stand: he staggers, the hero lifts his weapon */
+        setBars(fr.bossHp, fr.heroHp, 0); hint.style.opacity = 0;
+        if (!quick) { banner('-' + fn(B0 - fr.bossHp), 'p2', 1300); if (BO) { BO.kick(1.6, -1.2, 1.2); } act('win', 1100); sfx('fphase'); shake(4); }
+        timers.push(setTimeout(finish, quick ? 0 : 1350)); if (quick) finish(); return;
+      }
       setBars(victory ? 0 : fr.heroHp, victory ? 0 : fr.heroHp, 0);
       if (victory) {
         setBars(0, fr.heroHp, 0);
@@ -246,7 +252,7 @@ var BATTLE = (function () {
       var f = frames[idx];
       if (!f) return finale();
       if (!BO && opts.live && !reduced) { BO = arBoss(boss); if (BO) arena.classList.add('lv'); } /* his picture came in late */
-      var prev = idx ? frames[idx - 1] : { bossHp: bossMax, heroHp: heroMax };
+      var prev = idx ? frames[idx - 1] : { bossHp: B0, heroHp: heroMax };
       var petHit = f.pDealt > 0 && pet, dead = f.end === 'boss', heavy = f.hCrit || f.bCrit || f.phase || f.end || f.enrageNow;
       /* rhythm: the first blows, the big ones and the end get their time, the ones in between are a flurry */
       var D = (reduced ? 900 : dead ? 1500 : heavy ? 1220 : idx < 2 || !FAST ? 1120 : 840) / speed; ROUND = D;

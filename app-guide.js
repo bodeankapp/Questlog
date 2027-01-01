@@ -81,6 +81,7 @@ var GUIDE_RULES=[
     'In the Android app you get one reminder a day, and only when you still have habits open.',
     'Change the time or turn it off in Settings › Daily reminder.']],
   ['Workouts',[
+    'Every month has its own boss, from level 20 on. Finished daily habits charge your attack. Go to his arena from Home and hit him. Beat him before the month ends and he joins you.',
     'Want a goal that only counts real training? Make a daily, weekly or monthly goal, open More options and pick "Finish workouts" under Hard lock. You can tick it once you finished that many.',
     'Every workout in your History counts on its own day, also two on one day. A goal you just tick by hand still works too.',
     'The rest timer starts each time you tick a set and beeps twice when it is over. Tick the next set and it starts again. Set it with the gear in Workouts, or change it during your workout.',

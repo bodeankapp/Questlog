@@ -176,7 +176,7 @@ function homeView(){var L=lvl(),p=BOSS.progress(state.xp,lvlCap()),t=today(),ag=
     '<button class="hstk num'+(ui.stkBump?' bump':'')+'" data-act="streak" aria-label="'+day+' day'+(day===1?'':'s')+' in a row. Show your streak">'+ic('flame')+streakDay(day)+'</button><span class="gold num" aria-label="'+state.gold+' gold"><i class="coin"></i>'+fmtN(state.gold)+'</span></div></div></section>';
   var banner=comebackBanner()+cpCard()+(nbAge()<0?chestSlider():nxCards());
   var todayCard=goalsCard(ag,t);
-  return updBanner()+(ui.form?formHtml():'')+(ui.evForm?eventForm():'')+head+banner+todayCard+(nbHide('quote')?'':roadHome())+
+  return updBanner()+(ui.form?formHtml():'')+(ui.evForm?eventForm():'')+head+banner+(typeof seaBanner==='function'?seaBanner():'')+todayCard+(nbHide('quote')?'':roadHome())+
    (nbHide('quote')?'':quoteHtml(FEAT.quoteOfDay(t),true,true)+quoteBook(FEAT.quoteOfDay(t)));}
 /* a line about habits: the book behind it is one tap away, as a quest */
 function quoteBook(q){return q.cat==='habits'&&!advRuns().some(function(c){return !!c.pg;})&&advRuns().length<ADV_MAX?'<button class="linkb qbook" data-act="aq-open" data-id="book1">Read the book as a quest</button>':'';}

@@ -14,7 +14,7 @@ function bBig(b){return b.tier!=='minor';}
 function bZone(i){var o=realmOrder(false),n=o.indexOf(i);if(n<0)return -1;return Math.min(8,o.slice(0,n).filter(function(x){return bBig(BOSS.BOSSES[x]);}).length);}
 
 /* ---------- the page ---------- */
-function dungeonView(){if(!unlocked('dungeon'))return lockedCard('dungeon');if(ui.arena!=null)return arenaView(ui.arena);
+function dungeonView(){if(ui.arena==='sea')return seaArena();if(!unlocked('dungeon'))return lockedCard('dungeon');if(ui.arena!=null)return arenaView(ui.arena);
   if(typeof state.climb!=='number')state.climb=towerPos();
   var o=realmOrder(false),e=realmOrder(true),p=towerPos(),n=baseDone(),c=state.bossChests,by=p>o.length;
   return '<section class="climb" aria-label="The tower"><div class="tw-h'+(c.length?' hc':'')+'"><span class="dgn-f">'+(by?'Beyond <b class="num">'+(p-o.length)+'</b><i> of '+e.length+'</i>':p===o.length?'<b>The summit</b>':'Floor <b class="num">'+(p+1)+'</b><i> of '+o.length+'</i>')+'</span>'+

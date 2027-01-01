@@ -35,6 +35,7 @@ function qlBack(){if(!state)return false;var a=document.activeElement;if(a&&a.bl
   if(ui.sel){selEnd();render();return true;}
   if(ui.form||ui.evForm){ui.form=false;ui.editId=null;ui.evForm=null;render();return true;}
   if(ui.menuId||ui.evMenu||ui.advMenu||ui.advAsk){ui.menuId=ui.evMenu=null;ui.advMenu=ui.advAsk=false;render();return true;}
+  if(ui.arena==='sea'){seaLeave();return true;}
   if(BK.st.length){bkGo(BK.st.pop());return true;}
   if(ui.tab!=='home'||ui.sub){ui.tab='home';ui.sub=null;ui.backTab=null;ui.arena=null;BK.cur=null;window.scrollTo(0,0);render();return true;}
   return false;}
