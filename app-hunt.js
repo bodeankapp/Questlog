@@ -102,7 +102,7 @@ function hRidText(c){var R=HRIDDLE[c.s],n=hNow(c).n,d=daysApart(c.st,today());re
 function hDots(n,of){var h='',i;for(i=0;i<of;i++)h+='<i'+(i<n?' class="on"':'')+'></i>';return '<span class="hu-d" role="img" aria-label="'+n+' of '+of+'">'+h+'</span>';}
 function hBody(c){var x=hNow(c),P,h,r;
   if(x.ok)return '';
-  if(c.w==='grow')return '<p>'+(hPerf(today())?'Today was perfect. It felt that.':x.n?'It is waking up.':'It sleeps. Perfect days wake it up.')+'</p>'+hDots(x.n,x.of);
+  if(c.w==='grow')return '<p>'+(x.n?(x.of-x.n)+' more perfect day'+(x.of-x.n===1?'':'s')+' to wake it up.':'It sleeps. '+x.of+' perfect days wake it up.')+'</p>'+hDots(x.n,x.of);
   if(c.w==='riddle')return hRidText(c)+hDots(x.n,x.of);
   if(x.foe)return foeBody(c);
   if(c.w==='duel'){r=x.r;if(r.day<1)return '<p>He starts tomorrow.</p>';var m=Math.max(c.base+1,r.me,1);
@@ -113,7 +113,7 @@ function hBody(c){var x=hNow(c),P,h,r;
     '<p class="hu-t'+(x.perf?' on':'')+'">'+ic(x.perf?'check':'lock')+'<span>One perfect day</span></p>'+
     (hPathL().some(function(q){return q.title===P[0];})?'':'<p class="hu-tip">Idea: <button class="linkb" data-act="h-tip" data-id="'+c.s+'">'+esc(P[0])+'</button></p>');}
 /* what a way is, before it starts */
-function hPitch(id,w){return w==='grow'?'It sleeps. Perfect days wake it up.':w==='duel'?'A fight. '+(FOE[id]?FOE[id][1]:'Beat your own best week.'):w==='riddle'?'One hint. No explanation.':'Three steps, with your own habit.';}
+function hPitch(id,w){return w==='grow'?'It sleeps. '+HGROW+' perfect days wake it up.':w==='duel'?'A fight. '+(FOE[id]?FOE[id][1]:'Beat your own best week.'):w==='riddle'?'One hint. No explanation.':'Three steps, with your own habit.';}
 /* the piece itself: grey, and lit from below as far as he is */
 function hPic(id,w,p){var g=gearPic(setItem(id,hSlot(id,w)));return '<span class="hu-p'+(p>=100?' ok':'')+'" style="--p:'+p+'%"><span class="g">'+g+'</span><span class="l">'+g+'</span></span>';}
 function hCard(id,w,name){var d=SETS.get(id),c=hRun(id,w),k=id+':'+w,p=c?hPct(c):0,ok=c&&hNow(c).ok,it=setItem(id,hSlot(id,w)),wait=(hSt().pk||[]).some(function(x){return x.s===id&&x.w===w;}),full=!c&&hRuns().length>=HMAX;
