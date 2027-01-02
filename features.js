@@ -497,13 +497,13 @@ var FEAT = (function () {
     A('taskmaster', 'Taskmaster', 'Tick off 10 steps or project tasks.', 'checklist', 1, 'craft', function (s, c) { return metrics(s, c).subs >= 10; }),
     A('steps_50', 'Step by Step', 'Tick off 50 steps or project tasks.', 'checklist', 2, 'craft', function (s, c) { return metrics(s, c).subs >= 50; })
   ];
-  /* Streak achievements: log-in days, then perfect days, weeks, months and years in a row. Counters read ctx.streaks[cat].best. */
+  /* Streak achievements: log-in days, perfect days and weeks in a row, then perfect months and years in total. Counters read ctx.streaks[cat].best. */
   F.STREAKCATS = [
     { id: 'login', label: 'Daily log-in', unit: 'day', steps: [1, 7, 30, 60, 90, 180, 365, 630, 1000], tier: [1, 1, 2, 3, 3, 4, 5, 6, 6], text: 'Open the app {n} {u} in a row.', one: 'Open the app.', names: ['Checked In', 'Regular', 'Devoted', 'Committed', 'Season Pass', 'Half-Year Hero', 'Year at the Gate', 'Long Haul', 'Thousand Mornings'] },
     { id: 'pday', label: 'Perfect days', unit: 'day', steps: [1, 7, 30, 60, 90, 180, 365, 630, 1000], tier: [1, 3, 4, 5, 5, 6, 6, 6, 6], text: 'Have {n} perfect {u} in a row.', one: 'Have a perfect day: all your daily habits done (3 or more due).', names: ['Flawless Day', 'Seven Flawless', 'Flawless Month', 'Two Flawless Months', 'Flawless Quarter', 'Flawless Half-Year', 'Flawless Year', 'Unbroken Discipline', 'Thousand Flawless'] },
     { id: 'pweek', label: 'Perfect weeks', unit: 'week', steps: [1, 2, 4, 8, 12, 24, 36, 52, 78, 104], tier: [2, 3, 4, 4, 5, 5, 6, 6, 6, 6], text: 'Have {n} perfect {u} in a row.', one: 'Have a perfect week: 5 perfect days.', names: ['Perfect Week', 'Two in a Row', 'Month of Weeks', 'Eight Weeks Strong', 'Quarter of Steel', 'Half-Year of Steel', 'Thirty-Six Weeks', 'Year of Steel', 'Seventy-Eight Weeks', 'Two Years of Steel'] },
-    { id: 'pmonth', label: 'Perfect months', unit: 'month', steps: [1, 2, 4, 8, 12, 18, 24], tier: [4, 4, 5, 5, 6, 6, 6], text: 'Have {n} perfect {u} in a row.', one: 'Have a perfect month: 3 perfect weeks.', names: ['Perfect Month', 'Two Perfect Months', 'Perfect Season', 'Eight Perfect Months', 'Twelve in a Row', 'Eighteen Months', 'Two-Year Run'] },
-    { id: 'pyear', label: 'Perfect years', unit: 'year', steps: [1, 2, 3, 4, 5], tier: [6, 6, 6, 6, 6], text: 'Have {n} perfect {u} in a row.', one: 'Have a perfect year: 9 perfect months.', names: ['Perfect Year', 'Two Perfect Years', 'Three Perfect Years', 'Four Perfect Years', 'Five Perfect Years'] }
+    { id: 'pmonth', label: 'Perfect months', unit: 'month', steps: [1, 2, 4, 8, 12, 18, 24], tier: [4, 4, 5, 5, 6, 6, 6], text: 'Earn {n} perfect {u} in total.', one: 'Have a perfect month: 3 perfect weeks.', names: ['Perfect Month', 'Two Perfect Months', 'Perfect Season', 'Eight Perfect Months', 'Twelve Perfect Months', 'Eighteen Perfect Months', 'Two Dozen Months'] },
+    { id: 'pyear', label: 'Perfect years', unit: 'year', steps: [1, 2, 3, 4, 5], tier: [6, 6, 6, 6, 6], text: 'Earn {n} perfect {u} in total.', one: 'Have a perfect year: 12 perfect months. They add up and never reset.', names: ['Perfect Year', 'Two Perfect Years', 'Three Perfect Years', 'Four Perfect Years', 'Five Perfect Years'] }
   ];
   F.STREAKCATS.forEach(function (cat) {
     cat.steps.forEach(function (n, i) {

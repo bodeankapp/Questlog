@@ -150,8 +150,8 @@ function goalsCard(ag,t){var extra='',k=ui.hGoal||'daily',day=k==='daily',hs=ag.
     var cs=k==='weekly'?FEAT.chestStatus(state,monday(),t):null,mcs=k==='monthly'?monthChest(t.slice(0,7)):null;
     body+=(l.length?listRows(l,'g-'+k,'this '+PER[k]):'<p class="small muted" style="margin:12px 0">No '+k+' goals yet. They reset every '+PER[k]+'.</p>')+
     (cs?'<p class="small muted num" style="margin-top:10px">Chest: weekly goals '+cs.weekliesDone+'/'+cs.weekliesTotal+' · perfect days (3+ habits) '+cs.dailyDaysFull+'/5</p>':'')+
-    (mcs&&!mcs.opened?pwHas()?'<p class="small muted num" style="margin-top:10px">Monthly chest: perfect weeks '+mcs.weeks+'/3'+(mcs.tick?'. Tick off your goal to unlock it.':mcs.eligible?' \u00b7 unlocked':'')+'</p>'
-      :mcs.weeks<3?'<button class="linkb pw-g" data-act="pw-goal">'+ic('plus')+'Add a goal: 3 perfect weeks</button>':'':'');}
+    (mcs&&pwHas()?'<p class="small muted num pm-l" style="margin-top:10px">'+(monthUsed(t.slice(0,7))?'Next perfect month: '+perfRun().n+'/3 perfect weeks':'Perfect month: '+mcs.weeks+'/3 perfect weeks'+(mcs.tick?'. Tick off your goal to unlock the monthly chest.':mcs.miss?'. You missed last week. Miss another and it starts again.':''))+'</p>'
+      :mcs&&mcs.weeks<3?'<button class="linkb pw-g" data-act="pw-goal">'+ic('plus')+'Add a goal: 3 perfect weeks</button>':'');}
   return '<section class="card today">'+(nbHide('tabs')?'':tabs)+body+'</section>'+extra+(k==='weekly'?calWeek():k==='monthly'?calMonth():k==='yearly'?calYear():'');}
 function calWeek(){var t=today(),mon=FEAT.mondayOf(ui.pDate),DN=['MON','TUE','WED','THU','FRI','SAT','SUN'],days=[];for(var i=0;i<7;i++)days.push(FEAT.addDays(mon,i));
   var strip=days.map(function(d,i){return '<button class="wd'+(hasEv(d)?' has':'')+(d===t?' tod':'')+'" data-act="pdate" data-id="'+d+'" aria-pressed="'+(d===ui.pDate)+'" aria-label="'+dayLabel(d,true)+(hasEv(d)?', has events':'')+'"><span>'+DN[i]+'</span><b>'+Number(d.slice(8))+'</b></button>';}).join('');
@@ -168,7 +168,7 @@ function calYear(){var t=today(),y=ui.pYear,MN=['Jan','Feb','Mar','Apr','May','J
 function dayFull(){var c=dayCount();return c.n>0&&c.d>=c.n;}
 function lvRing(L,pct,hot){return '<div class="lvr'+(hot?' hot':'')+'" role="img" aria-label="Level '+L+'"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><circle class="p" cx="24" cy="24" r="21" pathLength="100" stroke-dasharray="'+Math.max(0,Math.min(100,pct||0))+' 100"/></svg><b class="num">'+L+'</b></div>';}
 function homeView(){var L=lvl(),p=BOSS.progress(state.xp,lvlCap()),t=today(),ag=agenda(t);ui.pDate=ui.pDate||t;ui.pMonth=ui.pMonth||t.slice(0,7);ui.pYear=ui.pYear||+t.slice(0,4);
-  var chest=FEAT.chestStatus(state,monday(),t).eligible||FEAT.chestStatus(state,FEAT.addDays(monday(),-7),t).eligible||monthChest(t.slice(0,7)).eligible||monthChest(prevMonth(t.slice(0,7))).eligible;
+  var chest=FEAT.chestStatus(state,monday(),t).eligible||FEAT.chestStatus(state,FEAT.addDays(monday(),-7),t).eligible||chestList().some(function(x){return x.act==='open-mchest';});
   var left=p.need?'<span class="num">'+fxs(p.need-p.into)+'</span> XP to level '+(L+1):'Max level',day=loginDays();
   /* one slim line over the scene: level ring, name, streak (tap for the streak card), gold. Nothing else is written over the hero */
   var head='<section class="card hh"><div class="stage3d home3d'+moodClass()+'" data-bg="'+bgNow()+'" id="viewer3d" style="'+heroVarsStyle()+'">'+bgTrace()+'<div class="fb"><div class="fbh">'+heroSvg()+'</div><div class="fbp">'+COMP.render(state.companion)+'</div></div>'+

@@ -58,7 +58,7 @@ function wkHas(){return state.quests.some(function(q){return q.kind==='weekly'&&
 function wkFits(){var t=today();return perfDays(FEAT.mondayOf(t))+(dayPerfect(t)?0:1)+daysApart(t,FEAT.addDays(FEAT.mondayOf(t),6))>=5;}
 function wkAdd(){if(wkHas())return false;var q=mk('weekly',WK_T,STATS[0][0],3);q.stats=STATS.map(function(x){return x[0];});q.lock=true;state.quests.push(q);return true;}
 /* the goal "3 perfect weeks": only ever offered (Home from day 3, Month tab), never set for him. Ticking it opens the monthly chest */
-var PW_SAY='Three weeks in one month with 5 perfect days each. It opens the monthly chest.';
+var PW_SAY='Three weeks with 5 perfect days each. Start any time, one missed week is fine. It opens the monthly chest.';
 function pwHas(){return state.quests.some(function(q){return q.kind==='monthly'&&q.lock;});}
 function pwAdd(){if(pwHas())return false;var q=mk('monthly','3 perfect weeks',STATS[0][0],5);q.stats=STATS.map(function(x){return x[0];});q.lock=true;state.quests.push(q);return true;}
 function obTotTxt(list){var m=obTotal(list);return m?'About '+m+' min a day':'Nothing ticked. That\'s allowed too.';}

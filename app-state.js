@@ -4,7 +4,7 @@ var KEY='life-questlog-v1',TKEY='ql-timer-v1';
 var STATS=[['body','Body'],['mind','Mind'],['craft','Craft'],['career','Career'],['spirit','Spirit']];
 var CADENCE=[['daily','Daily'],['weekly','Weekly'],['monthly','Monthly'],['yearly','Yearly']];
 var CAD={daily:1,weekly:1,monthly:1,yearly:1};
-var LOCKN={weekly:[5,'perfect days'],monthly:[3,'perfect weeks'],yearly:[9,'perfect months']}; /* hard-lock rules: a locked goal can only be ticked once its streak is earned */
+var LOCKN={weekly:[5,'perfect days'],monthly:[3,'perfect weeks'],yearly:[12,'perfect months']}; /* hard-lock rules: a locked goal can only be ticked once its streak is earned */
 var PER={daily:'day',weekly:'week',monthly:'month',yearly:'year'};
 var UNIT={daily:10,weekly:25.5,monthly:80,yearly:300,side:20,main:100};
 var EFFORT=[[1,'Easy'],[2,'Medium'],[3,'Hard'],[5,'Epic']];
@@ -63,8 +63,21 @@ function dayStat(dk){var t=today(),h;if(dk>t)return null;
 function dayPerfect(dk){var t=today(),h;if(dk>t)return false;if(state.perfFix&&state.perfFix[dk])return true; /* 3+ dailies due that day and all done; today is read live; days you marked count too */
   h=dayStat(dk);return !!(h&&h.total>=FEAT.MIN_PERFECT&&h.done>=h.total);}
 function perfDays(mon){var n=0,i;for(i=0;i<7;i++)if(dayPerfect(FEAT.addDays(mon,i)))n++;return n;}
-function perfWeeks(ym){var first=ym+'-01',m=FEAT.mondayOf(first),n=0;if(m<first)m=FEAT.addDays(m,7);for(;m.slice(0,7)===ym;m=FEAT.addDays(m,7))if(perfDays(m)>=5)n++;return n;}
-function perfMonths(y){var n=0,i;for(i=1;i<=12;i++)if(perfWeeks(y+'-'+pad(i))>=3)n++;return n;}
+/* perfect months do not follow the calendar: 3 perfect weeks make one, whenever he starts. One missed week is forgiven, two in a row put the count to the next one back to 0.
+   Months he has earned stay for good and add up; 12 of them make a perfect year.
+   m = the calendar months ('2027-01') in which he earned them, n = weeks towards the next, miss = the last full week was missed, w = the weeks that count now */
+function firstDay(){var t=today();return Object.keys(state.history||{}).concat(Object.keys(state.perfFix||{})).filter(function(k){return /^\d{4}-\d{2}-\d{2}$/.test(k)&&k<=t;}).sort()[0];}
+function perfRun(){var f=firstDay(),now=FEAT.mondayOf(today()),o={m:[],n:0,miss:false,w:[]},k=0,mon,i,c,d;if(!f)return o;
+  for(mon=FEAT.mondayOf(f);mon<=now&&k<1500;mon=FEAT.addDays(mon,7),k++){c=0;d='';for(i=0;i<7&&c<5;i++){d=FEAT.addDays(mon,i);if(dayPerfect(d))c++;}
+    if(c>=5){o.n++;o.miss=false;o.w.push(mon);if(o.n===3){o.m.push(d.slice(0,7));o.n=0;o.w=[];}}
+    else if(mon<now){if(o.miss||!o.n){o.n=0;o.w=[];o.miss=false;}else o.miss=true;}}
+  return o;}
+/* every perfect month is used once: for the goal and the monthly chest of one calendar month (state.mused, state.mchests), and 12 of them for a yearly goal (state.yused). What is left over waits */
+function monthsFree(run){var used=Object.keys(state.mused||{}),op=Object.keys(state.mchests||{}).filter(function(k){return used.indexOf(k)<0;}),free=(run||perfRun()).m.slice();
+  used.concat(op).sort().forEach(function(k){if(free.length&&free[0]<=k)free.shift();});return free.length;}
+function monthUsed(ym){return !!((state.mused&&state.mused[ym])||(state.mchests&&state.mchests[ym]));}
+function weeksNow(){var r=perfRun(),ym=today().slice(0,7);return monthUsed(ym)||monthsFree(r)>0?3:r.n;}
+function yearNow(){var y=today().slice(0,4),u=Object.keys(state.yused||{}),n=perfRun().m.length;return u.indexOf(y)>=0?12:Math.min(12,Math.max(0,n-12*u.length));}
 var REQT=[['none','No requirement'],['perfect','Perfect days, weeks or months (weekly, monthly, yearly goals)'],['count','Complete a habit a number of times'],['work','Finish workouts (Workouts tool)'],['after','Another quest is done first'],['date','Not before a date and time'],['streak','Keep a habit streak']];
 var PTXT={daily:'today',weekly:'this week',monthly:'this month',yearly:'this year'};
 function doneNow(q){return CAD[q.kind]?isDone(q):!!q.done;}
@@ -76,8 +89,8 @@ var WOREQ='wo:done',WOPLUS='';
 function woReq(q){return (q.req||[]).filter(function(r){return r.t==='count'&&r.a===WOREQ;})[0]||null;}
 function woCountFor(q){var r=actRange(q);return ((state.wo&&state.wo.h)||[]).concat(WOPLUS?[{d:WOPLUS}]:[]).filter(function(h){return h.d>=r[0]&&h.d<=r[1];}).length;}
 function reqItems(q){var out=[],t=today(),per=PTXT[q.kind]?' '+PTXT[q.kind]:'',need,have;
-  if(q.lock&&LOCKN[q.kind]){need=LOCKN[q.kind][0];have=q.kind==='weekly'?perfDays(FEAT.mondayOf(t)):q.kind==='monthly'?perfWeeks(t.slice(0,7)):perfMonths(t.slice(0,4));
-    out.push({ok:have>=need,have:Math.min(have,need),need:need,chip:Math.min(have,need)+'/'+need+' '+LOCKN[q.kind][1],label:'Get '+need+' '+LOCKN[q.kind][1]+per});}
+  if(q.lock&&LOCKN[q.kind]){need=LOCKN[q.kind][0];have=q.kind==='weekly'?perfDays(FEAT.mondayOf(t)):q.kind==='monthly'?weeksNow():yearNow();
+    out.push({ok:have>=need,have:Math.min(have,need),need:need,chip:Math.min(have,need)+'/'+need+' '+LOCKN[q.kind][1],label:'Get '+need+' '+LOCKN[q.kind][1]+(q.kind==='weekly'?per:'')});}
   (q.req||[]).forEach(function(r){var tq,h,nm;
     if(r.t==='count'&&r.a===WOREQ){h=woCountFor(q);out.push({ok:h>=r.n,have:Math.min(h,r.n),need:r.n,chip:Math.min(h,r.n)+'/'+r.n+(r.n===1?' workout':' workouts'),label:'Finish '+r.n+(r.n===1?' workout':' workouts')+' in the Workouts tool'+per});}
     else if(r.t==='count'){tq=r.a==='any'?null:byId(r.a);if(r.a!=='any'&&!tq)return;h=actCountFor(q,r.a);
@@ -98,9 +111,9 @@ function lockBox(q){var L=lockInfo(q);if(!L||!(ui.info&&ui.info['lk'+q.id]))retu
   if(!(q.lock&&LOCKN[q.kind]))return '<div class="infon upn" role="note">'+list+'</div>';
   var note='<div class="small muted" style="margin-top:6px">A perfect day: at least '+FEAT.MIN_PERFECT+' daily habits due and all done. A * marks a day that was set to perfect earlier.</div>';
   if(q.kind==='weekly'){h='<div class="small muted">This week</div>'+dayChips(FEAT.mondayOf(t));}
-  else if(q.kind==='monthly'){ym=t.slice(0,7);m=FEAT.mondayOf(ym+'-01');if(m<ym+'-01')m=FEAT.addDays(m,7);
-    for(;m.slice(0,7)===ym;m=FEAT.addDays(m,7)){var pd=perfDays(m);h+='<div class="small" style="margin-top:8px"><b>Week of '+FEAT.parseKey(m).getDate()+' '+monthName(ym).split(' ')[0]+'</b> <span class="muted num">'+pd+'/5 perfect days'+(pd>=5?' \u00b7 perfect week':'')+'</span></div>'+dayChips(m);}}
-  else{for(i=1;i<=12;i++){var pw=perfWeeks(t.slice(0,4)+'-'+pad(i));h+='<div class="upi"><b>'+monthName(t.slice(0,4)+'-'+pad(i)).split(' ')[0]+'</b> <span class="num">'+pw+'/3 perfect weeks'+(pw>=3?' \u00b7 perfect month':'')+'</span></div>';}}
+  else if(q.kind==='monthly'){h='<div class="small muted">Start any time. One missed week is fine, two in a row and the count starts again.</div>';m=FEAT.mondayOf(t);
+    for(i=3;i>=0;i--){ym=FEAT.addDays(m,-7*i);if(FEAT.addDays(ym,6)<(firstDay()||t))continue;var pd=perfDays(ym);h+='<div class="small" style="margin-top:8px"><b>Week of '+FEAT.parseKey(ym).getDate()+' '+monthName(ym).split(' ')[0]+'</b> <span class="muted num">'+pd+'/5 perfect days'+(pd>=5?' \u00b7 perfect week':'')+'</span></div>'+dayChips(ym);}}
+  else h='<div class="small muted">A perfect month is 3 perfect weeks. They add up and never reset, also not in the new year.</div><div class="upi"><b>Next month</b> <span class="num">'+perfRun().n+'/3 perfect weeks</span></div>';
   return '<div class="infon upn" role="note">'+list+h+(q.kind==='yearly'?'':note)+'</div>';}
 function lockOn(q){var L=lockInfo(q);return !!(L&&L.locked&&!doneNow(q));}
 var DAYN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],DAYORD=[1,2,3,4,5,6,0];
@@ -178,6 +191,9 @@ function normalize(r){var s=JSON.parse(JSON.stringify(r));
   if(!Array.isArray(s.compOwned))s.compOwned=[];
   if(!s.compGrand){s.compGrand=true;COMP.oldUnlocked(Object.keys(s.achievements||{}).length).forEach(function(id){if(s.compOwned.indexOf(id)<0)s.compOwned.push(id);});}
   s.sbest=(s.sbest&&typeof s.sbest==='object'&&!Array.isArray(s.sbest))?s.sbest:{};
+  ['mused','yused'].forEach(function(k){s[k]=(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k]))?s[k]:{};});
+  /* goals ticked before perfect months were counted this way */
+  s.quests.forEach(function(q){if(q.lock&&q.lastDone){if(q.kind==='monthly')s.mused[q.lastDone]=1;if(q.kind==='yearly')s.yused[q.lastDone]=1;}});
   s.perfFix=(s.perfFix&&typeof s.perfFix==='object'&&!Array.isArray(s.perfFix))?s.perfFix:{};
   s.bossChests=Array.isArray(s.bossChests)?s.bossChests.filter(function(c){return c&&c.id&&BOSS.BOSSES[c.boss];}):[];
   s.equipped=s.equipped||{};if(!s.bossXpFix){var OLDX=[150,300,500,800,1200,1800,2600,3600,6000];(Array.isArray(s.bossesDefeated)?s.bossesDefeated:[]).forEach(function(bi){var bb=BOSS.BOSSES[bi],d=bb?OLDX[bi]-bb.reward.xp:0;if(d>0){s.xp=Math.max(0,(+s.xp||0)-d);if(s.stats&&bb.weakness in s.stats)s.stats[bb.weakness]=Math.max(0,(+s.stats[bb.weakness]||0)-d);}});s.bossXpFix=1;}
@@ -371,16 +387,14 @@ function touchLogin(){var t=today(),l=state.login||(state.login={last:'',streak:
   stkBox(was>0);return true;}
 function runStats(f){var best=0,run=0,i,cur=0;for(i=0;i<f.length;i++){if(f[i]){run++;if(run>best)best=run;}else run=0;}
   i=f.length-1;if(i>=0&&!f[i])i--;while(i>=0&&f[i]){cur++;i--;}return {cur:cur,best:best};} /* a period that is not perfect yet does not break the streak */
-function nextMonth(ym){var y=+ym.slice(0,4),m=+ym.slice(5,7)+1;if(m>12){m=1;y++;}return y+'-'+pad(m);}
-function streaks(){var t=today(),hk=Object.keys(state.history||{}).concat(Object.keys(state.perfFix||{})).filter(function(k){return /^\d{4}-\d{2}-\d{2}$/.test(k)&&k<=t;}).sort(),first=hk[0],out={},l=state.login||{last:'',streak:0,best:0},sb=state.sbest||{},lc=(l.last===t||l.last===FEAT.addDays(t,-1))?(l.streak||0):0,c;
+function streaks(){var t=today(),first=firstDay(),out={},l=state.login||{last:'',streak:0,best:0},sb=state.sbest||{},lc=(l.last===t||l.last===FEAT.addDays(t,-1))?(l.streak||0):0,c;
   out.login={cur:lc,best:Math.max(l.best||0,lc)};
-  var d=[],w=[],m=[],y=[],dk,mon,ym,yr,n=0;
+  var d=[],w=[],dk,mon,n=0;
   if(first){
     for(dk=first,n=0;dk<=t&&n<4000;dk=FEAT.addDays(dk,1),n++)d.push(dayPerfect(dk));
     for(mon=FEAT.mondayOf(first),n=0;mon<=FEAT.mondayOf(t)&&n<700;mon=FEAT.addDays(mon,7),n++)w.push(perfDays(mon)>=5);
-    for(ym=first.slice(0,7),n=0;ym<=t.slice(0,7)&&n<150;ym=nextMonth(ym),n++)m.push(perfWeeks(ym)>=3);
-    for(yr=+first.slice(0,4),n=0;yr<=+t.slice(0,4)&&n<20;yr++,n++)y.push(perfMonths(String(yr))>=9);}
-  out.pday=runStats(d);out.pweek=runStats(w);out.pmonth=runStats(m);out.pyear=runStats(y);
+  }
+  n=perfRun().m.length;out.pday=runStats(d);out.pweek=runStats(w);out.pmonth={cur:n,best:n};out.pyear={cur:Math.floor(n/12),best:Math.floor(n/12)}; /* months and years add up, they are never lost */
   for(c in out)out[c].best=Math.max(out[c].best,sb[c]||0);return out;}
 function makeCtx(){var best=state.bestStreak||0,L=lvl();state.quests.forEach(function(q){if(q.kind==='daily')best=Math.max(best,q.streak||0);});
   return {level:lvl(),skillLevels:skillLevels(),chestsOpened:state.chestsOpened,bossesDefeated:state.bossesDefeated.length,legendaryFound:!!state.legendaryFound,totalCompleted:state.totalCompleted,bestStreak:best,streaks:streaks(),sets:setCounts(),won:hWon(),need:BOSS.cumXp(L+1)-BOSS.cumXp(L),lf:goldLf(),

@@ -106,7 +106,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&SHEET.open)
    that step, once, the first time it is on screen (state.tips['+key']). A new player gets it in the normal introduction and never again. Home has the tour (app-onboard.js):
    put a new function there in TIPS.home too, with a key; for new players the tour counts as having seen it. Never use a key twice. r counts the replays from Settings. Looking is not progress: clHash leaves tips out and clAdopt joins them (app-cloud.js). */
 var TIP_MAX=3,TIPS={
-  home:[],
+  home:[['.pm-l','Perfect months','3 perfect weeks make one, whenever you start. One missed week is fine.','pmrun']],
   /* the first habit he makes himself: the whole form, one thing at a time */
   habit:[
     ['#f-title','Name it','Say exactly what you will do. Not "Get fit", but "Walk for 10 min".'],

@@ -139,8 +139,6 @@ function s3Home(){if(!S3.on)return;S3.homeAt=Date.now();ui.modal=null;streakSeen
 /* Skip: straight to Home with a small plan and the guided start, whose first tick gives the same level and chest */
 function s3Skip(){s3Plan(S3.areas.length?S3.areas.slice():['body','mind'],null);state.tickHint=1;streakSeen();s3Off();ui.tab='home';ui.hGoal='daily';commit();window.scrollTo(0,0);}
 
-/* are there still three weeks (from Monday) in this month to make perfect */
-function pwFits(){var t=today(),m=FEAT.mondayOf(t),n=perfWeeks(t.slice(0,7));if(perfDays(m)>=5)m=FEAT.addDays(m,7);for(;m.slice(0,7)<=t.slice(0,7);m=FEAT.addDays(m,7))if(m.slice(0,7)===t.slice(0,7))n++;return n>=3;}
 /* ---------- the first two weeks on Home: calm, and one clear next thing ----------
    nbAge = days since the first minute (0 = the first day), -1 for everybody else: their Home does not change.
    What a new player does not need yet comes later (NB: the day it appears), or as soon as he uses it himself */
@@ -158,7 +156,7 @@ function nxList(){var a=nbAge(),L=[],off=state.nx||{},
   if(has('boss')&&unlocked('dungeon'))L.push({k:'boss',t:'Beat your first boss',p:job,act:'first-go',id:'boss',b:'Fight',i:img(bfile(realmOrder(false)[0])+'.webp')});
   if(!wkHas()&&!off.wk&&a<7)L.push({k:'wk',x:1,h:wkFits()?'This week':'From Monday',t:WK_T+' out of 7',p:few?'Needs 3 habits a day. Wins a chest.':'All your habits done. Wins a chest.',act:'wk-goal',b:'Add',i:iaArt('chest-iron',{size:60},ic('chest'))});
   if(a>=1&&has('quest')&&!off.quest)L.push({k:'quest',x:1,h:'Think bigger',t:'Start your first quest',p:job,act:'first-go',id:'quest',b:'Look',i:img('bg/w-valley-s.webp','sq')});
-  if(a>=2&&!off.pw&&!pwHas())L.push({k:'pw',x:1,h:pwFits()?'This month':'From next month',t:'3 perfect weeks',p:'5 perfect days each. Wins the big chest.',act:'pw-goal',b:'Add',i:iaArt('chest-gold',{size:60},ic('chest'))});
+  if(a>=2&&!off.pw&&!pwHas())L.push({k:'pw',x:1,h:'Start any time',t:'3 perfect weeks',p:'5 perfect days each. Wins the big chest.',act:'pw-goal',b:'Add',i:iaArt('chest-gold',{size:60},ic('chest'))});
   if(s3Guest()&&!state.s3a&&(a>=1||state.totalCompleted>=3))L.push({k:'a',x:1,h:'Save your hero',t:'Make a free account',p:'He lives on this phone only',act:'s3-auth',b:'Make',i:img('icons3d/hero-'+S3_HEROES[2].id+'.webp')});
   if(a<2&&state.s3p)L.push({k:'p',x:1,h:'Your habits',t:'Make them fit me better',p:'Two quick questions',act:'s3-tune',b:'Go',i:img('icons3d/weapon-hammer-4.webp')});
   return L;}

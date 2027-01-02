@@ -65,7 +65,7 @@ function toggleRec(id){var q=byId(id);if(!q)return;sfzProcess();var mc=q.kind===
     if(q.kind==='daily'){q.undo={day:keyFor('daily'),streak:q.streak,lastDone:q.lastDone,graceAt:q.graceAt||null};if(sst.grace)q.graceAt=sst.missed;}
     var xp=potTake(q,Math.round(unit(q)*(1+Math.min(ns-1,5)*0.1)*100)/100,BIG[q.kind],qStats(q));
     q.streak=ns;q.lastDone=keyFor(q.kind);q.lastXp=xp;q.lastGold=goldFor(xp);state.gold+=q.lastGold;state.totalCompleted++;if(q.kind==='daily')state.bestStreak=Math.max(state.bestStreak||0,ns);var hsN=0;if(q.kind==='daily')hsN=habPay(q);award(qStats(q),xp,q.title,hsN);actAdd(q.kind==='daily'?'habit':'goal','q'+q.id,q.title,xp,qStats(q).join(','),q.kind);}
-  if(typeof juiceTick==='function')juiceTick('q'+q.id,isDone(q),q.lastXp,q.kind==='daily');state=FEAT.recordDay(state,today());commit();if(q.kind==='daily'&&isDone(q)&&typeof juiceTick==='function'&&typeof proofTick==='function')proofTick();if(mc&&monthChest(today().slice(0,7)).eligible)toast('Your monthly chest is unlocked!',true);}
+  useGoal(q);if(typeof juiceTick==='function')juiceTick('q'+q.id,isDone(q),q.lastXp,q.kind==='daily');state=FEAT.recordDay(state,today());commit();if(q.kind==='daily'&&isDone(q)&&typeof juiceTick==='function'&&typeof proofTick==='function')proofTick();if(mc&&monthChest(today().slice(0,7)).eligible)toast('Your monthly chest is unlocked!',true);}
 function masterXp(q,ag){return Math.round(unit(q)*Math.min(ag.days,HABIT_DAYS)/6.6);}
 function masterHabit(id){var q=byId(id);if(!q||q.kind!=='daily')return;var ag=habitAge(q),xp=potTake({},masterXp(q,ag),true);
   state.mastered=(state.mastered||[]).concat([{title:q.title,stat:q.stat,stats:qStats(q),effort:q.effort,anchor:q.anchor||'',days:ag.days,done:ag.done,at:today()}]);
@@ -174,7 +174,7 @@ function openStart(k,slot){var s=state.starter,ix=s?s.open.indexOf(k):-1,x=START
   ui.modal={type:'loot',ids:ids,title:startTitle(k),note:ex.join(', '),tip:tip};commit();}
 function chestList(){var t=today(),L=[],mon=monday(),cym=t.slice(0,7);
   (state.starter?state.starter.open:[]).forEach(function(k){if(START[k])L.push({key:'ch-s'+k,act:'open-start',id:k,title:startTitle(k),sub:k.charAt(0)==='l'?'You earned this one':+k.slice(1)===START_DAYS?'Best starter chest':'Starter chest '+k.slice(1)+' of '+START_DAYS,mods:null,head:'A surprise, and always gear for your weakest slots.',note:'You get one on each of your first '+START_DAYS+' active days. They do not have to be in a row.'});});
-  [cym,prevMonth(cym)].forEach(function(ym,i){if(monthChest(ym).eligible)L.push({key:'ch-m'+ym,act:'open-mchest',id:ym,title:'Monthly chest',sub:(i?'Last month':monthName(ym).split(' ')[0])+' \u00b7 the big one',mods:LOOT.MONTHLY_MODS,head:'4 items and gold, Ultra or better.'});});
+  [cym].concat(Object.keys(state.mused||{}).filter(function(k){return k<cym;}).sort().reverse()).forEach(function(ym,i){if(monthChest(ym).eligible)L.push({key:'ch-m'+ym,act:'open-mchest',id:ym,title:'Monthly chest',sub:monthName(ym).split(' ')[0]+' \u00b7 the big one',mods:LOOT.MONTHLY_MODS,head:'4 items and gold, Ultra or better.'});});
   [mon,FEAT.addDays(mon,-7)].forEach(function(wk,i){if(FEAT.chestStatus(state,wk,t).eligible)L.push({key:'ch-w'+wk,act:'open-chest',id:wk,title:'Weekly chest',sub:i?'Last week':'This week',mods:LOOT.WEEKLY_MODS,head:'3 items and gold.'});});
   stkBoxes().forEach(function(x){L[x.s?'unshift':'push']({key:'ch-k'+x.d,act:'open-stk',id:x.d,title:stkTitle(x),sub:x.s?x.n+' days in a row. You earned this':'For opening Herobit today',mods:null,head:x.s?'A special chest. The longer your streak, the better they get.':'A small one, every day you open Herobit.'});});
   dayChestList().forEach(function(dk){L.push({key:'ch-d'+dk,act:'open-day',id:dk,title:'Perfect day chest',sub:dk===t?'All your habits done':petObj()?petObj().name+' kept it safe for you':'From '+dayLabel(dk),mods:DAYMODS,head:'1 item and gold.'});});
@@ -244,11 +244,14 @@ function buyGear(id){shopSync();var it=shopStock().filter(function(x){return x.i
   state.gold-=p;state.shop.sold.push(id);bagAdd(it);toast('Bought '+it.name);commit();}
 function buyPot(k){var P=POTS[k];if(!P)return;if(state.potions[k]>=POTMAX){toast('You can carry '+POTMAX);return;}if(state.gold<potPrice(k)){toast('Not enough gold');return;}
   state.gold-=potPrice(k);state.potions[k]++;toast('Bought '+P.name);commit();}
-/* a surprise after 3 perfect weeks. Nobody is told to go for it: it is only a goal for who chose the monthly goal "3 perfect weeks" (q.lock), and then ticking that goal opens it.
-   Once the month is over nothing can be ticked any more, so an earned chest then comes by itself and is never lost */
-function monthChest(ym){var w=perfWeeks(ym),opened=!!(state.mchests&&state.mchests[ym]),g=ym===today().slice(0,7)?state.quests.filter(function(q){return q.kind==='monthly'&&q.lock;}):[],tick=w>=3&&!opened&&g.length>0&&!g.some(isDone);
-  return {ym:ym,weeks:Math.min(w,3),opened:opened,tick:tick,eligible:w>=3&&!opened&&!tick,reason:opened?'Opened':tick?'Tick off your goal to unlock it.':w>=3?'Ready to open!':'Earn 3 perfect weeks ('+w+'/3). A perfect week has 5 perfect days.'};}
-function prevMonth(ym){var y=+ym.slice(0,4),m=+ym.slice(5,7)-1;if(m<1){m=12;y--;}return y+'-'+pad(m);}
+/* a surprise for every perfect month, at most one per calendar month. Nobody is told to go for it: it is only a goal for who chose the monthly goal "3 perfect weeks" (q.lock), and then ticking that
+   goal opens it. A chest he unlocked stays his until he opens it, also in a later month */
+function monthChest(ym){var opened=!!(state.mchests&&state.mchests[ym]),cur=ym===today().slice(0,7),mine=!!(state.mused&&state.mused[ym]),free=cur&&!mine&&!opened&&monthsFree()>0,
+    goal=free&&state.quests.some(function(q){return q.kind==='monthly'&&q.lock;}),r=perfRun();
+  return {ym:ym,weeks:cur?weeksNow():mine?3:0,opened:opened,tick:goal,eligible:!opened&&(mine||(free&&!goal)),miss:cur&&!mine&&!opened&&!free&&r.miss};}
+/* ticking a locked goal uses the perfect month (or the 12 months) it stands for; unticking gives it back as long as no other goal and no opened chest stands on it */
+function useGoal(q){if(!q.lock||(q.kind!=='monthly'&&q.kind!=='yearly'))return;var b=q.kind==='monthly'?'mused':'yused',k=keyFor(q.kind);state[b]=state[b]||{};
+  if(state.quests.some(function(x){return x.kind===q.kind&&x.lock&&x.lastDone===k;}))state[b][k]=1;else delete state[b][k];}
 function monthName(ym){return ['January','February','March','April','May','June','July','August','September','October','November','December'][+ym.slice(5,7)-1]+' '+ym.slice(0,4);}
 function openMonthChest(ym){var st=monthChest(ym);if(!st.eligible)return;
   var items=rollSet(4,false,LOOT.MONTHLY_MODS,true),gold=chestGold('month'),sp=setSwap(items),shx=chestSh('month');state.mchests=state.mchests||{};state.mchests[ym]={opened:true,t:Date.now()};state.chestsOpened++;state.gold+=gold;
